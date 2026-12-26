@@ -11411,6 +11411,75 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>bırakma reddedildi.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Fırça yok</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Düz renk</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Gradyan</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Resim</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Kaynaklar</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Doğrusal</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radyal</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Gelişmiş</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Geçerli renk</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>İlk rengi geri yükle</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Gradyan duraklarını ters çevir</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Önceki gradyan durağını seç</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Sonraki gradyan durağını seç</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Durak konumu</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opaklık</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Al</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Tasarımdan renk al</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Resim kaynağı</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Döşeme modu</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Döşeme boyutu</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Resim bölgesi</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Dönüşüm</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Göreli dönüşüm</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Erişilebilirlik</value>
   </data>

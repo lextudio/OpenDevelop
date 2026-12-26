@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 
@@ -16,7 +17,8 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// <summary>
 /// The panel in which the Properties pad stacks the rows of one category. A category can have an editor of its own for several
 /// properties at once (<see cref="CategoryEditor"/>), or more than one, as the Text category of Visual Studio's XAML designers has;
-/// this panel shows each in place of the first row it stands for and hides those rows. The grid's own templates stay as they are, since the
+/// this panel shows each in place of the first row it stands for and hides those rows. A brush row that is open has its
+/// editor below the brushes (<see cref="BrushArea"/>). The grid's own templates stay as they are, since the
 /// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show.
 /// </summary>
 sealed class PropertyCategoryPanel : Panel
@@ -39,6 +41,9 @@ sealed class PropertyCategoryPanel : Panel
 	static readonly Func<IReadOnlyList<PropertyItem>, CategoryEditor?>[] kinds = { TextCategoryEditor.TryCreate, LayoutCategoryEditor.TryCreate };
 
 	CategoryEditor[] editors = Array.Empty<CategoryEditor>();
+	(BrushArea Area, PropertyItem After)? brush;
+	// The editors and the brush area: children of this panel that the grid does not know.
+	readonly List<UIElement> extras = new();
 	PropertyGrid? grid;
 	PropertyItem[] known = Array.Empty<PropertyItem>();
 
@@ -47,15 +52,44 @@ sealed class PropertyCategoryPanel : Panel
 		Loaded += (_, _) => {
 			grid = FindGrid();
 			if (grid != null) grid.PropertyChanged += OnGridPropertyChanged;
+			BrushArea.OpenChanged += OnOpenChanged;
 			Update();
 		};
 		Unloaded += (_, _) => {
+			BrushArea.OpenChanged -= OnOpenChanged;
 			if (grid != null) grid.PropertyChanged -= OnGridPropertyChanged;
 			grid = null;
 			// The grid shows the same rows without categories, in the order of the alphabet.
 			foreach (var editor in editors) ShowRows(editor, true);
 			known = Array.Empty<PropertyItem>();
 		};
+		AddHandler(BrushRowEditor.OpenEvent, new RoutedEventHandler((_, e) => {
+			// Without an answer the row opens its dialog.
+			if (IsSearching || e.OriginalSource is not BrushRowEditor row) return;
+			e.Handled = true;
+			BrushArea.Toggle(row.PropertyName);
+		}));
+	}
+
+	bool IsSearching => !string.IsNullOrEmpty(grid?.Filter);
+
+	void OnOpenChanged(object? sender, EventArgs e) => Update();
+
+	void Add(UIElement extra)
+	{
+		// The brush area outlasts the panel that the grid built before.
+		(VisualTreeHelper.GetParent(extra) as PropertyCategoryPanel)?.Remove(extra);
+		extras.Add(extra);
+		AddVisualChild(extra);
+		AddLogicalChild(extra);
+	}
+
+	void Remove(UIElement extra)
+	{
+		if (!extras.Remove(extra)) return;
+		RemoveVisualChild(extra);
+		RemoveLogicalChild(extra);
+		if (extra == brush?.Area) brush = null;
 	}
 
 	PropertyGrid? FindGrid()
@@ -78,22 +112,22 @@ sealed class PropertyCategoryPanel : Panel
 			known = items;
 			foreach (var editor in editors) {
 				ShowRows(editor, true);
-				RemoveVisualChild(editor);
-				RemoveLogicalChild(editor);
+				Remove(editor);
 			}
 			editors = kinds.Select(create => create(items)).OfType<CategoryEditor>().ToArray();
 			foreach (var editor in editors) {
 				editor.RowsShownChanged += (_, _) => Update();
-				AddVisualChild(editor);
-				AddLogicalChild(editor);
+				Add(editor);
 			}
 		}
-		if (editors.Length == 0) return;
-		var searching = !string.IsNullOrEmpty(grid.Filter);
 		foreach (var editor in editors) {
-			editor.Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
-			ShowRows(editor, searching || editor.RowsShown);
+			editor.Visibility = IsSearching ? Visibility.Collapsed : Visibility.Visible;
+			ShowRows(editor, IsSearching || editor.RowsShown);
 		}
+		var next = IsSearching ? null : BrushArea.For(items);
+		if (brush?.Area is { } old && old != next?.Area) Remove(old);
+		if (next is { } shown && !extras.Contains(shown.Area)) Add(shown.Area);
+		brush = next;
 		InvalidateMeasure();
 	}
 
@@ -111,13 +145,14 @@ sealed class PropertyCategoryPanel : Panel
 			foreach (var editor in editors)
 				if (child == editor.Items[0]) yield return editor;
 			yield return child;
+			if (child == brush?.After) yield return brush.Value.Area;
 		}
 	}
 
-	protected override int VisualChildrenCount => base.VisualChildrenCount + editors.Length;
+	protected override int VisualChildrenCount => base.VisualChildrenCount + extras.Count;
 
 	protected override Visual GetVisualChild(int index)
-		=> index < editors.Length ? editors[index] : base.GetVisualChild(index - editors.Length);
+		=> index < extras.Count ? extras[index] : base.GetVisualChild(index - extras.Count);
 
 	protected override Size MeasureOverride(Size availableSize)
 	{

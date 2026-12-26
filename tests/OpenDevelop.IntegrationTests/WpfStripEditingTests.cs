@@ -2515,6 +2515,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
                 status = await app.InvokeAsync("od.wpf-designer.status");
                 return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
             }, TimeSpan.FromSeconds(90)), status.ToString());
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
             JsonElement selected = default;
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
                 selected = await app.InvokeAsync("od.wpf-designer.select", "painted");
@@ -2558,6 +2559,32 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             Assert.True(undo.GetProperty("success").GetBoolean(), undo.ToString());
             Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
             Assert.Equal(text, await File.ReadAllTextAsync(xamlPath));
+
+            // A click on the brush of a row opens the editor below the rows, over the pad's whole width; another click closes it.
+            async Task<JsonElement> AreaAsync(string property, string script, Func<JsonElement, bool> matches)
+            {
+                var area = await app.InvokeAsync("od.property-pad.brush-area", property, script);
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    if (matches(area)) return true;
+                    area = await app.InvokeAsync("od.property-pad.brush-area");
+                    return matches(area);
+                }, TimeSpan.FromSeconds(15)), area.ToString());
+                return area;
+            }
+            var opened = await AreaAsync("Background", "", area => area.GetProperty("open").GetString() == "Background" && area.GetProperty("kind").GetString() == "LinearGradient");
+            Assert.True(opened.GetProperty("shown").GetBoolean() && opened.GetProperty("width").GetDouble() > opened.GetProperty("padWidth").GetDouble() * 0.8, opened.ToString());
+            Assert.Equal(5, opened.GetProperty("tabs").GetArrayLength());
+
+            // Each change goes to the page at once. The editor stays as it is, with its stop.
+            await AreaAsync("", "select:1", area => area.GetProperty("selectedStop").GetInt32() == 1);
+            var changed = await AreaAsync("", "color:#FF00FF00", area => area.GetProperty("color").GetString() == "#FF00FF00");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                await app.InvokeAsync("od.file.save", xamlPath);
+                return (text = await File.ReadAllTextAsync(xamlPath)).Contains("Color=\"#FF00FF00\"", StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(15)), text);
+            changed = await app.InvokeAsync("od.property-pad.brush-area");
+            Assert.Equal(("#FF00FF00", 1), (changed.GetProperty("color").GetString(), changed.GetProperty("selectedStop").GetInt32()));
+            await AreaAsync("Background", "", area => area.GetProperty("open").ValueKind == JsonValueKind.Null);
 
             // The resources tab references an in-scope Brush resource.
             Assert.True((await app.InvokeAsync("od.wpf-designer.select", "painted")).GetProperty("success").GetBoolean());

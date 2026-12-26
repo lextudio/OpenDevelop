@@ -11197,6 +11197,75 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>該拖放被拒絕。</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>無筆刷</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>純色</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>漸層</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>影像</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>資源</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>線性</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>放射狀</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>進階</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>目前色彩</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>還原初始色彩</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>反轉漸層停駐點</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>選取上一個漸層停駐點</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>選取下一個漸層停駐點</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>停駐點位移</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>取色</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>從設計中取色</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>影像來源</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>並排模式</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>圖磚大小</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>影像區域</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>轉換</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>相對轉換</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>協助工具</value>
   </data>

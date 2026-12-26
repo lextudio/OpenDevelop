@@ -11634,6 +11634,75 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>plasarea a fost respinsă.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Fără pensulă</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Culoare uniformă</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Imagine</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Resurse</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Liniar</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radial</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Avansat</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Culoarea curentă</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Restabilește culoarea inițială</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Inversează punctele de gradient</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Selectează punctul de gradient anterior</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Selectează punctul de gradient următor</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Decalajul punctului</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opacitate</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Preia</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Preia o culoare din design</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Sursa imaginii</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Mod mozaic</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Dimensiunea dalei</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Zona imaginii</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformare</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Transformare relativă</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accesibilitate</value>
   </data>

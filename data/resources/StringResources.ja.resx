@@ -11416,6 +11416,75 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>ドロップは拒否されました。</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>ブラシなし</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>単色</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>グラデーション</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>イメージ</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>リソース</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>線形</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>放射状</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>現在の色</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>最初の色に戻す</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>グラデーションの分岐点を反転</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>前のグラデーションの分岐点を選択</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>次のグラデーションの分岐点を選択</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>分岐点のオフセット</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>抽出</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>デザインから色を抽出</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>イメージ ソース</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>タイル モード</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>タイルのサイズ</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>イメージの領域</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>変換</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>相対変換</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>アクセシビリティ</value>
   </data>

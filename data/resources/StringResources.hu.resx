@@ -11410,6 +11410,75 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>az ejtés elutasítva.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Nincs ecset</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Egyszínű</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Színátmenet</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Kép</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Erőforrások</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineáris</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Sugárirányú</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Speciális</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Jelenlegi szín</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Eredeti szín visszaállítása</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Színátmenetpontok megfordítása</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Előző színátmenetpont kijelölése</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Következő színátmenetpont kijelölése</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Pont eltolása</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Átlátszatlanság</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Színfelvétel</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Szín felvétele a tervből</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Kép forrása</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Mozaik mód</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Mozaik mérete</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Képterület</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transzformáció</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relatív transzformáció</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Kisegítő lehetőségek</value>
   </data>

@@ -11397,6 +11397,75 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>přetažení bylo odmítnuto.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Žádný štětec</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Plná barva</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Přechod</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Obrázek</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Prostředky</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineární</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radiální</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Upřesnit</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Aktuální barva</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Obnovit původní barvu</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Obrátit zarážky přechodu</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Vybrat předchozí zarážku přechodu</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Vybrat další zarážku přechodu</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Posun zarážky</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Neprůhlednost</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Nabrat</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Nabrat barvu z návrhu</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Zdroj obrázku</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Režim dlaždic</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Velikost dlaždice</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Oblast obrázku</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformace</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relativní transformace</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Usnadnění</value>
   </data>

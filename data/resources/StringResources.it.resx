@@ -11419,6 +11419,75 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>il rilascio è stato rifiutato.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Nessun pennello</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Tinta unita</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Sfumatura</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Immagine</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Risorse</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineare</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radiale</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Avanzate</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Colore corrente</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Ripristina il colore iniziale</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Inverti i punti di sfumatura</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Seleziona il punto di sfumatura precedente</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Seleziona il punto di sfumatura successivo</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Offset del punto</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opacità</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Preleva</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Preleva un colore dalla progettazione</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Origine immagine</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Modalità affiancamento</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Dimensioni riquadro</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Area dell'immagine</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Trasformazione</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Trasformazione relativa</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accessibilità</value>
   </data>

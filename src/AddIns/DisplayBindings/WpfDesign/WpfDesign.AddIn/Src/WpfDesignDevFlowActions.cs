@@ -892,7 +892,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				: JsonSerializer.Serialize(new { success = false, error = result.Error ?? error });
 		}
 
-		[DevFlowAction("od.wpf-designer.properties-pad.edit-brush", Description = "Click a Brush row's real \"…\" button and apply an edit script to the brush editor's model instead of the modal dialog: ';'-separated kind:<Null|Solid|LinearGradient|RadialGradient>, color:<color>, add:<offset>, select:<i>, offset:<i>:<offset>, remove:<i>, reverse, opacity:<0-1>, start/end/center/origin/radius:x,y, mapping:<mode>, spread:<method>, or 'cancel'")]
+		[DevFlowAction("od.wpf-designer.properties-pad.edit-brush", Description = "Click a Brush row and apply an edit script to the brush editor's model instead of the modal dialog: ';'-separated kind:<Null|Solid|LinearGradient|RadialGradient>, color:<color>, add:<offset>, select:<i>, offset:<i>:<offset>, remove:<i>, reverse, opacity:<0-1>, start/end/center/origin/radius:x,y, mapping:<mode>, spread:<method>, or 'cancel'")]
 		public static async Task<string> EditBrushThroughPropertiesPad(string propertyName, string script)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
@@ -900,8 +900,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (surface == null || grid?.SelectedObject is not WpfSurfaceElementPropertyAdapter)
 				return JsonSerializer.Serialize(new { success = false, error = "Properties pad has no selected WPF design item" });
 			var item = grid.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => IsPropertyItem(candidate, propertyName));
-			var button = (item?.Editor as DockPanel)?.Children.OfType<Button>()
-				.FirstOrDefault(candidate => candidate.Name == WpfBrushEditor.EditButtonName);
+			var button = item?.Editor as BrushRowEditor;
 			if (button == null || !button.IsEnabled)
 				return JsonSerializer.Serialize(new { success = false, error = "Properties pad did not render an enabled brush editor button: " + propertyName });
 			var sequence = surface.PropertyEditSequence;

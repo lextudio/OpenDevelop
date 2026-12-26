@@ -77,6 +77,32 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = name != null, property = name == null ? null : PropertyPadViewModel.PropertyAt(name) });
 		}
 
+		[DevFlowAction("od.property-pad.brush-area", Description = "Report the brush editor below the brush rows of the Properties pad. With a property it first clicks that row's brush; with a script (see edit-brush) it changes the brush as the user does in the editor")]
+		public static async Task<string> BrushEditor(string propertyName = "", string script = "")
+		{
+			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
+			grid.UpdateLayout();
+			if (propertyName.Length > 0) {
+				var row = await ScrollToAsync<BrushRowEditor>(grid, candidate => candidate.PropertyName == propertyName);
+				if (row == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No brush row: " + propertyName });
+				row.RaiseEvent(new RoutedEventArgs(BrushRowEditor.OpenEvent, row));
+				await Task.Delay(100);
+			}
+			var area = await ScrollToAsync<BrushArea>(grid);
+			if (area == null)
+				return JsonSerializer.Serialize(new { success = true, open = (string)null });
+			if (script.Length > 0) {
+				area.Editor.ApplyScript(script);
+				await Task.Delay(100);
+				area = await ScrollToAsync<BrushArea>(grid) ?? area;
+			}
+			var tabs = All<System.Windows.Controls.Primitives.ToggleButton>(area).Where(tab => tab.IsVisible && tab.Content is System.Windows.Shapes.Shape).ToArray();
+			return JsonSerializer.Serialize(new { success = true, open = area.PropertyName, kind = area.Editor.Model.Kind, color = BrushEditModel.FormatColor(area.Editor.Model.SelectedColor),
+				selectedStop = area.Editor.Model.SelectedStop, tabs = tabs.Select(tab => (string)tab.ToolTip).ToArray(), tab = tabs.FirstOrDefault(tab => tab.IsChecked == true)?.ToolTip as string,
+				shown = area.IsVisible, height = area.ActualHeight, width = area.ActualWidth, padWidth = grid.ActualWidth });
+		}
+
 		// The grid creates only the categories in view.
 		internal static async Task<T> ScrollToAsync<T>(PropertyGrid grid, Func<T, bool> matches = null) where T : DependencyObject
 		{

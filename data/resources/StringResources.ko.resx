@@ -11409,6 +11409,75 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>놓기가 거부되었습니다.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>브러시 없음</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>단색</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>그라데이션</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>리소스</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>선형</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>방사형</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>고급</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>현재 색</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>처음 색 복원</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>그라데이션 중지점 반전</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>이전 그라데이션 중지점 선택</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>다음 그라데이션 중지점 선택</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>중지점 오프셋</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>불투명도</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>추출</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>디자인에서 색 추출</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>이미지 소스</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>바둑판식 모드</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>타일 크기</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>이미지 영역</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>변환</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>상대 변환</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>접근성</value>
   </data>

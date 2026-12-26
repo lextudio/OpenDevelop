@@ -86,8 +86,8 @@ public sealed class BrushEditModelTests
 	public void HsvRoundTripsPrimaryAndMixedColors()
 	{
 		foreach (var color in new[] { Colors.Red, Colors.Lime, Colors.Blue, Color.FromRgb(12, 200, 99), Colors.Gray, Colors.Black }) {
-			var (hue, saturation, value) = BrushEditorDialog.ToHsv(color);
-			Assert.Equal(color, BrushEditorDialog.FromHsv(hue, saturation, value, 255));
+			var (hue, saturation, value) = BrushEditorPanel.ToHsv(color);
+			Assert.Equal(color, BrushEditorPanel.FromHsv(hue, saturation, value, 255));
 		}
 	}
 

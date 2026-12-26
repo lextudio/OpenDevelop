@@ -83,7 +83,7 @@ public sealed class BrushEditModel
 		SpreadMethod = brush.SpreadMethod;
 		stops.AddRange(brush.Stops.Select(stop => new Stop { Color = ParseColorOrDefault(stop.Color, Colors.Black), Offset = stop.Offset }));
 		SelectedStop = stops.Count > 0 ? 0 : -1;
-		initial = Serialize(ToInfo());
+		initial = Text;
 	}
 
 	public string Kind { get; private set; }
@@ -224,7 +224,10 @@ public sealed class BrushEditModel
 	public string SpreadMethod { get; set; }
 
 	/// <summary>Whether the edited brush differs from the one the editor opened with.</summary>
-	public bool IsChanged => Serialize(ToInfo()) != initial;
+	public bool IsChanged => Text != initial;
+
+	/// <summary>The whole brush in one text; equal brushes have equal texts.</summary>
+	public string Text => Serialize(ToInfo());
 
 	/// <summary>The color the color editor shows and edits: the solid color, or the selected
 	/// gradient stop's color. Setting it on "no brush" turns the brush solid, as picking a color does

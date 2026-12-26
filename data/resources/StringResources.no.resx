@@ -11405,6 +11405,75 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>slippet ble avvist.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Ingen pensel</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Heldekkende farge</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Fargeovergang</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Bilde</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Ressurser</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineær</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radial</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Avansert</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Gjeldende farge</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Gjenopprett den opprinnelige fargen</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Snu fargeovergangsstoppene</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Velg forrige fargeovergangsstopp</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Velg neste fargeovergangsstopp</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Stoppforskyvning</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Dekkevne</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Hent</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Hent en farge fra utformingen</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Bildekilde</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Flismodus</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Flisstørrelse</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Bildeområde</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformasjon</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relativ transformasjon</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Tilgjengelighet</value>
   </data>

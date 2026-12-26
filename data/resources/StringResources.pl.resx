@@ -11411,6 +11411,75 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>upuszczenie zostało odrzucone.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Brak pędzla</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Jednolity kolor</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Obraz</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Zasoby</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Liniowy</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Promienisty</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Zaawansowane</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Bieżący kolor</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Przywróć kolor początkowy</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Odwróć punkty gradientu</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Zaznacz poprzedni punkt gradientu</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Zaznacz następny punkt gradientu</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Przesunięcie punktu</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Krycie</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Pobierz</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Pobierz kolor z projektu</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Źródło obrazu</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Tryb kafelków</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Rozmiar kafelka</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Obszar obrazu</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Przekształcenie</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Przekształcenie względne</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Ułatwienia dostępu</value>
   </data>

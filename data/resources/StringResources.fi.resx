@@ -11411,6 +11411,75 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>pudotus hylättiin.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Ei sivellintä</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Tasainen väri</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Liukuväri</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Kuva</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Resurssit</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineaarinen</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Säteittäinen</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Lisäasetukset</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Nykyinen väri</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Palauta alkuperäinen väri</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Käännä liukuvärin pysäytyskohdat</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Valitse edellinen pysäytyskohta</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Valitse seuraava pysäytyskohta</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Pysäytyskohdan sijainti</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Peittävyys</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Poimi</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Poimi väri suunnitelmasta</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Kuvan lähde</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Ruudutustila</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Ruudun koko</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Kuva-alue</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Muunnos</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Suhteellinen muunnos</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Helppokäyttöisyys</value>
   </data>

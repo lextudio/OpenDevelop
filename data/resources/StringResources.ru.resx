@@ -11406,6 +11406,75 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>перетаскивание отклонено.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Без кисти</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Сплошной цвет</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Градиент</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Ресурсы</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Линейный</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Радиальный</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Дополнительно</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Текущий цвет</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Восстановить исходный цвет</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Обратить точки градиента</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Выбрать предыдущую точку градиента</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Выбрать следующую точку градиента</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Смещение точки</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Непрозрачность</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Взять</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Взять цвет из макета</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Источник изображения</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Режим мозаики</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Размер плитки</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Область изображения</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Преобразование</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Относительное преобразование</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Специальные возможности</value>
   </data>

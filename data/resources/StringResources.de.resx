@@ -11420,6 +11420,75 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>Das Ablegen wurde abgelehnt.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Kein Pinsel</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Volltonfarbe</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Farbverlauf</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Ressourcen</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radial</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Aktuelle Farbe</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Anfangsfarbe wiederherstellen</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Farbverlaufstopps umkehren</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Vorherigen Farbverlaufstopp auswählen</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Nächsten Farbverlaufstopp auswählen</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Stoppoffset</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Deckkraft</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Aufnehmen</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Farbe aus dem Entwurf aufnehmen</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Bildquelle</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Kachelmodus</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Kachelgröße</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Bildausschnitt</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformation</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relative Transformation</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Barrierefreiheit</value>
   </data>

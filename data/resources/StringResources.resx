@@ -11967,6 +11967,75 @@ Every translation is marked to be checked by you.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>the drop was rejected.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>No brush</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Solid color</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Resources</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radial</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Current color</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Restore the initial color</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Reverse the gradient stops</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Select the previous gradient stop</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Select the next gradient stop</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Stop offset</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Pick</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Pick a color from the design</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Image source</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Tile mode</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Tile size</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Image region</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transform</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relative transform</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accessibility</value>
   </data>

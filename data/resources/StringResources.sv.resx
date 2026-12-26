@@ -11413,6 +11413,75 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>släppet avvisades.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Ingen pensel</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Enfärgad</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Toning</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Resurser</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Linjär</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radiell</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Avancerat</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Aktuell färg</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Återställ den ursprungliga färgen</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Vänd toningsstoppen</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Välj föregående toningsstopp</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Välj nästa toningsstopp</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Stoppets förskjutning</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opacitet</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Hämta</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Hämta en färg från designen</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Bildkälla</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Panelläge</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Panelstorlek</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Bildområde</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformering</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Relativ transformering</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Tillgänglighet</value>
   </data>

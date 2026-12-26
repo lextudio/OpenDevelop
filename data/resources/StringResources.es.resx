@@ -11419,6 +11419,75 @@ Pulse Esc para cancelar esta operación.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>se rechazó la colocación.</value>
   </data>
+  <data name="Designer.Brush.NoBrush" xml:space="preserve">
+    <value>Sin pincel</value>
+  </data>
+  <data name="Designer.Brush.SolidColor" xml:space="preserve">
+    <value>Color sólido</value>
+  </data>
+  <data name="Designer.Brush.Gradient" xml:space="preserve">
+    <value>Degradado</value>
+  </data>
+  <data name="Designer.Brush.Image" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
+  <data name="Designer.Brush.Resources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="Designer.Brush.Linear" xml:space="preserve">
+    <value>Lineal</value>
+  </data>
+  <data name="Designer.Brush.Radial" xml:space="preserve">
+    <value>Radial</value>
+  </data>
+  <data name="Designer.Brush.Advanced" xml:space="preserve">
+    <value>Avanzado</value>
+  </data>
+  <data name="Designer.Brush.CurrentColor" xml:space="preserve">
+    <value>Color actual</value>
+  </data>
+  <data name="Designer.Brush.InitialColor" xml:space="preserve">
+    <value>Restaurar el color inicial</value>
+  </data>
+  <data name="Designer.Brush.ReverseStops" xml:space="preserve">
+    <value>Invertir los puntos de degradado</value>
+  </data>
+  <data name="Designer.Brush.PreviousStop" xml:space="preserve">
+    <value>Seleccionar el punto de degradado anterior</value>
+  </data>
+  <data name="Designer.Brush.NextStop" xml:space="preserve">
+    <value>Seleccionar el punto de degradado siguiente</value>
+  </data>
+  <data name="Designer.Brush.StopOffset" xml:space="preserve">
+    <value>Desplazamiento del punto</value>
+  </data>
+  <data name="Designer.Brush.Opacity" xml:space="preserve">
+    <value>Opacidad</value>
+  </data>
+  <data name="Designer.Brush.Pick" xml:space="preserve">
+    <value>Tomar</value>
+  </data>
+  <data name="Designer.Brush.PickColor" xml:space="preserve">
+    <value>Tomar un color del diseño</value>
+  </data>
+  <data name="Designer.Brush.ImageSource" xml:space="preserve">
+    <value>Origen de la imagen</value>
+  </data>
+  <data name="Designer.Brush.TileMode" xml:space="preserve">
+    <value>Modo de mosaico</value>
+  </data>
+  <data name="Designer.Brush.TileSize" xml:space="preserve">
+    <value>Tamaño del mosaico</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion" xml:space="preserve">
+    <value>Región de la imagen</value>
+  </data>
+  <data name="Designer.Brush.Transform" xml:space="preserve">
+    <value>Transformación</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
+    <value>Transformación relativa</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accesibilidad</value>
   </data>
