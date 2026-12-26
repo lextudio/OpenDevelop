@@ -67,7 +67,27 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		var form = CreateRoot(className);
 		foreach (var statement in method.Body?.Statements ?? default)
 			Execute(statement);
+		Finish();
 	}
+
+	readonly List<Action> atTheEnd = [];
+
+	/// <summary>A table of a fixed size has no room for its controls before its RowCount, which stands after the GrowStyle in the code.</summary>
+	void SetValue(PropertyDescriptor property, object? owner, object value)
+	{
+		var converted = ConvertValue(value, property.PropertyType);
+		if (owner is TableLayoutPanel && property.Name == nameof(TableLayoutPanel.GrowStyle)) atTheEnd.Add(() => property.SetValue(owner, converted));
+		else property.SetValue(owner, converted);
+	}
+
+	void Finish()
+	{
+		foreach (var action in atTheEnd) action();
+	}
+
+	/// <summary>The root form has a parent here, so it cannot be a top-level window; the source keeps its value.</summary>
+	bool CanBeSet(PropertyDescriptor property, object? owner)
+		=> !property.IsReadOnly && !(property.Name == "TopLevel" && owner is Form && ReferenceEquals(owner, components["this"]));
 
 	/// <summary>Why the controls of the base form are not shown, or null.</summary>
 	public string? InheritanceProblem { get; private set; }
@@ -94,6 +114,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		var form = CreateRoot(className);
 		foreach (var statement in method.Statements)
 			ExecuteVisualBasic(statement);
+		Finish();
 	}
 
 	void Execute(StatementSyntax statement)
@@ -121,10 +142,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var name = separator < 0 ? target : target[(separator + 1)..];
 			var property = owner == null ? null : TypeDescriptor.GetProperties(owner)[name];
-			if (property != null && !property.IsReadOnly) {
+			if (property != null && CanBeSet(property, owner)) {
 				var value = Evaluate(assignment.Right);
 				if (value != null)
-					property.SetValue(owner, ConvertValue(value, property.PropertyType));
+					SetValue(property, owner, value);
 				if (owner is IComponent component) {
 					if (TryGetResourceOrigin(assignment.Right, out var origin))
 						SetResourceOrigin(component, name, origin);
@@ -201,10 +222,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var name = separator < 0 ? target : target[(separator + 1)..];
 			var property = owner == null ? null : TypeDescriptor.GetProperties(owner)[name];
-			if (property != null && !property.IsReadOnly) {
+			if (property != null && CanBeSet(property, owner)) {
 				var value = EvaluateVisualBasic(assignment.Right);
 				if (value != null)
-					property.SetValue(owner, ConvertValue(value, property.PropertyType));
+					SetValue(property, owner, value);
 				if (owner is IComponent component) {
 					if (TryGetResourceOrigin(assignment.Right, out var origin))
 						SetResourceOrigin(component, name, origin);
@@ -412,9 +433,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		}
 	}
 
+	/// <summary>In the order of the names, as the ComponentResourceManager does: Size comes before SplitterDistance, which must fit in it.</summary>
 	void ApplyResources(IComponent component, string key)
 	{
-		foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(component)) {
+		foreach (var property in TypeDescriptor.GetProperties(component).Cast<PropertyDescriptor>().OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)) {
 			if (property.IsReadOnly || !resources.TryGetValue(key + "." + property.Name, out var resource)) continue;
 			localized[(component, property.Name)] = resource.FileName;
 			try {
@@ -728,15 +750,24 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		}
 	}
 
-	/// <summary>An array of <paramref name="elementType"/>; values that are not instances of it
+	/// <summary>An array of <paramref name="elementType"/>; values that are no instances of it and no numbers that fit
 	/// (unresolved expressions) are skipped rather than failing the whole load.</summary>
 	static Array TypedArray(Type elementType, List<object?> values)
 	{
-		var kept = values.Where(elementType.IsInstanceOfType).ToList();
+		var kept = values.Select(value => Number(value, elementType)).Where(elementType.IsInstanceOfType).ToList();
 		var array = Array.CreateInstance(elementType, kept.Count);
 		for (var i = 0; i < kept.Count; i++)
 			array.SetValue(kept[i], i);
 		return array;
+	}
+
+	/// <summary>A number in another type, where the language converts it silently: -2147483648 is a Long in Visual Basic, also in an
+	/// array of Integer, such as that of a negative Decimal.</summary>
+	static object? Number(object? value, Type type)
+	{
+		if (value is null or Enum or bool or char || !value.GetType().IsPrimitive || !type.IsPrimitive) return value;
+		try { return Convert.ChangeType(value, type, CultureInfo.InvariantCulture); }
+		catch (Exception e) when (e is OverflowException or InvalidCastException) { return value; }
 	}
 
 	static bool IsColorType(string name) => StripGlobal(name) is "Color" or "System.Drawing.Color";
@@ -906,8 +937,16 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	// works the same as int-to-enum.
 	static object? ConvertValue(object value, Type target) => target.IsInstanceOfType(value) ? value
 		: target.IsEnum ? Enum.ToObject(target, value is Enum enumValue ? Convert.ToInt64(enumValue, CultureInfo.InvariantCulture) : value)
+		: target == typeof(System.Drawing.SizeF) && value is System.Drawing.Size size ? (System.Drawing.SizeF)size
+		: target == typeof(System.Drawing.PointF) && value is System.Drawing.Point point ? (System.Drawing.PointF)point
 		: Convert.ChangeType(value, target, CultureInfo.InvariantCulture);
-	static object? Negate(object? value) => value switch { int n => -n, long n => -n, float n => -n, double n => -n, decimal n => -n, _ => value };
+
+	/// <summary>The smallest numbers have a positive part that fits only in an unsigned type: 2147483648 is a uint in C#. It is in the
+	/// code of every negative Decimal, as of a NumericUpDown.</summary>
+	static object? Negate(object? value) => value switch {
+		int n => -n, uint n => n == 0x80000000 ? int.MinValue : -(long)n, long n => -n, ulong n => n == 0x8000000000000000 ? long.MinValue : value,
+		float n => -n, double n => -n, decimal n => -n, _ => value
+	};
 	static string StripThis(string value) => value.StartsWith("this.", StringComparison.Ordinal) ? value[5..] : value;
 	static string StripMe(string value) => value.StartsWith("Me.", StringComparison.Ordinal) ? value[3..]
 		: value.StartsWith("this.", StringComparison.Ordinal) ? value[5..] : value;

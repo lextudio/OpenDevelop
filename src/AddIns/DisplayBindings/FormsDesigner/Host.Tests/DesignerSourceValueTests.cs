@@ -47,6 +47,7 @@ public sealed class DesignerSourceValueTests
 		("button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)))", "button1", "Anchor", "Bottom, Right"),
 		("button1.Font = new System.Drawing.Font(\"Arial\", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Pixel, ((byte)(0)))", "button1", "Font", "Arial, 12px, Bold, Italic"),
 		("upDown1.Increment = new decimal(new int[] { 5, 0, 0, 65536 })", "upDown1", "Increment", "0.5"),
+		("upDown1.Minimum = new decimal(new int[] { 100, 0, 0, -2147483648 })", "upDown1", "Minimum", "-100"),
 		("folder1.RootFolder = System.Environment.SpecialFolder.MyDocuments", "folder1", "RootFolder", "MyDocuments"),
 		("button1.Text = \"one \" +\n    \"two\"", "button1", "Text", "one two"),
 	};
@@ -58,6 +59,7 @@ public sealed class DesignerSourceValueTests
 		("button1.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)", "button1", "Anchor", "Bottom, Right"),
 		("button1.Font = New System.Drawing.Font(\"Arial\", 12.0!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Pixel, CType(0, Byte))", "button1", "Font", "Arial, 12px, Bold, Italic"),
 		("upDown1.Increment = New Decimal(New Integer() {5, 0, 0, 65536})", "upDown1", "Increment", "0.5"),
+		("upDown1.Minimum = New Decimal(New Integer() {100, 0, 0, -2147483648})", "upDown1", "Minimum", "-100"),
 		("folder1.RootFolder = System.Environment.SpecialFolder.MyDocuments", "folder1", "RootFolder", "MyDocuments"),
 	};
 
@@ -171,5 +173,66 @@ public sealed class DesignerSourceValueTests
 		Assert.True(loaded.Accepted, loaded.Error);
 		foreach (var (element, property, _, _, _) in Edits)
 			Assert.Equal((property, shown[element + "." + property]), (property, Value(loaded, element, property)));
+	}
+
+	/// <summary>Values that only fit when others are there before, or that the root cannot take on a design surface.</summary>
+	[Fact]
+	public async Task AForm_Opens_WithValuesThatNeedAnOrder()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		const string designer = """
+			namespace Sample;
+			partial class Form1
+			{
+				private void InitializeComponent()
+				{
+					System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
+					this.table = new System.Windows.Forms.TableLayoutPanel();
+					this.one = new System.Windows.Forms.Button();
+					this.two = new System.Windows.Forms.Button();
+					this.split = new System.Windows.Forms.SplitContainer();
+					this.table.SuspendLayout();
+					this.table.ColumnCount = 1;
+					this.table.Controls.Add(this.one, 0, 0);
+					this.table.Controls.Add(this.two, 0, 1);
+					this.table.GrowStyle = System.Windows.Forms.TableLayoutPanelGrowStyle.FixedSize;
+					this.table.Name = "table";
+					this.table.RowCount = 2;
+					this.table.Size = new System.Drawing.Size(200, 60);
+					this.one.Size = new System.Drawing.Size(80, 20);
+					this.two.Size = new System.Drawing.Size(80, 20);
+					resources.ApplyResources(this.split, "split");
+					this.split.Panel1MinSize = 160;
+					this.split.Panel2MinSize = 160;
+					this.AutoScaleDimensions = new System.Drawing.Size(6, 13);
+					this.Controls.Add(this.split);
+					this.Controls.Add(this.table);
+					this.TopLevel = true;
+					this.table.ResumeLayout(false);
+				}
+				private System.Windows.Forms.TableLayoutPanel table;
+				private System.Windows.Forms.Button one;
+				private System.Windows.Forms.Button two;
+				private System.Windows.Forms.SplitContainer split;
+			}
+			""";
+		const string resources = """
+			<root>
+			<data name="split.Orientation" type="System.Windows.Forms.Orientation, System.Windows.Forms"><value>Horizontal</value></data>
+			<data name="split.Size" type="System.Drawing.Size, System.Drawing"><value>538, 480</value></data>
+			<data name="split.SplitterDistance" type="System.Int32, mscorlib"><value>299</value></data>
+			</root>
+			""";
+		var snapshot = Snapshot(vb: false);
+		snapshot.Files.Single(file => file.Kind == "Designer").Text = designer;
+		snapshot.Files.Add(new DesignerSourceFileSnapshot { FileName = "/project/Form1.resx", Kind = "Resource", Base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(resources)) });
+		var state = await client.OpenAsync(snapshot, timeout.Token);
+
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal(("538, 480", "299"), (Value(state, "split", "Size"), Value(state, "split", "SplitterDistance")));
+		// The table has laid out its rows in the end.
+		var (one, two) = (state.Components.Single(component => component.Name == "one"), state.Components.Single(component => component.Name == "two"));
+		Assert.True(two.SurfaceY >= one.SurfaceY + 20, $"{one.SurfaceY}, {two.SurfaceY}");
 	}
 }
