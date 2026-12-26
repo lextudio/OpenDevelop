@@ -543,6 +543,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			if (generation != loadGeneration) return;
 			documentText = text;
 			missingTextError = null;
+			SourcePane.ShowText(designedFile, this, text);
 		} catch (Exception exception) when (generation == loadGeneration) {
 			missingTextError = exception.GetBaseException().Message;
 			throw;
@@ -1501,6 +1502,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			if (missingTextError != null && host?.RecoveryText is { } text) {
 				documentText = text;
 				missingTextError = null;
+				SourcePane.ShowText(designedFile, this, text);
 			}
 			Rebuild();
 			verbsUnsupported = false;

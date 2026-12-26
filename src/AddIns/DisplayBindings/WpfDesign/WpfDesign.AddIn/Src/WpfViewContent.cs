@@ -36,6 +36,7 @@ using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Shell;
+using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Gui;
@@ -917,6 +918,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					return;
 				lastKnownGoodXaml = text;
 				missingTextError = null;
+				SourcePane.ShowText(PrimaryFile, this, text);
 			}
 			catch (Exception exception) when (generation == loadGeneration && !IsDisposed)
 			{
@@ -941,6 +943,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (missingTextError != null && client.RecoveryText is { } text) {
 						lastKnownGoodXaml = text;
 						missingTextError = null;
+						SourcePane.ShowText(PrimaryFile, this, text);
 					}
 				}
 			});
@@ -1048,6 +1051,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// The Properties pad reads a snapshot: show it the values that the step brought back.
 			OnSelectionChanged(control, EventArgs.Empty);
 			PrimaryFile.MakeDirty();
+			SourcePane.ShowText(PrimaryFile, this, entry.Xaml);
 			CommandManager.InvalidateRequerySuggested();
 			if (undo)
 				entry.Companion?.Undo();
