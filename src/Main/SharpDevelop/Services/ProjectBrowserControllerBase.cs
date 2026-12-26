@@ -46,8 +46,11 @@ internal interface IProjectBrowserService
     /// <summary>The files the tree shows below the file, such as a form's designer code and resources. Copying and renaming a file take them along.</summary>
     IReadOnlyList<string> GetDependentFiles(string path);
     string RenameItem(string sourcePath, bool isDirectory, string newName);
-    /// <param name="wasMoved">Its content is at another place already, so that nothing goes to the recycle bin.</param>
-    void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false);
+    /// <summary>Moves a file with those that depend on it, or a folder, into another folder and its project: all of them or, after a message, none.</summary>
+    bool MoveInto(string targetDirectory, string sourcePath, bool isDirectory);
+    /// <summary>Deletes a file and then those that depend on it. When the file itself cannot be deleted, the others stay too.</summary>
+    /// <param name="deleted">Called for each file that is gone.</param>
+    void DeleteItem(string sourcePath, bool isDirectory, Action<string> deleted);
     bool TryIncludeItemInProject(string itemPath, out string includedItemName);
     bool TryExcludeItemFromProject(string itemPath, bool isDirectory, out string excludedItemName);
     bool TryRemoveItemFromProject(string itemPath, bool isDirectory, out string removedItemName, string? projectPathHint = null, string? includeHint = null);
@@ -665,24 +668,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         ExecuteFileSystemAction(() =>
         {
-            DeleteWithDependentFiles(target.FullPath, isDirectory);
-            Host?.RefreshSolutionTree();
+            try
+            {
+                _explorerService.DeleteItem(target.FullPath, isDirectory, file => Host?.CloseViewsForPath(file));
+            }
+            finally
+            {
+                Host?.RefreshSolutionTree();
+            }
         }, "Failed to delete item.");
     }
 
     private bool ConfirmDelete(ProjectBrowserNodeContext target)
     {
         return Host!.ConfirmDelete(target.Name, target.Kind != ProjectBrowserNodeKind.Folder && _explorerService.GetDependentFiles(target.FullPath).Count > 0);
-    }
-
-    private void DeleteWithDependentFiles(string path, bool isDirectory, bool wasMoved = false)
-    {
-        // The file itself first: when it cannot be deleted, the others stay too.
-        foreach (var file in isDirectory ? [path] : _explorerService.GetDependentFiles(path).Prepend(path).ToArray())
-        {
-            Host?.CloseViewsForPath(file);
-            _explorerService.DeleteItem(file, isDirectory, wasMoved);
-        }
     }
 
     /// <summary>
@@ -1430,28 +1429,27 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 foreach (var item in _clipboardItems.ToArray())
                 {
-                    if (item.IsDirectory)
+                    if (item.IsDirectory && FileUtility.IsBaseDirectory(item.Path, targetDirectory))
                     {
-                        if (FileUtility.IsBaseDirectory(item.Path, targetDirectory) || _clipboardIsCut && IsIn(item.Path, targetDirectory))
-                        {
-                            continue; // not into itself, and it is there already
-                        }
-                        _explorerService.ImportExistingFolder(targetDirectory, item.Path);
-                    }
-                    else if (_clipboardIsCut)
-                    {
-                        // It may have moved with the file it depends on.
-                        if (!File.Exists(item.Path) || IsIn(item.Path, targetDirectory))
-                        {
-                            continue;
-                        }
-                        _explorerService.ImportExistingFiles(targetDirectory, new[] { item.Path });
+                        continue; // not into itself
                     }
 
                     if (_clipboardIsCut)
                     {
-                        DeleteWithDependentFiles(item.Path, item.IsDirectory, wasMoved: true);
+                        // It may have moved with the file it depends on.
+                        if (IsIn(item.Path, targetDirectory) || !item.IsDirectory && !File.Exists(item.Path))
+                        {
+                            continue;
+                        }
+                        if (!_explorerService.MoveInto(targetDirectory, item.Path, item.IsDirectory))
+                        {
+                            break;
+                        }
                         _clipboardItems.Remove(item);
+                    }
+                    else if (item.IsDirectory)
+                    {
+                        _explorerService.ImportExistingFolder(targetDirectory, item.Path);
                     }
                 }
 
@@ -1612,7 +1610,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 foreach (var target in targets)
                 {
-                    DeleteWithDependentFiles(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder);
+                    _explorerService.DeleteItem(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder, file => Host?.CloseViewsForPath(file));
                 }
             }
             finally

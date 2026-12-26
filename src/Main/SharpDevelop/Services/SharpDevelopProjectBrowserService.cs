@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
@@ -39,48 +40,138 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		public IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths)
 		{
-			var imported = new List<string>();
 			var added = new List<NewFile>();
 			var sources = sourcePaths.Where(File.Exists).Distinct().Select(path => (Path: path, Dependents: GetDependentFiles(path))).ToArray();
-			foreach (var (sourcePath, dependents) in sources) {
-				if (sources.Any(other => other.Dependents.Any(path => FileUtility.IsEqualFileName(path, sourcePath))))
-					continue; // comes along with the file it depends on
+			CheckCanSave(FindProjectOfFolder(targetDirectory), sources.Select(source => source.Path));
+			try {
+				foreach (var (sourcePath, dependents) in sources) {
+					if (sources.Any(other => other.Dependents.Any(path => FileUtility.IsEqualFileName(path, sourcePath))))
+						continue; // comes along with the file it depends on
 
-				var name = Path.GetFileName(sourcePath);
-				Directory.CreateDirectory(targetDirectory);
-				string newName;
-				for (int number = 0; ; number++) {
-					newName = Path.GetFileNameWithoutExtension(name) + (number == 0 ? "" : number.ToString()) + Path.GetExtension(name);
-					if (!File.Exists(Path.Combine(targetDirectory, newName)) && !dependents.Select(Path.GetFileName)
-						.Any(dependent => DependentFiles.HasNameOf(dependent!, name) && File.Exists(Path.Combine(targetDirectory, DependentFiles.Rename(dependent!, name, newName)))))
-						break;
+					Directory.CreateDirectory(targetDirectory);
+					var copies = GetFreePaths(targetDirectory, sourcePath, dependents);
+					var newName = Path.GetFileName(copies[0].NewPath);
+					foreach (var (oldPath, newPath) in copies) {
+						added.Add(DescribeAt(oldPath, newPath, oldPath != sourcePath ? newName : null));
+						File.Copy(oldPath, newPath);
+					}
 				}
-				var destination = Path.Combine(targetDirectory, newName);
-				Copy(sourcePath, destination, null);
-				imported.Add(destination);
-				foreach (var dependent in dependents) {
-					var dependentName = Path.GetFileName(dependent);
-					Copy(dependent, DependentFiles.HasNameOf(dependentName, name)
-						? Path.Combine(targetDirectory, DependentFiles.Rename(dependentName, name, newName))
-						: ResolveUniquePath(targetDirectory, Path.GetFileNameWithoutExtension(dependentName), Path.GetExtension(dependentName), isDirectory: false), newName);
-				}
+			} catch {
+				foreach (var file in added) // nothing was there before
+					File.Delete(file.Path);
+				throw;
 			}
 			AddFilesToOwningProject(added);
-			return imported;
+			return added.Where(file => file.DependentUpon == null).Select(file => file.Path).ToArray();
+		}
 
-			void Copy(string source, string destination, string? dependentUpon)
-			{
-				var fileName = FileName.Create(source);
-				var item = SD.ProjectService.FindProjectContainingFile(fileName)?.FindFile(fileName);
-				// Read now: the items are created again when the project is evaluated.
-				var metadata = item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray();
-				File.Copy(source, destination);
-				added.Add(new NewFile(destination, item?.ItemType, metadata, dependentUpon));
+		/// <summary>Where a file and those that depend on it go in the folder: under their names, or all with the same number behind the name when one of them is there already.</summary>
+		private static IReadOnlyList<(string OldPath, string NewPath)> GetFreePaths(string targetDirectory, string path, IReadOnlyList<string> dependents)
+		{
+			var name = Path.GetFileName(path);
+			for (int number = 0; ; number++) {
+				var newName = Path.GetFileNameWithoutExtension(name) + (number == 0 ? "" : number.ToString()) + Path.GetExtension(name);
+				var paths = new List<(string OldPath, string NewPath)> { (path, Path.Combine(targetDirectory, newName)) };
+				paths.AddRange(dependents.Where(dependent => DependentFiles.HasNameOf(Path.GetFileName(dependent), name))
+					.Select(dependent => (dependent, Path.Combine(targetDirectory, DependentFiles.Rename(Path.GetFileName(dependent), name, newName)))));
+				if (paths.Any(file => File.Exists(file.NewPath)))
+					continue;
+				paths.AddRange(dependents.Where(dependent => !DependentFiles.HasNameOf(Path.GetFileName(dependent), name))
+					.Select(dependent => (dependent, ResolveUniquePath(targetDirectory, Path.GetFileNameWithoutExtension(dependent), Path.GetExtension(dependent), isDirectory: false))));
+				return paths;
 			}
 		}
 
-		/// <summary>A file to add to a project, with what the project it was copied from says about it.</summary>
+		/// <summary>A file to add to a project, with what the project it comes from says about it.</summary>
 		private sealed record NewFile(string Path, ItemType? ItemType = null, IReadOnlyList<(string Name, string Value)>? Metadata = null, string? DependentUpon = null);
+
+		/// <summary>Read before the file moves or its project changes: then the items are created again.</summary>
+		private static NewFile DescribeAt(string path, string newPath, string? dependentUpon)
+		{
+			var fileName = FileName.Create(path);
+			var item = SD.ProjectService.FindProjectContainingFile(fileName)?.FindFile(fileName);
+			return new NewFile(newPath, item?.ItemType,
+				item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray(), dependentUpon);
+		}
+
+		public bool MoveInto(string targetDirectory, string sourcePath, bool isDirectory)
+		{
+			var source = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
+			var target = FindProjectOfFolder(targetDirectory);
+			CheckCanSave(source, [sourcePath]);
+			CheckCanSave(target, [sourcePath]);
+
+			Directory.CreateDirectory(targetDirectory);
+			var moves = isDirectory
+				? [(OldPath: sourcePath, NewPath: ResolveUniquePath(targetDirectory, Path.GetFileName(Path.TrimEndingDirectorySeparator(sourcePath)), extension: null, isDirectory: true))]
+				: GetFreePaths(targetDirectory, sourcePath, GetDependentFiles(sourcePath));
+			var newName = Path.GetFileName(moves[0].NewPath);
+			NewFile[] files = source == target ? [] : isDirectory
+				? Directory.GetFiles(sourcePath, "*", SearchOption.AllDirectories).Where(path => source == null || source.FindFile(FileName.Create(path)) != null)
+					.Select(path => DescribeAt(path, Path.Combine(moves[0].NewPath, Path.GetRelativePath(sourcePath, path)), source?.FindFile(FileName.Create(path))?.DependentUpon)).ToArray()
+				: moves.Select((move, index) => DescribeAt(move.OldPath, move.NewPath, index == 0 ? null : newName)).ToArray();
+
+			if (!MoveTogether(moves, isDirectory, source == null ? [] : [source]))
+				return false;
+			if (source != null) {
+				if (source != target) {
+					// The items of the old project followed the files.
+					foreach (var item in source.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
+						if (moves.Any(move => IsAt(item, move.NewPath, isDirectory) || IsAt(item, move.OldPath, isDirectory)))
+							source.Items.Remove(item);
+					}
+				} else if (!isDirectory) {
+					FollowRenamedFiles(source, moves!);
+				}
+				KeepEmptiedFolder(source, sourcePath);
+				SaveChanges([source]);
+			}
+			if (target != null && source != target)
+				AddFiles(target, files);
+			return true;
+		}
+
+		private static bool IsAt(FileProjectItem item, string path, bool isDirectory)
+			=> isDirectory ? FileUtility.IsBaseDirectory(path, item.FileName) : FileUtility.IsEqualFileName(item.FileName, path);
+
+		/// <summary>Moves all the files or none. Open documents follow, and so do the items of the projects.</summary>
+		/// <returns>False when one could not be moved, which the user has seen; those before it are back at their places.</returns>
+		private static bool MoveTogether(IReadOnlyList<(string OldPath, string NewPath)> files, bool isDirectory, IReadOnlyList<IProject> projects)
+		{
+			int moved = 0;
+			bool done = false;
+			try {
+				while (moved < files.Count && SD.FileService.RenameFile(files[moved].OldPath, files[moved].NewPath, isDirectory))
+					moved++;
+				done = moved == files.Count;
+			} finally {
+				if (!done && moved > 0) {
+					while (moved-- > 0) {
+						var (oldPath, newPath) = files[moved];
+						SD.FileService.RenameFile(newPath, oldPath, isDirectory);
+						// The solution renames only items of the project whose folder the file comes from.
+						foreach (var item in projects.SelectMany(project => project.Items.CreateSnapshot()).OfType<FileProjectItem>().Where(item => IsAt(item, newPath, isDirectory)).ToList())
+							item.FileName = FileName.Create(oldPath);
+					}
+					SaveChanges(projects);
+				}
+			}
+			return done;
+		}
+
+		/// <summary>Before anything happens to files the project names: a project file that cannot be written would go on naming the old ones.</summary>
+		private static void CheckCanSave(IProject? project, IEnumerable<string> paths)
+		{
+			if (project == null || !File.Exists(project.FileName))
+				return;
+			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject
+				&& !string.Equals(sdkProject.GetEvaluatedProperty("EnableDefaultCompileItems"), "false", StringComparison.OrdinalIgnoreCase)) {
+				var text = File.ReadAllText(project.FileName);
+				if (!paths.Any(path => text.Contains(Path.GetFileNameWithoutExtension(path), StringComparison.OrdinalIgnoreCase)))
+					return; // its wildcards find the files
+			}
+			SharingViolationRetry.Run(() => new FileStream(project.FileName, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose());
+		}
 
 		public IReadOnlyList<string> GetDependentFiles(string path)
 		{
@@ -92,6 +183,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		public void CopyFilesInto(string targetDirectory, IEnumerable<string> sourcePaths, Func<string, bool> mayReplace)
 		{
 			var copied = new List<string>();
+			sourcePaths = sourcePaths.ToArray();
+			CheckCanSave(FindProjectOfFolder(targetDirectory), sourcePaths);
 			foreach (var sourcePath in sourcePaths) {
 				var destination = Path.Combine(targetDirectory, Path.GetFileName(sourcePath));
 				if (!FileUtility.IsEqualFileName(sourcePath, destination)) {
@@ -111,7 +204,14 @@ namespace ICSharpCode.SharpDevelop.Services
 		public string ImportExistingFolder(string targetDirectory, string sourceDirectory)
 		{
 			var destination = ResolveUniquePath(targetDirectory, Path.GetFileName(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), extension: null, isDirectory: true);
-			CopyDirectoryRecursive(sourceDirectory, destination);
+			CheckCanSave(FindProjectOfFolder(targetDirectory), [sourceDirectory]);
+			try {
+				CopyDirectoryRecursive(sourceDirectory, destination);
+			} catch {
+				if (Directory.Exists(destination)) // it was not there before
+					Directory.Delete(destination, recursive: true);
+				throw;
+			}
 			AddFilesToOwningProject(Directory.GetFiles(destination, "*", SearchOption.AllDirectories).Select(path => new NewFile(path)));
 			return destination;
 		}
@@ -123,69 +223,63 @@ namespace ICSharpCode.SharpDevelop.Services
 			var solution = SD.ProjectService.CurrentSolution;
 			var projects = solution?.Projects.Where(project => FileUtility.IsBaseDirectory(project.Directory, sourcePath)).ToArray() ?? [];
 
-			var dependents = isDirectory ? [] : GetDependentFiles(sourcePath);
-			// Open documents follow, and the solution renames the items of every project that has them.
-			if (!SD.FileService.RenameFile(sourcePath, targetPath, isDirectory))
-				return sourcePath; // which said why
+			foreach (var project in projects)
+				CheckCanSave(project, [sourcePath]);
+			var renamed = new List<(string OldPath, string NewPath)> { (sourcePath, targetPath) };
 			if (!isDirectory) {
 				var oldName = Path.GetFileName(sourcePath);
-				var renamed = new List<(string OldPath, string NewPath)> { (sourcePath, targetPath) };
-				foreach (var dependent in dependents) {
-					var name = Path.GetFileName(dependent);
-					var newPath = Path.Combine(directory, DependentFiles.Rename(name, oldName, newName));
-					if (DependentFiles.HasNameOf(name, oldName) && SD.FileService.RenameFile(dependent, newPath, false))
-						renamed.Add((dependent, newPath));
-				}
+				renamed.AddRange(GetDependentFiles(sourcePath).Where(dependent => DependentFiles.HasNameOf(Path.GetFileName(dependent), oldName))
+					.Select(dependent => (dependent, Path.Combine(directory, DependentFiles.Rename(Path.GetFileName(dependent), oldName, newName))))
+					.Where(file => file.Item1 != file.Item2)); // only the extension of the file itself changes
+			}
+			if (!MoveTogether(renamed, isDirectory, projects))
+				return sourcePath;
+			if (!isDirectory) {
 				foreach (var project in projects)
-					FollowRenamedFiles(project, renamed);
+					FollowRenamedFiles(project, renamed!);
 			}
 			SaveChanges(projects);
 			return targetPath;
 		}
 
 		/// <summary>What a project says about the files by name: which file one depends on, and the Update elements of an SDK-style project.</summary>
-		private static void FollowRenamedFiles(IProject project, IReadOnlyList<(string OldPath, string NewPath)> files)
+		private static void FollowRenamedFiles(IProject project, IReadOnlyList<(string OldPath, string? NewPath)> files)
 		{
-			if (project is MSBuildBasedProject msbuildProject) {
-				msbuildProject.FollowRenamedFiles(files);
-				return;
-			}
-			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>()) {
-				if (string.IsNullOrEmpty(item.DependentUpon))
-					continue;
-				var parent = DependentFiles.GetParentPath(item.FileName, item.DependentUpon);
-				foreach (var (oldPath, newPath) in files) {
-					if (FileUtility.IsEqualFileName(parent, oldPath))
-						item.DependentUpon = Path.GetFileName(newPath);
-				}
-			}
+			(project as MSBuildBasedProject)?.FollowRenamedFiles(files);
 		}
 
-		public void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false)
+		public void DeleteItem(string sourcePath, bool isDirectory, Action<string> deleted)
 		{
-			// First, as the recycle bin can refuse: then the file stays in the project too.
-			if (isDirectory ? Directory.Exists(sourcePath) : File.Exists(sourcePath)) {
-				if (!wasMoved)
-					RecycleBin.Delete(sourcePath, isDirectory);
-				else if (isDirectory)
-					Directory.Delete(sourcePath, recursive: true);
-				else
-					File.Delete(sourcePath);
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
+			var paths = isDirectory ? [sourcePath] : GetDependentFiles(sourcePath).Prepend(sourcePath).ToArray();
+			CheckCanSave(project, [sourcePath]);
+			ExceptionDispatchInfo? failure = null;
+			foreach (var path in paths) {
+				try {
+					if (Exists(path))
+						RecycleBin.Delete(path, isDirectory);
+					deleted(path);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException) {
+					failure ??= ExceptionDispatchInfo.Capture(ex);
+					if (path == sourcePath)
+						break; // the others stay too
+				}
 			}
 
-			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
-			if (project != null) {
+			// What is gone, which can also be a part of a folder that could not be deleted.
+			if (project != null && (failure == null || isDirectory || !Exists(sourcePath))) {
 				foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
-					var itemPath = item.FileName.ToString();
-					var matches = isDirectory
-						? FileUtility.IsBaseDirectory(sourcePath, itemPath)
-						: string.Equals(itemPath, sourcePath, StringComparison.OrdinalIgnoreCase);
-					if (matches)
+					if (paths.Any(path => IsAt(item, path, isDirectory)) && !Exists(item.FileName))
 						project.Items.Remove(item);
 				}
+				if (failure != null && !isDirectory)
+					FollowRenamedFiles(project, [(sourcePath, null)]);
 				KeepEmptiedFolder(project, sourcePath);
 				SaveChanges([project]);
 			}
+			failure?.Throw();
+
+			static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 		}
 
 		/// <summary>The project whose folder the folder is in; that of the innermost one, as projects can lie in each other.</summary>

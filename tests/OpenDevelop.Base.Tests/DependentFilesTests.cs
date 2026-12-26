@@ -51,4 +51,24 @@ public class DependentFilesTests
 		Assert.Equal("Main.cs", DependentUponOf(@"Views\Main.Designer.cs"));
 		Assert.Equal("Form1.cs", DependentUponOf("Form1.Designer.cs")); // of the form in the other folder
 	}
+
+	[Fact]
+	public void AMovedFormKeepsItsFilesAndAFileAloneDoesNot()
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		string At(string name) => Path.Combine(directory, name);
+		var root = ProjectRootElement.Create(new ProjectCollection());
+		// The items are at their new paths already.
+		var designer = root.AddItem("Compile", @"Sub\Form11.Designer.cs", [new("DependentUpon", "Form1.cs")]);
+		var alone = root.AddItem("Compile", @"Sub\Window1.xaml.cs", [new("DependentUpon", "Window1.xaml")]);
+		var left = root.AddItem("EmbeddedResource", "Gone.resx", [new("DependentUpon", "Gone.cs")]);
+
+		MSBuildBasedProject.FollowRenamedFiles(root, directory, [
+			(At("Form1.cs"), At("Sub/Form11.cs")), (At("Form1.Designer.cs"), At("Sub/Form11.Designer.cs")),
+			(At("Window1.xaml.cs"), At("Sub/Window1.xaml.cs")), (At("Gone.cs"), null!)]);
+
+		Assert.Equal("Form11.cs", designer.Metadata.Single().Value);
+		Assert.Empty(alone.Metadata);
+		Assert.Empty(left.Metadata);
+	}
 }

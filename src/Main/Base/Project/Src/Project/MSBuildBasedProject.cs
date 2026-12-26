@@ -1613,8 +1613,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// Files were renamed, and the items with their paths follow already. This changes what else names them: the DependentUpon
-		/// of other items, and the <c>Update</c> elements of files that a wildcard brings.
+		/// Files were renamed or moved, and the items with their paths follow already. This changes what else names them: the
+		/// DependentUpon of items, and the <c>Update</c> elements of files that a wildcard brings. A new path of null is a deleted
+		/// file. An item does not depend any more on a file that is gone or in another folder.
 		/// </summary>
 		public void FollowRenamedFiles(IReadOnlyList<(string OldPath, string NewPath)> files)
 		{
@@ -1624,20 +1625,37 @@ namespace ICSharpCode.SharpDevelop.Project
 		internal static void FollowRenamedFiles(ProjectRootElement root, string directory, IReadOnlyList<(string OldPath, string NewPath)> files)
 		{
 			static string FullPath(string directory, string path) => Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(path).Replace('\\', Path.DirectorySeparatorChar)));
+			static bool IsSameFolder(string path, string otherPath) => FileUtility.IsEqualFileName(Path.GetDirectoryName(path), Path.GetDirectoryName(otherPath));
 			static string WithName(string path, string newPath) => path.Substring(0, path.LastIndexOfAny(new[] { '\\', '/' }) + 1) + MSBuildInternals.Escape(Path.GetFileName(newPath));
 			foreach (var item in root.Items) {
 				string include = string.IsNullOrEmpty(item.Update) ? item.Include : item.Update;
 				if (string.IsNullOrEmpty(include) || include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) >= 0)
 					continue;
-				string itemPath = FullPath(directory, include);
-				var dependentUpon = item.Metadata.FirstOrDefault(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, "DependentUpon") && m.Value.Length > 0 && m.Value.IndexOf('$') < 0 && m.Value.IndexOf('%') < 0);
-				string parentPath = dependentUpon == null ? null : FullPath(Path.GetDirectoryName(itemPath), dependentUpon.Value);
+				string itemPath = FullPath(directory, include), oldItemPath = itemPath;
 				foreach (var (oldPath, newPath) in files) {
-					if (!string.IsNullOrEmpty(item.Update) && FileUtility.IsEqualFileName(itemPath, oldPath))
-						item.Update = WithName(include, newPath);
-					if (parentPath != null && FileUtility.IsEqualFileName(parentPath, oldPath))
-						dependentUpon.Value = WithName(dependentUpon.Value, newPath);
+					if (newPath == null)
+						continue;
+					if (string.IsNullOrEmpty(item.Update) ? FileUtility.IsEqualFileName(itemPath, newPath) : FileUtility.IsEqualFileName(itemPath, oldPath)) {
+						(oldItemPath, itemPath) = (oldPath, newPath);
+						if (!string.IsNullOrEmpty(item.Update))
+							item.Update = IsSameFolder(oldPath, newPath) ? WithName(include, newPath) : MSBuildInternals.Escape(FileUtility.GetRelativePath(directory, newPath));
+						break;
+					}
 				}
+				var dependentUpon = item.Metadata.FirstOrDefault(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, "DependentUpon") && m.Value.Length > 0 && m.Value.IndexOf('$') < 0 && m.Value.IndexOf('%') < 0);
+				if (dependentUpon == null)
+					continue;
+				string oldParentPath = FullPath(Path.GetDirectoryName(oldItemPath), dependentUpon.Value), parentPath = oldParentPath;
+				foreach (var (oldPath, newPath) in files) {
+					if (FileUtility.IsEqualFileName(oldParentPath, oldPath)) {
+						parentPath = newPath;
+						break;
+					}
+				}
+				if (parentPath == null || !IsSameFolder(itemPath, parentPath) && !(IsSameFolder(oldItemPath, itemPath) && IsSameFolder(oldParentPath, parentPath)))
+					item.RemoveChild(dependentUpon);
+				else if (parentPath != oldParentPath && !FileUtility.IsEqualFileName(Path.GetFileName(parentPath), Path.GetFileName(oldParentPath)))
+					dependentUpon.Value = WithName(dependentUpon.Value, parentPath);
 			}
 		}
 
