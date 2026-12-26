@@ -99,8 +99,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 			var tabs = All<System.Windows.Controls.Primitives.ToggleButton>(area).Where(tab => tab.IsVisible && tab.Content is System.Windows.Shapes.Shape).ToArray();
 			return JsonSerializer.Serialize(new { success = true, open = area.PropertyName, kind = area.Editor.Model.Kind, color = BrushEditModel.FormatColor(area.Editor.Model.SelectedColor),
+				isSet = grid.Properties.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == area.PropertyName)?.IsDefaultValue == false,
 				selectedStop = area.Editor.Model.SelectedStop, tabs = tabs.Select(tab => (string)tab.ToolTip).ToArray(), tab = tabs.FirstOrDefault(tab => tab.IsChecked == true)?.ToolTip as string,
 				shown = area.IsVisible, height = area.ActualHeight, width = area.ActualWidth, padWidth = grid.ActualWidth });
+		}
+
+		[DevFlowAction("od.property-pad.columns", Description = "Where the values of the Properties pad's rows begin and where the grip is that moves this line, from the left of the pad")]
+		public static string Columns()
+		{
+			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
+			grid.UpdateLayout();
+			var value = All<Border>(grid).FirstOrDefault(border => border.Name == "PART_Editor" && border.IsVisible);
+			var grip = grid.Template.FindName("PART_DragThumb", grid) as FrameworkElement;
+			return JsonSerializer.Serialize(new { success = value != null && grip != null, line = value?.TranslatePoint(default, grid).X, grip = grip?.TranslatePoint(new Point(grip.ActualWidth / 2, 0), grid).X });
 		}
 
 		// The grid creates only the categories in view.

@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
+using Xceed.Wpf.Toolkit.PropertyGrid.Commands;
 using Xceed.Wpf.Toolkit.PropertyGrid.Converters;
 
 namespace ICSharpCode.SharpDevelop.Gui;
@@ -33,8 +34,20 @@ static class PropertyPadLook
 			if (e.PropertyItem is not PropertyItem item) return;
 			FitCells(item.Editor);
 			// Some rows get their editor later.
-			item.Loaded += (_, _) => FitCells(item.Editor);
+			item.Loaded += (_, _) => {
+				FitCells(item.Editor);
+				MarkWhatAnEditorSet(item);
+			};
 		};
+	}
+
+	/// <summary>A gradient or a reference to a resource has no text to type, so its row is read-only, and for the grid such a row has no value of its own.</summary>
+	static void MarkWhatAnEditorSet(PropertyItem item)
+	{
+		if (item.PropertyDescriptor is not { IsReadOnly: true } property || !property.CanResetValue(item.Instance)) return;
+		item.IsDefaultValue = false;
+		if (item.CommandBindings.Count == 0)
+			item.CommandBindings.Add(new CommandBinding(PropertyItemCommands.ResetValue, (_, _) => property.ResetValue(item.Instance), (_, e) => e.CanExecute = true));
 	}
 
 	/// <summary>The headers of the categories, for the items control of a grid whose template is applied.</summary>
@@ -42,6 +55,23 @@ static class PropertyPadLook
 	{
 		rows.GroupStyle.Clear();
 		rows.GroupStyle.Add(new GroupStyle { ContainerStyleSelector = (StyleSelector)grid.FindResource("CategoryStyles") });
+	}
+
+	/// <summary>The button of the search box, for a grid whose template is applied: the grid's own look has fixed colors of a light theme.</summary>
+	public static void PrepareSearchBox(PropertyGrid grid)
+	{
+		if (grid.Template.FindName("_txtFilter", grid) is FrameworkElement { Parent: Panel panel })
+			foreach (var button in panel.Children.OfType<Button>()) button.Style = (Style)grid.FindResource("FlatButton");
+	}
+
+	/// <summary>The grip between names and values, for a grid whose template is applied. The grid places it for rows with a margin, which these do not have.</summary>
+	public static void PrepareGrip(PropertyGrid grid)
+	{
+		if (grid.Template.FindName("PART_DragThumb", grid) is not Thumb grip) return;
+		void Place() => grip.Margin = new Thickness(grid.NameColumnWidth - grip.Width / 2, 0, 0, 0);
+		// The grid lives as long as the pad.
+		DependencyPropertyDescriptor.FromProperty(PropertyGrid.NameColumnWidthProperty, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Place());
+		Place();
 	}
 
 	/// <summary>The Events view, for the items control of a grid whose template is applied: rows and headers like those of the

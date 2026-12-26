@@ -1,0 +1,118 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+
+using Xceed.Wpf.Toolkit.PropertyGrid;
+
+namespace ICSharpCode.SharpDevelop.Gui;
+
+/// <summary>
+/// The keys that every editor of the Properties pad has in common, whichever designer or toolkit made it: Escape takes back what
+/// is typed, after Enter the user goes on in the same box, though the designer's answer builds the rows anew, and the arrows go
+/// from a check box to the next row.
+/// </summary>
+sealed class PropertyPadKeys
+{
+	readonly PropertyGrid grid;
+	TextBox? box;
+	string before = "";
+	(Func<DependencyObject?> Find, TextBox Old, DateTime Until)? resume;
+
+	PropertyPadKeys(PropertyGrid grid) => this.grid = grid;
+
+	public static void Attach(PropertyGrid grid)
+	{
+		var keys = new PropertyPadKeys(grid);
+		grid.GotKeyboardFocus += (_, e) => {
+			keys.box = e.NewFocus as TextBox;
+			keys.before = keys.box?.Text ?? "";
+		};
+		grid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(keys.OnKeyDown), handledEventsToo: true);
+	}
+
+	void OnKeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Enter && e.OriginalSource is TextBox { AcceptsReturn: false } typed) {
+			before = typed.Text;
+			if (FindAgain(typed) is { } find) {
+				if (resume == null) grid.LayoutUpdated += OnLayoutUpdated;
+				// The answer of a designer in a process of its own takes a moment.
+				resume = (find, typed, DateTime.UtcNow.AddSeconds(5));
+			}
+		} else if (e.Key == Key.Escape && !e.Handled && e.OriginalSource == box && box is { IsReadOnly: false } && box.Text != before) {
+			box.Text = before;
+			// Nothing is left to commit when the focus goes.
+			box.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+			box.SelectAll();
+			e.Handled = true;
+		} else if (e.Key is Key.Up or Key.Down && !e.Handled && e.OriginalSource is CheckBox check && Ancestor<PropertyItem>(check) is { } item) {
+			e.Handled = FocusNeighbor(item, e.Key == Key.Down);
+		}
+	}
+
+	/// <summary>What finds the element that has the box after the rows are built anew; null for a box that takes care of itself.</summary>
+	Func<DependencyObject?>? FindAgain(TextBox box)
+	{
+		if (box.DataContext is EventItem { Name: var name }) return () => PropertyPadViewModel.FindEventRowElement(grid, name);
+		if (Ancestor<TextCategoryEditor>(box) is { } font && font.SizeBox.IsAncestorOf(box)) return () => Descendants<TextCategoryEditor>(grid).FirstOrDefault()?.SizeBox;
+		PropertyItem? top = null;
+		for (DependencyObject? parent = box; parent != null; parent = VisualTreeHelper.GetParent(parent))
+			if (parent is PropertyItem item) top = item;
+		if (top == null) return null;
+		var property = top.PropertyName;
+		return () => grid.Properties?.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == property)?.Editor;
+	}
+
+	void OnLayoutUpdated(object? sender, EventArgs e)
+	{
+		if (resume is not { } last) return;
+		var focused = Keyboard.FocusedElement as DependencyObject;
+		var isFree = focused is null or Window || focused == last.Old || focused is Visual visual && visual.IsAncestorOf(grid);
+		if (!isFree || DateTime.UtcNow > last.Until) {
+			// The user has gone on to something else, or no new row came.
+			Stop();
+			return;
+		}
+		if (last.Find() is not { } row || Descendants<TextBox>(row).FirstOrDefault() is not { IsVisible: true } next || next == last.Old || PresentationSource.FromVisual(next) == null) return;
+		Stop();
+		if (next.Focus()) next.SelectAll();
+
+		void Stop()
+		{
+			resume = null;
+			grid.LayoutUpdated -= OnLayoutUpdated;
+		}
+	}
+
+	bool FocusNeighbor(PropertyItem item, bool down)
+	{
+		double Top(PropertyItem row) => row.TranslatePoint(default, grid).Y;
+		var own = Top(item);
+		var rows = Descendants<PropertyItem>(grid).Where(row => row.IsVisible && row != item && (down ? Top(row) > own : Top(row) < own));
+		foreach (var row in down ? rows.OrderBy(Top) : rows.OrderByDescending(Top)) {
+			if (Descendants<Control>(row).FirstOrDefault(control => control is TextBoxBase or CheckBox or ComboBox or Button && control.Focusable && control.IsEnabled && control.IsVisible) is not { } editor) continue;
+			row.BringIntoView();
+			return editor.Focus();
+		}
+		return false;
+	}
+
+	static T? Ancestor<T>(DependencyObject? element) where T : DependencyObject
+	{
+		while (element != null && element is not T) element = VisualTreeHelper.GetParent(element);
+		return element as T;
+	}
+
+	internal static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+	{
+		if (parent is T self) yield return self;
+		for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+			foreach (var deeper in Descendants<T>(VisualTreeHelper.GetChild(parent, i))) yield return deeper;
+	}
+}

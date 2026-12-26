@@ -31,20 +31,26 @@ public sealed class BrushEditorPanel : StackPanel
 {
 	const double FieldHeight = 132;
 	const double SliderHeight = 18;
-	const double StopWidth = 10;
+	const double CellHeight = 20;
+	// With the margins of the area, the values stand in the column of the Properties pad's own values.
+	const double LabelWidth = 97;
+	// A pointer: a tip on the bar, and below it a field with the color of the stop.
+	const double PointerWidth = 11, PointerHeight = 16;
+	static readonly Geometry pointerShape = Geometry.Parse("M5.5,0.5 L10.5,5.5 V15.5 H0.5 V5.5 Z");
+	static readonly Geometry sidePointerShape = Geometry.Parse("M0.5,5.5 L6.5,0.5 V10.5 Z");
+	static readonly Geometry closedArrow = Geometry.Parse("M 5 0 L 9 4 L 5 8 Z"), openArrow = Geometry.Parse("M 3 2 L 11 2 L 7 6 Z");
 
 	readonly BrushEditModel model;
 	readonly bool colorOnly;
 	readonly Color initialColor;
 	readonly ToggleButton noBrushTab, solidTab, gradientTab, imageTab, resourcesTab;
 	readonly ListBox resources = new() { MaxHeight = 200 };
-	readonly ComboBox imageSource = new() { IsEditable = true, Margin = new Thickness(0, 0, 0, 4) };
+	readonly ComboBox imageSource = new() { IsEditable = true };
 	readonly ComboBox imageStretch = new();
 	readonly StackPanel imagePanel = new();
-	readonly StackPanel imageSourceRow = new();
-	readonly StackPanel transformPanel = new() { Margin = new Thickness(0, 8, 0, 0) };
-	readonly WrapPanel transformButtons = new();
-	readonly TextBlock transformSummary = new() { Margin = new Thickness(0, 4, 0, 0), Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis };
+	readonly FrameworkElement imageSourceRow;
+	readonly StackPanel transformPanel = new();
+	readonly Button transform = new(), relativeTransform = new();
 	readonly ComboBox tileMode = new() { ItemsSource = BrushEditModel.TileModeValues };
 	readonly ComboBox alignmentX = new() { ItemsSource = BrushEditModel.AlignmentXValues };
 	readonly ComboBox alignmentY = new() { ItemsSource = BrushEditModel.AlignmentYValues };
@@ -54,25 +60,25 @@ public sealed class BrushEditorPanel : StackPanel
 	readonly ComboBox viewboxUnits = new() { ItemsSource = BrushEditModel.MappingModeValues };
 	bool showImage;
 	bool showResources;
-	readonly RadioButton linear = new() { Content = DesignerText.Get("Designer.Brush.Linear", "Linear"), GroupName = "gradientKind", Margin = new Thickness(0, 0, 8, 0) };
-	readonly RadioButton radial = new() { Content = DesignerText.Get("Designer.Brush.Radial", "Radial"), GroupName = "gradientKind", Margin = new Thickness(0, 0, 8, 0) };
-	readonly Border gradientBar = new() { Height = SliderHeight, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
-	readonly Canvas stopLayer = new() { Height = 14, Background = Brushes.Transparent };
-	readonly TextBox offsetBox = new() { Width = 50 };
+	readonly ToggleButton linear = Choice(DesignerText.Get("Designer.Brush.Linear", "Linear")), radial = Choice(DesignerText.Get("Designer.Brush.Radial", "Radial"));
+	readonly Border gradientBar = new() { Height = SliderHeight, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1), Margin = new Thickness(6, 0, 6, 0) };
+	readonly Canvas stopLayer = new() { Height = PointerHeight, Background = Brushes.Transparent, Margin = new Thickness(6, 0, 6, 0) };
+	readonly TextBox offsetBox = new();
 	readonly Rectangle svField = new();
 	FrameworkElement field = null!;
-	readonly Ellipse svMarker = new() { Width = 10, Height = 10, Stroke = Brushes.White, StrokeThickness = 2, IsHitTestVisible = false };
-	readonly Slider hue = new() { Orientation = Orientation.Vertical, Minimum = 0, Maximum = 360, Height = FieldHeight, IsDirectionReversed = true, Margin = new Thickness(4, 0, 0, 0) };
+	// Two rings, so that it shows on every color.
+	readonly Grid svMarker = new() { Width = 12, Height = 12, Children = { new Ellipse { Stroke = Brushes.Black, StrokeThickness = 1 }, new Ellipse { Stroke = Brushes.White, StrokeThickness = 2, Margin = new Thickness(1) } } };
+	readonly Path huePointer = new() { Data = sidePointerShape, StrokeThickness = 1, IsHitTestVisible = false };
 	readonly TextBox red = new(), green = new(), blue = new(), alpha = new();
-	readonly TextBox hueBox = new() { Width = 44 }, saturationBox = new() { Width = 44 }, brightnessBox = new() { Width = 44 };
+	readonly TextBox hueBox = new(), saturationBox = new(), brightnessBox = new();
 	(string, string, string) displayedHsb;
 	readonly TextBox hex = new() { MinWidth = 74 };
-	readonly Border initialChip = new() { Width = 26, Height = 18, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
-	readonly Border currentChip = new() { Width = 26, Height = 18, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
-	readonly TextBox opacity = new() { Width = 60 };
-	readonly TextBox start = new() { Width = 80 }, end = new() { Width = 80 }, center = new() { Width = 80 }, origin = new() { Width = 80 }, radius = new() { Width = 80 };
-	readonly ComboBox mapping = new() { MinWidth = 110, ItemsSource = new[] { "RelativeToBoundingBox", "Absolute" } };
-	readonly ComboBox spread = new() { MinWidth = 110, ItemsSource = new[] { "Pad", "Reflect", "Repeat" } };
+	readonly Border initialChip = new() { Width = 26, Height = CellHeight, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
+	readonly Border currentChip = new() { Width = 26, Height = CellHeight, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
+	readonly TextBox opacity = new();
+	readonly TextBox start = new(), end = new(), center = new(), origin = new(), radius = new();
+	readonly ComboBox mapping = new() { ItemsSource = new[] { "RelativeToBoundingBox", "Absolute" } };
+	readonly ComboBox spread = new() { ItemsSource = new[] { "Pad", "Reflect", "Repeat" } };
 	readonly FrameworkElement gradientPanel, colorPanel, advancedPanel;
 	readonly Grid linearRows, radialRows;
 	FrameworkElement hsbRow = null!;
@@ -80,9 +86,12 @@ public sealed class BrushEditorPanel : StackPanel
 	static bool advancedOpen;
 	bool syncing;
 	int draggedStop = -1;
+	// Where the pointer took the stop, from its middle, and where it was then. A click alone moves nothing.
+	double grabbed, pressedAt;
+	bool dragging;
 	string settled;
 
-	readonly ToggleButton eyedropperToggle = new() { Content = DesignerText.Get("Designer.Brush.Pick", "Pick"), Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(4, 0, 4, 0), ToolTip = DesignerText.Get("Designer.Brush.PickColor", "Pick a color from the design") };
+	readonly ToggleButton eyedropperToggle = new() { Content = DesignerText.Get("Designer.Brush.Pick", "Pick"), Margin = new Thickness(6, 0, 6, 0), Padding = new Thickness(4, 0, 4, 0), ToolTip = DesignerText.Get("Designer.Brush.PickColor", "Pick a color from the design") };
 	readonly Image eyedropperFrame = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, Cursor = Cursors.Cross, Margin = new Thickness(0, 4, 0, 0) };
 	BitmapSource? designFrame;
 
@@ -117,16 +126,12 @@ public sealed class BrushEditorPanel : StackPanel
 		foreach (var (tab, kind) in new[] { (noBrushTab, BrushKinds.NoBrush), (solidTab, BrushKinds.Solid), (gradientTab, BrushKinds.Gradient), (imageTab, BrushKinds.Image), (resourcesTab, BrushKinds.Resource) })
 			if (kinds.HasFlag(kind)) tabs.Children.Add(tab);
 		if (tabs.Children.Count < 2) tabs.Visibility = Visibility.Collapsed;
-		imageSourceRow.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Brush.ImageSource", "Image source"), Margin = new Thickness(0, 0, 0, 2) });
-		imageSourceRow.Children.Add(imageSource);
+		imageSourceRow = Row(DesignerText.Get("Designer.Brush.ImageSource", "Image source"), imageSource);
 		imagePanel.Children.Add(imageSourceRow);
-		imagePanel.Children.Add(new TextBlock { Text = DesignerText.Menu("Stretch"), Margin = new Thickness(0, 0, 0, 2) });
-		imagePanel.Children.Add(imageStretch);
-		foreach (var (label, control) in new (string, FrameworkElement)[] { (DesignerText.Get("Designer.Brush.TileMode", "Tile mode"), tileMode), (DesignerText.Menu("Horizontal Alignment"), alignmentX), (DesignerText.Menu("Vertical Alignment"), alignmentY),
-			(DesignerText.Get("Designer.Brush.TileSize", "Tile size") + " (Viewport)", viewport), ("ViewportUnits", viewportUnits), (DesignerText.Get("Designer.Brush.ImageRegion", "Image region") + " (Viewbox)", viewbox), ("ViewboxUnits", viewboxUnits) }) {
-			imagePanel.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 6, 0, 2) });
-			imagePanel.Children.Add(control);
-		}
+		foreach (var (label, control, note) in new (string, FrameworkElement, string?)[] { (DesignerText.Menu("Stretch"), imageStretch, null), (DesignerText.Get("Designer.Brush.TileMode", "Tile mode"), tileMode, null),
+			(DesignerText.Menu("Horizontal Alignment"), alignmentX, null), (DesignerText.Menu("Vertical Alignment"), alignmentY, null),
+			(DesignerText.Get("Designer.Brush.TileSize", "Tile size"), viewport, "Viewport"), ("ViewportUnits", viewportUnits, null), (DesignerText.Get("Designer.Brush.ImageRegion", "Image region"), viewbox, "Viewbox"), ("ViewboxUnits", viewboxUnits, null) })
+			imagePanel.Children.Add(Row(label, control, note));
 		void TileCombo(ComboBox box, string name) => box.SelectionChanged += (_, _) => { if (!syncing && box.SelectedItem is string chosen) Change(() => model.SetTileSetting(name, chosen)); };
 		void TileText(TextBox box, string name) => box.LostKeyboardFocus += (_, _) => { if (!syncing) Change(() => model.SetTileSetting(name, box.Text)); };
 		TileCombo(tileMode, "TileMode"); TileCombo(alignmentX, "AlignmentX"); TileCombo(alignmentY, "AlignmentY");
@@ -167,17 +172,33 @@ public sealed class BrushEditorPanel : StackPanel
 				Change(() => model.SelectedColor = picked);
 			e.Handled = true;
 		};
-		foreach (var (label, which) in new[] { (DesignerText.Get("Designer.Brush.Transform", "Transform") + "...", "Transform"), (DesignerText.Get("Designer.Brush.RelativeTransform", "Relative transform") + "...", "RelativeTransform") }) {
-			var open = new Button { Content = label, Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2), ToolTip = which == "Transform"
-				? "Transform the brush in the element's own coordinates" : "Transform the brush relative to the element's bounds" };
+		foreach (var (label, open, which) in new[] { (DesignerText.Get("Designer.Brush.Transform", "Transform"), transform, "Transform"), (DesignerText.Get("Designer.Brush.RelativeTransform", "Relative transform"), relativeTransform, "RelativeTransform") }) {
 			open.Click += (_, _) => EditTransform(which);
-			transformButtons.Children.Add(open);
+			transformPanel.Children.Add(Row(label, open));
 		}
-		transformPanel.Children.Add(transformButtons);
-		transformPanel.Children.Add(transformSummary);
 		Children.Add(advancedPanel);
 		Children.Add(transformPanel);
+		foreach (var cell in new Control[] { imageSource, imageStretch, tileMode, alignmentX, alignmentY, viewport, viewportUnits, viewbox, viewboxUnits, offsetBox, red, green, blue, alpha, hueBox, saturationBox, brightnessBox,
+			hex, opacity, start, end, center, origin, radius, mapping, spread, transform, relativeTransform, linear, radial, eyedropperToggle }) FitCell(cell);
+		KeyDown += (_, e) => {
+			if (e.Key != Key.Escape || e.OriginalSource is not TextBox box) return;
+			var typed = box.Text;
+			Refresh();
+			// With nothing to take back, the key is for the dialog.
+			if (box.Text == typed) return;
+			box.SelectAll();
+			e.Handled = true;
+		};
 		Refresh();
+	}
+
+	static void FitCell(Control cell)
+	{
+		(cell.Height, cell.MinHeight, cell.VerticalContentAlignment) = (CellHeight, 0, VerticalAlignment.Center);
+		if (cell is not ComboBox && cell.Padding == default) cell.Padding = new Thickness(2, 0, 2, 0);
+		cell.SetResourceReference(Control.BorderBrushProperty, "Border");
+		cell.SetResourceReference(Control.BackgroundProperty, "ControlBackground");
+		cell.SetResourceReference(Control.ForegroundProperty, "Foreground");
 	}
 
 	/// <summary>A change of the model is complete: a click, a typed value, the end of a drag.</summary>
@@ -216,45 +237,59 @@ public sealed class BrushEditorPanel : StackPanel
 
 	static ToggleButton Tab(string name, Shape glyph)
 	{
-		// The glyphs follow the theme like text.
-		glyph.SetBinding(Shape.StrokeProperty, new Binding { RelativeSource = new RelativeSource(RelativeSourceMode.Self), Path = new PropertyPath(TextElement.ForegroundProperty) });
+		LikeText(glyph, Shape.StrokeProperty);
 		glyph.HorizontalAlignment = HorizontalAlignment.Center;
 		glyph.SnapsToDevicePixels = true;
 		return new ToggleButton { Content = glyph, ToolTip = name, Padding = new Thickness(0, 3, 0, 3) };
 	}
 
+	/// <summary>Glyphs follow the theme like text.</summary>
+	static void LikeText(Shape glyph, DependencyProperty brush)
+		=> glyph.SetBinding(brush, new Binding { RelativeSource = new RelativeSource(RelativeSourceMode.Self), Path = new PropertyPath(TextElement.ForegroundProperty) });
+
+	static ToggleButton Choice(string text) => new() { Content = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center }, ToolTip = text };
+
+	static Button GlyphButton(string toolTip, string shape, Action action)
+	{
+		var glyph = new Path { Data = Geometry.Parse(shape), StrokeThickness = 1.2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+		LikeText(glyph, Shape.StrokeProperty);
+		var button = new Button { Content = glyph, Width = 24, ToolTip = toolTip };
+		button.Click += (_, _) => action();
+		FitCell(button);
+		return button;
+	}
+
 	FrameworkElement BuildGradientPanel()
 	{
-		linear.Checked += (_, _) => { if (!syncing) Change(() => model.SetKind(BrushEditModel.LinearKind)); };
-		radial.Checked += (_, _) => { if (!syncing) Change(() => model.SetKind(BrushEditModel.RadialKind)); };
-		var reverse = new Button { Content = "⇄", MinWidth = 22, ToolTip = DesignerText.Get("Designer.Brush.ReverseStops", "Reverse the gradient stops") };
-		reverse.Click += (_, _) => Change(model.Reverse);
-		var previous = new Button { Content = "◀", Width = 22, ToolTip = DesignerText.Get("Designer.Brush.PreviousStop", "Select the previous gradient stop"), Margin = new Thickness(6, 0, 0, 0) };
-		previous.Click += (_, _) => Change(() => model.SelectPreviousStop());
-		var next = new Button { Content = "▶", Width = 22, ToolTip = DesignerText.Get("Designer.Brush.NextStop", "Select the next gradient stop") };
-		next.Click += (_, _) => Change(() => model.SelectNextStop());
-		var kinds = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-		kinds.Children.Add(linear);
-		kinds.Children.Add(radial);
-		kinds.Children.Add(reverse);
-		kinds.Children.Add(previous);
-		kinds.Children.Add(next);
+		Click(linear, () => Change(() => model.SetKind(BrushEditModel.LinearKind)));
+		Click(radial, () => Change(() => model.SetKind(BrushEditModel.RadialKind)));
+		var steps = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 0), Children = {
+			GlyphButton(DesignerText.Get("Designer.Brush.ReverseStops", "Reverse the gradient stops"), "M1,3 H12 M9.5,0.5 L12,3 L9.5,5.5 M12,8 H1 M3.5,5.5 L1,8 L3.5,10.5", () => Change(model.Reverse)),
+			GlyphButton(DesignerText.Get("Designer.Brush.PreviousStop", "Select the previous gradient stop"), "M5,0.5 L0.5,5 L5,9.5", () => Change(() => model.SelectPreviousStop())),
+			GlyphButton(DesignerText.Get("Designer.Brush.NextStop", "Select the next gradient stop"), "M0.5,0.5 L5,5 L0.5,9.5", () => Change(() => model.SelectNextStop()))
+		} };
+		DockPanel.SetDock(steps, Dock.Right);
+		var kinds = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { steps, new UniformGrid { Rows = 1, Children = { linear, radial } } } };
 
-		// Clicking the bar adds a stop there; the thumbs below it move or, dragged down off the
+		// Clicking the bar adds a stop there; the pointers below it move or, dragged down off the
 		// slider, remove a stop.
 		gradientBar.MouseLeftButtonDown += (_, e) => Change(() => model.AddStop(e.GetPosition(gradientBar).X / Math.Max(1, gradientBar.ActualWidth)));
 		gradientBar.SizeChanged += (_, _) => LayoutStops();
 		stopLayer.MouseMove += (_, e) => {
 			if (draggedStop < 0 || e.LeftButton != MouseButtonState.Pressed)
 				return;
-			var position = e.GetPosition(gradientBar);
-			Drag(() => model.SetStopOffset(draggedStop, position.X / Math.Max(1, gradientBar.ActualWidth)));
+			var x = e.GetPosition(gradientBar).X;
+			if (!dragging && Math.Abs(x - pressedAt) < 2)
+				return;
+			dragging = true;
+			Drag(() => model.SetStopOffset(draggedStop, (x - grabbed) / Math.Max(1, gradientBar.ActualWidth)));
 			draggedStop = model.SelectedStop;
 		};
 		stopLayer.MouseLeftButtonUp += (_, e) => {
 			if (draggedStop >= 0 && e.GetPosition(stopLayer).Y > stopLayer.ActualHeight + 20)
 				Change(() => model.RemoveStop(draggedStop));
 			draggedStop = -1;
+			dragging = false;
 			stopLayer.ReleaseMouseCapture();
 			Settle();
 		};
@@ -276,7 +311,7 @@ public sealed class BrushEditorPanel : StackPanel
 		// Saturation runs left to right over the pure hue, value top to bottom.
 		var white = new LinearGradientBrush(Colors.White, Color.FromArgb(0, 255, 255, 255), 0);
 		var black = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Colors.Black, 90);
-		var picker = new Grid { Height = FieldHeight, ClipToBounds = true, Cursor = Cursors.Cross };
+		var picker = new Grid { Height = FieldHeight, Cursor = Cursors.Cross };
 		picker.Children.Add(svField);
 		picker.Children.Add(new Rectangle { Fill = white, IsHitTestVisible = false });
 		picker.Children.Add(new Rectangle { Fill = black, IsHitTestVisible = false });
@@ -298,22 +333,26 @@ public sealed class BrushEditorPanel : StackPanel
 		var rainbow = new LinearGradientBrush { StartPoint = new Point(0, 1), EndPoint = new Point(0, 0) };
 		for (var i = 0; i <= 6; i++)
 			rainbow.GradientStops.Add(new GradientStop(FromHsv(i * 60, 1, 1, 255), i / 6.0));
-		hue.Background = rainbow;
-		hue.ValueChanged += (_, _) => {
-			if (syncing)
-				return;
-			currentHue = hue.Value;
+		LikeText(huePointer, Shape.FillProperty);
+		var hue = new Grid { Width = 24, Height = FieldHeight, Background = Brushes.Transparent, Margin = new Thickness(6, 0, 0, 0), Children = {
+			new Rectangle { Fill = rainbow, Width = 14, HorizontalAlignment = HorizontalAlignment.Left },
+			new Canvas { IsHitTestVisible = false, Children = { huePointer } }
+		} };
+		Canvas.SetLeft(huePointer, 15);
+		void PickHue(double y) => Drag(() => {
 			var (_, saturation, value) = ToHsv(model.SelectedColor);
-			Drag(() => model.SelectedColor = FromHsv(currentHue, saturation, value, model.SelectedColor.A));
-			if (Mouse.LeftButton != MouseButtonState.Pressed) Settle();
-		};
-		hue.LostMouseCapture += (_, _) => Settle();
+			currentHue = Math.Max(0, Math.Min(1, 1 - y / FieldHeight)) * 360;
+			model.SelectedColor = FromHsv(currentHue, saturation, value, model.SelectedColor.A);
+		});
+		hue.MouseLeftButtonDown += (_, e) => { hue.CaptureMouse(); PickHue(e.GetPosition(hue).Y); };
+		hue.MouseMove += (_, e) => { if (hue.IsMouseCaptured) PickHue(e.GetPosition(hue).Y); };
+		hue.MouseLeftButtonUp += (_, _) => { hue.ReleaseMouseCapture(); Settle(); };
 
 		foreach (var box in new[] { red, green, blue, alpha, hex }) {
 			box.LostFocus += (_, _) => CommitColorText(box);
 			box.KeyDown += (_, e) => { if (e.Key == Key.Enter) CommitColorText(box); };
 		}
-		var channels = new StackPanel { Width = 54, Margin = new Thickness(6, 0, 0, 0) };
+		var channels = new StackPanel { Width = 54, Margin = new Thickness(4, 0, 0, 0) };
 		foreach (var (label, box) in new[] { ("R", red), ("G", green), ("B", blue), ("A", alpha) }) {
 			var line = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
 			line.Children.Add(new TextBlock { Text = label, Width = 13, VerticalAlignment = VerticalAlignment.Center });
@@ -325,11 +364,10 @@ public sealed class BrushEditorPanel : StackPanel
 			box.LostFocus += (_, _) => CommitHsbText();
 			box.KeyDown += (_, e) => { if (e.Key == Key.Enter) CommitHsbText(); };
 		}
-		var hsb = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+		var hsb = new UniformGrid { Rows = 1, Height = CellHeight + 4 };
 		foreach (var (label, box) in new[] { ("H", hueBox), ("S", saturationBox), ("B", brightnessBox) }) {
-			hsb.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 3, 0) });
-			hsb.Children.Add(box);
-			box.Margin = new Thickness(0, 0, 8, 0);
+			var letter = new TextBlock { Text = label, Width = 18, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
+			hsb.Children.Add(new DockPanel { Children = { letter, box } });
 		}
 		var chips = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
 		DockPanel.SetDock(hex, Dock.Right);
@@ -396,33 +434,48 @@ public sealed class BrushEditorPanel : StackPanel
 		if (!colorOnly) panel.Children.Add(Row(DesignerText.Get("Designer.Brush.Opacity", "Opacity"), opacity));
 		panel.Children.Add(linearGrid);
 		panel.Children.Add(radialGrid);
-		var expander = new Expander { Header = DesignerText.Get("Designer.Brush.Advanced", "Advanced"), Content = panel, Margin = new Thickness(0, 4, 0, 0), IsExpanded = advancedOpen };
-		expander.Expanded += (_, _) => advancedOpen = true;
-		expander.Collapsed += (_, _) => advancedOpen = false;
-		return (expander, linearGrid, radialGrid);
+		var arrow = new Path { Width = 14, Height = 8, VerticalAlignment = VerticalAlignment.Center };
+		LikeText(arrow, Shape.FillProperty);
+		var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+		var header = new FrameworkElementFactory(typeof(Border));
+		header.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+		header.AppendChild(presenter);
+		var fold = new ToggleButton {
+			Template = new ControlTemplate(typeof(ToggleButton)) { VisualTree = header }, Height = CellHeight, Margin = new Thickness(-6, 4, 0, 0), IsChecked = advancedOpen,
+			Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { arrow, new TextBlock { Text = DesignerText.Get("Designer.Brush.Advanced", "Advanced"), Margin = new Thickness(2, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } } }
+		};
+		fold.SetResourceReference(Control.ForegroundProperty, "Foreground");
+		void Show()
+		{
+			arrow.Data = advancedOpen ? openArrow : closedArrow;
+			panel.Visibility = advancedOpen ? Visibility.Visible : Visibility.Collapsed;
+		}
+		fold.Checked += (_, _) => { advancedOpen = true; Show(); };
+		fold.Unchecked += (_, _) => { advancedOpen = false; Show(); };
+		Show();
+		return (new StackPanel { Children = { fold, panel } }, linearGrid, radialGrid);
 	}
 
 	static Grid Rows(params (string Label, FrameworkElement Editor)[] rows)
 	{
-		var grid = new Grid();
-		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(86) });
+		var grid = new Grid { Tag = rows };
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LabelWidth) });
 		grid.ColumnDefinitions.Add(new ColumnDefinition());
 		for (var i = 0; i < rows.Length; i++) {
-			grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-			var label = new TextBlock { Text = rows[i].Label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2) };
+			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(CellHeight + 4) });
+			var label = new TextBlock { Text = rows[i].Label, ToolTip = rows[i].Label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 4, 0) };
 			Grid.SetRow(label, i);
 			grid.Children.Add(label);
 		}
-		grid.Tag = rows;
 		return grid;
 	}
 
-	static FrameworkElement Row(string label, FrameworkElement editor)
+	static FrameworkElement Row(string label, FrameworkElement editor, string? propertyName = null)
 	{
-		var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-		panel.Children.Add(new TextBlock { Text = label, Width = 86, VerticalAlignment = VerticalAlignment.Center });
-		panel.Children.Add(editor);
-		return panel;
+		var grid = Rows((label, editor));
+		if (propertyName != null) ((TextBlock)grid.Children[0]).ToolTip = label + " (" + propertyName + ")";
+		Populate(grid);
+		return grid;
 	}
 
 	/// <summary>Moves the shared editors into the grid being shown (a WPF element has one parent).</summary>
@@ -434,8 +487,7 @@ public sealed class BrushEditorPanel : StackPanel
 			if (editor.Parent == grid)
 				continue;
 			(editor.Parent as Panel)?.Children.Remove(editor);
-			editor.Margin = new Thickness(0, 2, 0, 2);
-			editor.HorizontalAlignment = HorizontalAlignment.Left;
+			editor.VerticalAlignment = VerticalAlignment.Center;
 			Grid.SetRow(editor, i);
 			Grid.SetColumn(editor, 1);
 			grid.Children.Add(editor);
@@ -527,6 +579,7 @@ public sealed class BrushEditorPanel : StackPanel
 		var (_, s, v) = ToHsv(model.SelectedColor);
 		Canvas.SetLeft(svMarker, s * field.ActualWidth - svMarker.Width / 2);
 		Canvas.SetTop(svMarker, (1 - v) * FieldHeight - svMarker.Height / 2);
+		Canvas.SetTop(huePointer, (1 - currentHue / 360) * FieldHeight - 5.5);
 	}
 
 	/// <summary>Opens the transform editor over the brush's <c>Transform</c> or <c>RelativeTransform</c> and keeps an accepted, changed list.</summary>
@@ -572,7 +625,10 @@ public sealed class BrushEditorPanel : StackPanel
 			advancedPanel.Visibility = colorPanel.Visibility;
 			// Any brush with pixels of its own can carry transforms, wherever its other settings are shown.
 			transformPanel.Visibility = !colorOnly && !showResources && model.CanTransform ? Visibility.Visible : Visibility.Collapsed;
-			transformSummary.Text = DesignerText.Get("Designer.Brush.Transform", "Transform") + ": " + DescribeTransforms(model.Transform) + "   " + DesignerText.Get("Designer.Brush.RelativeTransform", "Relative transform") + ": " + DescribeTransforms(model.RelativeTransform);
+			foreach (var (open, ops, note) in new[] { (transform, model.Transform, "Transform the brush in the element's own coordinates"), (relativeTransform, model.RelativeTransform, "Transform the brush relative to the element's bounds") }) {
+				open.Content = new TextBlock { Text = DescribeTransforms(ops), TextTrimming = TextTrimming.CharacterEllipsis };
+				open.ToolTip = note + ": " + DescribeTransforms(ops);
+			}
 			linear.IsChecked = model.Kind == BrushEditModel.LinearKind;
 			radial.IsChecked = model.Kind == BrushEditModel.RadialKind;
 			linearRows.Visibility = model.Kind == BrushEditModel.LinearKind ? Visibility.Visible : Visibility.Collapsed;
@@ -583,7 +639,6 @@ public sealed class BrushEditorPanel : StackPanel
 			var (h, s, v) = ToHsv(color);
 			if (s > 0 && v > 0)
 				currentHue = h;
-			hue.Value = currentHue;
 			svField.Fill = new SolidColorBrush(FromHsv(currentHue, 1, 1, 255));
 			PlaceMarker();
 			red.Text = color.R.ToString(CultureInfo.InvariantCulture);
@@ -625,15 +680,16 @@ public sealed class BrushEditorPanel : StackPanel
 		var width = Math.Max(1, gradientBar.ActualWidth);
 		for (var i = 0; i < model.Stops.Count; i++) {
 			var index = i;
-			var thumb = new Border {
-				Width = StopWidth, Height = 14,
-				Background = new SolidColorBrush(model.Stops[i].Color),
-				BorderBrush = i == model.SelectedStop ? Brushes.DodgerBlue : Brushes.Gray,
-				BorderThickness = new Thickness(i == model.SelectedStop ? 2 : 1),
-				Cursor = Cursors.SizeWE
-			};
-			Canvas.SetLeft(thumb, model.Stops[i].Offset * width - StopWidth / 2);
+			var selected = i == model.SelectedStop;
+			var thumb = new Path { Data = pointerShape, Fill = new SolidColorBrush(model.Stops[i].Color), StrokeThickness = selected ? 2 : 1, Cursor = Cursors.SizeWE };
+			if (selected) thumb.SetResourceReference(Shape.StrokeProperty, "Selection");
+			else LikeText(thumb, Shape.StrokeProperty);
+			Canvas.SetLeft(thumb, model.Stops[i].Offset * width - PointerWidth / 2);
+			// The selected one is above its neighbors.
+			if (selected) Panel.SetZIndex(thumb, 1);
 			thumb.MouseLeftButtonDown += (_, e) => {
+				pressedAt = e.GetPosition(gradientBar).X;
+				grabbed = pressedAt - model.Stops[index].Offset * Math.Max(1, gradientBar.ActualWidth);
 				Drag(() => model.SelectStop(index));
 				draggedStop = index;
 				stopLayer.CaptureMouse();

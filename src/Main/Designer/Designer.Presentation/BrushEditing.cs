@@ -202,7 +202,7 @@ public static class BrushEditing
 	}
 }
 
-/// <summary>The brush editor as a dialog, for a pad that shows no editor area: the rows in alphabetical order or a search.</summary>
+/// <summary>The brush editor as a dialog, for a pad that shows no editor area: the rows in alphabetical order.</summary>
 public sealed class BrushEditorDialog : Window
 {
 	readonly BrushEditorPanel editor;

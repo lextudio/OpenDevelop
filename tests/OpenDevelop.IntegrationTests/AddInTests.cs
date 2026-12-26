@@ -2100,6 +2100,12 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
             Assert.True(typed.GetProperty("success").GetBoolean(), typed.ToString());
             Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "0.25", typed.ToString());
+            // The commit builds the rows anew, and the user goes on in the same box. Escape takes back what is typed.
+            Assert.True(typed.GetProperty("focused").GetBoolean(), typed.ToString());
+            typed = await _app.InvokeAsync("od.property-pad.type", "Opacity", "0.7", "Escape");
+            Assert.True(typed.GetProperty("box").GetString() == "0.25" && typed.GetProperty("value").GetString() == "0.25", typed.ToString());
+            var columns = await _app.InvokeAsync("od.property-pad.columns");
+            Assert.True(columns.GetProperty("success").GetBoolean() && Math.Abs(columns.GetProperty("line").GetDouble() - columns.GetProperty("grip").GetDouble()) < 1, columns.ToString());
 
             var saved = await _app.InvokeAsync("od.file.save", xamlPath);
             Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());

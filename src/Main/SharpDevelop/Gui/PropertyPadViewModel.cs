@@ -83,6 +83,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // the default look intact.
         propertyGrid.BorderThickness = new Thickness(0);
         PropertyPadLook.Prepare(propertyGrid);
+        PropertyPadKeys.Attach(propertyGrid);
         UpdateFilterWatermark();
         LocalizeCategories();
         SD.ResourceService.LanguageChanged += (_, _) => {

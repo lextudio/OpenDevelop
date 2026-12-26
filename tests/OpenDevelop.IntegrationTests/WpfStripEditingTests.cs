@@ -2574,6 +2574,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             var opened = await AreaAsync("Background", "", area => area.GetProperty("open").GetString() == "Background" && area.GetProperty("kind").GetString() == "LinearGradient");
             Assert.True(opened.GetProperty("shown").GetBoolean() && opened.GetProperty("width").GetDouble() > opened.GetProperty("padWidth").GetDouble() * 0.8, opened.ToString());
             Assert.Equal(5, opened.GetProperty("tabs").GetArrayLength());
+            // The mark of the row says that the element has a brush of its own.
+            Assert.True(opened.GetProperty("isSet").GetBoolean(), opened.ToString());
 
             // Each change goes to the page at once. The editor stays as it is, with its stop.
             await AreaAsync("", "select:1", area => area.GetProperty("selectedStop").GetInt32() == 1);

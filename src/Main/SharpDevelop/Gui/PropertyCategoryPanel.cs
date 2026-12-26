@@ -19,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// properties at once (<see cref="CategoryEditor"/>), or more than one, as the Text category of Visual Studio's XAML designers has;
 /// this panel shows each above the rows or in place of the first row it stands for, and hides those rows. A brush row that is open has its
 /// editor below it (<see cref="BrushArea"/>). The grid's own templates stay as they are, since the
-/// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show.
+/// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show, and the brush editor of the one that is open.
 /// </summary>
 sealed class PropertyCategoryPanel : Panel
 {
@@ -29,6 +29,8 @@ sealed class PropertyCategoryPanel : Panel
 		if (grid.Template?.FindName("PART_PropertyItemsControl", grid) is not ItemsControl rows || rows.ItemsPanel?.VisualTree?.Type == typeof(PropertyCategoryPanel))
 			return;
 		PropertyPadLook.PrepareCategories(grid, rows);
+		PropertyPadLook.PrepareSearchBox(grid);
+		PropertyPadLook.PrepareGrip(grid);
 		if (grid.Template.FindName("PART_EventsControl", grid) is ItemsControl events) PropertyPadLook.PrepareEvents(grid, events);
 		var original = rows.ItemsPanel;
 		var categories = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(PropertyCategoryPanel)));
@@ -67,7 +69,7 @@ sealed class PropertyCategoryPanel : Panel
 		};
 		AddHandler(BrushRowEditor.OpenEvent, new RoutedEventHandler((_, e) => {
 			// Without an answer the row opens its dialog.
-			if (IsSearching || e.OriginalSource is not BrushRowEditor row) return;
+			if (e.OriginalSource is not BrushRowEditor row) return;
 			e.Handled = true;
 			BrushArea.Toggle(row.PropertyName);
 		}));
@@ -126,7 +128,7 @@ sealed class PropertyCategoryPanel : Panel
 			editor.Visibility = IsSearching ? Visibility.Collapsed : Visibility.Visible;
 			ShowRows(editor, IsSearching || editor.RowsShown);
 		}
-		var next = IsSearching ? null : BrushArea.For(items);
+		var next = BrushArea.For(items);
 		if (brush?.Area is { } old && old != next?.Area) Remove(old);
 		if (next is { } shown && !extras.Contains(shown.Area)) Add(shown.Area);
 		brush = next;

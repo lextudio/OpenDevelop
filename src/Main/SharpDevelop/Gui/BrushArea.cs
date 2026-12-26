@@ -25,6 +25,7 @@ public sealed class BrushArea : Border
 	static string? open;
 	static BrushArea? current;
 
+	IInputElement? focused;
 	readonly string property, elements;
 	// What the designer has not shown yet. A quick user is ahead of it, and must not see an older brush come back.
 	readonly Queue<string> sent = new();
@@ -53,9 +54,10 @@ public sealed class BrushArea : Border
 		};
 		Editor.Margin = new Thickness(6, 4, 6, 6);
 		var close = new Button {
-			Content = "✕", Width = PropertyPadLook.CellHeight, Height = PropertyPadLook.CellHeight, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+			Content = "✕", Width = PropertyPadLook.CellHeight, Height = PropertyPadLook.CellHeight,
 			ToolTip = ResourceService.GetString("Global.CloseButtonText")
 		};
+		close.SetResourceReference(StyleProperty, "FlatButton");
 		close.Click += (_, _) => Toggle(property);
 		DockPanel.SetDock(close, Dock.Right);
 		var name = new TextBlock {
@@ -63,6 +65,13 @@ public sealed class BrushArea : Border
 			Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
 		};
 		Child = new StackPanel { Children = { new DockPanel { Children = { close, name } }, Editor } };
+
+		// A commit takes the area away for a moment, and the box in which the user goes on with it.
+		GotKeyboardFocus += (_, e) => focused = e.NewFocus;
+		LostKeyboardFocus += (_, _) => { if (PresentationSource.FromVisual(this) != null) focused = null; };
+		Loaded += (_, _) => {
+			if (focused != null && Keyboard.FocusedElement is null or Window) focused?.Focus();
+		};
 	}
 
 	public BrushEditorPanel Editor { get; }

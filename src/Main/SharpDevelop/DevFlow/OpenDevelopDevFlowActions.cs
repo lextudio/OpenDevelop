@@ -4128,8 +4128,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
-		[DevFlowAction("od.property-pad.type", Description = "Type into the editor of a Properties pad row, in the Events view the row of an event, as a keyboard does: select its text, then one character at a time with a pause in which the designer can answer, each sent to whatever has the focus by then, and Enter at the end. Reports the characters that found no text box in the pad (the row's editor was replaced while typing) and the row's value")]
-		public static async Task<string> TypeIntoPropertyPad(string propertyName, string text)
+		[DevFlowAction("od.property-pad.type", Description = "Type into the editor of a Properties pad row, in the Events view the row of an event, as a keyboard does: select its text, then one character at a time with a pause in which the designer can answer, each sent to whatever has the focus by then, and Enter at the end, or Escape with a third argument \"Escape\". Reports the characters that found no text box in the pad (the row's editor was replaced while typing) the row's value, the text of its box, and whether a box of the row has the focus afterwards")]
+		public static async Task<string> TypeIntoPropertyPad(string propertyName, string text, string lastKey = "Enter")
 		{
 			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
 			Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem Row() => grid.Properties.OfType<Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem>().FirstOrDefault(p => p.PropertyName == propertyName);
@@ -4157,10 +4157,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				await Task.Delay(400);
 			}
 			if (System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.TextBox last && grid.IsAncestorOf(last)) {
-				last.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, System.Windows.PresentationSource.FromVisual(last), 0, System.Windows.Input.Key.Enter) { RoutedEvent = System.Windows.UIElement.KeyDownEvent });
-				await Task.Delay(400);
+				last.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, System.Windows.PresentationSource.FromVisual(last), 0, Enum.Parse<System.Windows.Input.Key>(lastKey)) { RoutedEvent = System.Windows.UIElement.KeyDownEvent });
+				await Task.Delay(1500);
 			}
-			return JsonSerializer.Serialize(new { success = true, editor, lost, value = events ? Event()?.HandlerName : Convert.ToString(Row()?.Value, System.Globalization.CultureInfo.InvariantCulture) });
+			System.Windows.FrameworkElement now = events ? PropertyPadViewModel.FindEventRowElement(grid, propertyName) : Row()?.Editor;
+			return JsonSerializer.Serialize(new { success = true, editor, lost, box = now == null ? null : FindVisualDescendant<System.Windows.Controls.TextBox>(now)?.Text, focused = now?.IsKeyboardFocusWithin == true, value = events ? Event()?.HandlerName : Convert.ToString(Row()?.Value, System.Globalization.CultureInfo.InvariantCulture) });
 		}
 
 		[DevFlowAction("od.property-pad.selected-object", Description = "Report the shared Properties pad's actual live-bound SelectedObject (the Xceed grid's own property, not any pad-internal model) - proves whether the pad is really showing something for the currently active pad/view, e.g. after selecting a Projects pad node (regression cover for IHasPropertyContainer wiring)")]
