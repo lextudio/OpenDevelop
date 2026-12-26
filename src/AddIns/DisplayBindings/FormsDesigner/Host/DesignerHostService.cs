@@ -5024,8 +5024,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// once warm. The first menu compiles pipelines that no form needs. A 2 s budget for that one turned a
 		// working renderer into the outline-only fallback for the rest of the session. Give it its own budget - a
 		// first form and a first menu together still inside the client's 30 s - and if a timed-out readback does
-		// finish, treat it as slow rather than broken so later frames use the GPU.
-		if (encoding.Wait(warm ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(12))) {
+		// finish, treat it as slow rather than broken so later frames use the GPU. A control of a new kind, such as a
+		// calendar, can take some seconds too: meanwhile the last picture is better to look at than the outlines.
+		if (encoding.Wait(TimeSpan.FromSeconds(warm ? 5 : 12))) {
 			succeeded();
 			return encoding.Result;
 		}
@@ -5267,7 +5268,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		var pixels = new byte[checked(size.Width * size.Height * 4)];
 		for (var i = 0; i < pixels.Length; i += 4) { pixels[i] = SystemColors.Control.B; pixels[i + 1] = SystemColors.Control.G; pixels[i + 2] = SystemColors.Control.R; pixels[i + 3] = 255; }
-		PaintFallback(root, 0, 0, pixels, size.Width, size.Height);
+		// The form begins at the corner of the frame, wherever it would be on the screen.
+		PaintFallback(root, -root.Left, -root.Top, pixels, size.Width, size.Height);
 		return new DesignerRenderFrame { Sequence = Interlocked.Increment(ref frameSequence), Width = size.Width, Height = size.Height, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(pixels),
 			IsTemporary = portableGpuReadbackUnavailable && !portableGpuReadbackFailed };
 	}
@@ -5280,7 +5282,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			var i = (yy * width + xx) * 4; var border = xx == x || yy == y || xx == right - 1 || yy == bottom - 1;
 			pixels[i] = border ? (byte)96 : control.BackColor.B; pixels[i + 1] = border ? (byte)96 : control.BackColor.G; pixels[i + 2] = border ? (byte)96 : control.BackColor.R; pixels[i + 3] = 255;
 		}
-		foreach (Control child in control.Controls) PaintFallback(child, x, y, pixels, width, height);
+		foreach (var child in DesignerControlPainter.BackToFront(control)) PaintFallback(child, x, y, pixels, width, height);
 	}
 
 	static void PaintControl(Control control, Graphics graphics)
