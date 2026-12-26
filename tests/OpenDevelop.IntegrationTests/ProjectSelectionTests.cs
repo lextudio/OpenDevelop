@@ -106,6 +106,17 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
         Assert.DoesNotContain("D.cs", File.ReadAllText(project));
         Assert.DoesNotContain("E.cs", File.ReadAllText(project));
         Assert.True(File.Exists(Path.Combine(folder, "C.cs")));
+
+        // The last file of a folder: the folder stays, named in the project. Deleted itself, it is gone from both.
+        await app.InvokeAsync("od.project-browser.click", "File", "Inner.cs");
+        await app.InvokeAsync("od.test.queue-dialog-answer", "question", "[\"yes\"]");
+        await PressDeleteAsync();
+        await WaitForAsync(() => !File.Exists(Path.Combine(folder, "Sub", "Inner.cs")) && File.ReadAllText(project).Contains("<Folder Include=\"Sub\\\"", StringComparison.Ordinal), () => File.ReadAllText(project));
+        await app.InvokeAsync("od.project-browser.click", "Folder", "Sub");
+        Assert.Equal(["Sub"], Names(await app.InvokeAsync("od.project-browser.selection")));
+        await app.InvokeAsync("od.test.queue-dialog-answer", "question", "[\"yes\"]");
+        await PressDeleteAsync();
+        await WaitForAsync(() => !Directory.Exists(Path.Combine(folder, "Sub")) && !File.ReadAllText(project).Contains("<Folder", StringComparison.Ordinal), () => File.ReadAllText(project));
     });
 
     // With the real mouse and keyboard, which the other tests go below of.

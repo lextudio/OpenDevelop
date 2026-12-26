@@ -65,6 +65,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			return ApplyFileNesting(items, projectFile, nestingProviders);
 		}
 
+		/// <summary>The paths, relative to the project, of the folders the project names, which are shown without a file too.</summary>
+		internal static IReadOnlyList<string> GetFolders(IProject project)
+		{
+			return ProjectFolders.Existing(project.Directory.ToString(), project.Items.CreateSnapshot()
+				.Where(item => item.ItemType == ItemType.Folder)
+				.Select(item => item.Include));
+		}
+
 		private static bool IsExcludedProjectPath(string path, string projectDirectory)
 		{
 			var relativePath = Path.GetRelativePath(projectDirectory, path);

@@ -1,0 +1,39 @@
+using System;
+using System.IO;
+using ICSharpCode.SharpDevelop.Services;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>Folders without a file in the Projects pad.</summary>
+public sealed class ProjectFoldersTests : IDisposable
+{
+	readonly string project = Directory.CreateTempSubdirectory("od-folders-").FullName;
+
+	public void Dispose() => Directory.Delete(project, true);
+
+	string At(params string[] parts) => Path.Combine([project, .. parts]);
+
+	[Fact]
+	public void NamedFolders_AreShownWhileTheyExist()
+	{
+		Directory.CreateDirectory(At("Sub", "Inner"));
+		Assert.Equal(["Sub", Path.Combine("Sub", "Inner")], ProjectFolders.Existing(project, ["Sub\\", "Sub\\Inner\\", "Sub/Inner", "Gone\\", "..\\", ".\\"]));
+	}
+
+	[Fact]
+	public void AFolderThatLostItsLastFile_IsNamed()
+	{
+		Directory.CreateDirectory(At("Sub", "Inner"));
+		Directory.CreateDirectory(At("Sub2"));
+
+		Assert.Equal("Sub\\Inner\\", ProjectFolders.IncludeOfEmptied(project, At("Sub", "Inner", "A.cs"), [At("Sub", "B.cs")]));
+		Assert.Equal("Sub\\", ProjectFolders.IncludeOfEmptied(project, At("Sub", "A.cs"), [At("Sub2", "B.cs"), At("C.cs")])); // Sub2 is not in Sub
+
+		Assert.Null(ProjectFolders.IncludeOfEmptied(project, At("Sub", "A.cs"), [At("Sub", "Inner", "B.cs")]));
+		Assert.Null(ProjectFolders.IncludeOfEmptied(project, At("Sub", "A.cs"), [At("Sub")])); // named already
+		Assert.Null(ProjectFolders.IncludeOfEmptied(project, At("Gone", "A.cs"), []));
+		Assert.Null(ProjectFolders.IncludeOfEmptied(project, At("A.cs"), []));
+		Assert.Null(ProjectFolders.IncludeOfEmptied(At("Sub"), At("Sub2", "A.cs"), [])); // a linked file
+	}
+}

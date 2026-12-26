@@ -461,6 +461,11 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
             AddProjectItemNode(root, projectDir, item);
         }
 
+        foreach (var folder in _project is not null ? ProjectDisplayItems.GetFolders(_project) : [])
+        {
+            AddFolderNodes(root, projectDir, SplitDisplayPath(folder));
+        }
+
         if (!_showAllFiles || !Directory.Exists(projectDir))
         {
             return;
@@ -502,6 +507,15 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
         var file = GetOrAddFile(current, segments[^1], item.PhysicalPath, isLinked: item.IsLinked,
             isMissing: !item.Exists, isGhost: false, isProjectItem: true);
         file.IsProjectItem = true;
+    }
+
+    private static void AddFolderNodes(MutableProjectTree root, string projectDir, string[] segments)
+    {
+        var current = root;
+        for (var i = 0; i < segments.Length; i++)
+        {
+            current = GetOrAddFolder(current, segments[i], Path.Combine(projectDir, BuildDisplayPath(segments.Take(i + 1))), isGhost: false);
+        }
     }
 
     private static void AddGhostProjectFileNode(MutableProjectTree root, string projectDir, string fullPath)

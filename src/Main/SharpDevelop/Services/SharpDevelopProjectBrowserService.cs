@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					File.Delete(sourcePath);
 			}
 
-			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath));
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
 			if (project != null) {
 				foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
 					var itemPath = item.FileName.ToString();
@@ -91,8 +91,27 @@ namespace ICSharpCode.SharpDevelop.Services
 					if (matches)
 						project.Items.Remove(item);
 				}
+				KeepEmptiedFolder(project, sourcePath);
 				SaveChanges([project]);
 			}
+		}
+
+		/// <summary>The project whose folder the folder is in; that of the innermost one, as projects can lie in each other.</summary>
+		private static IProject? FindProjectOfFolder(string folder)
+		{
+			return SD.ProjectService.CurrentSolution?.Projects
+				.Where(project => FileUtility.IsBaseDirectory(project.Directory, folder))
+				.MaxBy(project => project.Directory.ToString().Length);
+		}
+
+		/// <summary>The tree shows the folders of the files a project has. One that lost its last file is named in the project, as Visual Studio does.</summary>
+		private static void KeepEmptiedFolder(IProject project, string deletedPath)
+		{
+			var directory = project.Directory.ToString();
+			var shown = ProjectDisplayItems.GetProjectDisplayItems(project).Where(item => item.Exists).Select(item => item.PhysicalPath)
+				.Concat(ProjectDisplayItems.GetFolders(project).Select(folder => Path.Combine(directory, folder)));
+			if (ProjectFolders.IncludeOfEmptied(directory, deletedPath, shown) is { } include)
+				project.Items.Add(new FileProjectItem(project, ItemType.Folder, include));
 		}
 
 		public bool TryIncludeItemInProject(string itemPath, out string includedItemName)
