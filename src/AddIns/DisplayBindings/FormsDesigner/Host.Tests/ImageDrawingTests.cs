@@ -51,6 +51,34 @@ public sealed class ImageDrawingTests
 	}
 
 	[Fact]
+	public async Task AFlatButtonDrawsItsOwnBorder()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Control("Button", "flat", 10, 10, 100, 28, "FlatStyle = System.Windows.Forms.FlatStyle.Flat",
+				"FlatAppearance.BorderSize = 3", "FlatAppearance.BorderColor = System.Drawing.Color.Red"), "", timeout.Token);
+
+		// Three pixels all around.
+		Assert.Equal((0, 0, 100, 28, 100 * 28 - 94 * 22), frame.Area("flat", true));
+	}
+
+	[Fact]
+	public async Task ControlsOfTheProjectDrawThemselves_AndOneThatFailsLeavesTheOthers()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		static string Own(string type, string name, int x) => Control("UserControl", name, x, 10, 80, 60).Replace("System.Windows.Forms.UserControl", "FormsDesigner.CustomControlFixture." + type);
+		var frame = await OpenAsync(client, Own("FailingPanel", "failing", 10) + Own("PaintedPanel", "painted", 110)
+			+ Control("Label", "after", 10, 100, 80, 40, "BackColor = System.Drawing.Color.Red"), "", timeout.Token, project: FormsDesignerHostClientTests.CustomControlFixtureDll());
+
+		AssertNear((10, 10, 40, 30), frame.Area("painted", false));
+		AssertNear((0, 0, 80, 40), frame.Area("after", true));
+#if !MICROSOFT_FORMS_DESIGNER_HOST
+		Assert.True(frame.Area("failing", true).Count > 100, frame.Area("failing", true).ToString());
+#endif
+	}
+
+	[Fact]
 	public async Task ButtonsAndLabels_DrawTheirImageWhereItIsAligned()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
@@ -333,12 +361,12 @@ public sealed class ImageDrawingTests
 		+ $"        this.{name}.Location = new System.Drawing.Point({x}, {y});\n        this.{name}.Size = new System.Drawing.Size({width}, {height});\n"
 		+ String.Concat(values.Select(value => $"        this.{name}.{value};\n")) + $"        this.Controls.Add(this.{name});\n";
 
-	static async Task<Frame> OpenAsync(FormsDesignerHostClient client, string body, string resources, CancellationToken token, long version = 1)
+	static async Task<Frame> OpenAsync(FormsDesignerHostClient client, string body, string resources, CancellationToken token, long version = 1, string project = "")
 	{
-		var fields = System.Text.RegularExpressions.Regex.Matches(body, @"this\.(\w+) = new (System\.Windows\.Forms\.\w+)\(\);")
+		var fields = System.Text.RegularExpressions.Regex.Matches(body, @"this\.(\w+) = new ((?:System\.Windows\.Forms|FormsDesigner\.CustomControlFixture)\.\w+)\(\);")
 			.Select(match => $"    private {match.Groups[2].Value} {match.Groups[1].Value};\n");
 		var state = await client.OpenAsync(new DesignerDocumentSnapshot {
-			Version = version, PrimaryFileName = "/project/Form1.cs", DesignerFileName = "/project/Form1.Designer.cs", Language = "CSharp",
+			Version = version, PrimaryFileName = "/project/Form1.cs", DesignerFileName = "/project/Form1.Designer.cs", Language = "CSharp", ProjectAssemblyPath = project,
 			Files = {
 				new DesignerSourceFileSnapshot { FileName = "/project/Form1.cs", Kind = "Source", Text = "namespace Sample; partial class Form1 : System.Windows.Forms.Form { }" },
 				new DesignerSourceFileSnapshot { FileName = "/project/Form1.Designer.cs", Kind = "Designer", Text = "namespace Sample;\npartial class Form1\n{\n    private void InitializeComponent()\n    {\n"

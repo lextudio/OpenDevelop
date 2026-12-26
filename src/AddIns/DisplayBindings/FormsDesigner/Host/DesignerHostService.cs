@@ -5357,6 +5357,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 	}
 #endif
 
+	/// <summary>Controls draw themselves, as in the running program. Lists are still drawn by hand, and so is what the others cannot draw here: tabs, links and the open list
+	/// of a combo box show nothing or something else, and strips would show the items with which Windows Forms' own designer adds others.</summary>
 	static void PaintStandardControl(Control control, Graphics graphics, Rectangle bounds)
 	{
 		var back = control.BackColor.IsEmpty ? SystemColors.Control : control.BackColor;
@@ -5364,47 +5366,13 @@ sealed partial class DesignerHostService : IDesignerChildService
 		using var background = new SolidBrush(back);
 		using var foreground = new SolidBrush(fore);
 		using var border = new Pen(SystemColors.ControlDark, 1);
-		using var light = new Pen(SystemColors.ControlLightLight, 1);
 		graphics.FillRectangle(background, bounds);
 		DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);
 		var font = control.Font ?? SystemFonts.DefaultFont;
 
-		if (control is Button button) {
-			graphics.FillRectangle(background, bounds);
-			DesignerImagePainter.PaintBackground(button.BackgroundImage, button.BackgroundImageLayout, graphics, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			graphics.DrawLine(light, 1, 1, Math.Max(1, bounds.Width - 2), 1);
-			if (button.Image is { } buttonImage)
-				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), buttonImage, buttonImage.Size, ButtonText(button), font, foreground,
-					button.TextImageRelation, button.ImageAlign, button.TextAlign);
-			else DesignerControlPainter.Text(graphics, ButtonText(button), font, foreground, Rectangle.Inflate(bounds, -4, -3), button.TextAlign);
-		} else if (control is TextBoxBase textBox) {
-			DesignerControlPainter.PaintTextBox(textBox, graphics, font, background, foreground, border, bounds);
-		} else if (control is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }) {
-			var toggle = (ButtonBase)control;
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			if (toggle.Image is { } toggleImage)
-				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), toggleImage, toggleImage.Size, ButtonText(toggle), font, foreground,
-					toggle.TextImageRelation, toggle.ImageAlign, toggle.TextAlign);
-			else DesignerControlPainter.Text(graphics, ButtonText(toggle), font, foreground, Rectangle.Inflate(bounds, -4, -3), toggle.TextAlign);
-		} else if (control is CheckBox or RadioButton) {
-			var choice = (ButtonBase)control;
-			var place = DesignerControlPainter.Mark(choice, graphics, border, bounds);
-			if (choice.Image is { } checkImage)
-				DesignerImagePainter.PaintImageAndText(graphics, place, checkImage, checkImage.Size,
-					ButtonText(choice), font, foreground, choice.TextImageRelation, choice.ImageAlign, choice.TextAlign);
-			else DesignerControlPainter.Text(graphics, ButtonText(choice), font, foreground, place, choice.TextAlign, !choice.AutoSize);
-		} else if (control is ComboBox or UpDownBase or DateTimePicker) {
-			DesignerControlPainter.PaintValueBox(control, graphics, font, background, foreground, border, bounds);
-		} else if (control is TrackBar track) {
-			DesignerControlPainter.PaintTrackBar(track, graphics, border, bounds);
-		} else if (control is ScrollBar scrollBar) {
-			DesignerControlPainter.PaintScrollBar(scrollBar, graphics, border, bounds);
-		} else if (control is GroupBox) {
-			var top = Math.Max(6, font.Height / 2);
-			graphics.DrawRectangle(border, 0, top, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - top - 1));
-			graphics.FillRectangle(background, 8, 0, Math.Min(bounds.Width - 10, graphics.MeasureString(control.Text ?? "", font).Width + 4), font.Height + 2);
-			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(10, 0));
+		if (control is Form) {
+			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
+			// here as body text.
 		} else if (control is TabControl tabs) {
 			graphics.FillRectangle(Brushes.White, 1, 22, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 23));
 			graphics.DrawRectangle(border, 0, 21, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 22));
@@ -5450,38 +5418,25 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawLine(border, 0, Math.Max(0, bounds.Height - 1), bounds.Width, Math.Max(0, bounds.Height - 1));
 			if (!DesignerImagePainter.PaintItems((ToolStrip)control, graphics, border, foreground))
 				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
-		} else if (control is Panel) {
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
-		} else if (control is MonthCalendar) {
-			DesignerControlPainter.PaintItself(control, graphics, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-		} else if (control is ListBox { MultiColumn: true, DrawMode: DrawMode.Normal } && DesignerControlPainter.PaintItself(control, graphics, bounds)) {
+		} else if (control is ComboBox { DropDownStyle: ComboBoxStyle.Simple } open) {
+			DesignerControlPainter.PaintOpenList(open, graphics, font, background, foreground, border, bounds);
+		} else if (control is ListBox { MultiColumn: true, DrawMode: DrawMode.Normal }) {
 			// With its columns. An owner-drawn list would stay empty, as the code that draws it does not run here.
+			DesignerControlPainter.PaintItself(control, graphics, bounds);
 			DesignerControlPainter.PaintListBorder((ListBox)control, graphics, back, border, bounds);
 		} else if (control is ListBox listBox) {
 			graphics.FillRectangle(background, bounds);
 			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);
 			DesignerControlPainter.PaintListBorder(listBox, graphics, back, border, bounds);
-		} else if (control is ProgressBar progress) {
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			var range = Math.Max(1, progress.Maximum - progress.Minimum);
-			var fill = Math.Max(0, (bounds.Width - 4) * (progress.Value - progress.Minimum) / range);
-			graphics.FillRectangle(new SolidBrush(SystemColors.Highlight), 2, 2, fill, Math.Max(0, bounds.Height - 4));
-		} else if (control is PictureBox picture) {
-			DesignerImagePainter.PaintPictureBox(picture, graphics, border, bounds);
-		} else if (control is Label label) {
-			DesignerImagePainter.PaintLabel(label, graphics, bounds);
-			DesignerControlPainter.PaintLabel(label, label.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(label.Text) : label.Text ?? "", graphics, font, foreground, border, bounds);
-		} else if (control is Form) {
-			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
-			// here as body text.
-		} else if (!String.IsNullOrEmpty(control.Text)) {
-			graphics.DrawString(control.Text, font, foreground, new PointF(3, 3));
+		} else if (control is LinkLabel link) {
+			DesignerImagePainter.PaintLabel(link, graphics, bounds);
+			DesignerControlPainter.PaintLink(link, graphics, font, border, bounds);
+		} else {
+			DesignerControlPainter.PaintItself(control, graphics, bounds);
+			if (DesignerControlPainter.LacksBorder(control)) graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
 		}
 	}
-
-	static string ButtonText(ButtonBase button) => button.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(button.Text) : button.Text ?? "";
 
 	static void DrawPlaceholderRows(Graphics graphics, Font font, Brush foreground, Pen border, Rectangle bounds, bool tree)
 	{

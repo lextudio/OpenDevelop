@@ -59,25 +59,6 @@ static class DesignerImagePainter
 		}, bounds);
 	}
 
-	public static void PaintPictureBox(PictureBox picture, Graphics graphics, Pen border, Rectangle bounds)
-	{
-		var client = bounds;
-		if (picture.BorderStyle != BorderStyle.None) {
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			client = Rectangle.Inflate(bounds, picture.BorderStyle == BorderStyle.Fixed3D ? -2 : -1, picture.BorderStyle == BorderStyle.Fixed3D ? -2 : -1);
-		}
-		if (picture.Image is not { } image || !HasPixels(image)) return;
-		var padding = picture.Padding;
-		var area = new Rectangle(client.X + padding.Left, client.Y + padding.Top, client.Width - padding.Horizontal, client.Height - padding.Vertical);
-		Draw(graphics, image, picture.SizeMode switch {
-			PictureBoxSizeMode.StretchImage => area,
-			PictureBoxSizeMode.CenterImage => Centered(image.Size, area),
-			// As PictureBox does it: without the padding.
-			PictureBoxSizeMode.Zoom => Centered(Fitted(image.Size, client.Size), client),
-			_ => new Rectangle(area.Location, image.Size)
-		}, client);
-	}
-
 	public static void PaintLabel(Label label, Graphics graphics, Rectangle bounds)
 	{
 		if (label.Image is not { } image || !HasPixels(image)) return;
