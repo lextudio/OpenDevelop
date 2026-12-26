@@ -33,7 +33,7 @@ sealed class Terminal : ITerminalProcess
 	public Terminal(TerminalProcessStart start, DotnetRun? debuggerRun = null)
 	{
 		Environment = start.Environment.ToDictionary();
-		Folder = Directory.Exists(start.WorkingDirectory) ? start.WorkingDirectory : CommandLine.Home;
+		Folder = Directory.Exists(start.WorkingDirectory) ? start.WorkingDirectory : Dotnet.Home;
 		Columns = start.Columns;
 		rows = start.Rows;
 		DotnetRun? run = debuggerRun;

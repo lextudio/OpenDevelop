@@ -8,6 +8,15 @@ sealed class DebugAdapterInput(DotnetRun run) : OneWayStream(writes: true)
 {
 	readonly List<byte> received = [];
 
+	/// <summary>Called when the IDE needs the adapter no longer.</summary>
+	public Action? Closed { get; set; }
+
+	protected override void Dispose(bool disposing)
+	{
+		Closed?.Invoke();
+		base.Dispose(disposing);
+	}
+
 	public override void Write(ReadOnlySpan<byte> buffer)
 	{
 		List<string> messages = [];

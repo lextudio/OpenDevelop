@@ -6,3 +6,7 @@
 # The page loads no add-ins but its own (BrowserStartup.cs)
 /SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.AddInManager2.Options.res_AddInManager2.OptionPanel.Tree.AddIns ICSharpCode.AddInManager2.GeneralOptionsPage
 /SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.AddInManager2.ShowAddInManagerCommand
+
+# What the debugger inside the runtime (Build/Debugging) cannot do
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging Debugger.AddIn.Options.DebuggingSymbolsProvider
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.MemoryPad

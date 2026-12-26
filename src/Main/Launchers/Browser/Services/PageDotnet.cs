@@ -6,6 +6,7 @@ namespace OpenDevelop.Launchers.Browser;
 static partial class Dotnet
 {
 	public const string Here = "in a browser";
+	public const string Home = "/home";
 
 	static bool listens;
 

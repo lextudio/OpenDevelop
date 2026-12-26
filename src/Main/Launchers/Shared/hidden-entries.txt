@@ -26,7 +26,7 @@
 /SharpDevelop/Workbench/MainMenu/File ExitSeparator
 /SharpDevelop/Workbench/MainMenu/File Exit
 
-# What the debugger inside the runtime (Browser/Build/Debugging) cannot do
+# What a debugger without another process cannot do
 /SharpDevelop/Workbench/MainMenu/Debug Attach
 /SharpDevelop/Workbench/MainMenu/Debug StartHotReload
 /SharpDevelop/Workbench/MainMenu/Debug ApplyHotReload
@@ -35,14 +35,12 @@
 /SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider enableHotReload
 /SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider hotReloadOnFileSave
 /SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider suppressNgenOptimization
-/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging Debugger.AddIn.Options.DebuggingSymbolsProvider
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.ReattachToProcessCommand
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugExecutableMenuCommand
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugMemoryDumpCommand
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.SaveDumpCommand
 /SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPad
 /SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.RegistersPad
-/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.MemoryPad
 /SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.ProcessesPad
 /SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.LiveVisualTreePad
 /SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.LivePropertyExplorerPad

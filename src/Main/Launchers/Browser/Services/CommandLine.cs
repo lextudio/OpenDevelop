@@ -7,7 +7,6 @@ namespace OpenDevelop.Launchers.Browser;
 /// <summary>What the page has in place of a shell: a few commands for files, and `dotnet`.</summary>
 sealed partial class CommandLine(Terminal terminal)
 {
-	public const string Home = "/home";
 	static readonly List<string> history = [];
 	int lastCode;
 
@@ -27,7 +26,7 @@ sealed partial class CommandLine(Terminal terminal)
 		terminal.Print("A small command line: \x1b[36mhelp\x1b[0m lists what it knows.\n");
 		while (!terminal.Exit.IsCompleted) {
 			string folder = terminal.Folder;
-			string shown = folder == Home || folder.StartsWith(Home + "/") ? "~" + folder[Home.Length..] : folder;
+			string shown = folder == Dotnet.Home || folder.StartsWith(Dotnet.Home + "/") ? "~" + folder[Dotnet.Home.Length..] : folder;
 			string title = Path.GetFileName(shown) is { Length: > 0 } name ? name : shown;
 			terminal.PrintRaw($"\x1b]0;{title}\x07");
 			terminal.Print($"\x1b[32m{shown}\x1b[0m $ ");
@@ -127,9 +126,10 @@ sealed partial class CommandLine(Terminal terminal)
 			return [.. FileCommands.All.Keys.Append("dotnet").Append("exit").Where(name => name.StartsWith(word)).Order().Select(name => name + " ")];
 		int nameStart = word.LastIndexOf('/') + 1;
 		string folder = word[..nameStart], start = word[nameStart..];
-		if (!Directory.Exists(FullPath(folder)))
+		string place = FullPath(folder.StartsWith("~/") ? Dotnet.Home + folder[1..] : folder);
+		if (!Directory.Exists(place))
 			return [];
-		return [.. new DirectoryInfo(FullPath(folder)).EnumerateFileSystemInfos()
+		return [.. new DirectoryInfo(place).EnumerateFileSystemInfos()
 			.Where(file => file.Name.StartsWith(start) && (start != "" || file.Name[0] != '.'))
 			.OrderBy(file => file.Name)
 			.Select(file => folder + file.Name + (file is DirectoryInfo ? "/" : " "))];

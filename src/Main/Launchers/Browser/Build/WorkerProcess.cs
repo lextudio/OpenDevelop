@@ -6,11 +6,13 @@ namespace OpenDevelop.Launchers.Browser.Build;
 /// <summary>The program has the process of its worker for itself.</summary>
 static partial class ProgramRun
 {
-	const string Here = "in a browser";
+	const string Here = "in a browser", Runs = "Only console programs";
 
 	static readonly Lock ending = new();
 
 	static int ExitCode => Environment.ExitCode;
+
+	static bool HasFramework(string name) => false;
 
 	/// <summary>Those that the program can use.</summary>
 	public static Assembly[] Assemblies => AppDomain.CurrentDomain.GetAssemblies();

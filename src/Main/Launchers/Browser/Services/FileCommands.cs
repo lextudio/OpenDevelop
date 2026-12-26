@@ -66,7 +66,7 @@ static class FileCommands
 		const string previous = "OLDPWD";
 		Terminal terminal = shell.Terminal;
 		string target = arguments switch {
-			[] => CommandLine.Home,
+			[] => Dotnet.Home,
 			["-", ..] => terminal.Environment.GetValueOrDefault(previous, terminal.Folder),
 			[var folder, ..] => shell.FullPath(folder),
 		};

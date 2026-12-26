@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace OpenDevelop.Launchers.Browser.Build;
@@ -78,7 +79,7 @@ static partial class ProgramRun
 			return 1;
 		}
 		if (ReadRuntimeConfig(Path.ChangeExtension(file, ".runtimeconfig.json")) is { } missing) {
-			host.Print(isError: true, $"{Path.GetFileName(file)} needs {missing}, which is not available {Here}. Only console programs run there.\n");
+			host.Print(isError: true, $"{Path.GetFileName(file)} needs {missing}, which is not available {Here}. {Runs} run there.\n");
 			return MissingFramework;
 		}
 		string home = Path.GetDirectoryName(file)!;
@@ -112,7 +113,7 @@ static partial class ProgramRun
 		IEnumerable<JsonElement> frameworks = options.TryGetProperty("frameworks", out JsonElement several) ? several.EnumerateArray()
 			: options.TryGetProperty("framework", out JsonElement single) ? [single] : [];
 		foreach (string? name in frameworks.Select(framework => framework.GetProperty("name").GetString())) {
-			if (name != "Microsoft.NETCore.App")
+			if (name != "Microsoft.NETCore.App" && !HasFramework(name!))
 				return name;
 		}
 		if (options.TryGetProperty("configProperties", out JsonElement properties)) {
@@ -148,9 +149,9 @@ static partial class ProgramRun
 	static MethodInfo FindMain(Assembly program)
 	{
 		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{program.Location} has no entry point.");
-		if (main.Name != "<Main>")
+		// The compiler's wrapper of an asynchronous Main calls it. .NET's runtime for browsers lacks it.
+		if (main.Name != "<Main>" || typeof(AsyncHelpers).GetMethod("HandleAsyncEntryPoint", [typeof(Task)]) != null)
 			return main;
-		// The compiler's wrapper of an asynchronous Main calls AsyncHelpers.HandleAsyncEntryPoint, which .NET's runtime for browsers lacks.
 		return main.DeclaringType!.GetMethods(Any).First(method => method.Name is "Main" or "<Main>$" && typeof(Task).IsAssignableFrom(method.ReturnType));
 	}
 
@@ -175,7 +176,7 @@ static partial class ProgramRun
 		CheckEnd();
 		// Without the lines of the call above.
 		IEnumerable<string> lines = exception.ToString()!.Split('\n')
-			.TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains($" {typeof(ProgramRun).FullName}."));
+			.TakeWhile(line => !line.Contains(" InvokeStub_") && !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains($" {typeof(ProgramRun).FullName}."));
 		host.Print(isError: true, $"Unhandled exception. {string.Join('\n', lines)}\n");
 		End(Aborted);
 	}

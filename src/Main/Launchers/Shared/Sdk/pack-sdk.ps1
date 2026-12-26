@@ -1,21 +1,24 @@
 # Packs the managed part of the .NET SDK for a tablet: the layout of a dotnet folder, and packages/ with what a WPF project needs.
 #
-#   pack-sdk.ps1 <output folder> <dotnet folder> <SDK version> <InProcessCsc.dll> <project.assets.json of WpfPackages.csproj> <OpenAvalon.Sdk version>
+#   pack-sdk.ps1 <output folder> <dotnet folder> <SDK version> <InProcessCsc.dll> <project.assets.json of WpfPackages.csproj> <OpenAvalon.Sdk version> [-Web]
+#
+# -Web adds ASP.NET Core: its SDKs, its reference pack, the framework and the templates.
 param(
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][string]$Dotnet,
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Compiler,
     [Parameter(Mandatory)][string]$Assets,
-    [Parameter(Mandatory)][string]$OpenAvalonSdk
+    [Parameter(Mandatory)][string]$OpenAvalonSdk,
+    [switch]$Web
 )
 
 . "$PSScriptRoot/../files.ps1"
 
 # What a build in one process never uses: files by name, and paths below the SDK's folder.
 $skippedNames = 'net472', '*.resources.dll', '*.dylib', '*.so', '*.exe'
-$skippedPaths = 'FSharp', 'DotnetTools', 'Containers', 'TestHost*', 'Sdks/Microsoft.NET.Sdk.Razor', 'Sdks/*WebAssembly*',
-    'Sdks/*StaticWebAssets*', 'SdkResolvers/*Workload*'
+$skippedPaths = @('FSharp', 'DotnetTools', 'Containers', 'TestHost*', 'Sdks/*WebAssembly*', 'SdkResolvers/*Workload*') +
+    ($Web ? @() : @('Sdks/Microsoft.NET.Sdk.Razor', 'Sdks/*StaticWebAssets*'))
 
 $Output = Get-FullPath $Output
 $Dotnet = Get-FullPath $Dotnet
@@ -30,19 +33,22 @@ foreach ($addition in ('InProcess.props', 'Imports/Microsoft.Common.props'), ('I
     [void][IO.Directory]::CreateDirectory($folder)
     Copy-Into "$PSScriptRoot/$($addition[0])" $folder
 }
-$references = 'packs/Microsoft.NETCore.App.Ref'
-$newest = [IO.DirectoryInfo]::new("$Dotnet/$references").GetDirectories().Name | Sort-Object { [version]$_.Split('-')[0] } | Select-Object -Last 1
-Copy-Folder "$Dotnet/$references/$newest" "$Output/$references/$newest" { param($path) $path -clike 'ref/*.xml' }
+foreach ($shared in @('packs/Microsoft.NETCore.App.Ref') + ($Web ? ('packs/Microsoft.AspNetCore.App.Ref', 'shared/Microsoft.AspNetCore.App') : @())) {
+    $newest = [IO.DirectoryInfo]::new("$Dotnet/$shared").GetDirectories().Name | Sort-Object { [version]$_.Split('-')[0] } | Select-Object -Last 1
+    Copy-Folder "$Dotnet/$shared/$newest" "$Output/$shared/$newest" { param($path) $path -clike 'ref/*.xml' }
+}
 # The compiler tasks look for the program beside the SDK. The launcher puts its own there, or answers in its place.
 [IO.File]::Create("$Output/dotnet").Dispose()
 
-# The templates of console programs, libraries and tests; those for the web and for Windows need what is not packed.
+# The templates of console programs, libraries and tests; those for Windows need what is not packed, and so do those for the web without -Web.
 $common = [IO.Directory]::GetFiles("$Dotnet/templates", "microsoft.dotnet.common.itemtemplates.$Version.nupkg", [IO.SearchOption]::AllDirectories)
 if ($common.Length -eq 0) { throw "$Dotnet has no templates of the SDK $Version" }
 $templates = [IO.Path]::GetDirectoryName($common[0])
 $folder = "$Output/templates/$([IO.Path]::GetFileName($templates))"
 [void][IO.Directory]::CreateDirectory($folder)
-foreach ($file in [IO.Directory]::GetFiles($templates, 'microsoft.dotnet.common.*.nupkg')) { Copy-Into $file $folder }
+foreach ($kind in @('common') + ($Web ? @('web') : @())) {
+    foreach ($file in [IO.Directory]::GetFiles($templates, "microsoft.dotnet.$kind.*.nupkg")) { Copy-Into $file $folder }
+}
 
 $packages = @("openavalon.sdk/$($OpenAvalonSdk.ToLowerInvariant())")
 $packages += $restored['libraries'].Values.Where({ $_['type'] -ceq 'package' }).ForEach({ $_['path'] })

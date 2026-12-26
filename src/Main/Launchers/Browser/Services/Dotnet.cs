@@ -9,7 +9,7 @@ using ICSharpCode.SharpDevelop.Gui;
 namespace OpenDevelop.Launchers.Browser;
 
 /// <summary>
-/// `dotnet` for an IDE that starts no other programs. The platform's part has <c>RunCommand</c>, <c>RunProgram</c>, <c>SendInput</c>,
+/// `dotnet` for an IDE that starts no other programs. The platform's part has <c>Here</c>, <c>Home</c>, <c>RunCommand</c>, <c>RunProgram</c>, <c>SendInput</c>,
 /// <c>SendDebugMessage</c> and <c>Kill</c>, and calls <see cref="Receive"/>.
 /// </summary>
 static partial class Dotnet

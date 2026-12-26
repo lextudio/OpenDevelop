@@ -8,10 +8,10 @@ namespace OpenDevelop.Launchers.Browser;
 static class WorkFolders
 {
 	/// <summary>The packages, and NuGet's settings.</summary>
-	const string Packages = CommandLine.Home + "/.nuget";
+	const string Packages = Dotnet.Home + "/.nuget";
 	const string Samples = "/ide/samples";
 	/// <summary>Folders with things of several projects, or of the IDE.</summary>
-	static readonly HashSet<string> shared = ["/", CommandLine.Home, "/ide", Samples, "/folders", "/config", "/tmp", "/usr"];
+	static readonly HashSet<string> shared = ["/", Dotnet.Home, "/ide", Samples, "/folders", "/config", "/tmp", "/usr"];
 	/// <summary>What MSBuild and NuGet read from the folders above a project.</summary>
 	static readonly string[] filesAbove = ["Directory.*.props", "Directory.*.targets", "Directory.*.rsp", "global.json", "nuget.config", "NuGet.config", "NuGet.Config", ".editorconfig"];
 

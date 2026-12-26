@@ -46,7 +46,7 @@ sealed class CommandLineParser(string line, Func<string, string?> variable, Func
 					hasWord |= word.Length > 0;
 					break;
 				case '~' when !hasWord && next is '\0' or '/' or ' ' or ';':
-					word.Append(CommandLine.Home);
+					word.Append(Dotnet.Home);
 					hasWord = true;
 					break;
 				case '#' when !hasWord:
