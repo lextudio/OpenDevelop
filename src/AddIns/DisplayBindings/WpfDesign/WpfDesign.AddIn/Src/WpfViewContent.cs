@@ -495,13 +495,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 				snapshot.GlobalUsingNamespaces.AddRange(XsgProjectFeatures.GlobalUsingNamespaces(project));
 			// Do not run MSBuild ResolveAssemblyReferences synchronously from LoadInternal. It can
 			// block the dispatcher indefinitely while project evaluation/build hosts are busy, which
-			// also makes every DevFlow request time out. Copy-local DLLs beside an already-built
-			// output are available metadata: pass them to the child so referenced custom controls
-			// participate in its toolbox/type finder without loading a project assembly in the IDE.
-			var outputDirectory = Path.GetDirectoryName(snapshot.ProjectAssemblyPath);
-			if (!string.IsNullOrEmpty(outputDirectory) && Directory.Exists(outputDirectory))
-				snapshot.ReferencedAssemblyPaths.AddRange(Directory.EnumerateFiles(outputDirectory, "*.dll")
-					.Where(path => !string.Equals(path, snapshot.ProjectAssemblyPath, StringComparison.OrdinalIgnoreCase)));
+			// also makes every DevFlow request time out. The built files are available metadata: pass
+			// them to the child so referenced custom controls participate in its toolbox/type finder
+			// without loading a project assembly in the IDE.
+			snapshot.ReferencedAssemblyPaths.AddRange(DesignerReferencePaths.Find(snapshot.ProjectAssemblyPath, snapshot.ProjectFileName, ReferenceOutputs(project)));
 
 			_stream!.Position = 0;
 			using (var reader = new StreamReader(new UnclosableStream(_stream)))
@@ -534,6 +531,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 			return snapshot;
 		}
+
+		/// <summary>The files of the project's references, where the project itself says which they are.</summary>
+		static IEnumerable<string> ReferenceOutputs(IProject? project)
+			=> project == null ? [] : project.Items.OfType<ReferenceProjectItem>().Select(item => item is ProjectReferenceProjectItem reference
+				? reference.ReferenceOutputAssembly ? GetManagedAssemblyPath(reference.ReferencedProject) : ""
+				: string.IsNullOrEmpty(item.HintPath) ? "" : Path.GetFullPath(Path.Combine(project.Directory, item.HintPath))).Where(path => path.Length > 0).ToList();
 
 		/// <summary>OutputAssemblyFullPath can point at the apphost (an extensionless executable
 		/// on Unix, or a ".exe" native shim on Windows) instead of the managed assembly; the child
