@@ -92,7 +92,7 @@ namespace ICSharpCode.SharpDevelop.Logging
 			// no need for the version/OS/log-tail preamble BuildDetailsText adds - that would bury
 			// a one-line message and make a routine error look like a crash report.
 			var window = new ExceptionBoxWindow(caption, message ?? string.Empty, allowContinue: false,
-			                                    title: "Error", dismissOnly: true);
+			                                    title: ExceptionBoxWindow.GetText("Global.ErrorText", "Error"), dismissOnly: true);
 			// An owner is required, not optional: without one this dialog would be the app's only
 			// window while the workbench is still starting, and WPF's default OnLastWindowClose
 			// shutdown mode would then terminate the whole app the moment it is dismissed.

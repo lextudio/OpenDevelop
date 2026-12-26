@@ -39,8 +39,18 @@ namespace ICSharpCode.SharpDevelop.Logging
 			detailsTextBox.Text = details;
 			continueButton.Visibility = allowContinue ? Visibility.Visible : Visibility.Collapsed;
 			if (dismissOnly) {
-				exitButton.Content = "Close";
+				exitButton.Content = GetText("Global.Close", "Close");
 				exitButton.IsDefault = true;
+			}
+		}
+
+		/// <summary>The translated text, or the English one: an error must be shown even when the resources are what failed.</summary>
+		internal static string GetText(string resource, string english)
+		{
+			try {
+				return ICSharpCode.Core.StringParser.GetValue("res:" + resource) ?? english;
+			} catch {
+				return english;
 			}
 		}
 
