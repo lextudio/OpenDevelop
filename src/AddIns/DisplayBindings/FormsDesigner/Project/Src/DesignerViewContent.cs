@@ -3032,29 +3032,33 @@ namespace ICSharpCode.FormsDesigner
 				ReportRemoteErrors(PasteRemoteComponentsAsync(copied));
 		}
 
-		/// <summary>Adds the copied components to the form in one undo step and selects them. What this form cannot take, such as a control
-		/// of an assembly that its project does not reference, is left out with what it holds, and the user is told.</summary>
+		/// <summary>Adds the copied components where <see cref="PastePlace"/> says, in one undo step, and selects them. What this form cannot
+		/// take, such as a control of an assembly that its project does not reference, is left out with what it holds, and the user is told.</summary>
 		async System.Threading.Tasks.Task PasteRemoteComponentsAsync(CopiedComponents copied)
 		{
 			var refused = new List<string>();
 			var pasted = new List<string>();
+			var selected = remoteControl?.SelectedComponentName;
 			await ExecuteRemoteEditAsync(async () => {
 				var client = remoteClient;
 				var latest = RemoteDesignerState;
 				var root = latest.Components.First(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent).Name;
-				var present = latest.Components.Select(component => component.Name).ToHashSet(StringComparer.Ordinal);
 				var copies = copied.Items.Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
 				var names = copied.NewNames(UsedRemoteNames(latest));
 				var added = new HashSet<string>(StringComparer.Ordinal);
+				var closed = PastePlace.Closed(latest, copied);
+				var places = copied.Items.Where(item => !copies.Contains(item.Parent)).ToDictionary(item => item.Name, item => PastePlace.Container(latest, item, selected, closed) ?? root);
+				var controls = copied.Items.Where(item => item.IsControl && item.Type != "System.Windows.Forms.TabPage" && places.ContainsKey(item.Name)).ToList();
+				var offset = controls.Count == 0 ? (X: 0, Y: 0) : PastePlace.Offset(latest, controls, places[controls[0].Name]);
 				Exception firstError = null;
 				foreach (var item in copied.Items) {
 					var isTop = !copies.Contains(item.Parent);
 					if (!isTop && !added.Contains(item.Parent)) continue; // its container was refused
 					var name = names[item.Name];
-					var parent = !isTop ? names[item.Parent] : present.Contains(item.Parent) ? item.Parent : root;
+					var parent = isTop ? places[item.Name] : names[item.Parent];
 					var isTabPage = item.Type == "System.Windows.Forms.TabPage";
 					try {
-						var (x, y) = isTop ? (item.X + 10, item.Y + 10) : (item.X, item.Y);
+						var (x, y) = isTop ? (item.X + offset.X, item.Y + offset.Y) : (item.X, item.Y);
 						if (FormsDropContainer.IsPanelOfAnother(name)) {
 							// The panel came with its container.
 							if (latest.Components.All(component => component.Name != name)) throw new FormsDesignerLoadException(name + " is not there.");

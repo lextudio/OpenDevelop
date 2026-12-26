@@ -10,6 +10,25 @@ public sealed class NestedPanelTests
 {
 	const string Forms = "System.Windows.Forms.";
 
+	/// <summary>As Paste does: the control comes first, then its bounds.</summary>
+	[Fact]
+	public async Task APastedControl_HasItsPlaceAndSizeInThePanel()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var state = await client.OpenAsync(Snapshot(false, $"""
+			this.outer = new {Forms}SplitContainer();
+			this.outer.Size = new System.Drawing.Size(300, 200);
+			this.Controls.Add(this.outer);
+			""", ("outer", "SplitContainer")), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.True((await client.AddElementAsync(1, "outer.Panel1", new DesignerToolboxItemInfo { TypeName = Forms + "Button" }, "pasted", 12, 14, null, timeout.Token)).Accepted);
+		state = await client.SetBoundsAsync(1, "pasted", 12, 14, 50, 30, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		var pasted = Component(state, "pasted");
+		Assert.Equal(("outer.Panel1", 12, 14, 50, 30), (pasted.Parent, pasted.X, pasted.Y, pasted.Width, pasted.Height));
+	}
+
 	[Theory]
 	[InlineData("SplitContainer", "Panel1", false)]
 	[InlineData("SplitContainer", "Panel2", true)]
