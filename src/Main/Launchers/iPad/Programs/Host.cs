@@ -47,6 +47,11 @@ static class Host
 					if (programs.TryGetValue(id, out reader))
 						reader.Input(null);
 					break;
+				case ProgramOrder.Window:
+					string message = orders.ReadString();
+					if (programs.TryGetValue(id, out reader))
+						reader.SendToWindow(message);
+					break;
 				case ProgramOrder.Kill:
 					if (programs.TryRemove(id, out var killed)) {
 						killed.Kill();

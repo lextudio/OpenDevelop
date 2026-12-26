@@ -14,4 +14,6 @@ enum RunMessage
 	/// <summary>Of the program that a debug adapter runs; <see cref="Output"/> is the adapter's own then.</summary>
 	ProgramOutput = 6,
 	ProgramError = 7,
+	/// <summary>On the iPad: what the program says about its window.</summary>
+	Window = 8,
 }

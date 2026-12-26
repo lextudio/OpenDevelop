@@ -14,6 +14,7 @@ public sealed class IdeLauncher
 		IdeFiles.ResolveFromIde();
 		var application = IdeFiles.Method<Func<string, string, Assembly, Action<string>, Func<string?>, Func<string, bool>, (string, string)[], Action, Application>>("iPad.Ide.Starter", "Create")(
 			IdeFiles.Bundle, IdeFiles.Data, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.PickFolder, LibreWpfFileDialogs.IsPicked, LibreWpfFileDialogs.OpenPicked(), StartPicture.TakeAway);
+		IdeFiles.Method<Action<Func<string, Action<string>, Action<bool>, Action>>>("iPad.Ide.ProgramWindows", "Connect")(ProgramWindow.Open);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// iPadOS may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();

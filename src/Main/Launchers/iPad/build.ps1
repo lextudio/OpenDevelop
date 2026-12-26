@@ -74,13 +74,29 @@ function Copy-Interpreted([string]$file, [string]$folder) {
     [IO.File]::WriteAllBytes("$folder/$([IO.Path]::GetFileName($file))", $bytes)
 }
 
-<# Puts a native library of the runtime pack into the application as a framework. #>
-function Add-Framework([string]$library, [string]$name = $library, [string[]]$changes = @()) {
+<# Compiles libraries ahead: their code goes into one native library, and copies of them that refer to it into a folder. The debug information stays,
+   which the iOS SDK leaves out: without it a debugger reads no call stack. #>
+function Invoke-Crossgen([string]$from, [string]$to, [string]$name, [string]$library) {
+    $tool = "$env:NUGET_PACKAGES/microsoft.netcore.app.crossgen2.osx-arm64/$([IO.Path]::GetFileName($pack.TrimEnd('/')))/tools/crossgen2"
+    # It keeps the name of the native library in the copies, for the host of the runtime (Ide/CompiledCode.cs).
+    $object = "$to/$name.r2r.dylib"
+    & $tool ([IO.Directory]::GetFiles($from, '*.dll')) -o $object --composite -f macho --targetos ios --targetarch arm64 -O --rtr-header-symbol-name "RTR_HEADER_$name" --strip-inlining-info -r "$from/*.dll" |
+        Where-Object { $_ -notlike 'Emitting *' } | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'The libraries of the second runtime were not compiled.' }
+    & xcrun --sdk iphoneos clang -target arm64-apple-ios17.0 -dynamiclib '-Wl,-dead_strip' -x none $object -o $library
+    if ($LASTEXITCODE -ne 0) { throw "$name was not linked." }
+    [IO.File]::Delete($object)
+    & xcrun strip -x $library  # the names of all methods, two thirds of the file
+    if ($LASTEXITCODE -ne 0) { throw "$name was not stripped." }
+}
+
+<# Puts a native library into the application as a framework. #>
+function Add-Framework([string]$library, [string]$name, [string[]]$changes = @()) {
     $folder = "$app/Frameworks/$name.framework"
     [void][IO.Directory]::CreateDirectory($folder)
-    [IO.File]::Copy("$pack/runtimes/ios-arm64/native/$library.dylib", "$folder/$name")
+    [IO.File]::Copy($library, "$folder/$name")
     & install_name_tool -id "@rpath/$name.framework/$name" @changes "$folder/$name" 2>$null  # it warns of the signature, which sign.ps1 renews
-    if ($LASTEXITCODE -ne 0) { throw "$library was not renamed." }
+    if ($LASTEXITCODE -ne 0) { throw "$name was not renamed." }
     # As the application's own ones, which the iOS SDK describes.
     [IO.File]::Copy("$app/Frameworks/libcoreclr.framework/Info.plist", "$folder/Info.plist")
     foreach ($key in 'CFBundleExecutable', 'CFBundleName') { & plutil -replace $key -string $name "$folder/Info.plist" }
@@ -213,14 +229,34 @@ foreach ($name in $precompiled) {
     if ((Read-Assembly "$bundle/$name.dll").Id -ne (Read-Assembly "$ide/$name.dll").Id) { throw "$name in the application is not the IDE's. Delete $PSScriptRoot/obj and build again." }
 }
 
-# The second runtime, for the programs of the user (Ide/ProgramRuntime.cs). Its libraries are copies, because the application's own have lost the
-# code that was compiled ahead; the runtime has another name, because the system loads a library once.
+# The second runtime, for the programs of the user (Ide/ProgramRuntime.cs). Its libraries are copies with compiled code of their own, because a runtime
+# writes into the code that it uses; the runtime has another name, because the system loads a library once.
 $pack = (& $dotnet msbuild $project -t:ResolveFrameworkReferences -getItem:ResolvedRuntimePack "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.ResolvedRuntimePack.
     Where({ $_.FrameworkName -ceq 'Microsoft.NETCore.App' }).PackageDirectory
 if (-not $pack) { throw 'The .NET runtime for iOS was not found.' }
-if ([IO.Directory]::Exists("$files/runtime")) { [IO.Directory]::Delete("$files/runtime", $true) }
-[void][IO.Directory]::CreateDirectory("$files/runtime")
-foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/lib/net11.0", '*.dll')) { Copy-Interpreted $library "$files/runtime" }
+$interpreted = "$PSScriptRoot/obj/Runtime"
+$programCode = "$output/ProgramCode"
+foreach ($folder in "$files/runtime", $interpreted) {
+    if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) }
+    [void][IO.Directory]::CreateDirectory($folder)
+}
+foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/lib/net11.0", '*.dll')) { Copy-Interpreted $library $interpreted }
+# OpenAvalon, as a WPF project gets it, and what shows its windows. They have a folder of their own: only a WPF program is to use them.
+Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
+$packages = ([IO.File]::ReadAllText("$shared/Sdk/obj/project.assets.json") | ConvertFrom-Json -AsHashtable).targets.Values | Select-Object -First 1
+$windowLibraries = foreach ($package in $packages.GetEnumerator()) {
+    foreach ($library in @($package.Value['runtime']?.Keys).Where({ $_ -clike '*.dll' })) {
+        Copy-Into "$env:NUGET_PACKAGES/$($package.Key.ToLowerInvariant())/$library" $interpreted
+        [IO.Path]::GetFileName($library)
+    }
+}
+$heads = "$env:NUGET_PACKAGES/openavalon.sdk/$(([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk')/targets/heads/"
+Build-Project "$PSScriptRoot/Windows/OpenDevelop.iPad.Windows.csproj" "-p:LibrariesFolder=$interpreted/", "-p:HeadsFolder=$heads"
+Copy-Into "$PSScriptRoot/Windows/bin/Release/net11.0/OpenDevelop.iPad.Windows.dll" $interpreted
+Write-Host 'The code of the second runtime'
+Invoke-Crossgen $interpreted "$files/runtime" 'ProgramCode' $programCode
+[void][IO.Directory]::CreateDirectory("$files/runtime/wpf")
+foreach ($library in @($windowLibraries) + 'OpenDevelop.iPad.Windows.dll') { [IO.File]::Move("$files/runtime/$library", "$files/runtime/wpf/$library") }
 
 # The Help menu opens the notices from here; the texts of the fonts are beside them in the IDE's folder.
 if ([IO.Directory]::Exists("$files/licenses")) { [IO.Directory]::Delete("$files/licenses", $true) }
@@ -250,11 +286,15 @@ if ($Store) {
     if ($LASTEXITCODE -ne 0) { throw 'The settings for the App Store were not written.' }
 }
 # The second runtime and its debugger. The App Store takes a library only as a framework.
-Add-Framework 'libcoreclr' 'ProgramRuntime'
+$native = "$pack/runtimes/ios-arm64/native"
+Add-Framework "$native/libcoreclr.dylib" 'ProgramRuntime'
 # A runtime looks for this one library beside itself.
 [IO.File]::Move("$app/runtime/System.Private.CoreLib.dll", "$app/Frameworks/ProgramRuntime.framework/System.Private.CoreLib.dll")
-Add-Framework 'libmscordaccore'
-Add-Framework 'libmscordbi' 'libmscordbi' '-change', '@rpath/libmscordaccore.dylib', '@rpath/libmscordaccore.framework/libmscordaccore'
+Add-Framework $programCode 'ProgramCode'
+# OpenAvalon looks for its fonts beside the program.
+Copy-Folder "$app/LibreWPF" "$app/programs/LibreWPF"
+Add-Framework "$native/libmscordaccore.dylib" 'libmscordaccore'
+Add-Framework "$native/libmscordbi.dylib" 'libmscordbi' '-change', '@rpath/libmscordaccore.dylib', '@rpath/libmscordaccore.framework/libmscordaccore'
 $loose = [IO.Directory]::GetFiles($app, '*.dylib', [IO.SearchOption]::AllDirectories)
 if ($loose) { throw "The App Store does not take these: $($loose.ForEach({ [IO.Path]::GetRelativePath($app, $_) }) -join ', ')" }
 & du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet" "$app/runtime"

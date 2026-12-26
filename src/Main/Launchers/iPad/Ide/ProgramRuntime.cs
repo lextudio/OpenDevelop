@@ -25,7 +25,7 @@ static unsafe class ProgramRuntime
 	{
 		frameworks = Path.Combine(bundle, "Frameworks");
 		host = Path.Combine(bundle, "programs", "OpenDevelop.iPad.Programs.dll");
-		libraries = string.Join(':', [Path.Combine(frameworks, "ProgramRuntime.framework", "System.Private.CoreLib.dll"), .. Directory.GetFiles(Path.Combine(bundle, "runtime"), "*.dll"),
+		libraries = string.Join(':', [Path.Combine(frameworks, "ProgramRuntime.framework", "System.Private.CoreLib.dll"), .. Directory.GetFiles(Path.Combine(bundle, "runtime"), "*.dll", SearchOption.AllDirectories),
 			.. Directory.GetFiles(Path.Combine(bundle, "ide"), "Mono.Cecil*.dll")]);
 		// Both runtimes use the same ones.
 		nativeLibraries = string.Join(':', Directory.GetDirectories(frameworks, "libSystem.*.framework").Select(folder => folder + "/"));
@@ -52,12 +52,10 @@ static unsafe class ProgramRuntime
 					throw new InvalidOperationException("The debugging library of the runtime does not start.");
 			}
 		}
-		if (dladdr(NativeLibrary.GetExport(library, "coreclr_initialize"), out SymbolPlace place) == 0)
-			throw new InvalidOperationException("The runtime for programs is not where it was loaded.");
 		nint created;
 		fixed (char* dataAccess = GetLibrary("libmscordaccore"))
 			Marshal.ThrowExceptionForHR(((delegate* unmanaged<int, uint, nint, char*, nint, nint*, int>)NativeLibrary.GetExport(debugger, "CoreCLRCreateCordbObject3"))
-				(3, (uint)Environment.ProcessId, 0, dataAccess, place.LibraryAddress, &created));
+				(3, (uint)Environment.ProcessId, 0, dataAccess, LoadedLibrary.GetAddress(NativeLibrary.GetExport(library, "coreclr_initialize")), &created));
 		return ComInterfaceMarshaller<ICorDebug>.ConvertToManaged((void*)created)!;
 	}
 
@@ -86,17 +84,26 @@ static unsafe class ProgramRuntime
 
 	public static void Kill(DotnetRun run)
 	{
-		if (programs.TryRemove(run.Id, out _))
+		if (programs.TryRemove(run.Id, out _)) {
 			Send(ProgramOrder.Kill, run, _ => { });
+			ProgramWindows.Close(run.Id);
+		}
 	}
 
-	static void Send(ProgramOrder order, DotnetRun run, Action<BinaryWriter> writeData)
+	public static bool IsRunning(int id) => programs.ContainsKey(id);
+
+	/// <param name="messages">With line breaks between them, see ../Windows/Surface.cs.</param>
+	public static void SendToWindow(int id, string messages) => Send(ProgramOrder.Window, id, writer => writer.Write(messages));
+
+	static void Send(ProgramOrder order, DotnetRun run, Action<BinaryWriter> writeData) => Send(order, run.Id, writeData);
+
+	static void Send(ProgramOrder order, int id, Action<BinaryWriter> writeData)
 	{
 		if (orders is not { } writer)
 			return;
 		lock (writer) {
 			writer.Write((byte)order);
-			writer.Write(run.Id);
+			writer.Write(id);
 			writeData(writer);
 			writer.Flush();
 		}
@@ -124,10 +131,10 @@ static unsafe class ProgramRuntime
 		nint instance;
 		uint domain, exitCode;
 		try {
-			nint* names = stackalloc nint[] { Utf8("TRUSTED_PLATFORM_ASSEMBLIES"), Utf8("NATIVE_DLL_SEARCH_DIRECTORIES"), Utf8("APP_CONTEXT_BASE_DIRECTORY") };
-			nint* values = stackalloc nint[] { Utf8(libraries), Utf8(nativeLibraries), Utf8(Path.GetDirectoryName(host) + "/") };
+			nint* names = stackalloc nint[] { Utf8("TRUSTED_PLATFORM_ASSEMBLIES"), Utf8("NATIVE_DLL_SEARCH_DIRECTORIES"), Utf8("APP_CONTEXT_BASE_DIRECTORY"), Utf8("HOST_RUNTIME_CONTRACT") };
+			nint* values = stackalloc nint[] { Utf8(libraries), Utf8(nativeLibraries), Utf8(Path.GetDirectoryName(host) + "/"), Utf8(CompiledCode.CreateContract(GetLibrary)) };
 			var initialize = (delegate* unmanaged<nint, nint, int, nint*, nint*, nint*, uint*, int>)NativeLibrary.GetExport(library, "coreclr_initialize");
-			Marshal.ThrowExceptionForHR(initialize(Utf8(host), Utf8("programs"), 3, names, values, &instance, &domain));
+			Marshal.ThrowExceptionForHR(initialize(Utf8(host), Utf8("programs"), 4, names, values, &instance, &domain));
 			started.SetResult();
 		} catch (Exception e) {
 			started.SetException(e);
@@ -148,6 +155,14 @@ static unsafe class ProgramRuntime
 	/// <summary>From the <see cref="Worker"/>, one at a time.</summary>
 	public static void Receive(int id, RunMessage kind, string text)
 	{
+		if (kind == RunMessage.Window) {
+			// The Worker joins messages that come at the same time.
+			foreach (string message in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+				ProgramWindows.Receive(id, message);
+			return;
+		}
+		if (kind == RunMessage.Exit)
+			ProgramWindows.Close(id);
 		if (kind == RunMessage.Exit ? programs.TryRemove(id, out var receive) : programs.TryGetValue(id, out receive))
 			receive(kind, text);
 	}
@@ -157,13 +172,4 @@ static unsafe class ProgramRuntime
 
 	[DllImport("libSystem.dylib")]
 	static extern int pipe(int* ends);
-
-	[DllImport("libSystem.dylib")]
-	static extern int dladdr(nint address, out SymbolPlace place);
-
-	[StructLayout(LayoutKind.Sequential)]
-	struct SymbolPlace
-	{
-		public nint LibraryName, LibraryAddress, SymbolName, SymbolAddress;
-	}
 }

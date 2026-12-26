@@ -10,4 +10,6 @@ enum ProgramOrder : byte
 	EndOfInput,
 	/// <summary>The program gets no further, but a thread that computes in a library or waits outside of .NET goes on until it returns.</summary>
 	Kill,
+	/// <summary>The size and the input of the window of a WPF program.</summary>
+	Window,
 }

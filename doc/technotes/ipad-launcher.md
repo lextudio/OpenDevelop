@@ -17,7 +17,8 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
   was built for Debug: .NET 11.0.1's interpreter takes the wrong `catch` block in methods that were compiled without optimization. The variable
   above is for that: without it a solution build compiles the projects that the solution does not list for Debug. `-IdeSource` takes the
   desktop build of another checkout.
-- Compiling ahead takes about 15 minutes, and the iOS SDK does it again in every build.
+- Compiling ahead takes about 15 minutes, and the iOS SDK does it again in every build. The libraries of the second runtime take one minute more
+  (`Invoke-Crossgen`).
 - The application has the version of the IDE, and the number of commits as its build number. `make-icon.ps1` makes the icon, and the pieces of
   the logo for the start picture, from the web version's start page. `build.ps1 -Store` makes the package for the App Store: without the DevFlow
   agent, for iPads with an M1 or better and iPadOS 26. It is not signed for the store, and has not been uploaded.
@@ -38,8 +39,8 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
 | `licenses` | our licence and the notices, which **Help > Web** opens |
-| `runtime` | the framework of a second .NET runtime for these programs, all of it interpreted |
-| `Frameworks` | native libraries: those of the application, the second runtime (`ProgramRuntime`) and its debugger. The App Store takes them only as frameworks |
+| `runtime` | the framework of a second .NET runtime for these programs, and in `runtime/wpf` OpenAvalon and what shows its windows (`Windows/`) |
+| `Frameworks` | native libraries: those of the application, the second runtime (`ProgramRuntime`), the compiled code of its libraries (`ProgramCode`) and its debugger. The App Store takes them only as frameworks |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
 the user's files in `Documents`, which the Files app and a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
@@ -59,12 +60,15 @@ interpreted.
 - **`dotnet`.** `Ide/DotnetInProcess.cs` gives the IDE `build`, `restore`, `clean` and `msbuild` through a stream to `../Shared/Ide/BuildHost.cs`, which
   runs the packed SDK's MSBuild in the IDE's process. MSBuild takes the console while it runs, so
   the IDE's log goes to the console of the start (`Starter.SeparateLog`).
-- **Programs that were built** run in the IDE's process too, if they are console programs; anything else fails with "cannot start". The code is the web
+- **Programs that were built** run in the IDE's process too, if they are console or WPF programs; anything else fails with "cannot start". The code is the web
   version's (`../Browser/Services`, `../Browser/Build/ProgramRun.cs`), which has a process for each program. What the iPad has in its place:
   - `Ide/ProgramRuntime.cs` starts a second .NET runtime in the process with the first program, because a debugger stops every thread of a runtime. It is
     a copy of `libcoreclr` with another name: the system loads a library once. The libraries that .NET itself calls (`libSystem.*`) are there once
     for both. A runtime cannot start twice, so it stays. The two talk through pipes, and
-    `Programs/Host.cs` is the other end. The framework's files are copies without the link to the code compiled ahead, which belongs to the first runtime.
+    `Programs/Host.cs` is the other end.
+  - A runtime writes into its compiled code, so the second one has its own: `build.ps1` compiles the framework and OpenAvalon once more, into
+    `ProgramCode`, and `Ide/CompiledCode.cs` hands it to the runtime. The iOS SDK leaves out the debug information of what it compiles, and then a
+    debugger sees no call stack; this code has it. A program itself is interpreted.
   - `Programs/ProgramContext.cs` is a load context for one run. The framework is there once; the program, its libraries, a console
     (`../Browser/Runtime/Console`) and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. The contexts stay in
     memory until the IDE ends.
@@ -77,6 +81,14 @@ interpreted.
     outside of .NET, ends both; unsaved text comes back.
   - The environment belongs to the runtime, but the current folder to the process. So one program runs at a time, starting another one ends it, and a
     build waits for its end and says so (`BuildHost.TakeTurn`).
+- **A WPF program** has its own window of iPadOS beside the IDE, which the user can move and size like any other. `ProgramWindow.cs` opens it and sends the
+  mouse and the keyboard as messages; `Windows/Surface.cs` draws in it from the second runtime, on the thread of the program.
+  - OpenAvalon is loaded once for all programs, in the default load context, because only there its compiled code is used. A program so gets the
+    OpenAvalon of the IDE, whatever version its project names. What WPF keeps of a program is taken away before the next one
+    (`Surface.ForgetProgram`, through private fields: a new OpenAvalon needs another look, and a field that is gone stops the start with its name).
+  - The next message goes out when the program has taken the one before. A program that the debugger has stopped takes none, and the pipe would
+    fill up and hold the IDE.
+  - When a window beside the IDE closes, iPadOS may show the home screen and pause the IDE. `ProgramWindow.Close` has the order that prevents it.
 - **The debugger** is SharpDbg, as on a desktop, and not the web version's. The IDE starts `dotnet SharpDbg.Cli.dll`, and `Ide/DebugSession.cs` answers with
   SharpDbg's adapter in the IDE's runtime. It debugs the second runtime through the .NET debugging libraries, which are frameworks too
   (`ProgramRuntime.CreateCorDebug`); instead of starting a process it orders a run (`IInProcessProgram` of SharpDbg). What differs:
@@ -117,24 +129,27 @@ interpreted.
 
 ## Sizes
 
-Release, OpenAvalon 12.0.0-preview.220, .NET SDK 11.0.101:
+Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.220, and preview.225 for the second runtime:
 
 | Part | MB |
 |---|---|
-| compiled ahead (`Frameworks`) | 371 |
+| compiled ahead (`Frameworks`), the second runtime's code included (171) | 534 |
+| the libraries of the second runtime (`runtime`) | 52 |
 | the same assemblies as IL | 85 |
 | `ide` | 355 |
 | `dotnet` | 260 |
-| the application | 1076 |
-| compressed (zstd -10) | 272 |
 
 The workbench is there 2.0 seconds after the launcher's first line, 2.6 at the first start after an installation. The first completion list takes 1 second,
 the next ones 0.3, a first build of a small console project 3 seconds. In XAML the first list needs about 10 seconds, because the server reads the
 project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
+A small WPF program shows its window about one second after its start, and draws a picture in 11 to 26 ms when it goes on drawing. The IDE uses about
+150 MB more memory with it.
+
 ## Limits
 
-- Only console programs and web servers run. There is no Git, no designer, no test run, and no language server but the one for XAML.
+- Only console programs, web servers and WPF programs run. The window of a WPF program has no input method, so there is no Chinese or Japanese text
+  to type, and no soft keyboard. There is no Git, no designer, no test run, and no language server but the one for XAML.
 - An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.

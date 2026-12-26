@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.Loader;
 using OpenDevelop.Launchers.iPad.Programs;
@@ -14,7 +15,7 @@ namespace OpenDevelop.Launchers.Browser.Build;
 /// </summary>
 static partial class ProgramRun
 {
-	const string Here = "on the iPad", Runs = "Only console programs and web servers";
+	const string Here = "on the iPad", Runs = "Only WPF programs, console programs and web servers";
 	/// <summary>The one framework that a program can use beside .NET's own.</summary>
 	const string AspNetCore = "Microsoft.AspNetCore.App";
 
@@ -26,6 +27,9 @@ static partial class ProgramRun
 	/// <summary>Set as soon as nobody has caught an exception. A debugger may stop the program before <see cref="Fail"/> ends it.</summary>
 	static volatile bool failed;
 	[ThreadStatic] static bool reportsFailure;
+	/// <summary>In ../Windows/Surface.cs, for a WPF program.</summary>
+	static Type? surface;
+	static readonly string windowLibraries = Path.Combine(Path.GetDirectoryName(typeof(Uri).Assembly.Location)!, "wpf");
 	static string framework = "";
 
 	sealed class ProgramEndedException() : Exception("The program has ended.");
@@ -52,11 +56,33 @@ static partial class ProgramRun
 	static void SetProgram(Assembly program, string file, string[] arguments)
 	{
 		(Assembly, CommandLine) = (program, [file, .. arguments]);
-		if (program.GetReferencedAssemblies().Any(name => name.Name is "PresentationFramework" or "System.Windows.Forms")) {
+		string[] references = [.. program.GetReferencedAssemblies().Select(name => name.Name!)];
+		if (references.Contains("System.Windows.Forms")) {
 			host.Print(isError: true, $"{Path.GetFileName(file)} has windows of its own, which do not work {Here}. {Runs} run there.\n");
 			End(MissingFramework);
 		}
+		if (references.Contains("PresentationFramework"))
+			StartWindow(program, Path.GetFileNameWithoutExtension(file));
 	}
+
+	/// <summary>For ../Windows/Surface.cs.</summary>
+	public static BlockingCollection<string> WindowMessages { get; } = [];
+
+	static void StartWindow(Assembly program, string title)
+	{
+		surface = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("OpenDevelop.iPad.Windows")).GetType("OpenDevelop.Launchers.iPad.Windows.Surface", throwOnError: true)!;
+		// The module initializer of the program starts OpenAvalon for a desktop, unless something else is the program.
+		Assembly = typeof(ProgramRun).Assembly;
+		RuntimeHelpers.RunModuleConstructor(program.ManifestModule.ModuleHandle);
+		Assembly = program;
+		System.Reflection.Assembly.SetEntryAssembly(program); // WPF looks for its resources there.
+		static void Send(string message) => Worker.Send(run, RunMessage.Window, message + "\n");
+		Send("open\t" + title);
+		surface.GetMethod("Start")!.Invoke(null, BindingFlags.DoNotWrapExceptions, null, [WindowMessages, (Action)CheckEnd, (Action<string>)Send], null);
+	}
+
+	/// <summary>On the thread of the program, at its end.</summary>
+	public static void CloseWindow() => surface?.GetMethod("Stop")!.Invoke(null, null);
 
 	/// <summary>In the packed SDK beside this library, which may be missing.</summary>
 	static bool HasFramework(string name)
@@ -70,6 +96,9 @@ static partial class ProgramRun
 
 	public static Assembly? LoadLibrary(AssemblyName name)
 	{
+		// OpenAvalon is there once for all programs. Others may have another version of a library that it uses.
+		if (surface != null && File.Exists(Path.Combine(windowLibraries, name.Name + ".dll")))
+			return AssemblyLoadContext.Default.LoadFromAssemblyName(name);
 		string? file = new[] { Home, framework }.Where(folder => folder != "")
 			.Select(folder => Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll")).FirstOrDefault(File.Exists);
 		return file == null ? null : host.Load(file);

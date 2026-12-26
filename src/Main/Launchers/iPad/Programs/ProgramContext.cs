@@ -23,6 +23,7 @@ sealed class ProgramContext : AssemblyLoadContext
 
 	public void Start(string[] arguments, string folder, string[] environment, string copies, Action<int, string> answer) => Call(nameof(Program.Start), arguments, folder, environment, copies, answer);
 	public void Input(string? text) => Call(nameof(Program.Input), text);
+	public void SendToWindow(string messages) => Call(nameof(Program.SendToWindow), messages);
 	public void Kill() => Call(nameof(Program.Kill));
 
 	void Call(string method, params object?[] arguments) => runner.GetMethod(method)!.Invoke(null, BindingFlags.DoNotWrapExceptions, null, arguments, null);
