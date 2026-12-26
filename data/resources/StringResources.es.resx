@@ -7356,6 +7356,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Este formulario no admite:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Escriba un nuevo nombre para el elemento:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Este proyecto usa {0}, que solo se ejecuta en Windows, por lo que su vista de diseño no se admite en este sistema operativo. Aquí se pueden diseñar proyectos de {1}.</value>
   </data>

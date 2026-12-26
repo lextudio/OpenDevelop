@@ -7361,6 +7361,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Dieses Formular kann Folgendes nicht aufnehmen:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Geben Sie einen neuen Namen für das Element ein:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dieses Projekt verwendet {0}, das nur unter Windows läuft; seine Entwurfsansicht wird auf diesem Betriebssystem daher nicht unterstützt. {1}-Projekte können hier entworfen werden.</value>
   </data>

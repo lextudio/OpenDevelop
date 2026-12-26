@@ -7356,6 +7356,9 @@
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>このフォームには追加できません:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>要素の新しい名前を入力してください:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>このプロジェクトは Windows でのみ動作する {0} を使用しているため、この OS ではデザイン ビューはサポートされません。{1} のプロジェクトはここでデザインできます。</value>
   </data>

@@ -7345,6 +7345,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Dit formulier kan het volgende niet opnemen:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Voer een nieuwe naam voor het element in:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dit project gebruikt {0}, dat alleen op Windows draait, dus de ontwerpweergave wordt op dit besturingssysteem niet ondersteund. {1}-projecten kunnen hier wel worden ontworpen.</value>
   </data>

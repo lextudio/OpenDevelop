@@ -804,7 +804,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			if (surfaceControl?.SelectedNode?.Name is not { Length: > 0 } oldName || surfaceControl.TakeSelectedElement() is not { } element)
 				return;
-			var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
+			var newName = SD.MessageService.ShowInputBox("${res:SharpDevelop.Refactoring.Rename}", "${res:Designer.Rename.NewName}", oldName)?.Trim();
 			if (string.IsNullOrEmpty(newName) || string.Equals(oldName, newName, StringComparison.Ordinal))
 				return;
 			try

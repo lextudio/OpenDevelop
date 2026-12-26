@@ -7136,6 +7136,9 @@
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>此表單無法接收:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>輸入元素的新名稱：</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>此專案使用 {0}，它只能在 Windows 上執行，因此在此作業系統上不支援其設計檢視。{1} 專案可在此處設計。</value>
   </data>

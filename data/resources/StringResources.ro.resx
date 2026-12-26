@@ -7574,6 +7574,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Acest formular nu poate primi:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Introduceți un nume nou pentru element:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Acest proiect folosește {0}, care rulează doar pe Windows, deci vizualizarea de design nu este acceptată pe acest sistem. Proiectele {1} pot fi proiectate aici.</value>
   </data>

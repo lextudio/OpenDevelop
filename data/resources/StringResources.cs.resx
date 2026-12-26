@@ -7345,6 +7345,9 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Tento formulář nemůže přijmout:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Zadejte nový název prvku:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Tento projekt používá {0}, které běží pouze ve Windows, proto jeho zobrazení návrhu není v tomto OS podporováno. Projekty {1} zde lze navrhovat.</value>
   </data>

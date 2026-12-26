@@ -756,7 +756,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		if (selected == null) return;
 		var (element, oldName) = (elements.Take(selected.Id), selected.Name ?? selected.Id);
-		var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
+		var newName = SD.MessageService.ShowInputBox("${res:SharpDevelop.Refactoring.Rename}", "${res:Designer.Rename.NewName}", oldName)?.Trim();
 		if (string.IsNullOrEmpty(newName) || string.Equals(newName, oldName, StringComparison.Ordinal)) return;
 		if (!await RenameAsync(element, newName, (target, id) => target.RenameAsync(state.Version, id, newName)) && !disposed)
 			SD.MessageService.ShowError(diagnostic.Text);

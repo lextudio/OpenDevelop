@@ -7349,6 +7349,9 @@
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Эта форма не может принять:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Введите новое имя элемента:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Этот проект использует {0}, который работает только в Windows, поэтому его конструктор в этой ОС не поддерживается. Здесь можно проектировать проекты {1}.</value>
   </data>

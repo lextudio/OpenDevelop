@@ -7344,6 +7344,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Dette skjemaet kan ikke ta imot:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Skriv inn et nytt navn på elementet:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dette prosjektet bruker {0}, som bare kjører på Windows, så designvisningen støttes ikke på dette operativsystemet. {1}-prosjekter kan designes her.</value>
   </data>

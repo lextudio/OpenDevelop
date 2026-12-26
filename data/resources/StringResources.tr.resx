@@ -7349,6 +7349,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Bu form şunları alamaz:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Öğe için yeni bir ad girin:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Bu proje yalnızca Windows'ta çalışan {0} kullanıyor, bu nedenle tasarım görünümü bu işletim sisteminde desteklenmiyor. {1} projeleri burada tasarlanabilir.</value>
   </data>

@@ -7220,6 +7220,9 @@
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>此窗体无法接收:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>输入元素的新名称：</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>此项目使用 {0}，它只能在 Windows 上运行，因此在此操作系统上不支持其设计视图。{1} 项目可在此处设计。</value>
   </data>

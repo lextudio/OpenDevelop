@@ -7347,6 +7347,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="Designer.Paste.Refused" xml:space="preserve">
     <value>Ten formularz nie może przyjąć:</value>
   </data>
+  <data name="Designer.Rename.NewName" xml:space="preserve">
+    <value>Wprowadź nową nazwę elementu:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ten projekt używa {0}, który działa tylko w systemie Windows, więc jego widok projektowy nie jest obsługiwany w tym systemie. Projekty {1} można tu projektować.</value>
   </data>
