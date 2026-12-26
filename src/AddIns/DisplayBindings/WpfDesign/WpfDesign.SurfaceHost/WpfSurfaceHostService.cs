@@ -3281,8 +3281,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// whole operation, matching how the live in-process designer degrades.
 					try
 					{
-						item.Properties["Width"].SetValue(width);
-						item.Properties["Height"].SetValue(height);
+						var size = OwnSize(item, new Size(width, height));
+						item.Properties["Width"].SetValue(size.Width);
+						item.Properties["Height"].SetValue(size.Height);
 					}
 					catch (Exception e)
 					{
@@ -3307,10 +3308,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			catch { LeaveLayoutQueue(root); throw; }
 		}
 
-		/// <summary>Gives an element new bounds. Their position is relative to the root, as in the tree that the client has; the placement
+		/// <summary>Gives an element new bounds. They are those on the root, as in the tree that the client has; the placement
 		/// classes of the library take it relative to the container.</summary>
 		void Place(DesignItem item, Rect bounds)
 		{
+			bounds.Size = OwnSize(item, bounds.Size);
 			if (item.Parent is { Component: StackPanel panel } stack && item.ParentProperty is { IsCollection: true } && item.View is FrameworkElement element)
 			{
 				PlaceInStack(item, element, stack, panel, bounds);
@@ -3339,6 +3341,35 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				position += VisualTreeHelper.GetOffset(element) - (Vector)element.TransformToAncestor(parent).Transform(new Point());
 			// Without the noise of the transforms, which would be written into the XAML.
 			return new Point(Math.Round(position.X, 4), Math.Round(position.Y, 4));
+		}
+
+		/// <summary>How much larger an element is drawn on the page than it is in its own units: by its own transforms and those of its
+		/// containers. The tree has the sizes as they are drawn, and an edit brings them back. (1, 1) for an element that is rotated, skewed
+		/// or mirrored: no rectangle on the page is that element.</summary>
+		Vector DrawnScale(Visual element)
+		{
+			if (current?.RootItem?.View is not Visual root || ReferenceEquals(root, element) || !root.IsAncestorOf(element))
+				return new Vector(1, 1);
+			var toRoot = element.TransformToAncestor(root);
+			if (!toRoot.TryTransform(new Point(), out var corner) || !toRoot.TryTransform(new Point(1, 0), out var right) || !toRoot.TryTransform(new Point(0, 1), out var down))
+				return new Vector(1, 1);
+			var (x, y) = (right - corner, down - corner);
+			if (Math.Abs(x.Y) > 1e-6 || Math.Abs(y.X) > 1e-6 || !(x.X > 1e-6) || !(y.Y > 1e-6))
+				return new Vector(1, 1);
+			// Without the noise of adding up places: 1 has to stay 1.
+			return new Vector(Math.Round(x.X, 6), Math.Round(y.Y, 6));
+		}
+
+		/// <summary>The size in the element's own units for one on the page. A size that did not change stays exactly the same.</summary>
+		Size OwnSize(DesignItem item, Size drawn)
+		{
+			if (item.View is not FrameworkElement element)
+				return drawn;
+			var (scale, own) = (DrawnScale(element), LayoutBox(element).Size);
+			return new Size(Own(drawn.Width, scale.X, own.Width), Own(drawn.Height, scale.Y, own.Height));
+
+			static double Own(double drawn, double scale, double own)
+				=> scale == 1 ? drawn : Math.Abs(drawn - own * scale) < 0.01 ? own : Math.Round(drawn / scale, 4);
 		}
 
 		/// <summary>The pointer is between the pixels of the design when that is zoomed. New places are whole numbers, as those of a move.</summary>
@@ -3434,8 +3465,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 							// Match the single-element RPC: a container that cannot place still
 							// permits a size-only edit rather than rejecting the whole gesture. Keep
 							// the original placement failure visible for diagnostics.
-							items[i].Properties["Width"].SetValue(edit.Width);
-							items[i].Properties["Height"].SetValue(edit.Height);
+							var size = OwnSize(items[i], new Size(edit.Width, edit.Height));
+							items[i].Properties["Width"].SetValue(size.Width);
+							items[i].Properties["Height"].SetValue(size.Height);
 							state.Diagnostics.Add(new DesignerDiagnostic {
 								Severity = "Warning",
 								Message = "Placement failed; applied size-only bounds fallback: " + placementFailure.GetBaseException().Message
@@ -3668,7 +3700,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					var definitionItem = collection.CollectionElements[index];
 					var property = definitionItem.Properties[
 						isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty];
-					property.SetValue(new GridLength(pixels, GridUnitType.Pixel));
+					property.SetValue(new GridLength(OnTrack(item, isRow, pixels), GridUnitType.Pixel));
 				}
 				catch (Exception e)
 				{
@@ -3804,6 +3836,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 		}
 
+		/// <summary>A distance on the page along the rows or columns of a Grid, in the Grid's own units.</summary>
+		double OnTrack(DesignItem grid, bool isRow, double distance)
+		{
+			var scale = grid.View is Visual view ? DrawnScale(view) : new Vector(1, 1);
+			var along = isRow ? scale.Y : scale.X;
+			return along == 1 ? distance : Math.Round(distance / along, 4);
+		}
+
 		/// <summary>Splits one measured Grid track at its local pixel <paramref name="position"/>.
 		/// The definition insertion and every affected attached Row/Column/Span update share one
 		/// design-model change group, so a rejected request cannot leave child indices half-shifted.
@@ -3818,6 +3858,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var definitions = isRow ? grid.RowDefinitions.Cast<DefinitionBase>().ToArray() : grid.ColumnDefinitions.Cast<DefinitionBase>().ToArray();
 				if (definitions.Length == 0)
 					return NotFound(state, "A Grid needs an explicit row/column before it can be split.");
+				position = OnTrack(item, isRow, position);
 				var splitIndex = Array.FindIndex(definitions, definition => {
 					var offset = isRow ? ((RowDefinition)definition).Offset : ((ColumnDefinition)definition).Offset;
 					var size = isRow ? ((RowDefinition)definition).ActualHeight : ((ColumnDefinition)definition).ActualWidth;
@@ -6085,8 +6126,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			if (item.View is FrameworkElement element && root.View is Visual rootVisual)
 			{
 				var box = LayoutBox(element);
-				node.Width = box.Width;
-				node.Height = box.Height;
+				var scale = DrawnScale(element);
+				node.Width = box.Width * scale.X;
+				node.Height = box.Height * scale.Y;
+				node.BaselineOffset *= scale.Y;
 				// See DesignerElementNode.IsVisible for why clients need this before drawing any
 				// overlay positioned from X/Y.
 				//
@@ -6200,16 +6243,20 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return null;
 		}
 
-		static DesignerGridGuides BuildGridTracks(Grid grid)
-			=> new DesignerGridGuides {
+		/// <summary>The tracks where they are drawn, as the size of the Grid in the tree.</summary>
+		DesignerGridGuides BuildGridTracks(Grid grid)
+		{
+			var scale = DrawnScale(grid);
+			return new DesignerGridGuides {
 				Accepted = true,
 				RowTracks = grid.RowDefinitions
-					.Select(row => new DesignerGridTrackInfo { Offset = row.Offset, Size = row.ActualHeight, Unit = row.Height.GridUnitType.ToString(), Value = row.Height.Value })
+					.Select(row => new DesignerGridTrackInfo { Offset = row.Offset * scale.Y, Size = row.ActualHeight * scale.Y, OwnSize = scale.Y == 1 ? null : row.ActualHeight, Unit = row.Height.GridUnitType.ToString(), Value = row.Height.Value })
 					.ToList(),
 				ColumnTracks = grid.ColumnDefinitions
-					.Select(column => new DesignerGridTrackInfo { Offset = column.Offset, Size = column.ActualWidth, Unit = column.Width.GridUnitType.ToString(), Value = column.Width.Value })
+					.Select(column => new DesignerGridTrackInfo { Offset = column.Offset * scale.X, Size = column.ActualWidth * scale.X, OwnSize = scale.X == 1 ? null : column.ActualWidth, Unit = column.Width.GridUnitType.ToString(), Value = column.Width.Value })
 					.ToList()
 			};
+		}
 
 		/// <summary>Adds the one detached strip that WPF deliberately keeps outside an owner's
 		/// visual/content tree. An assigned <see cref="ContextMenu"/> is a regular design item

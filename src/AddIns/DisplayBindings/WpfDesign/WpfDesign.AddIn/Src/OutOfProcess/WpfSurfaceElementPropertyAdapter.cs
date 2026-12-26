@@ -251,7 +251,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		/// <summary>The measured heights of the Grid's rows or widths of its columns.</summary>
 		internal System.Collections.Generic.IReadOnlyList<double> GridTrackSizes(bool isRow)
-			=> ((isRow ? node.GridTracks?.RowTracks : node.GridTracks?.ColumnTracks) ?? new()).Select(track => track.Size).ToArray();
+			=> ((isRow ? node.GridTracks?.RowTracks : node.GridTracks?.ColumnTracks) ?? new()).Select(track => track.OwnSize ?? track.Size).ToArray();
 
 		/// <summary>Commits an edited list of row heights or column widths (<c>design/set-grid-tracks</c>).</summary>
 		internal void SetGridTracks(bool isRow, System.Collections.Generic.IReadOnlyList<DesignerCollectionItemEdit> tracks)

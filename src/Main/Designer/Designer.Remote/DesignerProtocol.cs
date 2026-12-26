@@ -433,6 +433,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public double Offset { get; set; }
 		/// <summary>The row's/column's current rendered size (<c>ActualHeight</c>/<c>ActualWidth</c>).</summary>
 		public double Size { get; set; }
+		/// <summary>The size in the Grid's own units, when the Grid is drawn scaled; <see cref="Offset"/> and <see cref="Size"/> are
+		/// then those on the page. Null when both are the same. Optional.</summary>
+		public double? OwnSize { get; set; }
 		/// <summary>The authored length's unit - <c>Pixel</c>, <c>Star</c> or <c>Auto</c> - or null
 		/// when the host does not report it (WinUI and the Forms measured-only TableLayout slice do
 		/// not claim source metadata from a live layout).</summary>
