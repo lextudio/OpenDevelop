@@ -87,8 +87,9 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	public static WpfSurfaceHostBackend ResolveBackend(bool useMicrosoftWpf)
 		=> useMicrosoftWpf ? WpfSurfaceHostBackend.MicrosoftWpf : WpfSurfaceHostBackend.LibreWpf;
 
+	/// <summary>The name shown to the user.</summary>
 	public static string GetBackendName(WpfSurfaceHostBackend backend)
-		=> backend == WpfSurfaceHostBackend.MicrosoftWpf ? "WPF" : "LibreWPF";
+		=> backend == WpfSurfaceHostBackend.MicrosoftWpf ? "WPF" : "OpenAvalon";
 
 	public static string? LocateChildDll(WpfSurfaceHostBackend backend)
 	{

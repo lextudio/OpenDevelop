@@ -83,7 +83,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (!xsg)
 				return null;
 			var features = new[] { simplerXaml ? "Simpler XAML" : null, cSharpExpressions ? "C# expressions" : null }.Where(f => f != null).ToArray();
-			return "XAML compiled by the LibreWPF source generator" + (features.Length > 0 ? " (" + string.Join(", ", features) + ")" : string.Empty);
+			return "XAML compiled by the OpenAvalon source generator" + (features.Length > 0 ? " (" + string.Join(", ", features) + ")" : string.Empty);
 		}
 	}
 }

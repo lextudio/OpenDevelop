@@ -34,7 +34,7 @@ namespace ICSharpCode.WpfDesign.AddIn.Commands
 		{
 			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(xamlFile)) as MSBuildBasedProject;
 			if (project == null || !XsgProjectFeatures.Describe(project.GetEvaluatedProperty).Xsg)
-				return (null, "This file's project does not compile XAML with the LibreWPF XAML source generator (UseLibreWpfXamlSourceGenerator).");
+				return (null, "This file's project does not compile XAML with the OpenAvalon XAML source generator (UseLibreWpfXamlSourceGenerator).");
 			var sources = await GeneratedSourceService.GetAsync(xamlFile, cancellationToken);
 			if (sources.Count == 0)
 				return (null, "The generator has produced no code for this file yet. Wait for the project to finish loading and try again.");

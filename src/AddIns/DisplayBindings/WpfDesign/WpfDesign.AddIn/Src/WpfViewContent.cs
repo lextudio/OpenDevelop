@@ -220,7 +220,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// determined is not guessed at - either way no design host is started.
 			if (framework.Runtime == XamlRuntimeKind.Unknown) {
 				canvas.BackendName = "WPF";
-				canvas.ShowUnavailable("The design view needs this file's project to tell Microsoft WPF from LibreWPF. "
+				canvas.ShowUnavailable("The design view needs this file's project to tell Microsoft WPF from OpenAvalon. "
 					+ "Open the solution whose project contains it (" + framework.Evidence + ").");
 				return;
 			}
@@ -229,7 +229,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// host then loads, fails, or cannot run on this OS at all.
 			canvas.BackendName = WpfSurfaceHostClient.GetBackendName(backend);
 			if (!XamlFrameworkDetector.IsRuntimeSupportedOnThisOS(framework.Runtime)) {
-				canvas.ShowUnavailable(DesignerCanvas.UnsupportedOnThisOSMessage("Microsoft WPF", "LibreWPF"));
+				canvas.ShowUnavailable(DesignerCanvas.UnsupportedOnThisOSMessage("Microsoft WPF", "OpenAvalon"));
 				return;
 			}
 			canvas.SetLoading(true, string.Format(ResourceService.GetString("WpfDesign.Status.StartingHost"), WpfSurfaceHostClient.GetBackendName(backend)));

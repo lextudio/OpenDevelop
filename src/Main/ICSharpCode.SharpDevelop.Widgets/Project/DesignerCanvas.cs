@@ -699,7 +699,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// <summary>The shared wording for a project whose runtime cannot run on this OS: every
 		/// designer serves a project only with its own runtime and never substitutes the portable one
 		/// (<paramref name="runtimeName"/> "Microsoft WPF" vs <paramref name="portableRuntimeName"/>
-		/// "LibreWPF", WinForms vs LibreWinForms, WinUI vs Uno Platform).</summary>
+		/// "OpenAvalon", Microsoft WinForms vs OpenAvalon, WinUI vs Uno Platform).</summary>
 		public static string UnsupportedOnThisOSMessage(string runtimeName, string portableRuntimeName)
 			=> string.Format(ResourceService.GetString("Global.Designer.UnsupportedOnThisOS"), runtimeName, portableRuntimeName);
 

@@ -102,8 +102,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			=> !string.IsNullOrEmpty(targetFramework) &&
 			   targetFramework.IndexOf("-windows", StringComparison.OrdinalIgnoreCase) >= 0;
 
+		/// <summary>The name shown to the user.</summary>
 		public static string GetBackendName(FormsDesignerBackend backend)
-			=> backend == FormsDesignerBackend.MicrosoftWinForms ? "WinForms" : "LibreWinForms";
+			=> backend == FormsDesignerBackend.MicrosoftWinForms ? "WinForms" : "OpenAvalon";
 
 		public static string LocateChildDll()
 		{

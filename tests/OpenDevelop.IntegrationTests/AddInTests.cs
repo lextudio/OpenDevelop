@@ -2832,7 +2832,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 			// Microsoft WinForms' real NumericUpDown defaults to 23px high; LibreWinForms'
 			// portable implementation is 20px. Assert the actual default of whichever backend
 			// designed the form rather than normalising one to the other.
-			var libreBackend = status.GetProperty("backend").GetString() == "LibreWinForms";
+			var libreBackend = status.GetProperty("backend").GetString() == RuntimeCell.WinFormsBackendName(RuntimeCell.LibreWinForms);
 			Assert.Equal(libreBackend ? 20 : 23, int.Parse(sizeMatch.Groups[2].Value));
 
             // Selecting a WinForms toolbox row without dragging must not arm a persistent creation

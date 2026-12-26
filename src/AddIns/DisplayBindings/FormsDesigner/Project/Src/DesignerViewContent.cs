@@ -1245,7 +1245,7 @@ namespace ICSharpCode.FormsDesigner
 			if (backend == FormsDesignerBackend.MicrosoftWinForms && !OperatingSystem.IsWindows()) {
 				SD.MainThread.InvokeAsyncAndForget(() => {
 					if (generation != loadGeneration || disposing) return;
-					loadingCanvas.ShowUnavailable(DesignerCanvas.UnsupportedOnThisOSMessage("Microsoft WinForms", "LibreWinForms"));
+					loadingCanvas.ShowUnavailable(DesignerCanvas.UnsupportedOnThisOSMessage("Microsoft WinForms", "OpenAvalon"));
 				});
 				return;
 			}

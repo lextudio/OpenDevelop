@@ -23,14 +23,14 @@ public static class RuntimeCell
 
     /// <summary>The <c>backend</c> field <c>od.wpf-designer.status</c> reports for a WPF cell.</summary>
     public static string WpfBackendName(string cell) => cell switch {
-        LibreWpf => "LibreWPF",
+        LibreWpf => "OpenAvalon",
         MicrosoftWpf => "WPF",
         _ => throw new ArgumentException("Not a WPF cell: " + cell, nameof(cell)),
     };
 
     /// <summary>The <c>backend</c> field <c>od.forms-designer.status</c> reports for a WinForms cell.</summary>
     public static string WinFormsBackendName(string cell) => cell switch {
-        LibreWinForms => "LibreWinForms",
+        LibreWinForms => "OpenAvalon",
         MicrosoftWinForms => "WinForms",
         _ => throw new ArgumentException("Not a WinForms cell: " + cell, nameof(cell)),
     };

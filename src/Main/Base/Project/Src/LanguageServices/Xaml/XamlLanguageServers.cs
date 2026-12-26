@@ -81,7 +81,7 @@ public static class XamlLanguageServers
 		return key switch {
 			MicrosoftWinUI or Uno => "This is " + (key == Uno ? "Uno" : "WinUI") + " XAML, but the WinUI/Uno XAML designer add-in is not installed. "
 				+ "Install it to get the designer and XAML language support.",
-			MicrosoftWpf or LibreWpf => "No XAML language support: the " + (key == LibreWpf ? "LibreWPF" : "Microsoft WPF")
+			MicrosoftWpf or LibreWpf => "No XAML language support: the " + (key == LibreWpf ? "OpenAvalon" : "Microsoft WPF")
 				+ " language server of the WPF designer add-in is not installed.",
 			_ => "No XAML language support: no language server is registered for " + key + ". Install the add-in that provides it."
 		};

@@ -134,7 +134,7 @@ namespace ICSharpCode.WpfDesign.AddIn.HotReload
 			=> runtime == XamlRuntimeKind.MicrosoftWpf ? "microsoft" : "librewpf";
 
 		static string Describe(XamlRuntimeKind runtime)
-			=> runtime == XamlRuntimeKind.MicrosoftWpf ? "Microsoft WPF" : "LibreWPF";
+			=> runtime == XamlRuntimeKind.MicrosoftWpf ? "Microsoft WPF" : "OpenAvalon";
 
 		/// <summary>
 		/// The agent ships inside this addin, one build per runtime under HotReload/&lt;runtime&gt;/

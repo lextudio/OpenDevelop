@@ -612,7 +612,7 @@ public sealed class WpfHotReloadJourneyTests
 			JsonElement statusBar = default;
 			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
 				statusBar = await _app.InvokeAsync("od.status-bar.message");
-				return statusBar.TryGetProperty("message", out var message) && (message.GetString() ?? "").Contains("LibreWPF source generator");
+				return statusBar.TryGetProperty("message", out var message) && (message.GetString() ?? "").Contains("OpenAvalon source generator");
 			}, TimeSpan.FromSeconds(30)), "no XSG status bar message: " + statusBar);
 			Assert.Contains("Simpler XAML", statusBar.GetProperty("message").GetString());
 			Assert.Contains("C# expressions", statusBar.GetProperty("message").GetString());
