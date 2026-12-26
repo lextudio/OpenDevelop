@@ -105,6 +105,22 @@ public sealed class InheritedFormTests
 		Assert.Equal(before, await FlushAsync(client, timeout.Token));
 	}
 
+	/// <summary>A handler that the derived form inherits is bound, not made again. A private method or one with other parameters
+	/// (Control.OnClick) is no handler that it could use.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AHandlerOfTheBaseForm_IsNotMadeAgain(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		Assert.True((await client.OpenAsync(Snapshot(vb, Fixture + ".MiddleForm"), timeout.Token)).Accepted);
+		foreach (var (handler, made) in new[] { ("SharedClick", false), ("PrivateClick", true), ("OnClick", true), ("OwnClick", true) }) {
+			var state = await client.SetEventAsync(1, "okButton", "Click", handler, timeout.Token);
+			Assert.Equal(handler, Component(state, "okButton").Events.Single(item => item.Name == "Click").Handler);
+			var primary = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Source").Text;
+			Assert.Equal(made, primary.Contains(handler + "(", StringComparison.Ordinal));
+		}
+	}
+
 	/// <summary>The form's own controls and its own properties are edited as in any form, and the source keeps only them.</summary>
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheOwnControls_AreEditedAndWritten(bool vb)

@@ -3363,6 +3363,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var declaration = primaryRoot.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault();
 		if (declaration == null) return;
 		var invoke = descriptor.EventType?.GetMethod("Invoke");
+		if (invoke != null && InheritedForm.HasHandler(GetHost().RootComponent.GetType(), projectAssembly, declaration.Identifier.ValueText, handlerName, invoke, visualBasic: false)) return;
 		var parameters = invoke?.GetParameters() ?? [];
 		var parameterList = String.Join(", ", parameters.Select((parameter, index) =>
 			(parameter.ParameterType.FullName ?? parameter.ParameterType.Name) + " " + (parameter.Name ?? "arg" + index)));
@@ -3411,6 +3412,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var declaration = primaryRoot.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().FirstOrDefault();
 		if (declaration == null) return;
 		var invoke = descriptor.EventType?.GetMethod("Invoke");
+		if (invoke != null && InheritedForm.HasHandler(GetHost().RootComponent.GetType(), projectAssembly, declaration.ClassStatement.Identifier.ValueText, handlerName, invoke, visualBasic: true)) return;
 		var parameters = invoke?.GetParameters() ?? [];
 		// VB's NormalizeWhitespace round-trips "name As Type" parameter lists cleanly, while a
 		// bare "Type name" list gets "System . Object" spacing artifacts.

@@ -169,6 +169,26 @@ static class InheritedForm
 			?? (types.Where(type => type.Name.Equals(simple, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray() is [var only] ? only : null);
 	}
 
+	/// <summary>Whether a base class has a method that the derived class can use as the handler of the event. The classes are those of the
+	/// surface's root and, for a base that the surface cannot show (an abstract form, a user control), those of the built class.</summary>
+	public static bool HasHandler(Type root, Assembly? project, string className, string handlerName, MethodInfo invoke, bool visualBasic)
+	{
+		var comparison = visualBasic ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+		var bases = project == null ? [] : LoadableTypes(project).Where(type => type.Name.Equals(className, comparison)).Take(2).ToArray() is [{ BaseType: { } built }] ? [built] : Array.Empty<Type>();
+		for (int i = -1; i < bases.Length; i++)
+			for (var type = i < 0 ? root : bases[i]; type != null; type = type.BaseType)
+				if (type.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Any(IsHandler))
+					return true;
+		return false;
+
+		// Control.OnClick(EventArgs) is no handler for Click: the derived class can have its own method of that name.
+		bool IsHandler(MethodInfo method) => method.Name.Equals(handlerName, comparison) && !method.IsGenericMethodDefinition
+			&& (method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly || (method.IsAssembly || method.IsFamilyAndAssembly) && method.DeclaringType!.Assembly == project)
+			&& method.ReturnType == invoke.ReturnType
+			&& method.GetParameters() is var taken && invoke.GetParameters() is var given && taken.Length == given.Length
+			&& taken.Zip(given).All(pair => pair.First.ParameterType.IsAssignableFrom(pair.Second.ParameterType));
+	}
+
 	static IEnumerable<Type> LoadableTypes(Assembly assembly)
 	{
 		try {

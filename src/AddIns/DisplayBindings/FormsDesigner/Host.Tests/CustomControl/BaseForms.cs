@@ -39,6 +39,10 @@ public class BaseForm : Form
 		ResumeLayout(false);
 	}
 
+	protected void SharedClick(object? sender, System.EventArgs e) { }
+
+	private void PrivateClick(object? sender, System.EventArgs e) { }
+
 	protected override void Dispose(bool disposing)
 	{
 		if (disposing) components.Dispose();
