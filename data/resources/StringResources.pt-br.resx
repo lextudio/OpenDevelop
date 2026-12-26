@@ -1302,11 +1302,20 @@
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Compilando</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>Permitir &amp;Unsafe code</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>Verificar por overflow/underflow &amp;matemático</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>Símbolos da Compilação Con&amp;dicional:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Geral</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>Não referenciar &amp;mscorlib.dll</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>&amp;Otimizar código</value>

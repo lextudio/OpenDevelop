@@ -996,11 +996,20 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>컴파일</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>안전하지 않은 코드 허용(&amp;U)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>산술연산 오버플로/언더플로 검사(&amp;C)</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>조건부 컴파일 기호(&amp;D):</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>일반</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>mscorlib.dll을 참조하지 않음(&amp;M)</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>코드 최적화(&amp;P)</value>

@@ -968,11 +968,20 @@ Exemplos:"120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Compilar</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>Permitir código &amp;não seguro</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>Verificar para excesso/defeito aritmético</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>Compilação con&amp;dicional de Símbolos:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Gerais</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>Não referir &amp;mscorlib.dll</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ptimizar código</value>

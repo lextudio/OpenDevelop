@@ -945,11 +945,20 @@
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>コンパイル</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>unsafe コードを許可(&amp;U)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>算術オーバーフロー/アンダーフローをチェック(&amp;C)</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>条件付きコンパイル シンボル(&amp;D):</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>全般</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>mscorlib.dll を参照しない(&amp;R)</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>コードを最適化(&amp;P)</value>

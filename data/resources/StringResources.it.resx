@@ -1501,11 +1501,20 @@ Vuoi aggiungere il nuovo file al progetto ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Compilazione</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>Consenti codice &amp;Unsafe</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>&amp;Controlla overflow ed underflow aritmetici</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>Simboli della Compilazione Con&amp;dizionale:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Generale</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>Non utilizzare il riferimento a &amp;mscorlib.dll</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ttimizza codice</value>

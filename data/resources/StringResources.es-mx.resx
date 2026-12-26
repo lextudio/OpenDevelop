@@ -1494,11 +1494,20 @@ Ejemplo: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Generar</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
+    <value>Permitir Código No &amp;Seguro</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
+    <value>&amp;Verificar desbordamiento aritmético</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
     <value>Sí&amp;mbolos de Compilación Condicional:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>General</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
+    <value>No referenciar &amp;mscorlib.dll</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ptimizar código</value>

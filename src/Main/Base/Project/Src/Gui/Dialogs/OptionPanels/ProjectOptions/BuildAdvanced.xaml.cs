@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (DotnetDetection.IsDotnet45Installed() &&
 			    ((outputType.Value == OutputType.Exe) || (outputType.Value == OutputType.WinExe))) {
 				var upgradableProject = projectOptions.Project as IUpgradableProject;
-				if (upgradableProject != null && upgradableProject.CurrentTargetFramework.Supports32BitPreferredOption)
+				if (upgradableProject?.CurrentTargetFramework?.Supports32BitPreferredOption == true)
 					supports32BitPreferred = (projectOptions.Project.MinimumSolutionVersion >= SolutionFormatVersion.VS2010);
 				// Show 32 vs. 64 options even for library projects;
 				// it's relevant for web applications.
@@ -141,7 +141,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				if (!supports32BitPreferred || !string.Equals(this.PlatformTarget.Value, "AnyCPU", StringComparison.OrdinalIgnoreCase))
 					return this.PlatformTarget.Value;
 				bool default32BitPreferred = projectOptions.Project is IUpgradableProject upgradableProject
-					&& upgradableProject.CurrentTargetFramework.Supports32BitPreferredOption;
+					&& upgradableProject.CurrentTargetFramework?.Supports32BitPreferredOption == true;
 				return Prefer32Bit.Value ?? default32BitPreferred ? "AnyCPU32" : "AnyCPU64";
 			}
 		}

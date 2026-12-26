@@ -159,10 +159,15 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		private void UpdateTargetFrameworkCombo()
 		{
-			TargetFramework fx = ((IUpgradableProject)projectOptions.Project).CurrentTargetFramework;
-			if (fx != null) {
+			// The IDE lists the versions of .NET Framework only; for another framework show what the project says.
+			string name = ((IUpgradableProject)projectOptions.Project).CurrentTargetFramework?.DisplayName;
+			if (string.IsNullOrEmpty(name))
+				name = projectOptions.Project.GetEvaluatedProperty("TargetFrameworks");
+			if (string.IsNullOrEmpty(name))
+				name = projectOptions.Project.GetEvaluatedProperty("TargetFramework");
+			if (!string.IsNullOrEmpty(name)) {
 				targetFrameworkComboBox.Items.Clear();
-				targetFrameworkComboBox.Items.Add(fx.DisplayName);
+				targetFrameworkComboBox.Items.Add(name);
 				targetFrameworkComboBox.SelectedIndex = 0;
 			}
 		}
