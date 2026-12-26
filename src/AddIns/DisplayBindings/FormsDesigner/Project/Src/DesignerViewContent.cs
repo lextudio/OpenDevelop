@@ -462,12 +462,12 @@ namespace ICSharpCode.FormsDesigner
 			});
 		}
 
-		internal async System.Threading.Tasks.Task SetRemoteEventAsync(string componentName, string eventName, string handlerName)
+		internal async System.Threading.Tasks.Task SetRemoteEventAsync(string componentName, string eventName, string handlerName, bool show = true)
 		{
 			await ExecuteRemoteEditAsync(() => remoteClient.SetEventAsync(remoteDocumentVersion, componentName, eventName, handlerName,
 				System.Threading.CancellationToken.None));
 			// VS-style: after creating/binding a handler, open the primary source and jump to it.
-			if (!String.IsNullOrEmpty(handlerName))
+			if (show && !String.IsNullOrEmpty(handlerName))
 				JumpToHandler(handlerName);
 		}
 
@@ -2468,10 +2468,11 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		void BindEventFromPropertyPad(string componentName, DesignerEventInfo remoteEvent, string handlerName)
+		/// <param name="show">For a double click. Who types or chooses a name stays in the pad.</param>
+		void BindEventFromPropertyPad(string componentName, DesignerEventInfo remoteEvent, string handlerName, bool show)
 		{
 			var old = remoteEvent.Handler;
-			var edit = SetRemoteEventAsync(componentName, remoteEvent.Name, handlerName);
+			var edit = SetRemoteEventAsync(componentName, remoteEvent.Name, handlerName, show);
 			remoteEvent.Handler = handlerName;
 			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
 		}
@@ -2563,7 +2564,7 @@ namespace ICSharpCode.FormsDesigner
 			{
 				var remoteEvent = remoteEvents.FirstOrDefault(item => item.Name == eventName);
 				if (remoteEvent == null) return;
-				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName ?? "");
+				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName ?? "", show: false);
 			}
 
 			// IEventBindingHost: VS-style double-click on an Events row creates the conventional
@@ -2571,10 +2572,13 @@ namespace ICSharpCode.FormsDesigner
 			void IEventBindingHost.BindEvent(string eventName)
 			{
 				var remoteEvent = remoteEvents.FirstOrDefault(item => item.Name == eventName);
-				if (remoteEvent == null || !String.IsNullOrEmpty(remoteEvent.Handler))
-					return; // unknown event, or already bound (a second double-click is a no-op)
+				if (remoteEvent == null) return;
+				if (!String.IsNullOrEmpty(remoteEvent.Handler)) {
+					owner.JumpToHandler(remoteEvent.Handler);
+					return;
+				}
 				var handlerName = name + "_" + eventName;
-				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName);
+				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName, show: true);
 			}
 
 			void IItemsCollectionEditorHost.SetItems(string propertyName, IReadOnlyList<DesignerCollectionItemEdit> items)
@@ -2694,7 +2698,7 @@ namespace ICSharpCode.FormsDesigner
 
 			void SetHandlerName(string handlerName)
 			{
-				owner.BindEventFromPropertyPad(componentName, remoteEvent, handlerName);
+				owner.BindEventFromPropertyPad(componentName, remoteEvent, handlerName, show: false);
 			}
 		}
 
