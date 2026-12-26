@@ -37,7 +37,7 @@ namespace CSharpBinding
 				new(typeof(ReferencePaths), "${res:Dialog.ProjectOptions.ReferencePaths}"),
 				new(typeof(Signing), "${res:Dialog.ProjectOptions.Signing}"),
 				new(typeof(BuildEvents), "${res:Dialog.ProjectOptions.BuildEvents}"),
-				new(typeof(OptionPanels.BuildOptions), "${res:Dialog.ProjectOptions.BuildOptions}"),
+				new(typeof(BuildOptions), "${res:Dialog.ProjectOptions.BuildOptions}"),
 				new(typeof(DebugOptions), "${res:Dialog.ProjectOptions.DebugOptions}"),
 			],
 			// The data/templates C# templates name this subcategory; list it first.

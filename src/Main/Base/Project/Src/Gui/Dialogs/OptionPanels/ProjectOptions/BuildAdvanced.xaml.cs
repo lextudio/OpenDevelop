@@ -77,6 +77,12 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			RaisePropertyChanged("FileAlignmentChoice");
 		}
 		
+		/// <summary>For a language whose compiler has no such option.</summary>
+		public void HideFileAlignment()
+		{
+			fileAlignmentLabel.Visibility = fileAlignmentComboBox.Visibility = Visibility.Collapsed;
+		}
+
 		public void Load(MSBuildBasedProject project, string configuration, string platform)
 		{
 			int val;

@@ -1,17 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <optionpanels:ProjectOptionPanel
-	x:Class="CSharpBinding.OptionPanels.BuildOptions"
+	x:Class="ICSharpCode.SharpDevelop.Gui.OptionPanels.BuildOptions"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:od="http://opendevelop.net/extensibility/wpf"
-	xmlns:optionpanels="clr-namespace:ICSharpCode.SharpDevelop.Gui.OptionPanels;assembly=ICSharpCode.SharpDevelop">
+	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:optionpanels="clr-namespace:ICSharpCode.SharpDevelop.Gui.OptionPanels">
 
 	<ScrollViewer
 		VerticalScrollBarVisibility="Auto">
 		<StackPanel
 			Orientation="Vertical">
 			<GroupBox
-				Header="{od:Localize Dialog.ProjectOptions.BuildOptions.General}">
+				Header="{core:Localize Dialog.ProjectOptions.BuildOptions.General}">
 				<Grid>
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"></RowDefinition>
@@ -27,7 +27,7 @@
 					</Grid.ColumnDefinitions>
 
 					<Label Grid.ColumnSpan="2"
-						Content="{od:Localize Dialog.ProjectOptions.BuildOptions.ConditionalSymbols}"></Label>
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.ConditionalSymbols}"></Label>
 
 					<optionpanels:StorageLocationPicker
 						Grid.Row="1"
@@ -43,34 +43,33 @@
 					<!--x:Name="optimizeCodeCheckBox"-->
 					<CheckBox  Grid.Row="2" Grid.Column="1" VerticalAlignment="Center"
 						IsChecked="{Binding Optimize.Value}"
-						Content="{od:Localize Dialog.ProjectOptions.BuildOptions.OptimizeCode}"></CheckBox>
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.OptimizeCode}"></CheckBox>
 
 					<optionpanels:StorageLocationPicker Grid.Row="3" DockPanel.Dock="Left"
+						x:Name="allowUnsafeCodeLocation"
 						Location="{Binding AllowUnsafeBlocks.Location}"/>
 
-					<!--x:Name="allowUnsafeCodeCheckBox"-->
-					<CheckBox Grid.Row="3" Grid.Column="1" VerticalAlignment="Center"
+					<CheckBox x:Name="allowUnsafeCodeCheckBox" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center"
 						IsChecked="{Binding AllowUnsafeBlocks.Value}"
-						Content="{od:Localize Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode}"></CheckBox>
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode}"></CheckBox>
 
-					<optionpanels:StorageLocationPicker Grid.Row="4" DockPanel.Dock="Left" Location="{Binding CheckForOverflowUnderflow.Location}"/>
+					<optionpanels:StorageLocationPicker x:Name="checkForOverflowLocation" Grid.Row="4" DockPanel.Dock="Left" Location="{Binding CheckForOverflowUnderflow.Location}"/>
 
-					<!--x:Name="checkForOverflowCheckBox"-->
-					<CheckBox Grid.Row="4" Grid.Column="1" VerticalAlignment="Center"
+					<CheckBox x:Name="checkForOverflowCheckBox" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center"
 						IsChecked="{Binding CheckForOverflowUnderflow.Value}"
-						Content="{od:Localize Dialog.ProjectOptions.BuildOptions.CheckForOverflow}"></CheckBox>
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.CheckForOverflow}"></CheckBox>
 
 					<optionpanels:StorageLocationPicker Grid.Row="5" DockPanel.Dock="Left" Location="{Binding NoStdLib.Location}"/>
 
 					<!--x:Name="noCorlibCheckBox"-->
 					<CheckBox Grid.Row="5" Grid.Column="1" VerticalAlignment="Center"
 						IsChecked="{Binding NoStdLib.Value}"
-						Content="{od:Localize Dialog.ProjectOptions.BuildOptions.NoCorlib}"></CheckBox>
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.NoCorlib}"></CheckBox>
 				</Grid>
 			</GroupBox>
 
 			<GroupBox
-				Header="{od:Localize Dialog.ProjectOptions.Build.Output}">
+				Header="{core:Localize Dialog.ProjectOptions.Build.Output}">
 
 				<Grid >
 					<Grid.RowDefinitions>
@@ -90,19 +89,19 @@
 					<optionpanels:BuildOutput x:Name="buildOutput" Grid.ColumnSpan="3">
 					</optionpanels:BuildOutput>
 
-					<GroupBox Grid.Row="5" Grid.ColumnSpan="4" Margin="5,10,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.Advanced}">
+					<GroupBox Grid.Row="5" Grid.ColumnSpan="4" Margin="5,10,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.Advanced}">
 						<optionpanels:BuildAdvanced x:Name="buildAdvanced">
 						</optionpanels:BuildAdvanced>
 					</GroupBox>
 				</Grid>
 			</GroupBox>
 
-			<GroupBox Margin="0,8,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
+			<GroupBox Margin="0,8,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
 				<optionpanels:ErrorsAndWarnings x:Name="errorsAndWarnings">
 				</optionpanels:ErrorsAndWarnings>
 			</GroupBox>
 
-			<GroupBox Margin="0,8,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
+			<GroupBox Margin="0,8,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
 				<optionpanels:TreatErrorsAndWarnings x:Name="treatErrorsAndWarnings">
 				</optionpanels:TreatErrorsAndWarnings>
 			</GroupBox>

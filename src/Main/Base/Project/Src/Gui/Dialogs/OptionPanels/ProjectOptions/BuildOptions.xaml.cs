@@ -16,13 +16,14 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using ICSharpCode.SharpDevelop.Gui.OptionPanels;
+using System.Linq;
+using System.Windows;
 using ICSharpCode.SharpDevelop.Project;
 
-namespace CSharpBinding.OptionPanels
+namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 {
 	/// <summary>
-	/// Interaction logic for BuildOptions.xaml
+	/// The Build page of C# and F# projects.
 	/// </summary>
 
 	public partial class BuildOptions : ProjectOptionPanel
@@ -68,9 +69,19 @@ namespace CSharpBinding.OptionPanels
 			this.buildAdvanced.Initialize(this);
 			this.errorsAndWarnings.Initialize(this);
 			this.treatErrorsAndWarnings.Initialize(this);
+			if (Project.Language == "F#")
+				LeaveOutWhatFSharpDoesNotKnow();
 		}
 
 		#endregion
 
+		/// <summary>The build targets of F# do not read these settings.</summary>
+		void LeaveOutWhatFSharpDoesNotKnow()
+		{
+			allowUnsafeCodeLocation.Visibility = allowUnsafeCodeCheckBox.Visibility = Visibility.Collapsed;
+			checkForOverflowLocation.Visibility = checkForOverflowCheckBox.Visibility = Visibility.Collapsed;
+			buildAdvanced.HideFileAlignment();
+			errorsAndWarnings.WarningLevels = Enumerable.Range(0, 6);
+		}
 	}
 }

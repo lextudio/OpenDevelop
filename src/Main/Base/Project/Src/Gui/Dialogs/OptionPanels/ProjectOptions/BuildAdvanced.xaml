@@ -68,11 +68,10 @@
 		          DisplayMemberPath="DisplayValue"
 		          SelectedValuePath="Key"></ComboBox>
 		
-		<Label Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right"
+		<Label x:Name="fileAlignmentLabel" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right"
 		       Content="{core:Localize Dialog.ProjectOptions.Build.FileAlignment}"></Label>
 		
-		<!--x:Name="fileAlignmentComboBox"-->
-		<ComboBox Grid.Row="3" Grid.Column="2" VerticalAlignment="Center"
+		<ComboBox x:Name="fileAlignmentComboBox" Grid.Row="3" Grid.Column="2" VerticalAlignment="Center"
 		          ItemsSource="{Binding FileAlignmentChoice.Items}"
 		          SelectedValue="{Binding FileAlignmentChoice.Selected}"
 		          DisplayMemberPath="DisplayValue"

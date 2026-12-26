@@ -65,11 +65,13 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		ProjectValueChoice warningLevelChoice;
 
-		/// <summary>The levels of the compilers: 0 to 9, and 9999 for every warning there is.</summary>
+		/// <summary>The levels of the compiler; those of C# and Visual Basic are 0 to 9, and 9999 for every warning there is.</summary>
+		internal IEnumerable<int> WarningLevels { get; set; } = Enumerable.Range(0, 10).Append(9999);
+
 		public ProjectValueChoice WarningLevelChoice {
 			get {
 				return warningLevelChoice ??= new ProjectValueChoice(WarningLevel,
-					Enumerable.Range(0, 10).Append(9999).Select(level => new KeyItemPair(level.ToString(), level.ToString())));
+					WarningLevels.Select(level => new KeyItemPair(level.ToString(), level.ToString())));
 			}
 		}
 	}
