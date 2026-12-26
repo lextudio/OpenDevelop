@@ -319,13 +319,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (project == null)
 				return false;
 
+			// The files that depend on it go too, those missing on disk included.
+			var paths = isDirectory ? [itemPath] : DependentFiles.Of(itemPath, ProjectDisplayItems.GetProjectDisplayItems(project)
+				.Select(item => (item.PhysicalPath, item.DependentUpon))).Prepend(itemPath).ToArray();
 			var removedAny = false;
 			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
-				var itemFullPath = item.FileName.ToString();
-				var matches = isDirectory
-					? FileUtility.IsBaseDirectory(itemPath, itemFullPath)
-					: string.Equals(itemFullPath, itemPath, StringComparison.OrdinalIgnoreCase);
-				if (matches) {
+				if (paths.Any(path => IsAt(item, path, isDirectory))) {
 					project.Items.Remove(item);
 					removedAny = true;
 				}
