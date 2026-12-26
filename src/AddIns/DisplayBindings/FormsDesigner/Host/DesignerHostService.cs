@@ -3226,7 +3226,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// ToolTip, so properties of one name carry the name of the component that gives them.</summary>
 	static IEnumerable<(string Name, PropertyDescriptor Property)> NamedProperties(IComponent component)
 	{
-		var properties = TypeDescriptor.GetProperties(component).Cast<PropertyDescriptor>().ToList();
+		var properties = TypeDescriptor.GetProperties(component).Cast<PropertyDescriptor>().Select(property => SourceUrl.Of(property, component)).ToList();
 		var shared = properties.GroupBy(property => property.Name, StringComparer.Ordinal)
 			.Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.Ordinal);
 		foreach (var property in properties) {

@@ -75,6 +75,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	/// <summary>A table of a fixed size has no room for its controls before its RowCount, which stands after the GrowStyle in the code.</summary>
 	void SetValue(PropertyDescriptor property, object? owner, object value)
 	{
+		property = SourceUrl.Of(property, owner);
 		var converted = ConvertValue(value, property.PropertyType);
 		if (owner is TableLayoutPanel && property.Name == nameof(TableLayoutPanel.GrowStyle)) atTheEnd.Add(() => property.SetValue(owner, converted));
 		else property.SetValue(owner, converted);

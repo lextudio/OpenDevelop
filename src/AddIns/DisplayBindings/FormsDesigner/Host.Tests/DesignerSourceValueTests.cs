@@ -175,6 +175,31 @@ public sealed class DesignerSourceValueTests
 		Assert.Equal("Another Missing Family, 14, Regular", Value(edited, "button1", "Font"));
 	}
 
+	/// <summary>The live browser has no address in the designer.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task TheAddressOfABrowser_IsShownAsTheCodeSays(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		string text;
+		using (var client = await StartAsync(timeout.Token)) {
+			Assert.True((await client.OpenAsync(Snapshot(vb), timeout.Token)).Accepted);
+			foreach (var name in new[] { "browser1", "browser2" })
+				Assert.True((await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.WebBrowser" }, name, 5, 5, cancellationToken: timeout.Token)).Accepted);
+			Assert.Equal("https://example.com/a", Value(await client.SetPropertyAsync(1, "browser1", "Url", "https://example.com/a", timeout.Token), "browser1", "Url"));
+			await client.SetPropertyAsync(1, "browser2", "Url", "https://example.com/b", timeout.Token);
+			Assert.Equal("", Value(await client.ResetPropertyAsync(1, "browser2", "Url", timeout.Token), "browser2", "Url"));
+			text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		}
+		Assert.Contains((vb ? "New" : "new") + " System.Uri(\"https://example.com/a\", System.UriKind.Absolute)", text);
+		Assert.DoesNotContain("example.com/b", text);
+
+		var snapshot = Snapshot(vb);
+		snapshot.Files.Single(file => file.Kind == "Designer").Text = text;
+		using var second = await StartAsync(timeout.Token);
+		var loaded = await second.OpenAsync(snapshot, timeout.Token);
+		Assert.Equal(("https://example.com/a", ""), (Value(loaded, "browser1", "Url"), Value(loaded, "browser2", "Url")));
+	}
+
 	static readonly (string Element, string Property, string Value, string CSharp, string VisualBasic)[] Edits = {
 		("upDown1", "DecimalPlaces", "1", "1", "1"),
 		("upDown1", "Increment", "0.5", "0.5M", "0.5D"),
