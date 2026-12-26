@@ -172,8 +172,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				&& AddToTableLayout(ResolveCollection(memberAdd.Expression),
 					invocationAdd.ArgumentList.Arguments.Select(argument => Evaluate(argument.Expression)).ToArray()))
 				return;
-			AddToCollection(ResolveCollection(memberAdd.Expression),
-				memberAdd.Name.Identifier.ValueText == "AddRange", invocationAdd.ArgumentList.Arguments[0].Expression, Evaluate);
+			var added = memberAdd.Name.Identifier.ValueText == "AddRange" ? ComponentNames.AddRangeElements(invocationAdd) : [invocationAdd.ArgumentList.Arguments[0].Expression];
+			AddToCollection(ResolveCollection(memberAdd.Expression), added.Select(element => Evaluate((ExpressionSyntax)element)));
 		}
 	}
 
@@ -245,8 +245,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 					Enumerable.Range(0, 3).Select(index => EvaluateVisualBasic(VbArgument(invocation, index))).ToArray()))
 				return;
 			if (member.Name.Identifier.ValueText == "Add" || member.Name.Identifier.ValueText == "AddRange") {
-				AddToCollectionVisualBasic(ResolveCollectionVisualBasic(member.Expression),
-					member.Name.Identifier.ValueText == "AddRange", VbArgument(invocation, 0));
+				var added = member.Name.Identifier.ValueText == "AddRange" ? ComponentNames.AddRangeElements(invocation) : [VbArgument(invocation, 0)];
+				AddToCollection(ResolveCollectionVisualBasic(member.Expression), added.Select(element => EvaluateVisualBasic((VbSyntax.ExpressionSyntax)element)));
 			}
 		}
 	}
@@ -710,7 +710,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	/// could call directly, and both Control.Controls.AddRange and ToolStripItemCollection.AddRange
 	/// only accept a strongly-typed array, not IEnumerable, so a generic reflective call would need
 	/// to materialize that array anyway.</summary>
-	void AddToCollection(object? collection, bool isRange, ExpressionSyntax argument, Func<ExpressionSyntax, object?> evaluate)
+	void AddToCollection(object? collection, IEnumerable<object?> values)
 	{
 		if (collection == null) return;
 		// GetMethod("Add", flags) throws AmbiguousMatchException whenever the collection type has
@@ -721,25 +721,6 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		var addMethods = collection.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
 			.Where(m => m.Name == "Add" && m.GetParameters().Length == 1).ToArray();
 		if (addMethods.Length == 0) return;
-		var values = isRange && argument is ArrayCreationExpressionSyntax arrayCreation
-			? arrayCreation.Initializer?.Expressions.Select(evaluate) ?? []
-			: [evaluate(argument)];
-		foreach (var value in values) {
-			if (value == null) continue;
-			var method = addMethods.FirstOrDefault(m => m.GetParameters()[0].ParameterType.IsInstanceOfType(value)) ?? addMethods[0];
-			try { method.Invoke(collection, [value]); } catch { }
-		}
-	}
-
-	void AddToCollectionVisualBasic(object? collection, bool isRange, VbSyntax.ExpressionSyntax argument)
-	{
-		if (collection == null) return;
-		var addMethods = collection.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
-			.Where(m => m.Name == "Add" && m.GetParameters().Length == 1).ToArray();
-		if (addMethods.Length == 0) return;
-		var values = isRange && argument is VbSyntax.ArrayCreationExpressionSyntax arrayCreation
-			? (arrayCreation.Initializer as VbSyntax.CollectionInitializerSyntax)?.Initializers.Select(EvaluateVisualBasic) ?? []
-			: [EvaluateVisualBasic(argument)];
 		foreach (var value in values) {
 			if (value == null) continue;
 			var method = addMethods.FirstOrDefault(m => m.GetParameters()[0].ParameterType.IsInstanceOfType(value)) ?? addMethods[0];

@@ -2904,13 +2904,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var addRange = method.Body.DescendantNodes().OfType<InvocationExpressionSyntax>().FirstOrDefault(invocation =>
 			invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "AddRange" } access
 			&& IsTargetCollectionAccess(access.Expression, stripId, parentItemId));
-		if (addRange?.ArgumentList.Arguments is [{ Expression: ArrayCreationExpressionSyntax { Initializer: { } initializer } }]) {
-			var byName = initializer.Expressions.ToDictionary(SimpleTargetName, expression => expression);
-			var reordered = orderedNames.Where(byName.ContainsKey).Select(name => byName[name]);
-			var newArray = ((ArrayCreationExpressionSyntax)addRange.ArgumentList.Arguments[0].Expression)
-				.WithInitializer(initializer.WithExpressions(SyntaxFactory.SeparatedList(reordered)));
-			root = root.ReplaceNode(addRange.ArgumentList.Arguments[0].Expression, newArray);
-			file.Text = root.ToDesignerSourceText();
+		if (addRange != null) {
+			file.Text = Reordered(root, addRange, element => SimpleTargetName((ExpressionSyntax)element), orderedNames).ToDesignerSourceText();
 			return;
 		}
 
@@ -2928,6 +2923,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var updatedMethod = method.WithBody(method.Body.WithStatements(SyntaxFactory.List(bodyStatements)));
 		root = root.ReplaceNode(method, updatedMethod);
 		file.Text = root.ToDesignerSourceText();
+	}
+
+	/// <summary>The items that a call of AddRange lists, put in the given order. What is not in it stays at its place.</summary>
+	static SyntaxNode Reordered(SyntaxNode root, SyntaxNode addRange, Func<SyntaxNode, string> nameOf, List<string> orderedNames)
+	{
+		var elements = ComponentNames.AddRangeElements(addRange).Where(element => orderedNames.Contains(nameOf(element))).ToList();
+		var sorted = elements.OrderBy(element => orderedNames.IndexOf(nameOf(element))).ToList();
+		return root.ReplaceNodes(elements, (element, _) => sorted[elements.IndexOf(element)].WithTriviaFrom(element));
 	}
 
 	/// <summary>Whether expression is "&lt;owner&gt;.Items"/"&lt;owner&gt;.DropDownItems" naming
@@ -2951,6 +2954,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 			item.BlockStatement is VbSyntax.MethodStatementSyntax ms && ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
 			&& ms.Identifier.ValueText == "InitializeComponent");
 		if (method == null) return;
+
+		var addRange = method.DescendantNodes().OfType<VbSyntax.InvocationExpressionSyntax>().FirstOrDefault(invocation =>
+			invocation.Expression is VbSyntax.MemberAccessExpressionSyntax { Name.Identifier.ValueText: "AddRange" } access
+			&& IsVbTargetCollectionAccess(access.Expression, stripId, parentItemId));
+		if (addRange != null) {
+			file.Text = Reordered(root, addRange, element => VbSimpleTargetName((VbSyntax.ExpressionSyntax)element), orderedNames).ToDesignerSourceText();
+			return;
+		}
 
 		var addStatements = method.Statements.OfType<VbSyntax.ExpressionStatementSyntax>().Where(statement =>
 			statement.Expression is VbSyntax.InvocationExpressionSyntax { Expression: VbSyntax.MemberAccessExpressionSyntax access, ArgumentList.Arguments.Count: 1 }

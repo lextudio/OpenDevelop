@@ -26,8 +26,7 @@ static class HandEdit
 			_ => -1
 		};
 		if (start < 0) return null;
-		var fields = Fields(method!.Parent!);
-		var found = method.DescendantNodes().Where(node => node.SpanStart >= start).Select(node => (node.SpanStart, Code: CodeOf(node, fields)))
+		var found = method!.DescendantNodes().Where(node => node.SpanStart >= start).Select(node => (node.SpanStart, Code: CodeOf(node)))
 			.Concat(method.DescendantTrivia().Where(trivia => trivia.IsDirective && trivia.SpanStart >= start && trivia.SpanStart < method.Span.End)
 				.Select(trivia => (trivia.SpanStart, Code: CodeOf(trivia))))
 			.Where(item => item.Code != null).OrderBy(item => item.SpanStart).FirstOrDefault();
@@ -40,7 +39,7 @@ static class HandEdit
 		var structure => string.Concat(structure.DescendantTokens().Take(2).Select(token => token.Text))
 	};
 
-	static string? CodeOf(SyntaxNode node, HashSet<string> fields) => node switch {
+	static string? CodeOf(SyntaxNode node) => node switch {
 		IfStatementSyntax or ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax or UsingStatementSyntax
 			or TryStatementSyntax or SwitchStatementSyntax or LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 }
 			or VbSyntax.MultiLineIfBlockSyntax or VbSyntax.SingleLineIfStatementSyntax or VbSyntax.ForOrForEachBlockSyntax or VbSyntax.WhileBlockSyntax
@@ -48,43 +47,6 @@ static class HandEdit
 			or VbSyntax.LambdaExpressionSyntax or AnonymousMethodExpressionSyntax => node.GetFirstToken().Text,
 		LocalFunctionStatementSyntax function => function.Identifier.Text + "()",
 		LambdaExpressionSyntax => "=>",
-		ImplicitArrayCreationExpressionSyntax array when HoldsComponents(array, array.Initializer.Expressions, fields) => "new[]",
-		CollectionExpressionSyntax list when HoldsComponents(list, list.Elements.OfType<ExpressionElementSyntax>().Select(element => element.Expression), fields) => "[...]",
-		VbSyntax.CollectionInitializerSyntax { Parent: not (VbSyntax.ArrayCreationExpressionSyntax or VbSyntax.ObjectCollectionInitializerSyntax or VbSyntax.CollectionInitializerSyntax) } list
-			when HoldsComponents(list, list.Initializers, fields) => "{...}",
 		_ => null
-	};
-
-	/// <summary>Whether a list without a type is one of components: what "Controls.AddRange" takes, or fields of the form.</summary>
-	static bool HoldsComponents(SyntaxNode list, IEnumerable<SyntaxNode> elements, HashSet<string> fields)
-		=> list.Parent?.Parent?.Parent switch {
-			InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "AddRange" } call } => LastName(call.Expression) == "Controls",
-			VbSyntax.InvocationExpressionSyntax { Expression: VbSyntax.MemberAccessExpressionSyntax call }
-				when call.Name.Identifier.ValueText.Equals("AddRange", StringComparison.OrdinalIgnoreCase) => "Controls".Equals(LastName(call.Expression), StringComparison.OrdinalIgnoreCase),
-			_ => false
-		} || elements.Any(element => FieldName(element) is { } name && fields.Contains(name));
-
-	static string? LastName(SyntaxNode? node) => node switch {
-		IdentifierNameSyntax name => name.Identifier.ValueText,
-		MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
-		VbSyntax.IdentifierNameSyntax name => name.Identifier.ValueText,
-		VbSyntax.MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
-		_ => null
-	};
-
-	/// <summary>The name in "button1", "this.button1" or "Me.button1".</summary>
-	static string? FieldName(SyntaxNode element)
-		=> element is MemberAccessExpressionSyntax { Expression: not ThisExpressionSyntax } or VbSyntax.MemberAccessExpressionSyntax { Expression: not VbSyntax.MeExpressionSyntax }
-			? null : LastName(element);
-
-	/// <summary>The fields of the form that can be components: not texts, numbers and arrays.</summary>
-	static HashSet<string> Fields(SyntaxNode type) => type switch {
-		TypeDeclarationSyntax csharp => csharp.Members.OfType<FieldDeclarationSyntax>()
-			.Where(field => field.Declaration.Type is NameSyntax and not IdentifierNameSyntax { Identifier.ValueText: "String" })
-			.SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.ValueText).ToHashSet(StringComparer.Ordinal),
-		VbSyntax.TypeBlockSyntax basic => basic.Members.OfType<VbSyntax.FieldDeclarationSyntax>().SelectMany(field => field.Declarators)
-			.Where(declarator => declarator.AsClause is VbSyntax.SimpleAsClauseSyntax { Type: VbSyntax.NameSyntax } or VbSyntax.AsNewClauseSyntax)
-			.SelectMany(declarator => declarator.Names).Select(name => name.Identifier.ValueText).ToHashSet(StringComparer.OrdinalIgnoreCase),
-		_ => []
 	};
 }

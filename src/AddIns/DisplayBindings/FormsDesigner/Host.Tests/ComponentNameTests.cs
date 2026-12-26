@@ -114,4 +114,33 @@ public sealed class ComponentNameTests
 			Assert.DoesNotContain(",", line);
 		}
 	}
+
+	public static TheoryData<bool, string> Lists => new() {
+		{ false, "new System.Windows.Forms.ToolStripItem[] { this.a, this.b }" }, { false, "new[] { a, b }" }, { false, "[a, b]" }, { false, "a, b" },
+		{ true, "New System.Windows.Forms.ToolStripItem() {Me.a, Me.b}" }, { true, "{a, b}" }, { true, "a, b" }
+	};
+
+	[Theory, MemberData(nameof(Lists))]
+	public async Task EveryListOfAddRange_IsRead(bool vb, string list)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var (self, end) = vb ? ("Me", "\n") : ("this", ";\n");
+		var (client, state) = await OpenAsync(vb, $"{self}.Controls.AddRange({list.Replace("ToolStripItem", "Control")}){end}", [("a", "Button"), ("b", "Button")], "", timeout.Token);
+		using (client)
+			Assert.Equal(["a", "b"], state.Tree!.Children.Select(node => node.Name));
+	}
+
+	[Theory, MemberData(nameof(Lists))]
+	public async Task ANewOrderOfItems_IsWrittenInEveryList(bool vb, string list)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var (self, end) = vb ? ("Me", "\n") : ("this", ";\n");
+		var (client, _) = await OpenAsync(vb, $"{self}.strip.Items.AddRange({list}){end}{self}.Controls.Add({self}.strip){end}",
+			[("strip", "ToolStrip"), ("a", "ToolStripButton"), ("b", "ToolStripButton")], "", timeout.Token);
+		using (client) {
+			Assert.True((await client.ReorderToolStripItemAsync(1, "b", 0, timeout.Token)).Accepted);
+			var line = Assert.Single((await TextsAsync(client, timeout.Token)).Designer.Split('\n'), line => line.Contains("AddRange"));
+			Assert.Contains("b,a", line.Replace(" ", ""));
+		}
+	}
 }

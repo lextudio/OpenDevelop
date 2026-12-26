@@ -28,9 +28,6 @@ public sealed class HandEditTests
 	[InlineData(false, "a.Click += (sender, e) => Close();", "=>")]
 	[InlineData(false, "a.Click += delegate { };", "delegate")]
 	[InlineData(false, "void Local() { }", "Local()")]
-	[InlineData(false, "this.Controls.AddRange(new[] { inherited });", "new[]")]
-	[InlineData(false, "this.panel.Buttons.AddRange(new[] { this.a });", "new[]")]
-	[InlineData(false, "Controls.AddRange([a]);", "[...]")]
 	[InlineData(true, "#If DEBUG Then\na.Text = \"\"\n#End If", "#If")]
 	[InlineData(true, "#Region \"Mine\"\n#End Region", "#Region")]
 	[InlineData(true, "If a Is Nothing Then a.Text = \"\"", "If")]
@@ -42,8 +39,6 @@ public sealed class HandEditTests
 	[InlineData(true, "Try\nFinally\nEnd Try", "Try")]
 	[InlineData(true, "Select Case 1\nEnd Select", "Select")]
 	[InlineData(true, "AddHandler a.Click, Sub() Close()", "Sub")]
-	[InlineData(true, "Me.Controls.AddRange({inherited})", "{...}")]
-	[InlineData(true, "Me.panel.Buttons.AddRange({Me.A})", "{...}")]
 	public void CodeThatNoDesignerWrites_IsFound(bool vb, string line, string code, int further = 0)
 		=> Assert.Equal(((vb ? 5 : 7) + further, code), HandEdit.Find(Form(vb, line), vb));
 
@@ -51,12 +46,12 @@ public sealed class HandEditTests
 	[InlineData(false, "var resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));")]
 	[InlineData(false, "System.Windows.Forms.TreeNode n = new System.Windows.Forms.TreeNode(\"n\", new System.Windows.Forms.TreeNode[] { m });")]
 	[InlineData(false, "this.SuspendLayout();\n((System.ComponentModel.ISupportInitialize)(this.a)).BeginInit();")]
-	[InlineData(false, "this.Controls.AddRange(new System.Windows.Forms.Control[] { this.a });")]
+	[InlineData(false, "this.Controls.AddRange(new System.Windows.Forms.Control[] { this.a });\nthis.Controls.AddRange(new[] { this.a });\nControls.AddRange([a]);")]
 	[InlineData(false, "this.a.Items.AddRange(new[] { \"\", s });\nthis.a.Items.AddRange([\"\", this.s]);")]
 	[InlineData(false, "// for\n#pragma warning disable CS0618\n#nullable disable\na.Text = @\"x\nfor (;;)\n#if y\";")]
 	[InlineData(true, "Dim resources = New System.ComponentModel.ComponentResourceManager(GetType(Form1))")]
 	[InlineData(true, "CType(Me.a, System.ComponentModel.ISupportInitialize).BeginInit()\nAddHandler a.Click, AddressOf Me.Pressed")]
-	[InlineData(true, "Me.Controls.AddRange(New System.Windows.Forms.Control() {Me.a})\nMe.a.Items.AddRange({\"\", s})")]
+	[InlineData(true, "Me.Controls.AddRange(New System.Windows.Forms.Control() {Me.a})\nMe.Controls.AddRange({a})\nMe.a.Items.AddRange({\"\", s})")]
 	[InlineData(true, "' For\n#Disable Warning BC40000\na.Text = \"If\"")]
 	public void CodeOfADesigner_IsNoHandEdit(bool vb, string line) => Assert.Null(HandEdit.Find(Form(vb, line), vb));
 
