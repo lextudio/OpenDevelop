@@ -18,7 +18,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 		/// <summary>Cell size in design units. A designer that snaps to a raster sets this to the
 		/// same width, so the lines drawn are the positions a drag actually snaps to.</summary>
 		public double CellSize { get; set; } = 20;
-		static readonly Brush LineBrush = new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80));
+		/// <summary>The least distance between two lines on the screen. Where the cells are smaller, only every second,
+		/// fourth or so line is drawn, so that they do not hide the design. 0 draws them all.</summary>
+		public double MinimumSpacing { get; set; }
+		public Brush LineBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80));
 
 		// HorizontalAlignment/VerticalAlignment=Left/Top matter when this sits inside a Grid (the
 		// WPF designer's designSurface): a Grid centers an explicitly-sized Stretch-aligned child
@@ -43,6 +46,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 			if (CellSize <= 0)
 				return;
 			var step = CellSize * scale;
+			while (step < MinimumSpacing)
+				step *= 2;
 			if (step < 2)
 				return; // guard against an unbounded line count at extreme zoom-out
 			for (var x = 0.0; x <= width; x += step)
@@ -51,7 +56,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 				Visual.Children.Add(CreateLine(0, y, width, y));
 		}
 
-		static Line CreateLine(double x1, double y1, double x2, double y2) =>
+		Line CreateLine(double x1, double y1, double x2, double y2) =>
 			new Line { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = LineBrush, StrokeThickness = 1 };
 	}
 }

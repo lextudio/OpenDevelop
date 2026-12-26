@@ -121,7 +121,16 @@ public class DesignSurface : DesignerCanvas
 	Point lastPanPoint;
 	// Drag state.
 	bool dragPossible;
-	bool dragActive;
+	bool isDragActive;
+	bool dragActive
+	{
+		get => isDragActive;
+		set {
+			isDragActive = value;
+			if (!value)
+				ShowRaster(false);
+		}
+	}
 	string dragHandle;
 	Point dragStartSurface;
 	string? pageResizeEdge;
@@ -164,6 +173,7 @@ public class DesignSurface : DesignerCanvas
 		viewportCanvas.Children.Add(chromeHomeBar);
 		viewportCanvas.Children.Add(chromeTitleBar);
 		viewportCanvas.Children.Add(GridlineVisual);
+		viewportCanvas.Children.Add(RasterVisual);
 		viewportCanvas.Children.Add(overlay);
 		viewportCanvas.Children.Add(textEditor);
 		overlay.Children.Add(adornerLayer.Visual);
@@ -552,6 +562,29 @@ public class DesignSurface : DesignerCanvas
 		SurfaceElementDragDelta?.Invoke(this, delta);
 		SurfaceElementDragCommitted?.Invoke(this, delta);
 		return name;
+	}
+
+	/// <summary>For automation: resizes the selected element by a handle ("e", "nw" and so on) by the distance (design
+	/// units): the drag's own events, with its snapping. <paramref name="release"/> false holds the drag, as a user does who
+	/// has not let go of the button; a next call with true ends it at its own distance.</summary>
+	public string? DragHandle(string handle, double dx, double dy, bool release)
+	{
+		if (string.IsNullOrEmpty(selectionName))
+			return null;
+		var delta = (dx * ViewportScale, dy * ViewportScale);
+		if (!dragActive)
+		{
+			dragActive = true;
+			SurfaceElementDragStarted?.Invoke(this, (selectionName, handle));
+			ShowRaster(true);
+		}
+		SurfaceElementDragDelta?.Invoke(this, delta);
+		if (release)
+		{
+			SurfaceElementDragCommitted?.Invoke(this, delta);
+			dragActive = false;
+		}
+		return selectionName;
 	}
 
 	/// <summary>For automation: raises a key press and release on the canvas, so its own key handling runs without the
@@ -2383,6 +2416,7 @@ public class DesignSurface : DesignerCanvas
 		previousCursor = Cursor;
 		Cursor = Cursors.SizeAll;
 		SurfaceElementDragStarted?.Invoke(this, (name, dragHandle));
+		ShowRaster(true);
 	}
 
 	void UpdateCursor(Point position)

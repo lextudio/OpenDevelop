@@ -663,9 +663,13 @@ public sealed class DesignSurfaceController : IDisposable
 				(dragDeltaX, dragDeltaY, guides) = ApplySnap(dragDeltaX, dragDeltaY);
 		}
 		else
-			(dragDeltaX, dragDeltaY, guides) = snapToGuides
-				? ApplyResizeSnap(dragDeltaX, dragDeltaY)
-				: (dragDeltaX, dragDeltaY, guides);
+		{
+			if (snapToGrid)
+				(dragDeltaX, dragDeltaY) = RasterGridCalculator.SnapResize(dragStartRect.X, dragStartRect.Y,
+					dragStartRect.Width, dragStartRect.Height, dragHandle, dragDeltaX, dragDeltaY, gridCellSize);
+			if (snapToGuides)
+				(dragDeltaX, dragDeltaY, guides) = ApplyResizeSnap(dragDeltaX, dragDeltaY);
+		}
 		Surface.SetSnapGuides(guides);
 		var rect = ApplyHandle(dragStartRect, dragDeltaX, dragDeltaY);
 		Surface.ShowSelection(rect.X, rect.Y, rect.Width, rect.Height, dragName, LabelOf(dragName));
@@ -883,7 +887,7 @@ public sealed class DesignSurfaceController : IDisposable
 
 	public void SetGridlines(bool show) => dispatcher.BeginInvoke(() => Surface.SetGridlines(show));
 
-	/// <summary>Whether free-form move drags snap to the design raster. This is deliberately
+	/// <summary>Whether free-form moves and resizes snap to the design raster. This is deliberately
 	/// independent of <see cref="Gridlines"/>: showing a visual aid must not alter placement until
 	/// the owning designer explicitly opts in.</summary>
 	public bool SnapToGrid

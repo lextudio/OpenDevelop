@@ -14,6 +14,16 @@ public sealed class SnapGuideCalculatorTests
 		Assert.Equal(11, snapped.DY);
 	}
 
+	[Theory]
+	[InlineData("se", 9, 11)] // right 41 + 7 and bottom 59 + 13 go to 50 and 70
+	[InlineData("nw", 9, 11)] // left 11 + 7 and top 29 + 13 go to 20 and 40
+	[InlineData("e", 9, 13)]
+	[InlineData("s", 7, 11)]
+	public void RasterGrid_SnapsTheEdgesThatAResizeDrags(string handle, double dx, double dy)
+	{
+		Assert.Equal((dx, dy), RasterGridCalculator.SnapResize(11, 29, 30, 30, handle, 7, 13, 10));
+	}
+
 	[Fact]
 	public void RasterGrid_InvalidCellSizeLeavesMoveUntouched()
 	{

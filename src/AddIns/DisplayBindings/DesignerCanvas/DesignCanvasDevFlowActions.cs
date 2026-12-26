@@ -32,6 +32,15 @@ public static class DesignCanvasDevFlowActions
 		return JsonSerializer.Serialize(new { accepted = dragged != null, dragged, selectedKey = canvas.SelectedKey });
 	}
 
+	[DevFlowAction("od.design-canvas.resize", Description = "Drag a resize handle (e, s, se, nw and so on) of the selected element of the visible design canvas by a distance (design units, snapping applies). With release false the drag is held, and a next call goes on with it. right and bottom are the edges of the outline")]
+	public static string Resize(string handle, double dx, double dy, bool release)
+	{
+		var canvas = Require();
+		var resized = canvas.DragHandle(handle, dx, dy, release);
+		var outline = canvas.CurrentSelection;
+		return JsonSerializer.Serialize(new { accepted = resized != null, resized, right = outline.X + outline.Width, bottom = outline.Y + outline.Height, rasterShown = canvas.IsRasterShown });
+	}
+
 	[DevFlowAction("od.design-canvas.rubber-band", Description = "Draw a rubber band on the visible design canvas from one point to another (design units), as a press and drag there does; when the press would drag an element instead, accepted is false and drags names it")]
 	public static string RubberBand(double fromX, double fromY, double toX, double toY)
 	{

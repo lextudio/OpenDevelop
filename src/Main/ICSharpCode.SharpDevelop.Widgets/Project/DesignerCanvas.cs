@@ -23,6 +23,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Automation;
 
 using ICSharpCode.Core;
@@ -67,6 +68,10 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		static readonly double[] ZoomPresets = { 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 4.0 };
 		static readonly string[] ZoomLabels = { "Fit", "25%", "50%", "75%", "100%", "125%", "150%", "200%", "400%" };
 		readonly GridlineOverlay gridlineOverlay = new();
+		readonly GridlineOverlay rasterOverlay = new() { MinimumSpacing = 16, LineBrush = new SolidColorBrush(Color.FromRgb(0x37, 0x8A, 0xDD)) };
+		bool showRaster;
+		bool showsRasterWhileDragging;
+		(double Width, double Height, double Scale) gridlineArea;
 		bool syncingZoomCombo;
 		// Fit is a mode, not a scale.  Outside Fit, zoomScale is absolute: 1.0 is 100%.
 		protected bool fitMode;
@@ -161,7 +166,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			namesButton = CreateIconToggle("Icons.16x16.DisplayName", "Show control names on the selection outline");
 			nativeLiveButton = CreateIconToggle("Icons.16x16.Run", "Show the renderer's own live window over the canvas (native live)");
 			liveBindingsButton = CreateIconToggle("Icons.16x16.Property", "Show the app's design-time binding values instead of placeholders");
-			rasterButton = CreateIconToggle("Icons.16x16.SnapToGrid", "Snap moved elements to the raster");
+			rasterButton = CreateIconToggle("Icons.16x16.SnapToGrid", "Snap moved and resized elements to the raster");
 			snaplinesButton = CreateIconToggle("Icons.16x16.ToggleGuides", "Snap moved elements to alignment guides");
 			rasterWidthCombo = new ComboBox {
 				Width = 48,
@@ -190,6 +195,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			AutomationProperties.SetName(DesignSizeCombo, "Design Size");
 			AutomationProperties.SetName(componentTray, "Component tray");
 			componentTray.Child = componentTrayItems;
+			rasterOverlay.Visual.Opacity = 0;
 
 			toolbar.Children.Add(backendLabel);
 			toolbar.Children.Add(ZoomCombo);
@@ -252,8 +258,8 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			// without this a real click toggled the underlying behavior correctly but the button
 			// never looked pressed - which is exactly why "the grid button doesn't work" was
 			// reported: SetGridlines(true) WAS running, the button just never lit up to show it.
-			gridButton.Checked += (_, _) => { UpdateButtonHighlight(gridButton); SetGridlines(true); GridRequested?.Invoke(this, true); };
-			gridButton.Unchecked += (_, _) => { UpdateButtonHighlight(gridButton); SetGridlines(false); GridRequested?.Invoke(this, false); };
+			gridButton.Checked += (_, _) => { UpdateButtonHighlight(gridButton); if (!showsRasterWhileDragging) SetGridlines(true); GridRequested?.Invoke(this, true); };
+			gridButton.Unchecked += (_, _) => { UpdateButtonHighlight(gridButton); if (!showsRasterWhileDragging) SetGridlines(false); GridRequested?.Invoke(this, false); };
 			themeCombo.SelectionChanged += (_, _) => {
 				if (syncingTheme)
 					return;
@@ -482,6 +488,50 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// <summary>Shows or hides design-space gridlines. A surface redraws the shared brush from
 		/// its actual dimensions in <see cref="OnGridlinesChanged"/>.</summary>
 		public bool Gridlines => showGridlines;
+
+		/// <summary>The raster shown during a drag, beside <see cref="GridlineVisual"/>.</summary>
+		protected Canvas RasterVisual => rasterOverlay.Visual;
+
+		/// <summary>True for a designer that can snap to the raster. The grid button is then pressed at first and decides whether
+		/// a drag that snaps shows the raster. False: the button shows and hides the gridlines.</summary>
+		public bool ShowsRasterWhileDragging
+		{
+			get => showsRasterWhileDragging;
+			set {
+				showsRasterWhileDragging = value;
+				gridButton.ToolTip = value ? "Show the raster while an element is dragged and snaps to it" : "Show design-space gridlines";
+				IsGridEnabled = value;
+			}
+		}
+
+		/// <summary>Whether the raster is shown at this moment.</summary>
+		public bool IsRasterShown => showRaster;
+
+		/// <summary>A surface calls this when a drag of an element begins and ends.</summary>
+		protected void ShowRaster(bool dragging)
+		{
+			var show = dragging && showsRasterWhileDragging && IsGridEnabled && IsSnappingToGrid;
+			if (showRaster == show)
+				return;
+			showRaster = show;
+			if (show)
+				DrawRaster();
+			var fade = new DoubleAnimation(show ? 0.35 : 0, new Duration(TimeSpan.FromMilliseconds(200)));
+			fade.Completed += (_, _) => {
+				if (!showRaster)
+					DrawRaster();
+			};
+			rasterOverlay.Visual.BeginAnimation(OpacityProperty, fade);
+		}
+
+		void DrawRaster()
+		{
+			rasterOverlay.CellSize = gridlineOverlay.CellSize;
+			rasterOverlay.Visual.Width = gridlineArea.Width;
+			rasterOverlay.Visual.Height = gridlineArea.Height;
+			rasterOverlay.Update(gridlineArea.Width, gridlineArea.Height, gridlineArea.Scale, showRaster);
+		}
+
 		public virtual double GridCellSize => gridlineOverlay.CellSize;
 		public void SetGridlines(bool show)
 		{
@@ -536,6 +586,9 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			gridlineOverlay.Visual.Width = width;
 			gridlineOverlay.Visual.Height = height;
 			gridlineOverlay.Update(width, height, scale, showGridlines);
+			gridlineArea = (width, height, scale);
+			if (showRaster)
+				DrawRaster();
 		}
 
 		protected virtual void OnViewportStateChanged() { }
@@ -745,7 +798,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			}
 		}
 
-		/// <summary>Gridlines toggle state (checked = show grid).</summary>
+		/// <summary>State of the grid button; see <see cref="ShowsRasterWhileDragging"/> for what it shows.</summary>
 		public bool IsGridEnabled { get { return gridButton.IsChecked == true; } set { gridButton.IsChecked = value; } }
 
 		/// <summary>Currently selected design-theme name.</summary>

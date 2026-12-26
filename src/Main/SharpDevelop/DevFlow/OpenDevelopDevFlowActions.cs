@@ -6200,7 +6200,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				snapToGridChecked = canvas?.IsSnappingToGrid ?? false,
 				snapToGuidesChecked = canvas?.IsSnappingToGuides ?? false,
 				rasterWidth = canvas?.RasterWidth ?? 0,
-				gridlineCellSize = canvas?.GridCellSize ?? 0
+				gridlineCellSize = canvas?.GridCellSize ?? 0,
+				gridChecked = canvas?.IsGridEnabled ?? false,
+				rasterShown = canvas?.IsRasterShown ?? false
 			});
 		}
 

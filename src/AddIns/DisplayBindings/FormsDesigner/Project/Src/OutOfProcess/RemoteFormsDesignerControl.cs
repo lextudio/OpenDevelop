@@ -262,6 +262,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			controller.SnapToGrid = SD.PropertyService.Get("FormsDesigner.DesignerOptions.SnapToGrid", true) && !useSnapLines;
 			controller.SnapToGuides = useSnapLines;
 			controller.SetGridlines(SD.PropertyService.Get("FormsDesigner.DesignerOptions.ShowGrid", false) && !useSnapLines);
+			ShowsRasterWhileDragging = true;
+			IsGridEnabled = SD.PropertyService.Get("FormsDesigner.ShowRasterWhileDragging", true);
+			GridRequested += (_, enabled) => SD.PropertyService.Set("FormsDesigner.ShowRasterWhileDragging", enabled);
 			adorners = ExtensionLayer;
 			Capabilities = DesignerCanvasCapabilities.Zoom | DesignerCanvasCapabilities.Fit
 				| DesignerCanvasCapabilities.StatusBar | DesignerCanvasCapabilities.ShowNames | DesignerCanvasCapabilities.Gridlines;

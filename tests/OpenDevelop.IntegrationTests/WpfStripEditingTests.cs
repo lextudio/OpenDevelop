@@ -2988,6 +2988,19 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
                 (await app.InvokeAsync("od.designer-canvas.status")).GetProperty("gridlineCellSize").GetDouble() == 10,
                 TimeSpan.FromSeconds(5)));
 
+            // A resize snaps the edges it drags, and the raster is shown until the user lets go.
+            Assert.True(canvas.GetProperty("gridChecked").GetBoolean(), canvas.ToString());
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "PrimaryButton")).GetProperty("success").GetBoolean());
+            JsonElement held = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                held = await app.InvokeAsync("od.design-canvas.resize", "se", 13, 14, false);
+                return held.GetProperty("accepted").GetBoolean();
+            }, TimeSpan.FromSeconds(10)), held.ToString());
+            Assert.True(held.GetProperty("rasterShown").GetBoolean(), held.ToString());
+            Assert.True(held.GetProperty("right").GetDouble() % 10 < 0.01 && held.GetProperty("bottom").GetDouble() % 10 < 0.01, held.ToString());
+            held = await app.InvokeAsync("od.design-canvas.resize", "se", 0, 0, true);
+            Assert.False(held.GetProperty("rasterShown").GetBoolean(), held.ToString());
+
             // A newly opened designer starts from the persisted choice.
             await app.InvokeAsync("od.close-all-document-views");
             status = await OpenAsync();

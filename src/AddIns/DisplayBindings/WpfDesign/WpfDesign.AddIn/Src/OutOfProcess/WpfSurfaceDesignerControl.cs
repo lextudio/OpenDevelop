@@ -64,6 +64,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		const string UseRasterPlacementProperty = "WpfDesigner.UseRasterPlacement";
 		const string UseSnaplinePlacementProperty = "WpfDesigner.UseSnaplinePlacement";
 		const string RasterWidthProperty = "WpfDesigner.RasterWidth";
+		const string ShowRasterProperty = "WpfDesigner.ShowRasterWhileDragging";
 
 		// The Grid whose divider guides are shown, with its track START offsets as the host
 		// reports them (design/query-grid-guides) - what a divider drag's new size is derived from.
@@ -204,6 +205,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			controller.GridCellSize = Math.Max(1, SD.PropertyService.Get(RasterWidthProperty, 5));
 			controller.SnapToGrid = SD.PropertyService.Get(UseRasterPlacementProperty, false);
 			controller.SnapToGuides = SD.PropertyService.Get(UseSnaplinePlacementProperty, true);
+			ShowsRasterWhileDragging = true;
+			IsGridEnabled = SD.PropertyService.Get(ShowRasterProperty, true);
+			GridRequested += (_, enabled) => SD.PropertyService.Set(ShowRasterProperty, enabled);
 			SnapToGridRequested += (_, enabled) => SD.PropertyService.Set(UseRasterPlacementProperty, enabled);
 			SnapToGuidesRequested += (_, enabled) => SD.PropertyService.Set(UseSnaplinePlacementProperty, enabled);
 			RasterWidthRequested += (_, width) => SD.PropertyService.Set(RasterWidthProperty, width);
