@@ -1670,8 +1670,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		internal static void PlaceAddedFiles(ProjectRootElement root, string directory, IReadOnlyList<string> files)
 		{
-			var items = root.Items.Where(item => item.ItemType == ItemType.Compile.ItemName && item.Include.Length > 0 && item.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
-				.Select(item => (Element: item, Path: Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(item.Include).Replace('\\', Path.DirectorySeparatorChar))))).ToList();
+			var items = GetCompileElements(root, directory);
 			var added = files.SelectMany(file => items.Where(item => FileUtility.IsEqualFileName(item.Path, file))).Select(item => item.Element).ToList();
 			items.RemoveAll(item => added.Contains(item.Element));
 			ProjectItemElement first = null;
@@ -1679,13 +1678,57 @@ namespace ICSharpCode.SharpDevelop.Project
 				first = items.FirstOrDefault(item => FileUtility.IsBaseDirectory(folder, item.Path)).Element;
 			if (first == null)
 				return;
-			foreach (var item in added) {
-				var group = item.Parent;
-				group.RemoveChild(item);
-				first.Parent.InsertBeforeChild(item, first);
-				if (group.Count == 0)
-					group.Parent.RemoveChild(group);
-			}
+			foreach (var item in added)
+				MoveElement(item, first, after: false);
+		}
+
+		/// <summary>Moves a file up or down in the order of compiling, past the file or folder that stands next to it in its folder.</summary>
+		public void MoveFileInOrder(string file, bool up)
+		{
+			PerformUpdateOnProjectFile(() => MoveFileInOrder(projectFile, Directory, file, up));
+		}
+
+		internal static void MoveFileInOrder(ProjectRootElement root, string directory, string file, bool up)
+		{
+			var items = GetCompileElements(root, directory);
+			var moved = items.FirstOrDefault(item => FileUtility.IsEqualFileName(item.Path, file)).Element;
+			if (moved == null)
+				return;
+			// Where the tree shows them: a linked file can stand in any folder.
+			string ShownPath(ProjectItemElement item) => string.Join("/", (item.Metadata.FirstOrDefault(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, "Link"))?.Value ?? item.Include)
+				.Split('\\', '/').Where(segment => segment != "."));
+			string folder = ShownPath(moved);
+			folder = folder.Substring(0, folder.LastIndexOf('/') + 1);
+			// The files of a subfolder have the same name here.
+			var siblings = items.Select(item => (item.Element, Shown: ShownPath(item.Element))).Where(item => item.Element == moved || item.Shown.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+				.Select(item => (item.Element, Name: item.Element == moved ? "" : item.Shown.Substring(folder.Length).Split('/')[0])).ToList();
+			var names = siblings.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			int index = names.IndexOf("");
+			ProjectItemElement FirstOf(string name) => siblings.First(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)).Element;
+			if (up && index > 0)
+				MoveElement(moved, FirstOf(names[index - 1]), after: false);
+			else if (!up && index + 2 < names.Count)
+				MoveElement(moved, FirstOf(names[index + 2]), after: false);
+			else if (!up && index + 1 < names.Count)
+				MoveElement(moved, siblings[^1].Element, after: true);
+		}
+
+		/// <summary>The Compile items with a path of their own that are there in every configuration.</summary>
+		static List<(ProjectItemElement Element, string Path)> GetCompileElements(ProjectRootElement root, string directory)
+			=> root.Items.Where(item => item.ItemType == ItemType.Compile.ItemName && string.IsNullOrEmpty(item.Condition) && string.IsNullOrEmpty(item.Parent.Condition)
+					&& item.Include.Length > 0 && item.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
+				.Select(item => (item, Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(item.Include).Replace('\\', Path.DirectorySeparatorChar))))).ToList();
+
+		static void MoveElement(ProjectItemElement item, ProjectItemElement place, bool after)
+		{
+			var group = item.Parent;
+			group.RemoveChild(item);
+			if (after)
+				place.Parent.InsertAfterChild(item, place);
+			else
+				place.Parent.InsertBeforeChild(item, place);
+			if (group.Count == 0)
+				group.Parent.RemoveChild(group);
 		}
 
 		const string SharedImportLabel = "Shared";

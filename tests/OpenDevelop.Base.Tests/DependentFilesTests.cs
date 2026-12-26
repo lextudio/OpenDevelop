@@ -102,4 +102,24 @@ public class DependentFilesTests
 
 		Assert.Equal("Lib/A.fs Zoo/N.fs Zoo/M.fs Zoo/B.fs Zoo/P.fs Program.fs", string.Join(" ", root.Items.Select(item => item.Include)));
 	}
+
+	[Theory]
+	[InlineData("New.fs", false, "Lib/A.fs Lib/B.fs New.fs Mid.fs Program.fs")] // past a folder
+	[InlineData("New.fs", true, "New.fs Lib/A.fs Lib/B.fs Mid.fs Program.fs")]
+	[InlineData("Mid.fs", true, "New.fs Mid.fs Lib/A.fs Lib/B.fs Program.fs")]
+	[InlineData("Mid.fs", false, "New.fs Lib/A.fs Lib/B.fs Program.fs Mid.fs")]
+	[InlineData("Lib/B.fs", true, "New.fs Lib/B.fs Lib/A.fs Mid.fs Program.fs")]
+	[InlineData("Lib/B.fs", false, "New.fs Lib/A.fs Lib/B.fs Mid.fs Program.fs")] // stays in its folder
+	public void AnFSharpFileMovesPastItsNeighbour(string file, bool up, string expected)
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		var root = ProjectRootElement.Create(new ProjectCollection());
+		var group = root.AddItemGroup();
+		foreach (string include in new[] { "New.fs", "Lib/A.fs", "Lib/B.fs", "Mid.fs", "Program.fs" })
+			group.AppendChild(root.CreateItemElement("Compile", include));
+
+		MSBuildBasedProject.MoveFileInOrder(root, directory, Path.Combine(directory, file), up);
+
+		Assert.Equal(expected, string.Join(" ", root.Items.Select(item => item.Include)));
+	}
 }

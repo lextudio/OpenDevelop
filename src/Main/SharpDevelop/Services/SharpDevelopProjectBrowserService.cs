@@ -159,6 +159,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			SetItemMetadata(item, "DependentUpon", parentName);
 		}
 
+		public bool HasCompileOrder(string path)
+			=> FindItem(path) is { Project: MSBuildBasedProject { Language: "F#" } } item && item.ItemType == ItemType.Compile;
+
+		public void MoveInOrder(string path, bool up)
+		{
+			if (FindItem(path)?.Project is not MSBuildBasedProject project)
+				return;
+			CheckCanSave(project, [path]);
+			project.MoveFileInOrder(path, up);
+			SaveChanges([project]);
+		}
+
 		private static FileProjectItem? FindItem(string path)
 			=> SD.ProjectService.FindProjectContainingFile(FileName.Create(path))?.FindFile(FileName.Create(path));
 

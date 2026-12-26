@@ -75,6 +75,7 @@ internal sealed record ProjectBrowserNodeContext(
             if (controller.CanCutOrCopy(this)) { yield return "cut"; yield return "copy"; }
             if (controller.CanPaste(this)) yield return "paste";
             if (controller.CanRunCustomTool(this)) yield return "custom-tool";
+            if (controller.CanMoveInOrder(this)) yield return "move-in-order";
             if (IsFileLike && System.IO.Path.GetExtension(FullPath).ToLowerInvariant() is ".htm" or ".html") yield return "browse";
         }
     }

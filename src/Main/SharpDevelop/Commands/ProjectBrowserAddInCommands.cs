@@ -691,6 +691,33 @@ internal sealed class ViewInBrowserProjectBrowserCommand : ProjectBrowserCommand
     }
 }
 
+/// <summary>For the files of an F# project, which are compiled in the order of the project.</summary>
+[Contribution]
+internal sealed class MoveUpProjectBrowserCommand : ProjectBrowserCommandBase
+{
+    public override CommandConfiguration CommandConfiguration => new("${res:Global.MoveUp}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithPriority(2000)],
+        ItemId = "MoveUp",
+        Icon = "Icons.16x16.MoveUp",
+        VisibleWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "move-in-order"),
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.MoveInOrder(node, up: true);
+}
+
+[Contribution]
+internal sealed class MoveDownProjectBrowserCommand : ProjectBrowserCommandBase
+{
+    public override CommandConfiguration CommandConfiguration => new("${res:Global.MoveDown}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithPriority(2010)],
+        ItemId = "MoveDown",
+        Icon = "Icons.16x16.MoveDown",
+        VisibleWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "move-in-order"),
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.MoveInOrder(node, up: false);
+}
+
 /// <summary>Remove for a node that leaves the solution rather than a project.</summary>
 [Contribution]
 internal sealed class RemoveFromSolutionProjectBrowserCommand : ProjectBrowserCommandBase

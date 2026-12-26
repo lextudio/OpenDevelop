@@ -197,7 +197,32 @@ internal static partial class ProjectBrowserTreeBuilder
         AppendContributorNodes(projectNode, project.FileName.ToString());
 
         SortChildren(projectNode);
+        if (project.Language == "F#")
+            SortAsCompiled(projectNode, project);
         return projectNode;
+    }
+
+    /// <summary>
+    /// Shows the files in the order of the project, as they are compiled, with a folder where its first file stands. Before them
+    /// stay the references and the folders without such a file, behind them the other files.
+    /// </summary>
+    internal static void SortAsCompiled(ProjectBrowserNodeModel projectNode, IProject project)
+    {
+        var order = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile))
+            order.TryAdd(item.FileName, order.Count);
+        Sort(projectNode);
+
+        int Sort(ProjectBrowserNodeModel node)
+        {
+            var places = new Dictionary<ProjectBrowserNodeModel, (int Place, int Index)>();
+            foreach (var child in node.Children)
+                places.Add(child, (Sort(child), places.Count));
+            node.Children.Sort((a, b) => places[a].CompareTo(places[b]));
+            if (!node.IsDirectory)
+                return order.TryGetValue(node.FullPath, out int place) ? place : int.MaxValue;
+            return places.Values.Select(child => child.Place).Where(place => place is >= 0 and < int.MaxValue).DefaultIfEmpty(-1).Min();
+        }
     }
 
     private static string? GetUnavailableReason(IProject project)

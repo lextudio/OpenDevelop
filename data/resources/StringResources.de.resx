@@ -1726,10 +1726,10 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
     <value>Ignorieren</value>
   </data>
   <data name="Global.MoveDown" xml:space="preserve">
-    <value>Nach &amp;oben</value>
+    <value>Nach &amp;unten</value>
   </data>
   <data name="Global.MoveUp" xml:space="preserve">
-    <value>Nach &amp;unten</value>
+    <value>Nach &amp;oben</value>
   </data>
   <data name="Global.NA" xml:space="preserve">
     <value>N/A</value>

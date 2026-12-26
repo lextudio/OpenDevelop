@@ -53,6 +53,10 @@ internal interface IProjectBrowserService
     void LinkInto(string targetDirectory, string path, string? projectPathHint);
     /// <summary>Whether the project says that the file depends on another one.</summary>
     bool HasParentFile(string path);
+    /// <summary>Whether the file is compiled, in a project where the order of the files is that of compiling.</summary>
+    bool HasCompileOrder(string path);
+    /// <summary>Moves such a file past the file or folder next to it.</summary>
+    void MoveInOrder(string path, bool up);
     /// <summary>Makes a file depend on another one in its folder, or on none.</summary>
     void SetParentFile(string path, string? parentName);
     /// <summary>Deletes a file and then those that depend on it. When the file itself cannot be deleted, the others stay too.</summary>
@@ -103,6 +107,9 @@ internal interface IProjectBrowserController
     void AddSolutionItems(ProjectBrowserNodeContext? node = null);
     bool CanRunCustomTool(ProjectBrowserNodeContext? node = null);
     void RunCustomTool(ProjectBrowserNodeContext? node = null);
+    /// <summary>Whether the file has a place in the order of compiling that Move Up and Move Down change.</summary>
+    bool CanMoveInOrder(ProjectBrowserNodeContext node);
+    void MoveInOrder(ProjectBrowserNodeContext? node, bool up);
     void SetStartupProject(ProjectBrowserNodeContext? node = null);
     bool CanCutOrCopy(ProjectBrowserNodeContext? node = null);
     bool CanPaste(ProjectBrowserNodeContext? node = null);
@@ -880,6 +887,23 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
             Host?.RefreshSolutionTree();
         }, "Failed to exclude item from project.");
+    }
+
+    public bool CanMoveInOrder(ProjectBrowserNodeContext node)
+        => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile && _explorerService.HasCompileOrder(node.FullPath);
+
+    public void MoveInOrder(ProjectBrowserNodeContext? node, bool up)
+    {
+        if (ResolveNode(node) is not { } target || !CanMoveInOrder(target))
+        {
+            return;
+        }
+
+        ExecuteFileSystemAction(() =>
+        {
+            _explorerService.MoveInOrder(target.FullPath, up);
+            Host?.RefreshSolutionTree();
+        }, "Failed to move item.");
     }
 
     public void RemoveReference(ProjectBrowserNodeContext? node = null)

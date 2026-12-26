@@ -1377,10 +1377,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Ignorovat</value>
   </data>
   <data name="Global.MoveDown" xml:space="preserve">
-    <value>Posunout &amp;nahoru</value>
+    <value>Posunout &amp;dolu</value>
   </data>
   <data name="Global.MoveUp" xml:space="preserve">
-    <value>Posunout &amp;dolu</value>
+    <value>Posunout &amp;nahoru</value>
   </data>
   <data name="Global.NA" xml:space="preserve">
     <value>Neaplikovatelné</value>
