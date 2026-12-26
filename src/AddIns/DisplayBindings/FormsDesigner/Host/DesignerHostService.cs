@@ -5357,7 +5357,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	}
 #endif
 
-	/// <summary>Controls draw themselves, as in the running program. Lists are still drawn by hand, and so is what the others cannot draw here: tabs, links and the open list
+	/// <summary>Controls draw themselves, as in the running program. What they cannot draw here is drawn by hand: tabs, links and the open list
 	/// of a combo box show nothing or something else, and strips would show the items with which Windows Forms' own designer adds others.</summary>
 	static void PaintStandardControl(Control control, Graphics graphics, Rectangle bounds)
 	{
@@ -5390,25 +5390,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(page.Text ?? "", font, foreground, new PointF(left + 7 + imageWidth, 4));
 				left += width + 1;
 			}
-		} else if (control is TreeView tree) {
-			graphics.FillRectangle(background, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			if (!DesignerListPainter.PaintTree(tree, graphics, font, foreground, border, bounds))
-				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: true);
-		} else if (control is ListView listView) {
-			graphics.FillRectangle(background, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			if (!DesignerListPainter.PaintListView(listView, graphics, font, foreground, border, bounds))
-				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: false);
-		} else if (control is DataGridView grid) {
-			using var header = new SolidBrush(SystemColors.Control);
-			if (DesignerListPainter.PaintGrid(grid, graphics, font, foreground, header, border, bounds)) return;
-			graphics.FillRectangle(Brushes.White, bounds);
-			graphics.FillRectangle(background, 1, 1, Math.Max(0, bounds.Width - 2), Math.Min(23, bounds.Height - 2));
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			for (var x = 36; x < bounds.Width; x += 80) graphics.DrawLine(border, x, 1, x, bounds.Height - 2);
-			for (var y = 24; y < bounds.Height; y += 22) graphics.DrawLine(border, 1, y, bounds.Width - 2, y);
-			graphics.DrawString("DataGridView", font, foreground, new PointF(42, 4));
 		} else if (control is ToolStrip && control.Site is { } site && site.Component != control) {
 			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that. The words for an
 			// empty strip would stand beside the items of the menu.
@@ -5420,13 +5401,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is ComboBox { DropDownStyle: ComboBoxStyle.Simple } open) {
 			DesignerControlPainter.PaintOpenList(open, graphics, font, background, foreground, border, bounds);
-		} else if (control is ListBox { MultiColumn: true, DrawMode: DrawMode.Normal }) {
-			// With its columns. An owner-drawn list would stay empty, as the code that draws it does not run here.
-			DesignerControlPainter.PaintItself(control, graphics, bounds);
-			DesignerControlPainter.PaintListBorder((ListBox)control, graphics, back, border, bounds);
-		} else if (control is ListBox listBox) {
-			graphics.FillRectangle(background, bounds);
-			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);
+		} else if (control is ListBox { DrawMode: not DrawMode.Normal } listBox && listBox.GetType().Assembly == typeof(ListBox).Assembly) {
+			// The code that draws its items does not run here.
+			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, bounds);
 			DesignerControlPainter.PaintListBorder(listBox, graphics, back, border, bounds);
 		} else if (control is LinkLabel link) {
 			DesignerImagePainter.PaintLabel(link, graphics, bounds);
@@ -5435,21 +5412,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 			DesignerControlPainter.PaintItself(control, graphics, bounds);
 			if (DesignerControlPainter.LacksBorder(control)) graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
-		}
-	}
-
-	static void DrawPlaceholderRows(Graphics graphics, Font font, Brush foreground, Pen border, Rectangle bounds, bool tree)
-	{
-		for (var row = 0; row < 4; row++) {
-			var y = 5 + row * 20;
-			if (y + font.Height >= bounds.Height) break;
-			var indent = tree ? 8 + row * 8 : 8;
-			if (tree) {
-				graphics.DrawRectangle(border, indent, y + 3, 8, 8);
-				graphics.DrawLine(border, indent + 2, y + 7, indent + 6, y + 7);
-			}
-			graphics.DrawString(tree ? "Node " + (row + 1) : "List item " + (row + 1), font, foreground,
-				new PointF(indent + (tree ? 14 : 0), y));
 		}
 	}
 

@@ -51,15 +51,21 @@ public sealed class ImageDrawingTests
 	}
 
 	[Fact]
-	public async Task AFlatButtonDrawsItsOwnBorder()
+	public async Task ControlsDrawThemselves_WithTheirOwnColoursAndWithoutTheBarsTheyDoNotNeed()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
 		var frame = await OpenAsync(client, Control("Button", "flat", 10, 10, 100, 28, "FlatStyle = System.Windows.Forms.FlatStyle.Flat",
-				"FlatAppearance.BorderSize = 3", "FlatAppearance.BorderColor = System.Drawing.Color.Red"), "", timeout.Token);
+				"FlatAppearance.BorderSize = 3", "FlatAppearance.BorderColor = System.Drawing.Color.Red")
+			+ "        this.column = new System.Windows.Forms.DataGridViewTextBoxColumn();\n"
+			+ Control("DataGridView", "grid", 10, 50, 240, 120, "BackgroundColor = System.Drawing.Color.Blue", "DefaultCellStyle.BackColor = System.Drawing.Color.Red",
+				"Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.column })"), "    private System.Windows.Forms.DataGridViewTextBoxColumn column;\n", timeout.Token);
 
 		// Three pixels all around.
 		Assert.Equal((0, 0, 100, 28, 100 * 28 - 94 * 22), frame.Area("flat", true));
+		// The row for a new entry has the colour of the cells. Beside and below it is nothing but the background: no scroll bar.
+		Assert.True(frame.Area("grid", true).Count > 1000, frame.Area("grid", true).ToString());
+		Assert.Equal(80 * 110, frame.Area(new System.Drawing.Rectangle(10 + 155, 50 + 5, 80, 110), false).Count);
 	}
 
 	[Fact]
