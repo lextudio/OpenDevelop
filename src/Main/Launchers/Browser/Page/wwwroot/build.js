@@ -83,8 +83,8 @@ function receiveFromMSBuild(message) {
 	}
 }
 
-/** The worker's .NET itself failed, which the interpreter does now and then, mostly in the build that a worker does for itself at its start
- * (WarmUp in Build/Worker.cs). No file of the run has reached the page, so it can run again, once. */
+/** The worker's .NET itself failed, maybe in the build that a worker does for itself at its start (WarmUp in Build/Worker.cs). No file of the
+ * run has reached the page, so it can run again, once. */
 function restartMSBuild(reason) {
 	console.error('[MSBuild] the runtime ended: ' + reason);
 	const wasReady = msbuild.isReady;

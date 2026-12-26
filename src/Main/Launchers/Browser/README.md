@@ -211,9 +211,12 @@ dotnet publish Build/BuildWorker.csproj -c Release -o Build/out
 The page and the worker have a file system each. A run brings the files that changed in the page, and its end the files that
 changed in the worker (`Page/wwwroot/changes.js`, which the worker loads from the page's folder, as `filesystem.js`).
 
-.NET 11.0.1's interpreter fails now and then in the first build of a worker ("NIY encountered in method", in about one worker of eight),
-and ends the worker's runtime. So a worker builds a small project before it takes runs, and the page starts another one when that
-fails. A build that is interrupted later starts again once, and so does a compiler that throws (`../Shared/InProcessCsc`).
+A worker builds a small project before it takes runs, which makes the first real build faster. Should its runtime end meanwhile, the page
+starts another one. A build that is interrupted later starts again once, and so does a compiler that throws (`../Shared/InProcessCsc`).
+
+The wasm-opt of .NET 11.0.1 takes the memory barriers out of a runtime with threads (WebAssembly/binaryen#9369), also out of the one in
+.NET's own package. One worker of eight ended in its first build then ("NIY encountered in method"). `Build/BuildWorker.csproj` links the
+runtime without the passes that do so. `wasm-dis -all dotnet.native.*.wasm -o - | grep -c atomic.fence` must not print 0.
 
 `dotnet Program.dll` runs a console program: arguments, environment, input, exit code, unhandled exceptions, threads and files work. It
 ends with its worker, so it can be stopped at any time. It differs from a program on the desktop:

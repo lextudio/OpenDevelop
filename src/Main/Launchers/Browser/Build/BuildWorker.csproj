@@ -19,6 +19,9 @@
     <!-- The texts of exceptions are part of a build's output. -->
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- wasm-opt 129 of .NET 11.0.1 takes every memory barrier out in these passes (WebAssembly/binaryen#9369, repaired since). Without them a
+         thread now and then sees a method as compiled, but not its code yet, and the runtime ends: "NIY encountered in method". -->
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) -sBINARYEN_EXTRA_PASSES=--skip-pass=precompute,--skip-pass=precompute-propagate</EmccExtraLDFlags>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>

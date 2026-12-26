@@ -55,9 +55,8 @@ static partial class Worker
 	}
 
 	/// <summary>
-	/// Builds a small project before the page's first run. In the first build of a worker, .NET 11.0.1's interpreter fails now and then when
-	/// several threads call a method for the first time ("NIY encountered in method"), and ends the runtime: in one worker of eight, but in
-	/// no later build of any. The page starts another worker when that happens, before anybody has waited for a build. The first real one is faster, too.
+	/// Builds a small project before the page's first run, so that the first real one is faster. The page starts another worker when the runtime
+	/// ends meanwhile, before anybody has waited for a build.
 	/// </summary>
 	static Task WarmUp()
 	{
