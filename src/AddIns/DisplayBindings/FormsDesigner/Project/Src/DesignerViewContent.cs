@@ -1401,6 +1401,10 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl.SelectionMoveRequested += (sender, e) => {
 					ReportRemoteErrors(MoveRemoteSelectionAsync(e.DeltaX, e.DeltaY));
 				};
+				remoteControl.MoveToContainerRequested += (sender, e) => {
+					ReportRemoteErrors(ExecuteRemoteEditAsync(() => remoteClient.MoveToContainerAsync(remoteDocumentVersion, e.ComponentNames, e.ContainerName, e.DeltaX, e.DeltaY,
+						System.Threading.CancellationToken.None)));
+				};
 				remoteControl.ReorderRequested += (sender, e) => {
 					ReportRemoteErrors(ExecuteRemoteEditAsync(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,
 						System.Threading.CancellationToken.None)));
@@ -2634,7 +2638,7 @@ namespace ICSharpCode.FormsDesigner
 					owner.JumpToHandler(remoteEvent.Handler);
 					return;
 				}
-				var handlerName = name + "_" + eventName;
+				var handlerName = name.Replace('.', '_') + "_" + eventName;
 				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName, show: true);
 			}
 
@@ -2966,7 +2970,7 @@ namespace ICSharpCode.FormsDesigner
 		bool SelectionIsRemovable {
 			get {
 				var component = SelectedRemoteComponent();
-				return IsRemoteDesignerLoaded && component != null
+				return IsRemoteDesignerLoaded && component != null && !FormsDropContainer.IsPanelOfAnother(component.Name)
 					&& DesignerContextMenuPolicy.IsRemovable(component.IsTrayComponent, component.Parent);
 			}
 		}
@@ -3051,7 +3055,10 @@ namespace ICSharpCode.FormsDesigner
 					var isTabPage = item.Type == "System.Windows.Forms.TabPage";
 					try {
 						var (x, y) = isTop ? (item.X + 10, item.Y + 10) : (item.X, item.Y);
-						if (StripOf(latest, item, parent) is { } strip)
+						if (FormsDropContainer.IsPanelOfAnother(name)) {
+							// The panel came with its container.
+							if (latest.Components.All(component => component.Name != name)) throw new FormsDesignerLoadException(name + " is not there.");
+						} else if (StripOf(latest, item, parent) is { } strip)
 							latest = Accepted(await client.AddToolStripItemAsync(remoteDocumentVersion, strip, item.Type, strip == parent ? "" : parent, name,
 								System.Threading.CancellationToken.None));
 						else {
@@ -3157,7 +3164,7 @@ namespace ICSharpCode.FormsDesigner
 		/// then silently did nothing.</summary>
 		List<DesignerComponentInfo> SelectedRemoteComponents() => remoteControl?.SelectedComponentNames
 			.Select(name => RemoteDesignerState.Components.FirstOrDefault(component => component.Name == name))
-			.Where(component => component != null
+			.Where(component => component != null && !FormsDropContainer.IsPanelOfAnother(component.Name)
 				&& DesignerContextMenuPolicy.IsRemovable(component.IsTrayComponent, component.Parent)).ToList()
 			?? new List<DesignerComponentInfo>();
 

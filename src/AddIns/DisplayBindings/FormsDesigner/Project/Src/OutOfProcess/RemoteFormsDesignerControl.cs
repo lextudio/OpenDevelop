@@ -650,7 +650,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var dx = (int)Math.Round(drag.EndX - drag.StartX);
 				var dy = (int)Math.Round(drag.EndY - drag.StartY);
 				if (dx != 0 || dy != 0)
-					SelectionMoveRequested?.Invoke(this, new RemoteSelectionMoveEventArgs(dx, dy));
+					CommitMove([component.Name], dx, dy);
 				else
 					UpdateDesignGuides();
 				return;
@@ -674,7 +674,24 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				UpdateDesignGuides();
 				return;
 			}
-			SelectionMoveRequested?.Invoke(this, new RemoteSelectionMoveEventArgs(dx, dy));
+			CommitMove(moves.Select(move => move.Name).ToArray(), dx, dy);
+		}
+
+		/// <summary>A drag that ends over another container moves the controls into it, as Visual Studio does; any other one moves them
+		/// where they are.</summary>
+		void CommitMove(string[] names, int dx, int dy)
+		{
+			var design = ToDesignPoint(Mouse.GetPosition(this));
+			var pointer = new Point(design.X, design.Y);
+			var moved = state.Components.Where(item => names.Contains(item.Name)).ToArray();
+			// The pointer is on what it drags; otherwise it did not make this move.
+			if (moved.Any(item => new Rect(item.SurfaceX + dx, item.SurfaceY + dy, item.Width, item.Height).Contains(pointer))
+				&& moved.All(item => item.Type != "System.Windows.Forms.TabPage")
+				&& FormsDropContainer.Find(state.Components, controller.FindNodeAtDesignPoint(pointer.X, pointer.Y)?.Name, names) is { } target
+				&& moved.Any(item => item.Parent != target.Name && !names.Contains(item.Parent)))
+				MoveToContainerRequested?.Invoke(this, new RemoteMoveToContainerEventArgs(names, target.Name, dx, dy));
+			else
+				SelectionMoveRequested?.Invoke(this, new RemoteSelectionMoveEventArgs(dx, dy));
 		}
 
 		/// <summary>The canvas's press hook: a tab header switches its TabControl's page.</summary>
@@ -757,7 +774,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public string[] SelectedComponentNames => String.IsNullOrEmpty(SelectedComponentName)
 			? selectedComponentNames.ToArray()
 			: new[] { SelectedComponentName }.Concat(selectedComponentNames.Where(name => name != SelectedComponentName)).ToArray();
-		public bool IsLocked(string componentName) => lockedComponentNames.Contains(componentName) || IsInherited(componentName);
+		public bool IsLocked(string componentName) => lockedComponentNames.Contains(componentName) || IsInherited(componentName)
+			|| FormsDropContainer.IsPanelOfAnother(componentName);
 		/// <summary>Whether the component belongs to the base form of this form, so that only the base form changes it.</summary>
 		bool IsInherited(string componentName) => FindTreeNode(state?.Tree, componentName)?.IsDesignTimeLocked == true;
 		public void RenameSelection(string oldName, string newName)
@@ -773,6 +791,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// <summary>A TableLayoutPanel divider was dragged: resize the row/column before it.</summary>
 		public event EventHandler<RemoteTableLayoutTrackEventArgs> TableLayoutTrackResizeRequested;
 		public event EventHandler<RemoteSelectionMoveEventArgs> SelectionMoveRequested;
+		public event EventHandler<RemoteMoveToContainerEventArgs> MoveToContainerRequested;
 		public event EventHandler<RemoteReorderRequestedEventArgs> ReorderRequested;
 		public event EventHandler<RemoteRenameRequestedEventArgs> RenameRequested;
 		public event EventHandler<RemoteRenameRequestedEventArgs> ItemTextCommitted;
@@ -2126,6 +2145,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public string ParentName { get; }
 		public int X { get; }
 		public int Y { get; }
+	}
+
+	sealed class RemoteMoveToContainerEventArgs(string[] componentNames, string containerName, int deltaX, int deltaY) : EventArgs
+	{
+		public string[] ComponentNames { get; } = componentNames;
+		public string ContainerName { get; } = containerName;
+		public int DeltaX { get; } = deltaX;
+		public int DeltaY { get; } = deltaY;
 	}
 
 	sealed class RemoteBoundsChangedEventArgs : EventArgs

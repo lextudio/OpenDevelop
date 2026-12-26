@@ -283,6 +283,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public Task<DesignerSessionState> ApplyLayoutAsync(long baseVersion, string operation, string[] elementIds, double deltaX, double deltaY, CancellationToken cancellationToken)
 			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/apply-layout", new { sessionId = SessionId, documentId = DocumentId, baseVersion, operation, elementIds, deltaX = Round(deltaX), deltaY = Round(deltaY) }, cancellationToken), cancellationToken);
 
+		/// <summary>Moves the components, dragged by a distance, into the container <paramref name="parentId"/>.</summary>
+		public Task<DesignerSessionState> MoveToContainerAsync(long baseVersion, string[] elementIds, string parentId, double deltaX, double deltaY, CancellationToken cancellationToken)
+			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/move-to-container", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementIds, parentId, deltaX = Round(deltaX), deltaY = Round(deltaY) }, cancellationToken), cancellationToken);
+
 		public Task DelayAsync(int milliseconds, CancellationToken cancellationToken)
 			=> connection.InvokeAsync<object>("diagnostics/delay", new { milliseconds }, cancellationToken, TimeSpan.FromMilliseconds(250));
 

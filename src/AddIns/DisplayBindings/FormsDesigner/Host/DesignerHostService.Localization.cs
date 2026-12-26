@@ -114,7 +114,7 @@ sealed partial class DesignerHostService
 		foreach (var item in AssignmentsOf(root).Where(item => isMoved(item.Target))) {
 			var dot = item.Target.LastIndexOf('.');
 			var name = dot < 0 ? "" : item.Target[..dot];
-			var component = dot < 0 ? host.RootComponent : host.Container.Components[name];
+			var component = dot < 0 ? host.RootComponent : DesignedComponents.Find(host, name);
 			var property = component == null ? null : TypeDescriptor.GetProperties(component)[item.Target[(dot + 1)..]];
 			if (property == null || !(property.IsLocalizable || snapshotLoader!.IsLocalized(component!, property.Name, out _)) || !CanStoreAsText(property.PropertyType)
 				|| snapshotLoader!.ValueOf(item.Value, property.PropertyType) is not { } value)

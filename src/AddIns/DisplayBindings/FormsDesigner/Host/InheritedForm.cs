@@ -52,7 +52,8 @@ static class InheritedForm
 	public static bool IsPrivate(IComponent component) => Level(component) == InheritanceLevel.InheritedReadOnly;
 
 	static InheritanceLevel Level(IComponent component)
-		=> component.Site is { } site && site.GetService(typeof(IDesignerHost)) is IDesignerHost host && host.RootComponent != component
+		=> component.Site is INestedSite { Container: INestedContainer { Owner: { } owner } } ? Level(owner) // a panel is as its container
+			: component.Site is { } site && site.GetService(typeof(IDesignerHost)) is IDesignerHost host && host.RootComponent != component
 			&& site.GetService(typeof(IInheritanceService)) is IInheritanceService service
 			? service.GetInheritanceAttribute(component).InheritanceLevel : InheritanceLevel.NotInherited;
 
@@ -215,7 +216,7 @@ sealed partial class DesignerHostService
 	{
 		var host = GetHost();
 		foreach (var elementId in elementIds ?? []) {
-			if (host.Container.Components[elementId] is { } component && InheritedForm.IsInherited(component))
+			if (DesignedComponents.Find(host, elementId) is { } component && InheritedForm.IsInherited(component))
 				throw new InvalidOperationException($"{elementId} comes from the base form {host.RootComponent.GetType().Name} and can only be changed there.");
 		}
 	}

@@ -170,7 +170,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var host = GetHost();
 		if (designSurface?.GetService(typeof(ISelectionService)) is ISelectionService selection) {
 			var components = (elementIds ?? [])
-				.Select(id => host.Container.Components[id])
+				.Select(id => DesignedComponents.Find(host, id))
 				.Where(component => component != null)
 				.ToArray();
 			selection.SetSelectedComponents(components, SelectionTypes.Replace);
@@ -266,7 +266,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			: FindDeepest(root, new Point(x, y), host?.Container)
 				?? (x >= 0 && y >= 0 && x < area.Width && y < area.Height ? root : null);
 		return new DesignerHitTestResult {
-			ComponentName = hit?.Site?.Name ?? "",
+			ComponentName = DesignedComponents.NameOf(hit) ?? "",
 			ComponentType = hit?.GetType().FullName ?? ""
 		};
 	}
@@ -1927,8 +1927,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		RefuseInherited(elementId);
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
-		var component = host.Container.Components.Cast<IComponent>()
-			.FirstOrDefault(item => String.Equals(item.Site?.Name, elementId, StringComparison.Ordinal))
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var isRootComponent = component == host.RootComponent;
 		if (isRootComponent && propertyName == LocalizableProperty) {
@@ -2066,7 +2065,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "reset property on");
 		RefuseInherited(elementId);
 		var host = GetHost();
-		var component = host.Container.Components[elementId]
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		if (propertyName.StartsWith(BindingPrefix, StringComparison.Ordinal))
 			return SetBinding(component, elementId, propertyName, "", component == host.RootComponent, baseVersion);
@@ -2150,7 +2149,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		RefuseInherited(elementId);
 		if (!String.IsNullOrEmpty(handlerName) && !IsValidIdentifier(handlerName))
 			throw new ArgumentException("A valid event handler name is required.", nameof(handlerName));
-		var component = GetHost().Container.Components[elementId]
+		var component = DesignedComponents.Find(GetHost(), elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var descriptor = TypeDescriptor.GetEvents(component)[eventName]
 			?? throw new ArgumentException("Event not found: " + eventName, nameof(eventName));
@@ -2163,7 +2162,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "activate the default event on");
 		RefuseInherited(elementId);
-		var component = GetHost().Container.Components[elementId]
+		var component = DesignedComponents.Find(GetHost(), elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var attribute = TypeDescriptor.GetAttributes(component)[typeof(DefaultEventAttribute)] as DefaultEventAttribute;
 		var eventName = attribute?.Name;
@@ -2210,7 +2209,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				RewriteProperty(elementId, "Name", elementId);
 			return CurrentState(baseVersion);
 		}
-		var parent = host.Container.Components[parentId] as Control
+		var parent = DesignedComponents.Find(host, parentId) as Control
 			?? throw new ArgumentException("Parent control not found: " + parentId, nameof(parentId));
 		var type = ResolveControlType(item?.TypeName);
 		var table = parent as TableLayoutPanel;
@@ -2365,7 +2364,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static bool HasSelectedAncestor(IComponent component, Dictionary<string, IComponent> selected)
 	{
 		for (var parent = ComponentParent(component); parent != null; parent = ComponentParent(parent)) {
-			if (parent.Site?.Name is { Length: > 0 } name && selected.ContainsKey(name))
+			if (DesignedComponents.NameOf(parent) is { Length: > 0 } name && selected.ContainsKey(name))
 				return true;
 		}
 		return false;
@@ -2410,7 +2409,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			control.Parent.Controls.SetChildIndex(control, bringToFront ? 0 : control.Parent.Controls.Count - 1);
 			transaction.Commit();
 		}
-		RewriteZOrder(control.Parent.Site?.Name ?? "", elementId, bringToFront ? 0 : control.Parent.Controls.Count - 1);
+		RewriteZOrder(DesignedComponents.NameOf(control.Parent) ?? "", elementId, bringToFront ? 0 : control.Parent.Controls.Count - 1);
 		return CurrentState(baseVersion);
 	}
 
@@ -2490,7 +2489,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "list smart tag actions for");
 		var host = GetHost();
-		var component = host.Container.Components[elementId]
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var lists = GetActionLists(host, component);
 		var items = new List<DesignerSmartTagActionInfo>();
@@ -2573,7 +2572,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "invoke smart tag method for");
 		RefuseInherited(elementId);
 		var host = GetHost();
-		var component = host.Container.Components[elementId]
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var lists = GetActionLists(host, component);
 		if (lists == null || listIndex < 0 || listIndex >= lists.Count)
@@ -2599,8 +2598,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var changeService = host.GetService(typeof(IComponentChangeService)) as IComponentChangeService;
 		var added = new List<IComponent>();
 		var removed = new List<string>();
-		ComponentEventHandler onAdded = (s, e) => { if (e.Component != null) added.Add(e.Component); };
-		ComponentEventHandler onRemoved = (s, e) => { if (e.Component?.Site?.Name is { } name) removed.Add(name); };
+		ComponentEventHandler onAdded = (s, e) => { if (e.Component != null && !DesignedComponents.IsNested(e.Component)) added.Add(e.Component); };
+		ComponentEventHandler onRemoved = (s, e) => { if (e.Component?.Site is { Name: { } name } and not INestedSite) removed.Add(name); };
 		if (changeService != null) { changeService.ComponentAdded += onAdded; changeService.ComponentRemoved += onRemoved; }
 		try {
 			using (var transaction = host.CreateTransaction(transactionName)) {
@@ -2614,7 +2613,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			RewriteDeletedComponent(name);
 		foreach (var newComponent in added) {
 			if (newComponent is not Control control || control.Site?.Name is not { } newElementId || newElementId.Length == 0) continue;
-			var parentId = control.Parent?.Site?.Name;
+			var parentId = DesignedComponents.NameOf(control.Parent);
 			if (String.IsNullOrEmpty(parentId)) continue;
 			RewriteAddedControl(parentId, control.GetType(), newElementId, control.Left, control.Top, control.Width, control.Height);
 			if (!String.IsNullOrEmpty(control.Text))
@@ -2632,7 +2631,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "list verbs for");
 		var host = GetHost();
-		var component = host.Container.Components[elementId]
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var verbs = (host.GetDesigner(component) as ComponentDesigner)?.Verbs;
 		var items = new List<DesignerVerbInfo>();
@@ -2661,7 +2660,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "invoke verb for");
 		RefuseInherited(elementId);
 		var host = GetHost();
-		var component = host.Container.Components[elementId]
+		var component = DesignedComponents.Find(host, elementId)
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var verbs = (host.GetDesigner(component) as ComponentDesigner)?.Verbs;
 		if (verbs == null || verbIndex < 0 || verbIndex >= verbs.Count)
@@ -3016,7 +3015,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// got passed to ISelectionService.SetSelectedComponents, which real WinForms then
 			// treated as "selection left" this dropdown's ownership and closed it - reported as
 			// "clicking Type Here makes the popup disappear".
-			if (container != null && !container.Components.Cast<IComponent>().Contains(child))
+			if (container != null && !DesignedComponents.Has(container, child))
 				continue;
 			return FindDeepest(child, new Point(point.X - child.Left, point.Y - child.Top), container);
 		}
@@ -3132,7 +3131,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	void RewriteProperty(string elementId, string propertyName, object? value, bool isRootComponent = false)
 	{
-		if ((isRootComponent ? GetHost().RootComponent : GetHost().Container.Components[elementId]) is { } component)
+		if ((isRootComponent ? GetHost().RootComponent : DesignedComponents.Find(GetHost(), elementId)) is { } component)
 			RefuseLocalized(component, propertyName);
 		if (IsVisualBasic) { RewritePropertyVisualBasic(elementId, propertyName, value, isRootComponent); return; }
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
@@ -3329,7 +3328,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	static ExpressionSyntax SerializeValue(object? value) => value switch {
 		null => SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression),
-		IComponent component when component.Site?.Name is { Length: > 0 } name => SyntaxFactory.ParseExpression("this." + name),
+		IComponent component when DesignedComponents.NameOf(component) is { Length: > 0 } name => SyntaxFactory.ParseExpression("this." + name),
 		string text => SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(text)),
 		Type type => SyntaxFactory.ParseExpression("typeof(" + TypeSourceName(type) + ")"),
 		string[] texts => SyntaxFactory.ParseExpression("new string[] { " + string.Join(", ", texts.Select(text => SerializeValue(text).ToString())) + " }"),
@@ -3394,7 +3393,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// suffixes ("c, !, R), casts are CType, and struct values use New.</summary>
 	static VbSyntax.ExpressionSyntax SerializeValueVisualBasic(object? value) => value switch {
 		null => Vb.SyntaxFactory.NothingLiteralExpression(Vb.SyntaxFactory.Token(Vb.SyntaxKind.NothingKeyword)),
-		IComponent component when component.Site?.Name is { Length: > 0 } name => Vb.SyntaxFactory.ParseExpression("Me." + name),
+		IComponent component when DesignedComponents.NameOf(component) is { Length: > 0 } name => Vb.SyntaxFactory.ParseExpression("Me." + name),
 		string text => Vb.SyntaxFactory.StringLiteralExpression(Vb.SyntaxFactory.Literal(text)),
 		Type type => Vb.SyntaxFactory.ParseExpression("GetType(" + TypeSourceName(type) + ")"),
 		string[] texts => Vb.SyntaxFactory.ParseExpression("New String() {" + string.Join(", ", texts.Select(text => SerializeValueVisualBasic(text).ToString())) + "}"),
@@ -4188,7 +4187,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var assignedTargets = BuildAssignedTargetIndex();
 		var eventHandlers = BuildEventHandlerIndex();
 		var referenceCandidatesByType = new Dictionary<Type, List<IComponent>>();
-		var components = host?.Container?.Components.Cast<IComponent>().Select(component => {
+		var components = (host == null ? [] : DesignedComponents.All(host)).Select(component => {
 			var properties = DescribeProperties(component, assignedTargets,
 				component == host.RootComponent, referenceCandidatesByType);
 			if (component == host.RootComponent && rootAutoScaleDimensions.HasValue) {
@@ -4197,15 +4196,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 					scale.Value = $"{rootAutoScaleDimensions.Value.Width.ToString(CultureInfo.InvariantCulture)}, {rootAutoScaleDimensions.Value.Height.ToString(CultureInfo.InvariantCulture)}";
 			}
 			return new DesignerComponentInfo {
-			Name = component.Site?.Name ?? "",
+			Name = DesignedComponents.NameOf(component) ?? "",
 			Type = component.GetType().FullName ?? component.GetType().Name,
-			Parent = component is Control control ? control.Parent?.Site?.Name ?? ""
+			Parent = component is Control control ? DesignedComponents.NameOf(control.Parent) ?? ""
 				: component is ToolStripItem toolStripItem ? ToolStripItemParentName(toolStripItem) : "",
 			Text = component is Control textControl ? textControl.Text ?? ""
 				: component is ToolStripItem textItem ? textItem.Text ?? "" : "",
 			AccessibleName = PropertyText(component, "AccessibleName") is { Length: > 0 } accessibleName
 				? accessibleName : component is Control namedControl && !String.IsNullOrEmpty(namedControl.Text)
-					? namedControl.Text : component.Site?.Name ?? "",
+					? namedControl.Text : DesignedComponents.NameOf(component) ?? "",
 			AccessibleDescription = PropertyText(component, "AccessibleDescription"),
 			AccessibleRole = PropertyText(component, "AccessibleRole") is { Length: > 0 } accessibleRole
 				&& accessibleRole != "Default"
@@ -4252,7 +4251,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Events = DescribeEvents(component, eventHandlers),
 			TabHeaderBounds = FindTabHeaderBounds(component)
 			};
-		}).ToList() ?? [];
+		}).ToList();
 		Trace("CurrentState described components");
 		var diagnostics = new List<DesignerDiagnostic>();
 		if (portableGpuReadbackUnavailable)
@@ -4472,7 +4471,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		string layoutMode = DesignerLayoutMode.Unknown, IDesignerHost? host = null)
 	{
 		var controls = control.Controls.Cast<Control>()
-			.Where(child => container == null || container.Components.Cast<IComponent>().Contains(child))
+			.Where(child => container == null || DesignedComponents.Has(container, child))
 			.ToList();
 		var children = controls.Select((child, index) => {
 			var node = BuildElementTree(child, ChildPath(path, index), container,
@@ -4493,8 +4492,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 					DesignerLayoutMode.InferFromContainerType(control.GetType().Name))));
 		}
 		return new DesignerElementNode {
-			Id = control.Site?.Name ?? control.GetType().Name,
-			Name = control.Site?.Name,
+			Id = DesignedComponents.NameOf(control) ?? control.GetType().Name,
+			Name = DesignedComponents.NameOf(control),
 			Type = control.GetType().FullName ?? control.GetType().Name,
 			X = control.Left,
 			Y = control.Top,
@@ -4628,7 +4627,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Dictionary<Type, List<IComponent>> referenceCandidatesByType)
 	{
 		var result = new List<DesignerPropertyInfo>();
-		var elementId = component.Site?.Name ?? "";
+		var elementId = DesignedComponents.NameOf(component) ?? "";
 		if (isRootComponent) result.Add(DescribeLocalizable());
 		foreach (var (name, property) in NamedProperties(component)) {
 			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent" || !IsInSource(component, property)) continue;

@@ -870,7 +870,18 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	}
 
 	object? ResolveObject(string name) => components.TryGetValue(StripMe(name), out var component) ? component
-		: locals.TryGetValue(name, out var local) ? local : ResolveType(name);
+		: locals.TryGetValue(name, out var local) ? local : (object?)ResolvePanel(name) ?? ResolveType(name);
+
+	/// <summary>The panel that a path such as "splitContainer1.Panel1" names.</summary>
+	Control? ResolvePanel(string path)
+	{
+		var parts = path.Split('.');
+		if (parts.Length < 2 || !components.TryGetValue(parts[0], out var found)) return null;
+		object? value = found;
+		foreach (var part in parts.Skip(1))
+			value = value is Control owner ? TypeDescriptor.GetProperties(owner)[part]?.GetValue(owner) : null;
+		return value as Control;
+	}
 
 	internal Type? ResolveType(string name)
 	{

@@ -89,6 +89,8 @@ sealed class MultiDocumentDesignerHostService : IDesignerChildService
 	public DesignerSessionState SetBounds(string sessionId, string documentId, long baseVersion, string elementId, int x, int y, int width, int height) => GetChecked(sessionId, documentId).SetBounds(sessionId, documentId, baseVersion, elementId, x, y, width, height);
 	[JsonRpcMethod("design/delete-elements")]
 	public DesignerSessionState DeleteElements(string sessionId, string documentId, long baseVersion, string[] elementIds) => GetChecked(sessionId, documentId).DeleteElements(sessionId, documentId, baseVersion, elementIds);
+	[JsonRpcMethod("design/move-to-container")]
+	public DesignerSessionState MoveToContainer(string sessionId, string documentId, long baseVersion, string[] elementIds, string parentId, int deltaX, int deltaY) => GetChecked(sessionId, documentId).MoveToContainer(sessionId, documentId, baseVersion, elementIds, parentId, deltaX, deltaY);
 	[JsonRpcMethod("design/set-z-order")]
 	public DesignerSessionState SetZOrder(string sessionId, string documentId, long baseVersion, string elementId, bool bringToFront) => GetChecked(sessionId, documentId).SetZOrder(sessionId, documentId, baseVersion, elementId, bringToFront);
 	[JsonRpcMethod("design/apply-layout")]

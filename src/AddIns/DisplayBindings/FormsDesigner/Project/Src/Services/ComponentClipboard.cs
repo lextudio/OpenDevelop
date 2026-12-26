@@ -133,6 +133,12 @@ namespace ICSharpCode.FormsDesigner.Services
 			var used = new HashSet<string>(taken, (taken as HashSet<string>)?.Comparer ?? StringComparer.Ordinal);
 			var names = new Dictionary<string, string>(StringComparer.Ordinal);
 			foreach (var item in Items) {
+				// The panel of a SplitContainer keeps its name in the container, which came before it.
+				var dot = item.Name.LastIndexOf('.');
+				if (dot > 0 && names.TryGetValue(item.Name[..dot], out var owner)) {
+					names[item.Name] = owner + item.Name[dot..];
+					continue;
+				}
 				var shortType = item.Type[(item.Type.LastIndexOf('.') + 1)..];
 				var prefix = char.ToLowerInvariant(shortType[0]) + shortType[1..];
 				var suffix = 1;

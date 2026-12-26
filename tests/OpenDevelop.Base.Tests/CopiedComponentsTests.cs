@@ -88,4 +88,16 @@ public sealed class CopiedComponentsTests
 		var names = copied.NewNames(["button1", "panel1"]);
 		Assert.Equal(["button2", "panel2", "label1", "button3"], copied.Items.Select(item => names[item.Name]));
 	}
+
+	[Fact]
+	public void ThePanelOfACopiedSplitContainer_IsThatOfTheNewOne()
+	{
+		var split = new DesignerSessionState {
+			Components = [Component("split", "SplitContainer", "Form1"), Component("split.Panel1", "SplitterPanel", "split"), Component("inner", "Button", "split.Panel1")],
+			Tree = Node("Form1", Node("split", Node("split.Panel1", Node("inner"))))
+		};
+		var copied = CopiedComponents.Take(split, ["split"]);
+		var names = copied.NewNames(["splitContainer1"]);
+		Assert.Equal(["splitContainer2", "splitContainer2.Panel1", "button1"], copied.Items.Select(item => names[item.Name]));
+	}
 }

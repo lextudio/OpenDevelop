@@ -293,7 +293,7 @@ sealed partial class DesignerHostService
 		// so accept the root shorthand as well as the normal component target.
 		var isRootComponent = ReferenceEquals(component, GetHost().RootComponent);
 		return TypeDescriptor.GetEvents(component).Cast<EventDescriptor>().Where(item => item.IsBrowsable).Select(item => {
-			var target = (component.Site?.Name ?? "") + "." + item.Name;
+			var target = (DesignedComponents.NameOf(component) ?? "") + "." + item.Name;
 			var handler = handlerIndex.TryGetValue(target, out var direct) ? direct
 				: isRootComponent && handlerIndex.TryGetValue(item.Name, out var bare) ? bare : "";
 			return new DesignerEventInfo { Name = item.Name, Category = item.Category ?? "Action", HandlerTypeName = item.EventType?.FullName ?? item.EventType?.Name ?? "", Handler = handler };
