@@ -242,6 +242,21 @@ namespace ICSharpCode.SharpDevelop.Services
 			SharingViolationRetry.Run(() => new FileStream(project.FileName, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose());
 		}
 
+		/// <summary>Before the first of several files is deleted: a form without its resources is of no use, so all of them go or none.</summary>
+		private static void CheckCanDelete(IEnumerable<string> paths)
+		{
+			foreach (var path in paths.Where(File.Exists)) {
+				try {
+					// Changes nothing, but Windows refuses it when another program holds the file, as it does with deleting.
+					SharingViolationRetry.Run(() => File.Move(path, path, overwrite: !OperatingSystem.IsWindows()));
+				} catch (IOException ex) {
+					throw new IOException(ex.Message + Environment.NewLine + path, ex); // the system's message does not name the file
+				}
+				if (OperatingSystem.IsWindows() && RecycleBin.Choice != true && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly))
+					throw new UnauthorizedAccessException(new UnauthorizedAccessException().Message + Environment.NewLine + path);
+			}
+		}
+
 		public IReadOnlyList<string> GetDependentFiles(string path)
 		{
 			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(path));
@@ -332,6 +347,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
 			var paths = isDirectory ? [sourcePath] : GetDependentFiles(sourcePath).Prepend(sourcePath).ToArray();
 			CheckCanSave(project, [sourcePath]);
+			if (!isDirectory)
+				CheckCanDelete(paths);
 			ExceptionDispatchInfo? failure = null;
 			foreach (var path in paths) {
 				try {
