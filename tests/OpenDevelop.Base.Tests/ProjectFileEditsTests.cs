@@ -26,5 +26,29 @@ public class ProjectFileEditsTests
 		Assert.DoesNotContain(root.ItemGroups, group => group.Count == 0);
 	}
 
+	[Theory]
+	[InlineData("\n", "utf-8")]
+	[InlineData("\r\n", "utf-8")]
+	[InlineData("\n", "utf-16")]
+	[InlineData("", "utf-8")]
+	public void ASavedProjectFileEndsAsBefore(string end, string encoding)
+	{
+		string file = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".csproj");
+		try {
+			File.WriteAllText(file, $"<?xml version=\"1.0\" encoding=\"{encoding}\"?>\n<Project>\n</Project>" + end, System.Text.Encoding.GetEncoding(encoding));
+			var root = ProjectRootElement.Open(file, new Microsoft.Build.Evaluation.ProjectCollection(), preserveFormatting: true);
+			root.AddItemGroup().AddItem("None", "a.txt");
+
+			MSBuildBasedProject.SaveFile(root, file);
+
+			string text = File.ReadAllText(file);
+			Assert.Equal(end.Length > 0, text.EndsWith('\n'));
+			Assert.EndsWith("</Project>", text.TrimEnd());
+			Assert.Single(ProjectRootElement.Open(file, new Microsoft.Build.Evaluation.ProjectCollection()).Items);
+		} finally {
+			File.Delete(file);
+		}
+	}
+
 	static ProjectRootElement Read(string xml) => ProjectRootElement.Create(System.Xml.XmlReader.Create(new StringReader(xml)));
 }

@@ -1949,6 +1949,23 @@ namespace ICSharpCode.SharpDevelop.Project
 			static string Comparable(string text) => text.ReplaceLineEndings("\n").TrimEnd();
 		}
 
+		/// <summary>MSBuild drops the line break at the end of the file, which the user would see as one more change: a file that had one keeps it.</summary>
+		internal static void SaveFile(ProjectRootElement root, string fileName)
+		{
+			string before = File.Exists(fileName) ? fileName : root.FullPath;
+			bool endsWithLineBreak = false;
+			if (File.Exists(before))
+				SharingViolationRetry.Run(() => endsWithLineBreak = File.ReadAllText(before).EndsWith('\n'));
+			SharingViolationRetry.Run(() => root.Save(fileName));
+			if (!endsWithLineBreak)
+				return;
+			SharingViolationRetry.Run(() => {
+				string text = File.ReadAllText(fileName);
+				if (!text.EndsWith('\n'))
+					File.AppendAllText(fileName, text.Contains("\r\n") ? "\r\n" : "\n", root.Encoding);
+			});
+		}
+
 		public override void Save(string fileName)
 		{
 			lock (SyncRoot) {
@@ -1961,11 +1978,11 @@ namespace ICSharpCode.SharpDevelop.Project
 						// A design-time build or the language host may still be reading the file (Windows
 						// then refuses the write with a sharing violation); wait for it briefly.
 						if (!IsWritten(projectFile, fileName))
-							SharingViolationRetry.Run(() => projectFile.Save(fileName));
+							SaveFile(projectFile, fileName);
 						//bool userProjectDirty = userProjectFile.HasUnsavedChanges;
 						string userFile = fileName + ".user";
 						if ((File.Exists(userFile) || userProjectFile.Count > 0) && !IsWritten(userProjectFile, userFile)) {
-							SharingViolationRetry.Run(() => userProjectFile.Save(userFile));
+							SaveFile(userProjectFile, userFile);
 						}
 					}
 				} finally {
