@@ -10,8 +10,8 @@ static class DesignerControlPainter
 	const int MarkSize = 12;
 
 	/// <summary>The children to paint, the one at the back first: WinForms has the front one at index 0. Only the selected page of a
-	/// TabControl is there to be seen.</summary>
-	public static IEnumerable<Control> BackToFront(Control parent) => parent.Controls.Cast<Control>().Reverse()
+	/// TabControl is there to be seen. The box and the buttons inside a NumericUpDown are drawn with it.</summary>
+	public static IEnumerable<Control> BackToFront(Control parent) => parent is UpDownBase ? [] : parent.Controls.Cast<Control>().Reverse()
 		.Where(child => child is not TabPage page || parent is not TabControl tabs || tabs.SelectedTab == null || tabs.SelectedTab == page);
 
 	/// <summary>The lines between the cells of a table, which only the designer shows.</summary>
@@ -106,6 +106,15 @@ static class DesignerControlPainter
 
 	static void Frame(Graphics graphics, Pen border, Rectangle bounds)
 		=> graphics.DrawRectangle(border, bounds.X, bounds.Y, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+
+	/// <summary>The same border for every list, also in place of the sunken one that a list with columns has drawn.</summary>
+	public static void PaintListBorder(ListBox list, Graphics graphics, Color back, Pen border, Rectangle bounds)
+	{
+		if (list.BorderStyle == BorderStyle.None) return;
+		using var inner = new Pen(back, 1);
+		if (list.BorderStyle == BorderStyle.Fixed3D) Frame(graphics, inner, Rectangle.Inflate(bounds, -1, -1));
+		Frame(graphics, border, bounds);
+	}
 
 	/// <summary>A small triangle that points down, or up, left or right.</summary>
 	static void Arrow(Graphics graphics, Pen pen, int x, int y, int dx, int dy)

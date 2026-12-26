@@ -292,6 +292,28 @@ public sealed class ImageDrawingTests
 		Assert.True(single is { Count: > 50, Right: < 70 }, single.ToString());
 	}
 
+#if !MICROSOFT_FORMS_DESIGNER_HOST // The controls of Windows draw themselves.
+	[Fact]
+	public async Task UpDowns_ShowTheirArrows()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Control("NumericUpDown", "number", 10, 10, 120, 24, "ForeColor = System.Drawing.Color.Red")
+			+ Control("DomainUpDown", "words", 10, 50, 120, 24, "ForeColor = System.Drawing.Color.Red"), "", timeout.Token);
+		foreach (var name in new[] { "number", "words" })
+			Assert.True(frame.Dark(name) >= 16, $"{name}: {frame.Dark(name)}");
+	}
+
+	[Theory, InlineData("ListBox"), InlineData("CheckedListBox")]
+	public async Task AListWithColumns_KeepsItsBorder(string type)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Control(type, "single", 10, 10, 120, 80) + Control(type, "columns", 150, 10, 120, 80, "MultiColumn = true"), "", timeout.Token);
+		Assert.Equal(0, frame.Different("single", "columns"));
+	}
+#endif
+
 	/// <summary>An ImageList with the red and blue image at 16 x 16, and its entry in the resources.</summary>
 	static async Task<(string Body, string Resource)> ImagesAsync(FormsDesignerHostClient client, CancellationToken token)
 	{

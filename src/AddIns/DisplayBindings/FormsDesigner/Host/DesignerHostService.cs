@@ -5415,10 +5415,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is ListBox { MultiColumn: true, DrawMode: DrawMode.Normal } && DesignerControlPainter.PaintItself(control, graphics, bounds)) {
 			// With its columns. An owner-drawn list would stay empty, as the code that draws it does not run here.
+			DesignerControlPainter.PaintListBorder((ListBox)control, graphics, back, border, bounds);
 		} else if (control is ListBox listBox) {
 			graphics.FillRectangle(background, bounds);
 			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+			DesignerControlPainter.PaintListBorder(listBox, graphics, back, border, bounds);
 		} else if (control is ProgressBar progress) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			var range = Math.Max(1, progress.Maximum - progress.Minimum);
