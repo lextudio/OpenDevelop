@@ -24,7 +24,7 @@ namespace ICSharpCode.FormsDesigner.Services
 	/// </summary>
 	internal static partial class ResxImageResourceEditor
 	{
-		const string ByteArrayMimeType = "application/x-microsoft.net.object.bytearray.base64";
+		public const string ByteArrayMimeType = "application/x-microsoft.net.object.bytearray.base64";
 
 		public static byte[] ReplaceExistingImage(byte[] resourceBytes, string resourceKey, byte[] imageBytes)
 		{

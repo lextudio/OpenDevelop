@@ -18,6 +18,9 @@ using System.Xml;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
+	/// <summary>An entry of a .resx file. The type names its assembly in full or by an alias that every form's .resx uses.</summary>
+	internal sealed record ResxEntry(string Type, string MimeType, string Value);
+
 	/// <summary>The values that a localizable form keeps in its .resx: texts, and what a type converter reads from a text. As with
 	/// images, only the entry concerned is written and the rest of the document keeps every byte. The designer host uses this too.</summary>
 	internal static partial class ResxImageResourceEditor
@@ -50,11 +53,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					return Encode(text.Substring(0, valueStart) + content + text.Substring(valueEnd), encoding, preamble);
 				return Encode(text.Substring(0, data.Start) + entry + text.Substring(data.End), encoding, preamble);
 			}
-			var assembly = type.Contains(',') ? type.Substring(type.IndexOf(',') + 1).Trim() : "";
-			foreach (var (alias, name) in aliases)
-				if (alias == assembly && !HasAlias(text, alias))
-					entry = "<assembly alias=\"" + alias + "\" name=\"" + name + "\" />" + newline + "  " + entry;
-			return Encode(Append(text, entry, newline), encoding, preamble);
+			return Encode(Append(text, AliasFor(text, type, newline) + entry, newline), encoding, preamble);
 		}
 
 		/// <summary>Removes the entry <paramref name="resourceKey"/>. The document is unchanged when there is none.</summary>
@@ -87,6 +86,52 @@ namespace ICSharpCode.FormsDesigner.Services
 				if (!tag.IsClosing && tag.Name == "data" && AttributeValue(tag.Attributes, "name").TrimStart('>').StartsWith(name + ".", StringComparison.Ordinal))
 					return true;
 			return false;
+		}
+
+		/// <summary>The keys of all entries.</summary>
+		public static IReadOnlyList<string> Names(byte[] resourceBytes)
+		{
+			var text = Decode(resourceBytes).Text;
+			var result = new List<string>();
+			for (var offset = 0; TryReadTag(text, ref offset, out var tag);)
+				if (!tag.IsClosing && tag.Name == "data") result.Add(AttributeValue(tag.Attributes, "name"));
+			return result;
+		}
+
+		/// <summary>The entry of that key, or null. An alias of an assembly that other files need not have gives way to the assembly's name.</summary>
+		public static ResxEntry EntryOf(byte[] resourceBytes, string resourceKey)
+		{
+			var text = Decode(resourceBytes).Text;
+			if (!TryFindElement(text, "data", resourceKey, out var data) || !TryFindValue(text, data.BodyStart, data.EndStart, out var start, out var end)) return null;
+			var type = AttributeValue(data.Attributes, "type");
+			var comma = type.IndexOf(',');
+			var assembly = comma < 0 ? "" : type.Substring(comma + 1).Trim();
+			if (assembly.Length > 0 && !Array.Exists(aliases, item => item.Alias == assembly))
+				for (var offset = 0; TryReadTag(text, ref offset, out var tag);)
+					if (!tag.IsClosing && tag.Name == "assembly" && AttributeValue(tag.Attributes, "alias") == assembly)
+						type = type.Substring(0, comma + 1) + " " + AttributeValue(tag.Attributes, "name");
+			return new ResxEntry(type, AttributeValue(data.Attributes, "mimetype"), System.Net.WebUtility.HtmlDecode(text.Substring(start, end - start)));
+		}
+
+		/// <summary>Stores the entry under that key, in place of the one there is.</summary>
+		public static byte[] SetEntry(byte[] resourceBytes, string resourceKey, ResxEntry entry)
+		{
+			var (text, encoding, preamble) = Decode(RemoveValue(resourceBytes, resourceKey));
+			var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+			var element = "<data name=\"" + EscapeAttribute(resourceKey) + "\"" + (entry.Type.Length == 0 ? "" : " type=\"" + EscapeAttribute(entry.Type) + "\"")
+				+ " mimetype=\"" + EscapeAttribute(entry.MimeType) + "\">" + newline
+				+ "    <value>" + EscapeText(entry.Value).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", newline, StringComparison.Ordinal) + "</value>" + newline + "  </data>";
+			return Encode(Append(text, AliasFor(text, entry.Type, newline) + element, newline), encoding, preamble);
+		}
+
+		/// <summary>The line that a type needs before it when it names its assembly by an alias that the file does not have yet.</summary>
+		static string AliasFor(string text, string type, string newline)
+		{
+			var assembly = type.Contains(',') ? type.Substring(type.IndexOf(',') + 1).Trim() : "";
+			foreach (var (alias, name) in aliases)
+				if (alias == assembly && !HasAlias(text, alias))
+					return "<assembly alias=\"" + alias + "\" name=\"" + name + "\" />" + newline + "  ";
+			return "";
 		}
 
 		/// <summary>Whether the .resx says that its form is localizable, as Visual Studio records it.</summary>

@@ -98,6 +98,10 @@
          Forms designer add-in or a design host. -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResxImageResourceEditor.cs"
              Link="FormsDesigner\ResxImageResourceEditor.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResxValueEditor.cs"
+             Link="FormsDesigner\ResxValueEditor.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\CopiedResources.cs"
+             Link="FormsDesigner\CopiedResources.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResourceImageSourceBinding.cs"
              Link="FormsDesigner\ResourceImageSourceBinding.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ImageListSourceEditing.cs"

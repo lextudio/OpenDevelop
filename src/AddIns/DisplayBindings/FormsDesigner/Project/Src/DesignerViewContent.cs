@@ -3106,7 +3106,15 @@ namespace ICSharpCode.FormsDesigner
 
 		CopiedComponents TakeCopy(List<DesignerComponentInfo> selected)
 			=> CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name))
-				.WithBindings(DesignerCodeFileDocument.Text, IsVisualBasicForm, SettingBindings());
+				.WithBindings(DesignerCodeFileDocument.Text, IsVisualBasicForm, SettingBindings())
+				.WithResources(RemoteDesignerState, DesignerCodeFileDocument.Text, ResourcesForHost().Select(ReadResourceBytes).ToList(), ProjectResourceTest());
+
+		/// <summary>Tells whether code reads a resource of this form's project.</summary>
+		Func<string, bool> ProjectResourceTest()
+		{
+			var classes = ProjectResourceClasses(GetProjectForFile()).Where(type => !type.IsSettings).ToList();
+			return code => classes.Any(type => type.MemberOf(code) != null);
+		}
 
 		public void Paste()
 		{
@@ -3121,6 +3129,8 @@ namespace ICSharpCode.FormsDesigner
 			var refused = new List<string>();
 			var pasted = new List<string>();
 			var selected = remoteControl?.SelectedComponentName;
+			// Before the edit, which must find the same files at its end. It is only written when something is in it.
+			if (copied.HasResources) resourceStore.GetOrCreateNeutralResource();
 			await ExecuteRemoteEditAsync(async () => {
 				var client = remoteClient;
 				var latest = RemoteDesignerState;
@@ -3179,7 +3189,7 @@ namespace ICSharpCode.FormsDesigner
 					.SelectMany(item => item.Properties, (item, property) => (Item: item, Property: property, Order: CopiedComponents.DataOrder(property.Name)));
 				foreach (var (item, property, _) in data.Where(one => one.Order != null).OrderBy(one => one.Order).ThenBy(one => one.Item.Type != "System.Windows.Forms.BindingSource"))
 					await SetAsync(names[item.Name], property.Name, CopiedComponents.Renamed(property, source => NewName(source) ?? source));
-				return await WriteBindingsAsync(client, latest, copied, NewName);
+				return await WriteCopiedCodeAsync(client, latest, copied, NewName, refused);
 
 				async System.Threading.Tasks.Task SetAsync(string name, string propertyName, string value)
 				{
@@ -3201,9 +3211,10 @@ namespace ICSharpCode.FormsDesigner
 				=> state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
 		}
 
-		/// <summary>Part of a paste: what only the code says of the copied bindings, and the project's settings. The host has no edit for
-		/// that, so it gets the document with the changed code. The flush that follows returns it, as a part of the same undo step.</summary>
-		async System.Threading.Tasks.Task<DesignerSessionState> WriteBindingsAsync(FormsDesignerHostClient client, DesignerSessionState latest, CopiedComponents copied, Func<string, string> newName)
+		/// <summary>Part of a paste: what only the code says of the copied bindings, the project's settings, and the values in the .resx. The
+		/// host has no edit for that, so it gets the documents with the changes. The flush that follows returns them, as a part of the same undo step.</summary>
+		async System.Threading.Tasks.Task<DesignerSessionState> WriteCopiedCodeAsync(FormsDesignerHostClient client, DesignerSessionState latest, CopiedComponents copied,
+			Func<string, string> newName, List<string> refused)
 		{
 			var edits = await client.FlushAsync(remoteDocumentVersion, System.Threading.CancellationToken.None);
 			var designerFile = edits.Files.First(file => FileUtility.IsEqualFileName(file.FileName, DesignerCodeFile.FileName));
@@ -3212,13 +3223,23 @@ namespace ICSharpCode.FormsDesigner
 				var type = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(property => property.Name == setting.Name)?.TypeName;
 				return settings.FirstOrDefault(item => item.Name == setting.Value && item.TypeName == type);
 			});
-			if (code == designerFile.Text) return latest;
-			designerFile.Text = code;
+			if (code == designerFile.Text && copied.Items.All(item => item.Resources is not { Count: > 0 })) return latest;
 			var snapshot = CreateRemoteSnapshot(remoteDocumentVersion + 1);
-			FormsProjectToolbox.AddProjectControls(snapshot);
 			foreach (var file in snapshot.Files)
 				if (edits.Files.FirstOrDefault(edit => edit.Kind == file.Kind && FileUtility.IsEqualFileName(edit.FileName, file.FileName)) is { } edit)
 					(file.Text, file.Base64) = (edit.Text, edit.Base64);
+			// A new component's values are for every language, so they go into the first file.
+			var resource = snapshot.Files.FirstOrDefault(file => file.Kind == "Resource");
+			var resx = resource == null ? null : Convert.FromBase64String(resource.Base64);
+			var changed = resx;
+			code = copied.WriteResources(code, IsVisualBasicForm, newName, ref changed, ProjectResourceTest(), refused);
+			if (code == designerFile.Text && ReferenceEquals(changed, resx)) return latest;
+			snapshot.Files.First(file => file.Kind == "Designer").Text = code;
+			if (!ReferenceEquals(changed, resx)) resource.Base64 = Convert.ToBase64String(changed);
+			// The code may name resources of the project that it did not name before.
+			snapshot.Files.RemoveAll(file => file.Kind == "ProjectResource");
+			AddProjectResourceValues(snapshot, GetProjectForFile());
+			FormsProjectToolbox.AddProjectControls(snapshot);
 			try {
 				var state = await client.UpdateAsync(snapshot, System.Threading.CancellationToken.None);
 				if (!state.Accepted) throw new FormsDesignerLoadException(state.Error);

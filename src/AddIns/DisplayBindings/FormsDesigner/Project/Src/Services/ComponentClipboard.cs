@@ -14,6 +14,9 @@ namespace ICSharpCode.FormsDesigner.Services
 	{
 		/// <summary>The properties that read a setting of the project, each with the setting's name.</summary>
 		public IReadOnlyList<CopiedProperty>? Settings { get; init; }
+
+		/// <summary>What the component has from the form's .resx file or from the project's resources.</summary>
+		public IReadOnlyList<CopiedResource>? Resources { get; init; }
 	}
 
 	/// <param name="More">For a binding: what its code says after the source and the member, such as an update mode or a format.</param>
@@ -81,6 +84,27 @@ namespace ICSharpCode.FormsDesigner.Services
 				};
 			}).ToList()) { VisualBasic = visualBasic };
 
+		/// <summary>Adds the images and other values that the components have in .resx files.</summary>
+		public CopiedComponents WithResources(DesignerSessionState state, string source, IReadOnlyList<byte[]> resources, Func<string, bool> isProjectResource)
+			=> this with { Items = Items.Select(item => {
+				var properties = state.Components.First(component => component.Name == item.Name).Properties;
+				return item with { Resources = CopiedResources.Read(source, VisualBasic, item.Name, resources,
+					name => properties.FirstOrDefault(property => property.Name == name)?.TypeName, isProjectResource) };
+			}).ToList() };
+
+		/// <summary>Whether the copy needs a .resx file on the form that takes it.</summary>
+		public bool HasResources => Items.Any(item => item.Resources?.Any(resource => resource.Entry != null) == true);
+
+		/// <summary>Writes those values into the designer file and the .resx for the components that have a new name.
+		/// <paramref name="left"/> gets what this form cannot take.</summary>
+		public string WriteResources(string source, bool visualBasic, Func<string, string?> newName, ref byte[] resx, Func<string, bool> isProjectResource, ICollection<string> left)
+		{
+			foreach (var item in Items)
+				if (item.Resources?.Count > 0 && newName(item.Name) is { } name)
+					source = CopiedResources.Write(source, visualBasic, name, item.Resources, ref resx, isProjectResource, left);
+			return source;
+		}
+
 		/// <summary>Whether a property names other components or their members, so that it is set when all components are there: first the
 		/// sources, then the members, then the bindings. Null for any other property.</summary>
 		public static int? DataOrder(string property) => property switch {
@@ -120,7 +144,8 @@ namespace ICSharpCode.FormsDesigner.Services
 			try {
 				return JsonSerializer.Deserialize<CopiedComponents>(text) is { Items: { Count: > 0 } items } copied
 					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && !item.Type.EndsWith('.') && item.Properties.All(property => property is { Name: not null }
-						&& (property.More == null || property.Name.StartsWith(BindingRow, StringComparison.Ordinal))) && item.Settings?.Any(setting => setting?.Name == null) != true) ? copied : null;
+						&& (property.More == null || property.Name.StartsWith(BindingRow, StringComparison.Ordinal))) && item.Settings?.Any(setting => setting?.Name == null) != true
+						&& item.Resources?.Any(resource => resource?.IsValid != true) != true) ? copied : null;
 			} catch (JsonException) {
 				return null;
 			}
