@@ -21,6 +21,12 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 
 	public BrowserDebugSession Session { get; }
 
+	/// <summary>
+	/// The page the browser is started on when the debugger opens the application's address itself. Pages of the browser's own
+	/// are targets of type "page" too: Edge lists the sign-in dialog of a new profile, even before this one.
+	/// </summary>
+	const string StartPage = "about:blank";
+
 	/// <summary>Completes when the DevTools connection ends, which is what closing the browser window does.</summary>
 	public Task Closed => Session.Closed;
 
@@ -46,7 +52,7 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 		try {
 			var runtime = await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (http, token) => {
 				stage = "waiting for the browser's page";
-				var page = await WaitForPageAsync(devToolsEndpoint, http, "", token).ConfigureAwait(false);
+				var page = await WaitForPageAsync(devToolsEndpoint, http, StartPage, token).ConfigureAwait(false);
 				if (proxy.HasExited) throw new InvalidOperationException("The .NET browser debug proxy exited before connecting.");
 				stage = $"waiting for the .NET debug proxy on port {proxyPort}";
 				using var response = await http.GetAsync($"http://127.0.0.1:{proxyPort}/json/version", token).ConfigureAwait(false);
@@ -101,12 +107,12 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 			(httpClient, token) => BrowserDebugSession.ConnectViaDevToolsAsync(devToolsEndpoint, httpClient, token)).ConfigureAwait(false);
 	}
 
-	/// <summary>Starts the browser and connects to its first page: the Runtime, Debugger and Page domains of that page.</summary>
+	/// <summary>Starts the browser, which must open about:blank, and connects to that page: the Runtime, Debugger and Page domains of that page.</summary>
 	public static async Task<BlazorBrowserDebugRuntime> StartPageAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
 	{
 		Validate(browserStartInfo, devToolsEndpoint, readinessTimeout);
 		return await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (httpClient, token) =>
-			await BrowserDebugSession.ConnectAsync(await WaitForPageAsync(devToolsEndpoint, httpClient, "", token).ConfigureAwait(false), token).ConfigureAwait(false)).ConfigureAwait(false);
+			await BrowserDebugSession.ConnectAsync(await WaitForPageAsync(devToolsEndpoint, httpClient, StartPage, token).ConfigureAwait(false), token).ConfigureAwait(false)).ConfigureAwait(false);
 	}
 
 	/// <summary>Starts the browser and connects through the Blazor debug proxy named by the launch profile's inspect URI.</summary>
@@ -124,11 +130,11 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 		}).ConfigureAwait(false);
 	}
 
-	/// <summary>Polls the browser's target list until a page showing <paramref name="appUrl"/> exists.</summary>
+	/// <summary>Polls the browser's target list until a page showing <paramref name="appUrl"/> (or about:blank) exists.</summary>
 	static async Task<Uri> WaitForPageAsync(Uri devToolsEndpoint, HttpClient httpClient, string appUrl, CancellationToken cancellationToken)
 	{
 		// The page URL may gain a path or trailing slash; compare on the origin.
-		var prefix = Uri.TryCreate(appUrl, UriKind.Absolute, out var url) ? url.GetLeftPart(UriPartial.Authority) : appUrl;
+		var prefix = appUrl != StartPage && Uri.TryCreate(appUrl, UriKind.Absolute, out var url) ? url.GetLeftPart(UriPartial.Authority) : appUrl;
 		while (true) {
 			try {
 				return await ChromiumDevToolsEndpoint.GetPageWebSocketAsync(devToolsEndpoint, httpClient, cancellationToken, prefix).ConfigureAwait(false);

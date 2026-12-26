@@ -48,6 +48,8 @@ public sealed class BlazorBrowserDebugRuntimeTests
 		public bool StallProxy { get; init; }
 		/// <summary>How many times /json/list answers with no app page before it appears (the browser is up, the page is still loading).</summary>
 		public int EmptyListings { get; init; }
+		/// <summary>The address of a page listed last, such as the one the browser was started on.</summary>
+		public string LastPage { get; init; }
 		int listings;
 
 		async Task HandleAsync(HttpListenerContext context)
@@ -70,7 +72,8 @@ public sealed class BlazorBrowserDebugRuntimeTests
 						? "[]"
 						: $"[{{\"type\":\"service_worker\",\"url\":\"http://127.0.0.1:{Port}/sw.js\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/worker\"}},"
 							+ $"{{\"type\":\"page\",\"url\":\"https://example.com/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/other\"}},"
-							+ $"{{\"type\":\"page\",\"url\":\"http://127.0.0.1:{Port}/counter\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/app\"}}]")
+							+ $"{{\"type\":\"page\",\"url\":\"http://127.0.0.1:{Port}/counter\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/app\"}}"
+							+ (LastPage == null ? "]" : $",{{\"type\":\"page\",\"url\":\"{LastPage}\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/last\"}}]"))
 					: $"{{\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/browser/fake\"}}");
 				context.Response.ContentType = "application/json";
 				await context.Response.OutputStream.WriteAsync(body);
@@ -170,6 +173,15 @@ public sealed class BlazorBrowserDebugRuntimeTests
 		await Assert.ThrowsAsync<TimeoutException>(() => BlazorBrowserDebugRuntime.StartBlazorAsync(browser.StartInfo, server.Http, BlazorProfile(server.Port), TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
 		Assert.Empty(server.ProxyRequests);
 		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task ConnectsToTheBlankPageNotToADialogOfTheBrowserListedBeforeIt()
+	{
+		using var server = new FakeBrowserServer { LastPage = "about:blank" };
+		using var browser = new FakeBrowserProcess();
+		await using (await BlazorBrowserDebugRuntime.StartPageAsync(browser.StartInfo, server.Http, TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))
+			Assert.Equal("/devtools/page/last", Assert.Single(server.ProxyRequests));
 	}
 
 	[Fact]
