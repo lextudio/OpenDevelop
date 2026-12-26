@@ -48,6 +48,22 @@ public class DependentFilesTests
 		Assert.Equal(expected, string.Join(" ", found.Select(Path.GetFileName)));
 	}
 
+	[Theory]
+	[InlineData("App.xaml", "<!-- x --><Application xmlns='x' />", null, "ApplicationDefinition Generator=MSBuild:Compile SubType=Designer")]
+	[InlineData("Main.xaml", "<Window xmlns='x' />", null, "Page Generator=MSBuild:Compile SubType=Designer")]
+	[InlineData("Main.xaml.cs", "class Main : Window { Main() { InitializeComponent(); } }", null, "")]
+	[InlineData("Form1.cs", "partial class Form1 : BaseForm { }", "partial class Form1 { private void InitializeComponent() { } }", " SubType=Form")]
+	[InlineData("Form1.vb", "Public Class Form1\r\nEnd Class", "Partial Class Form1\r\n\tInherits System.Windows.Forms.Form\r\n\tPrivate Sub InitializeComponent()", " SubType=Form")]
+	[InlineData("Box.vb", "Class Box\r\nEnd Class", "Partial Class Box\r\n\tInherits System.Windows.Forms.UserControl\r\n\tPrivate Sub InitializeComponent()", " SubType=UserControl")]
+	[InlineData("Jobs.cs", "class Jobs : System.ComponentModel.Component { void InitializeComponent() { } }", null, " SubType=Component")]
+	[InlineData("Other.cs", "class Other : Form { }", null, "")]
+	public void TheContentTellsWhatAProjectSaysOfAFile(string file, string text, string? designerText, string expected)
+	{
+		var (itemType, metadata) = DependentFiles.Describe(file, text, designerText);
+
+		Assert.Equal(expected, string.Join(" ", metadata.Select(entry => entry.Name + "=" + entry.Value).Prepend(itemType)).TrimEnd());
+	}
+
 	[Fact]
 	public void TheProjectFileFollowsARenamedForm()
 	{

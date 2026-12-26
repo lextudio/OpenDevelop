@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml;
 
 using ICSharpCode.Core;
 
@@ -68,6 +70,41 @@ namespace ICSharpCode.SharpDevelop.Services
 				} catch (CultureNotFoundException) {
 					return false;
 				}
+			}
+		}
+
+		/// <summary>
+		/// What a project that lists its files says about a form, a window or the application besides the name, told from the content:
+		/// Visual Studio opens the designer by SubType and updates the code of a page by Generator, and without an
+		/// ApplicationDefinition the program has no entry point. Null and empty for other files.
+		/// </summary>
+		/// <param name="designerText">The content of the file's Designer file, if there is one.</param>
+		public static (string? ItemType, IReadOnlyList<(string Name, string Value)> Metadata) Describe(string path, string text, string? designerText)
+		{
+			switch (Path.GetExtension(path).ToLowerInvariant()) {
+				case ".xaml":
+					return (GetRootElement(text) == "Application" ? "ApplicationDefinition" : "Page", [("Generator", "MSBuild:Compile"), ("SubType", "Designer")]);
+				case ".cs" or ".vb" when InitializeComponentPattern.IsMatch(text) || designerText != null && InitializeComponentPattern.IsMatch(designerText):
+					// Either part of the class can name the base class; that of a form can have any name.
+					var baseClass = new[] { text, designerText ?? "" }.Select(part => BaseClassPattern.Match(part)).FirstOrDefault(match => match.Success)?.Groups[1].Value ?? "";
+					return (null, [("SubType", baseClass.EndsWith("UserControl", StringComparison.Ordinal) ? "UserControl"
+						: baseClass.EndsWith("Component", StringComparison.Ordinal) ? "Component" : "Form")]);
+				default:
+					return (null, []);
+			}
+		}
+
+		// The method itself: the code of a XAML window only calls it.
+		static readonly Regex InitializeComponentPattern = new(@"\b(void|Sub)\s+InitializeComponent\s*\(", RegexOptions.IgnoreCase);
+		static readonly Regex BaseClassPattern = new(@"(?:\bclass\s+\w+\s*:|^\s*Inherits)\s*([\w.]+)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+
+		static string? GetRootElement(string text)
+		{
+			try {
+				using var reader = XmlReader.Create(new StringReader(text));
+				return reader.MoveToContent() == XmlNodeType.Element ? reader.LocalName : null;
+			} catch (XmlException) {
+				return null;
 			}
 		}
 

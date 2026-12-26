@@ -94,6 +94,17 @@ namespace ICSharpCode.SharpDevelop.Services
 				item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray(), dependentUpon);
 		}
 
+		/// <summary>For a file that no project says anything about.</summary>
+		private static NewFile DescribeByContent(IProject project, string path)
+		{
+			var designerPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".Designer" + Path.GetExtension(path));
+			var itemType = GetItemType(project, path);
+			if (itemType != ItemType.Compile && itemType != ItemType.Page)
+				return new NewFile(path);
+			var (name, metadata) = DependentFiles.Describe(path, File.ReadAllText(path), File.Exists(designerPath) ? File.ReadAllText(designerPath) : null);
+			return new NewFile(path, name == null ? itemType : new ItemType(name), metadata);
+		}
+
 		public string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory)
 		{
 			var source = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
@@ -375,7 +386,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var name = Path.GetFileName(itemPath);
 			var dependents = DependentFiles.ByName(itemPath, Directory.GetFiles(Path.GetDirectoryName(itemPath)!))
 				.Where(path => project.FindFile(FileName.Create(path)) == null).Select(path => new NewFile(path, DependentUpon: name));
-			AddFiles(project, [new NewFile(itemPath), .. dependents]);
+			AddFiles(project, [DescribeByContent(project, itemPath), .. dependents]);
 			return true;
 		}
 
