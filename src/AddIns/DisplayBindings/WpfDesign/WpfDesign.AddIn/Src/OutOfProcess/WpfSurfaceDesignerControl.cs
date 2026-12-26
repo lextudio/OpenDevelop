@@ -1245,7 +1245,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				BeginRichTextEdit(hitNode!.Id, new Rect(hitNode.X, hitNode.Y, hitNode.Width, hitNode.Height), richText.RichTextRuns!);
 				return;
 			}
-			if (hitNode != null && ResolveTextPropertyName(hitNode) is { } propertyName)
+			var isRoot = hitNode != null && ReferenceEquals(hitNode, state?.Tree);
+			var defaultEvent = hitNode == null ? null : WpfDefaultEvent.Of(hitNode.Events.Select(@event => @event.Name), isRoot);
+			if (hitNode != null && !WpfDefaultEvent.ComesBeforeText(hitNode.Type, defaultEvent, isRoot) && ResolveTextPropertyName(hitNode) is { } propertyName)
 			{
 				var currentValue = hitNode.Properties.First(p => p.Name == propertyName).Value;
 				BeginInlineEdit(hitNode.Id, propertyName, new Rect(hitNode.X, hitNode.Y, hitNode.Width, hitNode.Height), currentValue);
@@ -1257,9 +1259,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// The design root (a double-click on its body or on the IDE-drawn window title bar)
 			// opens its Loaded handler, as Visual Studio's designer does: bind Loaded="<Name>_Loaded"
 			// if unbound, then create or find the code-behind method through the same path the
-			// Properties pad's Events view uses.
-			if (hitNode != null && ReferenceEquals(hitNode, state?.Tree) && hitNode.Events.Any(@event => @event.Name == "Loaded"))
-				new WpfSurfaceElementPropertyAdapter(client, hitNode, PropertyEditQueueOf(hitNode), EventMethodOf).BindEvent("Loaded");
+			// Properties pad's Events view uses. A Button (Click), a Slider or a ListBox opens the
+			// handler of its default event in the same way.
+			if (hitNode != null && defaultEvent != null)
+				new WpfSurfaceElementPropertyAdapter(client, hitNode, PropertyEditQueueOf(hitNode), EventMethodOf).BindEvent(defaultEvent);
 		}
 
 		Button RichTextTool(string text, string toolTip, Action action)
