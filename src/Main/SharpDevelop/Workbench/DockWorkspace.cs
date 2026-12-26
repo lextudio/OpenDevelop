@@ -510,26 +510,15 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             // anchorable) never finds this one, so the pad docks correctly but never becomes the
             // front-most tab in its group.
             anchorableToShow.ContentId = pane.ContentId;
-            if (anchorableToShow.IsHidden) {
+            if (anchorableToShow.IsHidden && DockedPadPlace.Remembers(layout, destinationContainer)) {
                 // Re-show of a hidden anchorable (LayoutAnchorable.Show()): AddToLayout's own
                 // guard rejects an anchorable that is still marked hidden, so this strategy must
                 // not try to place it itself. HideAnchorable recorded the anchorable's previous
                 // container/index, so falling back to Show()'s default re-insertion restores the
-                // pad where it was (PreferredDockSide if it had never been docked before) - the
-                // same placement this branch would have chosen anyway.
+                // pad where it was.
                 return false;
             }
-            // A floating pad that is docked again without a pane to go back to (it was the only one there) comes here from its window:
-            // AddToLayout takes only a pad without a place, and would find the emptied window again.
-            if (anchorableToShow.Parent is ILayoutContainer floatingPane) {
-                floatingPane.RemoveChild(anchorableToShow);
-                layout.CollectGarbage();
-            }
-            var strategy = ToShowStrategy(side);
-            // Nor into the window of another floating pad, which AddToLayout counts as a pane of the right side.
-            if (!layout.Descendents().OfType<LayoutAnchorablePane>().Any(p => !p.IsHostedInFloatingWindow && ToShowStrategy(p.GetSide()) == strategy))
-                strategy |= AnchorableShowStrategy.Most;
-            anchorableToShow.AddToLayout(dockingManager, strategy);
+            DockedPadPlace.Dock(dockingManager, anchorableToShow, side);
             if (!pane.IsVisible) {
                 // A layout switch is incremental (AvalonDockLayout.LoadLayout, 2026-08-09): panes
                 // not named in the restored layout are re-docked here rather than evicted, so a
@@ -559,21 +548,6 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         }
         return false;
     }
-
-    static AnchorableShowStrategy ToShowStrategy(AnchorSide side) => side switch {
-        AnchorSide.Left => AnchorableShowStrategy.Left,
-        AnchorSide.Right => AnchorableShowStrategy.Right,
-        AnchorSide.Top => AnchorableShowStrategy.Top,
-        _ => AnchorableShowStrategy.Bottom,
-    };
-
-    static AnchorableShowStrategy ToShowStrategy(PreferredDockSide side) => side switch {
-        PreferredDockSide.Left => AnchorableShowStrategy.Left,
-        PreferredDockSide.Right => AnchorableShowStrategy.Right,
-        PreferredDockSide.Top => AnchorableShowStrategy.Top,
-        PreferredDockSide.Bottom => AnchorableShowStrategy.Bottom,
-        _ => AnchorableShowStrategy.Most,
-    };
 
     public void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableShown)
     {

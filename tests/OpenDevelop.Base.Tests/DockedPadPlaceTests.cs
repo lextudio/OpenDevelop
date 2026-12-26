@@ -1,0 +1,66 @@
+using System;
+using System.Windows;
+using AvalonDock;
+using AvalonDock.Layout;
+using ICSharpCode.ILSpy.ViewModels;
+using ICSharpCode.SharpDevelop.Workbench;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>Where a pad comes back that was hidden, as the Terminal is until it is first used.</summary>
+public sealed class DockedPadPlaceTests
+{
+	[UITheory]
+	[InlineData(false, false)]
+	[InlineData(false, true)] // the user closed all pads at the bottom
+	[InlineData(true, false)]
+	public void AHiddenPad_ComesBackToItsGroup_ElseToItsSide(bool groupIsThere, bool nothingAtTheBottom)
+	{
+		var left = new LayoutAnchorablePane(new LayoutAnchorable { Title = "Projects" }) { DockWidth = new GridLength(430) };
+		var bottom = new LayoutAnchorablePane(new LayoutAnchorable { Title = "Output" });
+		var middle = new LayoutPanel(new LayoutDocumentPane()) { Orientation = System.Windows.Controls.Orientation.Vertical };
+		if (!nothingAtTheBottom)
+			middle.Children.Add(bottom);
+		var root = new LayoutPanel(left);
+		root.Children.Add(middle);
+		var layout = new LayoutRoot { RootPanel = root };
+		var manager = new DockingManager { Layout = layout, LayoutUpdateStrategy = new Strategy() };
+		var terminal = new LayoutAnchorable { Title = "Terminal" };
+		if (groupIsThere) {
+			left.Children.Add(terminal); // moved there by the user
+			terminal.HideAnchorable(false);
+		} else
+			layout.Hidden.Add(terminal);
+
+		terminal.Show();
+
+		Assert.False(terminal.IsHidden);
+		Assert.Empty(layout.Hidden);
+		Assert.Equal(new GridLength(430), left.DockWidth);
+		if (groupIsThere)
+			Assert.Same(left, terminal.Parent);
+		else {
+			Assert.Single(left.Children);
+			Assert.Equal(AnchorSide.Bottom, ((LayoutAnchorablePane)terminal.Parent).GetSide());
+			Assert.Equal(!nothingAtTheBottom, ReferenceEquals(bottom, terminal.Parent));
+		}
+		GC.KeepAlive(manager);
+	}
+
+	/// <summary>What DockWorkspace does for a pad of the bottom, without the workbench.</summary>
+	sealed class Strategy : ILayoutUpdateStrategy
+	{
+		public bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorable, ILayoutContainer destination)
+		{
+			if (DockedPadPlace.Remembers(layout, destination))
+				return false;
+			DockedPadPlace.Dock(layout.Manager, anchorable, PreferredDockSide.Bottom);
+			return true;
+		}
+
+		public void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorable) => DockedPadSize.Set(anchorable, 188);
+		public bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument document, ILayoutContainer destination) => false;
+		public void AfterInsertDocument(LayoutRoot layout, LayoutDocument document) { }
+	}
+}
