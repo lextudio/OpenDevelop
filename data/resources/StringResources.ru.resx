@@ -5084,6 +5084,12 @@
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Вы действительно хотите удалить эти элементы ({0})?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Введите новое имя:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Не удается переименовать "{0}".</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Удалить из проекта</value>
   </data>

@@ -600,7 +600,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
 
         var currentName = Path.GetFileName(target.FullPath);
-        var newName = Host?.ShowInputBox("Rename", "Enter new name:", currentName);
+        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", currentName);
         if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName, currentName, StringComparison.Ordinal))
         {
             return;
@@ -687,7 +687,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         var oldPath = target.FullPath;
         var currentName = Path.GetFileNameWithoutExtension(oldPath);
-        var newName = Host?.ShowInputBox("Rename", "Enter new name:", currentName)?.Trim();
+        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", currentName)?.Trim();
         if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName, currentName, StringComparison.Ordinal))
         {
             return;
@@ -1179,7 +1179,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     void RenameSolutionFolder(ISolutionFolder folder)
     {
-        var newName = Host?.ShowInputBox("Rename", "Enter new name:", folder.Name)?.Trim();
+        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", folder.Name)?.Trim();
         if (string.IsNullOrEmpty(newName) || string.Equals(newName, folder.Name, StringComparison.Ordinal))
         {
             return;

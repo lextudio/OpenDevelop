@@ -5082,6 +5082,12 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Voulez-vous vraiment supprimer ces {0} éléments ?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Entrez le nouveau nom :</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Impossible de renommer « {0} ».</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Retirer du projet</value>
   </data>

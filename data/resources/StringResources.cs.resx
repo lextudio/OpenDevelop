@@ -5080,6 +5080,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Opravdu chcete odstranit tyto položky ({0})?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Zadejte nový název:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>{0} se nedá přejmenovat.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Odebrat z projektu</value>
   </data>

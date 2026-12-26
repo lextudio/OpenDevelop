@@ -5079,6 +5079,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Er du sikker på at du vil slette disse {0} elementene?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Skriv inn det nye navnet:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Kan ikke gi nytt navn til {0}.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Fjern fra prosjektet</value>
   </data>

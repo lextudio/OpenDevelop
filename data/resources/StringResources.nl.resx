@@ -5080,6 +5080,12 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Weet u zeker dat u deze {0} items wilt verwijderen?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Voer de nieuwe naam in:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Kan de naam van {0} niet wijzigen.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Uit project verwijderen</value>
   </data>

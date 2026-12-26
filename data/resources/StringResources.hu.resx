@@ -5082,6 +5082,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Biztosan törli ezt a(z) {0} elemet?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Adja meg az új nevet:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>A(z) „{0}” nem nevezhető át.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Eltávolítás a projektből</value>
   </data>

@@ -4341,6 +4341,12 @@
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>確定要刪除這 {0} 個項目嗎？</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>輸入新名稱：</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>無法重新命名「{0}」。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>從專案移除</value>
   </data>

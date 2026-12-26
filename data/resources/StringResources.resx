@@ -5257,6 +5257,12 @@ Error while starting:
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Are you sure you want to delete these {0} items?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Enter the new name:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Cannot rename '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remove From Project</value>
   </data>

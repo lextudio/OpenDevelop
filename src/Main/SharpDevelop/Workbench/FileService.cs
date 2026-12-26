@@ -669,11 +669,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							File.Move(oldName, newName);
 						}
 					} catch (Exception e) {
-						if (isDirectory) {
-							SD.MessageService.ShowHandledException(e, "Can't rename directory " + oldName);
-						} else {
-							SD.MessageService.ShowHandledException(e, "Can't rename file " + oldName);
-						}
+						SD.MessageService.ShowHandledException(e, StringParser.Format("${res:ProjectBrowser.Rename.Failed}", oldName));
 						return false;
 					}
 				}

@@ -4420,6 +4420,12 @@
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>确定要删除这 {0} 个项目吗？</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>输入新名称：</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>无法重命名“{0}”。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>从项目中移除</value>
   </data>

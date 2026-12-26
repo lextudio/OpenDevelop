@@ -5084,6 +5084,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Bu {0} öğeyi silmek istediğinizden emin misiniz?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Yeni adı girin:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>'{0}' yeniden adlandırılamıyor.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Projeden Kaldır</value>
   </data>

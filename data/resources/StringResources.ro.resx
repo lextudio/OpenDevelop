@@ -5152,6 +5152,12 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Sigur doriți să ștergeți aceste {0} elemente?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Introduceți noul nume:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>„{0}” nu poate fi redenumit.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>
   </data>

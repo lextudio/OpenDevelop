@@ -5096,6 +5096,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Möchten Sie diese {0} Elemente wirklich löschen?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Geben Sie den neuen Namen ein:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>"{0}" kann nicht umbenannt werden.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Aus Projekt entfernen</value>
   </data>

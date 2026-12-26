@@ -5086,6 +5086,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>이 {0}개 항목을 삭제하시겠습니까?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>새 이름을 입력하세요.</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>'{0}'의 이름을 바꿀 수 없습니다.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>프로젝트에서 제거</value>
   </data>

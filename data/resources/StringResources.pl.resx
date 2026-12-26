@@ -5082,6 +5082,12 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Czy na pewno chcesz usunąć te elementy ({0})?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Wprowadź nową nazwę:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Nie można zmienić nazwy „{0}”.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Usuń z projektu</value>
   </data>

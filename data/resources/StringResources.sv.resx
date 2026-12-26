@@ -5086,6 +5086,12 @@ Vill du sluta felsöka?</value>
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Vill du ta bort dessa {0} objekt?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Ange det nya namnet:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Det går inte att byta namn på {0}.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Ta bort från projekt</value>
   </data>

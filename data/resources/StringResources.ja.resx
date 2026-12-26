@@ -5091,6 +5091,12 @@
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>これらの {0} 個の項目を削除しますか?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>新しい名前を入力してください:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>'{0}' の名前を変更できません。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>プロジェクトから削除</value>
   </data>

@@ -5091,6 +5091,12 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>¿Está seguro de que desea eliminar estos {0} elementos?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Escriba el nuevo nombre:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>No se puede cambiar el nombre de "{0}".</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Quitar del proyecto</value>
   </data>

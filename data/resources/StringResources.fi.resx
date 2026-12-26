@@ -5088,6 +5088,12 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Haluatko varmasti poistaa nämä {0} kohdetta?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Anna uusi nimi:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Kohdetta {0} ei voi nimetä uudelleen.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Poista projektista</value>
   </data>

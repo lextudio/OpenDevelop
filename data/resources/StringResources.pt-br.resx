@@ -5072,6 +5072,12 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Tem certeza de que deseja excluir estes {0} itens?</value>
   </data>
+  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
+    <value>Insira o novo nome:</value>
+  </data>
+  <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
+    <value>Não é possível renomear '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remover do Projeto</value>
   </data>
