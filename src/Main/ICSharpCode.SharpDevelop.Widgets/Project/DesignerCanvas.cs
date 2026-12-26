@@ -329,18 +329,19 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			// Panel's own Background (Grid included) is drawn directly by the panel itself, template
 			// or not, which is why moving the same reference here actually shows the pattern.
 			//
-			// The dots themselves are drawn by DotGridBackdrop in the content row, behind ContentHost:
+			// The graph paper itself is drawn by GraphPaperBackdrop in the content row, behind ContentHost:
 			// LibreWPF paints no TileBrush background (DrawingBrush or ImageBrush, tiled or not), so
 			// the EdgePattern DrawingBrush this used to set here left the document pane's flat
 			// background showing in both themes.
 			root.SetResourceReference(Panel.BackgroundProperty, "EdgePatternBackground");
-			backdrop.SetResourceReference(DotGridBackdrop.BackgroundProperty, "EdgePatternBackground");
-			backdrop.SetResourceReference(DotGridBackdrop.DotBrushProperty, "EdgePatternDot");
+			backdrop.SetResourceReference(GraphPaperBackdrop.BackgroundProperty, "EdgePatternBackground");
+			backdrop.SetResourceReference(GraphPaperBackdrop.LineBrushProperty, "EdgePatternLine");
+			backdrop.SetResourceReference(GraphPaperBackdrop.StrongLineBrushProperty, "EdgePatternStrongLine");
 			Grid.SetRow(backdrop, 1);
 			root.Children.Insert(0, backdrop);
 		}
 
-		readonly DotGridBackdrop backdrop = new DotGridBackdrop();
+		readonly GraphPaperBackdrop backdrop = new GraphPaperBackdrop();
 
 		/// <summary>Where the backend mounts its rendered surface (frame + selection + gestures).</summary>
 		public ContentControl ContentHost { get; } = new ContentControl();

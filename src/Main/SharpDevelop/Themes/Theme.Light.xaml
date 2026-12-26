@@ -59,10 +59,11 @@
          a soft dot grid (Blend/Photoshop-canvas style), less busy than the earlier crosshatch
          lines, which visually competed with the page's own content whenever a design frame's edge
          didn't line up cleanly on a tile boundary. -->
-<!-- Drawn by DotGridBackdrop (a dot every 16px) rather than as a DrawingBrush: LibreWPF paints
-         no TileBrush background, tiled or not. EdgePatternBackground is the fill, EdgePatternDot the dots. -->
+<!-- Drawn by GraphPaperBackdrop rather than as a DrawingBrush: LibreWPF paints
+         no TileBrush background, tiled or not. EdgePatternBackground is the paper, the others are its lines. -->
     <SolidColorBrush x:Key="EdgePatternBackground" Color="#FFF3F3F3" />
-    <SolidColorBrush x:Key="EdgePatternDot" Color="#FFC2C2C2" />
+    <SolidColorBrush x:Key="EdgePatternLine" Color="#FFE8E8E8" />
+    <SolidColorBrush x:Key="EdgePatternStrongLine" Color="#FFDCDCDC" />
     <SolidColorBrush x:Key="Selection" Color="#FF3399FF" />
     <SolidColorBrush x:Key="SelectionForeground" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="HoverBackground" Color="#FFE8E8E8" />

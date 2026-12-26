@@ -44,10 +44,11 @@
          #4B4B53 dots merged into #2A2A2E after DPI scaling/anti-aliasing and the edge read as a
          flat fill. A 1.75px #707078 dot preserves the quiet pattern while keeping the page edge
          visible at normal zoom. -->
-<!-- Drawn by DotGridBackdrop (a dot every 16px) rather than as a DrawingBrush: LibreWPF paints
-         no TileBrush background, tiled or not. EdgePatternBackground is the fill, EdgePatternDot the dots. -->
+<!-- Drawn by GraphPaperBackdrop rather than as a DrawingBrush: LibreWPF paints
+         no TileBrush background, tiled or not. EdgePatternBackground is the paper, the others are its lines. -->
     <SolidColorBrush x:Key="EdgePatternBackground" Color="#FF2A2A2E" />
-    <SolidColorBrush x:Key="EdgePatternDot" Color="#FF707078" />
+    <SolidColorBrush x:Key="EdgePatternLine" Color="#FF333338" />
+    <SolidColorBrush x:Key="EdgePatternStrongLine" Color="#FF3E3E44" />
     <SolidColorBrush x:Key="Selection" Color="#FF007ACC" />
     <SolidColorBrush x:Key="SelectionForeground" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="HoverBackground" Color="#FF3E3E42" />

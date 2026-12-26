@@ -47,7 +47,7 @@ public class DesignSurface : DesignerCanvas
 {
 	const double DragThreshold = 4;
 	/// <summary>Empty-canvas margin around the design bitmap, so the design surface never
-	/// touches the scroll-viewport edge (the dotted EdgePattern reads as "outside the design"
+	/// touches the scroll-viewport edge (the EdgePattern reads as "outside the design"
 	/// and leaves room for edge-drag to resize the page).</summary>
 	public const double CanvasMargin = 32;
 
