@@ -284,8 +284,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/apply-layout", new { sessionId = SessionId, documentId = DocumentId, baseVersion, operation, elementIds, deltaX = Round(deltaX), deltaY = Round(deltaY) }, cancellationToken), cancellationToken);
 
 		/// <summary>Moves the components, dragged by a distance, into the container <paramref name="parentId"/>.</summary>
-		public Task<DesignerSessionState> MoveToContainerAsync(long baseVersion, string[] elementIds, string parentId, double deltaX, double deltaY, CancellationToken cancellationToken)
-			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/move-to-container", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementIds, parentId, deltaX = Round(deltaX), deltaY = Round(deltaY) }, cancellationToken), cancellationToken);
+		/// <param name="mouse">Where the mouse let go, on the surface: a table takes the cell there. Without it, the cell at the corner of
+		/// the control.</param>
+		public Task<DesignerSessionState> MoveToContainerAsync(long baseVersion, string[] elementIds, string parentId, double deltaX, double deltaY, CancellationToken cancellationToken,
+			(double X, double Y)? mouse = null)
+			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/move-to-container", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementIds, parentId, deltaX = Round(deltaX), deltaY = Round(deltaY),
+				mouseX = mouse is { } atX ? Round(atX.X) : (int?)null, mouseY = mouse is { } atY ? Round(atY.Y) : (int?)null }, cancellationToken), cancellationToken);
 
 		public Task DelayAsync(int milliseconds, CancellationToken cancellationToken)
 			=> connection.InvokeAsync<object>("diagnostics/delay", new { milliseconds }, cancellationToken, TimeSpan.FromMilliseconds(250));

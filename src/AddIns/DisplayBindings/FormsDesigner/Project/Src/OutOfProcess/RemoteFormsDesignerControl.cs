@@ -107,6 +107,16 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// Height between the two axes in <see cref="ShowReorderInsertionLine"/> rather than two
 		/// separate shapes.</summary>
 		readonly Rectangle insertionLine;
+		/// <summary>Fills the selected panel of a SplitContainer or ToolStripContainer, or the selected page: its border alone hardly shows which
+		/// one of them it is, and what is pasted goes there.</summary>
+		readonly Rectangle selectedPart = new() {
+			Fill = new SolidColorBrush(Color.FromArgb(0x20, 0x00, 0x78, 0xD4)), Visibility = Visibility.Collapsed, IsHitTestVisible = false
+		};
+		/// <summary>What takes the dragged control when the mouse lets go now.</summary>
+		readonly Rectangle dropArea = new() {
+			Fill = new SolidColorBrush(Color.FromArgb(0x30, 0x00, 0x78, 0xD4)), Stroke = SelectionBrush, StrokeThickness = 2,
+			Visibility = Visibility.Collapsed, IsHitTestVisible = false
+		};
 		readonly Border disconnectedOverlay;
 		readonly TextBlock disconnectedText;
 		// The VS "smart tag" chevron (DesignerActionList popup) and the ToolStrip/StatusStrip/
@@ -308,6 +318,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(reorderThumb);
 			adorners.Children.Add(popupReorderThumb);
 			adorners.Children.Add(insertionLine);
+			adorners.Children.Add(selectedPart);
+			adorners.Children.Add(dropArea);
 			smartTagChevron = CreateSmartTagGlyph();
 			smartTagChevron.MouseLeftButtonDown += (sender, args) => {
 				args.Handled = true;
@@ -432,8 +444,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				if (!selectedComponentNames.Contains(name))
 					SelectSingleComponent(name, takeFocus: false);
 			};
-			controller.ElementDragCommitted += (_, drag) => CommitCanvasDrag(drag);
-			controller.ElementGroupDragCommitted += (_, moves) => CommitCanvasGroupDrag(moves);
+			controller.ElementsMoving += (_, moves) => ShowMoveTarget(moves);
+			controller.ElementDragCommitted += (_, drag) => { HideDropArea(); CommitCanvasDrag(drag); };
+			controller.ElementGroupDragCommitted += (_, moves) => { HideDropArea(); CommitCanvasGroupDrag(moves); };
+			LostMouseCapture += (_, _) => HideDropArea();
 			controller.ElementDoubleClicked += (_, info) => {
 				if (info != null && !String.IsNullOrEmpty(info.Name))
 					DefaultEventRequested?.Invoke(this, new RemoteComponentEventArgs(info.Name));
@@ -446,6 +460,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 			AllowDrop = true;
 			DragOver += OnDragOver;
+			DragLeave += (_, _) => HideDropArea();
 			Drop += OnDrop;
 			PreviewKeyDown += OnKeyDown;
 			PreviewMouseRightButtonDown += OnCanvasRightButtonDown;
@@ -681,18 +696,55 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// where they are.</summary>
 		void CommitMove(string[] names, int dx, int dy)
 		{
+			var (target, mouse) = MoveTarget(names, dx, dy);
+			if (target != null)
+				MoveToContainerRequested?.Invoke(this, new RemoteMoveToContainerEventArgs(names, target.Name, dx, dy, (mouse.X, mouse.Y)));
+			else
+				SelectionMoveRequested?.Invoke(this, new RemoteSelectionMoveEventArgs(dx, dy));
+		}
+
+		/// <summary>The other container that the mouse has dragged the controls over, or null when they stay in theirs.</summary>
+		(DesignerComponentInfo Target, Point Mouse) MoveTarget(string[] names, double dx, double dy)
+		{
 			var design = ToDesignPoint(Mouse.GetPosition(this));
 			var pointer = new Point(design.X, design.Y);
 			var moved = state.Components.Where(item => names.Contains(item.Name)).ToArray();
 			// The pointer is on what it drags; otherwise it did not make this move.
-			if (moved.Any(item => new Rect(item.SurfaceX + dx, item.SurfaceY + dy, item.Width, item.Height).Contains(pointer))
+			return (moved.Any(item => new Rect(item.SurfaceX + dx, item.SurfaceY + dy, item.Width, item.Height).Contains(pointer))
 				&& moved.All(item => item.Type != "System.Windows.Forms.TabPage")
 				&& FormsDropContainer.Find(state.Components, controller.FindNodeAtDesignPoint(pointer.X, pointer.Y)?.Name, names) is { } target
-				&& moved.Any(item => item.Parent != target.Name && !names.Contains(item.Parent)))
-				MoveToContainerRequested?.Invoke(this, new RemoteMoveToContainerEventArgs(names, target.Name, dx, dy));
-			else
-				SelectionMoveRequested?.Invoke(this, new RemoteSelectionMoveEventArgs(dx, dy));
+				&& moved.Any(item => item.Parent != target.Name && !names.Contains(item.Parent)) ? target : null, pointer);
 		}
+
+		/// <summary>Marks the container that a move would change to. A move inside the own container needs no mark.</summary>
+		void ShowMoveTarget(IReadOnlyList<(string Name, double DX, double DY)> moves)
+		{
+			if (state?.Components == null || moves.Count == 0
+				|| moves.Any(move => IsLocked(move.Name) || state.Components.FirstOrDefault(item => item.Name == move.Name)?.IsControl != true)) {
+				HideDropArea();
+				return;
+			}
+			var (target, mouse) = MoveTarget(moves.Select(move => move.Name).ToArray(), moves[0].DX, moves[0].DY);
+			ShowDropArea(target, mouse);
+		}
+
+		void ShowDropArea(DesignerComponentInfo target, Point mouse)
+		{
+			if (target == null) {
+				HideDropArea();
+				return;
+			}
+			var area = FormsDropContainer.Area(state.Components, target, FindTreeNode(state.Tree, target.Name)?.GridTracks, mouse.X, mouse.Y);
+			var (left, top) = ToContent(area.X, area.Y);
+			var (right, bottom) = ToContent(area.X + area.Width, area.Y + area.Height);
+			Canvas.SetLeft(dropArea, left);
+			Canvas.SetTop(dropArea, top);
+			dropArea.Width = Math.Max(1, right - left);
+			dropArea.Height = Math.Max(1, bottom - top);
+			dropArea.Visibility = Visibility.Visible;
+		}
+
+		void HideDropArea() => dropArea.Visibility = Visibility.Collapsed;
 
 		/// <summary>The canvas's press hook: a tab header switches its TabControl's page.</summary>
 		bool TryInterceptTabHeaderPress(Point designPoint)
@@ -1951,6 +2003,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// belongs to the PREVIOUS selection and must not be left dangling over the new one.
 			if (renaming && renameComponentName != selectedComponent?.Name) CancelRename();
 			insertionLine.Visibility = Visibility.Collapsed;
+			var isPart = selectedComponent != null && selectedComponentNames.Count <= 1 && FormsDropContainer.IsPart(selectedComponent);
+			selectedPart.Visibility = isPart ? Visibility.Visible : Visibility.Collapsed;
+			// Its owner decides its size, so handles would promise what they cannot do.
+			var resizable = !isPart && !FormsDropContainer.IsPanelOfAnother(selectedComponent?.Name);
+			if (ResizeHandlesEnabled != resizable) ResizeHandlesEnabled = resizable;
 			AutomationProperties.SetName(this, String.IsNullOrEmpty(selectedComponent?.AccessibleName)
 				? selectedComponent?.Name ?? "WinForms designer" : selectedComponent.AccessibleName);
 			AutomationProperties.SetHelpText(this, selectedComponent?.AccessibleDescription ?? "");
@@ -2002,7 +2059,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				CommitTypeHere(TypeHereCommit.Cancel);
 			var locked = visible && IsLocked(selectedComponent.Name);
 			reorderThumb.IsEnabled = popupReorderThumb.IsEnabled = !locked;
-			SelectionStroke = locked ? Brushes.DarkOrange : null;
+			// A panel of another control stays where it is, but nobody has locked it.
+			SelectionStroke = locked && (lockedComponentNames.Contains(selectedComponent.Name) || IsInherited(selectedComponent.Name)) ? Brushes.DarkOrange : null;
 			if (!visible)
 				return;
 			PositionAdorners();
@@ -2020,6 +2078,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			var (left, top) = ToContent(selectedComponent.SurfaceX, selectedComponent.SurfaceY);
 			var (right, bottom) = ToContent(selectedComponent.SurfaceX + selectedComponent.Width,
 				selectedComponent.SurfaceY + selectedComponent.Height);
+			Canvas.SetLeft(selectedPart, left);
+			Canvas.SetTop(selectedPart, top);
+			selectedPart.Width = Math.Max(1, right - left);
+			selectedPart.Height = Math.Max(1, bottom - top);
 			Canvas.SetLeft(reorderThumb, left);
 			Canvas.SetTop(reorderThumb, top);
 			reorderThumb.Width = Math.Max(1, right - left);
@@ -2108,11 +2170,15 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			if (e.Data.GetDataPresent(typeof(ToolboxItem))) {
 				e.Effects = System.Windows.DragDropEffects.Copy;
 				e.Handled = true;
+				if (state?.Components == null) return;
+				var design = ToDesignPoint(e.GetPosition(this));
+				ShowDropArea(FormsDropContainer.Find(state.Components, controller.FindNodeAtDesignPoint(design.X, design.Y)?.Name), new Point(design.X, design.Y));
 			}
 		}
 
 		void OnDrop(object sender, System.Windows.DragEventArgs e)
 		{
+			HideDropArea();
 			if (e.Data.GetData(typeof(ToolboxItem)) is not ToolboxItem item || String.IsNullOrEmpty(item.TypeName) || state == null)
 				return;
 			e.Handled = true;
@@ -2147,12 +2213,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public int Y { get; }
 	}
 
-	sealed class RemoteMoveToContainerEventArgs(string[] componentNames, string containerName, int deltaX, int deltaY) : EventArgs
+	sealed class RemoteMoveToContainerEventArgs(string[] componentNames, string containerName, int deltaX, int deltaY, (double X, double Y) mouse) : EventArgs
 	{
 		public string[] ComponentNames { get; } = componentNames;
 		public string ContainerName { get; } = containerName;
 		public int DeltaX { get; } = deltaX;
 		public int DeltaY { get; } = deltaY;
+		/// <summary>Where the mouse let go, on the surface.</summary>
+		public (double X, double Y) Mouse { get; } = mouse;
 	}
 
 	sealed class RemoteBoundsChangedEventArgs : EventArgs

@@ -59,7 +59,8 @@ sealed partial class DesignerHostService
 {
 	/// <summary>Moves controls, which are dragged by a distance, into another container.</summary>
 	[JsonRpcMethod("design/move-to-container")]
-	public DesignerSessionState MoveToContainer(string sessionId, string documentId, long baseVersion, string[] elementIds, string parentId, int deltaX, int deltaY)
+	public DesignerSessionState MoveToContainer(string sessionId, string documentId, long baseVersion, string[] elementIds, string parentId, int deltaX, int deltaY,
+		int? mouseX = null, int? mouseY = null)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "move into another container in");
 		RefuseInherited(elementIds);
@@ -88,7 +89,7 @@ sealed partial class DesignerHostService
 				var place = SurfaceLocation(control);
 				var (x, y) = (Math.Max(0, place.X + deltaX - origin.X), Math.Max(0, place.Y + deltaY - origin.Y));
 				if (control.Parent != parent) {
-					var cell = table == null ? null : FreeCell(table, x, y);
+					var cell = table == null ? null : FreeCell(table, mouseX - origin.X ?? x, mouseY - origin.Y ?? y);
 					if (table is { GrowStyle: TableLayoutPanelGrowStyle.FixedSize } && cell == null)
 						throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 					moved.Add((control, DesignedComponents.NameOf(control.Parent) ?? "", cell));

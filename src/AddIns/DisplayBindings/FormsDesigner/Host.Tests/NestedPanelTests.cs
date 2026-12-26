@@ -58,6 +58,7 @@ public sealed class NestedPanelTests
 		Assert.True(shown.IsContainer);
 		Assert.Equal("Red", shown.Properties.Single(property => property.Name == "BackColor").Value);
 		Assert.False(Component(state, "outer").IsContainer);
+		Assert.Equal((true, false, false), (FormsDropContainer.IsPart(shown), FormsDropContainer.IsPart(Component(state, "outer")), FormsDropContainer.IsPart(Component(state, "loose"))));
 		var hit = await client.HitTestAsync(1, shown.SurfaceX + shown.Width / 2, shown.SurfaceY + shown.Height / 2, timeout.Token);
 		Assert.Equal(panel, hit.ComponentName);
 		Assert.Equal(panel, FormsDropContainer.Find(state.Components, panel).Name);

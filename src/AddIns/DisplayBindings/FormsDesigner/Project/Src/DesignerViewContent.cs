@@ -1403,7 +1403,7 @@ namespace ICSharpCode.FormsDesigner
 				};
 				remoteControl.MoveToContainerRequested += (sender, e) => {
 					ReportRemoteErrors(ExecuteRemoteEditAsync(() => remoteClient.MoveToContainerAsync(remoteDocumentVersion, e.ComponentNames, e.ContainerName, e.DeltaX, e.DeltaY,
-						System.Threading.CancellationToken.None)));
+						System.Threading.CancellationToken.None, e.Mouse)));
 				};
 				remoteControl.ReorderRequested += (sender, e) => {
 					ReportRemoteErrors(ExecuteRemoteEditAsync(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,

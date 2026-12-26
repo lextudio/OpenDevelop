@@ -118,6 +118,8 @@ public sealed class DesignSurfaceController : IDisposable
 	public event EventHandler<LayoutInsetAnchorToggleInfo>? LayoutInsetAnchorToggleRequested;
 	/// <summary>A multi-selection group move committed, with each element's delta.</summary>
 	public event EventHandler<IReadOnlyList<(string Name, double DX, double DY)>>? ElementGroupDragCommitted;
+	/// <summary>Elements are being moved, each by this much so far. The mouse button is still down.</summary>
+	public event EventHandler<IReadOnlyList<(string Name, double DX, double DY)>>? ElementsMoving;
 	/// <summary>A double-click on an element (null: empty space).</summary>
 	public event EventHandler<ElementDoubleClickInfo?>? ElementDoubleClicked;
 	/// <summary>The inline text editor committed this text.</summary>
@@ -685,6 +687,8 @@ public sealed class DesignSurfaceController : IDisposable
 			}
 			Surface.SetSecondarySelection(secondary);
 		}
+		if (string.IsNullOrEmpty(dragHandle))
+			ElementsMoving?.Invoke(this, dragGroup.Select(name => (name, dragDeltaX, dragDeltaY)).ToList());
 	}
 
 	(double DX, double DY, IReadOnlyList<(bool IsVertical, double Position)> Guides) ApplySnap(double deltaX, double deltaY)

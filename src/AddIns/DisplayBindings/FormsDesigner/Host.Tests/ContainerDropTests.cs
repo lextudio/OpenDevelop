@@ -72,13 +72,21 @@ public sealed class ContainerDropTests
 			""", "table", "TableLayoutPanel"), timeout.Token);
 		Assert.True(opened.Accepted, opened.Error);
 
+		// While dragging, the free cell under the mouse is shown, and the whole table over a taken one.
+		Assert.Equal((100, 0, 100, 40), Area(opened, 150, 10));
 		// The second one is dropped into the same cell and takes the next free one.
 		foreach (var name in new[] { "first", "second" }) {
 			var state = await client.AddElementAsync(1, "table", new DesignerToolboxItemInfo { TypeName = "Button" }, name, 150, 10,
 				new DesignerDropTarget { ConstrainToContainer = true }, timeout.Token);
 			Assert.True(state.Accepted, state.Error);
 			Assert.Equal(name == "first" ? (103, 3) : (3, 43), Position(state, name));
+			Assert.Equal((0, 0, 200, 80), Area(state, 150, 10));
 		}
+		// One that is dragged there takes the cell under the mouse too, not that of its corner.
+		Assert.True((await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "Button" }, "dragged", 0, 100, null, timeout.Token)).Accepted);
+		var moved = await client.MoveToContainerAsync(1, ["dragged"], "table", 60, -95, timeout.Token, (110, 45));
+		Assert.True(moved.Accepted, moved.Error);
+		Assert.Equal((103, 43), Position(moved, "dragged"));
 
 		var edits = await client.FlushAsync(1, timeout.Token);
 		var text = edits.Files.Single(file => file.Kind == "Designer").Text;
@@ -94,6 +102,9 @@ public sealed class ContainerDropTests
 		Assert.Equal((103, 3), Position(reopened, "first"));
 		Assert.Equal((3, 43), Position(reopened, "second"));
 	}
+
+	static (double, double, double, double) Area(DesignerSessionState state, double x, double y)
+		=> FormsDropContainer.Area(state.Components, state.Components.Single(item => item.Name == "table"), state.Tree.Children.Single(node => node.Name == "table").GridTracks, x, y);
 
 	static (int, int) Position(DesignerSessionState state, string name)
 	{
