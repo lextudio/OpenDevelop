@@ -4,12 +4,15 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Platform;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
 	/// <summary>
 	/// Gives the title bars that Windows draws the colors of the IDE theme. Windows 11 takes the exact colors; Windows 10 knows
 	/// only its own light and dark title bar, and its first versions not even that: they refuse the call and stay as they are.
+	/// On Linux, OpenAvalon draws the title bar in these colors where the desktop does not draw it (GNOME); an X11 desktop learns
+	/// whether they are dark, and KDE keeps its own.
 	/// The empty window that Windows shows until WPF has drawn the first picture gets the background of the window; it was white.
 	/// A window without an icon gets that of the main window, or it would show the one of dotnet.exe, which runs the IDE.
 	/// A dialog has no Minimize, as in Visual Studio: it would be gone, with the main window still waiting for it.
@@ -31,6 +34,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>From now on every window has them, dialogs and those of add-ins included.</summary>
 		public static void Connect()
 		{
+			if (OperatingSystem.IsLinux()) {
+				ConnectLinux();
+				return;
+			}
 			if (!OperatingSystem.IsWindows())
 				return;
 			// The first layout comes before the window is shown, so its title bar is never seen in other colors.
@@ -47,6 +54,27 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (e.PropertyName == nameof(SystemParameters.HighContrast))
 					ApplyToAll();
 			};
+		}
+
+		static void ConnectLinux()
+		{
+			EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((sender, _) => {
+				if (sender is Window window && known.TryAdd(window, window.GetType()))
+					ApplyLinux(window);
+			}));
+			IdeThemeService.ThemeChanged += (_, _) => {
+				foreach (Window window in Application.Current.Windows)
+					ApplyLinux(window);
+			};
+		}
+
+		static void ApplyLinux(Window window)
+		{
+			WindowTitleBar.SetBackground(window, Find("WindowBackground"));
+			WindowTitleBar.SetForeground(window, Find("Foreground"));
+
+			static Color? Find(string key)
+				=> Application.Current.TryFindResource(key) is SolidColorBrush { Color: { A: 255 } color } ? color : null;
 		}
 
 		// A dialog shown without an owner has none for Windows either, but WPF has disabled the other windows before it shows it.

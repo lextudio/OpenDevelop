@@ -53,8 +53,8 @@
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
          src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own WPF SDK and had to be
          bumped with every provider release; the package carries that pin instead. -->
-    <PackageVersion Include="ICSharpCode.AvalonEdit.OpenAvalon" Version="6.3.1.135" />
-    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" Version="6.3.1.135" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.OpenAvalon" Version="6.3.1.136" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" Version="6.3.1.136" />
     <!-- The lextudio/wpftoolkit fork (the community edition, Ms-PL, of the toolkit originally published by Xceed Software
          Inc.; the id carries no Xceed name because Ms-PL 3(A) grants no trademark rights, but the assembly is still
          Xceed.Wpf.Toolkit). Published by the fork's own workflow to GitHub Packages; it replaced the
@@ -171,7 +171,7 @@
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
     <!-- OpenAvalon's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
-    <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.4.3" />
+    <PackageVersion Include="LeXtudio.UI.Text.Core" Version="2.0.0" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
     <PackageVersion Include="System.CodeDom" Version="10.0.11" />
     <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's
