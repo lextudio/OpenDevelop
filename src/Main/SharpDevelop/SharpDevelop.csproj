@@ -382,4 +382,8 @@
     <OpenDevelopAddInManifest>$(MSBuildProjectDirectory)\..\..\..\AddIns\OpenDevelop.Commands.addin</OpenDevelopAddInManifest>
   </PropertyGroup>
   <Import Project="..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
+  <ItemGroup>
+    <!-- The interval of a double click in the Properties pad is the one of the designers' canvas. -->
+    <Compile Include="..\..\AddIns\DisplayBindings\DesignerCanvas\SystemDoubleClickTime.cs" Link="Gui\SystemDoubleClickTime.cs" />
+  </ItemGroup>
 </Project>

@@ -165,6 +165,10 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
 
     DateTime lastEventsRowPressUtc = DateTime.MinValue;
     string lastEventsRowPressed;
+    Point lastEventsRowPressPosition;
+    // Half of the rectangle that Windows allows by default for the second press is 2; a hand on a touchpad needs a little more.
+    const double DoubleClickDistance = 4;
+
     void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (BindEventFromRow(e.OriginalSource))
@@ -177,9 +181,15 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // double click manually by press timing (same pattern as the WinForms design surface).
         var now = DateTime.UtcNow;
         var pressed = EventAt(e.OriginalSource as DependencyObject)?.Descriptor.Name;
-        var isDoubleClick = pressed != null && pressed == lastEventsRowPressed && (now - lastEventsRowPressUtc).TotalMilliseconds < 800;
+        var position = e.GetPosition(propertyGrid);
+        var isDoubleClick = pressed != null && pressed == lastEventsRowPressed
+            && now - lastEventsRowPressUtc <= ICSharpCode.SharpDevelop.Designer.Surface.SystemDoubleClickTime.Interval
+            && Math.Abs(position.X - lastEventsRowPressPosition.X) <= DoubleClickDistance
+            && Math.Abs(position.Y - lastEventsRowPressPosition.Y) <= DoubleClickDistance;
         lastEventsRowPressUtc = now;
-        lastEventsRowPressed = pressed;
+        // A third press does not make a second double click.
+        lastEventsRowPressed = isDoubleClick ? null : pressed;
+        lastEventsRowPressPosition = position;
         if (!isDoubleClick)
             return;
         if (BindEventFromRow(e.OriginalSource))
