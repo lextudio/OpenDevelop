@@ -651,7 +651,8 @@ namespace ICSharpCode.FormsDesigner
 		System.Threading.Tasks.Task<DesignerSessionState> ExecuteRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> edit)
 			=> EditGroup.Run(async () => {
 				var state = await edit();
-				return state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
+				return state.Accepted ? state : throw new FormsDesignerLoadException(state.Diagnostics.Find(item => item.ResourceKey == "FormsDesigner.MissingPackage") is { } missing
+					? String.Format(ResourceService.GetString(missing.ResourceKey), missing.Message) : state.Error);
 			});
 
 		/// <summary>One edit for all selected components.</summary>

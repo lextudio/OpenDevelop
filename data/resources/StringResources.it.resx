@@ -6939,6 +6939,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent è stato modificato a mano (riga {0}: {1}). Il designer può modificare o rimuovere questo codice.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Questo componente si trova nel pacchetto NuGet {0}. Installare il pacchetto in questo progetto, compilare il progetto e quindi aggiungere di nuovo il componente.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Non caricato perché il tipo non è stato trovato: {1}. Il codice resta invariato. Aggiungere il pacchetto o il riferimento mancante, oppure compilare il progetto, e riaprire il form.</value>
   </data>

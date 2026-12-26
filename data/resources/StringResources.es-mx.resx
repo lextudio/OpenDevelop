@@ -6932,6 +6932,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent se editó a mano (línea {0}: {1}). El diseñador puede cambiar o quitar este código.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Este componente está en el paquete NuGet {0}. Instale el paquete en este proyecto, compile el proyecto y vuelva a agregar el componente.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>No se cargó porque no se encontró el tipo: {1}. El código no cambia. Agregue el paquete o la referencia que falta, o compile el proyecto, y vuelva a abrir el formulario.</value>
   </data>

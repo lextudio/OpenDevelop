@@ -19,7 +19,13 @@ public sealed class MissingComponentTests
 		async Task<string> RefusalOf(string type)
 			=> (await Assert.ThrowsAnyAsync<Exception>(() => client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = type }, "added1", 5, 5, cancellationToken: timeout.Token))).Message;
 
-		Assert.Contains("System.IO.Ports.SerialPort was not found. It is in the NuGet package System.IO.Ports.", await RefusalOf("System.IO.Ports.SerialPort"));
+		foreach (var (type, package) in new[] { ("System.IO.Ports.SerialPort", "System.IO.Ports"), ("System.Diagnostics.PerformanceCounter", "System.Diagnostics.PerformanceCounter") }) {
+			var refused = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = type }, "added1", 5, 5, cancellationToken: timeout.Token);
+			Assert.False(refused.Accepted);
+			var reason = Assert.Single(refused.Diagnostics);
+			Assert.Equal(("FormsDesigner.MissingPackage", package), (reason.ResourceKey, reason.Message));
+			Assert.Contains($"{type} is in the NuGet package {package}.", refused.Error);
+		}
 		Assert.Contains("Missing.Gauge was not found. Add the package or reference", await RefusalOf("Missing.Gauge"));
 		// This one exists only on Windows; elsewhere its constructor fails.
 		if (!OperatingSystem.IsWindows()) {

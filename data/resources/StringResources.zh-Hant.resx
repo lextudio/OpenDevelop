@@ -6719,6 +6719,9 @@
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent 曾被手動編輯（第 {0} 行：{1}）。設計工具可能會變更或移除這段程式碼。</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>此元件在 NuGet 套件 {0} 中。請在此專案中安裝該套件並建置專案，然後重新加入此元件。</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>未載入，因為找不到類型：{1}。程式碼保持不變。請加入缺少的套件或參考，或建置專案，然後重新開啟表單。</value>
   </data>

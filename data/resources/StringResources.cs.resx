@@ -6928,6 +6928,9 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>Metoda InitializeComponent byla upravena ručně (řádek {0}: {1}). Návrhář může tento kód změnit nebo odebrat.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Tato komponenta je v balíčku NuGet {0}. Nainstalujte balíček do tohoto projektu, sestavte projekt a potom komponentu přidejte znovu.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nenačteno, protože typ nebyl nalezen: {1}. Kód zůstává beze změny. Přidejte chybějící balíček nebo odkaz, nebo sestavte projekt a otevřete formulář znovu.</value>
   </data>

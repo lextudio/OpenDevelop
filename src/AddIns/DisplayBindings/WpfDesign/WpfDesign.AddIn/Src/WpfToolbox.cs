@@ -239,6 +239,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			(WinFormsPrintingCategory, "System.Windows.Forms.PrintPreviewDialog"),
 		};
 
+		/// <summary>The entries that are in NuGet packages of their own. The IDE need not have them: they are always shown, and the design host
+		/// names the package when the project lacks it.</summary>
+		static readonly HashSet<string> WinFormsPackageComponents = new() {
+			"System.Diagnostics.EventLog", "System.Diagnostics.PerformanceCounter", "System.IO.Ports.SerialPort"
+		};
+
 		/// <summary>Resolves a catalog entry's type against the WinForms assembly this process
 		/// actually loaded (and, for the component entries, the rest of the loaded runtime),
 		/// returning NULL when the running framework does not provide it - see
@@ -279,11 +285,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 			};
 			foreach (var (category, typeName) in WinFormsToolboxCatalog) {
 				var t = ResolveToolboxType(typeName);
-				if (t == null)
+				var name = typeName[(typeName.LastIndexOf('.') + 1)..];
+				if (t == null && !WinFormsPackageComponents.Contains(typeName))
 					continue;
 				System.Drawing.Design.ToolboxItem toolboxItem;
 				try {
-					toolboxItem = new System.Drawing.Design.ToolboxItem(t);
+					// The name of the type is enough to add it to a form.
+					toolboxItem = t == null ? new System.Drawing.Design.ToolboxItem { TypeName = typeName, DisplayName = name } : new System.Drawing.Design.ToolboxItem(t);
 				} catch (Exception exception) {
 					// A type the running framework keeps only as an "unsupported" stub (the
 					// dotnet/winforms convention LibreWinForms mirrors) can resolve and still
@@ -292,11 +300,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					continue;
 				}
 				toolboxService.AddToolboxItem(toolboxItem);
-				winFormsItems.Add(new SharedToolboxItem(category, t.Name, WinFormsScope,
+				winFormsItems.Add(new SharedToolboxItem(category, name, WinFormsScope,
 					// Real per-control WinForms toolbox icon, read from the loaded LibreWinForms
 					// assembly or the installed Microsoft one (see
 					// ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider).
-					icon: WinFormsToolboxIconSource(t),
+					icon: WinFormsToolboxIconSource(typeName),
 					payload: toolboxItem,
 					packDragData: data => data.SetData(typeof(System.Drawing.Design.ToolboxItem), toolboxItem),
 					// WPF's own DataObject.SetData(Type, object) and Windows Forms' IDataObject.SetData
@@ -311,9 +319,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		/// <summary>The control's real WinForms toolbox icon as a WPF ImageSource, or null (the
 		/// pad then simply shows no icon, as before) when it cannot be resolved.</summary>
-		static System.Windows.Media.ImageSource WinFormsToolboxIconSource(Type controlType)
+		static System.Windows.Media.ImageSource WinFormsToolboxIconSource(string typeName)
 		{
-			return ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider.GetImageSource(controlType.FullName);
+			return ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider.GetImageSource(typeName);
 		}
 
 		static bool IsControl(Type t)

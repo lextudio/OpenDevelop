@@ -6928,6 +6928,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent is met de hand bewerkt (regel {0}: {1}). De designer kan deze code wijzigen of verwijderen.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Dit onderdeel zit in het NuGet-pakket {0}. Installeer het pakket in dit project, bouw het project en voeg het onderdeel daarna opnieuw toe.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Niet geladen, omdat het type niet is gevonden: {1}. De code blijft ongewijzigd. Voeg het ontbrekende pakket of de ontbrekende verwijzing toe, of bouw het project, en open het formulier opnieuw.</value>
   </data>

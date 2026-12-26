@@ -6932,6 +6932,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent elle düzenlenmiş (satır {0}: {1}). Tasarımcı bu kodu değiştirebilir veya kaldırabilir.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Bu bileşen {0} NuGet paketindedir. Paketi bu projeye yükleyin, projeyi derleyin ve ardından bileşeni yeniden ekleyin.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Tür bulunamadığı için yüklenmedi: {1}. Kod olduğu gibi kalır. Eksik paketi veya başvuruyu ekleyin ya da projeyi derleyin, ardından formu yeniden açın.</value>
   </data>

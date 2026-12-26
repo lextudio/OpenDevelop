@@ -6944,6 +6944,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent wurde von Hand bearbeitet (Zeile {0}: {1}). Der Designer kann diesen Code ändern oder entfernen.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Diese Komponente ist im NuGet-Paket {0} enthalten. Installieren Sie das Paket in diesem Projekt, erstellen Sie das Projekt, und fügen Sie die Komponente dann erneut hinzu.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nicht geladen, weil der Typ nicht gefunden wurde: {1}. Der Code bleibt unverändert. Fügen Sie das fehlende Paket oder den fehlenden Verweis hinzu, oder erstellen Sie das Projekt, und öffnen Sie das Formular erneut.</value>
   </data>

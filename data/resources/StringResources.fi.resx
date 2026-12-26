@@ -6936,6 +6936,9 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent-metodia on muokattu käsin (rivi {0}: {1}). Suunnittelija voi muuttaa tätä koodia tai poistaa sen.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Tämä komponentti on NuGet-paketissa {0}. Asenna paketti tähän projektiin, käännä projekti ja lisää komponentti sitten uudelleen.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Ei ladattu, koska tyyppiä ei löytynyt: {1}. Koodi säilyy ennallaan. Lisää puuttuva paketti tai viittaus tai käännä projekti ja avaa lomake uudelleen.</value>
   </data>

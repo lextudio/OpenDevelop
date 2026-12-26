@@ -6934,6 +6934,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent가 수동으로 편집되었습니다({0}번째 줄: {1}). 디자이너가 이 코드를 변경하거나 제거할 수 있습니다.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>이 구성 요소는 NuGet 패키지 {0}에 있습니다. 이 프로젝트에 패키지를 설치하고 프로젝트를 빌드한 다음 구성 요소를 다시 추가하세요.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>형식을 찾을 수 없어 로드하지 않았습니다: {1}. 코드는 그대로 유지됩니다. 누락된 패키지나 참조를 추가하거나 프로젝트를 빌드한 다음 폼을 다시 여세요.</value>
   </data>

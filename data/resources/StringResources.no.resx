@@ -6927,6 +6927,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent er redigert for hånd (linje {0}: {1}). Designeren kan endre eller fjerne denne koden.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Denne komponenten er i NuGet-pakken {0}. Installer pakken i dette prosjektet, bygg prosjektet, og legg deretter til komponenten på nytt.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Ikke lastet inn fordi typen ikke ble funnet: {1}. Koden forblir uendret. Legg til pakken eller referansen som mangler, eller bygg prosjektet, og åpne skjemaet på nytt.</value>
   </data>

@@ -2243,6 +2243,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 		var parent = DesignedComponents.Find(host, parentId) as Control
 			?? throw new ArgumentException("Parent control not found: " + parentId, nameof(parentId));
+		if (item != null && ToolboxPackages.TryGetValue(item.TypeName, out var package) && FindType(item.TypeName) == null) {
+			var refused = Rejected(baseVersion, $"{item.TypeName} is in the NuGet package {package}. Install the package in this project, build the project, and then add the component again.");
+			refused.Diagnostics.Add(new DesignerDiagnostic { Severity = "Error", ResourceKey = "FormsDesigner.MissingPackage", Message = package });
+			return refused;
+		}
 		var type = ResolveControlType(item?.TypeName);
 		var table = parent as TableLayoutPanel;
 		var cell = table == null ? null : FreeCell(table, x, y);
@@ -3555,22 +3560,26 @@ sealed partial class DesignerHostService : IDesignerChildService
 			?? AppDomain.CurrentDomain.GetAssemblies().Select(item => item.GetType(fullName, false)).FirstOrDefault(item => item != null);
 	}
 
+	Type? FindType(string fullName)
+		=> projectAssembly?.GetType(fullName, false) ?? referencedAssemblies.Select(assembly => assembly.GetType(fullName, false)).FirstOrDefault(candidate => candidate != null) ?? typeof(Control).Assembly.GetType(fullName, false)
+			?? AppDomain.CurrentDomain.GetAssemblies().Select(item => item.GetType(fullName, false)).FirstOrDefault(item => item != null);
+
 	Type ResolveControlType(string name)
 	{
 		var fullName = name.Contains('.') ? name : "System.Windows.Forms." + name;
-		var type = projectAssembly?.GetType(fullName, false) ?? referencedAssemblies.Select(assembly => assembly.GetType(fullName, false)).FirstOrDefault(candidate => candidate != null) ?? typeof(Control).Assembly.GetType(fullName, false)
-			?? AppDomain.CurrentDomain.GetAssemblies().Select(item => item.GetType(fullName, false)).FirstOrDefault(item => item != null);
-		if (type == null)
-			throw new NotSupportedException($"{fullName} was not found. " + (ToolboxPackages.Contains(fullName)
-				? $"It is in the NuGet package {(fullName == "System.IO.Ports.SerialPort" ? "System.IO.Ports" : fullName)}. Add the package to the project"
-				: "Add the package or reference that has it to the project") + ", build the project and open the form again.");
+		var type = FindType(fullName)
+			?? throw new NotSupportedException($"{fullName} was not found. Add the package or reference that has it to the project, build the project and open the form again.");
 		if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract)
 			throw new NotSupportedException("A form cannot contain a " + fullName + ".");
 		return type;
 	}
 
-	/// <summary>What the Toolbox offers but not every project has. Each is in the package of its name, SerialPort in that of its namespace.</summary>
-	static readonly string[] ToolboxPackages = ["System.Diagnostics.EventLog", "System.Diagnostics.PerformanceCounter", "System.IO.Ports.SerialPort"];
+	/// <summary>What the Toolbox offers (see WinFormsToolboxCatalog in the IDE) but not every project has, and the NuGet package of each.</summary>
+	static readonly Dictionary<string, string> ToolboxPackages = new() {
+		["System.Diagnostics.EventLog"] = "System.Diagnostics.EventLog",
+		["System.Diagnostics.PerformanceCounter"] = "System.Diagnostics.PerformanceCounter",
+		["System.IO.Ports.SerialPort"] = "System.IO.Ports"
+	};
 
 	/// <summary>A creatable component type that belongs in the tray, or null (the name
 	/// is then resolved as a control, which reports an unsupported type). Like

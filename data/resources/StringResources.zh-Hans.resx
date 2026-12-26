@@ -6803,6 +6803,9 @@
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent 被手动编辑过（第 {0} 行：{1}）。设计器可能会更改或删除这段代码。</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>此组件在 NuGet 包 {0} 中。请在此项目中安装该包并生成项目，然后重新添加此组件。</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>未加载，因为找不到类型：{1}。代码保持不变。请添加缺少的包或引用，或者生成项目，然后重新打开窗体。</value>
   </data>

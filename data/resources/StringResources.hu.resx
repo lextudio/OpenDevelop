@@ -6930,6 +6930,9 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>Az InitializeComponent metódust kézzel módosították ({0}. sor: {1}). A tervező megváltoztathatja vagy eltávolíthatja ezt a kódot.</value>
   </data>
+  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
+    <value>Ez az összetevő a(z) {0} NuGet-csomagban található. Telepítse a csomagot ebbe a projektbe, fordítsa le a projektet, majd adja hozzá újra az összetevőt.</value>
+  </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nem töltődött be, mert a típus nem található: {1}. A kód változatlan marad. Adja hozzá a hiányzó csomagot vagy hivatkozást, vagy fordítsa le a projektet, majd nyissa meg újra az űrlapot.</value>
   </data>
