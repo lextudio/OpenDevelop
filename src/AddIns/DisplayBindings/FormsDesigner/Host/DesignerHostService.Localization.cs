@@ -232,6 +232,18 @@ sealed partial class DesignerHostService
 		return true;
 	}
 
+	/// <summary>Takes the pictures and texts of deleted components out of the form's .resx files. What the code still names stays.</summary>
+	void RemoveResourcesOf(string[] elementIds)
+	{
+		var source = CurrentDesignerFile().Text;
+		foreach (var elementId in elementIds.Where(id => !source.Contains($"\"{id}.", NameComparison)))
+			foreach (var file in LanguageFiles()) {
+				var bytes = Convert.FromBase64String(file.Base64);
+				var without = ResxImageResourceEditor.RemoveValuesOf(bytes, elementId);
+				if (without != bytes) file.Base64 = Convert.ToBase64String(without);
+			}
+	}
+
 	/// <summary>Whether the edited language has a value of its own for the property.</summary>
 	bool IsSetInLanguage(IComponent component, string propertyName)
 		=> snapshotLoader?.IsLocalized(component, propertyName, out var fileName) == true && fileName == LanguageFiles().LastOrDefault()?.FileName;

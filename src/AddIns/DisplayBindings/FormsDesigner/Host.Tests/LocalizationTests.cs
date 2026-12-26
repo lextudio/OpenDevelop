@@ -69,6 +69,34 @@ public sealed class LocalizationTests
 		=> FormsDesignerHostClient.StartAsync("", "", cancellation, FormsDesignerHostClientTests.HostDll());
 
 	[Theory, InlineData(false), InlineData(true)]
+	public async Task ADeletedControl_TakesItsValuesOutOfTheResources(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		Assert.True((await client.OpenAsync(Snapshot(vb, LocalizableCode(vb), (Neutral, NeutralText), (French, FrenchText)), timeout.Token)).Accepted);
+		var state = await client.DeleteElementsAsync(1, ["button1"], timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+
+		var edits = await client.FlushAsync(1, timeout.Token);
+		var start = NeutralText.IndexOf("  <data  name=", StringComparison.Ordinal);
+		var title = NeutralText.IndexOf("  <data name=\"$this.Text", StringComparison.Ordinal);
+		Assert.Equal(NeutralText[..start] + NeutralText[title..].Replace("  <data name=\">>button1.Name\"><value>button1</value></data>\r\n", ""), TextOf(edits, Neutral));
+		Assert.Empty(XDocument.Parse(TextOf(edits, French)).Root!.Elements());
+	}
+
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task APictureThatAnotherControlUses_StaysInTheResources(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var code = Code(vb, (vb ? "Dim resources As New System.ComponentModel.ComponentResourceManager(GetType(Form1))"
+			: "System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1))"), "@Text = resources.GetString(\"button1.Text\")");
+		Assert.True((await client.OpenAsync(Snapshot(vb, code, (Neutral, NeutralText)), timeout.Token)).Accepted);
+		Assert.True((await client.DeleteElementsAsync(1, ["button1"], timeout.Token)).Accepted);
+		Assert.Equal(NeutralText, TextOf(await client.FlushAsync(1, timeout.Token), Neutral));
+	}
+
+	[Theory, InlineData(false), InlineData(true)]
 	public async Task WithoutAnEdit_EveryFileKeepsEveryByte(bool vb)
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));

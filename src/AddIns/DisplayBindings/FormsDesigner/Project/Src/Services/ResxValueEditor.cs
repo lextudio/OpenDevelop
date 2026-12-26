@@ -12,6 +12,7 @@
 #nullable disable
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 
@@ -62,6 +63,20 @@ namespace ICSharpCode.FormsDesigner.Services
 			var (text, encoding, preamble) = Decode(resourceBytes);
 			return TryFindElement(text, "data", resourceKey, out var data)
 				? Encode(RemoveElement(text, data), encoding, preamble) : resourceBytes;
+		}
+
+		/// <summary>Removes everything that belongs to the object that the form's code calls <paramref name="name"/>. The same bytes when there is nothing.</summary>
+		public static byte[] RemoveValuesOf(byte[] resourceBytes, string name)
+		{
+			var (text, encoding, preamble) = Decode(resourceBytes);
+			var entries = new List<(string Element, string Key)>();
+			for (var offset = 0; TryReadTag(text, ref offset, out var tag);)
+				if (!tag.IsClosing && tag.Name is "data" or "metadata" && AttributeValue(tag.Attributes, "name") is { } key
+					&& key.TrimStart('>').StartsWith(name + ".", StringComparison.Ordinal))
+					entries.Add((tag.Name, key));
+			foreach (var (element, key) in entries)
+				if (TryFindElement(text, element, key, out var entry)) text = RemoveElement(text, entry);
+			return entries.Count == 0 ? resourceBytes : Encode(text, encoding, preamble);
 		}
 
 		/// <summary>Whether any entry belongs to the object that the form's code calls <paramref name="name"/>.</summary>

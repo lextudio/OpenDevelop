@@ -2382,7 +2382,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.Where(name => !String.IsNullOrEmpty(name))
 			.OrderByDescending(name => ComponentDepth(selected.TryGetValue(name!, out var component) ? component : host.Container.Components[name!]))
 			.ToArray();
-		var originalSources = current!.Files.Select(file => file.Text).ToArray();
+		var originalSources = current!.Files.Select(file => (file.Text, file.Base64)).ToArray();
 		try {
 			using (var transaction = host.CreateTransaction("Delete " + String.Join(", ", roots.Select(component => component.Site?.Name)))) {
 				foreach (var component in roots)
@@ -2395,13 +2395,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 			}
 			foreach (var elementId in deletedElementIds)
 				RewriteDeletedComponent(elementId!);
+			RemoveResourcesOf(deletedElementIds!);
 			return CurrentState(baseVersion);
 		} catch (Exception exception) {
 			// DestroyComponent transactions are not proven to restore all nested Control and
 			// ToolStrip state on every backend. Restore the source first, then rebuild from that
 			// authority rather than returning a rejection backed by a partially deleted live tree.
 			for (int i = 0; i < originalSources.Length; i++)
-				current.Files[i].Text = originalSources[i];
+				(current.Files[i].Text, current.Files[i].Base64) = originalSources[i];
 			try {
 				CreateDesignSurface(current!);
 			} catch (Exception recoveryException) {
