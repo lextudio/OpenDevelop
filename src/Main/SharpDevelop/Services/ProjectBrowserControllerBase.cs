@@ -53,6 +53,11 @@ internal interface IProjectBrowserService
     /// <summary>Moves a file with those that depend on it, or a folder, into another folder and its project: all of them or, after a message, none.</summary>
     /// <returns>Its new path, or null when nothing was moved.</returns>
     string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory);
+    /// <summary>Before a file moves into another folder: deletes the files there that have its name or that of one that depends on it, if the user says so.</summary>
+    /// <param name="mayReplace">Asked once, with the first of them.</param>
+    /// <param name="deleted">Called for each file that is gone.</param>
+    /// <returns>Whether the file can move.</returns>
+    bool MakeRoom(string targetDirectory, string sourcePath, Func<string, bool> mayReplace, Action<string> deleted);
     /// <summary>Shows a linked file in another folder, or links it into another project too. The file stays where it is.</summary>
     void LinkInto(string targetDirectory, string path, string? projectPathHint);
     /// <summary>Whether the project says that the file depends on another one.</summary>
@@ -1518,6 +1523,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 continue;
             }
+            if (!item.IsDirectory && !MakeRoom(targetDirectory, item.Path))
+            {
+                continue;
+            }
             if (_explorerService.MoveInto(targetDirectory, item.Path, item.IsDirectory) == null)
             {
                 break;
@@ -1525,6 +1534,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             moved?.Invoke(item);
         }
     }
+
+    private bool MakeRoom(string targetDirectory, string path)
+        => _explorerService.MakeRoom(targetDirectory, path, file => Host?.ConfirmReplace(file) ?? false, file => Host?.CloseViewsForPath(file));
 
     private void CopyInto(string targetDirectory, IReadOnlyList<(string Path, bool IsDirectory)> items)
     {
@@ -1697,6 +1709,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     private void DropOnFile(ProjectBrowserNodeContext target, string path, string directory, ProjectBrowserDrop drop)
     {
+        // One of the same name as the file it is dropped on cannot replace that and depend on it.
+        if (drop == ProjectBrowserDrop.Move && !IsIn(path, directory)
+            && !string.Equals(Path.GetFileName(path), Path.GetFileName(target.FullPath), StringComparison.OrdinalIgnoreCase) && !MakeRoom(directory, path))
+        {
+            return;
+        }
         var newPath = IsIn(path, directory) ? path
             : drop == ProjectBrowserDrop.Move ? _explorerService.MoveInto(directory, path, isDirectory: false)
             : _explorerService.ImportExistingFiles(directory, [path]).FirstOrDefault();

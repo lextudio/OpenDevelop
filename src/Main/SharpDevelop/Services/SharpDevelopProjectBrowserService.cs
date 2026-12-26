@@ -147,6 +147,31 @@ namespace ICSharpCode.SharpDevelop.Services
 			return moves[0].NewPath;
 		}
 
+		public bool MakeRoom(string targetDirectory, string sourcePath, Func<string, bool> mayReplace, Action<string> deleted)
+		{
+			var moving = GetDependentFiles(sourcePath).Where(path => DependentFiles.HasNameOf(Path.GetFileName(path), Path.GetFileName(sourcePath))).Prepend(sourcePath).ToArray();
+			var inTheWay = moving.Select(path => Path.Combine(targetDirectory, Path.GetFileName(path))).Where(File.Exists).ToArray();
+			if (inTheWay.Length == 0)
+				return true;
+			if (!inTheWay.All(path => SD.FileService.FireFileReplacing(path, false)) || !mayReplace(inTheWay[0]))
+				return false;
+
+			// Before the old files go, the new ones must be able to come.
+			var target = FindProjectOfFolder(targetDirectory);
+			CheckCanSave(SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)), [sourcePath]);
+			CheckCanSave(target, inTheWay);
+			CheckCanDelete([.. moving, .. inTheWay]);
+			foreach (var path in inTheWay) {
+				RecycleBin.Delete(path, isDirectory: false);
+				deleted(path);
+			}
+			if (target != null) {
+				foreach (var item in target.Items.CreateSnapshot().OfType<FileProjectItem>().Where(item => inTheWay.Any(path => IsAt(item, path, isDirectory: false))).ToList())
+					target.Items.Remove(item);
+			}
+			return true;
+		}
+
 		public void LinkInto(string targetDirectory, string path, string? projectPathHint)
 		{
 			var source = ResolveProjectByPathHint(projectPathHint);
