@@ -72,7 +72,8 @@ public sealed class SettingsBindingSourceTests
 		Assert.Equal([new(("box", "Text"), "User")], SettingsBindingSource.Read(bound, false, [CSharp]));
 		// The same choice again, or another one, leaves one binding.
 		Assert.Equal(bound, SettingsBindingSource.Set(bound, false, "box", "Text", user, bindable: true));
-		Assert.Equal(CSharpForm.Replace("        this.box.Text = \"old\";\n", ""), SettingsBindingSource.Set(bound, false, "box", "Text", null, bindable: true));
+		var newLine = CSharpForm.Contains("\r\n") ? "\r\n" : "\n"; // of this file, as it was checked out
+		Assert.Equal(CSharpForm.Replace("        this.box.Text = \"old\";" + newLine, ""), SettingsBindingSource.Set(bound, false, "box", "Text", null, bindable: true));
 	}
 
 	[Fact]

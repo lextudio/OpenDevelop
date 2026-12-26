@@ -224,7 +224,8 @@ public sealed class DesignerEditorJourneyTests(OpenDevelopAppFixture app)
             }, TimeSpan.FromSeconds(15), initialDelayMs: 100, maxDelayMs: 300), string.Join("\n", editAttempts));
             Assert.True(edit.GetProperty("committed").GetBoolean(), edit.ToString());
 
-            Assert.True((await app.InvokeAsync("od.file.save", formCodePath)).GetProperty("success").GetBoolean());
+            // As File > Save does: the code may be in front, and saving the code file alone then leaves the designer file and the .resx unsaved.
+            Assert.True((await app.InvokeAsync("od.file.save-all")).GetProperty("success").GetBoolean());
 			Assert.True(File.Exists(resourcePath));
             Assert.Contains("imageList1.ImageStream", await File.ReadAllTextAsync(resourcePath), StringComparison.Ordinal);
             var source = await File.ReadAllTextAsync(designerPath);
@@ -234,13 +235,13 @@ public sealed class DesignerEditorJourneyTests(OpenDevelopAppFixture app)
 			Assert.Contains("imageList1.ColorDepth = System.Windows.Forms.ColorDepth.Depth8Bit;", source, StringComparison.Ordinal);
 
             Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
-            Assert.True((await app.InvokeAsync("od.file.save", formCodePath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.file.save-all")).GetProperty("success").GetBoolean());
             Assert.DoesNotContain("imageList1.ImageStream", await File.ReadAllTextAsync(designerPath), StringComparison.Ordinal);
             Assert.DoesNotContain("imageList1.ImageStream", File.Exists(resourcePath) ? await File.ReadAllTextAsync(resourcePath) : "", StringComparison.Ordinal);
 			Assert.DoesNotContain("imageList1.ImageSize", await File.ReadAllTextAsync(designerPath), StringComparison.Ordinal);
 
             Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.redo")).GetProperty("success").GetBoolean());
-            Assert.True((await app.InvokeAsync("od.file.save", formCodePath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.file.save-all")).GetProperty("success").GetBoolean());
             Assert.Contains("imageList1.ImageStream", await File.ReadAllTextAsync(resourcePath), StringComparison.Ordinal);
             Assert.Contains("imageList1.ImageStream", await File.ReadAllTextAsync(designerPath), StringComparison.Ordinal);
 			Assert.Contains("ColorDepth.Depth8Bit", await File.ReadAllTextAsync(designerPath), StringComparison.Ordinal);
