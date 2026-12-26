@@ -35,6 +35,32 @@ partial class ControlOrderTests
 		await AssertLoadsAsync(client, snapshot, state, "Form1", timeout.Token);
 	}
 
+	/// <summary>As ControlDesigner does it with a type that asks for it. A copy, which has no drop target, brings its own Dock.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ADroppedSplitContainer_FillsWhatIsLeft(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb, Lines("panel1"), Plain + "this.panel1.Dock = System.Windows.Forms.DockStyle.Top;\nthis.panel1.Size = new System.Drawing.Size(100, 60);\n");
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		Task<DesignerSessionState> DropAsync(string parent, string type, string name) => client.AddElementAsync(1, parent, new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms." + type },
+			name, 20, 90, new DesignerDropTarget { ConstrainToContainer = true }, timeout.Token);
+
+		await AddAsync(client, "Form1", "SplitContainer", "copied", timeout.Token);
+		var state = await client.DeleteElementsAsync(1, ["copied"], timeout.Token);
+		state = await DropAsync("Form1", "SplitContainer", "split1");
+		var split = state.Components.Single(component => component.Name == "split1");
+		Assert.Equal((0, 60), (split.X, split.Y));
+		// Not beside buttons that are not docked, and not what only asks, such as a Panel.
+		await DropAsync("panel1", "SplitContainer", "split2");
+		await DropAsync("split1.Panel1", "Panel", "panel2");
+		state = await AddAsync(client, "split1.Panel2", "SplitContainer", "split3", timeout.Token);
+
+		var lines = Bare(await TextAsync(client, 1, timeout.Token));
+		Assert.Equal(["split1.Dock = System.Windows.Forms.DockStyle.Fill"], lines.Where(line => line.Contains(".Dock = ") && !line.StartsWith("panel1.")));
+		Assert.Contains($"split1.Location = {(vb ? "New" : "new")} System.Drawing.Point(0, 60)", lines);
+		await AssertLoadsAsync(client, snapshot, state, "Form1", timeout.Token);
+	}
+
 	/// <summary>As FlowPanelDesigner does it: a panel that arranges its controls takes a new one at the end.</summary>
 	[Theory, InlineData(false, "FlowLayoutPanel"), InlineData(true, "FlowLayoutPanel"), InlineData(false, "TableLayoutPanel"), InlineData(true, "TableLayoutPanel")]
 	public async Task InAPanelThatArranges_ANewControlComesLast(bool vb, string type)

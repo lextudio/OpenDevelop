@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Forms;
 using Microsoft.CodeAnalysis;
 
@@ -17,6 +18,13 @@ sealed partial class DesignerHostService
 		var bar = parent.Controls.OfType<ToolStrip>().LastOrDefault(other => other != control);
 		return bar == null ? last : Math.Min(parent.Controls.GetChildIndex(bar) + 1, last);
 	}
+
+	/// <summary>Whether a new control docks to fill its container, as ControlDesigner.InitializeNewComponent does it: a type that says so, such
+	/// as SplitContainer, when everything else in the container is docked.</summary>
+	static bool FillsItsContainer(Control parent, Control control)
+		=> TypeDescriptor.GetAttributes(control)[typeof(DockingAttribute)] is DockingAttribute { DockingBehavior: DockingBehavior.AutoDock }
+			&& parent.Controls.Cast<Control>().All(other => other == control || other.Dock != DockStyle.None)
+			&& TypeDescriptor.GetProperties(control)["Dock"] is { IsBrowsable: true };
 
 	/// <summary>InitializeComponent with the lines of a new control, each where Visual Studio writes it.</summary>
 	T WithNewControl<T>(T method, string parentId, string elementId, SyntaxNode creation, IEnumerable<SyntaxNode> values, SyntaxNode add) where T : SyntaxNode

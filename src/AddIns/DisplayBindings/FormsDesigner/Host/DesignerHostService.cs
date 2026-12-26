@@ -2249,6 +2249,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (table is { GrowStyle: TableLayoutPanelGrowStyle.FixedSize } && cell == null)
 			throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 		Control control;
+		bool fills;
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
 			control = (Control)CreateComponent(host, type, elementId);
 			if (ShowsItsText(control) && control.Text.Length == 0) control.Text = elementId;
@@ -2264,11 +2265,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 			else
 				parent.Controls.Add(control);
 			parent.Controls.SetChildIndex(control, PlaceOfNew(parent, control));
+			// Only what is dropped has a target: a copy brings the Dock of its original.
+			fills = dropTarget != null && FillsItsContainer(parent, control);
+			if (fills) control.Dock = DockStyle.Fill;
 			transaction.Commit();
 		}
-		if (parent is TableLayoutPanel or FlowLayoutPanel)
-			(x, y) = (control.Left, control.Top); // the panel has put it into its place
+		if (fills || parent is TableLayoutPanel or FlowLayoutPanel)
+			(x, y) = (control.Left, control.Top); // the container has put it into its place
 		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height, cell);
+		if (fills) RewriteProperty(elementId, "Dock", DockStyle.Fill);
 		if (ShowsItsText(control) && control.Text == elementId) RewriteProperty(elementId, "Text", elementId);
 		return CurrentState(baseVersion);
 	}
