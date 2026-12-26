@@ -3068,9 +3068,6 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Solucion</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Herramientas</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Se produjo un error:</value>
   </data>
@@ -6675,7 +6672,7 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
     <value>Salida</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Herramientas</value>
+    <value>Cuadro de herramientas</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Propiedades</value>

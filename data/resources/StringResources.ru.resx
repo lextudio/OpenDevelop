@@ -3035,9 +3035,6 @@
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Решение</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Инструменты</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Произошла ошибка:</value>
   </data>
@@ -6675,7 +6672,7 @@
     <value>Вывод</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Инструменты</value>
+    <value>Панель элементов</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Свойства</value>

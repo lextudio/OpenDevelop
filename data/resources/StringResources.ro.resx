@@ -1411,9 +1411,6 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Listă Activităţi</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Instrumente</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>A apărut o eroare:</value>
   </data>
@@ -6900,7 +6897,7 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
     <value>Ieşire</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Instrumente</value>
+    <value>Casetă de instrumente</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Proprietăţi</value>

@@ -3074,9 +3074,6 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Çözüm</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Araçlar</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Bir hata oluştu:</value>
   </data>
@@ -6675,7 +6672,7 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
     <value>Çıktı</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Araçlar</value>
+    <value>Araç Kutusu</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Özellikler</value>

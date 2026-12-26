@@ -3089,9 +3089,6 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del lingu
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Soluzione</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Strumenti</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Si è verificato un errore:</value>
   </data>
@@ -6682,7 +6679,7 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
     <value>Output</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Strumenti</value>
+    <value>Casella degli strumenti</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Proprietà</value>

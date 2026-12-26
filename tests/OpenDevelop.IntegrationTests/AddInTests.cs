@@ -2385,7 +2385,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             // actually shown (see od.show-pad's own doc comment) - without this, the ListBox's
             // items exist (Items.Count is already non-zero) but have no generated containers, so
             // ItemContainerGenerator.ContainerFromItem returns null and there's nothing to press on.
-            await _app.InvokeAsync("od.show-pad", "Tools");
+            await _app.InvokeAsync("od.show-pad", "ToolsPad");
             // The drop point is near PaneStack's bottom edge, which can be below a short design pane
             // (see WpfDesigner_ResizeDrag_...); scroll the canvas to its end first.
             await _app.InvokeAsync("od.wpf-designer.scroll-to", "0", "max");
@@ -2560,7 +2560,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
             // The generic ToolsPad only realizes its content the first time it's shown - see the
             // canvas drag test's own comment on od.show-pad for why this call is required first.
-            await _app.InvokeAsync("od.show-pad", "Tools");
+            await _app.InvokeAsync("od.show-pad", "ToolsPad");
             await _app.InvokeAsync("od.activate");
 
             // AvalonEditViewContent.IToolsHost.ToolsContent resolves to the same WpfToolbox.Instance
@@ -2693,7 +2693,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             status = await _app.InvokeAsync("od.forms-designer.status");
             return status.GetProperty("designerLoaded").GetBoolean();
         }, TimeSpan.FromSeconds(90)), status.ToString());
-        await _app.InvokeAsync("od.show-pad", "Tools");
+        await _app.InvokeAsync("od.show-pad", "ToolsPad");
         var initialTools = await _app.InvokeAsync("od.tools-pad.status");
         Assert.True(initialTools.GetProperty("winFormsItemCount").GetInt32() > 10, initialTools.ToString());
         Assert.True(initialTools.GetProperty("visibleWinFormsItemCount").GetInt32() > 10, initialTools.ToString());
@@ -2824,7 +2824,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
             // Same reasoning as the XAML source-editor test's own comment: the generic ToolsPad
             // only realizes its content the first time it's shown.
-            await _app.InvokeAsync("od.show-pad", "Tools");
+            await _app.InvokeAsync("od.show-pad", "ToolsPad");
             await _app.InvokeAsync("od.activate");
 
             // In the split Design/Source layout the design pane can be shorter than the form, which leaves the
@@ -4417,7 +4417,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.True(reloaded, "Designer did not reload after switching back. Status: " + statusAfter);
 
         // The shared toolbox row bounds resolve like the WPF/WinUI designers' do.
-        await _app.InvokeAsync("od.show-pad", "Tools");
+        await _app.InvokeAsync("od.show-pad", "ToolsPad");
         var toolbox = await _app.InvokeAsync("od.forms-designer.toolbox.query-item-bounds", "NumericUpDown");
         Assert.True(toolbox.GetProperty("success").GetBoolean(), toolbox.ToString());
         Assert.True(toolbox.GetProperty("centerX").GetDouble() > 0, toolbox.ToString());

@@ -3081,9 +3081,6 @@ La mettre à jour vous permet d'utiliser de nouveaux languages, ou les évolutio
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Solution</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Outils</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Une erreur s'est produite :</value>
   </data>
@@ -6673,7 +6670,7 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
     <value>Sortie</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Outils</value>
+    <value>Boîte à outils</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Propriétés</value>

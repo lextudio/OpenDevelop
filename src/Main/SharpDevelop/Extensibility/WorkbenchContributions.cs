@@ -19,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	{
 		[Contribution]
 		public static HostContribution Tools { get; } =
-			HostContribution.Pad(typeof(ToolsPad), "${res:MainWindow.Windows.ToolbarLabel}", ToolWindowPlacement.Left, "PadIcons.Toolbar")
+			HostContribution.Pad(typeof(ToolsPad), "${res:Pad.Tools.Title}", ToolWindowPlacement.Left, "PadIcons.Toolbar")
 				.WithId("SideBar").WithOrder(10);
 
 		[Contribution]

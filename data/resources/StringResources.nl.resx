@@ -2979,9 +2979,6 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Takenlijst</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Werkbalk</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Er is een fout opgetreden:</value>
   </data>
@@ -6671,7 +6668,7 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
     <value>Uitvoer</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Hulpmiddelen</value>
+    <value>Werkset</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Eigenschappen</value>
@@ -6746,7 +6743,7 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
     <value>Besturingselementen filteren</value>
   </data>
   <data name="ToolsPad.ClearFilterToolTip" xml:space="preserve">
-    <value>Toolboxfilter wissen</value>
+    <value>Werksetfilter wissen</value>
   </data>
   <data name="ToolsPad.NoMatchingControls" xml:space="preserve">
     <value>Geen overeenkomende besturingselementen</value>

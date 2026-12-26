@@ -2111,9 +2111,6 @@ foi alterado deseja recarregá-lo?</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Lista Tarefas</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Ferramentas</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Ocorreu um erro:</value>
   </data>
@@ -6671,7 +6668,7 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
     <value>Saída</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Ferramentas</value>
+    <value>Caixa de Ferramentas</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Propriedades</value>
@@ -6746,7 +6743,7 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
     <value>Filtrar controlos</value>
   </data>
   <data name="ToolsPad.ClearFilterToolTip" xml:space="preserve">
-    <value>Limpar filtro da Caixa de ferramentas</value>
+    <value>Limpar filtro da Caixa de Ferramentas</value>
   </data>
   <data name="ToolsPad.NoMatchingControls" xml:space="preserve">
     <value>Nenhum controlo correspondente</value>

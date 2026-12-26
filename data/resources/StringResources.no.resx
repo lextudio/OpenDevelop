@@ -2670,9 +2670,6 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Oppgaveliste</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Verktøy</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Det oppstod en feil:</value>
   </data>
@@ -6670,7 +6667,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Resultat</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Verktøy</value>
+    <value>Verktøykasse</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Egenskaper</value>

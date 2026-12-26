@@ -2372,9 +2372,6 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Seznam úloh</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Nástroje</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Došlo k chybě:</value>
   </data>
@@ -6671,7 +6668,7 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
     <value>Výstup</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Nástroje</value>
+    <value>Panel nástrojů</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Vlastnosti</value>

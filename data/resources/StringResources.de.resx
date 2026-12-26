@@ -3058,9 +3058,6 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
   <data name="MainWindow.Windows.TaskList.Solution" xml:space="preserve">
     <value>Projektmappe</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Tools</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Es ist ein Fehler aufgetreten:</value>
   </data>
@@ -6687,7 +6684,7 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
     <value>Ausgabe</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Tools</value>
+    <value>Toolbox</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Eigenschaften</value>

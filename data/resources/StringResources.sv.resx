@@ -2380,9 +2380,6 @@ Alla ändringar kommer att förloras.</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Uppgiftslista</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Verktygsfält</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Ett fel inträffade:</value>
   </data>
@@ -6677,7 +6674,7 @@ Vill du sluta felsöka?</value>
     <value>Utdata</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Verktyg</value>
+    <value>Verktygslåda</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Egenskaper</value>

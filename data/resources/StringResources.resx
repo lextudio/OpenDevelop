@@ -3719,9 +3719,6 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Task List</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Tools</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>An error occurred:</value>
   </data>
@@ -7018,7 +7015,7 @@ Every translation is marked to be checked by you.</value>
     <value>Output</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Tools</value>
+    <value>Toolbox</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Properties</value>

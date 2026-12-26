@@ -1914,9 +1914,6 @@
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>タスク一覧</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>ツール</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>エラーが発生しました:</value>
   </data>
@@ -6682,7 +6679,7 @@
     <value>出力</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>ツール</value>
+    <value>ツールボックス</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>プロパティ</value>

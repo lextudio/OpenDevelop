@@ -1905,9 +1905,6 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Tennivalók</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Eszközök</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Hiba történt:</value>
   </data>
@@ -6673,7 +6670,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Kimenet</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Eszközök</value>
+    <value>Eszközkészlet</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Tulajdonságok</value>
@@ -6748,7 +6745,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Vezérlők szűrése</value>
   </data>
   <data name="ToolsPad.ClearFilterToolTip" xml:space="preserve">
-    <value>Az Eszköztár szűrőjének törlése</value>
+    <value>Az Eszközkészlet szűrőjének törlése</value>
   </data>
   <data name="ToolsPad.NoMatchingControls" xml:space="preserve">
     <value>Nincs egyező vezérlő</value>

@@ -2303,9 +2303,6 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>작업 목록</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>도구</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>오류가 발생했습니다:</value>
   </data>
@@ -6677,7 +6674,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>출력</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>도구</value>
+    <value>도구 상자</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>속성</value>

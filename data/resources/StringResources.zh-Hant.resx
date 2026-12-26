@@ -3165,9 +3165,6 @@
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>工作清單</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>工具</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>發生錯誤：</value>
   </data>

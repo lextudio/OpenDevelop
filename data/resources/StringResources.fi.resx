@@ -2178,9 +2178,6 @@ Kaikki muutokset menetetään.</value>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Tehtävälista</value>
   </data>
-  <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
-    <value>Työkalut</value>
-  </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Tapahtui virhe:</value>
   </data>
@@ -6679,7 +6676,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Tuloste</value>
   </data>
   <data name="Pad.Tools.Title" xml:space="preserve">
-    <value>Työkalut</value>
+    <value>Työkalupakki</value>
   </data>
   <data name="Pad.Properties.Title" xml:space="preserve">
     <value>Ominaisuudet</value>
