@@ -31,6 +31,7 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
+| `runtime` | a second .NET runtime for these programs, with its framework, all of it interpreted |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
 the user's files in `Documents`, which a computer on the cable can see.
@@ -47,16 +48,19 @@ interpreted.
   the IDE's log goes to the console of the start (`Starter.SeparateLog`).
 - **Programs that were built** run in the IDE's process too, if they are console programs; anything else fails with "cannot start". The code is the web
   version's (`../Browser/Services`, `../Browser/Build/ProgramRun.cs`), which has a process for each program. What the iPad has in its place:
-  - `Ide/ProgramContext.cs` is a load context for one run. The framework is the IDE's; the program, its libraries, a console (`../Browser/Runtime/Console`)
-    and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. They are loaded from memory: the runtime would give
-    the old file again after the next build. The contexts stay in memory until the IDE ends.
+  - `Ide/ProgramRuntime.cs` starts a second .NET runtime in the process with the first program, because a debugger stops every thread of a runtime. It is
+    a copy of `libcoreclr` with another name: the system loads a library once. A runtime cannot start twice, so it stays. The two talk through pipes, and
+    `Programs/Host.cs` is the other end. The framework's files are copies without the link to the code compiled ahead, which belongs to the first runtime.
+  - `Programs/ProgramContext.cs` is a load context for one run. The framework is there once; the program, its libraries, a console
+    (`../Browser/Runtime/Console`) and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. They are loaded from memory:
+    the runtime would give the old file again after the next build. The contexts stay in memory until the IDE ends.
   - `Programs/ProgramWeaver.cs` changes the program with Mono.Cecil. No thread can be ended from outside, so methods and loops of the user's code ask
     whether the program has ended, and get an exception then. `Programs/ProcessMembers.cs` stands in for `Environment.Exit`, `AppContext.BaseDirectory`
     and the like.
   - An exception that nobody catches ends the program and not the IDE (`ExceptionHandling.SetUnhandledExceptionHandler`). A stack overflow, or a crash
     outside of .NET, ends both; unsaved text comes back.
-  - The current folder and the environment are the process's. So one program runs at a time, starting another one ends it, and a build waits for its end
-    and says so (`BuildHost.TakeTurn`).
+  - The environment belongs to the runtime, but the current folder to the process. So one program runs at a time, starting another one ends it, and a
+    build waits for its end and says so (`BuildHost.TakeTurn`).
 - **The debugger** is the web version's (`../Browser/Build/Debugging`), which writes its calls into the program. SharpDbg itself would stop every thread of the
   runtime, and the IDE runs in the same one. It stops at breakpoints, steps, evaluates and stops at exceptions, but only in code with symbols;
   there is no attaching, disassembly or dump, and no change of code while the program runs.

@@ -5,7 +5,7 @@ using OpenDevelop.Launchers.Browser.Build.Debugging;
 
 namespace OpenDevelop.Launchers.iPad.Programs;
 
-/// <summary>What Ide/ProgramContext.cs calls, by reflection.</summary>
+/// <summary>What <see cref="ProgramContext"/> calls, by reflection.</summary>
 public static class Program
 {
 	/// <summary>Returns at once.</summary>

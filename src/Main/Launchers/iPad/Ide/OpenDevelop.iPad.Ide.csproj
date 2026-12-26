@@ -5,6 +5,7 @@
     <RootNamespace>OpenDevelop.Launchers.iPad.Ide</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
     <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../artifacts/ipad/files/ide/</IdeFolder>
     <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
@@ -12,7 +13,7 @@
   <ItemGroup>
     <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/DesignerNotice.cs;../../Shared/Ide/*.cs" />
     <!-- Programs, the debugger and the terminal, as in the web version; the page's part of Dotnet is here in DeviceDotnet.cs. -->
-    <Compile Include="../../Browser/Port/RunMessage.cs" />
+    <Compile Include="../../Browser/Port/RunMessage.cs;../Programs/ProgramOrder.cs" />
     <Compile Include="../../Browser/Services/Dotnet.cs;../../Browser/Services/DotnetRun.cs;../../Browser/Services/DebugAdapterInput.cs;../../Browser/Services/TextPipe.cs;../../Browser/Services/OneWayStream.cs;../../Browser/Services/PageWait.cs;../../Browser/Services/ProgramStarter.cs;../../Browser/Services/Terminal.cs;../../Browser/Services/CommandLine.cs;../../Browser/Services/CommandLineParser.cs;../../Browser/Services/FileCommands.cs;../../Browser/Services/LineEditor.cs" />
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />

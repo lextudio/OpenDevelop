@@ -59,7 +59,7 @@ public static class Starter
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "the iPad"));
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
-				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, Path.Combine(bundle, "programs")));
+				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, bundle));
 			}
 		}, () => {
 			SeparateLog();

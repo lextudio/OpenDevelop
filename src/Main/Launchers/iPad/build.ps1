@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # Builds the iPad launcher with the IDE's files, from a desktop build for Release, into artifacts/ipad:
 #   OpenDevelop.app  the application, not signed yet; sign.ps1 does that
-#   files/           what was collected for it: ide/, dotnet/, programs/ and OpenDevelop.iPad.Ide.dll
+#   files/           what was collected for it: ide/, dotnet/, programs/, runtime/ and OpenDevelop.iPad.Ide.dll
 # Needs macOS, the iOS workload of the .NET SDK and the Xcode that goes with it.
 #
 #   build.ps1 [-NoSdk] [-Configuration Release] [-IdeSource <folder>]
@@ -59,6 +59,17 @@ function Read-Assembly([string]$file) {
         }
     }
     finally { $image.Dispose() }
+}
+
+<# Copies a library without its link to the code compiled ahead, which belongs to the runtime of the application. #>
+function Copy-Interpreted([string]$file, [string]$folder) {
+    $bytes = [IO.File]::ReadAllBytes($file)
+    $headers = [Reflection.PortableExecutable.PEReader]::new([IO.MemoryStream]::new($bytes)).PEHeaders
+    [BitConverter]::GetBytes([uint16][Reflection.PortableExecutable.Machine]::Arm64).CopyTo($bytes, $headers.CoffHeaderStartOffset)
+    $flags = [int]$headers.CorHeader.Flags -band -bnot [int][Reflection.PortableExecutable.CorFlags]::ILLibrary -bor [int][Reflection.PortableExecutable.CorFlags]::ILOnly
+    [BitConverter]::GetBytes($flags).CopyTo($bytes, $headers.CorHeaderStartOffset + 16)
+    [Array]::Clear($bytes, $headers.CorHeaderStartOffset + 64, 8)  # the managed native header
+    [IO.File]::WriteAllBytes("$folder/$([IO.Path]::GetFileName($file))", $bytes)
 }
 
 Write-Host "The IDE's files"
@@ -145,6 +156,15 @@ foreach ($name in $precompiled) {
     if ((Read-Assembly "$bundle/$name.dll").Id -ne (Read-Assembly "$ide/$name.dll").Id) { throw "$name in the application is not the IDE's. Delete $PSScriptRoot/obj and build again." }
 }
 
+# The second runtime, for the programs of the user (Ide/ProgramRuntime.cs). Its libraries are copies, because the application's own have lost the
+# code that was compiled ahead; the runtime has another name, because the system loads a library once.
+$pack = (& $dotnet msbuild $project -t:ResolveFrameworkReferences -getItem:ResolvedRuntimePack "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.ResolvedRuntimePack.
+    Where({ $_.FrameworkName -ceq 'Microsoft.NETCore.App' }).PackageDirectory
+if (-not $pack) { throw 'The .NET runtime for iOS was not found.' }
+if ([IO.Directory]::Exists("$files/runtime")) { [IO.Directory]::Delete("$files/runtime", $true) }
+[void][IO.Directory]::CreateDirectory("$files/runtime")
+foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/lib/net11.0", '*.dll')) { Copy-Interpreted $library "$files/runtime" }
+
 # iPadOS refuses an application that holds programs or libraries of macOS.
 $magic = [byte[]]::new(4)
 foreach ($file in [IO.Directory]::GetFiles($files, '*', [IO.SearchOption]::AllDirectories)) {
@@ -159,4 +179,7 @@ foreach ($folder in $bundle, $files) {
     & cp -cR "$folder/." $app  # clones, which take no space; .NET would lose the links of the frameworks
     if ($LASTEXITCODE -ne 0) { throw "$folder was not copied." }
 }
-& du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet"
+foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/native", '*.dylib')) { Copy-Into $library "$app/runtime" }
+& install_name_tool -id '@rpath/runtime/libcoreclr.dylib' "$app/runtime/libcoreclr.dylib" 2>$null  # it warns of the signature, which sign.ps1 renews
+if ($LASTEXITCODE -ne 0) { throw 'The runtime for programs was not renamed.' }
+& du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet" "$app/runtime"

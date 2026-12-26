@@ -5,7 +5,7 @@ using OpenDevelop.Launchers.iPad.Ide;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>Programs run in the IDE's process, one at a time: the folder and the environment belong to the process.</summary>
+/// <summary>Programs run in the IDE's process, one at a time: the folder belongs to the process.</summary>
 static partial class Dotnet
 {
 	public const string Here = "on the iPad";
@@ -15,7 +15,7 @@ static partial class Dotnet
 	/// wait for the program at that moment.</summary>
 	static readonly TimeSpan longestWait = TimeSpan.FromSeconds(1);
 
-	static readonly ConcurrentDictionary<int, ProgramContext> programs = [];
+	static readonly ConcurrentDictionary<int, RunningProgram> programs = [];
 
 	static void RunCommand(DotnetRun run) => throw new Win32Exception(2, $"'dotnet {run.Arguments.FirstOrDefault()}' cannot start {Here}.");
 
@@ -26,7 +26,7 @@ static partial class Dotnet
 			Kill(id);
 			Receive(id, RunMessage.Exit, Killed.ToString());
 		}
-		programs[run.Id] = new ProgramContext(run, (kind, text) => ReceiveFromProgram(run, kind, text));
+		programs[run.Id] = new RunningProgram(run, (kind, text) => ReceiveFromProgram(run, kind, text));
 		return true;
 	}
 
@@ -43,19 +43,19 @@ static partial class Dotnet
 
 	static void SendInput(int id, string? text)
 	{
-		if (programs.TryGetValue(id, out ProgramContext? program))
+		if (programs.TryGetValue(id, out RunningProgram? program))
 			program.Input(text);
 	}
 
 	static void Kill(int id)
 	{
-		if (programs.TryRemove(id, out ProgramContext? program))
+		if (programs.TryRemove(id, out RunningProgram? program))
 			program.Kill();
 	}
 
 	static void SendDebugMessage(int id, string message)
 	{
-		if (programs.TryGetValue(id, out ProgramContext? program))
+		if (programs.TryGetValue(id, out RunningProgram? program))
 			program.Debug(message);
 	}
 }

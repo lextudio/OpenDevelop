@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Runs one console program of the user in the IDE's process. Loaded anew for each run, see Ide/ProgramContext.cs. -->
+  <!-- Runs the console programs of the user in a second runtime of the IDE's process, see Ide/ProgramRuntime.cs. -->
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>OpenDevelop.Launchers.iPad.Programs</RootNamespace>
     <Nullable>enable</Nullable>

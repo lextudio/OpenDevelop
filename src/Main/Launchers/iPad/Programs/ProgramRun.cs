@@ -8,7 +8,7 @@ using OpenDevelop.Launchers.iPad.Programs;
 namespace OpenDevelop.Launchers.Browser.Build;
 
 /// <summary>
-/// The program shares the process with the IDE. No thread can be ended from outside, so <see cref="ProgramWeaver"/> makes the program ask
+/// The program shares the process with the IDE, and the runtime with the programs before. No thread can be ended from outside, so <see cref="ProgramWeaver"/> makes the program ask
 /// at every turn of a loop and every call whether it has ended, and the answer is an exception. For the same reason it gets
 /// <see cref="ProcessMembers"/> in place of what .NET has once in a process.
 /// </summary>
@@ -30,10 +30,10 @@ static partial class ProgramRun
 	public static Assembly? Assembly { get; private set; }
 	public static string[] CommandLine { get; private set; } = [];
 
-	/// <summary>Those that the program can use: not the IDE's, nor those of programs before.</summary>
+	/// <summary>Those that the program can use: not those of programs before.</summary>
 	public static Assembly[] Assemblies => [.. context.Assemblies, .. AssemblyLoadContext.Default.Assemblies.Where(assembly => assembly.GetName().Name!.StartsWith("System", StringComparison.Ordinal))];
 
-	/// <summary>Whether this thread runs code of the program. The thread pool is also the IDE's.</summary>
+	/// <summary>Whether this thread runs code of the program. The thread pool is also that of the programs before.</summary>
 	public static bool IsOnStack => new StackTrace().GetFrames().Any(frame => frame.GetMethod()?.Module.Assembly is { } assembly && files.ContainsKey(assembly));
 
 	public static string? FileOf(Assembly assembly) => files.GetValueOrDefault(assembly);

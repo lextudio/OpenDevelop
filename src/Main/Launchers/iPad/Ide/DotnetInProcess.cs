@@ -18,11 +18,11 @@ sealed class DotnetInProcess : IProgramProcessStarter
 {
 	readonly ProgramStarter programs = new();
 
-	/// <param name="programs">The folder of <see cref="ProgramContext.Prepare"/>.</param>
-	public DotnetInProcess(string dotnet, string programs)
+	/// <param name="bundle">The application's bundle.</param>
+	public DotnetInProcess(string dotnet, string bundle)
 	{
 		BuildHost.UseSdk(dotnet);
-		ProgramContext.Prepare(programs, dotnet);
+		ProgramRuntime.Prepare(bundle);
 	}
 
 	public IProgramProcess Start(ProgramProcessStart start)
