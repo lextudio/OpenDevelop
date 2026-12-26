@@ -2103,21 +2103,13 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var designX = (double)design.X;
 				var designY = (double)design.Y;
 				var hitName = controller.FindNodeAtDesignPoint(designX, designY)?.Name;
-				var target = state.Components.FirstOrDefault(component => component.Name == hitName);
-				if (target != null && !IsContainer(target.Type))
-					target = state.Components.FirstOrDefault(component => component.Name == target.Parent);
-				target ??= state.Components.FirstOrDefault(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent);
-				if (target != null)
+				if (FormsDropContainer.Find(state.Components, hitName) is { } target)
 					ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name,
 						(int)designX - target.SurfaceX, (int)designY - target.SurfaceY));
 			} catch (Exception exception) {
 				AddInLog.Log.Warn("RemoteFormsDesignerControl.OnDrop: " + exception.Message);
 			}
 		}
-
-		static bool IsContainer(string type) => type == "System.Windows.Forms.Form"
-			|| type == "System.Windows.Forms.Panel" || type == "System.Windows.Forms.GroupBox"
-			|| type == "System.Windows.Forms.TabPage" || type == "System.Windows.Forms.UserControl";
 	}
 
 	sealed class RemoteToolboxDropEventArgs : EventArgs

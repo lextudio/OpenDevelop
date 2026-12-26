@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Project\Src\OutOfProcess\FormsDesignerHostClient.cs" Link="FormsDesignerHostClient.cs" />
+    <Compile Include="..\Project\Src\OutOfProcess\FormsDropContainer.cs" Link="FormsDropContainer.cs" />
     <Compile Include="..\Project\Src\OutOfProcess\WinFormsProjectControlFinder.cs" Link="WinFormsProjectControlFinder.cs" />
     <PackageReference Include="StreamJsonRpc" />
     <ProjectReference Include="..\..\..\..\Main\Designer\Designer.Remote\Designer.Remote.csproj" />

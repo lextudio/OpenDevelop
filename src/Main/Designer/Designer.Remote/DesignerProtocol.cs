@@ -713,6 +713,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// not show move/resize thumbs - which exist to drive that RPC - for anything this is
 		/// false for, or dragging one throws "Control not found".</summary>
 		public bool IsControl { get; set; } = true;
+		/// <summary>Whether the user may put any control into this one; its designer decides. Null from a host that does not say it.</summary>
+		public bool? IsContainer { get; set; }
 		/// <summary>Whether this is a ToolStripItem living inside a dropdown (its OwnerItem is
 		/// another item) rather than directly on a strip. Those are drawn by the real designer's
 		/// own adorners once the dropdown is expanded, so the client must not overdraw its own

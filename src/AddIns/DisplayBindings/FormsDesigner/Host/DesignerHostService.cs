@@ -2205,6 +2205,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var parent = host.Container.Components[parentId] as Control
 			?? throw new ArgumentException("Parent control not found: " + parentId, nameof(parentId));
 		var type = ResolveControlType(item?.TypeName);
+		var table = parent as TableLayoutPanel;
+		var cell = table == null ? null : FreeCell(table, x, y);
+		if (table is { GrowStyle: TableLayoutPanelGrowStyle.FixedSize } && cell == null)
+			throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 		Control control;
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
 			control = (Control)host.CreateComponent(type, elementId);
@@ -2215,12 +2219,49 @@ sealed partial class DesignerHostService : IDesignerChildService
 				y = Math.Clamp(y, 0, Math.Max(0, parent.ClientSize.Height - control.Height));
 			}
 			control.Location = new Point(x, y);
-			parent.Controls.Add(control);
+			if (cell is { } place)
+				table!.Controls.Add(control, place.Column, place.Row);
+			else
+				parent.Controls.Add(control);
 			transaction.Commit();
 		}
-		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height);
+		if (parent is TableLayoutPanel or FlowLayoutPanel)
+			(x, y) = (control.Left, control.Top); // the panel has put it into its place
+		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height, cell);
 		return CurrentState(baseVersion);
 	}
+
+	/// <summary>The cell of a table for a control that is dropped at a point: the one there, or the next free one when that is taken.
+	/// Null for a full table, which then grows as its GrowStyle says.</summary>
+	static TableLayoutPanelCellPosition? FreeCell(TableLayoutPanel table, int x, int y)
+	{
+		var (columns, rows) = (table.GetColumnWidths(), table.GetRowHeights());
+		var area = table.DisplayRectangle;
+		var first = TrackAt(rows, y - area.Top) * columns.Length
+			+ TrackAt(columns, table.RightToLeft == RightToLeft.Yes ? area.Right - x : x - area.Left);
+		var count = columns.Length * rows.Length;
+		for (var step = 0; step < count; step++) {
+			var index = (first + step) % count;
+			if (table.GetControlFromPosition(index % columns.Length, index / columns.Length) == null)
+				return new TableLayoutPanelCellPosition(index % columns.Length, index / columns.Length);
+		}
+		return null;
+	}
+
+	static int TrackAt(int[] sizes, int position)
+	{
+		var index = 0;
+		while (index < sizes.Length - 1 && position >= sizes[index])
+			position -= sizes[index++];
+		return index;
+	}
+
+	Control? anyControl;
+
+	/// <summary>Whether the designer of a component takes any control, which Visual Studio asks it too: a panel of any class does, a
+	/// TabControl takes pages only, and a SplitContainer leaves it to its panels.</summary>
+	bool IsContainer(IDesignerHost host, IComponent component)
+		=> host.GetDesigner(component) is System.Windows.Forms.Design.ParentControlDesigner designer && designer.CanParent(anyControl ??= new Control());
 
 	[JsonRpcMethod("design/set-bounds")]
 	public DesignerSessionState SetBounds(string sessionId, string documentId, long baseVersion, string elementId, int x, int y, int width, int height)
@@ -3583,9 +3624,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		file.Text = root.ToDesignerSourceText();
 	}
 
-	void RewriteAddedControl(string parentId, Type type, string elementId, int x, int y, int width, int height)
+	void RewriteAddedControl(string parentId, Type type, string elementId, int x, int y, int width, int height, TableLayoutPanelCellPosition? cell = null)
 	{
-		if (IsVisualBasic) { RewriteAddedControlVisualBasic(parentId, type, elementId, x, y, width, height); return; }
+		if (IsVisualBasic) { RewriteAddedControlVisualBasic(parentId, type, elementId, x, y, width, height, cell); return; }
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
 			?? current.Files.First();
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -3600,7 +3641,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// Controls.Find and accessibility tools know a control by this name, as in what Visual Studio writes.
 			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
 			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n"),
-			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId});\n")
+			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId}{CellArguments(cell)});\n")
 		};
 		var updatedMethod = method.WithBody(method.Body!.AddStatements(statements));
 		root = root.ReplaceNode(method, updatedMethod);
@@ -3610,7 +3651,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 		file.Text = root.ToDesignerSourceText();
 	}
 
-	void RewriteAddedControlVisualBasic(string parentId, Type type, string elementId, int x, int y, int width, int height)
+	/// <summary>The further arguments of the Controls.Add of a TableLayoutPanel.</summary>
+	static string CellArguments(TableLayoutPanelCellPosition? cell) => cell is { } place ? $", {place.Column}, {place.Row}" : "";
+
+	void RewriteAddedControlVisualBasic(string parentId, Type type, string elementId, int x, int y, int width, int height, TableLayoutPanelCellPosition? cell)
 	{
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
 			?? current.Files.First();
@@ -3626,7 +3670,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Location = New System.Drawing.Point({x}, {y})"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})"),
-			Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId})")
+			Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId}{CellArguments(cell)})")
 		};
 		var updatedMethod = method.WithStatements(method.Statements.AddRange(statements));
 		root = root.ReplaceNode(method, updatedMethod);
@@ -4255,6 +4299,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			IsTrayComponent = IsTrayComponent(component),
 			IsVisible = IsEffectivelyVisible(component),
 			IsControl = component is Control,
+			IsContainer = IsContainer(host!, component),
 			IsDropDownItem = component is ToolStripItem { OwnerItem: not null },
 			ItemInsertionBounds = component is ToolStrip insertionStrip ? FindTemplateNodeBounds(insertionStrip) : null,
 			ItemInsertionStyle = ItemInsertionStyle(component),
