@@ -2143,13 +2143,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var attribute = TypeDescriptor.GetAttributes(component)[typeof(DefaultEventAttribute)] as DefaultEventAttribute;
 		var eventName = attribute?.Name;
+		var events = TypeDescriptor.GetEvents(component);
 		// LibreWinForms does not yet expose the framework DefaultEventAttribute on
 		// several standard controls. Preserve the established WinForms behavior.
+		// .NET has it on none of its own components (BackgroundWorker...); the .NET Framework had.
 		if (String.IsNullOrEmpty(eventName))
-			eventName = component is Form ? "Load" : "Click";
-		var descriptor = String.IsNullOrEmpty(eventName) ? null : TypeDescriptor.GetEvents(component)[eventName];
+			eventName = component is Form ? "Load"
+				: new[] { "Click", "DoWork", "Changed", "Exited", "DataReceived", "EntryWritten", "PrintPage", "HelpRequest" }.FirstOrDefault(name => events[name] != null);
+		var descriptor = String.IsNullOrEmpty(eventName) ? null : events[eventName];
 		if (descriptor == null)
-			throw new InvalidOperationException($"Component {elementId} has no default event.");
+			return Rejected(baseVersion, $"{elementId} has no default event.");
 		var existing = DescribeEvents(component, BuildEventHandlerIndex()).FirstOrDefault(item => item.Name == descriptor.Name)?.Handler;
 		RewriteEvent(elementId, descriptor, String.IsNullOrEmpty(existing) ? elementId + "_" + descriptor.Name : existing);
 		return CurrentState(baseVersion);
@@ -2175,6 +2178,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				transaction.Commit();
 			}
 			RewriteAddedComponent(componentType, elementId);
+			if (typeof(Control).IsAssignableFrom(componentType))
+				RewriteProperty(elementId, "Name", elementId);
 			return CurrentState(baseVersion);
 		}
 		var parent = host.Container.Components[parentId] as Control
@@ -3478,7 +3483,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		return type;
 	}
 
-	/// <summary>A creatable non-Control component type that belongs in the tray, or null (the name
+	/// <summary>A creatable component type that belongs in the tray, or null (the name
 	/// is then resolved as a control, which reports an unsupported type). Like
 	/// <see cref="IsTrayComponent"/>, it requires <c>[DesignTimeVisible(true)]</c>: a ToolStripItem,
 	/// ColumnHeader or DataGridViewColumn is a component too, but it only exists inside its owner.</summary>
@@ -3490,7 +3495,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var type = projectAssembly?.GetType(fullName, false) ?? referencedAssemblies.Select(assembly => assembly.GetType(fullName, false)).FirstOrDefault(candidate => candidate != null)
 			?? typeof(Control).Assembly.GetType(fullName, false) ?? Type.GetType(fullName, false)
 			?? AppDomain.CurrentDomain.GetAssemblies().Select(item => item.GetType(fullName, false)).FirstOrDefault(item => item != null);
-		return type != null && typeof(IComponent).IsAssignableFrom(type) && !typeof(Control).IsAssignableFrom(type)
+		// A ContextMenuStrip and a PrintPreviewDialog are controls, but windows of their own that no form can contain.
+		return type != null && typeof(IComponent).IsAssignableFrom(type)
+			&& (!typeof(Control).IsAssignableFrom(type) || typeof(ToolStripDropDown).IsAssignableFrom(type) || typeof(Form).IsAssignableFrom(type))
 			&& !type.IsAbstract && TypeDescriptor.GetAttributes(type).Contains(DesignTimeVisibleAttribute.Yes) && (type.GetConstructor(Type.EmptyTypes) != null || type.GetConstructor(new[] { typeof(IContainer) }) != null)
 			? type : null;
 	}

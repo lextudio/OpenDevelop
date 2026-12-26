@@ -870,6 +870,62 @@ public sealed class FormsDesignerHostClientTests
 		Assert.DoesNotContain("button1", DesignerText(renamed), StringComparison.OrdinalIgnoreCase);
 	}
 
+	/// <summary>A double click makes the event that Visual Studio makes for the type, not always Click.</summary>
+	[Theory]
+	[InlineData("System.Windows.Forms.Timer", "Tick")]
+	[InlineData("System.ComponentModel.BackgroundWorker", "DoWork")]
+	[InlineData("System.Windows.Forms.ToolTip", "Popup")]
+	[InlineData("System.Windows.Forms.NotifyIcon", "MouseDoubleClick")]
+	[InlineData("System.Windows.Forms.OpenFileDialog", "FileOk")]
+	[InlineData("System.Windows.Forms.BindingSource", "CurrentChanged")]
+	[InlineData("System.Windows.Forms.ColorDialog", "HelpRequest")]
+	[InlineData("System.Drawing.Printing.PrintDocument", "PrintPage")]
+	[InlineData("System.Windows.Forms.ContextMenuStrip", "Opening")]
+	[InlineData("System.Windows.Forms.Button", "Click")]
+	[InlineData("System.Windows.Forms.TextBox", "TextChanged")]
+	[InlineData("System.Windows.Forms.CheckBox", "CheckedChanged")]
+	[InlineData("System.Windows.Forms.RadioButton", "CheckedChanged")]
+	[InlineData("System.Windows.Forms.ListBox", "SelectedIndexChanged")]
+	[InlineData("System.Windows.Forms.ComboBox", "SelectedIndexChanged")]
+	[InlineData("System.Windows.Forms.NumericUpDown", "ValueChanged")]
+	[InlineData("System.Windows.Forms.TrackBar", "Scroll")]
+	[InlineData("System.Windows.Forms.TreeView", "AfterSelect")]
+	[InlineData("System.Windows.Forms.ListView", "SelectedIndexChanged")]
+	[InlineData("System.Windows.Forms.TabControl", "SelectedIndexChanged")]
+	[InlineData("System.Windows.Forms.DataGridView", "CellContentClick")]
+	[InlineData("System.Windows.Forms.LinkLabel", "LinkClicked")]
+	[InlineData("System.Windows.Forms.Panel", "Paint")]
+	[InlineData("System.Windows.Forms.GroupBox", "Enter")]
+	public async Task ChildHost_ActivatesTheDefaultEventOfTheType(string type, string expected)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(1, "default-event"), timeout.Token)).Accepted);
+		var added = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = type }, "item1", 10, 10, cancellationToken: timeout.Token);
+		Assert.True(added.Accepted, added.Error);
+
+		var activated = await client.ActivateDefaultEventAsync(1, "item1", timeout.Token);
+
+		Assert.Equal(expected + "=item1_" + expected, String.Join(";", activated.Components.Single(item => item.Name == "item1").Events
+			.Where(item => !String.IsNullOrEmpty(item.Handler)).Select(item => item.Name + "=" + item.Handler)));
+	}
+
+	[Fact]
+	public async Task ChildHost_RefusesTheDefaultEventOfAComponentWithoutOne()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(1, "no-event"), timeout.Token)).Accepted);
+		await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.ImageList" }, "imageList1", 0, 0, cancellationToken: timeout.Token);
+		var before = DesignerText(await client.FlushAsync(1, timeout.Token));
+
+		var refused = await client.ActivateDefaultEventAsync(1, "imageList1", timeout.Token);
+
+		Assert.False(refused.Accepted);
+		Assert.Equal("imageList1 has no default event.", refused.Error);
+		Assert.Equal(before, DesignerText(await client.FlushAsync(1, timeout.Token)));
+	}
+
 	/// <summary>With the last component the Microsoft designer removes the tray itself.</summary>
 	[Fact]
 	public async Task ChildHost_DeletesTheLastTrayComponent()
@@ -2930,12 +2986,18 @@ public sealed class FormsDesignerHostClientTests
 
 		Assert.Contains(added.Components, component => component.Name == "timer1" && component.IsTrayComponent);
 		Assert.Contains(added.Components, component => component.Name == "backgroundWorker1" && component.IsTrayComponent);
+		// A control, but not one of the form's.
+		var menu = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.ContextMenuStrip" }, "contextMenuStrip1", 0, 0, cancellationToken: timeout.Token);
+		Assert.True(menu.Components.Single(component => component.Name == "contextMenuStrip1") is { IsTrayComponent: true, Parent: "" or null });
 		var text = DesignerText(await client.FlushAsync(1, timeout.Token));
 		// Flush writes the Roslyn style, without the this./Me. prefix.
 		var newKeyword = visualBasic ? "New" : "new";
 		Assert.Contains($"components = {newKeyword} System.ComponentModel.Container()", text, StringComparison.Ordinal);
 		Assert.Contains($"timer1 = {newKeyword} System.Windows.Forms.Timer(components)", text, StringComparison.Ordinal);
 		Assert.Contains($"backgroundWorker1 = {newKeyword} System.ComponentModel.BackgroundWorker()", text, StringComparison.Ordinal);
+		Assert.Contains($"contextMenuStrip1 = {newKeyword} System.Windows.Forms.ContextMenuStrip(components)", text, StringComparison.Ordinal);
+		Assert.Contains("contextMenuStrip1.Name = \"contextMenuStrip1\"", text, StringComparison.Ordinal);
+		Assert.DoesNotContain("Controls.Add(contextMenuStrip1", text, StringComparison.Ordinal);
 		Assert.True(text.IndexOf("components = ", StringComparison.Ordinal) < text.IndexOf("timer1 = ", StringComparison.Ordinal), text);
 		Assert.Contains(visualBasic ? "components As System.ComponentModel.IContainer" : "System.ComponentModel.IContainer components", text, StringComparison.Ordinal);
 
@@ -2951,6 +3013,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.True(reloaded.Accepted);
 		Assert.Contains(reloaded.Components, component => component.Name == "timer1" && component.IsTrayComponent);
 		Assert.Contains(reloaded.Components, component => component.Name == "backgroundWorker1" && component.IsTrayComponent);
+		Assert.Contains(reloaded.Components, component => component.Name == "contextMenuStrip1" && component.IsTrayComponent);
 	}
 
 	/// <summary>A ToolTip gives every control a "ToolTip on toolTip1" property, which the source sets with a call of the ToolTip,

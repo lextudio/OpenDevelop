@@ -1285,20 +1285,40 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var componentName = component.Name;
 				entry.MouseLeftButtonDown += (_, args) => {
 					args.Handled = true;
-					SelectSingleComponent(componentName, takeFocus: false);
+					OnTrayEntryPressed(componentName, args.ClickCount, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
 				};
 				// Right-click selects first, then asks for the menu - the same order as the design
 				// surface, and what real VS does. Handled stops it reaching the tray background's
 				// own handler, which would otherwise offer the empty-tray menu on top of an entry.
 				entry.MouseRightButtonDown += (_, args) => {
 					args.Handled = true;
-					SelectSingleComponent(componentName, takeFocus: false);
+					SelectSingleComponent(componentName);
 					TrayContextMenuRequested?.Invoke(this, new RemoteComponentEventArgs(componentName));
 				};
 				trayItems.Children.Add(entry);
 			}
 			RefreshTrayHighlight();
 			LayoutTrayCells();
+		}
+
+		/// <summary>A press on a tray entry: selects the component, adds it to the selection or takes it out with Ctrl,
+		/// and on the second press opens the handler of its default event (a Timer's Tick), as on the design surface.
+		/// The designer takes the focus, so that Delete and Copy act on what was pressed.</summary>
+		void OnTrayEntryPressed(string componentName, int clickCount, bool ctrl)
+		{
+			if (ctrl) {
+				var names = selectedComponentNames.Contains(componentName)
+					? SelectedComponentNames.Where(name => name != componentName)
+					: SelectedComponentNames.Append(componentName);
+				SelectComponents(names.ToArray());
+				Focus();
+				return;
+			}
+			if (clickCount != 2) {
+				SelectSingleComponent(componentName);
+				return;
+			}
+			DefaultEventRequested?.Invoke(this, new RemoteComponentEventArgs(componentName));
 		}
 
 		/// <summary>Splits the tray's width evenly into as many columns as fit at

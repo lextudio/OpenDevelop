@@ -1589,8 +1589,16 @@ namespace ICSharpCode.FormsDesigner
 
 		async System.Threading.Tasks.Task ActivateDefaultEventAsync(string componentName)
 		{
-			var activated = await ExecuteRemoteEditAsync(() => remoteClient.ActivateDefaultEventAsync(remoteDocumentVersion, componentName,
-				System.Threading.CancellationToken.None));
+			DesignerSessionState answer = null;
+			DesignerSessionState activated;
+			try {
+				activated = await ExecuteRemoteEditAsync(async () => answer = await remoteClient.ActivateDefaultEventAsync(remoteDocumentVersion, componentName,
+					System.Threading.CancellationToken.None));
+			} catch (FormsDesignerLoadException) when (answer?.Accepted == false) {
+				// A double click on an ImageList: nothing to do, and no error.
+				SD.StatusBar.SetMessage(answer.Error);
+				return;
+			}
 			var handler = activated.Components.FirstOrDefault(item => item.Name == componentName)?.Events
 				.FirstOrDefault(item => !String.IsNullOrEmpty(item.Handler))?.Handler;
 			if (!String.IsNullOrEmpty(handler))
