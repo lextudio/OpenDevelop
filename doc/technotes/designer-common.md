@@ -496,7 +496,7 @@ from the rows of a category by a method in the list `PropertyCategoryPanel.kinds
 a category can have several. The grid builds its rows anew after an edit, so an editor keeps nothing but static state over one.
 
 The layout works in the same way: `LayoutPartAttribute` (`Designer.Presentation/LayoutPart.cs`) marks a width, a height, an alignment
-with its four values, a margin or a padding, and two marked properties in one category get `LayoutCategoryEditor`. The marks carry the
+with its four values, a margin or a padding, or a location or size of two numbers (Windows Forms, whose numbers are whole), and two marked properties in one category get `LayoutCategoryEditor`. The marks carry the
 part and not a name, so WinUI and MAUI can mark properties that are called otherwise. A property whose value is a binding, a resource
 or an expression gets no mark: its row shows what the boxes cannot.
 

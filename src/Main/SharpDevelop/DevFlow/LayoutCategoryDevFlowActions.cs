@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class LayoutCategoryDevFlowActions
 	{
-		[DevFlowAction("od.property-pad.layout-category", Description = "Report the layout editor of the Properties pad and, when <part> is given, use it as the user does: Width or Height (text, then Enter), Margin or Padding (four texts with commas, then Enter), HorizontalAlignment or VerticalAlignment (click the button with this index, 0-3), rows (click)")]
+		[DevFlowAction("od.property-pad.layout-category", Description = "Report the layout editor of the Properties pad and, when <part> is given, use it as the user does: Width or Height (text, then Enter), Margin or Padding (four texts with commas, then Enter), Location or Size (two), HorizontalAlignment or VerticalAlignment (click the button with this index, 0-3), rows (click)")]
 		public static async Task<string> LayoutCategory(string part = "", string value = "")
 		{
 			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
@@ -46,6 +46,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			string On(LayoutPart which) => string.Join(",", editor.Alignment(which).Select((button, index) => button.IsChecked == true ? index.ToString() : null).Where(index => index != null));
 			return JsonSerializer.Serialize(new { success = true,
 				state = $"{Boxes(LayoutPart.Width)}|{Boxes(LayoutPart.Height)}|{On(LayoutPart.HorizontalAlignment)}|{On(LayoutPart.VerticalAlignment)}|{Boxes(LayoutPart.Margin)}|{Boxes(LayoutPart.Padding)}",
+				place = $"{Boxes(LayoutPart.Location)}|{Boxes(LayoutPart.Size)}",
 				height = editor.ActualHeight, width = editor.ActualWidth, padWidth = grid.ActualWidth,
 				// Of what stands in the editor, the right edge that reaches farthest.
 				right = editor.Children.OfType<FrameworkElement>().Max(child => child.TranslatePoint(new Point(child.ActualWidth, 0), editor).X),

@@ -625,11 +625,33 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		Assert.Equal(new[] { "1", "2", "3", "4" }, fraction.GetProperty("after").EnumerateArray().Select(box => box.GetString()));
 		await RowAsync("edit-boxes", "Padding", "8|4|8|4");
 
+		// The layout editor stands in place of these rows: the location and the size with two boxes each.
+		async Task LayoutAsync(string expected, string part = "", string value = "")
+		{
+			JsonElement layout = default;
+			if (part.Length > 0) {
+				layout = await app.InvokeAsync("od.property-pad.layout-category", part, value);
+				Assert.True(layout.GetProperty("success").GetBoolean(), layout.ToString());
+			}
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				layout = await app.InvokeAsync("od.property-pad.layout-category");
+				return layout.GetProperty("success").GetBoolean() && layout.GetProperty("place").GetString() + layout.GetProperty("state").GetString() == expected;
+			}, TimeSpan.FromSeconds(20)), expected + ": " + layout);
+		}
+		await LayoutAsync("20,20|160,60||||3,3,3,3|8,4,8,4");
+		await LayoutAsync("30,-5|160,60||||3,3,3,3|8,4,8,4", "Location", "30,-5");
+		await LayoutAsync("30,-5|170,61||||3,3,3,3|8,4,8,4", "Size", "170,61");
+		await LayoutAsync("30,-5|170,61||||3,3,3,3|8,4,8,4", "Size", "170,61.5");
+		await LayoutAsync("30,-5|170,61||||0,1,2,3|8,4,8,4", "Margin", "0,1,2,3");
+
 		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.Designer.cs"));
 		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
 		var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
 		Assert.Matches(@"ok\.Font = new System\.Drawing\.Font\(""Courier New"", 14\.5F, \(System\.Drawing\.FontStyle\)\(?5\)?, System\.Drawing\.GraphicsUnit\.Pixel\)", code);
 		Assert.Matches(@"ok\.Padding = new System\.Windows\.Forms\.Padding\(8, 4, 8, 4\)", code);
+		Assert.Matches(@"ok\.Margin = new System\.Windows\.Forms\.Padding\(0, 1, 2, 3\)", code);
+		Assert.Matches(@"ok\.Location = new System\.Drawing\.Point\(30, -5\)", code);
+		Assert.Matches(@"ok\.Size = new System\.Drawing\.Size\(170, 61\)", code);
 		await app.InvokeAsync("od.close-active-view");
 	}
 

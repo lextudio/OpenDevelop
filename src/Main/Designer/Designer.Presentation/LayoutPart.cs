@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -17,7 +18,11 @@ public enum LayoutPart
 	VerticalAlignment,
 	/// <summary>Four numbers: left, top, right and bottom.</summary>
 	Margin,
-	Padding
+	Padding,
+	/// <summary>Two numbers in one value: from the left and from the top.</summary>
+	Location,
+	/// <summary>Two numbers in one value: the width and the height.</summary>
+	Size
 }
 
 /// <summary>
@@ -39,6 +44,41 @@ public sealed class LayoutPartAttribute : Attribute
 
 	public LayoutPart Part { get; }
 	public IReadOnlyList<string> Choices { get; }
+
+	/// <summary>The value takes no fractions, and its text names every number, as in Windows Forms.</summary>
+	public bool WholeNumbers { get; init; }
+}
+
+/// <summary>The values that hold several numbers: a margin or a padding with four, a location or a size with two.</summary>
+public static class LayoutNumbers
+{
+	public static IReadOnlyList<string> Names(LayoutPart part) => part switch {
+		LayoutPart.Margin or LayoutPart.Padding => BoxValueText.Sides,
+		LayoutPart.Location => new[] { "X", "Y" },
+		LayoutPart.Size => new[] { "Width", "Height" },
+		_ => throw new ArgumentOutOfRangeException(nameof(part))
+	};
+
+	/// <summary>Reads the text of a value; null when it is not one.</summary>
+	public static double[]? Parse(string? text, LayoutPart part)
+	{
+		if (part is LayoutPart.Margin or LayoutPart.Padding) return BoxValueText.Parse(text, corners: false);
+		var texts = (text ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+		return texts.Length == 2 ? Read(texts, part, wholeNumbers: false) : null;
+	}
+
+	/// <summary>Reads what the user typed, one text for each number; null when one of them cannot be taken.</summary>
+	public static double[]? Read(IReadOnlyList<string> texts, LayoutPart part, bool wholeNumbers)
+	{
+		var values = new double[texts.Count];
+		for (var i = 0; i < values.Length; i++)
+			if (!BoxValueText.TryParseNumber(texts[i], corners: part == LayoutPart.Size, out values[i]) || wholeNumbers && (values[i] != Math.Truncate(values[i]) || Math.Abs(values[i]) > int.MaxValue))
+				return null;
+		return values;
+	}
+
+	public static string Format(IReadOnlyList<double> values, bool wholeNumbers)
+		=> wholeNumbers || values.Count != 4 ? string.Join(", ", values.Select(value => value.ToString(CultureInfo.InvariantCulture))) : BoxValueText.Format(values, corners: false);
 }
 
 /// <summary>The text of a width or height. No size of its own is <see cref="double.NaN"/>, as in WPF.</summary>

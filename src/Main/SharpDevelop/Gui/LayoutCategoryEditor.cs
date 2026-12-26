@@ -66,8 +66,8 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 				alignments.Add(part, buttons);
 			}
 		}
-		foreach (var part in new[] { LayoutPart.Margin, LayoutPart.Padding })
-			if (AddLine(part)) AddSides(part);
+		foreach (var part in new[] { LayoutPart.Location, LayoutPart.Size, LayoutPart.Margin, LayoutPart.Padding })
+			if (AddLine(part)) AddNumbers(part);
 
 		RowsButton.Margin = new Thickness(4, 0, 0, 0);
 		Place(RowsButton, 4, 1);
@@ -130,29 +130,28 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			Place(cell, column + 1, 1);
 		}
 
-		void AddSides(LayoutPart part)
+		void AddNumbers(LayoutPart part)
 		{
-			var item = parts[part].Item;
+			var (item, mark) = parts[part];
 			AddLabel(item, 0);
-			var sides = BoxValueText.Sides.Select((name, index) => NewBox(part, index, item, item.DisplayName + ": " + DesignerText.Menu(name))).ToArray();
-			boxes.Add(part, sides);
+			var numbers = LayoutNumbers.Names(part).Select((name, index) => NewBox(part, index, item, item.DisplayName + ": " + DesignerText.Menu(name))).ToArray();
+			boxes.Add(part, numbers);
 			var line = new UniformGrid { Rows = 1 };
-			foreach (var box in sides) {
+			foreach (var box in numbers) {
 				box.TextAlignment = TextAlignment.Center;
 				line.Children.Add(box);
 			}
 			void Revert()
 			{
-				var values = BoxValueText.Parse(TextOf(item), corners: false);
-				for (var i = 0; i < sides.Length; i++) sides[i].Text = values?[i].ToString(CultureInfo.InvariantCulture) ?? "";
+				var values = LayoutNumbers.Parse(TextOf(item), part);
+				for (var i = 0; i < numbers.Length; i++) numbers[i].Text = values?[i].ToString(CultureInfo.InvariantCulture) ?? "";
 			}
 			Revert();
 			// Together, so that they are one step of the undo.
 			CommitWhenDone(line, () => {
-				var typed = new double[sides.Length];
-				if (sides.Select((box, index) => BoxValueText.TryParseNumber(box.Text, corners: false, out typed[index])).ToArray().All(read => read)
-					&& BoxValueText.Parse(TextOf(item), corners: false)?.SequenceEqual(typed) != true) {
-					var text = BoxValueText.Format(typed, corners: false);
+				if (LayoutNumbers.Read(numbers.Select(box => box.Text).ToArray(), part, mark.WholeNumbers) is { } typed
+					&& LayoutNumbers.Parse(TextOf(item), part)?.SequenceEqual(typed) != true) {
+					var text = LayoutNumbers.Format(typed, mark.WholeNumbers);
 					item.Value = item.PropertyType == typeof(string) ? text : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(text);
 				}
 				Revert();
@@ -161,7 +160,7 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		}
 	}
 
-	/// <summary>The boxes of a part: one for a width or height, one per side of a margin or padding.</summary>
+	/// <summary>The boxes of a part: one for a width or height, else one per number of the value.</summary>
 	public IReadOnlyList<TextBox> Boxes(LayoutPart part) => boxes.TryGetValue(part, out var found) ? found : Array.Empty<TextBox>();
 	/// <summary>The four buttons of an alignment, in the order of its choices.</summary>
 	public IReadOnlyList<ToggleButton> Alignment(LayoutPart part) => alignments.TryGetValue(part, out var found) ? found : Array.Empty<ToggleButton>();

@@ -2690,6 +2690,8 @@ namespace ICSharpCode.FormsDesigner
 				// A component can have other fonts beside its own, which keep their rows.
 				if (property.Name == "Font" && property.TypeName == "System.Drawing.Font" && !IsProtocolReadOnly(property))
 					attributes.Add(new TextPartAttribute(TextPart.Font));
+				if (LayoutPartOf(property) is { } layoutPart)
+					attributes.Add(new LayoutPartAttribute(layoutPart) { WholeNumbers = true });
 				// Read-only to generic editing; the "…" editor commits the whole list.
 				if (property.EditorKind == SettingsEditorKind)
 					attributes.Add(new EditorAttribute(typeof(SettingsBindingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
@@ -2707,6 +2709,15 @@ namespace ICSharpCode.FormsDesigner
 					attributes.Add(new EditorAttribute(typeof(FormsPaddingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				return attributes.ToArray();
 			}
+
+			// A row with an editor of its own, a value bound to a setting for one, keeps it.
+			static LayoutPart? LayoutPartOf(DesignerPropertyInfo property) => !String.IsNullOrEmpty(property.EditorKind) ? null : (property.Name, property.TypeName) switch {
+				("Location", "System.Drawing.Point") => LayoutPart.Location,
+				("Size", "System.Drawing.Size") => LayoutPart.Size,
+				("Margin", "System.Windows.Forms.Padding") => LayoutPart.Margin,
+				("Padding", "System.Windows.Forms.Padding") => LayoutPart.Padding,
+				_ => null
+			};
 
 			// The DDP Kind is a contract, not merely a presentation hint.  A generic
 			// Properties pad must never submit an opaque display token (for example an
