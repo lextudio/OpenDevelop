@@ -101,8 +101,13 @@ namespace ICSharpCode.SharpDevelop.Services
 			var itemType = GetItemType(project, path);
 			if (itemType != ItemType.Compile && itemType != ItemType.Page)
 				return new NewFile(path);
-			var (name, metadata) = DependentFiles.Describe(path, File.ReadAllText(path), File.Exists(designerPath) ? File.ReadAllText(designerPath) : null);
-			return new NewFile(path, name == null ? itemType : new ItemType(name), metadata);
+			try {
+				var (name, metadata) = DependentFiles.Describe(path, File.ReadAllText(path), File.Exists(designerPath) ? File.ReadAllText(designerPath) : null);
+				return new NewFile(path, name == null ? itemType : new ItemType(name), metadata);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				LoggingService.Warn("Could not read " + path + " to describe it in the project.", ex);
+				return new NewFile(path); // another program holds it: the project can have it all the same
+			}
 		}
 
 		public string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory)

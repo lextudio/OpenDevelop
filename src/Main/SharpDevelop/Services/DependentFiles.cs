@@ -84,6 +84,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			switch (Path.GetExtension(path).ToLowerInvariant()) {
 				case ".xaml":
 					return (GetRootElement(text) == "Application" ? "ApplicationDefinition" : "Page", [("Generator", "MSBuild:Compile"), ("SubType", "Designer")]);
+				case ".cs" or ".vb" when Path.GetFileNameWithoutExtension(path).EndsWith(".Designer", StringComparison.OrdinalIgnoreCase):
+					return (null, []); // a part of the form, which is no form itself
 				case ".cs" or ".vb" when InitializeComponentPattern.IsMatch(text) || designerText != null && InitializeComponentPattern.IsMatch(designerText):
 					// Either part of the class can name the base class; that of a form can have any name.
 					var baseClass = new[] { text, designerText ?? "" }.Select(part => BaseClassPattern.Match(part)).FirstOrDefault(match => match.Success)?.Groups[1].Value ?? "";

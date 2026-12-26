@@ -56,6 +56,7 @@ public class DependentFilesTests
 	[InlineData("Form1.vb", "Public Class Form1\r\nEnd Class", "Partial Class Form1\r\n\tInherits System.Windows.Forms.Form\r\n\tPrivate Sub InitializeComponent()", " SubType=Form")]
 	[InlineData("Box.vb", "Class Box\r\nEnd Class", "Partial Class Box\r\n\tInherits System.Windows.Forms.UserControl\r\n\tPrivate Sub InitializeComponent()", " SubType=UserControl")]
 	[InlineData("Jobs.cs", "class Jobs : System.ComponentModel.Component { void InitializeComponent() { } }", null, " SubType=Component")]
+	[InlineData("Form1.Designer.cs", "partial class Form1 { void InitializeComponent() { } }", null, "")]
 	[InlineData("Other.cs", "class Other : Form { }", null, "")]
 	public void TheContentTellsWhatAProjectSaysOfAFile(string file, string text, string? designerText, string expected)
 	{
