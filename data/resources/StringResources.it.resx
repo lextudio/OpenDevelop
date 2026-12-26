@@ -6735,6 +6735,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Impossibile caricare il designer: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent è stato modificato a mano (riga {0}: {1}). Il designer può modificare o rimuovere questo codice.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Avvio dell'host di progettazione {0}…</value>
   </data>

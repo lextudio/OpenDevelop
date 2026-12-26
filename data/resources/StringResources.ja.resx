@@ -6735,6 +6735,9 @@
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>デザイナーを読み込めませんでした: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent は手動で編集されています ({0} 行目: {1})。デザイナーがこのコードを変更または削除することがあります。</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} デザイン ホストを起動しています…</value>
   </data>

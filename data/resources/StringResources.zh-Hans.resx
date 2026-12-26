@@ -6599,6 +6599,9 @@
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>加载设计器失败：{0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent 被手动编辑过（第 {0} 行：{1}）。设计器可能会更改或删除这段代码。</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>正在启动 {0} 设计宿主…</value>
   </data>

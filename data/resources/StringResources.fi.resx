@@ -6732,6 +6732,9 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Suunnittelijan lataus epäonnistui: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent-metodia on muokattu käsin (rivi {0}: {1}). Suunnittelija voi muuttaa tätä koodia tai poistaa sen.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Käynnistetään {0}-suunnitteluisäntää…</value>
   </data>

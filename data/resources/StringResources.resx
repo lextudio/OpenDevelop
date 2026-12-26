@@ -7071,6 +7071,9 @@ Every translation is marked to be checked by you.</value>
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Failed to load designer: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent was edited by hand (line {0}: {1}). The designer may change or remove this code.</value>
+  </data>
   <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
     <value>Suggested actions (Ctrl+.)</value>
   </data>

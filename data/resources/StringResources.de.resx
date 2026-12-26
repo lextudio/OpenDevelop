@@ -6740,6 +6740,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Der Designer konnte nicht geladen werden: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent wurde von Hand bearbeitet (Zeile {0}: {1}). Der Designer kann diesen Code ändern oder entfernen.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0}-Designhost wird gestartet…</value>
   </data>

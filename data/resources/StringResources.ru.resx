@@ -6728,6 +6728,9 @@
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Не удалось загрузить конструктор: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>Метод InitializeComponent изменён вручную (строка {0}: {1}). Конструктор может изменить или удалить этот код.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Запуск хоста конструктора {0}…</value>
   </data>

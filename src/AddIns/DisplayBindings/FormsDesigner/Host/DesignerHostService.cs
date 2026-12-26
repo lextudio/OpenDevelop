@@ -4232,6 +4232,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = "GPU frame readback is unavailable; showing the bounded software fallback frame." });
 		if (snapshotLoader?.InheritanceProblem is { } problem)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = problem, FileName = current?.DesignerFileName ?? "" });
+		// Only this one has a line. The message is the code found there; the IDE makes the sentence, in its language.
+		if (current != null && FindHandEdit() is { } edit)
+			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = edit.Code, Line = edit.Line, FileName = CurrentDesignerFile().FileName });
 		return new DesignerSessionState {
 			SessionId = current?.SessionId ?? sessionId ?? "",
 			DocumentId = current?.DocumentId ?? "",
@@ -4249,6 +4252,17 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Popups = rootControl == null ? [] : CapturePopupFrames(rootControl),
 			WindowChrome = DescribeWindowChrome(rootControl)
 		};
+	}
+
+	(string Text, (int Line, string Code)? Place) handEdit = ("", null);
+
+	/// <summary>Kept with the text it was found in: the state is asked for much more often than the text changes.</summary>
+	(int Line, string Code)? FindHandEdit()
+	{
+		var text = CurrentDesignerFile().Text;
+		if (handEdit.Text != text)
+			handEdit = (text, HandEdit.Find(text, IsVisualBasic));
+		return handEdit.Place;
 	}
 
 	/// <summary>The frame the root Form would have at run time, for the IDE to draw around the

@@ -6726,6 +6726,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Nie udało się załadować projektanta: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>Metoda InitializeComponent była edytowana ręcznie (wiersz {0}: {1}). Projektant może zmienić lub usunąć ten kod.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Uruchamianie hosta projektanta {0}…</value>
   </data>

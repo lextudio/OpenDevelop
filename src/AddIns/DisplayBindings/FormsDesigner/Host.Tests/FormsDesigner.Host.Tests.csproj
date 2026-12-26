@@ -11,6 +11,9 @@
 	<Compile Remove="CustomControl\**\*.cs" />
     <PackageReference Include="xunit.v3" />
     <Compile Include="..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
+    <Compile Include="..\Host\HandEdit.cs" Link="HandEdit.cs" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
     <ProjectReference Include="..\Remote\FormsDesigner.Remote.csproj" />
 	<ProjectReference Include="..\..\..\..\Main\Designer\Designer.Server\Designer.Server.csproj" />
 	<ProjectReference Include="..\..\..\..\Main\Designer\Designer.Shell\Designer.Shell.csproj" />

@@ -6726,6 +6726,9 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>A tervező betöltése sikertelen: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>Az InitializeComponent metódust kézzel módosították ({0}. sor: {1}). A tervező megváltoztathatja vagy eltávolíthatja ezt a kódot.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>A(z) {0} tervezőhost indítása…</value>
   </data>

@@ -6724,6 +6724,9 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Návrháře se nepodařilo načíst: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>Metoda InitializeComponent byla upravena ručně (řádek {0}: {1}). Návrhář může tento kód změnit nebo odebrat.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Spouští se hostitel návrháře {0}…</value>
   </data>

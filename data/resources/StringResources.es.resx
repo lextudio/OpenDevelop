@@ -6735,6 +6735,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Error al cargar el diseñador: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent se ha editado a mano (línea {0}: {1}). El diseñador puede cambiar o quitar este código.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Iniciando el host de diseño de {0}…</value>
   </data>

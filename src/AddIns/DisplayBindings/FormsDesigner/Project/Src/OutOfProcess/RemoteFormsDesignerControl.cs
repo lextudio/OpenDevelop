@@ -1157,7 +1157,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				StatusText = $"Rendered by {BackendName} design host ({frame.Width / dpiForStatus:0}×{frame.Height / dpiForStatus:0}).";
 			}
 			// What the host says about this file, for example why the controls of its base form are not shown.
-			var messages = String.Join(" ", (state.Diagnostics ?? new()).Where(item => !String.IsNullOrEmpty(item.FileName)).Select(item => item.Message));
+			var messages = String.Join(" ", (state.Diagnostics ?? new()).Where(item => !String.IsNullOrEmpty(item.FileName)).Select(item => item.Line == 0 ? item.Message
+				: String.Format(ResourceService.GetString("FormsDesigner.EditedByHand"), item.Line, item.Message)));
 			ShowStatusBar = messages.Length > 0;
 			if (ShowStatusBar)
 				StatusText = messages;

@@ -19,6 +19,9 @@
     <Compile Remove="CustomControl\**\*.cs" />
     <Compile Include="..\..\Host.Tests\*.cs" LinkBase="Shared" />
     <Compile Include="..\..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
+    <Compile Include="..\..\Host\HandEdit.cs" Link="HandEdit.cs" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

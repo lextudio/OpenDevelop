@@ -6728,6 +6728,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Tasarımcı yüklenemedi: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent elle düzenlenmiş (satır {0}: {1}). Tasarımcı bu kodu değiştirebilir veya kaldırabilir.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} tasarım ana bilgisayarı başlatılıyor…</value>
   </data>

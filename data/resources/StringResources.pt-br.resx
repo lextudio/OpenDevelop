@@ -6716,6 +6716,9 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Falha ao carregar o designer: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent foi editado manualmente (linha {0}: {1}). O designer pode alterar ou remover este código.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Iniciando o host de design {0}…</value>
   </data>

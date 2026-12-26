@@ -6730,6 +6730,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>디자이너를 로드하지 못했습니다: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent가 수동으로 편집되었습니다({0}번째 줄: {1}). 디자이너가 이 코드를 변경하거나 제거할 수 있습니다.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} 디자인 호스트를 시작하는 중…</value>
   </data>

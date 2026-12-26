@@ -6515,6 +6515,9 @@
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>載入設計工具失敗：{0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent 曾被手動編輯（第 {0} 行：{1}）。設計工具可能會變更或移除這段程式碼。</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>正在啟動 {0} 設計宿主…</value>
   </data>

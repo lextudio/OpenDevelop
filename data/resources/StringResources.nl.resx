@@ -6724,6 +6724,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>De designer kan niet worden geladen: {0}</value>
   </data>
+  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
+    <value>InitializeComponent is met de hand bewerkt (regel {0}: {1}). De designer kan deze code wijzigen of verwijderen.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Ontwerphost van {0} starten…</value>
   </data>
