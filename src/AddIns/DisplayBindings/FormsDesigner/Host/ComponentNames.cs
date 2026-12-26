@@ -39,7 +39,7 @@ static class ComponentNames
 		_ => false
 	};
 
-	static bool StandsAlone(SyntaxNode node) => node.Parent switch {
+	internal static bool StandsAlone(SyntaxNode node) => node.Parent switch {
 		MemberAccessExpressionSyntax access => access.Expression == node,
 		VbSyntax.MemberAccessExpressionSyntax access => access.Expression == node,
 		MemberBindingExpressionSyntax or QualifiedNameSyntax or AliasQualifiedNameSyntax or NameColonSyntax or NameEqualsSyntax => false,

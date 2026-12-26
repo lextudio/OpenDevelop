@@ -89,7 +89,7 @@ public sealed class ContainerDropTests
 		Assert.Equal((103, 43), Position(moved, "dragged"));
 
 		var edits = await client.FlushAsync(1, timeout.Token);
-		var text = edits.Files.Single(file => file.Kind == "Designer").Text;
+		var text = edits.Files.Single(file => file.Kind == "Designer").Text.WithoutSelf();
 		Assert.Contains($"table.Controls.Add(first, 1, 0){end}", text, StringComparison.Ordinal);
 		Assert.Contains($"table.Controls.Add(second, 0, 1){end}", text, StringComparison.Ordinal);
 		Assert.Contains($"first.Location = {create} System.Drawing.Point(103, 3){end}", text, StringComparison.Ordinal);

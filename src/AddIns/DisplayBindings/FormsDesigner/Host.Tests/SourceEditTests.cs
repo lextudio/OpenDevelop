@@ -34,7 +34,7 @@ public sealed class SourceEditTests
 	}
 
 	static async Task<string> TextAsync(FormsDesignerHostClient client, CancellationToken cancellation)
-		=> (await client.FlushAsync(1, cancellation)).Files.Single(file => file.Kind == "Designer").Text;
+		=> (await client.FlushAsync(1, cancellation)).Files.Single(file => file.Kind == "Designer").Text.WithoutSelf();
 
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task ANameOfTheUsersCode_IsNotGivenToAControl(bool vb)

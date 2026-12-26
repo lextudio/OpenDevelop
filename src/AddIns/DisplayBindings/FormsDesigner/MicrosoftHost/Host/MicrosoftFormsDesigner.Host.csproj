@@ -33,6 +33,7 @@
     <Compile Include="..\..\Host\DesignerHostService.Places.cs" Link="DesignerHostService.Places.cs" />
     <Compile Include="..\..\Host\PartProperty.cs" Link="PartProperty.cs" />
     <Compile Include="..\..\Host\SourceUrl.cs" Link="SourceUrl.cs" />
+    <Compile Include="..\..\Host\StatementStyle.cs" Link="StatementStyle.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Localization.cs" Link="DesignerHostService.Localization.cs" />
     <Compile Include="..\..\Host\DesignerControlPainter.cs" Link="DesignerControlPainter.cs" />
     <Compile Include="..\..\Host\DesignerImagePainter.cs" Link="DesignerImagePainter.cs" />

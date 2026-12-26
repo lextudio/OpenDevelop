@@ -115,7 +115,7 @@ sealed partial class DesignerHostService
 		|| trivia.IsKind(Vb.SyntaxKind.CommentTrivia));
 
 	/// <summary>What the statement sets, hooks up or calls, as it is written.</summary>
-	static string TargetOf(SyntaxNode statement) => statement switch {
+	internal static string TargetOf(SyntaxNode statement) => statement switch {
 		ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } => set.Left.ToString(),
 		ExpressionStatementSyntax { Expression: InvocationExpressionSyntax call } => call.Expression.ToString(),
 		VbSyntax.AssignmentStatementSyntax set => set.Left.ToString(),

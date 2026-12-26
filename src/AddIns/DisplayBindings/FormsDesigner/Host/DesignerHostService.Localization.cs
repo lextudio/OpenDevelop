@@ -65,7 +65,7 @@ sealed partial class DesignerHostService
 		_ => false
 	});
 
-	static List<SyntaxNode> StatementsOf(SyntaxNode? method) => method switch {
+	internal static List<SyntaxNode> StatementsOf(SyntaxNode? method) => method switch {
 		MethodDeclarationSyntax { Body: { } body } => body.Statements.ToList<SyntaxNode>(),
 		VbSyntax.MethodBlockSyntax block => block.Statements.ToList<SyntaxNode>(),
 		_ => []

@@ -96,7 +96,7 @@ public sealed class DesignerSourceLayoutTests
 		Assert.StartsWith(WithEol(CSharpDisposeAndRegion, eol), text, StringComparison.Ordinal);
 		AssertLineEndings(text, eol);
 		// The body is laid out with the file's tabs, one level inside the method.
-		Assert.Contains(eol + "\t\t\tlabel1 = new System.Windows.Forms.Label();" + eol, text, StringComparison.Ordinal);
+		Assert.Contains(eol + "\t\t\tthis.label1 = new System.Windows.Forms.Label();" + eol, text, StringComparison.Ordinal);
 		Assert.DoesNotContain(text.Split(eol), line => line.StartsWith(' '));
 		// Deleting button1 removed the first field after #endregion without losing the directive,
 		// and the new field sits after #endregion with its siblings' indentation.
@@ -160,7 +160,7 @@ public sealed class DesignerSourceLayoutTests
 			""" + primaryTail, "\n"), source);
 		var designer = DesignerText(edits);
 		Assert.StartsWith(WithEol(CSharpDisposeAndRegion, "\n"), designer, StringComparison.Ordinal);
-		Assert.Contains("\t\t\tbutton1.Click += button1_Click;\n", designer, StringComparison.Ordinal);
+		Assert.Contains("\t\t\tthis.button1.Click += this.button1_Click;\n", designer, StringComparison.Ordinal);
 	}
 
 	const string VisualBasicHead = """
@@ -226,7 +226,7 @@ public sealed class DesignerSourceLayoutTests
 
 		Assert.StartsWith(WithEol(VisualBasicHead, "\n"), text, StringComparison.Ordinal);
 		AssertLineEndings(text, "\n");
-		Assert.Contains("\n        Label1 = New System.Windows.Forms.Label()\n", text, StringComparison.Ordinal);
+		Assert.Contains("\n        Me.Label1 = New System.Windows.Forms.Label()\n", text, StringComparison.Ordinal);
 		Assert.EndsWith(WithEol("""
 			    End Sub
 

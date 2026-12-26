@@ -164,7 +164,7 @@ public sealed class NestedPanelTests
 	}
 
 	static async Task<string> SourceAsync(FormsDesignerHostClient client, long version, CancellationToken cancellationToken)
-		=> (await client.FlushAsync(version, cancellationToken)).Files.Single(file => file.Kind == "Designer").Text;
+		=> (await client.FlushAsync(version, cancellationToken)).Files.Single(file => file.Kind == "Designer").Text.WithoutSelf();
 
 	static DesignerComponentInfo Component(DesignerSessionState state, string name) => state.Components.Single(item => item.Name == name);
 

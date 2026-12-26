@@ -87,7 +87,7 @@ public sealed class ProjectResourceTests
 		Assert.True(state.Accepted, state.Error);
 		state = await client.SetPropertyAsync(state.Version, "box", "Visible", "False", timeout.Token);
 		Assert.True(state.Accepted, state.Error);
-		var written = (await client.FlushAsync(state.Version, timeout.Token)).Files[1].Text;
+		var written = (await client.FlushAsync(state.Version, timeout.Token)).Files[1].Text.WithoutSelf();
 		// The designer writes the names without this or Me.
 		Assert.Contains(binding.Replace("        " + me, "        "), written);
 	}

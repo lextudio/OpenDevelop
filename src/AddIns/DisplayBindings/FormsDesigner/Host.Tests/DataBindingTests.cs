@@ -49,7 +49,7 @@ public sealed class DataBindingTests
 		public Task<DesignerSessionState> Open(DesignerDocumentSnapshot snapshot) => Keep(client.OpenAsync(snapshot, cancellation));
 		public Task<DesignerSessionState> SetProperty(string element, string property, string value) => Keep(client.SetPropertyAsync(version, element, property, value, cancellation));
 		public Task<DesignerSessionState> ResetProperty(string element, string property) => Keep(client.ResetPropertyAsync(version, element, property, cancellation));
-		public async Task<string> Text() => (await client.FlushAsync(version, cancellation)).Files.Single(file => file.Kind == "Designer").Text;
+		public async Task<string> Text() => (await client.FlushAsync(version, cancellation)).Files.Single(file => file.Kind == "Designer").Text.WithoutSelf();
 		public void Dispose() => client.Dispose();
 
 		async Task<DesignerSessionState> Keep(Task<DesignerSessionState> call)

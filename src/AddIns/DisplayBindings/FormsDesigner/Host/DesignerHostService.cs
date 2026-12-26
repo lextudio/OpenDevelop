@@ -146,7 +146,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			&& shown.PrimaryFileName == next.PrimaryFileName && shown.DesignerFileName == next.DesignerFileName && shown.Language == next.Language
 			&& shown.Files.Count == next.Files.Count && shown.Files.Zip(next.Files).All(pair => pair.First.FileName == pair.Second.FileName
 				&& pair.First.Kind == pair.Second.Kind && pair.First.Base64 == pair.Second.Base64
-				&& (pair.First.Text == pair.Second.Text || pair.First.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase)))
+				&& (pair.First.Text == pair.Second.Text || IsDesignerFile(pair.First) && flushed == (pair.First.Text, designerText.Given)
+					|| pair.First.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase)))
 			&& surfaceAssemblies.SequenceEqual(AssembliesOf(next))
 			&& InheritedForm.IsSameClass(shown, next, IsVisualBasic, className);
 
@@ -157,23 +158,29 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureOwnSession(sessionId, documentId);
 		if (current is null || current.Version != baseVersion)
 			throw new InvalidOperationException("Cannot flush a stale or unopened document baseVersion.");
-		foreach (var file in current.Files.Where(item => IsDesignerFile(item) && item.Text != designerText.TakenIn)) {
-			// Only there: a form in one file also has the user's code, where "this.name = name" needs its "this".
-			if (IsVisualBasic) {
-				var vbRoot = Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-				if (InitializeComponentOfVisualBasic(vbRoot) is { } vbMethod)
-					file.Text = vbRoot.ReplaceNode(vbMethod, new MeQualifierRewriter().Visit(vbMethod)!).ToFullString();
-			} else {
-				var root = CSharpSyntaxTree.ParseText(file.Text).GetRoot();
-				if (InitializeComponentOf(root) is { } method)
-					file.Text = root.ReplaceNode(method, new ThisQualifierRewriter().Visit(method)!).ToFullString();
-			}
-		}
-		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion,
+		var files = current.Files
 			// The values of the project's resources only came along to be read.
-			Files = current.Files.Where(file => file.Kind != SnapshotDesignerLoader.ProjectResourceKind)
-				.Select(file => IsDesignerFile(file) && file.Text == designerText.TakenIn
-					? new DesignerSourceFileSnapshot { FileName = file.FileName, Kind = file.Kind, Text = designerText.Given, Base64 = file.Base64 } : file).ToList() };
+			.Where(file => file.Kind != SnapshotDesignerLoader.ProjectResourceKind)
+			.Select(file => IsDesignerFile(file)
+				? new DesignerSourceFileSnapshot { FileName = file.FileName, Kind = file.Kind, Text = InStyleOfFile(file.Text), Base64 = file.Base64 } : file).ToList();
+		if (files.FirstOrDefault(IsDesignerFile) is { } designer) flushed = (CurrentDesignerFile().Text, designer.Text);
+		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion, Files = files };
+	}
+
+	/// <summary>The designer file as the last flush found it and as it gave it to the IDE, which soon sends it back.</summary>
+	(string Text, string Given)? flushed;
+
+	/// <summary>The edited designer file with everything that was not edited as it is in the file of the IDE.</summary>
+	string InStyleOfFile(string text)
+	{
+		if (text == designerText.TakenIn) return designerText.Given;
+		var root = ParseDesignerSource(text);
+		if (InitializeComponent(root) is not { } edited || InitializeComponent(ParseDesignerSource(designerText.TakenIn)) is not { } takenIn
+			|| InitializeComponent(ParseDesignerSource(designerText.Given)) is not { } given) return text;
+		var members = UsedNames();
+		var form = GetHost().RootComponent.GetType();
+		return new StatementStyle(members.Contains, name => form.GetMember(name, BindingFlags.Public | BindingFlags.NonPublic
+			| BindingFlags.Instance | (IsVisualBasic ? BindingFlags.IgnoreCase : 0)).Length > 0).Apply(given, takenIn, edited, root);
 	}
 
 	/// <summary>Pushes the parent's selection into the child's REAL ISelectionService and returns a
@@ -3355,7 +3362,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		file.Text = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 	}
 
-	static string NormalizeTarget(string target) => target.StartsWith("this.", StringComparison.Ordinal) ? target[5..]
+	internal static string NormalizeTarget(string target) => target.StartsWith("this.", StringComparison.Ordinal) ? target[5..]
 		: target.StartsWith("Me.", StringComparison.Ordinal) ? target[3..] : target;
 
 	static string PropertyTarget(string elementId, string propertyName, bool isRootComponent)

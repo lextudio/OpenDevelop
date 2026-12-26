@@ -2736,7 +2736,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains(eventBound.Components.Single(item => item.Name == "button1").Events,
 			item => item.Name == "Click" && item.Handler == "button1_Click");
 		var eventFiles = await client.FlushAsync(7, timeout.Token);
-		Assert.Contains("button1.Click += button1_Click;", eventFiles.Files.Single(item => item.Kind == "Designer").Text, StringComparison.Ordinal);
+		Assert.Contains("button1.Click += button1_Click;", DesignerText(eventFiles), StringComparison.Ordinal);
 		Assert.Contains("private void button1_Click(System.Object sender, System.EventArgs e)", eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 		var eventCleared = await client.SetEventAsync(7, "button1", "Click", "", timeout.Token);
 		Assert.Contains(eventCleared.Components.Single(item => item.Name == "button1").Events,
@@ -3920,7 +3920,7 @@ public sealed class FormsDesignerHostClientTests
 
 		var flushed = await client.FlushAsync(1, timeout.Token);
 		Assert.Contains("toolStripButton1.Click += toolStripButton1_Click;",
-			flushed.Files.Single(item => item.Kind == "Designer").Text, StringComparison.Ordinal);
+			DesignerText(flushed), StringComparison.Ordinal);
 		Assert.Contains("private void toolStripButton1_Click(System.Object sender, System.EventArgs e)",
 			flushed.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 	}
@@ -4532,7 +4532,7 @@ public sealed class FormsDesignerHostClientTests
 			await Task.Delay(25, wait.Token);
 	}
 
-	static string DesignerText(DesignerEditSet edits) => edits.Files.Single(item => item.Kind == "Designer").Text;
+	static string DesignerText(DesignerEditSet edits) => edits.Files.Single(item => item.Kind == "Designer").Text.WithoutSelf();
 
 	static DesignerElementNode? FindTreeNode(DesignerElementNode node, string name)
 	{
@@ -4571,7 +4571,6 @@ public sealed class FormsDesignerHostClientTests
 		var openedButton = Assert.Single(opened.Components, component => component.Name == "button1");
 		Assert.Contains(openedButton.Events, item => item.Name == "Click" && item.HandlerTypeName == "System.EventHandler");
 
-		// Flush normalizes the VB Me. qualifiers away, like the C# this. pass.
 		Assert.Contains("button1.Text = \"button1\"", DesignerText(await client.FlushAsync(7, timeout.Token)),
 			StringComparison.Ordinal);
 		var rootText = await client.SetPropertyAsync(7, "Form1", "Text", "root caption", timeout.Token);
@@ -4632,7 +4631,7 @@ public sealed class FormsDesignerHostClientTests
 			item => item.Name == "Click" && item.Handler == "button1_Click");
 		var eventFiles = await client.FlushAsync(7, timeout.Token);
 		Assert.Contains("AddHandler button1.Click, AddressOf button1_Click",
-			eventFiles.Files.Single(item => item.Kind == "Designer").Text, StringComparison.Ordinal);
+			DesignerText(eventFiles), StringComparison.Ordinal);
 		Assert.Contains("Private Sub button1_Click(sender As System.Object, e As System.EventArgs)",
 			eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 		var eventCleared = await client.SetEventAsync(7, "button1", "Click", "", timeout.Token);

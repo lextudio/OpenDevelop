@@ -30,7 +30,7 @@ public sealed class ComponentNameTests
 	static async Task<(string Designer, string Code)> TextsAsync(FormsDesignerHostClient client, CancellationToken cancellation)
 	{
 		var files = (await client.FlushAsync(1, cancellation)).Files;
-		return (files.Single(file => file.Kind == "Designer").Text, files.Single(file => file.Kind == "Source").Text);
+		return (files.Single(file => file.Kind == "Designer").Text.WithoutSelf(), files.Single(file => file.Kind == "Source").Text);
 	}
 
 	static readonly (string, string)[] Fields = { ("Value", "TextBox"), ("Image", "PictureBox"), ("number1", "NumericUpDown"), ("button1", "Button") };
