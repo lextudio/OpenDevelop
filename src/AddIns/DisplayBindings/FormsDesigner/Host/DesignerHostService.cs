@@ -2424,15 +2424,17 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.Select(name => host.Container.Components[name] as Control
 				?? throw new ArgumentException("Control not found: " + name, nameof(elementIds)))
 			.Where(control => control != host.RootComponent).ToArray();
+		// A control moves with its container.
+		if (operation == "move") controls = controls.Where(control => !controls.Any(other => other != control && other.Contains(control))).ToArray();
 		if (controls.Length == 0) return CurrentState(baseVersion);
 		foreach (var control in controls)
 			RefuseLocalized(control, "Location", "Size", "Bounds", "ClientSize");
-		if (controls.Select(control => control.Parent).Distinct().Count() != 1)
+		if (operation != "move" && controls.Select(control => control.Parent).Distinct().Count() != 1)
 			throw new InvalidOperationException("Layout commands require controls with the same parent.");
 		var primary = controls[0];
 		using (var transaction = host.CreateTransaction("Remote layout " + operation)) {
 				switch (operation) {
-				case "move": foreach (var item in controls) item.Location = new Point(Math.Max(0, item.Left + deltaX), Math.Max(0, item.Top + deltaY)); break;
+				case "move": foreach (var item in controls) item.Location = new Point(item.Left + deltaX, item.Top + deltaY); break;
 				case "align-left": foreach (var item in controls.Skip(1)) item.Left = primary.Left; break;
 				case "align-right": foreach (var item in controls.Skip(1)) item.Left = primary.Right - item.Width; break;
 				case "align-top": foreach (var item in controls.Skip(1)) item.Top = primary.Top; break;
@@ -2442,8 +2444,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 				case "same-size": foreach (var item in controls.Skip(1)) item.Size = primary.Size; break;
 				case "same-width": foreach (var item in controls.Skip(1)) item.Width = primary.Width; break;
 				case "same-height": foreach (var item in controls.Skip(1)) item.Height = primary.Height; break;
-				case "center-horizontal": foreach (var item in controls) item.Left = Math.Max(0, (item.Parent!.ClientSize.Width - item.Width) / 2); break;
-				case "center-vertical": foreach (var item in controls) item.Top = Math.Max(0, (item.Parent!.ClientSize.Height - item.Height) / 2); break;
+				case "center-horizontal": CenterTogether(controls, true); break;
+				case "center-vertical": CenterTogether(controls, false); break;
+				case "align-to-grid": foreach (var item in controls) item.Location = new Point(Snap(item.Left), Snap(item.Top)); break;
+				case "size-to-grid": foreach (var item in controls) item.Size = new Size(Math.Max(8, Snap(item.Width)), Math.Max(8, Snap(item.Height))); break;
+				// Both at once, which an older IDE asks for.
 				case "snap-grid": foreach (var item in controls) item.Bounds = new Rectangle(Snap(item.Left), Snap(item.Top), Math.Max(8, Snap(item.Width)), Math.Max(8, Snap(item.Height))); break;
 				case "horizontal-space-equal": SpaceEqually(controls, true); break;
 				case "vertical-space-equal": SpaceEqually(controls, false); break;
@@ -2969,16 +2974,30 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 	}
 
+	/// <summary>Centers what the controls take up together, so that they keep their distances.</summary>
+	static void CenterTogether(Control[] controls, bool horizontal)
+	{
+		var size = controls[0].Parent!.ClientSize;
+		if (horizontal) {
+			var shift = (size.Width - controls.Max(item => item.Right) - controls.Min(item => item.Left)) / 2;
+			foreach (var item in controls) item.Left += shift;
+		} else {
+			var shift = (size.Height - controls.Max(item => item.Bottom) - controls.Min(item => item.Top)) / 2;
+			foreach (var item in controls) item.Top += shift;
+		}
+	}
+
 	static void AdjustSpacing(Control[] controls, bool horizontal, int delta, bool concatenate)
 	{
 		if (controls.Length < 2) return;
 		var ordered = horizontal ? controls.OrderBy(item => item.Left).ToArray() : controls.OrderBy(item => item.Top).ToArray();
+		// All gaps first: they are those between the controls before any of them moves.
+		var gaps = ordered.Skip(1).Select((item, index) => concatenate ? 0
+			: Math.Max(0, (horizontal ? item.Left - ordered[index].Right : item.Top - ordered[index].Bottom) + delta)).ToArray();
 		var cursor = horizontal ? ordered[0].Right : ordered[0].Bottom;
 		for (var index = 1; index < ordered.Length; index++) {
-			var previousEdge = horizontal ? ordered[index - 1].Right : ordered[index - 1].Bottom;
-			var currentStart = horizontal ? ordered[index].Left : ordered[index].Top;
-			var gap = concatenate ? 0 : Math.Max(0, currentStart - previousEdge + delta);
-			if (horizontal) ordered[index].Left = cursor + gap; else ordered[index].Top = cursor + gap;
+			var start = cursor + gaps[index - 1];
+			if (horizontal) ordered[index].Left = start; else ordered[index].Top = start;
 			cursor = horizontal ? ordered[index].Right : ordered[index].Bottom;
 		}
 	}

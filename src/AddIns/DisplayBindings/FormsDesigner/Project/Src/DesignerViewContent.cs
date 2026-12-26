@@ -586,27 +586,7 @@ namespace ICSharpCode.FormsDesigner
 		internal async System.Threading.Tasks.Task<bool> TryExecuteRemoteLayoutAsync(CommandID command)
 		{
 			if (!IsRemoteDesignerLoaded) return false;
-			string operation = null;
-			if (command.Equals(StandardCommands.AlignToGrid) || command.Equals(StandardCommands.SizeToGrid)) operation = "snap-grid";
-			else if (command.Equals(StandardCommands.AlignLeft)) operation = "align-left";
-			else if (command.Equals(StandardCommands.AlignRight)) operation = "align-right";
-			else if (command.Equals(StandardCommands.AlignTop)) operation = "align-top";
-			else if (command.Equals(StandardCommands.AlignBottom)) operation = "align-bottom";
-			else if (command.Equals(StandardCommands.AlignHorizontalCenters)) operation = "align-horizontal-centers";
-			else if (command.Equals(StandardCommands.AlignVerticalCenters)) operation = "align-vertical-centers";
-			else if (command.Equals(StandardCommands.SizeToControl)) operation = "same-size";
-			else if (command.Equals(StandardCommands.SizeToControlWidth)) operation = "same-width";
-			else if (command.Equals(StandardCommands.SizeToControlHeight)) operation = "same-height";
-			else if (command.Equals(StandardCommands.CenterHorizontally)) operation = "center-horizontal";
-			else if (command.Equals(StandardCommands.CenterVertically)) operation = "center-vertical";
-			else if (command.Equals(StandardCommands.HorizSpaceMakeEqual)) operation = "horizontal-space-equal";
-			else if (command.Equals(StandardCommands.HorizSpaceIncrease)) operation = "horizontal-space-increase";
-			else if (command.Equals(StandardCommands.HorizSpaceDecrease)) operation = "horizontal-space-decrease";
-			else if (command.Equals(StandardCommands.HorizSpaceConcatenate)) operation = "horizontal-space-concatenate";
-			else if (command.Equals(StandardCommands.VertSpaceMakeEqual)) operation = "vertical-space-equal";
-			else if (command.Equals(StandardCommands.VertSpaceIncrease)) operation = "vertical-space-increase";
-			else if (command.Equals(StandardCommands.VertSpaceDecrease)) operation = "vertical-space-decrease";
-			else if (command.Equals(StandardCommands.VertSpaceConcatenate)) operation = "vertical-space-concatenate";
+			var operation = LayoutOperations.Of(command);
 			if (operation == null) return false;
 			var candidates = remoteControl.SelectedComponentNames
 				.Where(name => !remoteControl.IsLocked(name)
@@ -656,12 +636,10 @@ namespace ICSharpCode.FormsDesigner
 			var candidates = remoteControl.SelectedComponentNames
 				.Where(name => !remoteControl.IsLocked(name))
 				.Select(name => state.Components.FirstOrDefault(item => item.Name == name))
-				.Where(item => item != null && !String.IsNullOrEmpty(item.Parent)).ToArray();
+				.Where(item => item != null && item.IsControl && !String.IsNullOrEmpty(item.Parent)).ToArray();
 			if (candidates.Length == 0) return System.Threading.Tasks.Task.CompletedTask;
-			var selected = new HashSet<string>(candidates.Select(item => item.Name), StringComparer.Ordinal);
-			var roots = candidates.Where(item => !selected.Contains(item.Parent)).ToArray();
-			var parent = roots[0].Parent;
-			var names = roots.Where(item => item.Parent == parent).Select(item => item.Name).ToArray();
+			// The host moves a control whose container moves too only once.
+			var names = candidates.Select(item => item.Name).ToArray();
 			return ExecuteRemoteEditAsync(() => remoteClient.ApplyLayoutAsync(remoteDocumentVersion, "move", names, deltaX, deltaY,
 				System.Threading.CancellationToken.None));
 		}

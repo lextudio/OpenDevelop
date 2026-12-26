@@ -489,10 +489,10 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 
 		static CommandID AlignCommand(string mode) => mode switch {
 			"left" => StandardCommands.AlignLeft,
-			"center" or "horizontal-centers" => StandardCommands.AlignHorizontalCenters,
+			"center" or "vertical-centers" => StandardCommands.AlignVerticalCenters,
 			"right" => StandardCommands.AlignRight,
 			"top" => StandardCommands.AlignTop,
-			"middle" or "vertical-centers" => StandardCommands.AlignVerticalCenters,
+			"middle" or "horizontal-centers" => StandardCommands.AlignHorizontalCenters,
 			"bottom" => StandardCommands.AlignBottom,
 			_ => null
 		};

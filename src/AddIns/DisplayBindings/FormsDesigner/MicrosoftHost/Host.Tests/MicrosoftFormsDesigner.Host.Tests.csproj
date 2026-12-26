@@ -18,6 +18,7 @@
          default **/*.cs glob would pull its sources and generated files in here. -->
     <Compile Remove="CustomControl\**\*.cs" />
     <Compile Include="..\..\Host.Tests\*.cs" LinkBase="Shared" />
+    <Compile Include="..\..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
