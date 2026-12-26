@@ -106,6 +106,18 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
+			if (!DocumentationFile.IsChanged)
+				return true;
+			if (!DocumentationFile.Save(project, configuration, platform))
+				return false;
+			// An SDK sets the file name, or drops it, as GenerateDocumentationFile says; that has to agree with the page then.
+			bool wanted = DocumentationFile.Value.Length > 0;
+			string evaluated = project.GetEvaluatedProperties(configuration, platform, null, new[] { "DocumentationFile" })["DocumentationFile"].Value;
+			if (wanted == string.IsNullOrEmpty(evaluated)) {
+				project.GetProperty(configuration, platform, "GenerateDocumentationFile", out PropertyStorageLocations location);
+				project.SetProperty(configuration, platform, "GenerateDocumentationFile", wanted ? "true" : "false",
+				                    location == PropertyStorageLocations.Unknown ? DocumentationFile.Location : location, true);
+			}
 			return true;
 		}
 			

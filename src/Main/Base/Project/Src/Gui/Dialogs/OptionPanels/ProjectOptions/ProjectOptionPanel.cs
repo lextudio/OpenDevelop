@@ -434,8 +434,34 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				project.SetProperty(configuration, platform, propertyName, newValue, location, treatPropertyValueAsLiteral);
 				savedValue = val;
 				savedLocation = location;
-				isInProject = newValue != null;
+				isInProject = newValue != null || typeof(T) == typeof(string) && ClearImportedValue(project, configuration, platform);
 				return true;
+			}
+
+			/// <summary>
+			/// A cleared property that an imported file sets is not empty once the project says nothing about it: the project has to
+			/// say that it is empty. Where that does not help, because a target fills in an empty property (such as the assembly
+			/// name), nothing is written.
+			/// </summary>
+			/// <returns>Whether the project sets the property.</returns>
+			bool ClearImportedValue(MSBuildBasedProject project, string configuration, string platform)
+			{
+				string Evaluate() => project.GetEvaluatedProperties(configuration, platform, null, new[] { propertyName })[propertyName].Value;
+				// SetProperty does not find a property that an imported file sets again.
+				void Remove() => project.SetPropertyIn(location.HasFlag(PropertyStorageLocations.ConfigurationSpecific) ? configuration : null,
+				                                       location.HasFlag(PropertyStorageLocations.PlatformSpecific) ? platform : null,
+				                                       propertyName, null, location.HasFlag(PropertyStorageLocations.UserFile), treatPropertyValueAsLiteral);
+				if (string.IsNullOrEmpty(Evaluate()))
+					return false;
+				Remove();
+				string imported = Evaluate();
+				if (string.IsNullOrEmpty(imported))
+					return false;
+				project.SetProperty(configuration, platform, propertyName, string.Empty, location, treatPropertyValueAsLiteral);
+				if (Evaluate() != imported)
+					return true;
+				Remove();
+				return false;
 			}
 		}
 		#endregion
