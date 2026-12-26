@@ -161,7 +161,8 @@
 							TextWrapping="Wrap"
 							TextTrimming="CharacterEllipsis"/>
 					</StackPanel>
-					<StackPanel Grid.Row="1" Margin="2,2,2,2" Orientation="Horizontal">
+					<!-- Wraps: the buttons of a selected add-in are wider than the list at the default width. -->
+					<WrapPanel Grid.Row="1" Margin="2,2,2,2">
 						<Button
 							x:Name="addPackageButton"
 							Content="{od:Localize AddInManager.ActionInstall}"
@@ -205,7 +206,7 @@
 							Content="{od:Localize AddInManager.ActionCancelDeinstallation}"
 							Command="{Binding Path=CancelUninstallationCommand}"
 							Style="{StaticResource addInListButtonStyle}"/>
-					</StackPanel>
+					</WrapPanel>
 				</Grid>
 			</Grid>
 			
