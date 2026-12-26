@@ -11780,6 +11780,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Kaynağın adı:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' bir yöntem adı olamaz.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>'{0}' yöntemi oluşturulamıyor: '{1}' için arka plan kod sınıfı yok.</value>
   </data>

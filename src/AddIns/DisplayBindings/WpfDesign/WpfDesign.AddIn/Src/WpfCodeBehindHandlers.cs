@@ -159,6 +159,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 				var codePaths = fSharp
 					? project!.Items.OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile).Select(item => item.FileName.ToString()).Where(IsFSharp)
 					: new[] { xamlPath + ".cs", xamlPath + ".vb" };
+				if (!IsMethodName(handlerName, fSharp ? ".fs" : File.Exists(xamlPath + ".vb") ? ".vb" : ".cs"))
+					throw new InvalidOperationException(string.Format(DesignerText.Get("Designer.EventHandler.InvalidName", "'{0}' cannot be the name of a method."), handlerName));
+				if (!fSharp && project != null && FindInOtherPart(project, xamlPath, FullClassNameOf(xamlText), handlerName) is { } other)
+					return other;
 				foreach (var codePath in codePaths.Where(File.Exists)) {
 					var before = ReadSource(codePath, out var hasBom);
 					var updated = AddHandlerTo(codePath, before, className, handlerName, argsType, out var line);
@@ -175,6 +179,55 @@ namespace ICSharpCode.WpfDesign.AddIn
 			} catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
 				throw new InvalidOperationException(string.Format(DesignerText.Get("Designer.EventHandler.NotWritten", "The method '{0}' cannot be created: {1}"), handlerName, exception.Message), exception);
 			}
+		}
+
+		// F# has no parser here that knows its keywords and the words it reserves.
+		static readonly string[] FSharpKeywords = ("abstract and as assert atomic base begin break checked class component const constraint constructor continue default "
+			+ "delegate do done downcast downto elif else end event exception extern external false finally fixed for fun function global if in include "
+			+ "inherit inline interface internal lazy let match member mixin mod module mutable namespace new not null object of open or override "
+			+ "parallel private process protected public pure rec return sealed select sig static struct tailcall then to trait true try type "
+			+ "upcast use val virtual void when while with yield land lor lxor lsl lsr asr").Split(' ');
+
+		/// <summary>Whether a method can have the name in the language of the files with the extension <paramref name="language"/>.</summary>
+		public static bool IsMethodName(string name, string language) => language switch {
+			".vb" => Microsoft.CodeAnalysis.VisualBasic.SyntaxFacts.IsValidIdentifier(name)
+				&& Microsoft.CodeAnalysis.VisualBasic.SyntaxFacts.GetKeywordKind(name) == Microsoft.CodeAnalysis.VisualBasic.SyntaxKind.None,
+			".fs" => SyntaxFacts.IsValidIdentifier(name) && !FSharpKeywords.Contains(name),
+			_ => SyntaxFacts.IsValidIdentifier(name) && SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None
+		};
+
+		/// <summary>The method in another file of the partial class, where a second one of its name would not compile.</summary>
+		static HandlerResult? FindInOtherPart(IProject project, string xamlPath, string? fullClassName, string handlerName)
+		{
+			if (fullClassName == null)
+				return null;
+			foreach (var path in project.Items.OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile).Select(item => item.FileName.ToString())) {
+				if (path.StartsWith(xamlPath + ".", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+					continue;
+				var source = ReadSource(path, out _);
+				if (source.Contains(handlerName, StringComparison.OrdinalIgnoreCase) && FindHandler(path, source, fullClassName, handlerName) is var line and > 0)
+					return new HandlerResult(path, line, null);
+			}
+			return null;
+		}
+
+		/// <summary>The 1-based line of the method in a part of the class, or 0. The namespace counts in C# only: a VB file does not
+		/// say the root namespace of its project.</summary>
+		public static int FindHandler(string codePath, string source, string fullClassName, string handlerName)
+		{
+			SyntaxNode? method = null;
+			if (codePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+				method = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.ValueText == handlerName
+					&& string.Join(".", m.Ancestors().Reverse().Select(a => a switch {
+						BaseNamespaceDeclarationSyntax n => n.Name.ToString(),
+						TypeDeclarationSyntax t => t.Identifier.ValueText,
+						_ => null
+					}).Where(part => part != null)) == fullClassName);
+			else if (codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase))
+				method = VisualBasicSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m =>
+					string.Equals(m.SubOrFunctionStatement.Identifier.ValueText, handlerName, StringComparison.OrdinalIgnoreCase)
+					&& m.Parent is VBSyntax.ClassBlockSyntax c && string.Equals(c.ClassStatement.Identifier.ValueText, fullClassName.Split('.').Last(), StringComparison.OrdinalIgnoreCase));
+			return method == null ? 0 : method.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 		}
 
 		static bool IsFSharp(string codePath) => codePath.EndsWith(".fs", StringComparison.OrdinalIgnoreCase);

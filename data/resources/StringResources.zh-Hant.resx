@@ -11566,6 +11566,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>資源名稱:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>「{0}」不能用作方法名稱。</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>無法建立方法「{0}」：「{1}」沒有程式碼後置類別。</value>
   </data>

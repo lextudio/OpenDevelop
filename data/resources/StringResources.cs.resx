@@ -11766,6 +11766,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Název prostředku:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>„{0}“ nemůže být názvem metody.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Metodu „{0}“ nelze vytvořit: „{1}“ nemá třídu s kódem na pozadí.</value>
   </data>

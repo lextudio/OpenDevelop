@@ -12003,6 +12003,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Numele resursei:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>„{0}” nu poate fi numele unei metode.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Metoda „{0}” nu poate fi creată: „{1}” nu are o clasă code-behind.</value>
   </data>

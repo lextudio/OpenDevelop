@@ -11778,6 +11778,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Naam van de resource:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' kan niet de naam van een methode zijn.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>De methode '{0}' kan niet worden gemaakt: '{1}' heeft geen code-behind-klasse.</value>
   </data>

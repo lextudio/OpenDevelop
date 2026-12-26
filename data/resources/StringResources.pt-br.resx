@@ -11757,6 +11757,9 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nome do recurso:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' não pode ser o nome de um método.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Não é possível criar o método '{0}': '{1}' não tem uma classe code-behind.</value>
   </data>

@@ -11778,6 +11778,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>리소스 이름:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}'은(는) 메서드 이름으로 사용할 수 없습니다.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>'{0}' 메서드를 만들 수 없습니다. '{1}'에 코드 숨김 클래스가 없습니다.</value>
   </data>

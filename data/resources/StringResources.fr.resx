@@ -11765,6 +11765,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nom de la ressource :</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>« {0} » ne peut pas être le nom d'une méthode.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Impossible de créer la méthode « {0} » : « {1} » n’a pas de classe code-behind.</value>
   </data>

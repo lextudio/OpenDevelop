@@ -11775,6 +11775,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Имя ресурса:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>«{0}» не может быть именем метода.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Не удаётся создать метод «{0}»: у «{1}» нет класса кода программной части.</value>
   </data>

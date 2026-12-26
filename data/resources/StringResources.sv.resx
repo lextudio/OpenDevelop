@@ -11782,6 +11782,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Resursens namn:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' kan inte vara namnet på en metod.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Metoden ”{0}” kan inte skapas: ”{1}” har ingen code-behind-klass.</value>
   </data>

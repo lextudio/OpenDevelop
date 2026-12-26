@@ -41,6 +41,25 @@ public sealed class WpfCodeBehindHandlersTests
 		Assert.Contains("public MainWindow()   {   InitializeComponent();   }", updated, StringComparison.Ordinal);
 	}
 
+	[Theory]
+	[InlineData("Part.cs", "namespace sample;\npartial class MainWindow {\n void Go() { } }", 3)]
+	[InlineData("Part.cs", "namespace sample.Other { partial class MainWindow { void Go() { } } }", 0)]
+	[InlineData("Part.cs", "namespace sample; class Helper { void Go() { } }", 0)]
+	[InlineData("Part.vb", "Partial Class MainWindow\n Sub go()\n End Sub\nEnd Class", 2)]
+	public void FindsTheHandlerInAnotherPartOfTheClass(string file, string source, int line)
+		=> Assert.Equal(line, WpfCodeBehindHandlers.FindHandler(file, source, "sample.MainWindow", "Go"));
+
+	[Theory]
+	[InlineData("ok_Click", ".cs", true)]
+	[InlineData("1st", ".cs", false)]
+	[InlineData("class", ".cs", false)]
+	[InlineData("Class", ".cs", true)]
+	[InlineData("class", ".vb", false)]
+	[InlineData("member", ".cs", true)]
+	[InlineData("member", ".fs", false)]
+	public void KnowsTheNamesAMethodCanHave(string name, string language, bool valid)
+		=> Assert.Equal(valid, WpfCodeBehindHandlers.IsMethodName(name, language));
+
 	[Fact]
 	public void AnExistingHandlerIsFoundNotDuplicated()
 	{

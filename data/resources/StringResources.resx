@@ -12336,6 +12336,9 @@ Every translation is marked to be checked by you.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Name of the resource:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' cannot be the name of a method.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>The method '{0}' cannot be created: '{1}' has no code-behind class.</value>
   </data>

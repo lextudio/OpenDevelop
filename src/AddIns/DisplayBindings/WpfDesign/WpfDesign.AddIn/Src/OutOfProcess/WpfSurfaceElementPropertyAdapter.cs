@@ -30,10 +30,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// remains a synchronous framework callback, but it only submits the edit; it never waits for
 	/// the remote host. The surface applies accepted state on its dispatcher.
 	/// </summary>
-	/// <summary>The method of a double-clicked event, which exists before the XAML names it. <see cref="Show"/> opens it; its argument is
-	/// the state that the edit of the XAML led to, which tells its undo entry from those of later edits, or null when the event was
-	/// bound already. <see cref="TakeBack"/> removes a method made for a binding that the XAML did not get.</summary>
-	sealed record WpfEventMethod(Action<DesignerSessionState?> Show, Action TakeBack);
+	/// <summary>The method of an event, which exists before the XAML names it. <see cref="Keep"/> makes one undo of it and the edit of the
+	/// XAML; its argument is the state that the edit led to, which tells its undo entry from those of later edits. <see cref="Show"/>
+	/// opens it. <see cref="TakeBack"/> removes a method made for a binding that the XAML did not get.</summary>
+	sealed record WpfEventMethod(Action<DesignerSessionState> Keep, Action Show, Action TakeBack);
 
 	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
 	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
@@ -276,10 +276,18 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		void IPropertyGridEventSource.SetEventHandler(string eventName, string handlerName)
 		{
 			var @event = node.Events.FirstOrDefault(candidate => candidate.Name == eventName);
-			if (@event == null || @event.Handler == (handlerName ?? ""))
+			handlerName = handlerName?.Trim() ?? "";
+			if (@event == null || @event.Handler == handlerName)
 				return;
-			_ = SetEvent(eventName, handlerName ?? "");
+			// A name that is taken away leaves its method; a new one gets its method like a double-click does, but the user stays in the pad.
+			if (handlerName.Length == 0)
+				_ = SetEvent(eventName, "");
+			else
+				ObserveEventBinding(BindEventAsync(WithHandler(@event, handlerName), bindsXaml: true, show: false));
 		}
+
+		static DesignerEventInfo WithHandler(DesignerEventInfo @event, string handlerName)
+			=> new() { Name = @event.Name, Category = @event.Category, HandlerTypeName = @event.HandlerTypeName, Handler = handlerName };
 
 		internal string GetEventBindingHandler(string eventName) => (node.Name ?? node.Type) + "_" + eventName;
 
@@ -294,18 +302,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (bound == null)
 				return null;
 			if (bindsXaml)
-				bound = new DesignerEventInfo { Name = bound.Name, Category = bound.Category, HandlerTypeName = bound.HandlerTypeName, Handler = GetEventBindingHandler(eventName) };
-			var completion = BindEventAsync(bound, bindsXaml);
+				bound = WithHandler(bound, GetEventBindingHandler(eventName));
+			var completion = BindEventAsync(bound, bindsXaml, show: true);
 			ObserveEventBinding(completion);
 			return completion;
 		}
 
 		void IEventBindingHost.BindEvent(string eventName) => _ = BindEvent(eventName);
 
-		async Task BindEventAsync(DesignerEventInfo bound, bool bindsXaml)
+		async Task BindEventAsync(DesignerEventInfo bound, bool bindsXaml, bool show)
 		{
 			var method = createEventMethod?.Invoke(bound);
-			DesignerSessionState? edited = null;
 			if (bindsXaml) {
 				WpfPropertyEditOutcome? outcome = null;
 				try {
@@ -318,9 +325,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					AddInLog.Log.Warn("WPF designer event binding rejected: " + (outcome.Error ?? "Unknown host error."));
 					return;
 				}
-				edited = outcome.State;
+				if (outcome.State is { } edited)
+					method?.Keep(edited);
 			}
-			method?.Show(edited);
+			if (show)
+				method?.Show();
 		}
 
 		async void ObserveEventBinding(Task bindingTask)
@@ -328,6 +337,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			try { await bindingTask.ConfigureAwait(true); }
 			catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
+				// Not while the box of the event is still handing over its text or losing the focus.
+				await Task.Yield();
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -542,7 +553,9 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 		public override string DisplayName => string.IsNullOrEmpty(property.DisplayName) ? property.Name : property.DisplayName;
 		public override bool IsReadOnly => IsProtocolReadOnly(property);
 		public override Type PropertyType => propertyType;
-		public override bool CanResetValue(object component) => property.ShouldSerialize && !IsReadOnly;
+		// These have no text to type, but their editors set them, and what is set can be taken away.
+		public override bool CanResetValue(object component)
+			=> property.ShouldSerialize && (!IsReadOnly || property.EditorKind is "Brush" or "Transform" or "ResourceReference");
 		public override void ResetValue(object component)
 		{
 			if (CanResetValue(component))

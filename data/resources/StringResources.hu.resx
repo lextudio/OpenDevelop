@@ -11779,6 +11779,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Az erőforrás neve:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>A(z) „{0}” nem lehet metódus neve.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>A(z) „{0}” metódus nem hozható létre: a(z) „{1}” fájlhoz nem tartozik code-behind osztály.</value>
   </data>

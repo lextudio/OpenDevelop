@@ -11780,6 +11780,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nazwa zasobu:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>„{0}” nie może być nazwą metody.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Nie można utworzyć metody „{0}”: „{1}” nie ma klasy kodu powiązanego.</value>
   </data>

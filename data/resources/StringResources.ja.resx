@@ -11785,6 +11785,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>リソースの名前:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' はメソッド名として使用できません。</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>メソッド '{0}' を作成できません: '{1}' にはコードビハインドのクラスがありません。</value>
   </data>

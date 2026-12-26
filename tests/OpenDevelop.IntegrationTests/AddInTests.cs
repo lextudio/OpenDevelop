@@ -2079,8 +2079,11 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         var codePath = xamlPath + ".cs";
         var originalXaml = await File.ReadAllTextAsync(xamlPath);
         var originalCode = await File.ReadAllBytesAsync(codePath);
+        // Another part of the class, with a method that must not be made twice.
+        var partPath = Path.Combine(Path.GetDirectoryName(xamlPath)!, "MainWindow.Typed.cs");
         try
         {
+            await File.WriteAllTextAsync(partPath, "namespace sample;\npublic partial class MainWindow\n{\n    void InOtherPart(object sender, System.Windows.RoutedEventArgs e) { }\n}\n");
             var opened = await _app.ReopenSolutionAsync(_app.LibreWpfSampleSolutionPath);
             Assert.True(opened.GetProperty("success").GetBoolean());
             await _app.InvokeAsync("od.open-file", xamlPath);
@@ -2103,17 +2106,40 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             Assert.Equal(originalXaml, System.Text.RegularExpressions.Regex.Replace(await File.ReadAllTextAsync(xamlPath), "\\s+Opacity=\"0\\.25\"", ""));
             Assert.Contains("Opacity=\"0.25\"", await File.ReadAllTextAsync(xamlPath));
 
-            // The name of a handler in the Events view: Enter binds it, without another key or click.
-            await _app.InvokeAsync("od.property-pad.view-mode", "Events");
-            typed = await _app.InvokeAsync("od.property-pad.type", "Click", "Go");
-            Assert.True(typed.GetProperty("success").GetBoolean(), typed.ToString());
-            Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "Go", typed.ToString());
-            var bound = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            // The name of a handler in the Events view: Enter makes its method and binds it, without another key or click.
+            async Task TypeHandlerAsync(string name, string shown, string? inXaml)
             {
+                await _app.InvokeAsync("od.property-pad.view-mode", "Events");
+                var typedName = await _app.InvokeAsync("od.property-pad.type", "Click", name);
+                Assert.True(typedName.GetProperty("success").GetBoolean() && typedName.GetProperty("lost").GetString() == "", typedName.ToString());
+                var bound = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    await _app.InvokeAsync("od.file.save-all");
+                    var xaml = await File.ReadAllTextAsync(xamlPath);
+                    return inXaml == null ? !xaml.Contains("Click=", StringComparison.Ordinal) : xaml.Contains("Click=\"" + inXaml + "\"", StringComparison.Ordinal);
+                }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
+                Assert.True(bound, "'" + name + "' typed in the Events view:\n" + await File.ReadAllTextAsync(xamlPath));
+                Assert.True(typedName.GetProperty("value").GetString() == shown, typedName.ToString());
+            }
+
+            await TypeHandlerAsync("InOtherPart", "InOtherPart", "InOtherPart");
+            // A keyword is refused, and the pad shows the old name again.
+            await TypeHandlerAsync("class", "InOtherPart", "InOtherPart");
+            Assert.Equal(originalCode, await File.ReadAllBytesAsync(codePath));
+            await TypeHandlerAsync("Go", "Go", "Go");
+            Assert.Contains("private void Go(object sender, global::System.Windows.RoutedEventArgs e)", await File.ReadAllTextAsync(codePath));
+            Assert.Equal(xamlPath, (await _app.InvokeAsync("od.active-view")).GetProperty("fileName").GetString());
+            // No name: the attribute goes, the method stays.
+            await TypeHandlerAsync(" ", "", null);
+            Assert.Contains("void Go(", await File.ReadAllTextAsync(codePath));
+            // Undo brings the name back, and another one takes back the name and its method.
+            foreach (var expected in new[] { "Go", "InOtherPart" })
+            {
+                Assert.True((await _app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
                 await _app.InvokeAsync("od.file.save-all");
-                return (await File.ReadAllTextAsync(xamlPath)).Contains("Click=\"Go\"", StringComparison.Ordinal);
-            }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
-            Assert.True(bound, "Enter in the Events view did not bind the handler:\n" + await File.ReadAllTextAsync(xamlPath));
+                Assert.Contains("Click=\"" + expected + "\"", await File.ReadAllTextAsync(xamlPath));
+            }
+            Assert.Equal(originalCode, await File.ReadAllBytesAsync(codePath));
         }
         finally
         {
@@ -2121,6 +2147,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             await _app.InvokeAsync("od.close-all-document-views");
             await File.WriteAllTextAsync(xamlPath, originalXaml);
             await File.WriteAllBytesAsync(codePath, originalCode);
+            File.Delete(partPath);
         }
     }
 

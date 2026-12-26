@@ -11780,6 +11780,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Resurssin nimi:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>'{0}' ei voi olla metodin nimi.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Metodia ”{0}” ei voi luoda: tiedostolla ”{1}” ei ole taustakoodiluokkaa.</value>
   </data>

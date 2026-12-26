@@ -11789,6 +11789,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Name der Ressource:</value>
   </data>
+  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
+    <value>„{0}“ kann kein Methodenname sein.</value>
+  </data>
   <data name="Designer.EventHandler.NoClass" xml:space="preserve">
     <value>Die Methode „{0}“ kann nicht erstellt werden: „{1}“ hat keine Code-Behind-Klasse.</value>
   </data>
