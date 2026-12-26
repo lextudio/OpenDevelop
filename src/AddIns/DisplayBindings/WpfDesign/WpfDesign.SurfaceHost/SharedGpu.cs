@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media.ProGPU;
+using System.Windows.Media.ProGPU.Composition.Mil;
 using ProGPU.Backend;
 using ProGPU.Scene;
 using Silk.NET.WebGPU;
@@ -49,7 +50,10 @@ sealed class SharedGpu
 			return current;
 		current?.Dispose();
 		return new ProGpuWpfCompositionTarget(context, new Compositor(context, TextureFormat.Rgba8Unorm, ProGpuWpfMultisampling.DefaultOptions),
-			ownsContext: false, ownsCompositor: true);
+			ownsContext: false, ownsCompositor: true) {
+			// A target without a window has none, and draws nothing for an Image.
+			WpfImageSourceAdapter = new WpfBitmapSourceImageAdapter(),
+		};
 	}
 
 	static WgpuContext NewContext()

@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.WpfDesign.SurfaceHost;
 using Xunit;
 
@@ -39,5 +41,29 @@ public sealed class ImageOutlineTests
 		image = moved.Tree!.Children[0];
 		Assert.Equal((50d, 60d, 40d, 30d), (image.X, image.Y, image.Width, image.Height));
 		Assert.Contains("""<Image Canvas.Left="50" Canvas.Top="60" Width="40" Height="30" />""", (await client.FlushAsync(moved.Version, timeout.Token)).Files.Single().Text, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task AnImageWithASource_IsDrawn()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var file = Path.Combine(Path.GetTempPath(), "od-red-" + Guid.NewGuid().ToString("N") + ".png");
+		// One red pixel.
+		await File.WriteAllBytesAsync(file, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=="), timeout.Token);
+		try {
+			var opened = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, $"""
+				<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="200" Height="100" Background="White">
+				  <Image Source="{new Uri(file).AbsoluteUri}" Stretch="Fill" Canvas.Left="20" Canvas.Top="20" Width="60" Height="60" />
+				</Canvas>
+				"""), timeout.Token);
+			Assert.True(opened.Accepted, opened.Error);
+			if (opened.Diagnostics.Any(item => item.Message.Contains("software fallback frame", StringComparison.Ordinal))) return; // no GPU
+			var pixels = DesignerFrameCodec.DecodeDeflateBase64(opened.Render!.Data);
+			var at = (50 * opened.Render.Width + 50) * 4;
+			Assert.Equal((0, 0, 255), ((int)pixels[at], (int)pixels[at + 1], (int)pixels[at + 2]));
+		} finally {
+			File.Delete(file);
+		}
 	}
 }
