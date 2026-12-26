@@ -1133,6 +1133,48 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Úlohy při sestavování</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Informace o sestavení</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Verze sestavení:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Společnost:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Copyright:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Popis:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Verze souboru:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Informativní verze:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Neutrální jazyk:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Žádné</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Produkt:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Název:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Ochranná známka:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Verze:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Hodnoty jsou ve zdrojovém kódu projektu (GenerateAssemblyInfo není true). Tato stránka nic nemění.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Příkazová řádka úlohy prováděné p&amp;o sestavení:</value>
   </data>
@@ -6834,6 +6876,9 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nenačteno, protože typ nebyl nalezen: {1}. Kód zůstává beze změny. Přidejte chybějící balíček nebo odkaz, nebo sestavte projekt a otevřete formulář znovu.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Nenačteno, protože konstruktor selhal: {1}. Kód zůstává beze změny.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Spouští se hostitel návrháře {0}…</value>

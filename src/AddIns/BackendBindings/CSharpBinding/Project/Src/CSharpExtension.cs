@@ -39,6 +39,7 @@ namespace CSharpBinding
 				new(typeof(BuildEvents), "${res:Dialog.ProjectOptions.BuildEvents}"),
 				new(typeof(BuildOptions), "${res:Dialog.ProjectOptions.BuildOptions}"),
 				new(typeof(DebugOptions), "${res:Dialog.ProjectOptions.DebugOptions}"),
+				new(typeof(AssemblyInfoPanel), "${res:Dialog.ProjectOptions.AssemblyInfo}"),
 			],
 			// The data/templates C# templates name this subcategory; list it first.
 			TemplateSubcategories = [new("${res:Templates.File.Categories.WindowsApplications}", 10)],

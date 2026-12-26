@@ -1473,6 +1473,48 @@
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>События сборки проекта</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Данные сборки</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Версия сборки:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Компания:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Копирайт:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Описание:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Версия файла:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Информативная версия:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Нейтральный язык:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>не указано</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Продукт:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Наименование:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Торговая марка:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Версия:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Значения находятся в исходном коде проекта (GenerateAssemblyInfo не равно true). Эта страница ничего не изменяет.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Команды, выполняемые после сборки проекта:</value>
   </data>
@@ -6838,6 +6880,9 @@
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Не загружено, так как тип не найден: {1}. Код остаётся без изменений. Добавьте недостающий пакет или ссылку либо соберите проект и откройте форму снова.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Не загружено, так как конструктор завершился с ошибкой: {1}. Код остаётся без изменений.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Запуск хоста конструктора {0}…</value>

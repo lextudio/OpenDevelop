@@ -1220,6 +1220,48 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Bygghendelser</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Assembly-info</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Assembly-versjon:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Firma:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Opphavsrett:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Beskrivelse:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Filversjon:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Informasjonsversjon:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Nøytralt språk:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Produkt:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Tittel:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Varemerke:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Versjon:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Verdiene står i prosjektets kildekode (GenerateAssemblyInfo er ikke true). Denne siden endrer ingenting.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Kommandolinje etter bygging:</value>
   </data>
@@ -6833,6 +6875,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Ikke lastet inn fordi typen ikke ble funnet: {1}. Koden forblir uendret. Legg til pakken eller referansen som mangler, eller bygg prosjektet, og åpne skjemaet på nytt.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Ikke lastet inn fordi konstruktøren mislyktes: {1}. Koden forblir uendret.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Starter {0}-designverten…</value>

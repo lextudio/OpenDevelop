@@ -1323,6 +1323,48 @@
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>建置事件</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>組件資訊</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>組件版本：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>公司：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>版權：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>說明：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>檔案版本：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>資訊版本：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>非特定語言：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>產品：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>標題：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>商標：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>版本：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>這些值位於專案的原始程式碼中（GenerateAssemblyInfo 不是 true）。此頁面不會變更任何內容。</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>建置後事件命令列(&amp;O):</value>
   </data>
@@ -6625,6 +6667,9 @@
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>未載入，因為找不到類型：{1}。程式碼保持不變。請加入缺少的套件或參考，或建置專案，然後重新開啟表單。</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>未載入，因為建構函式失敗：{1}。程式碼保持不變。</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>正在啟動 {0} 設計宿主…</value>

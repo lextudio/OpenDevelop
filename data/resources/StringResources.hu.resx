@@ -890,6 +890,48 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Szerkesztési Események</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Szerelvényinformációk</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Szerelvény verziója:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Cég:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Szerzői jog:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Leírás:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Fájl verziója:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Tájékoztató verzió:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Semleges nyelv:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Nincs</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Termék:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Cím:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Védjegy:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Verzió:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Az értékek a projekt forráskódjában vannak (a GenerateAssemblyInfo nem true). Ez a lap semmit sem módosít.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>&amp;Utószerkesztési esemény parancssora:</value>
   </data>
@@ -6836,6 +6878,9 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nem töltődött be, mert a típus nem található: {1}. A kód változatlan marad. Adja hozzá a hiányzó csomagot vagy hivatkozást, vagy fordítsa le a projektet, majd nyissa meg újra az űrlapot.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Nem töltődött be, mert a konstruktor hibát jelzett: {1}. A kód változatlan marad.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>A(z) {0} tervezőhost indítása…</value>

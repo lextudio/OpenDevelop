@@ -1484,6 +1484,48 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Derleme Olayları</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Bütünleştirilmiş Kod Bilgisi</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Bütünleştirilmiş kod sürümü:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Şirket:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Telif hakkı:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Açıklama:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Dosya sürümü:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Bilgi sürümü:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Nötr dil:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Ürün:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Başlık:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Ticari marka:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Sürüm:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Değerler projenin kaynak kodundadır (GenerateAssemblyInfo true değil). Bu sayfa hiçbir şeyi değiştirmez.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Derleme-sonrası komut satırı olayı:</value>
   </data>
@@ -6838,6 +6880,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Tür bulunamadığı için yüklenmedi: {1}. Kod olduğu gibi kalır. Eksik paketi veya başvuruyu ekleyin ya da projeyi derleyin, ardından formu yeniden açın.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Oluşturucu başarısız olduğu için yüklenmedi: {1}. Kod olduğu gibi kalır.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} tasarım ana bilgisayarı başlatılıyor…</value>

@@ -1076,6 +1076,48 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Rakenna Tapahtumat</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Kokoonpanon tiedot</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Kokoonpanon versio:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Yritys:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Tekijänoikeus:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Kuvaus:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Tiedoston versio:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Tietoversio:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Neutraali kieli:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Ei mitään</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Tuote:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Otsikko:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Tavaramerkki:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Versio:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Arvot ovat projektin lähdekoodissa (GenerateAssemblyInfo ei ole true). Tämä sivu ei muuta mitään.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Käännetty</value>
   </data>
@@ -6842,6 +6884,9 @@ Haluatko lopettaa debuggauksen?</value>
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Ei ladattu, koska tyyppiä ei löytynyt: {1}. Koodi säilyy ennallaan. Lisää puuttuva paketti tai viittaus tai käännä projekti ja avaa lomake uudelleen.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Ei ladattu, koska konstruktori epäonnistui: {1}. Koodi säilyy ennallaan.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Käynnistetään {0}-suunnitteluisäntää…</value>

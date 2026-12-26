@@ -1448,6 +1448,48 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Eventos de Generación</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Información del ensamblado</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Versión del ensamblado:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Compañía:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Copyright:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Descripción:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Versión del archivo:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Versión informativa:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Idioma neutro:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Producto:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Título:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Marca registrada:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Versión:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Los valores están en el código fuente del proyecto (GenerateAssemblyInfo no es true). Esta página no cambia nada.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Línea de comandos del evento &amp;posterior a la generación:</value>
   </data>
@@ -6845,6 +6887,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>No se ha cargado porque no se encontró el tipo: {1}. El código no cambia. Agregue el paquete o la referencia que falta, o compile el proyecto, y vuelva a abrir el formulario.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>No se ha cargado porque falló el constructor: {1}. El código no cambia.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Iniciando el host de diseño de {0}…</value>

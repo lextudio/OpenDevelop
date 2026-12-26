@@ -3244,6 +3244,48 @@ Opțional, puteți specifica un director de lucru și argumente la linia de coma
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Evenimente de compilare</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>Informații despre ansamblu</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>Versiunea ansamblului:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>Companie:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>Drepturi de autor:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>Descriere:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>Versiunea fișierului:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>Versiunea informativă:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>Limba neutră:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>Deloc</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>Produs:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>Titlu:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>Marcă înregistrată:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>Versiune:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>Valorile se află în codul sursă al proiectului (GenerateAssemblyInfo nu este true). Această pagină nu modifică nimic.</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>Linia de comandă a evenimentului &amp;post-build:</value>
   </data>
@@ -7063,6 +7105,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>Nu s-a încărcat, deoarece tipul nu a fost găsit: {1}. Codul rămâne neschimbat. Adăugați pachetul sau referința care lipsește ori compilați proiectul, apoi redeschideți formularul.</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>Nu s-a încărcat, deoarece constructorul a eșuat: {1}. Codul rămâne neschimbat.</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Se pornește gazda de design {0}…</value>

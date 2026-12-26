@@ -3608,6 +3608,48 @@
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>ビルド イベント</value>
   </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
+    <value>アセンブリ情報</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
+    <value>アセンブリ バージョン:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Company" xml:space="preserve">
+    <value>会社:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Copyright" xml:space="preserve">
+    <value>著作権:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Description" xml:space="preserve">
+    <value>説明:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" xml:space="preserve">
+    <value>ファイル バージョン:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InformationalVersion" xml:space="preserve">
+    <value>情報バージョン:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" xml:space="preserve">
+    <value>ニュートラル言語:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Product" xml:space="preserve">
+    <value>製品:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Title" xml:space="preserve">
+    <value>タイトル:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Trademark" xml:space="preserve">
+    <value>商標:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.Version" xml:space="preserve">
+    <value>バージョン:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.AssemblyInfo.InSource" xml:space="preserve">
+    <value>値はプロジェクトのソース コードにあります (GenerateAssemblyInfo が true ではありません)。このページでは何も変更されません。</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
     <value>ビルド後イベントのコマンド ライン(&amp;O):</value>
   </data>
@@ -6845,6 +6887,9 @@
   </data>
   <data name="FormsDesigner.MissingComponents" xml:space="preserve">
     <value>型が見つからないため読み込まれませんでした: {1}。コードはそのまま残ります。不足しているパッケージまたは参照を追加するか、プロジェクトをビルドしてから、フォームを開き直してください。</value>
+  </data>
+  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
+    <value>コンストラクターが失敗したため読み込まれませんでした: {1}。コードはそのまま残ります。</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} デザイン ホストを起動しています…</value>
