@@ -5090,6 +5090,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Üzerine yaz</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>'{0}' öğesini ve ona bağımlı dosyaları silmek istediğinizden emin misiniz?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Yeni adı girin:</value>
   </data>

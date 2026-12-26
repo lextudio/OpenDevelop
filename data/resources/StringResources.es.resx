@@ -5097,6 +5097,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Reemplazar archivo existente</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>¿Está seguro de que desea eliminar '{0}' y sus archivos dependientes?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Escriba el nuevo nombre:</value>
   </data>

@@ -1,0 +1,50 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+using ICSharpCode.Core;
+
+namespace ICSharpCode.SharpDevelop.Services
+{
+	/// <summary>The files that belong to another one, such as Form1.Designer.cs and Form1.resx to Form1.cs.</summary>
+	internal static class DependentFiles
+	{
+		/// <summary>The files beside the given one that depend on it, and those that depend on them.</summary>
+		public static IReadOnlyList<string> Of(string path, IEnumerable<(string Path, string? DependentUpon)> projectFiles)
+		{
+			var directory = Path.GetDirectoryName(path);
+			var children = projectFiles
+				.Where(file => !string.IsNullOrWhiteSpace(file.DependentUpon) && FileUtility.IsEqualFileName(Path.GetDirectoryName(file.Path), directory))
+				.ToLookup(file => FileUtility.NormalizePath(GetParentPath(file.Path, file.DependentUpon!)), file => file.Path, StringComparer.OrdinalIgnoreCase);
+			var found = new List<string>();
+			Add(path);
+			return found;
+
+			void Add(string parent)
+			{
+				foreach (var child in children[FileUtility.NormalizePath(parent)]) {
+					if (FileUtility.IsEqualFileName(child, path) || found.Contains(child, StringComparer.OrdinalIgnoreCase))
+						continue; // a project can say anything
+					found.Add(child);
+					Add(child);
+				}
+			}
+		}
+
+		/// <summary>The path of the file a DependentUpon value names, which is relative to the folder of the file that has it.</summary>
+		public static string GetParentPath(string path, string dependentUpon)
+			=> Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, dependentUpon.Replace('\\', Path.DirectorySeparatorChar)));
+
+		/// <summary>Whether the file is named after the one it depends on, and so gets a new name with it.</summary>
+		public static bool HasNameOf(string dependentName, string name)
+			=> dependentName.StartsWith(Path.GetFileNameWithoutExtension(name) + ".", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>The name of a dependent file after the one it depends on was renamed.</summary>
+		public static string Rename(string dependentName, string oldName, string newName)
+			=> HasNameOf(dependentName, oldName)
+				? Path.GetFileNameWithoutExtension(newName) + dependentName.Substring(Path.GetFileNameWithoutExtension(oldName).Length)
+				: dependentName;
+	}
+}

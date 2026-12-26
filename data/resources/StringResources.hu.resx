@@ -5088,6 +5088,9 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Létező fájl lecserélése</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Biztosan törli a következőt: '{0}', a tőle függő fájlokkal együtt?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Adja meg az új nevet:</value>
   </data>

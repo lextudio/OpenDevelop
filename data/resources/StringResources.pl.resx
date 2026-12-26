@@ -5088,6 +5088,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Zamień istniejący plik</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Czy na pewno chcesz usunąć '{0}' wraz z plikami zależnymi?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Wprowadź nową nazwę:</value>
   </data>

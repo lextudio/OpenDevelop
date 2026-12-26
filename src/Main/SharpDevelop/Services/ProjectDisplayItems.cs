@@ -166,6 +166,10 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (displayPaths.Contains(candidate))
 					return candidate;
 			}
+			// The resources of one language: Form1.de.resx.
+			int dot = baseName.LastIndexOf('.');
+			if (dot > 0 && System.Text.RegularExpressions.Regex.IsMatch(baseName.Substring(dot + 1), "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"))
+				return GetResourceParentPath(baseName.Substring(0, dot) + ".resx", displayPaths);
 			return null;
 		}
 

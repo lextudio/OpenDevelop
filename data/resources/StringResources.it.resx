@@ -5097,6 +5097,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Sostituisci file esistente</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Eliminare '{0}' e i file che ne dipendono?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Immettere il nuovo nome:</value>
   </data>

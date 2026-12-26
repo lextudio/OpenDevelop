@@ -510,9 +510,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         return ServiceSingleton.GetRequiredService<IMessageService>().ShowInputBox(title, prompt, defaultValue);
     }
 
-    bool IProjectBrowserHost.ConfirmDelete(string name)
+    bool IProjectBrowserHost.ConfirmDelete(string name, bool withDependentFiles)
     {
-        return ConfirmDeletion("Are you sure you want to delete '" + name + "'?");
+        return ConfirmDeletion(withDependentFiles ? string.Format(ResourceService.GetString("ProjectBrowser.Delete.WithDependentFiles"), name)
+            : "Are you sure you want to delete '" + name + "'?");
     }
 
     bool IProjectBrowserHost.ConfirmDelete(int count)

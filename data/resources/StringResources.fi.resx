@@ -5094,6 +5094,9 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Korvaa olemassa oleva tiedosto</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Haluatko varmasti poistaa kohteen '{0}' ja siitä riippuvat tiedostot?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Anna uusi nimi:</value>
   </data>

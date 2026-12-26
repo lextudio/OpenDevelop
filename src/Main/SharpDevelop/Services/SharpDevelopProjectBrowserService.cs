@@ -33,23 +33,60 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			var path = ResolveUniquePath(targetDirectory, baseName, extension, isDirectory: false);
 			File.WriteAllText(path, initialContent ?? string.Empty);
-			AddFilesToOwningProject([path]);
+			AddFilesToOwningProject([new NewFile(path)]);
 			return path;
 		}
 
 		public IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths)
 		{
 			var imported = new List<string>();
-			foreach (var sourcePath in sourcePaths) {
-				if (!File.Exists(sourcePath))
-					continue;
+			var added = new List<NewFile>();
+			var sources = sourcePaths.Where(File.Exists).Distinct().Select(path => (Path: path, Dependents: GetDependentFiles(path))).ToArray();
+			foreach (var (sourcePath, dependents) in sources) {
+				if (sources.Any(other => other.Dependents.Any(path => FileUtility.IsEqualFileName(path, sourcePath))))
+					continue; // comes along with the file it depends on
 
-				var destination = ResolveUniquePath(targetDirectory, Path.GetFileNameWithoutExtension(sourcePath), Path.GetExtension(sourcePath), isDirectory: false);
-				File.Copy(sourcePath, destination);
+				var name = Path.GetFileName(sourcePath);
+				Directory.CreateDirectory(targetDirectory);
+				string newName;
+				for (int number = 0; ; number++) {
+					newName = Path.GetFileNameWithoutExtension(name) + (number == 0 ? "" : number.ToString()) + Path.GetExtension(name);
+					if (!File.Exists(Path.Combine(targetDirectory, newName)) && !dependents.Select(Path.GetFileName)
+						.Any(dependent => DependentFiles.HasNameOf(dependent!, name) && File.Exists(Path.Combine(targetDirectory, DependentFiles.Rename(dependent!, name, newName)))))
+						break;
+				}
+				var destination = Path.Combine(targetDirectory, newName);
+				Copy(sourcePath, destination, null);
 				imported.Add(destination);
+				foreach (var dependent in dependents) {
+					var dependentName = Path.GetFileName(dependent);
+					Copy(dependent, DependentFiles.HasNameOf(dependentName, name)
+						? Path.Combine(targetDirectory, DependentFiles.Rename(dependentName, name, newName))
+						: ResolveUniquePath(targetDirectory, Path.GetFileNameWithoutExtension(dependentName), Path.GetExtension(dependentName), isDirectory: false), newName);
+				}
 			}
-			AddFilesToOwningProject(imported);
+			AddFilesToOwningProject(added);
 			return imported;
+
+			void Copy(string source, string destination, string? dependentUpon)
+			{
+				var fileName = FileName.Create(source);
+				var item = SD.ProjectService.FindProjectContainingFile(fileName)?.FindFile(fileName);
+				// Read now: the items are created again when the project is evaluated.
+				var metadata = item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray();
+				File.Copy(source, destination);
+				added.Add(new NewFile(destination, item?.ItemType, metadata, dependentUpon));
+			}
+		}
+
+		/// <summary>A file to add to a project, with what the project it was copied from says about it.</summary>
+		private sealed record NewFile(string Path, ItemType? ItemType = null, IReadOnlyList<(string Name, string Value)>? Metadata = null, string? DependentUpon = null);
+
+		public IReadOnlyList<string> GetDependentFiles(string path)
+		{
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(path));
+			return project == null ? [] : DependentFiles.Of(path, ProjectDisplayItems.GetProjectDisplayItems(project)
+				.Where(item => !item.IsLinked && item.Exists).Select(item => (item.PhysicalPath, item.DependentUpon)));
 		}
 
 		public void CopyFilesInto(string targetDirectory, IEnumerable<string> sourcePaths, Func<string, bool> mayReplace)
@@ -68,14 +105,14 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 				copied.Add(destination);
 			}
-			AddFilesToOwningProject(copied);
+			AddFilesToOwningProject(copied.Select(path => new NewFile(path)));
 		}
 
 		public string ImportExistingFolder(string targetDirectory, string sourceDirectory)
 		{
 			var destination = ResolveUniquePath(targetDirectory, Path.GetFileName(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), extension: null, isDirectory: true);
 			CopyDirectoryRecursive(sourceDirectory, destination);
-			AddFilesToOwningProject(Directory.GetFiles(destination, "*", SearchOption.AllDirectories));
+			AddFilesToOwningProject(Directory.GetFiles(destination, "*", SearchOption.AllDirectories).Select(path => new NewFile(path)));
 			return destination;
 		}
 
@@ -86,11 +123,42 @@ namespace ICSharpCode.SharpDevelop.Services
 			var solution = SD.ProjectService.CurrentSolution;
 			var projects = solution?.Projects.Where(project => FileUtility.IsBaseDirectory(project.Directory, sourcePath)).ToArray() ?? [];
 
+			var dependents = isDirectory ? [] : GetDependentFiles(sourcePath);
 			// Open documents follow, and the solution renames the items of every project that has them.
 			if (!SD.FileService.RenameFile(sourcePath, targetPath, isDirectory))
 				return sourcePath; // which said why
+			if (!isDirectory) {
+				var oldName = Path.GetFileName(sourcePath);
+				var renamed = new List<(string OldPath, string NewPath)> { (sourcePath, targetPath) };
+				foreach (var dependent in dependents) {
+					var name = Path.GetFileName(dependent);
+					var newPath = Path.Combine(directory, DependentFiles.Rename(name, oldName, newName));
+					if (DependentFiles.HasNameOf(name, oldName) && SD.FileService.RenameFile(dependent, newPath, false))
+						renamed.Add((dependent, newPath));
+				}
+				foreach (var project in projects)
+					FollowRenamedFiles(project, renamed);
+			}
 			SaveChanges(projects);
 			return targetPath;
+		}
+
+		/// <summary>What a project says about the files by name: which file one depends on, and the Update elements of an SDK-style project.</summary>
+		private static void FollowRenamedFiles(IProject project, IReadOnlyList<(string OldPath, string NewPath)> files)
+		{
+			if (project is MSBuildBasedProject msbuildProject) {
+				msbuildProject.FollowRenamedFiles(files);
+				return;
+			}
+			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>()) {
+				if (string.IsNullOrEmpty(item.DependentUpon))
+					continue;
+				var parent = DependentFiles.GetParentPath(item.FileName, item.DependentUpon);
+				foreach (var (oldPath, newPath) in files) {
+					if (FileUtility.IsEqualFileName(parent, oldPath))
+						item.DependentUpon = Path.GetFileName(newPath);
+				}
+			}
 		}
 
 		public void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false)
@@ -146,7 +214,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (project == null)
 				return false;
 
-			AddFiles(project, [itemPath]);
+			AddFiles(project, [new NewFile(itemPath)]);
 			return true;
 		}
 
@@ -243,24 +311,30 @@ namespace ICSharpCode.SharpDevelop.Services
 			return solution.Projects.FirstOrDefault(p => string.Equals(p.FileName.ToString(), projectPathHint, StringComparison.OrdinalIgnoreCase));
 		}
 
-		private static void AddFilesToOwningProject(IEnumerable<string> filePaths)
+		private static void AddFilesToOwningProject(IEnumerable<NewFile> files)
 		{
-			foreach (var group in filePaths.GroupBy(path => SD.ProjectService.FindProjectContainingFile(FileName.Create(path)) ?? FindProjectOfFolder(path) ?? SD.ProjectService.CurrentProject)) {
+			foreach (var group in files.GroupBy(file => SD.ProjectService.FindProjectContainingFile(FileName.Create(file.Path)) ?? FindProjectOfFolder(file.Path) ?? SD.ProjectService.CurrentProject)) {
 				if (group.Key is { } project) // else no open project - the file exists on disk but isn't tracked yet.
 					AddFiles(project, group);
 			}
 		}
 
-		private static void AddFiles(IProject project, IEnumerable<string> paths)
+		private static void AddFiles(IProject project, IEnumerable<NewFile> files)
 		{
 			// The wildcards of an SDK-style project find new files by themselves: naming one again would include it twice.
 			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
 				sdkProject.PerformUpdateOnProjectFile(() => { });
-			foreach (var path in paths) {
+			foreach (var file in files) {
+				var path = file.Path;
 				if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
 					continue;
 				// By FileName, which makes the path relative to the project.
-				project.Items.Add(new FileProjectItem(project, ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) });
+				var newItem = new FileProjectItem(project, file.ItemType ?? ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) };
+				foreach (var (name, value) in file.Metadata ?? [])
+					newItem.SetEvaluatedMetadata(name, value);
+				if (file.DependentUpon != null)
+					newItem.DependentUpon = file.DependentUpon;
+				project.Items.Add(newItem);
 			}
 			SaveChanges([project]);
 		}
@@ -283,7 +357,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		private static ItemType ResolveItemTypeForExtension(string extension)
 		{
 			return extension.ToLowerInvariant() switch {
-				".cs" => ItemType.Compile,
+				".cs" or ".vb" => ItemType.Compile,
 				".xaml" => ItemType.Page,
 				".resx" => ItemType.EmbeddedResource,
 				_ => ItemType.None,

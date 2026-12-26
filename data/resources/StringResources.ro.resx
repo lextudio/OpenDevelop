@@ -5158,6 +5158,9 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Înlocuiți fișierul existent</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Sigur doriți să ștergeți '{0}' și fișierele dependente?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Introduceți noul nume:</value>
   </data>

@@ -1612,6 +1612,35 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// Files were renamed, and the items with their paths follow already. This changes what else names them: the DependentUpon
+		/// of other items, and the <c>Update</c> elements of files that a wildcard brings.
+		/// </summary>
+		public void FollowRenamedFiles(IReadOnlyList<(string OldPath, string NewPath)> files)
+		{
+			PerformUpdateOnProjectFile(() => FollowRenamedFiles(projectFile, Directory, files));
+		}
+
+		internal static void FollowRenamedFiles(ProjectRootElement root, string directory, IReadOnlyList<(string OldPath, string NewPath)> files)
+		{
+			static string FullPath(string directory, string path) => Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(path).Replace('\\', Path.DirectorySeparatorChar)));
+			static string WithName(string path, string newPath) => path.Substring(0, path.LastIndexOfAny(new[] { '\\', '/' }) + 1) + MSBuildInternals.Escape(Path.GetFileName(newPath));
+			foreach (var item in root.Items) {
+				string include = string.IsNullOrEmpty(item.Update) ? item.Include : item.Update;
+				if (string.IsNullOrEmpty(include) || include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) >= 0)
+					continue;
+				string itemPath = FullPath(directory, include);
+				var dependentUpon = item.Metadata.FirstOrDefault(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, "DependentUpon") && m.Value.Length > 0 && m.Value.IndexOf('$') < 0 && m.Value.IndexOf('%') < 0);
+				string parentPath = dependentUpon == null ? null : FullPath(Path.GetDirectoryName(itemPath), dependentUpon.Value);
+				foreach (var (oldPath, newPath) in files) {
+					if (!string.IsNullOrEmpty(item.Update) && FileUtility.IsEqualFileName(itemPath, oldPath))
+						item.Update = WithName(include, newPath);
+					if (parentPath != null && FileUtility.IsEqualFileName(parentPath, oldPath))
+						dependentUpon.Value = WithName(dependentUpon.Value, newPath);
+				}
+			}
+		}
+
 		const string SharedImportLabel = "Shared";
 
 		/// <summary>The full paths of the .projitems files of the shared projects this project references.</summary>

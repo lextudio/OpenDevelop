@@ -5097,6 +5097,9 @@
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>既存のファイルを置換</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>'{0}' とそれに依存するファイルを削除しますか?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>新しい名前を入力してください:</value>
   </data>

@@ -1,0 +1,54 @@
+using System.IO;
+using System.Linq;
+using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Services;
+using Microsoft.Build.Construction;
+using Microsoft.Build.Evaluation;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>A form's designer code and resources, and a window's code, go along with it.</summary>
+public class DependentFilesTests
+{
+	[Theory]
+	[InlineData("cs")]
+	[InlineData("vb")]
+	public void FormsAndWindowsTakeTheirFilesAlong(string language)
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		string At(string name) => Path.Combine(directory, name);
+		(string, string?)[] files = [
+			(At("Form1." + language), null), (At("Form1.Designer." + language), "Form1." + language), (At("Form1.resx"), "Form1." + language),
+			(At("Form10." + language), null), (At("Form10.resx"), "Form10." + language),
+			(At("Window1.xaml"), null), (At("Window1.xaml." + language), "Window1.xaml"),
+			(Path.Combine(directory, "Other", "Form1.resx"), "Form1." + language),
+		];
+
+		Assert.Equal([At("Form1.Designer." + language), At("Form1.resx")], DependentFiles.Of(At("Form1." + language), files));
+		Assert.Equal([At("Window1.xaml." + language)], DependentFiles.Of(At("Window1.xaml"), files));
+		Assert.Empty(DependentFiles.Of(At("Form1.resx"), files));
+		Assert.Equal("Main.Designer." + language, DependentFiles.Rename("Form1.Designer." + language, "Form1." + language, "Main." + language));
+		Assert.Equal("Main.xaml." + language, DependentFiles.Rename("Window1.xaml." + language, "Window1.xaml", "Main.xaml"));
+	}
+
+	[Fact]
+	public void TheProjectFileFollowsARenamedForm()
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		string At(string name) => Path.Combine(directory, "Views", name);
+		var root = ProjectRootElement.Create(new ProjectCollection());
+		var form = root.CreateItemElement("Compile");
+		form.Update = @"Views\Form1.cs";
+		root.AddItemGroup().AppendChild(form);
+		root.AddItem("Compile", @"Views\Main.Designer.cs", [new("DependentUpon", "Form1.cs")]);
+		root.AddItem("Compile", @"Form1.Designer.cs", [new("DependentUpon", "Form1.cs")]);
+
+		MSBuildBasedProject.FollowRenamedFiles(root, directory, [(At("Form1.cs"), At("Main.cs")), (At("Form1.Designer.cs"), At("Main.Designer.cs"))]);
+
+		Assert.Equal(@"Views\Main.cs", form.Update);
+		string DependentUponOf(string include) => root.Items.Single(item => item.Include == include).Metadata.Single().Value;
+		Assert.Equal("Main.cs", DependentUponOf(@"Views\Main.Designer.cs"));
+		Assert.Equal("Form1.cs", DependentUponOf("Form1.Designer.cs")); // of the form in the other folder
+	}
+}

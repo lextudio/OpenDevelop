@@ -51,6 +51,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadSize.cs" Link="Workbench\DockedPadSize.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadPlace.cs" Link="Workbench\DockedPadPlace.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectFolders.cs" Link="Project\ProjectFolders.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Services\DependentFiles.cs" Link="Project\DependentFiles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />

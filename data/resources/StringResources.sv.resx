@@ -5092,6 +5092,9 @@ Vill du sluta felsöka?</value>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
     <value>Ersätt befintlig fil</value>
   </data>
+  <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
+    <value>Vill du ta bort '{0}' och dess beroende filer?</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Ange det nya namnet:</value>
   </data>
