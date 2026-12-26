@@ -32,6 +32,24 @@ public sealed class ImageDrawingTests
 		Assert.Equal(0, frame.Area("small", false).Count);
 	}
 
+	/// <summary>The form is never shown, and a text box that belongs to Windows draws itself there only with visual styles.</summary>
+	[Fact]
+	public async Task TextBoxes_AreDrawnWithTheirText()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		const string red = "BackColor = System.Drawing.Color.Red";
+		var frame = await OpenAsync(client, Control("TextBox", "typed", 10, 10, 120, 24, red, "Text = \"HHHH\"")
+			+ Control("MaskedTextBox", "masked", 10, 50, 120, 24, red, "Text = \"HHHH\"")
+			+ Control("NumericUpDown", "number", 10, 90, 120, 24, red, "Value = new decimal(new int[] { 88, 0, 0, 0 })"), "", timeout.Token);
+
+		foreach (var name in new[] { "typed", "masked", "number" }) {
+			var background = frame.Area(name, true).Count;
+			Assert.True(background > 120 * 24 / 2, $"{name}: {background} pixels of its background");
+			Assert.True(frame.Dark(name) > 10, $"{name}: {frame.Dark(name)} pixels of its text");
+		}
+	}
+
 	[Fact]
 	public async Task ButtonsAndLabels_DrawTheirImageWhereItIsAligned()
 	{
@@ -49,8 +67,14 @@ public sealed class ImageDrawingTests
 
 		frame.AssertImage("plain", 4, 10, 44, 30);
 		frame.AssertImage("worded", 4, 10, 44, 30);
+#if MICROSOFT_FORMS_DESIGNER_HOST
+		// Visual styles keep a margin at the right.
+		frame.AssertImage("check", 77, 4, 117, 24);
+		frame.AssertImage("option", 77, 4, 117, 24);
+#else
 		frame.AssertImage("check", 80, 5, 120, 25);
 		frame.AssertImage("option", 80, 5, 120, 25);
+#endif
 		frame.AssertImage("label", 56, 16, 96, 36);
 		frame.AssertImage("link", 2, 2, 42, 22);
 	}
@@ -73,7 +97,7 @@ public sealed class ImageDrawingTests
 		frame.AssertImage("zoomed", 0, 10, 80, 50);
 #if MICROSOFT_FORMS_DESIGNER_HOST
 		// The real button draws its border over the picture.
-		frame.AssertImage("stretched", 2, 2, 78, 38);
+		frame.AssertImage("stretched", 4, 4, 76, 36);
 #else
 		frame.AssertImage("stretched", 0, 0, 80, 40);
 #endif
@@ -187,7 +211,8 @@ public sealed class ImageDrawingTests
 		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(192, 32, 36, 36), false).Count);
 		Assert.True(frame.Area("tabs", true).Count > 3000);
 		Assert.Equal(0, frame.Area("tabs", false).Count);
-		Assert.True(frame.Area("button", true).Count > 1800);
+		// Without its border.
+		Assert.True(frame.Area("button", true).Count > 1500, frame.Area("button", true).ToString());
 	}
 
 	[Fact]
@@ -210,8 +235,14 @@ public sealed class ImageDrawingTests
 		Assert.True(right is { Count: > 10, X: > 140, Y: > 35 }, right.ToString());
 		Assert.True(button is { Count: > 10, X: > 140 }, button.ToString());
 		Assert.True(box is { Count: > 10, X: > 70, Right: < 110 }, box.ToString());
+#if MICROSOFT_FORMS_DESIGNER_HOST
+		// Visual styles fill the box and the circle with the accent colour of Windows.
+		Assert.True(frame.Different("on", "off") > 50, $"{frame.Different("on", "off")}");
+		Assert.True(frame.Different("chosen", "other") > 50, $"{frame.Different("chosen", "other")}");
+#else
 		Assert.True(frame.Dark("on") > frame.Dark("off") + 8, $"{frame.Dark("on")}, {frame.Dark("off")}");
 		Assert.True(frame.Dark("chosen") > frame.Dark("other") + 8, $"{frame.Dark("chosen")}, {frame.Dark("other")}");
+#endif
 	}
 
 	/// <summary>An ImageList with the red and blue image at 16 x 16, and its entry in the resources.</summary>
@@ -297,6 +328,21 @@ public sealed class ImageDrawingTests
 				for (var column = (int)box.SurfaceX; column < box.SurfaceX + box.Width; column++) {
 					var at = (row * Width + column) * 4;
 					if (Pixels[at] < 90 && Pixels[at + 1] < 90 && Pixels[at + 2] < 90) count++;
+				}
+			return count;
+		}
+
+		/// <summary>The pixels in which two controls of one size are clearly different.</summary>
+		public int Different(string name, string other)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			var second = State.Components.Single(component => component.Name == other);
+			var count = 0;
+			for (var row = 0; row < (int)box.Height; row++)
+				for (var column = 0; column < (int)box.Width; column++) {
+					var at = (((int)box.SurfaceY + row) * Width + (int)box.SurfaceX + column) * 4;
+					var with = (((int)second.SurfaceY + row) * Width + (int)second.SurfaceX + column) * 4;
+					if (Enumerable.Range(0, 3).Any(part => Math.Abs(Pixels[at + part] - Pixels[with + part]) > 60)) count++;
 				}
 			return count;
 		}

@@ -15,6 +15,11 @@ static class Program
 	[STAThread]
 	static int Main(string[] args)
 	{
+#if MICROSOFT_WINFORMS
+		// Before the first control, as in the program that is designed. The surface is never shown, and without visual styles a native EDIT
+		// control (TextBox, MaskedTextBox, the box of a NumericUpDown) draws nothing for DrawToBitmap then.
+		System.Windows.Forms.Application.EnableVisualStyles();
+#endif
 		// Microsoft WinForms designers need a pumping STA thread, which the DDP wait loop's own
 		// thread is not (StreamJsonRpc dispatches on the thread pool). Keep the pump on Main and
 		// move the wait loop to a worker, marshalling every RPC back here - the same split the WPF
