@@ -23,6 +23,9 @@ static partial class ProgramRun
 	static readonly ConcurrentQueue<Thread> threads = [];
 	static readonly ConcurrentQueue<IDisposable> listeners = [];
 	static int ended, copies;
+	/// <summary>Set as soon as nobody has caught an exception. A debugger may stop the program before <see cref="Fail"/> ends it.</summary>
+	static volatile bool failed;
+	[ThreadStatic] static bool reportsFailure;
 	static string framework = "";
 
 	sealed class ProgramEndedException() : Exception("The program has ended.");
@@ -104,7 +107,8 @@ static partial class ProgramRun
 
 	static void BeginEnd()
 	{
-		if (Interlocked.Exchange(ref ended, 1) != 0)
+		// In a process of its own the program would not have come to its normal end.
+		if ((failed && !reportsFailure) || Interlocked.Exchange(ref ended, 1) != 0)
 			throw new ProgramEndedException();
 	}
 
@@ -141,6 +145,9 @@ static partial class ProgramRun
 	/// </summary>
 	public static void ShowToDebugger(Exception exception)
 	{
+		if (exception is ProgramEndedException)
+			return;
+		failed = true;
 		if (IsOnStack || Assembly?.ManifestModule.GetMethod(ProgramWeaver.Rethrow) is not { } rethrow)
 			return;
 		try {
@@ -152,6 +159,9 @@ static partial class ProgramRun
 
 	public static void Fail(Exception exception)
 	{
+		if (exception is ProgramEndedException) // It has left a thread of the program.
+			return;
+		failed = reportsFailure = true;
 		try {
 			Abort(exception);
 		} catch (ProgramEndedException) {
