@@ -134,6 +134,8 @@ static class DesignerControlPainter
 	{
 		if (link.BorderStyle != BorderStyle.None) Frame(graphics, border, bounds);
 		var place = new Rectangle(link.Padding.Left, link.Padding.Top, bounds.Width - link.Padding.Horizontal, bounds.Height - link.Padding.Vertical);
+		// Where the running program has it.
+		if (!link.UseCompatibleTextRendering) place = Rectangle.FromLTRB(place.Left + 3, place.Top, place.Right, place.Bottom);
 		// The size of such a label comes from its text, measured in another way: it must not break here.
 		var wrap = !link.AutoSize || link.MaximumSize.Width > 0;
 		var text = link.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(link.Text) : link.Text ?? "";

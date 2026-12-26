@@ -5360,7 +5360,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 #endif
 
 	/// <summary>Controls draw themselves, as in the running program. What they cannot draw here is drawn by hand: tabs, links and the open list
-	/// of a combo box show nothing or something else, and strips would show the items with which Windows Forms' own designer adds others.</summary>
+	/// of a combo box show nothing or something else, and the strips of the form would show the items with which Windows Forms' own designer adds others.</summary>
 	static void PaintStandardControl(Control control, Graphics graphics, Rectangle bounds)
 	{
 		var back = control.BackColor.IsEmpty ? SystemColors.Control : control.BackColor;
@@ -5395,7 +5395,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		} else if (control is ToolStrip && control.Site is { } site && site.Component != control) {
 			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that. The words for an
 			// empty strip would stand beside the items of the menu.
-		} else if (control is MenuStrip or ToolStrip) {
+		} else if (control is ToolStrip && control.Site != null) {
 			graphics.FillRectangle(new SolidBrush(SystemColors.Menu), bounds);
 			DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);
 			graphics.DrawLine(border, 0, Math.Max(0, bounds.Height - 1), bounds.Width, Math.Max(0, bounds.Height - 1));

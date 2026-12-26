@@ -327,6 +327,19 @@ public sealed class ImageDrawingTests
 	}
 
 #if !MICROSOFT_FORMS_DESIGNER_HOST // The controls of Windows draw themselves.
+	/// <summary>Text begins three pixels inside of a label, as TextRenderer draws it in the running program, and a link is drawn by hand.</summary>
+	[Fact]
+	public async Task LabelsAndLinks_BeginTheirTextAtTheSamePlace()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Control("Label", "label", 10, 10, 120, 24, "ForeColor = System.Drawing.Color.Red", "Text = \"HHHH\"")
+			+ Control("LinkLabel", "link", 10, 50, 120, 24, "LinkColor = System.Drawing.Color.Red", "LinkBehavior = System.Windows.Forms.LinkBehavior.NeverUnderline", "Text = \"HHHH\""), "", timeout.Token);
+		var (label, link) = (frame.Area("label", true), frame.Area("link", true));
+		Assert.True(label is { Count: > 10, X: >= 3 and <= 5 }, label.ToString());
+		Assert.True(link.Count > 10 && Math.Abs(link.X - label.X) <= 1, $"{label}, {link}");
+	}
+
 	[Fact]
 	public async Task UpDowns_ShowTheirArrows()
 	{
