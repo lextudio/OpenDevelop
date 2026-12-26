@@ -6711,6 +6711,33 @@
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" は {1} の有効な値ではありません。</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>数値を入力してください。</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>数値、または 10cm のように単位を付けた数値を入力してください。</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>数値、10cm のように単位を付けた数値、または Auto を入力してください。</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>最小値は {0} です。</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>{0} より大きい値にしてください。</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>最大値は {0} です。</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>40, 2*, 10cm, Auto のような長さをコンマで区切って入力してください。</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>増やす</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>減らす</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>メソッド名は文字または _ で始まり、文字、数字、_ のみを含みます。</value>
   </data>

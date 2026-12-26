@@ -252,6 +252,18 @@ public sealed class OpenRealDocumentsTests
 		}
 		Assert.InRange(Button().Width, 377.9, 378);
 		Assert.InRange(Button().X, 37.7, 37.9);
+		// The limits are those of the property's own check, so that the pad can tell a wrong text before it is written.
+		(double?, bool, double?, bool) Limits(string property)
+		{
+			var info = Button().Properties.Single(item => item.Name == property);
+			return (info.LengthMinimum, info.LengthAboveMinimum, info.LengthMaximum, info.LengthRefusesAuto);
+		}
+		Assert.Equal((0, false, double.MaxValue, false), Limits("Width"));
+		Assert.Equal((0, false, double.MaxValue, true), Limits("MinWidth"));
+		Assert.Equal((0, false, null, true), Limits("MaxHeight"));
+		var (smallest, isAbove, largest, refusesAuto) = Limits("FontSize");
+		Assert.Equal((0, true, true), (smallest, isAbove, refusesAuto));
+		Assert.Equal(160000, largest);
 		// Not every length can be automatic, and other text is no length.
 		foreach (var (property, value) in new[] { ("MaxWidth", "Auto"), ("Width", "-1cm"), ("Width", "1abc") })
 			Assert.False((await client.SetPropertyAsync(1, Button().Id, property, value, timeout.Token)).Accepted, property + "=" + value);

@@ -12,10 +12,10 @@ namespace ICSharpCode.SharpDevelop.Gui;
 static class PropertyPadRefusal
 {
 	/// <summary>The text is no value of this property. An empty box is no mistake: it stands for several values or for none.</summary>
-	public static void Value(string? typed, string property)
+	public static void Value(string? typed, string property, string? reason = null)
 	{
 		if (!string.IsNullOrWhiteSpace(typed))
-			SD.StatusBar.SetMessage(string.Format(ResourceService.GetString("PropertyPad.InvalidValue"), typed.Trim(), property));
+			SD.StatusBar.SetMessage((string.Format(ResourceService.GetString("PropertyPad.InvalidValue"), typed.Trim(), property) + " " + reason).TrimEnd());
 	}
 
 	/// <summary>The same for an editor inside a row of the grid.</summary>

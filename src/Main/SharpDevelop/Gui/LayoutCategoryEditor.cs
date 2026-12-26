@@ -83,28 +83,34 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		FrameworkElement LengthBox(LayoutPart part)
 		{
 			var item = parts[part].Item;
-			var box = NewBox(part, 0, item, item.DisplayName);
+			var asTyped = item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] as LengthTextAttribute;
+			var rules = asTyped?.Rules ?? new LengthRules();
+			var length = new LengthBox(item.DisplayName, rules with { Minimum = Math.Max(0, rules.Minimum), Expressions = false });
+			var box = NewBox(part, 0, item, item.DisplayName, length.Box);
 			boxes.Add(part, new[] { box });
 			var auto = new TextBlock { Text = "Auto", Opacity = 0.5, IsHitTestVisible = false, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 			// Several elements that differ leave the box empty, too, but their size is not automatic.
-			void ShowAuto() => auto.Visibility = box.Text.Length == 0 && Length(item) is { } length && double.IsNaN(length) ? Visibility.Visible : Visibility.Collapsed;
-			var asTyped = item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null;
-			void Revert() => box.Text = Length(item) is not { } length ? "" : asTyped && !double.IsNaN(length) ? TextOf(item) : LayoutLength.Format(length);
+			void ShowAuto() => auto.Visibility = box.Text.Length == 0 && Length(item) is { } size && double.IsNaN(size) ? Visibility.Visible : Visibility.Collapsed;
+			void Revert()
+			{
+				length.Value = Length(item) is not { } size ? null : asTyped != null && !double.IsNaN(size) ? TextOf(item) : LayoutLength.Format(size);
+				length.Revert();
+			}
 			box.TextChanged += (_, _) => ShowAuto();
 			Revert();
 			ShowAuto();
 			// An empty box can stand for several elements that differ.
-			bool WritesAuto() => asTyped && box.Text.Trim().Length > 0;
-			CommitWhenDone(box, () => {
-				if (LayoutLength.Parse(box.Text) == null) PropertyPadRefusal.Value(box.Text, item.DisplayName);
-				else if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null && !WritesAuto())) {
-					if (asTyped && box.Text.Trim().Length > 0) item.Value = box.Text.Trim();
+			bool WritesAuto() => asTyped != null && box.Text.Trim().Length > 0;
+			length.CommitWhenDone(() => {
+				if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null && !WritesAuto())) {
+					if (asTyped != null && box.Text.Trim().Length > 0) item.Value = box.Text.Trim();
 					else if (double.IsNaN(typed)) Reset(item);
 					else item.Value = item.PropertyType == typeof(string) ? LayoutLength.Format(typed) : typed;
 				}
 				Revert();
-			}, Revert);
-			return new Grid { Children = { box, auto } };
+				IsCommitted();
+			});
+			return new Grid { Children = { length, auto } };
 		}
 
 		FrameworkElement Numbers(LayoutPart part)
@@ -148,9 +154,9 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 	/// <summary>The four buttons of an alignment, in the order of its choices.</summary>
 	public IReadOnlyList<ToggleButton> Alignment(LayoutPart part) => alignments.TryGetValue(part, out var found) ? found : Array.Empty<ToggleButton>();
 
-	TextBox NewBox(LayoutPart part, int index, PropertyItem item, string toolTip)
+	TextBox NewBox(LayoutPart part, int index, PropertyItem item, string toolTip, TextBox? box = null)
 	{
-		var box = new TextBox();
+		box ??= new TextBox();
 		Prepare(box, item, toolTip);
 		box.IsReadOnly = item.IsReadOnly;
 		box.GotKeyboardFocus += (_, _) => {
@@ -168,13 +174,18 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		line.KeyDown += (_, e) => {
 			if (e.Key == Key.Enter) {
 				commit();
-				// What is committed is no longer typing to go on with, also when the designer refuses it.
-				if (focused is { } box) focused = (box.Part, box.Index, boxes[box.Part][box.Index].Text);
+				IsCommitted();
 			}
 			else if (e.Key == Key.Escape) revert();
 			else return;
 			e.Handled = true;
 		};
+	}
+
+	// What is committed is no longer typing to go on with, also when the designer refuses it.
+	void IsCommitted()
+	{
+		if (focused is { } box) focused = (box.Part, box.Index, boxes[box.Part][box.Index].Text);
 	}
 
 	void Resume()

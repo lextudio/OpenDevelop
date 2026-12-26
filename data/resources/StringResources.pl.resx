@@ -6702,6 +6702,33 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>„{0}” nie jest prawidłową wartością dla {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Wpisz liczbę.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Wpisz liczbę lub liczbę z jednostką, na przykład 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Wpisz liczbę, liczbę z jednostką, na przykład 10cm, lub Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Najmniejsza wartość to {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Wartość musi być większa niż {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Największa wartość to {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Wpisz długości, takie jak 40, 2*, 10cm lub Auto, oddzielone przecinkami.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Zwiększ</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Zmniejsz</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Nazwa metody zaczyna się od litery lub _ i zawiera tylko litery, cyfry i _.</value>
   </data>

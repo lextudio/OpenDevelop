@@ -6716,6 +6716,33 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>„{0}“ ist kein gültiger Wert für {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Geben Sie eine Zahl ein.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Geben Sie eine Zahl oder eine Zahl mit Einheit ein, zum Beispiel 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Geben Sie eine Zahl, eine Zahl mit Einheit, zum Beispiel 10cm, oder Auto ein.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Der kleinste Wert ist {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Der Wert muss größer als {0} sein.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Der größte Wert ist {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Geben Sie Längen wie 40, 2*, 10cm oder Auto ein, durch Kommas getrennt.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Erhöhen</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Verringern</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Der Name einer Methode beginnt mit einem Buchstaben oder _ und enthält nur Buchstaben, Ziffern und _.</value>
   </data>

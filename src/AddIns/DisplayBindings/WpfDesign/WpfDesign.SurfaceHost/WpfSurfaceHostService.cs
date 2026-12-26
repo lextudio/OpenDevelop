@@ -1123,7 +1123,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						// fails with a XamlParseException and some pages do not even open here again.
 						if (property.DependencyProperty is { } dependencyProperty && converted != null
 							&& dependencyProperty.PropertyType.IsInstanceOfType(converted)
-							&& !(dependencyProperty.IsValidValue(converted) && PropertyOfTheParts(dependencyProperty)?.IsValidValue(converted) != false))
+							&& !Takes(dependencyProperty, converted))
 							return NotFound(state, $"'{value}' is not a valid value for property '{propertyName}'.");
 						// A length keeps its unit, or "Auto", as it was typed.
 						property.SetValue(converted is GridLength || LengthConverterOf(property) != null ? value.Trim() : converted);
@@ -1135,6 +1135,36 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		static bool Takes(DependencyProperty property, object value) => property.IsValidValue(value) && PropertyOfTheParts(property)?.IsValidValue(value) != false;
+
+		static readonly System.Collections.Concurrent.ConcurrentDictionary<DependencyProperty, (double? Minimum, bool AboveMinimum, double? Maximum, bool RefusesAuto)> lengthLimits = new();
+
+		/// <summary>The limits of a length, found by asking the check of the property, which is all that a property tells about them.</summary>
+		static (double? Minimum, bool AboveMinimum, double? Maximum, bool RefusesAuto) LimitsOf(DependencyProperty property)
+		{
+			bool TakesNumber(double value) => Takes(property, value);
+			var refusesAuto = !TakesNumber(double.NaN);
+			// A check of another kind; the host answers when the value is written.
+			if (!TakesNumber(1))
+				return (null, false, null, refusesAuto);
+			double? minimum = TakesNumber(-1) ? null : 0;
+			double? maximum = null;
+			if (!TakesNumber(double.PositiveInfinity))
+			{
+				maximum = double.MaxValue;
+				if (!TakesNumber(double.MaxValue))
+				{
+					double taken = 1, refused = 2;
+					for (; TakesNumber(refused); refused *= 2)
+						taken = refused;
+					while (taken + (refused - taken) / 2 is var middle && middle > taken && middle < refused)
+						if (TakesNumber(middle)) taken = middle; else refused = middle;
+					maximum = taken;
+				}
+			}
+			return (minimum, minimum != null && !TakesNumber(0), maximum, refusesAuto);
+		}
 
 		/// <summary>The converter that reads "Auto" and units for a number that is a length, or null for any other property.</summary>
 		static TypeConverter? LengthConverterOf(DesignItemProperty property)
@@ -5224,7 +5254,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				{
 					info.Value = (lengthConverter != null || value is GridLength ? TextWithUnit(property) : null) ?? converter.ConvertToInvariantString(value) ?? "";
 					if (lengthConverter != null)
+					{
 						info.EditorKind = "Length";
+						if (property.DependencyProperty is { } lengthProperty)
+							(info.LengthMinimum, info.LengthAboveMinimum, info.LengthMaximum, info.LengthRefusesAuto) = lengthLimits.GetOrAdd(lengthProperty, LimitsOf);
+					}
 					info.IsEnum = property.ReturnType!.IsEnum;
 					info.Kind = PropertyKind(property.ReturnType, info.IsEnum);
 					// The wire value for an enum is intentionally still its invariant XAML text;

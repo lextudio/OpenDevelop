@@ -6706,6 +6706,33 @@ Vill du sluta felsöka?</value>
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" är inte ett giltigt värde för {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Skriv ett tal.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Skriv ett tal eller ett tal med en enhet, till exempel 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Skriv ett tal, ett tal med en enhet, till exempel 10cm, eller Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Det minsta värdet är {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Värdet måste vara större än {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Det största värdet är {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Skriv längder som 40, 2*, 10cm eller Auto, åtskilda med kommatecken.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Öka</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Minska</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Namnet på en metod börjar med en bokstav eller _ och innehåller bara bokstäver, siffror och _.</value>
   </data>

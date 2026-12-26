@@ -6711,6 +6711,33 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" non è un valore valido per {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Digitare un numero.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Digitare un numero o un numero con un'unità, ad esempio 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Digitare un numero, un numero con un'unità, ad esempio 10cm, oppure Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Il valore minimo è {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Il valore deve essere maggiore di {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Il valore massimo è {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Digitare lunghezze come 40, 2*, 10cm o Auto, separate da virgole.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Aumenta</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Diminuisci</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Il nome di un metodo inizia con una lettera o _ e contiene solo lettere, cifre e _.</value>
   </data>

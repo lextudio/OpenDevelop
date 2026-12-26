@@ -6692,6 +6692,33 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" não é um valor válido para {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Digite um número.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Digite um número ou um número com uma unidade, por exemplo 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Digite um número, um número com uma unidade, por exemplo 10cm, ou Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>O menor valor é {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>O valor deve ser maior que {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>O maior valor é {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Digite comprimentos como 40, 2*, 10cm ou Auto, separados por vírgulas.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Aumentar</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Diminuir</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>O nome de um método começa com uma letra ou _ e contém apenas letras, dígitos e _.</value>
   </data>

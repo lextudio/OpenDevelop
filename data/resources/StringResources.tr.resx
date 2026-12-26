@@ -6704,6 +6704,33 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}", {1} için geçerli bir değer değil.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Bir sayı yazın.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Bir sayı veya birimli bir sayı yazın, örneğin 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Bir sayı, birimli bir sayı, örneğin 10cm, veya Auto yazın.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>En küçük değer: {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Değer {0} değerinden büyük olmalıdır.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>En büyük değer: {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>40, 2*, 10cm veya Auto gibi uzunlukları virgülle ayırarak yazın.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Artır</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Azalt</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Yöntem adı bir harfle veya _ ile başlar ve yalnızca harf, rakam ve _ içerir.</value>
   </data>

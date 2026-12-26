@@ -487,7 +487,8 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			if (layoutPart != null)
 				attributes.Add(layoutPart);
 			if (property.EditorKind == "Length")
-				attributes.Add(new LengthTextAttribute());
+				attributes.Add(new LengthTextAttribute { Minimum = property.LengthMinimum ?? double.NegativeInfinity, AboveMinimum = property.LengthAboveMinimum,
+					Maximum = property.LengthMaximum ?? double.PositiveInfinity, Auto = !property.LengthRefusesAuto });
 			// A child cannot safely send its runtime enum Type across the process boundary.
 			// Keep the wire value as text and use the protocol's finite choice list instead.
 			// This is the same PropertyDescriptor pattern used by the GTK designer.
@@ -498,6 +499,8 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				attributes.Add(new EditorAttribute(typeof(WpfItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind is "TreeItems" or "MenuItems")
 				attributes.Add(new EditorAttribute(typeof(WpfTreeItemsEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+			else if (property.EditorKind == "Length")
+				attributes.Add(new EditorAttribute(typeof(LengthEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind == "GridTracks")
 				attributes.Add(new EditorAttribute(typeof(WpfGridTracksEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind == "RichText")

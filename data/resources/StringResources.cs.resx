@@ -6700,6 +6700,33 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>„{0}“ není platná hodnota pro {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Zadejte číslo.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Zadejte číslo nebo číslo s jednotkou, například 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Zadejte číslo, číslo s jednotkou, například 10cm, nebo Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Nejmenší hodnota je {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Hodnota musí být větší než {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Největší hodnota je {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Zadejte délky jako 40, 2*, 10cm nebo Auto, oddělené čárkami.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Zvýšit</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Snížit</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Název metody začíná písmenem nebo znakem _ a obsahuje jen písmena, číslice a _.</value>
   </data>

@@ -6708,6 +6708,33 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>”{0}” ei ole kelvollinen arvo ominaisuudelle {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Kirjoita luku.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Kirjoita luku tai luku ja yksikkö, esimerkiksi 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Kirjoita luku, luku ja yksikkö, esimerkiksi 10cm, tai Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Pienin arvo on {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Arvon on oltava suurempi kuin {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Suurin arvo on {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Kirjoita pituuksia, kuten 40, 2*, 10cm tai Auto, pilkuilla erotettuina.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Suurenna</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Pienennä</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Metodin nimi alkaa kirjaimella tai merkillä _ ja sisältää vain kirjaimia, numeroita ja merkkejä _.</value>
   </data>

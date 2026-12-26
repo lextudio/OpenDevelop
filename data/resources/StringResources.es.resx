@@ -6711,6 +6711,33 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>«{0}» no es un valor válido para {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Escriba un número.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Escriba un número o un número con una unidad, por ejemplo 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Escriba un número, un número con una unidad, por ejemplo 10cm, o Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>El valor mínimo es {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>El valor debe ser mayor que {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>El valor máximo es {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Escriba longitudes como 40, 2*, 10cm o Auto, separadas por comas.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Aumentar</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Disminuir</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>El nombre de un método empieza por una letra o _ y solo contiene letras, dígitos y _.</value>
   </data>

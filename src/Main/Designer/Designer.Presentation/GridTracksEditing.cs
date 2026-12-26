@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -66,7 +67,7 @@ public sealed class GridTracksEditor : DockPanel
 	readonly Action<IReadOnlyList<DesignerCollectionItemEdit>> commit;
 	readonly List<Line> lines = new();
 	readonly StackPanel panel = new() { Margin = new Thickness(0, 2, 0, 4) };
-	readonly string track;
+	readonly string track, propertyName;
 	string sent;
 
 	/// <param name="track">"row" or "column", for the tooltips.</param>
@@ -75,7 +76,7 @@ public sealed class GridTracksEditor : DockPanel
 	/// <param name="commit">Writes the new list; an entry's SourceIndex is the track it was, or -1 for a new one.</param>
 	public GridTracksEditor(string propertyName, string track, IReadOnlyList<string> committed, IReadOnlyList<double> sizes, Action<IReadOnlyList<DesignerCollectionItemEdit>> commit)
 	{
-		(this.track, this.committed, this.sizes, this.commit) = (track, committed, sizes, commit);
+		(this.track, this.propertyName, this.committed, this.sizes, this.commit) = (track, propertyName, committed, sizes, commit);
 		sent = Signature(committed.Select((text, index) => Edit(index, text)));
 		LastChildFill = true;
 		Toggle = new ToggleButton {
@@ -83,11 +84,16 @@ public sealed class GridTracksEditor : DockPanel
 			ToolTip = "Edit each " + track, IsChecked = unfolded.Contains(propertyName)
 		};
 		Text = new TextBox { ToolTip = "The size of each " + track + ": 40 (pixels), * or 2* (a share of the rest) or Auto", VerticalAlignment = VerticalAlignment.Top };
-		Text.KeyDown += (_, e) => OnKey(e, CommitText);
-		Text.LostKeyboardFocus += (_, _) => CommitText();
+		AutomationProperties.SetName(Text, propertyName);
+		TextMark = new WrongValueMark(Text, () => Text.Text == string.Join(", ", committed) || GridTrackLength.ParseList(Text.Text) != null ? null
+			: DesignerText.Get("Designer.Length.List", "Type lengths such as 40, 2*, 10cm or Auto, with commas between them.")) { VerticalAlignment = VerticalAlignment.Stretch };
+		Text.TextChanged += (_, _) => TextMark.Typed();
+		Text.KeyDown += (_, e) => OnKey(e, () => CommitText(leaving: false));
+		Text.LostKeyboardFocus += (_, _) => CommitText(leaving: true);
 		Add = Button("+", "Add a " + track, () => Insert(lines.Count));
 		Add.HorizontalAlignment = HorizontalAlignment.Left;
-		panel.KeyDown += (_, e) => OnKey(e, Commit);
+		panel.KeyDown += (_, e) => OnKey(e, () => Commit(leaving: false));
+		panel.AddHandler(LengthBox.SteppedEvent, new RoutedEventHandler((_, _) => Commit(leaving: false)));
 		panel.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && !lines.Any(line => line.Unit.IsDropDownOpen)) Commit(); };
 		Toggle.Click += (_, _) => {
 			if (Toggle.IsChecked == true) unfolded.Add(propertyName); else unfolded.Remove(propertyName);
@@ -97,25 +103,30 @@ public sealed class GridTracksEditor : DockPanel
 		SetDock(Toggle, Dock.Right);
 		Children.Add(panel);
 		Children.Add(Toggle);
-		Children.Add(Text);
+		Children.Add(new Grid { VerticalAlignment = VerticalAlignment.Top, Children = { Text, TextMark } });
 		Revert();
 	}
 
 	public ToggleButton Toggle { get; }
 	/// <summary>All lengths, "40, *, Auto".</summary>
 	public TextBox Text { get; }
+	public WrongValueMark TextMark { get; }
 	/// <summary>Adds a track at the end.</summary>
 	public Button Add { get; }
 	public IReadOnlyList<Line> Lines => lines;
 
 	/// <summary>The controls of one track.</summary>
-	public sealed record Line(int SourceIndex, TextBox Number, ComboBox Unit, TextBlock Size, Button Insert, Button Delete, FrameworkElement Row);
+	public sealed record Line(int SourceIndex, LengthBox Length, ComboBox Unit, TextBlock Size, Button Insert, Button Delete, FrameworkElement Row)
+	{
+		public TextBox Number => Length.Box;
+	}
 
 	void Revert()
 	{
 		Text.Text = string.Join(", ", committed);
 		lines.Clear();
-		for (var i = 0; i < committed.Count; i++) lines.Add(CreateLine(i, GridTrackLength.Parse(committed[i])));
+		for (var i = 0; i < committed.Count; i++) lines.Add(CreateLine(i, i, GridTrackLength.Parse(committed[i])));
+		TextMark.Check();
 		ShowLines();
 	}
 
@@ -127,10 +138,13 @@ public sealed class GridTracksEditor : DockPanel
 		panel.Children.Add(Add);
 	}
 
-	Line CreateLine(int source, GridTrackLength? length)
+	static LengthRules RulesOf(object? unit) => new() { Minimum = 0, Maximum = double.MaxValue, Auto = false, Units = unit is not GridTrackLength.Star, Expressions = false };
+
+	Line CreateLine(int index, int source, GridTrackLength? length)
 	{
 		var measured = source >= 0 && source < sizes.Count ? sizes[source] : double.NaN;
-		var number = new TextBox { Text = length?.ValueText ?? "", ToolTip = "Size", MinWidth = 40, IsEnabled = length?.Unit != GridTrackLength.Auto, VerticalAlignment = VerticalAlignment.Center };
+		var number = new LengthBox($"{propertyName} {index + 1}", RulesOf(length?.Unit)) { Value = length?.ValueText ?? "", MinWidth = 40, IsEnabled = length?.Unit != GridTrackLength.Auto, VerticalAlignment = VerticalAlignment.Center };
+		number.Box.ToolTip = "Size";
 		var unit = new ComboBox { ItemsSource = GridTrackLength.Units, SelectedItem = length?.Unit, ToolTip = "Pixels, a share of the rest (*) or as large as the content (Auto)", MinWidth = 56, Margin = new Thickness(2, 0, 2, 0) };
 		var size = new TextBlock { Text = double.IsNaN(measured) ? "" : measured.ToString("0.#", CultureInfo.InvariantCulture), ToolTip = "Size now", MinWidth = 32, Opacity = 0.6,
 			TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
@@ -146,11 +160,13 @@ public sealed class GridTracksEditor : DockPanel
 		unit.SelectionChanged += (_, _) => {
 			// A number means something else in the other unit: pixels start at the size the track has now, a share at 1.
 			number.IsEnabled = unit.SelectedItem is not GridTrackLength.Auto;
-			number.Text = unit.SelectedItem switch {
+			number.Rules = RulesOf(unit.SelectedItem);
+			number.Value = unit.SelectedItem switch {
 				GridTrackLength.Star => "1",
 				GridTrackLength.Pixels => double.IsNaN(measured) ? "40" : Math.Max(1, Math.Round(measured)).ToString(CultureInfo.InvariantCulture),
 				_ => ""
 			};
+			number.Revert();
 			if (!unit.IsDropDownOpen && !unit.IsKeyboardFocusWithin) Commit();
 		};
 		unit.DropDownClosed += (_, _) => Commit();
@@ -166,14 +182,21 @@ public sealed class GridTracksEditor : DockPanel
 
 	void Insert(int index)
 	{
-		lines.Insert(index, CreateLine(-1, GridTrackLength.Create("1", GridTrackLength.Star)));
+		lines.Insert(index, CreateLine(index, -1, GridTrackLength.Create("1", GridTrackLength.Star)));
 		ShowLines();
 		Commit();
 	}
 
 	/// <summary>Writes the lines; when one holds no length, shows the committed ones again.</summary>
-	public void Commit()
+	public void Commit() => Commit(leaving: true);
+
+	// After Enter a wrong number stays to be corrected.
+	void Commit(bool leaving)
 	{
+		if (lines.Any(line => line.Length.Refuses())) {
+			if (leaving) Revert();
+			return;
+		}
 		var edits = new List<DesignerCollectionItemEdit>();
 		foreach (var line in lines) {
 			if (GridTrackLength.Create(line.Number.Text, line.Unit.SelectedItem as string) is not { } length) {
@@ -186,8 +209,15 @@ public sealed class GridTracksEditor : DockPanel
 	}
 
 	/// <summary>Writes the text. Its lengths belong to the tracks in their order: more are added at the end, fewer remove the last.</summary>
-	public void CommitText()
+	public void CommitText() => CommitText(leaving: true);
+
+	void CommitText(bool leaving)
 	{
+		if (TextMark.Check() is { } reason) {
+			RaiseEvent(new ValueRefusedEventArgs(propertyName, Text.Text, reason));
+			if (leaving) Revert();
+			return;
+		}
 		if (Text.Text == string.Join(", ", committed)) return;
 		if (GridTrackLength.ParseList(Text.Text) is { } lengths)
 			Send(lengths.Select((length, index) => Edit(index < committed.Count ? index : -1, length.ToString())).ToArray());

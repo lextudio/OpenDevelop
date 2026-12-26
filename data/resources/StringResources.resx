@@ -7047,6 +7047,33 @@ Every translation is marked to be checked by you.</value>
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" is not a valid value for {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Type a number.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Type a number, or a number with a unit such as 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Type a number, a number with a unit such as 10cm, or Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>The smallest value is {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>The value must be greater than {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>The largest value is {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Type lengths such as 40, 2*, 10cm or Auto, with commas between them.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Increase</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Decrease</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>The name of a method starts with a letter or _ and contains only letters, digits and _.</value>
   </data>

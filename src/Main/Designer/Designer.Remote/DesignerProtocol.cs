@@ -829,6 +829,15 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// The first defined value is <c>ResourceImage</c>. Empty means no specialized editor is
 		/// available; clients must keep the normal read-only/value-kind contract.</summary>
 		public string EditorKind { get; set; } = "";
+		/// <summary>For a <c>Length</c> editor, the limits of the number; null for none. Optional: without them the host still refuses a
+		/// wrong value, but only when it is written.</summary>
+		public double? LengthMinimum { get; set; }
+		/// <summary>For a <c>Length</c> editor, whether <see cref="LengthMinimum"/> itself is refused, too.</summary>
+		public bool LengthAboveMinimum { get; set; }
+		/// <summary>For a <c>Length</c> editor, the largest number; <see cref="double.MaxValue"/> for every number but infinity.</summary>
+		public double? LengthMaximum { get; set; }
+		/// <summary>For a <c>Length</c> editor, whether the property refuses "Auto".</summary>
+		public bool LengthRefusesAuto { get; set; }
 		/// <summary>For an <c>ItemsCollection</c> editor, the display text of each collection item in
 		/// order. The row itself is read-only; edits go through the backend's collection mutation.</summary>
 		public List<string> CollectionItems { get; set; } = new List<string>();

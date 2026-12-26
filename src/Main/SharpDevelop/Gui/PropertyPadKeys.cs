@@ -8,6 +8,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using ICSharpCode.SharpDevelop.Designer.Presentation;
+
 using Xceed.Wpf.Toolkit.PropertyGrid;
 
 namespace ICSharpCode.SharpDevelop.Gui;
@@ -22,7 +24,7 @@ sealed class PropertyPadKeys
 	readonly PropertyGrid grid;
 	TextBox? box;
 	string before = "";
-	(Func<DependencyObject?> Find, TextBox Old, DateTime Until)? resume;
+	(Func<DependencyObject?> Find, TextBox Old, DateTime Until, bool Again)? resume;
 
 	PropertyPadKeys(PropertyGrid grid) => this.grid = grid;
 
@@ -34,17 +36,24 @@ sealed class PropertyPadKeys
 			keys.before = keys.box?.Text ?? "";
 		};
 		grid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(keys.OnKeyDown), handledEventsToo: true);
+		// The next step can come before the designer has answered the first one, and each answer builds the rows anew.
+		grid.AddHandler(LengthBox.SteppedEvent, new RoutedEventHandler((_, _) => { if (Keyboard.FocusedElement is TextBox stepped) keys.GoOnIn(stepped, again: true); }));
+		grid.AddHandler(LengthBox.RefusedEvent, new RoutedEventHandler((_, e) => { if (e is ValueRefusedEventArgs refused) PropertyPadRefusal.Value(refused.Text, refused.Property, refused.Reason); }));
+	}
+
+	void GoOnIn(TextBox typed, bool again = false)
+	{
+		before = typed.Text;
+		if (FindAgain(typed) is not { } find) return;
+		if (resume == null) grid.LayoutUpdated += OnLayoutUpdated;
+		// The answer of a designer in a process of its own takes a moment.
+		resume = (find, typed, DateTime.UtcNow.AddSeconds(5), again);
 	}
 
 	void OnKeyDown(object sender, KeyEventArgs e)
 	{
 		if (e.Key == Key.Enter && e.OriginalSource is TextBox { AcceptsReturn: false } typed) {
-			before = typed.Text;
-			if (FindAgain(typed) is { } find) {
-				if (resume == null) grid.LayoutUpdated += OnLayoutUpdated;
-				// The answer of a designer in a process of its own takes a moment.
-				resume = (find, typed, DateTime.UtcNow.AddSeconds(5));
-			}
+			GoOnIn(typed);
 		} else if (e.Key == Key.Escape && !e.Handled && e.OriginalSource == box && box is { IsReadOnly: false } && box.Text != before) {
 			box.Text = before;
 			// Nothing is left to commit when the focus goes.
@@ -63,8 +72,13 @@ sealed class PropertyPadKeys
 		if (Ancestor<TextCategoryEditor>(box) is { } font && font.SizeBox.IsAncestorOf(box)) return () => Descendants<TextCategoryEditor>(grid).FirstOrDefault()?.SizeBox;
 		// The names of the rows that contain it, the outermost first.
 		var path = new List<string>();
+		// Which box of the row, as the one for the height of a Grid's second row.
+		var index = 0;
 		for (DependencyObject? parent = box; parent != null; parent = VisualTreeHelper.GetParent(parent))
-			if (parent is PropertyItem item) path.Insert(0, item.PropertyName);
+			if (parent is PropertyItem item) {
+				if (path.Count == 0 && item.Editor is { } editor) index = Math.Max(0, Descendants<TextBox>(editor).ToList().IndexOf(box));
+				path.Insert(0, item.PropertyName);
+			}
 		if (path.Count == 0) return null;
 		return () => {
 			PropertyItem? row = null;
@@ -72,7 +86,7 @@ sealed class PropertyPadKeys
 				row = (row == null ? grid.Properties : row.Properties)?.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == property);
 				if (row == null) return null;
 			}
-			return row!.Editor;
+			return row!.Editor is { } found ? Descendants<TextBox>(found).ElementAtOrDefault(index) ?? found : null;
 		};
 	}
 
@@ -87,7 +101,8 @@ sealed class PropertyPadKeys
 			return;
 		}
 		if (last.Find() is not { } row || Descendants<TextBox>(row).FirstOrDefault() is not { IsVisible: true } next || next == last.Old || PresentationSource.FromVisual(next) == null) return;
-		Stop();
+		if (last.Again) resume = last with { Old = next };
+		else Stop();
 		if (next.Focus()) next.SelectAll();
 
 		void Stop()

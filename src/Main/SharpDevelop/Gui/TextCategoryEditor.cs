@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
@@ -60,17 +61,47 @@ public sealed class TextCategoryEditor : CategoryEditor
 			Prepare(FamilyEditor, family);
 			SizeBox = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, ItemsSource = sizes };
 			Prepare(SizeBox, size);
+			AutomationProperties.SetName(SizeBox, size.DisplayName);
+			// Every designer's sizes are numbers above 0.
+			var rules = ((size.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] as LengthTextAttribute)?.Rules ?? new LengthRules()) with { Minimum = 0, AboveMinimum = true, Auto = false, Expressions = false };
+			if (double.IsInfinity(rules.Maximum)) rules = rules with { Maximum = double.MaxValue };
+			// The box also shows values that are no size, such as a binding.
+			SizeMark = new WrongValueMark(SizeBox, () => SizeBox.Text == SizeText(size) ? null : rules.WhyNot(SizeBox.Text));
+			sizeCell = new Grid { Children = { SizeBox, SizeMark } };
 			ShowSize(size);
-			SizeBox.DropDownClosed += (_, _) => { if (SizeBox.SelectedItem is string) CommitSize(size); };
-			SizeBox.LostKeyboardFocus += (_, _) => { if (!SizeBox.IsKeyboardFocusWithin && !SizeBox.IsDropDownOpen) CommitSize(size); };
+			SizeBox.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => SizeMark.Typed()));
+			SizeBox.DropDownClosed += (_, _) => { if (SizeBox.SelectedItem is string) CommitSize(size, leaving: true); };
+			SizeBox.LostKeyboardFocus += (_, _) => { if (!SizeBox.IsKeyboardFocusWithin && !SizeBox.IsDropDownOpen) CommitSize(size, leaving: true); };
+			// The list has the place of the arrows, but their keys and the wheel change the number by one, as in a LengthBox. Without this the
+			// box would go to another entry of its list.
+			SizeBox.PreviewKeyDown += (_, e) => {
+				if (e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.None && !SizeBox.IsDropDownOpen) {
+					Step(e.Key == Key.Up ? 1 : -1);
+					e.Handled = true;
+				}
+			};
+			SizeBox.PreviewMouseWheel += (_, e) => {
+				if (!SizeBox.IsKeyboardFocusWithin || SizeBox.IsDropDownOpen || e.Delta == 0) return;
+				Step(e.Delta > 0 ? 1 : -1);
+				e.Handled = true;
+			};
 			SizeBox.KeyDown += (_, e) => {
-				if (e.Key == Key.Enter) CommitSize(size);
+				if (e.Key == Key.Enter) CommitSize(size, leaving: false);
 				else if (e.Key == Key.Escape) ShowSize(size);
 				else return;
 				e.Handled = true;
 			};
 			StyleButtons = styles.Where(style => parts.ContainsKey(style.Part)).Select(style => StyleButton(style.Letter, parts[style.Part], style.Write)).ToArray();
 			AddLines(this, family.DisplayName, new[] { family }, new[] { size }, styles.Where(style => parts.ContainsKey(style.Part)).Select(style => parts[style.Part].Item).ToArray());
+
+			void Step(int by)
+			{
+				var text = SizeBox.Text?.Trim() ?? "";
+				if (size.IsReadOnly || rules.Step(text.EndsWith("px", StringComparison.OrdinalIgnoreCase) ? text[..^2] : text, by) is not { } next) return;
+				SizeBox.Text = next + " px";
+				SizeBox.RaiseEvent(new RoutedEventArgs(LengthBox.SteppedEvent));
+				CommitSize(size, leaving: false);
+			}
 		}
 	}
 
@@ -82,12 +113,15 @@ public sealed class TextCategoryEditor : CategoryEditor
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal };
 		foreach (var button in StyleButtons) buttons.Children.Add(button);
 		AddLine(panel, family, FamilyEditor, font);
-		AddLine(panel, DesignerText.Get("Designer.Properties.Size", "Size"), SizeBox, size);
+		AddLine(panel, DesignerText.Get("Designer.Properties.Size", "Size"), sizeCell ?? SizeBox, size);
 		AddLine(panel, DesignerText.Get("Designer.Properties.Style", "Style"), buttons, style, HasRowsButton);
 	}
 
 	public FrameworkElement FamilyEditor { get; }
 	public ComboBox SizeBox { get; }
+	/// <summary>The mark of a wrong size; null for a font that is one value.</summary>
+	public WrongValueMark? SizeMark { get; }
+	readonly FrameworkElement? sizeCell;
 	/// <summary>The styles that the font has, each with its letter in a text block.</summary>
 	public IReadOnlyList<ToggleButton> StyleButtons { get; }
 
@@ -124,15 +158,23 @@ public sealed class TextCategoryEditor : CategoryEditor
 	static string TextOf(PropertyItem item) => Convert.ToString(item.Value, CultureInfo.InvariantCulture) ?? "";
 
 	// Empty when the selected elements differ or have no size of their own.
-	void ShowSize(PropertyItem item) => SizeBox.Text = LayoutLength.HasPhysicalUnit(TextOf(item)) ? TextOf(item) : ParseSize(TextOf(item)) is { } size ? size.ToString(CultureInfo.InvariantCulture) + " px" : TextOf(item);
+	static string SizeText(PropertyItem item) => LayoutLength.HasPhysicalUnit(TextOf(item)) ? TextOf(item) : ParseSize(TextOf(item)) is { } size ? size.ToString(CultureInfo.InvariantCulture) + " px" : TextOf(item);
 
-	void CommitSize(PropertyItem item)
+	void ShowSize(PropertyItem item)
 	{
-		if (ParseSize(SizeBox.Text) == null) {
-			// The box also shows values that are no size, such as a binding.
-			if (SizeBox.Text != TextOf(item)) PropertyPadRefusal.Value(SizeBox.Text, item.DisplayName);
+		SizeBox.Text = SizeText(item);
+		SizeMark?.Check();
+	}
+
+	void CommitSize(PropertyItem item, bool leaving)
+	{
+		if (SizeMark?.Check() is { } reason) {
+			SizeBox.RaiseEvent(new ValueRefusedEventArgs(item.DisplayName, SizeBox.Text, reason));
+			// After Enter the text stays to be corrected.
+			if (leaving) ShowSize(item);
+			return;
 		}
-		else if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
+		if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
 			// Some designers keep the text of the source.
 			item.Value = LayoutLength.HasPhysicalUnit(SizeBox.Text) && item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null ? SizeBox.Text.Trim()
 				: item.PropertyType == typeof(string) ? size.ToString(CultureInfo.InvariantCulture) : size;

@@ -6704,6 +6704,33 @@
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>«{0}» не является допустимым значением для {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Введите число.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Введите число или число с единицей измерения, например 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Введите число, число с единицей измерения, например 10cm, или Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Наименьшее значение: {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Значение должно быть больше {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Наибольшее значение: {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Введите размеры, например 40, 2*, 10cm или Auto, через запятую.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Имя метода начинается с буквы или _ и содержит только буквы, цифры и _.</value>
   </data>

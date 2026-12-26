@@ -6491,6 +6491,33 @@
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>「{0}」不是 {1} 的有效值。</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>請輸入數字。</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>請輸入數字，或帶單位的數字，例如 10cm。</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>請輸入數字、帶單位的數字（例如 10cm）或 Auto。</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>最小值為 {0}。</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>值必須大於 {0}。</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>最大值為 {0}。</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>請輸入長度，例如 40, 2*, 10cm 或 Auto，以半形逗號分隔。</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>增大</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>減小</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>方法名稱必須以字母或 _ 開頭，且只能包含字母、數字和 _。</value>
   </data>

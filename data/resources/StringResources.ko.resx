@@ -6706,6 +6706,33 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}"은(는) {1}에 유효한 값이 아닙니다.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>숫자를 입력하세요.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>숫자 또는 10cm처럼 단위가 붙은 숫자를 입력하세요.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>숫자, 10cm처럼 단위가 붙은 숫자 또는 Auto를 입력하세요.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>최솟값은 {0}입니다.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>값은 {0}보다 커야 합니다.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>최댓값은 {0}입니다.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>40, 2*, 10cm, Auto와 같은 길이를 쉼표로 구분하여 입력하세요.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>늘리기</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>줄이기</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>메서드 이름은 문자 또는 _로 시작하고 문자, 숫자, _만 포함해야 합니다.</value>
   </data>

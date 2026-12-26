@@ -50,9 +50,20 @@ public sealed class LayoutPartAttribute : Attribute
 }
 
 /// <summary>Put on a property descriptor whose value is a length: its text is written as the user typed it, with the unit ("10cm", "12pt")
-/// or as "Auto". Without it an editor writes the number of device-independent pixels.</summary>
+/// or as "Auto". Without it an editor writes the number of device-independent pixels. It also says what the property takes, so that
+/// a <see cref="LengthBox"/> can tell a wrong text while it is typed.</summary>
 [AttributeUsage(AttributeTargets.Property)]
-public sealed class LengthTextAttribute : Attribute;
+public sealed class LengthTextAttribute : Attribute
+{
+	public double Minimum { get; init; } = double.NegativeInfinity;
+	/// <summary>The minimum itself is refused, too.</summary>
+	public bool AboveMinimum { get; init; }
+	/// <summary><see cref="double.MaxValue"/> takes every number, but not "Infinity".</summary>
+	public double Maximum { get; init; } = double.PositiveInfinity;
+	public bool Auto { get; init; } = true;
+
+	public LengthRules Rules => new() { Minimum = Minimum, AboveMinimum = AboveMinimum, Maximum = Maximum, Auto = Auto };
+}
 
 /// <summary>The values that hold several numbers: a margin or a padding with four, a location or a size with two.</summary>
 public static class LayoutNumbers

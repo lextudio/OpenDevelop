@@ -6700,6 +6700,33 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" is geen geldige waarde voor {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Typ een getal.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Typ een getal of een getal met een eenheid, bijvoorbeeld 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Typ een getal, een getal met een eenheid, bijvoorbeeld 10cm, of Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>De kleinste waarde is {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>De waarde moet groter zijn dan {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>De grootste waarde is {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Typ lengtes zoals 40, 2*, 10cm of Auto, gescheiden door komma's.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Verhogen</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Verlagen</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>De naam van een methode begint met een letter of _ en bevat alleen letters, cijfers en _.</value>
   </data>

@@ -6929,6 +6929,33 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>„{0}” nu este o valoare validă pentru {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Introduceți un număr.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Introduceți un număr sau un număr cu o unitate, de exemplu 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Introduceți un număr, un număr cu o unitate, de exemplu 10cm, sau Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Cea mai mică valoare este {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Valoarea trebuie să fie mai mare decât {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Cea mai mare valoare este {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Introduceți lungimi precum 40, 2*, 10cm sau Auto, separate prin virgule.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Mărire</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Micșorare</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Numele unei metode începe cu o literă sau _ și conține numai litere, cifre și _.</value>
   </data>

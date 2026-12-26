@@ -11,6 +11,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
+using ICSharpCode.SharpDevelop.Designer.Presentation;
+
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Commands;
 using Xceed.Wpf.Toolkit.PropertyGrid.Converters;
@@ -149,6 +151,12 @@ static class PropertyPadLook
 	/// <summary>Gives the boxes and buttons of an editor, whichever designer made it, one height, a border that always shows and the colors of the theme.</summary>
 	public static void FitCells(DependencyObject? editor)
 	{
+		if (editor is LengthBox length) {
+			FitCells(length.Box);
+			// The arrows have a look and a place of their own.
+			length.Update();
+			return;
+		}
 		// The theme styles these controls. A class derived from one, as the toolkit's editors are, does not find that style by itself.
 		if (editor is ComboBox or Button or CheckBox)
 			((Control)editor).SetResourceReference(FrameworkElement.StyleProperty, editor is ComboBox ? typeof(ComboBox) : editor is Button ? typeof(Button) : typeof(CheckBox));

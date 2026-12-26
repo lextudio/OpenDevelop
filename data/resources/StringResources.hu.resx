@@ -6702,6 +6702,33 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>A(z) „{0}” nem érvényes érték ehhez: {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Írjon be egy számot.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Írjon be egy számot vagy egy számot mértékegységgel, például 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Írjon be egy számot, egy számot mértékegységgel, például 10cm, vagy az Auto szót.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>A legkisebb érték {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Az értéknek nagyobbnak kell lennie, mint {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>A legnagyobb érték {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Írjon be hosszakat, például 40, 2*, 10cm vagy Auto, vesszővel elválasztva.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Növelés</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Csökkentés</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>A metódus neve betűvel vagy _ jellel kezdődik, és csak betűket, számjegyeket és _ jelet tartalmaz.</value>
   </data>

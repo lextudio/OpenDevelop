@@ -6699,6 +6699,33 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="PropertyPad.InvalidValue" xml:space="preserve">
     <value>"{0}" er ikke en gyldig verdi for {1}.</value>
   </data>
+  <data name="Designer.Length.NumberOnly" xml:space="preserve">
+    <value>Skriv et tall.</value>
+  </data>
+  <data name="Designer.Length.Invalid" xml:space="preserve">
+    <value>Skriv et tall eller et tall med en enhet, for eksempel 10cm.</value>
+  </data>
+  <data name="Designer.Length.InvalidOrAuto" xml:space="preserve">
+    <value>Skriv et tall, et tall med en enhet, for eksempel 10cm, eller Auto.</value>
+  </data>
+  <data name="Designer.Length.AtLeast" xml:space="preserve">
+    <value>Den minste verdien er {0}.</value>
+  </data>
+  <data name="Designer.Length.MoreThan" xml:space="preserve">
+    <value>Verdien må være større enn {0}.</value>
+  </data>
+  <data name="Designer.Length.AtMost" xml:space="preserve">
+    <value>Den største verdien er {0}.</value>
+  </data>
+  <data name="Designer.Length.List" xml:space="preserve">
+    <value>Skriv lengder som 40, 2*, 10cm eller Auto, atskilt med komma.</value>
+  </data>
+  <data name="Designer.Length.Increase" xml:space="preserve">
+    <value>Øk</value>
+  </data>
+  <data name="Designer.Length.Decrease" xml:space="preserve">
+    <value>Reduser</value>
+  </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Navnet på en metode begynner med en bokstav eller _ og inneholder bare bokstaver, sifre og _.</value>
   </data>
