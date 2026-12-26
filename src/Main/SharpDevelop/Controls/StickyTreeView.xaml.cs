@@ -30,6 +30,7 @@ internal partial class StickyTreeView : UserControl
     {
         InitializeComponent();
         tree.Loaded += TreeOnLoaded;
+        AddHandler(KeyDownEvent, new KeyEventHandler((_, e) => InPlaceNameEditor.ReleaseKey(e)), handledEventsToo: true);
     }
 
     public TreeView Tree => tree;
@@ -263,6 +264,16 @@ internal partial class StickyTreeView : UserControl
 
     private bool SameRows(IReadOnlyList<StickyHeaderRow> candidate)
         => candidate.Count == stickyHeaderRows.Count && candidate.SequenceEqual(stickyHeaderRows);
+
+    internal static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current != null) {
+            if (current is T match)
+                return match;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return null;
+    }
 
     private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
     {

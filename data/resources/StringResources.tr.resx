@@ -5114,11 +5114,23 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Dosyaları korumak için '{0}' komutunu kullanın.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Yeni adı girin:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>'{0}' yeniden adlandırılamıyor.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Ad '{0}' içeremez.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Ad noktayla bitemez.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>'{0}' adı Windows tarafından ayrılmıştır.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Bu geçerli bir ad değil.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' zaten var.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>'{0}' silinemiyor.</value>

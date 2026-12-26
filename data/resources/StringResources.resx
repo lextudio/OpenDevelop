@@ -5287,11 +5287,23 @@ Error while starting:
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Use '{0}' to keep the files.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Enter the new name:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Cannot rename '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>A name cannot contain '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>A name cannot end with a dot.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows reserves the name '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>This is not a valid name.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' already exists.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Cannot delete '{0}'.</value>

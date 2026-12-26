@@ -5121,11 +5121,23 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Use '{0}' para conservar los archivos.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Escriba el nuevo nombre:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>No se puede cambiar el nombre de "{0}".</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Un nombre no puede contener '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Un nombre no puede terminar en punto.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows reserva el nombre '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Este nombre no es válido.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' ya existe.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>No se puede eliminar "{0}".</value>

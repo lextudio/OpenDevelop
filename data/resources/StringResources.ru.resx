@@ -5114,11 +5114,23 @@
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Чтобы сохранить файлы, используйте команду '{0}'.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Введите новое имя:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Не удается переименовать "{0}".</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Имя не может содержать «{0}».</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Имя не может заканчиваться точкой.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Имя «{0}» зарезервировано в Windows.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Это недопустимое имя.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>«{0}» уже существует.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Не удается удалить "{0}".</value>

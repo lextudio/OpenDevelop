@@ -5121,11 +5121,23 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Usare '{0}' per conservare i file.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Immettere il nuovo nome:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Non è possibile rinominare '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Un nome non può contenere '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Un nome non può terminare con un punto.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows riserva il nome '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Questo nome non è valido.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' esiste già.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Non è possibile eliminare '{0}'.</value>

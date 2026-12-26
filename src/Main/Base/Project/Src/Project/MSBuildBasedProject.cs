@@ -1662,7 +1662,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				if (parentPath == null || !IsSameFolder(itemPath, parentPath) && !(IsSameFolder(oldItemPath, itemPath) && IsSameFolder(oldParentPath, parentPath)))
 					item.RemoveChild(dependentUpon);
-				else if (parentPath != oldParentPath && !FileUtility.IsEqualFileName(Path.GetFileName(parentPath), Path.GetFileName(oldParentPath)))
+				else if (parentPath != oldParentPath && Path.GetFileName(parentPath) != Path.GetFileName(oldParentPath))
 					dependentUpon.Value = WithName(dependentUpon.Value, parentPath);
 			}
 		}

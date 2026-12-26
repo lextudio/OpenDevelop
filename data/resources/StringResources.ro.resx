@@ -5182,11 +5182,23 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Folosiți '{0}' pentru a păstra fișierele.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Introduceți noul nume:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>„{0}” nu poate fi redenumit.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Un nume nu poate conține „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Un nume nu se poate termina cu punct.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows rezervă numele „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Acest nume nu este valid.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>„{0}” există deja.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>„{0}” nu poate fi șters.</value>

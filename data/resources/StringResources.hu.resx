@@ -5112,11 +5112,23 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>A fájlok megtartásához használja a következő parancsot: '{0}'.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Adja meg az új nevet:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>A(z) „{0}” nem nevezhető át.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>A név nem tartalmazhatja ezt: „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>A név nem végződhet ponttal.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>A(z) „{0}” nevet a Windows fenntartja.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Ez a név nem érvényes.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>„{0}” már létezik.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>A(z) „{0}” nem törölhető.</value>

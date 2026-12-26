@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Controls;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
@@ -53,7 +54,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     // Files and folders renamed since the tree was last built.
     private readonly List<FileRenameEventArgs> renames = new();
-    private string? folderToSelect;
+    private (string Path, Action<ProjectBrowserNodeModel> Edit) folderToName;
+    private ProjectBrowserNodeModel editedNode;
+    private (ISolution, FolderWorkspace.Session) editedIn;
+    private bool? refreshAfterEdit; // the value of keepNodes
     private IViewContent? activeView;
     private Editor.ITextEditor? activeEditor;
     private readonly System.Windows.Threading.DispatcherTimer editTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -467,7 +471,60 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         RefreshSolutionTree(keepNodes: true);
     }
 
-    void IProjectBrowserHost.SelectFolderAfterRefresh(string path) => folderToSelect = path;
+    void IProjectBrowserHost.EditFolderNameAfterRefresh(string path, Func<string, string> check, Action<string> rename)
+        => folderToName = (path, node => EditName(node, Path.GetFileName(path), Path.GetFileName(path).Length, check, rename));
+
+    void IProjectBrowserHost.EditName(ProjectBrowserNodeContext node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
+    {
+        if ((IsNode(SelectedNode) ? SelectedNode : All(RootNodes).FirstOrDefault(IsNode)) is { } found)
+            EditName(found, name, selectionLength, check, rename);
+
+        bool IsNode(ProjectBrowserNodeModel other) => other != null && other.Kind == node.Kind && other.FullPath == node.FullPath && other.Name == node.Name;
+    }
+
+    private void EditName(ProjectBrowserNodeModel node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
+    {
+        editedNode?.Edit?.Leave();
+        var edit = new InPlaceNameEdit(name, selectionLength, check, Finished);
+        if (TestDialogAnswers.TryDequeue(TestDialogAnswers.Input, out var queued) && queued.Length > 0) {
+            edit.Text = queued[0];
+            edit.Leave();
+            return;
+        }
+        ((ProjectBrowserView)Content).SelectRow(ProjectBrowserNodeModel.PathTo(RootNodes, node), focus: true);
+        editedNode = node;
+        editedIn = (SD.ProjectService.CurrentSolution, FolderWorkspace.Current);
+        node.Edit = edit;
+
+        void Finished(InPlaceNameEdit edit)
+        {
+            if (editedNode == node)
+                editedNode = null;
+            node.Edit = null;
+            if (edit.Error != null)
+                SD.StatusBar.SetMessage(edit.Error);
+            // Not while the keyboard focus moves: a message may come.
+            if (edit.NewName != null)
+                SD.MainThread.InvokeAsyncAndForget(() => rename(edit.NewName));
+            if (refreshAfterEdit is { } keepNodes) {
+                refreshAfterEdit = null;
+                SD.MainThread.InvokeAsyncAndForget(() => RefreshSolutionTree(keepNodes));
+            }
+        }
+    }
+
+    /// <summary>Whether a refresh has to wait for the end of an edit in a row, which it would disturb. That of another solution ends the edit.</summary>
+    private bool WaitsForEdit(bool keepNodes)
+    {
+        if (editedNode == null)
+            return false;
+        if (editedIn != (SD.ProjectService.CurrentSolution, FolderWorkspace.Current)) {
+            editedNode.Edit.Cancel();
+            return false;
+        }
+        refreshAfterEdit = keepNodes && refreshAfterEdit != false;
+        return true;
+    }
 
     void IProjectBrowserHost.OpenFileInWorkbench(string filePath)
     {
@@ -614,7 +671,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             return;
         }
 
-        if (disposed) {
+        if (disposed || WaitsForEdit(keepNodes)) {
             return;
         }
 
@@ -672,6 +729,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed) {
                         return;
                     }
+                    if (WaitsForEdit(keepNodes: true)) {
+                        IsLoading = false;
+                        return;
+                    }
                     if (roots != null) {
                         var selected = KeepRenamedNodes(roots) ?? SelectedNode;
                         var known = RootNodes.ToArray();
@@ -685,13 +746,14 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                             RefreshOverlayRecursive(node);
                         // Nodes that are gone must not stay selected. One that moved to another project does, although the TreeView let go of it.
                         ChangeSelection(() => selection.Keep(VisibleNodes()));
-                        if (folderToSelect != null) {
-                            if (All(RootNodes).FirstOrDefault(node => node.Kind == ProjectBrowserNodeKind.Folder && FileUtility.IsEqualFileName(node.FullPath, folderToSelect)) is { } folder) {
+                        ProjectBrowserNodeModel newFolder = null;
+                        if (folderToName.Path != null) {
+                            newFolder = All(RootNodes).FirstOrDefault(node => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder && FileUtility.IsEqualFileName(node.FullPath, folderToName.Path));
+                            if (newFolder is { } folder) {
                                 selected = folder;
                                 foreach (var parent in ProjectBrowserNodeModel.PathTo(RootNodes, folder).SkipLast(1))
                                     parent.IsExpanded = true;
                             }
-                            folderToSelect = null;
                         } else if (selected != null && ProjectBrowserNodeModel.PathTo(RootNodes, selected).Count == 0
                             && !(selectedBefore.Count > 1 && selectedBefore.Contains(SelectedNode))) { // the rest of several nodes stays selected
                             var visible = VisibleNodes();
@@ -705,6 +767,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         foreach (var node in changed)
                             ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
                         Mark(markedFile, expand: false);
+                        var editName = folderToName.Edit;
+                        folderToName = default;
+                        if (newFolder != null)
+                            editName(newFolder);
                     }
                     IsLoading = false;
                 });

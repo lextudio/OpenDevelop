@@ -5112,11 +5112,23 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Aby zachować pliki, użyj polecenia '{0}'.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Wprowadź nową nazwę:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Nie można zmienić nazwy „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Nazwa nie może zawierać „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Nazwa nie może kończyć się kropką.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>System Windows rezerwuje nazwę „{0}”.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>To nie jest prawidłowa nazwa.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>„{0}” już istnieje.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Nie można usunąć „{0}”.</value>

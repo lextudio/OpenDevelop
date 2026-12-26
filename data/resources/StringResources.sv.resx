@@ -5116,11 +5116,23 @@ Vill du sluta felsöka?</value>
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Använd '{0}' om du vill behålla filerna.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Ange det nya namnet:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Det går inte att byta namn på {0}.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Ett namn får inte innehålla '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Ett namn får inte sluta med en punkt.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows reserverar namnet '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Det här är inte ett giltigt namn.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' finns redan.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Det går inte att ta bort {0}.</value>

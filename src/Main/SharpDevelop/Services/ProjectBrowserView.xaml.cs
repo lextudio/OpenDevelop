@@ -199,7 +199,7 @@ internal partial class ProjectBrowserView : UserControl
 
     private void TreeViewOnMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0 && !Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject))
             ViewModel.OpenSelected();
     }
 
@@ -208,7 +208,7 @@ internal partial class ProjectBrowserView : UserControl
     // expander is not on the file.
     private void TreeViewOnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (Keyboard.Modifiers != ModifierKeys.None || e.OriginalSource is not DependencyObject source)
+        if (Keyboard.Modifiers != ModifierKeys.None || e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
             return;
@@ -245,7 +245,7 @@ internal partial class ProjectBrowserView : UserControl
     private void TreeViewOnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _dragCandidate = null;
-        if (_isDragging || e.OriginalSource is not DependencyObject source)
+        if (_isDragging || e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
             return;
@@ -420,7 +420,7 @@ internal partial class ProjectBrowserView : UserControl
 
     private void TreeViewOnPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is not DependencyObject source)
+        if (e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
         var item = FindAncestor<TreeViewItem>(source);
         if (item?.DataContext is not ProjectBrowserNodeModel node)
@@ -433,14 +433,6 @@ internal partial class ProjectBrowserView : UserControl
         menu.IsOpen = true;
     }
 
-    private static T FindAncestor<T>(DependencyObject current) where T : DependencyObject
-    {
-        while (current != null) {
-            if (current is T match)
-                return match;
-            current = VisualTreeHelper.GetParent(current);
-        }
-        return null;
-    }
+    private static T FindAncestor<T>(DependencyObject current) where T : DependencyObject => Controls.StickyTreeView.FindAncestor<T>(current);
 
 }

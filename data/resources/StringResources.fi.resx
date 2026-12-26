@@ -5118,11 +5118,23 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>Säilytä tiedostot valitsemalla '{0}'.</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>Anna uusi nimi:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Kohdetta {0} ei voi nimetä uudelleen.</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>Nimessä ei voi olla merkkiä '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>Nimi ei voi päättyä pisteeseen.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>Windows on varannut nimen '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>Nimi ei kelpaa.</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>'{0}' on jo olemassa.</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>Kohdetta {0} ei voi poistaa.</value>

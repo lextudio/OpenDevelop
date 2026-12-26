@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Controls;
 using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Templates;
@@ -20,8 +21,13 @@ internal interface IProjectBrowserHost
     IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     bool IsShowingAllFiles { get; }
     void RefreshSolutionTree();
-    /// <summary>The next refresh selects this folder, and expands what hides it.</summary>
-    void SelectFolderAfterRefresh(string path);
+    /// <summary>Lets the user type another name in the row of a node.</summary>
+    /// <param name="selectionLength">How much of the name is selected at the start.</param>
+    /// <param name="check">Says what is wrong with a name, or null.</param>
+    /// <param name="rename">Called with the new name, and not at all when the old one stays.</param>
+    void EditName(ProjectBrowserNodeContext node, string name, int selectionLength, Func<string, string?> check, Action<string> rename);
+    /// <summary>The next refresh selects this folder, expands what hides it, and does the same in its row.</summary>
+    void EditFolderNameAfterRefresh(string path, Func<string, string?> check, Action<string> rename);
     void OpenFileInWorkbench(string filePath);
     /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
     void PreviewFileInWorkbench(string filePath);
@@ -281,28 +287,11 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public void CreateFolder(ProjectBrowserNodeContext? node = null)
     {
-        var targetDirectory = ResolveTargetDirectoryForCreate(ResolveNode(node));
-        var name = "NewFolder";
-        for (var i = 1; Directory.Exists(Path.Combine(targetDirectory, name)); i++)
-        {
-            name = "NewFolder" + i;
-        }
-
-        name = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.NewFolder}", "${res:ProjectBrowser.Rename.NewName}", name)?.Trim();
-        if (string.IsNullOrEmpty(name) || !SD.FileService.CheckDirectoryEntryName(name))
-        {
-            return;
-        }
-
-        if (Directory.Exists(Path.Combine(targetDirectory, name)))
-        {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowError("'" + targetDirectory + "' already contains a folder named '" + name + "'.");
-            return;
-        }
-
         ExecuteFileSystemAction(() =>
         {
-            Host?.SelectFolderAfterRefresh(_explorerService.CreateFolder(targetDirectory, name));
+            // It is there at once, under a name that is free, and the user types the right one in its row.
+            var path = _explorerService.CreateFolder(ResolveTargetDirectoryForCreate(ResolveNode(node)));
+            Host?.EditFolderNameAfterRefresh(path, name => CheckNewName(path, name), name => RenameItem(path, isDirectory: true, name));
             Host?.RefreshSolutionTree();
         }, "Failed to create folder.");
     }
@@ -661,13 +650,13 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         var target = ResolveNode(node);
         if (target?.Kind == ProjectBrowserNodeKind.SolutionFolder && target.BoundItem is ISolutionFolder solutionFolder)
         {
-            RenameSolutionFolder(solutionFolder);
+            RenameSolutionFolder(target, solutionFolder);
             return;
         }
 
         if (target?.Kind == ProjectBrowserNodeKind.Solution && target.BoundItem is ISolution solution)
         {
-            RenameSolution(solution);
+            RenameSolution(target, solution);
             return;
         }
 
@@ -682,16 +671,22 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        var currentName = Path.GetFileName(target.FullPath);
-        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", currentName);
-        if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName, currentName, StringComparison.Ordinal))
-        {
-            return;
-        }
+        var isDirectory = target.Kind == ProjectBrowserNodeKind.Folder;
+        var path = isDirectory ? Path.TrimEndingDirectorySeparator(target.FullPath) : target.FullPath;
+        var name = Path.GetFileName(path);
+        Host?.EditName(target, name, isDirectory ? name.Length : InPlaceNameEdit.LengthWithoutExtension(name),
+            newName => CheckNewName(path, newName), newName => RenameItem(path, isDirectory, newName));
+    }
 
+    /// <summary>What is wrong with a new name for a file or folder, or null.</summary>
+    private static string? CheckNewName(string path, string newName)
+        => InPlaceNameEdit.CheckFileName(newName, Path.GetFileName(path), name => Path.Exists(Path.Combine(Path.GetDirectoryName(path)!, name)));
+
+    private void RenameItem(string path, bool isDirectory, string newName)
+    {
         ExecuteFileSystemAction(() =>
         {
-            _explorerService.RenameItem(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder, newName);
+            _explorerService.RenameItem(path, isDirectory, newName);
             Host?.RefreshSolutionTree();
         }, "Failed to rename item.");
     }
@@ -783,21 +778,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         var oldPath = target.FullPath;
         var currentName = Path.GetFileNameWithoutExtension(oldPath);
-        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", currentName)?.Trim();
-        if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName, currentName, StringComparison.Ordinal))
-        {
-            return;
-        }
+        var extension = Path.GetExtension(oldPath);
+        Host?.EditName(target, currentName, currentName.Length,
+            newName => InPlaceNameEdit.CheckFileName(newName, currentName, name => File.Exists(Path.Combine(Path.GetDirectoryName(oldPath)!, name + extension))),
+            newName => RenameProject(oldPath, newName));
+    }
 
-        var name = newName!;
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
-            || name.IndexOfAny(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }) >= 0)
-        {
-            ServiceSingleton.GetRequiredService<IMessageService>()
-                .ShowError($"'{name}' is not a valid project name.");
-            return;
-        }
-
+    private void RenameProject(string oldPath, string name)
+    {
         ExecuteFileSystemAction(() =>
         {
             var solution = SD.ProjectService.CurrentSolution;
@@ -1292,14 +1280,17 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     }
 
     /// <summary>Renames the solution, which is its file; the folder keeps its name.</summary>
-    void RenameSolution(ISolution solution)
+    void RenameSolution(ProjectBrowserNodeContext target, ISolution solution)
     {
-        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", solution.Name)?.Trim();
-        if (string.IsNullOrEmpty(newName) || string.Equals(newName, solution.Name, StringComparison.Ordinal) || !SD.FileService.CheckDirectoryEntryName(newName))
-        {
-            return;
-        }
+        var directory = solution.Directory.ToString();
+        var extension = Path.GetExtension(solution.FileName.ToString());
+        Host?.EditName(target, solution.Name, solution.Name.Length,
+            newName => InPlaceNameEdit.CheckFileName(newName, solution.Name, name => File.Exists(Path.Combine(directory, name + extension))),
+            newName => RenameSolution(solution, newName));
+    }
 
+    private void RenameSolution(ISolution solution, string newName)
+    {
         ExecuteFileSystemAction(() =>
         {
             solution.Name = newName;
@@ -1309,20 +1300,15 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }, "Failed to rename item.");
     }
 
-    void RenameSolutionFolder(ISolutionFolder folder)
+    void RenameSolutionFolder(ProjectBrowserNodeContext target, ISolutionFolder folder)
     {
-        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", folder.Name)?.Trim();
-        if (string.IsNullOrEmpty(newName) || string.Equals(newName, folder.Name, StringComparison.Ordinal))
-        {
-            return;
-        }
+        Host?.EditName(target, folder.Name, folder.Name.Length,
+            newName => InPlaceNameEdit.CheckFileName(newName, "", name => folder.ParentFolder is not null && FindChildFolder(folder.ParentFolder, name) is { } existing && existing != folder),
+            newName => RenameSolutionFolder(folder, newName));
+    }
 
-        if (folder.ParentFolder is not null && FindChildFolder(folder.ParentFolder, newName) is { } existing && existing != folder)
-        {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowError("'" + folder.ParentFolder.Name + "' already contains a folder named '" + newName + "'.");
-            return;
-        }
-
+    private void RenameSolutionFolder(ISolutionFolder folder, string newName)
+    {
         ExecuteFileSystemAction(() =>
         {
             folder.Name = newName;

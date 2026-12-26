@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Controls;
 using ICSharpCode.SharpDevelop.Project;
 using Microsoft.VisualStudio.ProjectSystem;
 
@@ -119,6 +120,19 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
             if (isMarked == value)
                 return;
             isMarked = value;
+            NotifyPropertyChanged();
+        }
+    }
+
+    private InPlaceNameEdit? edit;
+
+    /// <summary>Set while the user types another name in the row of the node.</summary>
+    public InPlaceNameEdit? Edit {
+        get => edit;
+        set {
+            if (edit == value)
+                return;
+            edit = value;
             NotifyPropertyChanged();
         }
     }

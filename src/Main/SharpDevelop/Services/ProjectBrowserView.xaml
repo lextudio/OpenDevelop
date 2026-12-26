@@ -44,11 +44,29 @@
                            Source="{Binding SourceControlOverlayIcon}"
                            automation:AutomationProperties.AutomationId="{Binding OverlayStatusKey}" />
                 </Grid>
+                <ContentPresenter Content="{Binding Edit}">
+                    <ContentPresenter.Style>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value><DataTemplate><controls:InPlaceNameEditor /></DataTemplate></Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Edit}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentPresenter.Style>
+                </ContentPresenter>
                 <TextBlock Text="{Binding Name}">
                     <TextBlock.Style>
-                        <!-- Decompiled code stands back behind the user's own. -->
                         <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding Edit}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <!-- Decompiled code stands back behind the user's own. -->
                                 <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
                                     <Setter Property="Opacity" Value="0.7" />
                                 </DataTrigger>

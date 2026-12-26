@@ -4371,11 +4371,23 @@
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>若要保留檔案，請使用「{0}」。</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>輸入新名稱：</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>無法重新命名「{0}」。</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>名稱不能包含「{0}」。</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>名稱不能以句點結尾。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>「{0}」是 Windows 保留的名稱。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>這不是有效的名稱。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>「{0}」已存在。</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>無法刪除「{0}」。</value>

@@ -5121,11 +5121,23 @@
   <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
     <value>ファイルを残すには '{0}' を使用してください。</value>
   </data>
-  <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
-    <value>新しい名前を入力してください:</value>
-  </data>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>'{0}' の名前を変更できません。</value>
+  </data>
+  <data name="ProjectBrowser.Name.InvalidCharacter" xml:space="preserve">
+    <value>名前に「{0}」は使用できません。</value>
+  </data>
+  <data name="ProjectBrowser.Name.EndsWithDot" xml:space="preserve">
+    <value>名前の末尾にピリオドは使用できません。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Reserved" xml:space="preserve">
+    <value>「{0}」は Windows で予約されている名前です。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Invalid" xml:space="preserve">
+    <value>この名前は無効です。</value>
+  </data>
+  <data name="ProjectBrowser.Name.Exists" xml:space="preserve">
+    <value>「{0}」は既に存在します。</value>
   </data>
   <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
     <value>'{0}' を削除できません。</value>

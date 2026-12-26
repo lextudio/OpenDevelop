@@ -353,9 +353,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 			if (!MoveTogether(renamed, isDirectory, projects))
 				return sourcePath;
-			if (!isDirectory) {
-				foreach (var project in projects)
+			foreach (var project in projects) {
+				if (!isDirectory) {
 					FollowRenamedFiles(project, renamed!);
+				} else {
+					// The items followed as those of files, without the backslash at the end.
+					foreach (var item in project.Items.CreateSnapshot().Where(item => item.ItemType == ItemType.Folder && FileUtility.IsBaseDirectory(targetPath, item.FileName)))
+						item.Include = ProjectFolders.IncludeOf(project.Directory, item.FileName) ?? item.Include;
+				}
 			}
 			SaveChanges(projects);
 			return targetPath;
