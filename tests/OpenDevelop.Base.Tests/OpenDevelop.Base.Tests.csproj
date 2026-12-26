@@ -48,6 +48,7 @@
   <ItemGroup>
     <!-- The saved window layouts are only files; the shell itself is an application the tests do not reference. -->
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadSize.cs" Link="Workbench\DockedPadSize.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectFolders.cs" Link="Project\ProjectFolders.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />

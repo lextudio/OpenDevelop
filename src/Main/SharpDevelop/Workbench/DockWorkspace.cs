@@ -597,26 +597,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         // "SearchResultsPad") - so match on the LegacyPadClass too, or the size preference is
         // silently never applied.
         var pane = ToolPanes.FirstOrDefault(p => p.ContentId == anchorableShown.ContentId || p.LegacyPadClass == anchorableShown.ContentId);
-        if (pane?.PreferredDockSize is double size && anchorableShown.Parent is LayoutAnchorablePane layoutPane) {
-            if (IsInVerticallyStackedPanel(layoutPane))
-                layoutPane.DockHeight = new GridLength(size);
-            else
-                layoutPane.DockWidth = new GridLength(size);
-        }
-    }
-
-    static bool IsInVerticallyStackedPanel(LayoutAnchorablePane pane)
-    {
-        // The pane's docking axis is the orientation of the first LayoutPanel ancestor: a
-        // top/bottom strip is a vertically-stacked panel (its panes' height is the sized axis),
-        // a left/right side is horizontally-stacked (width).
-        ILayoutContainer parent = pane.Parent;
-        while (parent != null) {
-            if (parent is LayoutPanel panel)
-                return panel.Orientation == Orientation.Vertical;
-            parent = parent.Parent;
-        }
-        return false;
+        if (pane?.PreferredDockSize is double size)
+            DockedPadSize.Set(anchorableShown, size);
     }
 
     public bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument anchorableToShow, ILayoutContainer destinationContainer)
