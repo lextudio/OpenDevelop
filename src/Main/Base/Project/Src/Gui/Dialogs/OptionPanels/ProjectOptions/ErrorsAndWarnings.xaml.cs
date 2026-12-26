@@ -18,7 +18,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -31,23 +31,14 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 {
-	public partial class ErrorsAndWarnings : UserControl, INotifyPropertyChanged
+	public partial class ErrorsAndWarnings : UserControl
 	{
-		private List<KeyItemPair> warnLevel;
 		private ProjectOptionPanel projectOptions;
 		
 		public ErrorsAndWarnings()
 		{
 			InitializeComponent();
 			this.DataContext = this;
-			
-			this.warnLevel = new List<KeyItemPair>();
-			this.warnLevel.Add(new KeyItemPair("0","0"));
-			this.warnLevel.Add(new KeyItemPair("1","1"));
-			this.warnLevel.Add(new KeyItemPair("2","2"));
-			this.warnLevel.Add(new KeyItemPair("3","3"));
-			this.warnLevel.Add(new KeyItemPair("4","4"));
-			this.WarnLevel = warnLevel;
 		}
 		
 		#region IProjectUserControl
@@ -72,21 +63,13 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		}
 		
 		
-		public List<KeyItemPair> WarnLevel {
-			get { return warnLevel; }
-			set { warnLevel = value;
-				RaisePropertyChanged("WarnLevel");
-			}
-		}
-		
-		public event PropertyChangedEventHandler PropertyChanged;
-		
-		private void RaisePropertyChanged (string propertyName)
-		{
-			var handler = this.PropertyChanged;
-			if (handler != null)
-			{
-				handler(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+		ProjectValueChoice warningLevelChoice;
+
+		/// <summary>The levels of the compilers: 0 to 9, and 9999 for every warning there is.</summary>
+		public ProjectValueChoice WarningLevelChoice {
+			get {
+				return warningLevelChoice ??= new ProjectValueChoice(WarningLevel,
+					Enumerable.Range(0, 10).Append(9999).Select(level => new KeyItemPair(level.ToString(), level.ToString())));
 			}
 		}
 	}

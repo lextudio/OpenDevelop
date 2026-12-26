@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -64,17 +65,16 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			projectOptions.RegisterLoadSaveCallback(this);
 			
 			
-			this.SerializationInfo = new List<KeyItemPair>();
-			this.SerializationInfo.Add(new KeyItemPair("Off", StringParser.Parse("${res:Dialog.ProjectOptions.Build.Off}")));
-			this.SerializationInfo.Add(new KeyItemPair("On", StringParser.Parse("${res:Dialog.ProjectOptions.Build.On}")));
-			this.SerializationInfo.Add(new KeyItemPair("Auto", StringParser.Parse("${res:Dialog.ProjectOptions.Build.Auto}")));
+			this.SerializationChoice = new ProjectValueChoice(GenerateSerializationAssemblies, new[] {
+				new KeyItemPair("Off", StringParser.Parse("${res:Dialog.ProjectOptions.Build.Off}")),
+				new KeyItemPair("On", StringParser.Parse("${res:Dialog.ProjectOptions.Build.On}")),
+				new KeyItemPair("Auto", StringParser.Parse("${res:Dialog.ProjectOptions.Build.Auto}")),
+			});
 			
-			this.FileAlign = new List<KeyItemPair>();
-			this.FileAlign.Add(new KeyItemPair("512", "512"));
-			this.FileAlign.Add(new KeyItemPair("1024", "1024"));
-			this.FileAlign.Add(new KeyItemPair("2048", "2048"));
-			this.FileAlign.Add(new KeyItemPair("4096", "4096"));
-			this.FileAlign.Add(new KeyItemPair("8192", "8192"));
+			this.FileAlignmentChoice = new ProjectValueChoice(FileAlignment,
+				new[] { "512", "1024", "2048", "4096", "8192" }.Select(size => new KeyItemPair(size, size)));
+			RaisePropertyChanged("SerializationChoice");
+			RaisePropertyChanged("FileAlignmentChoice");
 		}
 		
 		public void Load(MSBuildBasedProject project, string configuration, string platform)
@@ -85,7 +85,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			}
 			DllBaseAddress = loadedDllBaseAddress = "0x" + val.ToString("x", NumberFormatInfo.InvariantInfo);
 			
-			this.TargetCPU = new List<KeyItemPair>();
+			var targetCpus = new List<KeyItemPair>();
 			supports32BitPreferred = false;
 			var outputType = projectOptions.GetProperty("OutputType", OutputType.Exe);
 			if (DotnetDetection.IsDotnet45Installed() &&
@@ -97,20 +97,18 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				// it's relevant for web applications.
 			}
 			if (supports32BitPreferred) {
-				this.TargetCPU.Add(new KeyItemPair("AnyCPU32", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any32}")));
-				this.TargetCPU.Add(new KeyItemPair("AnyCPU64", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any64}")));
+				targetCpus.Add(new KeyItemPair("AnyCPU32", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any32}")));
+				targetCpus.Add(new KeyItemPair("AnyCPU64", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any64}")));
 			} else {
-				this.TargetCPU.Add(new KeyItemPair("AnyCPU", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any}")));
+				targetCpus.Add(new KeyItemPair("AnyCPU", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Any}")));
 			}
-			this.TargetCPU.Add(new KeyItemPair("x86", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.x86}")));
-			this.TargetCPU.Add(new KeyItemPair("x64", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.x64}")));
-			this.TargetCPU.Add(new KeyItemPair("Itanium", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Itanium}")));
+			targetCpus.Add(new KeyItemPair("x86", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.x86}")));
+			targetCpus.Add(new KeyItemPair("x64", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.x64}")));
+			targetCpus.Add(new KeyItemPair("Itanium", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Itanium}")));
 			
-			if (supports32BitPreferred && string.Equals(this.PlatformTarget.Value, "AnyCPU", StringComparison.OrdinalIgnoreCase)) {
-				targetCpuComboBox.SelectedValue = TargetCpuKey;
-			} else {
-				targetCpuComboBox.SelectedValue = this.PlatformTarget.Value;
-			}
+			var items = ProjectValueChoice.WithValue(targetCpus, TargetCpuKey);
+			targetCpuComboBox.ItemsSource = items;
+			targetCpuComboBox.SelectedItem = items.FirstOrDefault(i => i.Key == TargetCpuKey);
 		}
 		
 		public bool Save(MSBuildBasedProject project, string configuration, string platform)
@@ -214,11 +212,9 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		#endregion
 		
 		
-		public List<KeyItemPair> SerializationInfo {get;set;}
+		public ProjectValueChoice SerializationChoice { get; private set; }
 		
-		public List<KeyItemPair> TargetCPU {get;set;}
-		
-		public List<KeyItemPair> FileAlign {get;set;}
+		public ProjectValueChoice FileAlignmentChoice { get; private set; }
 		
 		
 		public string DllBaseAddress {

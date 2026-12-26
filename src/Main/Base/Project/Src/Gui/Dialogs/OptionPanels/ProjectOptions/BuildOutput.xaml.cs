@@ -28,6 +28,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Converter;
 using ICSharpCode.SharpDevelop.Widgets;
@@ -64,8 +65,22 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		}
 		
 		
-		public ProjectOptionPanel.ProjectProperty<DebugSymbolType> DebugType {
-			get {return projectOptions.GetProperty("DebugType",ICSharpCode.SharpDevelop.Project.DebugSymbolType.Full ); }
+		public ProjectOptionPanel.ProjectProperty<string> DebugType {
+			get {return projectOptions.GetProperty("DebugType", "Full", TextBoxEditMode.EditEvaluatedProperty); }
+		}
+
+		ProjectValueChoice debugTypeChoice;
+
+		public ProjectValueChoice DebugTypeChoice {
+			get {
+				return debugTypeChoice ??= new ProjectValueChoice(DebugType, new[] {
+					new KeyItemPair("portable", "Portable"),
+					new KeyItemPair("embedded", "Embedded"),
+					new KeyItemPair("full", StringParser.Parse("${res:Dialog.ProjectOptions.DebugSymbolType.Full}")),
+					new KeyItemPair("pdbonly", StringParser.Parse("${res:Dialog.ProjectOptions.DebugSymbolType.PdbOnly}")),
+					new KeyItemPair("none", StringParser.Parse("${res:Dialog.ProjectOptions.DebugSymbolType.None}")),
+				});
+			}
 		}
 			
 		#endregion

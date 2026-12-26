@@ -54,8 +54,8 @@
 		<!--x:Name="generateSerializationAssemblyComboBox"-->
 		<ComboBox  Grid.Row="1" Grid.Column="2"
 		          VerticalAlignment="Center"
-		          ItemsSource="{Binding Path=DataContext.SerializationInfo}"
-		          SelectedValue="{Binding Path=GenerateSerializationAssemblies.Value}"
+		          ItemsSource="{Binding SerializationChoice.Items}"
+		          SelectedValue="{Binding SerializationChoice.Selected}"
 		          DisplayMemberPath="DisplayValue"
 		          SelectedValuePath="Key"></ComboBox>
 		
@@ -64,7 +64,6 @@
 		
 		<ComboBox x:Name="targetCpuComboBox"
 		          Grid.Row="2" Grid.Column="2" VerticalAlignment="Center"
-		          ItemsSource="{Binding Path=DataContext.TargetCPU}"
 		          SelectionChanged="TargetCpuComboBox_SelectionChanged"
 		          DisplayMemberPath="DisplayValue"
 		          SelectedValuePath="Key"></ComboBox>
@@ -74,8 +73,8 @@
 		
 		<!--x:Name="fileAlignmentComboBox"-->
 		<ComboBox Grid.Row="3" Grid.Column="2" VerticalAlignment="Center"
-		          ItemsSource="{Binding Path=DataContext.FileAlign}"
-		          SelectedValue="{Binding Path=FileAlignment.Value}"
+		          ItemsSource="{Binding FileAlignmentChoice.Items}"
+		          SelectedValue="{Binding FileAlignmentChoice.Selected}"
 		          DisplayMemberPath="DisplayValue"
 		          SelectedValuePath="Key"></ComboBox>
 		

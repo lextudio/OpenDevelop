@@ -71,16 +71,16 @@
 						Orientation="Horizontal" SpaceBetweenItems="8">
 						<ComboBox
 							VerticalAlignment="Center"
-							ItemsSource="{Binding  OptionExplicitItems}"
-							SelectedValue="{Binding Path=OptionExplicit.Value}"
+							ItemsSource="{Binding OptionExplicitChoice.Items}"
+							SelectedValue="{Binding OptionExplicitChoice.Selected}"
 							DisplayMemberPath="DisplayValue"
 							SelectedValuePath="Key">
 						</ComboBox>
 						
 						<ComboBox
 							VerticalAlignment="Center"
-							ItemsSource="{Binding OptionStrictItems}"
-							SelectedValue="{Binding Path=OptionStrict.Value}"
+							ItemsSource="{Binding OptionStrictChoice.Items}"
+							SelectedValue="{Binding OptionStrictChoice.Selected}"
 							DisplayMemberPath="DisplayValue"
 							SelectedValuePath="Key"
 						></ComboBox>
@@ -92,14 +92,14 @@
 							          SelectedValuePath="Key"></ComboBox>-->
 						<ComboBox
 							VerticalAlignment="Center"
-							ItemsSource="{Binding OptionCompareItems}"
-							SelectedValue="{Binding Path=OptionCompare.Value}"
+							ItemsSource="{Binding OptionCompareChoice.Items}"
+							SelectedValue="{Binding OptionCompareChoice.Selected}"
 							DisplayMemberPath="DisplayValue"
 							SelectedValuePath="Key">
 						</ComboBox>
 						<ComboBox VerticalAlignment="Center"
-						          ItemsSource="{Binding OptionInferItems}"
-						          SelectedValue="{Binding Path=OptionInfer.Value}"
+						          ItemsSource="{Binding OptionInferChoice.Items}"
+						          SelectedValue="{Binding OptionInferChoice.Selected}"
 						          DisplayMemberPath="DisplayValue"
 						          SelectedValuePath="Key">
 						</ComboBox>

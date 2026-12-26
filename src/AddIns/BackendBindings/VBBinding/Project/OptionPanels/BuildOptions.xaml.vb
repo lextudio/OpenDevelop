@@ -30,27 +30,6 @@ Namespace OptionPanels
 			InitializeComponent()
 			DataContext = Me
 
-
-			m_optionExplicitItems = New List(Of KeyItemPair)()
-			m_optionExplicitItems.Add(New KeyItemPair("Off", "Explicit Off"))
-			m_optionExplicitItems.Add(New KeyItemPair("On", "Explicit On"))
-			OptionExplicitItems = m_optionExplicitItems
-
-			m_optionStrictItems = New List(Of KeyItemPair)()
-			m_optionStrictItems.Add(New KeyItemPair("Off", "Strict Off"))
-			m_optionStrictItems.Add(New KeyItemPair("On", "Strict On"))
-			OptionStrictItems = m_optionStrictItems
-
-
-			m_optionCompareItems = New List(Of KeyItemPair)()
-			m_optionCompareItems.Add(New KeyItemPair("Binary", "Compare Binary"))
-			m_optionCompareItems.Add(New KeyItemPair("Text", "Compare Text"))
-			OptionCompareItems = m_optionCompareItems
-
-			m_optionInferItems = New List(Of KeyItemPair)()
-			m_optionInferItems.Add(New KeyItemPair("Off", "Infer Off"))
-			m_optionInferItems.Add(New KeyItemPair("On", "Infer On"))
-			OptionInferItems = m_optionInferItems
 		End Sub
 
 
@@ -99,57 +78,49 @@ Namespace OptionPanels
 
 		#Region "OptionItems"
 
-		Private m_optionExplicitItems As List(Of KeyItemPair)
+		Private m_optionExplicitChoice As ProjectValueChoice
 
-		Public Property OptionExplicitItems() As List(Of KeyItemPair)
+		Public ReadOnly Property OptionExplicitChoice() As ProjectValueChoice
 			Get
-				Return m_optionExplicitItems
+				If m_optionExplicitChoice Is Nothing Then
+					m_optionExplicitChoice = New ProjectValueChoice(OptionExplicit, {New KeyItemPair("Off", "Explicit Off"), New KeyItemPair("On", "Explicit On")})
+				End If
+				Return m_optionExplicitChoice
 			End Get
-			Set
-				m_optionExplicitItems = value
-				MyBase.RaisePropertyChanged(Function() OptionExplicitItems)
-			End Set
 		End Property
 
+		Private m_optionStrictChoice As ProjectValueChoice
 
-		Private m_optionStrictItems As List(Of KeyItemPair)
-
-		Public Property OptionStrictItems() As List(Of KeyItemPair)
+		Public ReadOnly Property OptionStrictChoice() As ProjectValueChoice
 			Get
-				Return m_optionStrictItems
+				If m_optionStrictChoice Is Nothing Then
+					m_optionStrictChoice = New ProjectValueChoice(OptionStrict, {New KeyItemPair("Off", "Strict Off"), New KeyItemPair("On", "Strict On")})
+				End If
+				Return m_optionStrictChoice
 			End Get
-			Set
-				m_optionStrictItems = value
-				MyBase.RaisePropertyChanged(Function() OptionStrictItems)
-			End Set
 		End Property
 
+		Private m_optionCompareChoice As ProjectValueChoice
 
-		Private m_optionCompareItems As List(Of KeyItemPair)
-
-		Public Property OptionCompareItems() As List(Of KeyItemPair)
+		Public ReadOnly Property OptionCompareChoice() As ProjectValueChoice
 			Get
-				Return m_optionCompareItems
+				If m_optionCompareChoice Is Nothing Then
+					m_optionCompareChoice = New ProjectValueChoice(OptionCompare, {New KeyItemPair("Binary", "Compare Binary"), New KeyItemPair("Text", "Compare Text")})
+				End If
+				Return m_optionCompareChoice
 			End Get
-			Set
-				m_optionCompareItems = value
-				MyBase.RaisePropertyChanged(Function() OptionCompareItems)
-			End Set
 		End Property
 
+		Private m_optionInferChoice As ProjectValueChoice
 
-		Private m_optionInferItems As List(Of KeyItemPair)
-
-		Public Property OptionInferItems() As List(Of KeyItemPair)
+		Public ReadOnly Property OptionInferChoice() As ProjectValueChoice
 			Get
-				Return m_optionInferItems
+				If m_optionInferChoice Is Nothing Then
+					m_optionInferChoice = New ProjectValueChoice(OptionInfer, {New KeyItemPair("Off", "Infer Off"), New KeyItemPair("On", "Infer On")})
+				End If
+				Return m_optionInferChoice
 			End Get
-			Set
-				m_optionInferItems = value
-				MyBase.RaisePropertyChanged(Function() OptionInferItems)
-			End Set
 		End Property
-
 
 		#End Region
 
