@@ -9,9 +9,14 @@ param([switch]$Aot, [ValidateSet('Debug', 'Release')][string]$Configuration = 'D
 . "$PSScriptRoot/../Shared/files.ps1"
 
 $site = "$PSScriptRoot/Page/out/wwwroot"
-$ide = "-p:IdeConfiguration=$Configuration"
+$ide = @("-p:IdeConfiguration=$Configuration")
 $compiled = $Aot ? @('-p:RunAOTCompilation=true') : @()
 $from = $IdeSource ? @{ IdeSource = Get-FullPath $IdeSource } : @{}
+if ($IdeSource) {
+    # What the C# worker and Services are compiled against has to be the build that the page gets.
+    $built = "$(Get-FullPath $IdeSource)/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
+    $ide += "-p:RoslynHostFolder=$built/RoslynHost/", "-p:IdeFolder=$built/"
+}
 
 function Invoke-Dotnet([string]$command, [string]$project, [string[]]$options) {
     $arguments = @($command, $project, '-c', 'Release', '-v:q', '--nologo', '-clp:NoSummary;ErrorsOnly') + $options
@@ -28,7 +33,7 @@ try {
         if ([IO.Directory]::Exists("$PSScriptRoot/$folder")) { [IO.Directory]::Delete("$PSScriptRoot/$folder", $true) }
     }
     Invoke-Dotnet publish Page/Page.csproj (@('-f', 'net11.0-browser', '-o', 'Page/out') + $compiled)
-    Invoke-Dotnet publish CSharp/CSharpWorker.csproj (@('-o', 'CSharp/out', $ide) + $compiled)
+    Invoke-Dotnet publish CSharp/CSharpWorker.csproj (@('-o', 'CSharp/out') + $ide + $compiled)
     Invoke-Dotnet publish Build/BuildWorker.csproj '-o', 'Build/out'
     foreach ($name in 'CSharp', 'Build') { Copy-Folder "$PSScriptRoot/$name/out/wwwroot" "$site/$($name.ToLowerInvariant())" }
     Invoke-Dotnet build Services/Services.csproj $ide
