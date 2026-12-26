@@ -68,12 +68,16 @@ static class RecycleBin
 			if (operation.fAnyOperationsAborted)
 				throw new OperationCanceledException();
 			if (error != 0)
-				throw Failed(path, $"(Error 0x{error:X})");
+				throw Failed(path, ReasonOnWindows(error));
 			return null;
 		} finally {
 			Marshal.FreeHGlobal(paths);
 		}
 	}
+
+	/// <summary>Most codes are those of the system, such as 0x20 for a file in use. The function has some of its own, for which there is no text.</summary>
+	internal static string ReasonOnWindows(int error)
+		=> error is >= 0x71 and <= 0x88 or 0xB7 or > 0xFFFF ? $"(Error 0x{error:X})" : new System.ComponentModel.Win32Exception(error).Message;
 
 	const uint FO_DELETE = 3;
 	const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400, FOF_WANTNUKEWARNING = 0x4000;

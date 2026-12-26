@@ -156,7 +156,11 @@ sealed class WpfMessageService : IMessageService
 	public void ShowHandledException(Exception ex, string message = null)
 	{
 		LoggingService.Warn(message, ex);
-		ShowExceptionDialog(ex, message);
+		// A file that another program holds or that is protected is no defect of the IDE: the reason, without a stack.
+		if (!IsTestMode && ex is System.IO.IOException or UnauthorizedAccessException)
+			ShowError(CombineException(message, ex, includeDetails: false));
+		else
+			ShowExceptionDialog(ex, message);
 	}
 
 	// Every ShowException/ShowHandledException call site throughout the app (command handlers,
@@ -179,7 +183,7 @@ sealed class WpfMessageService : IMessageService
 		string exceptionText = includeDetails ? ex?.ToString() : ex?.Message;
 		if (string.IsNullOrEmpty(message))
 			return exceptionText ?? StringParser.Parse("${res:MessageService.UnknownError}");
-		return string.IsNullOrEmpty(exceptionText) ? message : message + "\n\n" + exceptionText;
+		return string.IsNullOrEmpty(exceptionText) || message.Contains(exceptionText, StringComparison.Ordinal) ? message : message + "\n\n" + exceptionText;
 	}
 
 	public void ShowErrorFormatted(string formatstring, params object[] formatitems) =>

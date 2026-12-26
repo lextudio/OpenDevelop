@@ -418,6 +418,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				try {
 					IViewContent newContent = binding.CreateContentForFile(file);
 					if (newContent != null) {
+						CheckCanRead(file, newContent);
 						SD.DisplayBindingService.AttachSubWindows(newContent, false);
 						SD.Workbench.ShowView(newContent, switchToOpenedView);
 						fileService.PublishDocumentOpened(file, newContent);
@@ -428,6 +429,22 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <summary>
+		/// A view reads its file when its tab becomes active, which may be after the call that opened it. A file that another program
+		/// holds is found here, where the caller tells the user, and no tab is opened for it.
+		/// </summary>
+		static void CheckCanRead(OpenedFile file, IViewContent newContent)
+		{
+			if (file.CurrentView != null || !file.RegisteredViewContents.Contains(newContent) || !File.Exists(file.FileName))
+				return;
+			try {
+				file.OpenRead().Dispose();
+			} catch {
+				newContent.Dispose();
+				throw;
+			}
+		}
+
 		/// <inheritdoc/>
 		public IViewContent NewFile(string defaultName, string content)
 		{

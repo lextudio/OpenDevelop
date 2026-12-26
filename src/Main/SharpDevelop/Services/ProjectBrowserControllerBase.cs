@@ -728,7 +728,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 Host?.RefreshSolutionTree();
             }
-        }, "Failed to delete item.");
+        }, StringParser.Format("${res:ProjectBrowser.Delete.Failed}", target.Name));
     }
 
     private bool ConfirmDelete(ProjectBrowserNodeContext target)
@@ -1884,6 +1884,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         catch (OperationCanceledException)
         {
             // The user said no.
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowHandledException(ex, failureMessage);
         }
         catch (Exception ex)
         {
