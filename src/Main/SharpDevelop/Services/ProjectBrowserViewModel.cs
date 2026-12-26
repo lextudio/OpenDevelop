@@ -448,9 +448,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 		RefreshSolutionTree();
 	}
 
+    // After a command: what the user expanded stays expanded.
     void IProjectBrowserHost.RefreshSolutionTree()
     {
-        RefreshSolutionTree();
+        RefreshSolutionTree(keepNodes: true);
     }
 
     void IProjectBrowserHost.OpenFileInWorkbench(string filePath)
@@ -539,12 +540,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     void IProjectBrowserHost.CloseViewsForPath(string path)
     {
         var view = SD.FileService.GetOpenFile(FileName.Create(path));
-        view?.WorkbenchWindow?.CloseWindow(force: true);
-    }
-
-    void IProjectBrowserHost.RetargetViewForRename(string oldPath, string newPath)
-    {
-        var view = SD.FileService.GetOpenFile(FileName.Create(oldPath));
         view?.WorkbenchWindow?.CloseWindow(force: true);
     }
 
@@ -932,7 +927,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         return false;
     }
     
-    private sealed class DelegateCommand : ICommand
+    internal sealed class DelegateCommand : ICommand
     {
         readonly Action<object> execute;
         readonly Func<bool> canExecute;

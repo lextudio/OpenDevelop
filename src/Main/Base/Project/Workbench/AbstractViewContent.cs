@@ -301,6 +301,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (titleName == null && files.Count > 0 && sender == files[0]) {
 				OnTitleNameChanged(EventArgs.Empty);
 			}
+			if (infoTip == null && files.Count > 0 && sender == files[0]) {
+				OnInfoTipChanged();
+			}
 		}
 		
 		/// <summary>

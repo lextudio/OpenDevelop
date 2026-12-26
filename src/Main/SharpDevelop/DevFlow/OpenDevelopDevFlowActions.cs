@@ -3376,10 +3376,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, count = bindings.Length, bindings });
 		}
 
-		[DevFlowAction("od.keybindings.invoke", Description = "Run the command bound to a gesture (e.g. F8, Ctrl+Shift+F8) on the main window, by the path a key press takes (its InputBinding): reports whether a binding exists, whether it could execute, and whether it did")]
-		public static string InvokeKeyBinding(string gesture)
+		[DevFlowAction("od.keybindings.invoke", Description = "Run the command bound to a gesture (e.g. F8, Ctrl+Shift+F8) on the main window, by the path a key press takes (its InputBinding): reports whether a binding exists, whether it could execute, and whether it did. With projectsPad true, one bound on the tree of the Projects pad")]
+		public static string InvokeKeyBinding(string gesture, bool projectsPad = false)
 		{
-			var window = System.Windows.Application.Current?.MainWindow;
+			System.Windows.UIElement window = System.Windows.Application.Current?.MainWindow;
+			if (projectsPad)
+				window = (OpenDevelopMefHost.ExportProvider.GetExportedValue<ICSharpCode.SharpDevelop.Services.ProjectBrowserViewModel>().Content as ICSharpCode.SharpDevelop.Services.ProjectBrowserView)?.StickyTree.Tree;
 			if (window == null)
 				return JsonSerializer.Serialize(new { success = false, error = "No main window" });
 			System.Windows.Input.KeyGesture wanted;

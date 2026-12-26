@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.Core.Presentation;
 
 namespace ICSharpCode.SharpDevelop.Services;
 
@@ -38,6 +39,19 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Tree.PreviewKeyDown += (_, e) => extendsSelection = Keyboard.Modifiers == ModifierKeys.Shift;
         // After the tree moved its selection for the key.
         treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
+        BindRename();
+    }
+
+    // The menu of a row is made when it opens and binds no keys, so the tree has the shortcut of Rename, F2 unless the user
+    // chose another one, for itself.
+    private void BindRename()
+    {
+        var rename = SD.AddInTree.GetTreeNode("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase", throwOnNotFound: false)
+            ?.Codons.FirstOrDefault(codon => codon.Id == "Rename");
+        if (rename == null)
+            return;
+        var command = new ProjectBrowserViewModel.DelegateCommand(() => ICSharpCode.Core.ServiceSingleton.GetRequiredService<IProjectBrowserController>().Rename());
+        KeyBindingService.Default.Register(treeView.Tree, CommandKey.FromCodon(rename), rename, rename.Properties["shortcut"], command, "Rename", _ => { });
     }
 
     internal Controls.StickyTreeView StickyTree => treeView;

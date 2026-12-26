@@ -87,6 +87,58 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         Assert.Equal("Success", build.GetProperty("result").GetString());
     }
 
+    // An SDK-style project finds its files by wildcards: renaming a file or adding one must not write to it, an unsaved
+    // document follows its file, and the tree stays as the user left it. Renamed by F2 on the tree.
+    [Fact]
+    public async Task RenameAndAddFile_LeaveAnSdkProjectFileAsItIs()
+    {
+        var library = Path.Combine(_dir, "Lib");
+        var project = Path.Combine(library, "Lib.csproj");
+        Directory.CreateDirectory(Path.Combine(library, "Models"));
+        Directory.CreateDirectory(Path.Combine(library, "ModelsOther"));
+        var state = Path.Combine(library, "Models", "State.cs");
+        File.WriteAllText(state, "namespace Lib.Models; public class State { }\n");
+        File.WriteAllText(Path.Combine(library, "ModelsOther", "Other.cs"), "namespace Lib; public class Other { }\n");
+        var extra = Path.Combine(_dir, "Extra.cs");
+        File.WriteAllText(extra, "namespace Lib; public class Extra { }\n");
+        await OpenAsync();
+        var before = XDocument.Load(project).ToString();
+
+        await _app.InvokeAsync("od.open-file", state);
+        await _app.InvokeAsync("od.editor.type-text", "// unsaved ");
+        await SelectAsync("File", "State.cs");
+        await QueueAsync("input", "Status.cs");
+        var pressed = await _app.InvokeAsync("od.keybindings.invoke", "F2", true);
+        Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
+        Assert.True(File.Exists(Path.Combine(library, "Models", "Status.cs")));
+
+        await SelectAsync("Folder", "Models");
+        await QueueAsync("input", "Data");
+        await RunAsync("RenameProjectBrowserItemCommand");
+        Assert.True(File.Exists(Path.Combine(library, "Data", "Status.cs")));
+        // Still open under its new name, and not saved.
+        // The tab's title follows after a short delay.
+        var tabs = "";
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            tabs = (await _app.InvokeAsync("od.document-tabs.query")).ToString();
+            if (!tabs.Contains("State.cs"))
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.False(tabs.Contains("State.cs"), tabs);
+        Assert.Contains("\"Status.cs*\"", tabs);
+        Assert.DoesNotContain("// unsaved", File.ReadAllText(Path.Combine(library, "Data", "Status.cs")));
+
+        await SelectAsync("Folder", "Data");
+        await QueueAsync("files", extra);
+        await RunAsync("AddExistingFileProjectBrowserCommand");
+        Assert.True(File.Exists(Path.Combine(library, "Data", "Extra.cs")));
+        Assert.Equal(before, XDocument.Load(project).ToString());
+        await SelectAsync("File", "Extra.cs");
+        await SelectAsync("File", "Other.cs");
+    }
+
     // Deleting a project takes it out of the solution and removes its folder; Remove (covered by
     // SolutionFolderTests) keeps the files, which is the difference the two entries exist for.
     [Fact]

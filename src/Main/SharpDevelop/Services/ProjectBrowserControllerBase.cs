@@ -28,7 +28,6 @@ internal interface IProjectBrowserHost
     bool ConfirmDelete(int count);
     bool ConfirmDeleteProject(string projectName, string directory);
     void CloseViewsForPath(string path);
-    void RetargetViewForRename(string oldPath, string newPath);
     void ShowPropertiesForNode(ProjectBrowserNodeContext node);
     void ToggleShowAllFiles();
     void CollapseAll();
@@ -609,8 +608,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         ExecuteFileSystemAction(() =>
         {
-            var newPath = _explorerService.RenameItem(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder, newName);
-            Host?.RetargetViewForRename(target.FullPath, newPath);
+            _explorerService.RenameItem(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder, newName);
             Host?.RefreshSolutionTree();
         }, "Failed to rename item.");
     }
