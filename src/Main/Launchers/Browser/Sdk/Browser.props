@@ -6,6 +6,7 @@
   <UsingTask TaskName="Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
   <UsingTask TaskName="Microsoft.CodeAnalysis.BuildTasks.Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
   <UsingTask TaskName="Fsc" AssemblyFile="$(MSBuildExtensionsPath)FSharp/InProcessFsc.dll" />
+  <UsingTask TaskName="Exec" AssemblyFile="$(MSBuildExtensionsPath)FSharp/InProcessFsc.dll" Condition="'$(MSBuildProjectExtension)' == '.fsproj'" />
   <PropertyGroup>
     <UseSharedCompilation>false</UseSharedCompilation>
     <UseAppHost>false</UseAppHost>

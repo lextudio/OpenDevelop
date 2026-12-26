@@ -26,9 +26,8 @@ $debugAdapter = 'SharpDbg.*', 'ICorDebugSharp*', 'Microsoft.Diagnostics.Runtime*
 # Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
 $inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
 
-# Templates of File > New whose programs do not build or run in a page: windows of Windows Forms, add-ins of the user, `dotnet run` with a file,
-# and WPF in F#, for which OpenAvalon.Sdk starts a program that makes F# of the XAML.
-$templates = 'OpenAvalon.winforms-csharp', 'OpenAvalon.winforms-fsharp', 'OpenAvalon.winforms-visualbasic', 'OpenAvalon.wpf-fsharp',
+# Templates of File > New whose programs do not build or run in a page: windows of Windows Forms, add-ins of the user, and `dotnet run` with a file.
+$templates = 'OpenAvalon.winforms-csharp', 'OpenAvalon.winforms-fsharp', 'OpenAvalon.winforms-visualbasic',
     'FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow'
 
 function Get-Existing([string]$path, [string]$hint) {

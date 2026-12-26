@@ -859,19 +859,56 @@ public partial class MainWindow : System.Windows.Window {
 		expect(browser.lines.some(line => / exit 3 after /.test(line)), true);
 	},
 
-	async 'runs the WPF template of VB, until its tab closes'() {
+	async 'stops an F# WPF program at a breakpoint in the handler of a button'() {
 		await start();
-		const template = '/ide/Templates/Bundled/OpenAvalon.wpf-visualbasic', files = {};
-		for (const name of await browser.evaluate(`getDotnetRuntime(0).Module.FS.readdir('${template}').filter(name => !name.startsWith('.'))`))
-			files[name] = await readFile(`${template}/${name}`);
-		await dropFolder('Basic', files);
-		await openProject('/folders/Basic/OpenAvalonApp1.vbproj');
-		await browser.press('Ctrl+F5');
+		await dropFolder('Sharp', {
+			'Sharp.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="MainWindow.fs" /><Compile Include="Program.fs" /></ItemGroup></Project>',
+			'MainWindow.xaml': '<Window x:Class="Sharp.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sharp"><Button x:Name="button" FontSize="40" Content="Click" Click="OnClick" /></Window>',
+			'MainWindow.fs': 'namespace Sharp\n\nopen System.Windows\n\ntype MainWindowCode() =\n    inherit MainWindow()\n    let mutable clicks = 6\n    member this.OnClick(sender: obj, e: RoutedEventArgs) =\n        let next = clicks + 1\n        clicks <- next\n        this.button.Content <- $"Clicked {clicks}"\n',
+			'Program.fs': 'module Sharp.Program\n\nopen System\nopen System.Windows\n\n[<STAThread; EntryPoint>]\nlet main _ =\n    let app = Application()\n    app.Run(MainWindowCode())\n',
+		});
+		await openProject('/folders/Sharp/Sharp.fsproj');
+		await browser.action('od.open-file', '/folders/Sharp/MainWindow.fs');
+		await browser.action('od.debug.set-breakpoint', '/folders/Sharp/MainWindow.fs', 10);
+		await browser.press('F5');
 		const tab = await programTab();
+		await sleep(2000);
+		await tab.click(300, 300);
+		await stopsAt(10);
+		expect((await browser.action('od.debug.locals')).find(local => local.Name === 'next')?.Value, '7');
+		await browser.press('F5');
 		await sleep(3000); // For who watches.
 		await tab.call('Page.close');
 		await programEnds();
-		await terminalShows('exited with code 0');
+	},
+
+	async 'runs the WPF template of VB, until its tab closes'() {
+		await runWpfTemplate('visualbasic', 'OpenAvalonApp1.vbproj');
+	},
+
+	async 'runs the WPF template of F#, until its tab closes'() {
+		await runWpfTemplate('fsharp', 'OpenAvalonApp1.fsproj');
+	},
+
+	async 'builds F# with a package, and reports an error in the XAML of an F# project'() {
+		await start();
+		await dropFolder('Packed', {
+			'Packed.fsproj': projectFile().replace('<ItemGroup>', '<ItemGroup><Compile Include="Program.fs" />').replace('</Project>', '<ItemGroup><PackageReference Include="Newtonsoft.Json" Version="13.0.3" /></ItemGroup></Project>'),
+			'Program.fs': 'printfn "%s" (Newtonsoft.Json.JsonConvert.SerializeObject [1; 2])\n',
+		});
+		await openProject('/folders/Packed/Packed.fsproj');
+		const { result, diagnostics } = await browser.action('od.build-solution');
+		expect(result, 'Success', JSON.stringify(diagnostics));
+
+		await dropFolder('Wrong', {
+			'Wrong.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>',
+			'MainWindow.xaml': '<Window x:Class="Wrong.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">\n\t<Button>\n</Window>',
+			'Program.fs': 'module Wrong.Program\n\n[<System.STAThread; EntryPoint>]\nlet main _ = System.Windows.Application().Run(MainWindow())\n',
+		});
+		await openProject('/folders/Wrong/Wrong.fsproj');
+		const failed = await browser.action('od.build-solution');
+		expect(failed.result, 'Error');
+		expect(failed.buildLog.includes("/folders/Wrong/MainWindow.xaml: The 'Button' start tag on line 2"), true, failed.buildLog);
 	},
 
 	async 'builds without the libraries of desktop systems, also after a reload'() {
@@ -968,6 +1005,22 @@ async function endRuntime() {
 const exists = path => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath(${JSON.stringify(path)}).exists`);
 
 /** A text file as it is on the page's disk, not in an editor. */
+/** Runs one of OpenAvalon's templates, whose project is for the SDK's own .NET, and closes its tab. */
+async function runWpfTemplate(language, project) {
+	await start();
+	const template = `/ide/Templates/Bundled/OpenAvalon.wpf-${language}`, files = {};
+	for (const name of await browser.evaluate(`getDotnetRuntime(0).Module.FS.readdir('${template}').filter(name => !name.startsWith('.'))`))
+		files[name] = await readFile(`${template}/${name}`);
+	await dropFolder('Template', files);
+	await openProject(`/folders/Template/${project}`);
+	await browser.press('Ctrl+F5');
+	const tab = await programTab();
+	await sleep(3000); // For who watches.
+	await tab.call('Page.close');
+	await programEnds();
+	await terminalShows('exited with code 0');
+}
+
 /** The tab of a WPF program that Ctrl+F5 has started, once its window is drawn. */
 async function programTab() {
 	await until('the sign of the program', () => browser.evaluate(`!!document.querySelector('#programs > div')`), 240);

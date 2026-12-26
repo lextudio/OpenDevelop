@@ -129,6 +129,8 @@ static partial class ProgramLauncher
 		// Its module initializer starts OpenAvalon for a desktop, unless something else is the program: here the page has started it.
 		Assembly.SetEntryAssembly(typeof(ProgramLauncher).Assembly);
 		RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+		// F# has no module initializers: OpenAvalon.Sdk's code for F# (OpenAvalon.Wpf.Bootstrap.fs) would start with the first window. It does nothing twice.
+		assembly.GetType("ProGpu.Wpf.Sdk.PortableBootstrap")?.GetMethod("ensure", AllMembers)?.Invoke(null, BindingFlags.DoNotWrapExceptions, null, null, null);
 		Assembly.SetEntryAssembly(assembly);
 		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => EndOnce(Environment.ExitCode); // Environment.Exit

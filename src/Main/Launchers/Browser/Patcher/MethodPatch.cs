@@ -16,6 +16,13 @@ static class MethodPatch
 			methods.ForEach(ReturnZero);
 			return null;
 		}
+		if (change.StartsWith("call ")) {
+			string[] called = change["call ".Length..].Split("::");
+			foreach (MethodDefinition method in methods)
+				if (!HandOver(method, called[0], called[1]))
+					return $"has no reference to the library of {called[0]}";
+			return null;
+		}
 		if (!change.StartsWith("without "))
 			return $"cannot be changed: \"{change}\" is no change";
 		string setter = change["without ".Length..];
@@ -35,6 +42,25 @@ static class MethodPatch
 		if (method.ReturnType.MetadataType != MetadataType.Void)
 			code.Emit(OpCodes.Ldc_I4_0);
 		code.Emit(OpCodes.Ret);
+	}
+
+	/// <summary>Calls the static method with the method's own parameters. Its library is that of the other types of its namespace.</summary>
+	static bool HandOver(MethodDefinition method, string type, string name)
+	{
+		int dot = type.LastIndexOf('.');
+		TypeReference? neighbor = method.Module.GetTypeReferences().FirstOrDefault(reference => reference.Namespace == type[..dot]);
+		if (neighbor == null)
+			return false;
+		var called = new MethodReference(name, method.ReturnType, new TypeReference(type[..dot], type[(dot + 1)..], method.Module, neighbor.Scope));
+		method.Body = new MethodBody(method);
+		ILProcessor code = method.Body.GetILProcessor();
+		foreach (ParameterDefinition parameter in method.Parameters) {
+			called.Parameters.Add(new ParameterDefinition(parameter.ParameterType));
+			code.Emit(OpCodes.Ldarg, parameter);
+		}
+		code.Emit(OpCodes.Call, called);
+		code.Emit(OpCodes.Ret);
+		return true;
 	}
 
 	/// <summary>Takes the object and the value from the stack instead. The first instruction stays the same one, as a jump may lead to it.</summary>

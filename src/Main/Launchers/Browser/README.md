@@ -233,7 +233,7 @@ OpenAvalon draws its windows, not the version that the project names. `program-t
 - All windows are on the tab's one canvas, as on a tablet. The program ends with its last window or with the tab, and files that it has changed come back then, not when it is stopped.
 - A tab in the background gets no frames from the browser. The IDE goes on with a timer while a program has a tab; a program that is not debugged stands still while nobody sees it.
 - There is no input from the terminal. Programs with Windows Forms alone do not run.
-- WPF in F# does not build: OpenAvalon.Sdk starts a program that makes F# of the XAML.
+- For a project in F#, OpenAvalon.Sdk starts a program that makes F# of the XAML. `Sdk/InProcessFsc/Exec.cs` runs it within the build.
 
 ### The debugger
 

@@ -3,5 +3,7 @@
 # assembly | method | change | reason
 #   return 0: the method does nothing but return 0 or false, if it returns anything
 #   without <type>::<method>: the call of a property's setter is left out
+#   call <type>::<method>: the method does nothing but call this static method with its own parameters
 
 Microsoft.Build.Framework.dll | Microsoft.Build.Framework.NativeMethods::chmod | return 0 | no C library; the page's files have no permissions
+FSharp.Compiler.Service.dll | Internal.Utilities.Hashing.Md5StringHasher::computeHash | call System.Security.Cryptography.SHA256::HashData | a browser's .NET has no MD5; these hashes are keys in memory, for the libraries of packages
