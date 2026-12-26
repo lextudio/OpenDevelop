@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using OpenDevelop.Launchers.Browser.Build;
 
@@ -62,6 +64,30 @@ public static class ProcessMembers
 	{
 		ProgramRun.Remember(thread);
 		thread.Start(parameter);
+	}
+
+	[Replaces(typeof(Socket), "Listen")]
+	public static void Listen(Socket socket) => Listen(socket, int.MaxValue);
+
+	[Replaces(typeof(Socket), "Listen")]
+	public static void Listen(Socket socket, int waiting)
+	{
+		ProgramRun.Remember(socket);
+		socket.Listen(waiting);
+	}
+
+	[Replaces(typeof(TcpListener), "Start")]
+	public static void Start(TcpListener listener)
+	{
+		ProgramRun.Remember(listener);
+		listener.Start();
+	}
+
+	[Replaces(typeof(HttpListener), "Start")]
+	public static void Start(HttpListener listener)
+	{
+		ProgramRun.Remember(listener);
+		listener.Start();
 	}
 
 	/// <summary>Called at every turn of a loop and every call.</summary>

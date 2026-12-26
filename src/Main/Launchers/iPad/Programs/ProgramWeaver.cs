@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
@@ -10,13 +11,17 @@ namespace OpenDevelop.Launchers.iPad.Programs;
 /// <summary>Changes a program and its libraries for a run in the IDE's process, see <see cref="ProgramRun"/>.</summary>
 static class ProgramWeaver
 {
+	/// <summary>The name of a global method that each module of the user gets.</summary>
+	public const string Rethrow = "Rethrow";
+
 	/// <summary>By type, name and number of parameters.</summary>
 	static readonly Dictionary<(string, string, int), MethodInfo> replacements = typeof(ProcessMembers).GetMethods()
 		.Where(method => method.IsDefined(typeof(ReplacesAttribute)))
 		.ToDictionary(method => (method.GetCustomAttribute<ReplacesAttribute>()!.Type.FullName!, method.GetCustomAttribute<ReplacesAttribute>()!.Name, method.GetParameters().Length));
 
-	/// <returns>The file as it is, if there is nothing to change.</returns>
-	public static (byte[] Image, byte[]? Symbols) Weave(string file)
+	/// <summary>Writes the changed program, and its symbols beside it, where a debugger looks for them.</summary>
+	/// <returns>The new file.</returns>
+	public static string Weave(string file, string folder)
 	{
 		using var resolver = new DefaultAssemblyResolver();
 		resolver.AddSearchDirectory(Path.GetDirectoryName(file)!);
@@ -26,17 +31,21 @@ static class ProgramWeaver
 			SymbolReaderProvider = new DefaultSymbolReaderProvider(throwIfNoSymbol: false),
 			AssemblyResolver = resolver,
 		});
-		if (!Replace(module) && !module.HasSymbols)
-			return (File.ReadAllBytes(file), null);
-		if (module.HasSymbols)
+		string copy = Path.Combine(folder, Path.GetFileName(file));
+		if (!Replace(module) && !module.HasSymbols) {
+			File.Copy(file, copy);
+			return copy;
+		}
+		if (module.HasSymbols) {
 			AddChecks(module); // Only the user's own code: a loop in another library comes to an end.
-		using MemoryStream image = new(), symbols = new();
-		module.Write(image, module.HasSymbols ? new WriterParameters { WriteSymbols = true, SymbolWriterProvider = new PortablePdbWriterProvider(), SymbolStream = symbols } : new());
-		return (image.ToArray(), module.HasSymbols ? symbols.ToArray() : null);
+			AddRethrow(module);
+		}
+		module.Write(copy, module.HasSymbols ? new WriterParameters { WriteSymbols = true, SymbolWriterProvider = new PortablePdbWriterProvider() } : new());
+		return copy;
 	}
 
 	/// <summary>Puts <see cref="ProcessMembers"/> in place of the members they stand for.</summary>
-	public static bool Replace(ModuleDefinition module)
+	static bool Replace(ModuleDefinition module)
 	{
 		var wanted = module.GetMemberReferences().OfType<MethodReference>()
 			.Where(method => FindReplacement(method) != null).Select(method => method.MetadataToken).ToHashSet();
@@ -70,6 +79,18 @@ static class ProgramWeaver
 				il.InsertInPlaceOf(place, [il.Create(OpCodes.Call, check)]);
 			body.OptimizeMacros();
 		}
+	}
+
+	/// <summary>For <see cref="ProgramRun.ShowToDebugger"/>: code of the user, as far as a debugger knows.</summary>
+	static void AddRethrow(ModuleDefinition module)
+	{
+		var method = new MethodDefinition(Rethrow, Mono.Cecil.MethodAttributes.Public | Mono.Cecil.MethodAttributes.Static, module.TypeSystem.Void);
+		method.Parameters.Add(new ParameterDefinition(module.ImportReference(typeof(ExceptionDispatchInfo))));
+		ILProcessor il = method.Body.GetILProcessor();
+		il.Emit(OpCodes.Ldarg_0);
+		il.Emit(OpCodes.Callvirt, module.ImportReference(typeof(ExceptionDispatchInfo).GetMethod(nameof(ExceptionDispatchInfo.Throw), [])));
+		il.Emit(OpCodes.Ret);
+		module.GetType("<Module>").Methods.Add(method);
 	}
 
 	static IEnumerable<Instruction> GetTargets(Instruction instruction) => instruction.Operand switch {

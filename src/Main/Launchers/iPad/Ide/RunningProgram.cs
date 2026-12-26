@@ -4,7 +4,7 @@ using OpenDevelop.Launchers.Ide;
 namespace OpenDevelop.Launchers.iPad.Ide;
 
 /// <summary>One run of a program of the user, in the <see cref="ProgramRuntime"/>.</summary>
-sealed class RunningProgram
+sealed class RunningProgram : IRun
 {
 	readonly DotnetRun run;
 	readonly Action<RunMessage, string> receive;
@@ -22,7 +22,7 @@ sealed class RunningProgram
 	{
 		try {
 			// The folder is that of the process, and a build needs it as well.
-			turn = BuildHost.TakeTurn(() => run.DebuggedProgram ?? Path.GetFileNameWithoutExtension(run.ProgramFile!), gone.Token);
+			turn = BuildHost.TakeTurn(() => Path.GetFileNameWithoutExtension(run.ProgramFile!), gone.Token);
 		} catch (OperationCanceledException) {
 			return;
 		}
@@ -50,8 +50,7 @@ sealed class RunningProgram
 
 	public void Input(string? text) => ProgramRuntime.Input(run, text);
 
-	/// <summary>A message for the debug adapter.</summary>
-	public void Debug(string message) => ProgramRuntime.Debug(run, message);
+	public void Debug(string message) { }
 
 	public void Kill()
 	{

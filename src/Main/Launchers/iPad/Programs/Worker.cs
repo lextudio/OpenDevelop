@@ -1,25 +1,17 @@
 using OpenDevelop.Launchers.Browser;
 using OpenDevelop.Launchers.Browser.Build;
 
-static partial class Worker
+static class Worker
 {
 	/// <summary>What a program gets for its main thread elsewhere; iPadOS gives another thread 512 KB.</summary>
 	const int StackSize = 8 << 20;
 
 	static Action<int, string> answer = null!;
 
-	public static void Start(Action<int, string> answer)
-	{
-		Worker.answer = answer;
-		_ = Task.Run(SendAnswers);
-	}
+	public static void Start(Action<int, string> answer) => Worker.answer = answer;
 
-	static void Answer(int run, int kind, string text)
-	{
-		answer(kind, text);
-		if ((RunMessage)kind == RunMessage.Exit)
-			answers.Writer.TryComplete();
-	}
+	/// <summary>At once: a stop of the debugger must not hold back what the program printed before.</summary>
+	public static void Send(int run, RunMessage kind, string text) => answer((int)kind, text);
 
 	public static void StartThread(ThreadStart run) => ProgramRun.Start(new Thread(() => {
 		try {

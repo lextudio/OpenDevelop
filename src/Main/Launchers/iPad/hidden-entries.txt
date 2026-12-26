@@ -21,7 +21,5 @@
 # Only the unit tests are in it, which need a program of their own
 /SharpDevelop/Workbench/MainMenu Analysis
 
-# There is no terminal yet
-/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open OpenTerminal
-/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode OpenTerminal
-/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode OpenTerminal
+# The settings of a shell, for which the iPad has a command line of its own
+/SharpDevelop/Dialogs/OptionsDialog/UIOptions/OpenDevelop.Terminal.TerminalOptionsProvider defaultShell

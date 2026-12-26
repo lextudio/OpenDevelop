@@ -95,8 +95,6 @@ $leftOut = @(
     'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/DesignerCanvas', 'AddIns/DisplayBindings/FormsDesigner', 'AddIns/DisplayBindings/WpfDesign'
     # The App Store does not allow an application to install code that changes it (guideline 2.5.2).
     'AddIns/Misc/AddInManager2'
-    # It has no library for the iPad.
-    'AddIns/Misc/Terminal'
 )
 & "$shared/stage-ide.ps1" $IdeSource $ide -Configuration $Configuration -Without $leftOut
 # Templates whose projects cannot be built: extensions and F# need programs. Copies of the first ones are in other add-ins.
@@ -165,11 +163,11 @@ else {
     Build-Project "$shared/InProcessCsc/InProcessCsc.csproj"
     Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
     $openAvalon = ([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk'
-    & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon
+    & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon -Web
     foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Into "$sdks/../$file" "$files/dotnet" }
-    # F# and Playwright need programs.
+    # F#, the tools for Playwright and gRPC are programs, and Blazor for the browser needs a workload.
     foreach ($package in [IO.Directory]::GetFiles("$files/dotnet/templates", '*.projecttemplates.*.nupkg', [IO.SearchOption]::AllDirectories)) {
-        Remove-Templates $package '*-FSharp*', 'Playwright-*'
+        Remove-Templates $package '*-FSharp*', 'Playwright-*', 'GrpcService-*', 'BlazorWasm*', 'BlazorWebWorker-*', 'ComponentsWebAssembly-*'
     }
 
     # The IDE and MSBuild share a process, which can have one version of each library: the newer one.
@@ -230,6 +228,9 @@ foreach ($folder in $bundle, $files) {
     if ($LASTEXITCODE -ne 0) { throw "$folder was not copied." }
 }
 foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/native", '*.dylib')) { Copy-Into $library "$app/runtime" }
+# The debugger's two libraries are beside each other, and not where the application looks for its own.
+& install_name_tool -change '@rpath/libmscordaccore.dylib' '@loader_path/libmscordaccore.dylib' "$app/runtime/libmscordbi.dylib" 2>$null
+if ($LASTEXITCODE -ne 0) { throw 'The debugging library was not changed.' }
 & install_name_tool -id '@rpath/runtime/libcoreclr.dylib' "$app/runtime/libcoreclr.dylib" 2>$null  # it warns of the signature, which sign.ps1 renews
 if ($LASTEXITCODE -ne 0) { throw 'The runtime for programs was not renamed.' }
 & du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet" "$app/runtime"

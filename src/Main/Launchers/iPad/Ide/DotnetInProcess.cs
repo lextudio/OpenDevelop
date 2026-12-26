@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Pipelines;
 using System.Text;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using Nerdbank.Streams;
 using OpenDevelop.Launchers.Browser;
@@ -27,9 +28,23 @@ sealed class DotnetInProcess : IProgramProcessStarter
 
 	public IProgramProcess Start(ProgramProcessStart start)
 	{
+		// How the IDE runs a web project that it does not debug.
+		if (start.Arguments.ToArray() is ["run", "--no-build", "--project", var file, .. var arguments] && OutputOf(file) is { } output)
+			return programs.Start(new ProgramProcessStart {
+				Executable = start.Executable,
+				Arguments = [output, .. arguments.Skip(1)], // after "--"
+				WorkingDirectory = start.WorkingDirectory,
+				Environment = start.Environment,
+				RedirectInput = start.RedirectInput,
+				Output = start.Output,
+			});
 		bool isCommand = Path.GetFileNameWithoutExtension(start.Executable) == "dotnet" && !start.Arguments.FirstOrDefault("").EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
-		return isCommand ? new Program(start) : programs.Start(start);
+		return isCommand ? StartCommand(start) : programs.Start(start);
 	}
+
+	static string? OutputOf(string project) => SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(candidate => candidate.FileName == FileName.Create(project))?.OutputAssemblyFullPath;
+
+	public static IProgramProcess StartCommand(ProgramProcessStart start) => new Program(start);
 
 	/// <summary>Runs `dotnet` to its end and returns its exit code, output and error output; cancelling ends it.</summary>
 	public static (int, string, string) Run(ProcessStartInfo start, CancellationToken cancelled)

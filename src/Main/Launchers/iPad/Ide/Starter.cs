@@ -70,6 +70,7 @@ public static class Starter
 		}
 		IdeStart.Prepare(ide, launcher);
 		ConnectInMemory();
+		DebugSession.Prepare(ide);
 		MovedFolders.Update(config, data, movedFolders);
 		// A picked file would come without the folder that its project needs.
 		var otherFiles = new FileDialogs.Outside(_ => "Folders of the Files app...", _ => Task.FromResult<string[]?>(pickFolder() is { } folder ? [folder] : null), isPicked);
@@ -79,10 +80,15 @@ public static class Starter
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
 				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, bundle));
+				services.AddService(typeof(ITerminalProcessStarter), new TerminalStarter());
 			}
 		}, () => {
 			SeparateLog();
 			SetProjectsFolder(Path.Combine(home, "OpenDevelop Projects"));
+			LeaveFrameworkAlone();
+			// It needs its own code in the program from the start. The option for it is hidden.
+			SD.PropertyService.Set("Debugger.HotReload.Enabled", false);
+			ShowProgramsInTerminal();
 		}, () => {
 			WhenReady(shown);
 			MemoryUse.Connect();
@@ -140,6 +146,8 @@ public static class Starter
 	{
 		if (address.EndsWith("/THIRD-PARTY-NOTICES.md", StringComparison.Ordinal) && File.Exists(notices))
 			SD.FileService.OpenFile(FileName.Create(notices));
+		else if (Uri.TryCreate(address, UriKind.Absolute, out var page) && page.IsLoopback)
+			SD.MainThread.InvokeAsyncAndForget(() => WebPageView.Open(page));
 		else
 			openInBrowser(address);
 	}
@@ -150,6 +158,24 @@ public static class Starter
 	{
 		if (!Directory.Exists(ProjectAndSolutionOptions.DefaultProjectCreationPath) || ProjectAndSolutionOptions.DefaultProjectCreationPath.StartsWith("/var/", StringComparison.Ordinal))
 			ProjectAndSolutionOptions.DefaultProjectCreationPath = folder;
+	}
+
+	/// <summary>An exception stops in the framework, and the debugger would wait minutes for its code: the decompiler is interpreted. The user can
+	/// switch it on in the options.</summary>
+	static void LeaveFrameworkAlone()
+	{
+		const string setting = "DecompileWhileDebugging";
+		var decompiler = SD.PropertyService.NestedProperties("DecompilerOptions");
+		if (!decompiler.Contains(setting))
+			decompiler.Set(setting, false);
+	}
+
+	/// <summary>There is no console window.</summary>
+	static void ShowProgramsInTerminal()
+	{
+		const string setting = "Debugger.RunConsoleProgramsInTerminal";
+		if (!SD.PropertyService.Contains(setting))
+			SD.PropertyService.Set(setting, true);
 	}
 
 	/// <summary>.NET for iOS has no named pipes.</summary>

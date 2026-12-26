@@ -63,18 +63,24 @@ interpreted.
     a copy of `libcoreclr` with another name: the system loads a library once. A runtime cannot start twice, so it stays. The two talk through pipes, and
     `Programs/Host.cs` is the other end. The framework's files are copies without the link to the code compiled ahead, which belongs to the first runtime.
   - `Programs/ProgramContext.cs` is a load context for one run. The framework is there once; the program, its libraries, a console
-    (`../Browser/Runtime/Console`) and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. They are loaded from memory:
-    the runtime would give the old file again after the next build. The contexts stay in memory until the IDE ends.
-  - `Programs/ProgramWeaver.cs` changes the program with Mono.Cecil. No thread can be ended from outside, so methods and loops of the user's code ask
+    (`../Browser/Runtime/Console`) and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. The contexts stay in
+    memory until the IDE ends.
+  - `Programs/ProgramWeaver.cs` changes the program with Mono.Cecil and writes it, with its symbols, to a folder of the run: a debugger reads symbols
+    from files, and the runtime would give an old file again after the next build. The folder goes with the run, or the breakpoints of the next one
+    would go to the old copy, which is still loaded. No thread can be ended from outside, so methods and loops of the user's code ask
     whether the program has ended, and get an exception then. `Programs/ProcessMembers.cs` stands in for `Environment.Exit`, `AppContext.BaseDirectory`
     and the like.
   - An exception that nobody catches ends the program and not the IDE (`ExceptionHandling.SetUnhandledExceptionHandler`). A stack overflow, or a crash
     outside of .NET, ends both; unsaved text comes back.
   - The environment belongs to the runtime, but the current folder to the process. So one program runs at a time, starting another one ends it, and a
     build waits for its end and says so (`BuildHost.TakeTurn`).
-- **The debugger** is the web version's (`../Browser/Build/Debugging`), which writes its calls into the program. SharpDbg itself would stop every thread of the
-  runtime, and the IDE runs in the same one. It stops at breakpoints, steps, evaluates and stops at exceptions, but only in code with symbols;
-  there is no attaching, disassembly or dump, and no change of code while the program runs.
+- **The debugger** is SharpDbg, as on a desktop, and not the web version's. The IDE starts `dotnet SharpDbg.Cli.dll`, and `Ide/DebugSession.cs` answers with
+  SharpDbg's adapter in the IDE's runtime. It debugs the second runtime through the .NET debugging libraries, which are in `runtime` too
+  (`ProgramRuntime.CreateCorDebug`); instead of starting a process it orders a run (`IInProcessProgram` of SharpDbg). What differs:
+  - An exception that nobody catches stops the program where it is thrown in `Main`, a thread or the thread pool. That of an `async void` method has only
+    code of the framework on the stack by then, so it is sent once more through a method that the weaver adds (`ProgramRun.ShowToDebugger`).
+  - The setting to decompile while debugging is off until the user turns it on. A stop in the framework would decompile CoreLib, which takes minutes here.
+  - There is no attaching, dump, disassembly or registers, and no change of code while the program runs.
 - **Paths** start with `/private/var`, not with the link `/var` that iPadOS gives: the compiler writes the real path into the symbols.
 - **One version of each library.** The IDE and the SDK have about 40 libraries in common. The process can have only one of each, so `build.ps1` keeps the
   newer one. It also stops when a library that was compiled ahead is not the one in the IDE's folder, because .NET would end the application, and when
@@ -84,7 +90,8 @@ interpreted.
   `DotnetInProcess` through the server's `DotnetCommand.Run`, so they wait while a build runs. .NET for iOS has no named pipes
   (`PlatformNotSupportedException`), so `Starter.cs` switches on `InMemoryLanguageServers`, which connects the IDE to an extension's
   `LanguageServerProvider` without one.
-- **Links** open in the browser.
+- **Links** open in the browser, but a page of the user's own web server in a tab (`Ide/WebPageView.cs`): the browser would pause the IDE, and the server and
+  the debugger with it. The tab is a view of the system above everything that WPF draws, so it is hidden while a menu or a dialog covers it.
 - **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents` and the folders that the user has
   picked in the system's dialog, which a button opens. Bookmarks keep the access to those folders for the next run (`SystemFileDialogs.cs`).
 - **Paths change** with every update of the application, because its folder gets another name. `Ide/MovedFolders.cs` changes them in the settings before the
@@ -92,7 +99,11 @@ interpreted.
   paths that a build would keep.
 - **Changes of files** by other applications: .NET for iOS has no `FileSystemWatcher`. `Ide/FileWatchers.cs` asks for the times of the files every two
   seconds, or less often in large folders. The template engine does without (`TEMPLATE_ENGINE_DISABLE_FILEWATCHER`).
-- **Templates** whose projects cannot be built are removed by `build.ps1`: F#, extensions, and those that start a program (Playwright, Node).
+- **Templates** whose projects cannot be built are removed by `build.ps1`: F#, extensions, and those that start a program (Playwright, gRPC, Node).
+- **ASP.NET Core** is packed with its SDKs and its framework (`pack-sdk.ps1 -Web`). A web server is a console program: its framework is loaded for each
+  run, and what it listens to is closed when it ends (`ProcessMembers.Listen`), because the port would stay in use.
+- **The terminal** has the web version's command line (`../Browser/Services`), as no shell can be started: `dotnet`, and commands for files. Its engine is
+  LibGhostty, linked into the application as a static library by the package `LibGhostty.Net`.
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
 - **Add-ins and entries that cannot work** are not in the bundle. `build.ps1` names the add-ins that are left out, with the reason; the menu entries, pads and
   settings of the others are in `../Shared/hidden-entries.txt`, which the web version uses too, and `iPad/hidden-entries.txt`. An entry that no longer
@@ -119,6 +130,9 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
 ## Limits
 
-- Only console programs run. There is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
+- Only console programs and web servers run. There is no Git, no designer, no test run, and no language server but the one for XAML.
+- An application in the background is paused, and a web server with it.
+- Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
+  that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.
 - The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

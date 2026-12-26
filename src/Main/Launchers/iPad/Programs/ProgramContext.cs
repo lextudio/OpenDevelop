@@ -14,13 +14,14 @@ sealed class ProgramContext : AssemblyLoadContext
 	static readonly string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 	static readonly string runnerName = typeof(ProgramContext).Assembly.GetName().Name!;
 
+	static readonly TimeSpan timeToStop = TimeSpan.FromMilliseconds(100);
+
 	readonly Type runner;
 
 	public ProgramContext() => runner = LoadFromAssemblyPath(Path.Combine(folder, runnerName + ".dll")).GetType(typeof(Program).FullName!, throwOnError: true)!;
 
-	public void Start(string[] arguments, string folder, string[] environment, Action<int, string> answer) => Call(nameof(Program.Start), arguments, folder, environment, answer);
+	public void Start(string[] arguments, string folder, string[] environment, string copies, Action<int, string> answer) => Call(nameof(Program.Start), arguments, folder, environment, copies, answer);
 	public void Input(string? text) => Call(nameof(Program.Input), text);
-	public void Debug(string message) => Call(nameof(Program.Debug), message);
 	public void Kill() => Call(nameof(Program.Kill));
 
 	void Call(string method, params object?[] arguments) => runner.GetMethod(method)!.Invoke(null, BindingFlags.DoNotWrapExceptions, null, arguments, null);
@@ -40,7 +41,18 @@ sealed class ProgramContext : AssemblyLoadContext
 	{
 		var program = new StackTrace(exception).GetFrames()
 			.Select(frame => frame.GetMethod()?.Module.Assembly).OfType<Assembly>().Select(GetLoadContext).OfType<ProgramContext>().FirstOrDefault();
-		program?.Call(nameof(Program.Fail), exception);
-		return program != null;
+		if (program == null)
+			return false;
+		if (!Debugger.IsAttached)
+			program.Call(nameof(Program.Fail), exception);
+		else {
+			program.Call(nameof(Program.ShowToDebugger), exception);
+			// The debugger stops the program when the runtime has taken the exception, which is after this.
+			new Thread(() => {
+				Thread.Sleep(timeToStop);
+				program.Call(nameof(Program.Fail), exception);
+			}) { IsBackground = true }.Start();
+		}
+		return true;
 	}
 }

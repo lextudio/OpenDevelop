@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
+using ICorDebugSharp;
 using Microsoft.Win32.SafeHandles;
 using OpenDevelop.Launchers.Browser;
 
@@ -15,7 +17,7 @@ static unsafe class ProgramRuntime
 	static readonly ConcurrentDictionary<int, Action<RunMessage, string>> programs = [];
 	static readonly Lock starting = new();
 	static string runtime = "", host = "", libraries = "";
-	static nint library;
+	static nint library, debugger;
 	static BinaryWriter? orders;
 
 	/// <param name="bundle">The application's bundle. It has the runtime in "runtime" and its program in "programs".</param>
@@ -26,10 +28,36 @@ static unsafe class ProgramRuntime
 		libraries = string.Join(':', [.. Directory.GetFiles(runtime, "*.dll"), .. Directory.GetFiles(Path.Combine(bundle, "ide"), "Mono.Cecil*.dll")]);
 	}
 
-	public static void Start(DotnetRun run, Action<RunMessage, string> receive)
+	static void EnsureStarted()
 	{
 		lock (starting)
 			orders ??= StartRuntime();
+	}
+
+	/// <summary>The debugging interface of the runtime. It is new for each session.</summary>
+	public static ICorDebug CreateCorDebug()
+	{
+		EnsureStarted();
+		lock (starting) {
+			if (debugger == 0) {
+				debugger = NativeLibrary.Load(Path.Combine(runtime, "libmscordbi.dylib"));
+				// What the system does on Windows. It starts the library's own layer for the system.
+				if (((delegate* unmanaged<nint, uint, nint, int>)NativeLibrary.GetExport(debugger, "DllMain"))(0, 1, 0) == 0)
+					throw new InvalidOperationException("The debugging library of the runtime does not start.");
+			}
+		}
+		if (dladdr(NativeLibrary.GetExport(library, "coreclr_initialize"), out SymbolPlace place) == 0)
+			throw new InvalidOperationException("The runtime for programs is not where it was loaded.");
+		nint created;
+		fixed (char* dataAccess = Path.Combine(runtime, "libmscordaccore.dylib"))
+			Marshal.ThrowExceptionForHR(((delegate* unmanaged<int, uint, nint, char*, nint, nint*, int>)NativeLibrary.GetExport(debugger, "CoreCLRCreateCordbObject3"))
+				(3, (uint)Environment.ProcessId, 0, dataAccess, place.LibraryAddress, &created));
+		return ComInterfaceMarshaller<ICorDebug>.ConvertToManaged((void*)created)!;
+	}
+
+	public static void Start(DotnetRun run, Action<RunMessage, string> receive)
+	{
+		EnsureStarted();
 		programs[run.Id] = receive;
 		Send(ProgramOrder.Start, run, writer => {
 			writer.Write(run.Folder);
@@ -49,8 +77,6 @@ static unsafe class ProgramRuntime
 		if (text != null)
 			writer.Write(text);
 	});
-
-	public static void Debug(DotnetRun run, string message) => Send(ProgramOrder.Debug, run, writer => writer.Write(message));
 
 	public static void Kill(DotnetRun run)
 	{
@@ -82,6 +108,7 @@ static unsafe class ProgramRuntime
 		new Thread(() => Run(arguments, started), 1 << 20) { IsBackground = true, Name = "programs" }.Start();
 		started.Task.GetAwaiter().GetResult();
 		var answers = new BinaryReader(new FileStream(new SafeFileHandle(fromHost[0], ownsHandle: true), FileAccess.Read));
+		Worker.Start();
 		new Thread(() => Receive(answers)) { IsBackground = true, Name = "answers of programs" }.Start();
 		return new BinaryWriter(new FileStream(new SafeFileHandle(toHost[1], ownsHandle: true), FileAccess.Write));
 	}
@@ -108,13 +135,15 @@ static unsafe class ProgramRuntime
 
 	static void Receive(BinaryReader answers)
 	{
-		while (true) {
-			int id = answers.ReadInt32();
-			var kind = (RunMessage)answers.ReadInt32();
-			string text = answers.ReadString();
-			if (kind == RunMessage.Exit ? programs.TryRemove(id, out var receive) : programs.TryGetValue(id, out receive))
-				receive(kind, text);
-		}
+		while (true)
+			Worker.Send(answers.ReadInt32(), (RunMessage)answers.ReadInt32(), answers.ReadString());
+	}
+
+	/// <summary>From the <see cref="Worker"/>, one at a time.</summary>
+	public static void Receive(int id, RunMessage kind, string text)
+	{
+		if (kind == RunMessage.Exit ? programs.TryRemove(id, out var receive) : programs.TryGetValue(id, out receive))
+			receive(kind, text);
 	}
 
 	// Never freed: the runtime keeps some of them.
@@ -122,4 +151,13 @@ static unsafe class ProgramRuntime
 
 	[DllImport("libSystem.dylib")]
 	static extern int pipe(int* ends);
+
+	[DllImport("libSystem.dylib")]
+	static extern int dladdr(nint address, out SymbolPlace place);
+
+	[StructLayout(LayoutKind.Sequential)]
+	struct SymbolPlace
+	{
+		public nint LibraryName, LibraryAddress, SymbolName, SymbolAddress;
+	}
 }

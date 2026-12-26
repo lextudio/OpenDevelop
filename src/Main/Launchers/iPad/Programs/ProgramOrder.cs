@@ -8,8 +8,6 @@ enum ProgramOrder : byte
 	/// <summary>A line, or a key, that the program asked for.</summary>
 	Input,
 	EndOfInput,
-	/// <summary>A message for the debug adapter.</summary>
-	Debug,
 	/// <summary>The program gets no further, but a thread that computes in a library or waits outside of .NET goes on until it returns.</summary>
 	Kill,
 }

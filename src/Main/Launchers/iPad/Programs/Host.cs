@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 using Microsoft.Win32.SafeHandles;
+using OpenDevelop.Launchers.Browser;
 
 namespace OpenDevelop.Launchers.iPad.Programs;
 
@@ -10,6 +11,8 @@ static class Host
 {
 	static readonly ConcurrentDictionary<int, ProgramContext> programs = [];
 	static BinaryWriter answers = null!;
+	/// <summary>Has a folder for each run, with the files that <see cref="ProgramWeaver"/> writes.</summary>
+	static string copies = "";
 
 	/// <param name="arguments">The pipe to read from, and the one to write to.</param>
 	static void Main(string[] arguments)
@@ -18,6 +21,8 @@ static class Host
 		answers = new BinaryWriter(Open(arguments[1], FileAccess.Write));
 		// An exception that nobody catches would end the IDE with the program.
 		ExceptionHandling.SetUnhandledExceptionHandler(ProgramContext.TakeException);
+		copies = Path.Combine(Path.GetTempPath(), "programs"); // Of the environment that ClearEnvironment takes away.
+		Delete(copies); // From an earlier start of the IDE.
 		while (true) {
 			var order = (ProgramOrder)orders.ReadByte();
 			int id = orders.ReadInt32();
@@ -26,7 +31,12 @@ static class Host
 					string folder = orders.ReadString();
 					string[] program = ReadStrings(orders), environment = ReadStrings(orders);
 					ClearEnvironment();
-					(programs[id] = new ProgramContext()).Start(program, folder, environment, (kind, text) => Answer(id, kind, text));
+					try {
+						(programs[id] = new ProgramContext()).Start(program, folder, environment, GetCopies(id), (kind, text) => Answer(id, kind, text));
+					} catch (Exception e) {
+						Answer(id, (int)RunMessage.Error, e.Message + "\n");
+						Answer(id, (int)RunMessage.Exit, "1");
+					}
 					break;
 				case ProgramOrder.Input:
 					string text = orders.ReadString();
@@ -37,16 +47,26 @@ static class Host
 					if (programs.TryGetValue(id, out reader))
 						reader.Input(null);
 					break;
-				case ProgramOrder.Debug:
-					string message = orders.ReadString();
-					if (programs.TryGetValue(id, out var debugged))
-						debugged.Debug(message);
-					break;
 				case ProgramOrder.Kill:
-					if (programs.TryRemove(id, out var killed))
+					if (programs.TryRemove(id, out var killed)) {
 						killed.Kill();
+						Delete(GetCopies(id));
+					}
 					break;
 			}
+		}
+	}
+
+	static string GetCopies(int id) => Path.Combine(copies, id.ToString());
+
+	/// <summary>The program stays loaded. Without its symbols a debugger does not take it for the next run of the same program.</summary>
+	static void Delete(string folder)
+	{
+		try {
+			if (Directory.Exists(folder))
+				Directory.Delete(folder, recursive: true);
+		} catch (IOException) {
+			// A thread of the program was loading a library.
 		}
 	}
 
@@ -70,8 +90,10 @@ static class Host
 
 	static void Answer(int id, int kind, string text)
 	{
-		if (kind == (int)Browser.RunMessage.Exit)
+		if (kind == (int)RunMessage.Exit) {
 			programs.TryRemove(id, out _);
+			Delete(GetCopies(id));
+		}
 		lock (answers) {
 			answers.Write(id);
 			answers.Write(kind);
