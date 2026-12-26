@@ -104,6 +104,10 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return JsonSerializer.Serialize((viewContent?.RemoteDesignSurface as RemoteFormsDesignerControl)?.ItemEditorStatus);
 		}
 
+		[DevFlowAction("od.forms-designer.child-log", Description = "Return what the design host of the active WinForms designer wrote to its error stream; its own trace lines are there when OPENDEVELOP_DESIGNER_TRACE=1 was set for the IDE")]
+		public static string GetChildLog()
+			=> JsonSerializer.Serialize(new { childLog = FindFormsDesignerViewContent()?.ChildLog ?? "" });
+
 		[DevFlowAction("od.forms-designer.component-tray-status", Description = "Inspect the names currently rendered in the WinForms component tray")]
 		public static string GetComponentTrayStatus()
 		{

@@ -1581,6 +1581,9 @@ namespace ICSharpCode.FormsDesigner
 			pendingCustomToolboxRefresh = false;
 		}
 
+		/// <summary>What the design host wrote to its error stream, for the tests.</summary>
+		internal string ChildLog => remoteClient?.ChildLog;
+
 		void RemoteHostExited(object sender, EventArgs e)
 		{
 			var log = remoteClient?.ChildLog;
