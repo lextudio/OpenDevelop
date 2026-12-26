@@ -2431,7 +2431,7 @@ namespace ICSharpCode.FormsDesigner
 			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
 		}
 
-		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow
+		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow, IBrushEditorHost
 		{
 			readonly FormsDesignerViewContent owner;
 			string name;
@@ -2587,6 +2587,8 @@ namespace ICSharpCode.FormsDesigner
 				return owner.CreateRemoteResourceImageAsync(name, imageProperty, imageBytes);
 			}
 
+			void IBrushEditorHost.SetBrush(string propertyName, DesignerBrushInfo brush) => owner.SetRemoteProperty(name, propertyName, FormsColors.ToText(brush));
+
 			PropertyDescriptorCollection GetRemotePropertyDescriptors()
 			{
 				// Text used to be a fixed CLR descriptor like X/Y/Width/Height. Unlike bounds,
@@ -2598,7 +2600,7 @@ namespace ICSharpCode.FormsDesigner
 					.Where(item => item.Name != nameof(Text)).ToList();
 				var fixedNames = new HashSet<string>(descriptors.Select(item => item.Name), StringComparer.Ordinal);
 				foreach (var property in owner.WithSettings(name, remoteProperties).Where(item => !fixedNames.Contains(item.Name)))
-					descriptors.Add(new RemotePropertyDescriptor(owner, name, property));
+					descriptors.Add(IsColor(property) ? new RemoteColorDescriptor(owner, name, property) : new RemotePropertyDescriptor(owner, name, property));
 				if (remoteProperties.Any(item => item.Name == LocalizableProperty))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, owner.DescribeLanguage()));
 				return new PropertyDescriptorCollection(descriptors.ToArray(), true);
@@ -2651,7 +2653,19 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		sealed class RemotePropertyDescriptor : PropertyDescriptor, IResourceImageProperty, IItemsCollectionProperty, IImageListProperty
+		static bool IsColor(DesignerPropertyInfo property)
+			=> property.TypeName == "System.Drawing.Color" && String.IsNullOrEmpty(property.EditorKind) && !DesignerPropertySemantics.IsReadOnly(property);
+
+		sealed class RemoteColorDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
+			: RemotePropertyDescriptor(owner, componentName, property), IBrushProperty
+		{
+			DesignerBrushInfo IBrushProperty.Brush => FormsColors.ToBrush(GetValue(null) as string);
+			IReadOnlyList<string> IBrushProperty.BrushResourceKeys => FormsColors.Names;
+			IReadOnlyList<NamedBrushColor> IBrushProperty.NamedColors => FormsColors.Named;
+			BrushKinds IBrushProperty.Kinds => BrushKinds.Solid | BrushKinds.Resource;
+		}
+
+		class RemotePropertyDescriptor : PropertyDescriptor, IResourceImageProperty, IItemsCollectionProperty, IImageListProperty
 		{
 			readonly FormsDesignerViewContent owner;
 			readonly string componentName;
@@ -2707,6 +2721,8 @@ namespace ICSharpCode.FormsDesigner
 					attributes.Add(new EditorAttribute(typeof(FormsFontEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (!IsProtocolReadOnly(property) && property.TypeName == "System.Windows.Forms.Padding")
 					attributes.Add(new EditorAttribute(typeof(FormsPaddingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				else if (IsColor(property))
+					attributes.Add(new EditorAttribute(typeof(FormsColorEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				return attributes.ToArray();
 			}
 

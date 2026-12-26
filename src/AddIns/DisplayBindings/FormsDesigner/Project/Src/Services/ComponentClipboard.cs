@@ -65,7 +65,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			if (string.IsNullOrEmpty(text)) return null;
 			try {
 				return JsonSerializer.Deserialize<CopiedComponents>(text) is { Items: { Count: > 0 } items } copied
-					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && item.Properties.All(property => property is { Name: not null })) ? copied : null;
+					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && !item.Type.EndsWith('.') && item.Properties.All(property => property is { Name: not null })) ? copied : null;
 			} catch (JsonException) {
 				return null;
 			}
@@ -105,8 +105,8 @@ namespace ICSharpCode.FormsDesigner.Services
 	/// place of the components.</summary>
 	static class ComponentClipboard
 	{
-		// The last copy, for as long as the system clipboard could not take it: what is there is older then.
-		static string? notOnTheSystemClipboard;
+		// The last copy when the system clipboard could not take it, with what was there then: it counts until something else is there.
+		static (string Text, string? Instead)? notOnTheSystemClipboard;
 
 		public static void Set(CopiedComponents components)
 		{
@@ -115,14 +115,35 @@ namespace ICSharpCode.FormsDesigner.Services
 				System.Windows.Clipboard.SetDataObject(new System.Windows.DataObject(CopiedComponents.Format, text), true);
 				notOnTheSystemClipboard = null;
 			} catch (Exception) {
-				notOnTheSystemClipboard = text;
+				notOnTheSystemClipboard = (text, SystemContent());
+			}
+		}
+
+		static string? Fallback {
+			get {
+				if (notOnTheSystemClipboard is { } copy && SystemContent() is { } content) {
+					// What kept the copy out often kept the content from being read, too, so the first that can be read counts as the one of then.
+					if (copy.Instead == null) notOnTheSystemClipboard = (copy.Text, content);
+					else if (copy.Instead != content) notOnTheSystemClipboard = null;
+				}
+				return notOnTheSystemClipboard?.Text;
+			}
+		}
+
+		/// <summary>Tells one content of the system clipboard from another, by its formats and its text; null while it cannot be read.</summary>
+		static string? SystemContent()
+		{
+			try {
+				return string.Join("|", System.Windows.Clipboard.GetDataObject()?.GetFormats() ?? Array.Empty<string>()) + "\n" + System.Windows.Clipboard.GetText();
+			} catch (Exception) {
+				return null;
 			}
 		}
 
 		/// <summary>Asked for each time a menu or a command updates, so it does not read the components.</summary>
 		public static bool HasComponents {
 			get {
-				if (notOnTheSystemClipboard != null) return true;
+				if (Fallback != null) return true;
 				try {
 					return System.Windows.Clipboard.ContainsData(CopiedComponents.Format);
 				} catch (Exception) {
@@ -133,7 +154,7 @@ namespace ICSharpCode.FormsDesigner.Services
 
 		public static CopiedComponents? Get()
 		{
-			if (notOnTheSystemClipboard != null) return CopiedComponents.Parse(notOnTheSystemClipboard);
+			if (Fallback is { } text) return CopiedComponents.Parse(text);
 			try {
 				return CopiedComponents.Parse(System.Windows.Clipboard.GetData(CopiedComponents.Format) as string);
 			} catch (Exception) {

@@ -48,7 +48,7 @@ public sealed class BrushTarget
 
 	/// <summary>A model of the brush; of no brush when the elements differ.</summary>
 	public BrushEditModel CreateModel() => new(IsMixed ? null : parts[0].Property.Brush, Common(part => part.BrushResourceKeys),
-		(elements[0] as IImageSourceCandidates)?.ImageSourceCandidates, Common(part => part.ColorResourceKeys));
+		(elements[0] as IImageSourceCandidates)?.ImageSourceCandidates, Common(part => part.ColorResourceKeys), parts[0].Property.NamedColors);
 
 	IReadOnlyList<string> Common(Func<IBrushProperty, IReadOnlyList<string>> keys)
 		=> parts.Skip(1).Aggregate((IEnumerable<string>)keys(parts[0].Property), (common, part) => common.Intersect(keys(part.Property))).ToArray();

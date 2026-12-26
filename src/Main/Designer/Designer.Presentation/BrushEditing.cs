@@ -24,7 +24,12 @@ public interface IBrushProperty
 	IReadOnlyList<string> ColorResourceKeys => Array.Empty<string>();
 	/// <summary>What the property can take; a framework or a property with fewer kinds says so.</summary>
 	BrushKinds Kinds => BrushKinds.All;
+	/// <summary>For a framework whose colors have names: the colors of those <see cref="BrushResourceKeys"/> that are names. The resources
+	/// tab shows them with their color and leaves out the system brushes of WPF.</summary>
+	IReadOnlyList<NamedBrushColor> NamedColors => Array.Empty<NamedBrushColor>();
 }
+
+public sealed record NamedBrushColor(string Name, Color Color);
 
 /// <summary>The Properties pad's selected object, which commits an edited brush.</summary>
 public interface IBrushEditorHost

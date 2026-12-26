@@ -617,6 +617,23 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			}, TimeSpan.FromSeconds(20)), "After undo: " + now);
 		}
 
+		// The brush editor below the row has the colors with a name and the user's own.
+		async Task<JsonElement> ColorAsync(string property, string script, Func<JsonElement, bool> matches)
+		{
+			var area = await app.InvokeAsync("od.property-pad.brush-area", property, script);
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				if (area.GetProperty("success").GetBoolean() && area.GetProperty("open").ValueKind == JsonValueKind.String && matches(area)) return true;
+				area = await app.InvokeAsync("od.property-pad.brush-area");
+				return false;
+			}, TimeSpan.FromSeconds(20)), area.ToString());
+			return area;
+		}
+		var color = await ColorAsync("BackColor", "", area => area.GetProperty("open").GetString() == "BackColor");
+		Assert.Equal(2, color.GetProperty("tabs").GetArrayLength());
+		await ColorAsync("", "resource:Highlight", area => area.GetProperty("kind").GetString() == "Resource");
+		await ColorAsync("ForeColor", "color:#FF010203", area => area.GetProperty("open").GetString() == "ForeColor" && area.GetProperty("color").GetString() == "#FF010203");
+		await app.InvokeAsync("od.property-pad.brush-area", "ForeColor");
+
 		var boxes = await RowAsync("edit-boxes", "Padding");
 		Assert.Equal(new[] { "1", "2", "3", "4" }, boxes.GetProperty("before").EnumerateArray().Select(box => box.GetString()));
 		// A padding has no fractions: nothing is sent and the row shows the old value again.
@@ -649,6 +666,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
 		Assert.Matches(@"ok\.Font = new System\.Drawing\.Font\(""Courier New"", 14\.5F, \(System\.Drawing\.FontStyle\)\(?5\)?, System\.Drawing\.GraphicsUnit\.Pixel\)", code);
 		Assert.Matches(@"ok\.Padding = new System\.Windows\.Forms\.Padding\(8, 4, 8, 4\)", code);
+		Assert.Contains("ok.BackColor = System.Drawing.SystemColors.Highlight;", code);
+		Assert.Matches(@"ok\.ForeColor = System\.Drawing\.Color\.FromArgb\((255, )?1, 2, 3\)", code);
 		Assert.Matches(@"ok\.Margin = new System\.Windows\.Forms\.Padding\(0, 1, 2, 3\)", code);
 		Assert.Matches(@"ok\.Location = new System\.Drawing\.Point\(30, -5\)", code);
 		Assert.Matches(@"ok\.Size = new System\.Drawing\.Size\(170, 61\)", code);

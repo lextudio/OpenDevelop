@@ -34,6 +34,7 @@ public sealed class BrushEditorPanel : StackPanel
 	const double StopWidth = 10;
 
 	readonly BrushEditModel model;
+	readonly bool colorOnly;
 	readonly Color initialColor;
 	readonly ToggleButton noBrushTab, solidTab, gradientTab, imageTab, resourcesTab;
 	readonly ListBox resources = new() { MaxHeight = 200 };
@@ -101,6 +102,8 @@ public sealed class BrushEditorPanel : StackPanel
 	public BrushEditorPanel(BrushEditModel model, BrushKinds kinds = BrushKinds.All)
 	{
 		this.model = model;
+		// A color has no transparency beside its alpha, and nothing to transform.
+		colorOnly = (kinds & ~(model.NamedColors.Count > 0 ? BrushKinds.Solid | BrushKinds.Resource : BrushKinds.Solid)) == 0;
 		initialColor = model.SelectedColor;
 		currentHue = ToHsv(initialColor).Hue;
 		settled = model.Text;
@@ -137,6 +140,7 @@ public sealed class BrushEditorPanel : StackPanel
 		imageStretch.SelectionChanged += (_, _) => { if (!syncing && imageStretch.SelectedItem is string stretch) Change(() => model.SetStretch(stretch)); };
 		showImage = model.Kind == BrushEditModel.ImageKind || model.IsContentTileBrush;
 		Click(resourcesTab, () => { showResources = true; showImage = false; Refresh(); });
+		if (model.NamedColors.Count > 0) resources.ItemTemplate = NamedColorTemplate(model.NamedColors);
 		resources.ItemsSource = model.ResourceEntries;
 		resources.SelectionChanged += (_, _) => { if (!syncing && resources.SelectedItem is string entry) Change(() => model.SelectResourceEntry(entry)); };
 		Click(noBrushTab, () => { showResources = false; showImage = false; Change(() => model.SetKind(BrushEditModel.NullKind)); });
@@ -183,6 +187,30 @@ public sealed class BrushEditorPanel : StackPanel
 
 	/// <summary>Changes the brush by the steps of <see cref="BrushEditing.ApplyScript"/>, as one edit.</summary>
 	public void ApplyScript(string script) => Change(() => BrushEditing.ApplyScript(model, script));
+
+	static DataTemplate NamedColorTemplate(IReadOnlyList<NamedBrushColor> colors)
+	{
+		var chip = new FrameworkElementFactory(typeof(Border));
+		chip.SetValue(WidthProperty, 24.0);
+		chip.SetValue(MarginProperty, new Thickness(0, 1, 6, 1));
+		chip.SetValue(Border.BorderBrushProperty, Brushes.Gray);
+		chip.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+		chip.SetBinding(Border.BackgroundProperty, new Binding { Converter = new NameToBrush(colors.ToDictionary(color => color.Name, color => color.Color)) });
+		var name = new FrameworkElementFactory(typeof(TextBlock));
+		name.SetBinding(TextBlock.TextProperty, new Binding());
+		var row = new FrameworkElementFactory(typeof(StackPanel));
+		row.SetValue(OrientationProperty, Orientation.Horizontal);
+		row.AppendChild(chip);
+		row.AppendChild(name);
+		return new DataTemplate { VisualTree = row };
+	}
+
+	sealed class NameToBrush(IReadOnlyDictionary<string, Color> colors) : IValueConverter
+	{
+		public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+			=> value is string name && colors.TryGetValue(name, out var color) ? new SolidColorBrush(color) : null;
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+	}
 
 	static void Click(ToggleButton tab, Action action) => tab.Click += (_, _) => action();
 
@@ -365,7 +393,7 @@ public sealed class BrushEditorPanel : StackPanel
 		// One mapping/spread pair is shared, so it lives in whichever grid is shown.
 		var panel = new StackPanel();
 		panel.Children.Add(hsbRow);
-		panel.Children.Add(Row(DesignerText.Get("Designer.Brush.Opacity", "Opacity"), opacity));
+		if (!colorOnly) panel.Children.Add(Row(DesignerText.Get("Designer.Brush.Opacity", "Opacity"), opacity));
 		panel.Children.Add(linearGrid);
 		panel.Children.Add(radialGrid);
 		var expander = new Expander { Header = DesignerText.Get("Designer.Brush.Advanced", "Advanced"), Content = panel, Margin = new Thickness(0, 4, 0, 0), IsExpanded = advancedOpen };
@@ -543,7 +571,7 @@ public sealed class BrushEditorPanel : StackPanel
 			eyedropperFrame.Visibility = eyedropperToggle.Visibility == Visibility.Visible && eyedropperToggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 			advancedPanel.Visibility = colorPanel.Visibility;
 			// Any brush with pixels of its own can carry transforms, wherever its other settings are shown.
-			transformPanel.Visibility = !showResources && model.CanTransform ? Visibility.Visible : Visibility.Collapsed;
+			transformPanel.Visibility = !colorOnly && !showResources && model.CanTransform ? Visibility.Visible : Visibility.Collapsed;
 			transformSummary.Text = DesignerText.Get("Designer.Brush.Transform", "Transform") + ": " + DescribeTransforms(model.Transform) + "   " + DesignerText.Get("Designer.Brush.RelativeTransform", "Relative transform") + ": " + DescribeTransforms(model.RelativeTransform);
 			linear.IsChecked = model.Kind == BrushEditModel.LinearKind;
 			radial.IsChecked = model.Kind == BrushEditModel.RadialKind;

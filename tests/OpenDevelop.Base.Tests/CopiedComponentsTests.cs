@@ -40,7 +40,7 @@ public sealed class CopiedComponentsTests
 		var item = Assert.Single(copied.Items);
 		Assert.Equal(("ok", 40, 20, true), (item.Name, item.Width, item.Height, item.IsControl));
 		Assert.Equal([new("Text", "Save"), new("Font", "Arial, 12, Bold")], item.Properties);
-		Assert.All(new[] { null, "", "text", "<Button/>", "{}", "[]", "null", "{\"Items\":[]}", "{\"Items\":[null]}", "{\"Items\":[{\"Name\":\"a\"}]}" }, text => Assert.Null(CopiedComponents.Parse(text)));
+		Assert.All(new[] { null, "", "text", "<Button/>", "{}", "[]", "null", "{\"Items\":[]}", "{\"Items\":[null]}", "{\"Items\":[{\"Name\":\"a\"}]}", "{\"Items\":[{\"Name\":\"a\",\"Type\":\"A.\",\"Parent\":\"\",\"Properties\":[]}]}" }, text => Assert.Null(CopiedComponents.Parse(text)));
 	}
 
 	[Fact]

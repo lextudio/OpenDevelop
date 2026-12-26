@@ -32,6 +32,7 @@ public sealed class BrushRowEditor : Button
 		var target = BrushTarget.Of(instance(), descriptor);
 		var model = target?.CreateModel();
 		var text = model == null ? valueText : target!.IsMixed ? "" : model.Kind switch {
+			BrushEditModel.NullKind when !target.Kinds.HasFlag(BrushKinds.NoBrush) => "",
 			BrushEditModel.NullKind => DesignerText.Get("Designer.Brush.NoBrush", "No brush"),
 			BrushEditModel.SolidKind or BrushEditModel.LinearKind or BrushEditModel.RadialKind => "",
 			BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ColorResourceKind => model.ResourceKey,

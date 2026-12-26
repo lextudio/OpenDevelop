@@ -515,6 +515,8 @@ the alphabet have no area, so there the click opens the dialog.
   offers the kinds and the resources that all of them have, shows no brush when theirs differ, and writes to each of them.
 - `IBrushProperty.Kinds` says what a property can take. The panel shows only those tabs, and no tabs for a single kind. A designer
   whose framework has only colors answers `Solid`. The default is all kinds, so add-ins that were built before still load.
+- `IBrushProperty.NamedColors` are the colors that a property takes by name, shown in the resource tab with their color. Windows Forms
+  answers its system and known colors there, and `Solid | Resource` for the kinds; the choice of `Highlight` writes the name.
 - Each complete change (a click, a typed value, the end of a drag) goes to the designer at once and is one undo step.
 - The grid builds its rows anew after an edit. The open area outlasts that, with its hue and its selected stop: it remembers the
   brushes it has sent and takes one that comes back as its own. Any other brush, as after an undo, makes a new area.

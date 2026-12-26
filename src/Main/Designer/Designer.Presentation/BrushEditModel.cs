@@ -61,8 +61,9 @@ public sealed class BrushEditModel
 	Color solidColor;
 
 	public BrushEditModel(DesignerBrushInfo? brush, IReadOnlyList<string>? resourceKeys = null, IReadOnlyList<string>? imageSources = null,
-		IReadOnlyList<string>? colorResourceKeys = null)
+		IReadOnlyList<string>? colorResourceKeys = null, IReadOnlyList<NamedBrushColor>? namedColors = null)
 	{
+		NamedColors = namedColors ?? Array.Empty<NamedBrushColor>();
 		ColorResourceKeys = colorResourceKeys ?? Array.Empty<string>();
 		brush ??= new DesignerBrushInfo { Kind = NullKind };
 		Kind = brush.Kind;
@@ -75,7 +76,7 @@ public sealed class BrushEditModel
 		(Viewport, ViewportUnits, Viewbox, ViewboxUnits) = (brush.Viewport, brush.ViewportUnits, brush.Viewbox, brush.ViewboxUnits);
 		ImageSources = imageSources ?? Array.Empty<string>();
 		ResourceKeys = resourceKeys ?? Array.Empty<string>();
-		solidColor = ParseColorOrDefault(brush.Color, Colors.Black);
+		solidColor = ParseColorOrDefault(brush.Color, NamedColor ?? Colors.Black);
 		Opacity = brush.Opacity;
 		(StartX, StartY, EndX, EndY) = (brush.StartX, brush.StartY, brush.EndX, brush.EndY);
 		(CenterX, CenterY, OriginX, OriginY, RadiusX, RadiusY) = (brush.CenterX, brush.CenterY, brush.OriginX, brush.OriginY, brush.RadiusX, brush.RadiusY);
@@ -93,6 +94,10 @@ public sealed class BrushEditModel
 	public string ResourceKey { get; private set; }
 	/// <summary>The in-scope Color resources the resources tab offers as solid brushes.</summary>
 	public IReadOnlyList<string> ColorResourceKeys { get; }
+
+	/// <summary>The colors of the resource keys that are names of colors.</summary>
+	public IReadOnlyList<NamedBrushColor> NamedColors { get; }
+	Color? NamedColor => Kind == ResourceKind ? NamedColors.FirstOrDefault(color => color.Name == ResourceKey)?.Color : null;
 
 	/// <summary>Makes the brush a SolidColorBrush of the Color resource <paramref name="key"/>.</summary>
 	public bool SelectColorResource(string key)
@@ -199,7 +204,7 @@ public sealed class BrushEditModel
 	/// <summary>The resources tab's entries: the document's Brush resources, then the system brushes.</summary>
 	public IReadOnlyList<string> ResourceEntries => ResourceKeys
 		.Concat(ColorResourceKeys.Select(key => ColorEntryPrefix + key))
-		.Concat(SystemResourceKeys.Select(key => SystemEntryPrefix + key)).ToArray();
+		.Concat(NamedColors.Count > 0 ? Array.Empty<string>() : SystemResourceKeys.Select(key => SystemEntryPrefix + key)).ToArray();
 	/// <summary>The resources tab entry for the current brush, or null when it is not a resource.</summary>
 	public string? SelectedResourceEntry => Kind == ResourceKind ? ResourceKey
 		: Kind == ColorResourceKind ? ColorEntryPrefix + ResourceKey
@@ -277,6 +282,8 @@ public sealed class BrushEditModel
 			return false;
 		Kind = ResourceKind;
 		ResourceKey = key;
+		// A color of the user's own begins with the named one.
+		solidColor = NamedColor ?? solidColor;
 		return true;
 	}
 
@@ -420,6 +427,7 @@ public sealed class BrushEditModel
 	{
 		Brush? brush = Kind switch {
 			SolidKind => new SolidColorBrush(solidColor),
+			ResourceKind when NamedColor is { } named => new SolidColorBrush(named),
 			LinearKind => new LinearGradientBrush(PreviewStops(), new System.Windows.Point(StartX, StartY), new System.Windows.Point(EndX, EndY)),
 			RadialKind => new RadialGradientBrush(PreviewStops()) {
 				Center = new System.Windows.Point(CenterX, CenterY), GradientOrigin = new System.Windows.Point(OriginX, OriginY),
