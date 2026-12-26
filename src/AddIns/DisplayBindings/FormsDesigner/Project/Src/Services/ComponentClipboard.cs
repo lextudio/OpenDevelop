@@ -129,7 +129,8 @@ namespace ICSharpCode.FormsDesigner.Services
 		/// <summary>A new name for each copied component, by its type as the Toolbox does it.</summary>
 		public IReadOnlyDictionary<string, string> NewNames(IEnumerable<string> taken)
 		{
-			var used = new HashSet<string>(taken, StringComparer.Ordinal);
+			// Names that differ only in case are the same in Visual Basic; its set of names says so.
+			var used = new HashSet<string>(taken, (taken as HashSet<string>)?.Comparer ?? StringComparer.Ordinal);
 			var names = new Dictionary<string, string>(StringComparer.Ordinal);
 			foreach (var item in Items) {
 				var shortType = item.Type[(item.Type.LastIndexOf('.') + 1)..];

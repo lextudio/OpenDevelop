@@ -32,6 +32,31 @@ sealed partial class DesignerHostService
 		=> Vb.VisualBasicSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>()
 			.Where(item => item.ClassStatement.Identifier.ValueText.Equals(FormClassName, NameComparison));
 
+	/// <summary>The names in the form's class that no new component can have, besides those of the components: the user's fields, properties
+	/// and methods, and the class itself.</summary>
+	IEnumerable<string> MemberNames()
+		=> CodeFiles().SelectMany(file => IsVisualBasic
+			? FormClassesVisualBasic(file.Text).SelectMany(type => type.Members).SelectMany(member => member switch {
+				VbSyntax.FieldDeclarationSyntax field => field.Declarators.SelectMany(item => item.Names).Select(name => name.Identifier.ValueText),
+				VbSyntax.PropertyBlockSyntax property => [property.PropertyStatement.Identifier.ValueText],
+				VbSyntax.PropertyStatementSyntax property => [property.Identifier.ValueText],
+				VbSyntax.EventStatementSyntax declared => [declared.Identifier.ValueText],
+				VbSyntax.MethodBlockSyntax method => [method.SubOrFunctionStatement.Identifier.ValueText],
+				VbSyntax.TypeBlockSyntax nested => [nested.BlockStatement.Identifier.ValueText],
+				_ => Enumerable.Empty<string>()
+			})
+			: FormClasses(file.Text).SelectMany(type => type.Members).SelectMany(member => member switch {
+				BaseFieldDeclarationSyntax field => field.Declaration.Variables.Select(variable => variable.Identifier.ValueText),
+				PropertyDeclarationSyntax property => [property.Identifier.ValueText],
+				MethodDeclarationSyntax method => [method.Identifier.ValueText],
+				BaseTypeDeclarationSyntax nested => [nested.Identifier.ValueText],
+				_ => Enumerable.Empty<string>()
+			})).Append(FormClassName).Distinct();
+
+	/// <summary>The names that a new component cannot have.</summary>
+	HashSet<string> UsedNames() => new(GetHost().Container.Components.Cast<IComponent>().Select(component => component.Site?.Name ?? "").Concat(MemberNames()),
+		IsVisualBasic ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
 	static MethodDeclarationSyntax? InitializeComponentOf(SyntaxNode root)
 		=> root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(item => item.Identifier.ValueText == "InitializeComponent");
 

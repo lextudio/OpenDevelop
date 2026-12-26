@@ -619,7 +619,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				throw new InvalidOperationException(refusal);
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
-		var taken = new HashSet<string>(host.Container.Components.Cast<IComponent>().Select(component => component.Site?.Name ?? ""), StringComparer.Ordinal);
+		var taken = UsedNames();
 		var ordered = new List<string>();
 		var added = new List<string>();
 		var texts = new List<(string Name, string Text)>();
@@ -925,7 +925,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			throw new ArgumentException("Invalid column source index.", nameof(items));
 		var existingNames = existing.Select(column => column.Site!.Name!).ToList();
 		var removedNames = existingNames.Where((_, index) => !sources.Contains(index)).ToList();
-		var taken = new HashSet<string>(host.Container.Components.Cast<IComponent>().Select(component => component.Site?.Name ?? ""), StringComparer.Ordinal);
+		var taken = UsedNames();
 		var ordered = new List<string>();
 		var added = new List<string>();
 		var texts = new List<(string Name, string Text)>();
@@ -2029,7 +2029,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// The style can be several names ("Bold, Italic"), so everything after the size belongs to it.
 			var parts = value.Split(',', 3).Select(item => item.Trim()).ToArray();
 			if (parts.Length < 2) throw new FormatException("Font requires 'family, size[unit][, style]'.");
-			var style = parts.Length > 2 ? Enum.Parse<FontStyle>(parts[2], true) : FontStyle.Regular;
+			// Visual Studio shows "Arial, 12pt, style=Bold".
+			var styleText = parts.Length < 3 ? "" : parts[2].StartsWith("style=", StringComparison.OrdinalIgnoreCase) ? parts[2]["style=".Length..] : parts[2];
+			var style = parts.Length > 2 ? Enum.Parse<FontStyle>(styleText, true) : FontStyle.Regular;
 			var unit = FontUnits.FirstOrDefault(item => parts[1].EndsWith(item.Suffix, StringComparison.OrdinalIgnoreCase));
 			var size = Single.Parse(unit.Suffix == null ? parts[1] : parts[1][..^unit.Suffix.Length].Trim(), CultureInfo.InvariantCulture);
 			return unit.Suffix == null || unit.Unit == GraphicsUnit.Point ? new Font(parts[0], size, style) : new Font(parts[0], size, style, unit.Unit);
@@ -2194,7 +2196,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			throw new ArgumentException("A valid component name is required.", nameof(elementId));
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
-		if (host.Container.Components[elementId] != null)
+		if (UsedNames().Contains(elementId))
 			throw new ArgumentException("A component with that name already exists: " + elementId, nameof(elementId));
 		if (ResolveTrayComponentType(item?.TypeName) is { } componentType) {
 			// A non-visual component (Timer, ToolTip, ImageList...) has no parent or bounds: it
@@ -2336,6 +2338,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			using (var transaction = host.CreateTransaction("Delete " + String.Join(", ", roots.Select(component => component.Site?.Name)))) {
 				foreach (var component in roots)
 					host.DestroyComponent(component);
+				// A grid does not take its columns along.
+				foreach (var elementId in deletedElementIds)
+					if (host.Container.Components[elementId] is { } left)
+						host.DestroyComponent(left);
 				transaction.Commit();
 			}
 			foreach (var elementId in deletedElementIds)
@@ -2385,6 +2391,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Control control => control.Parent,
 		ToolStripItem item when item.OwnerItem != null => item.OwnerItem,
 		ToolStripItem item when item.Owner != null => item.Owner,
+		DataGridViewColumn column => column.DataGridView,
+		ColumnHeader column => column.ListView,
 		_ => null
 	};
 
@@ -2726,7 +2734,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (!IsValidIdentifier(newItemId))
 			throw new ArgumentException("A valid component name is required.", nameof(newItemId));
 		var host = GetHost();
-		if (host.Container.Components[newItemId] != null)
+		if (UsedNames().Contains(newItemId))
 			throw new ArgumentException("A component with that name already exists: " + newItemId, nameof(newItemId));
 		var strip = host.Container.Components[elementId] as ToolStrip
 			?? throw new ArgumentException("ToolStrip not found: " + elementId, nameof(elementId));
@@ -3600,6 +3608,13 @@ sealed partial class DesignerHostService : IDesignerChildService
 			RewriteProperty(elementId, "Size", new Size(width, height));
 			return;
 		}
+		var assigned = BuildAssignedTargetIndex();
+		if (!assigned.Contains(elementId + ".Location") || !assigned.Contains(elementId + ".Size")) {
+			// A source need not say both, for example of a control that sizes itself.
+			RewriteProperty(elementId, "Location", new Point(x, y));
+			RewriteProperty(elementId, "Size", new Size(width, height));
+			return;
+		}
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
 			vbRoot = ReplaceRequiredAssignmentVisualBasic(vbRoot, elementId + ".Location",
@@ -3694,17 +3709,21 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// model too - see the C# branch's own comment on why that must be excluded here. So are
 			// the enclosing Class/Module and Namespace blocks: the class mentions the component in
 			// its own field, so without excluding them the whole class was removed.
-			var vbStatements = vbRoot.DescendantNodes().OfType<VbSyntax.StatementSyntax>()
+			// Only InitializeComponent: a form in one file also has the user's code.
+			var vbStatements = (InitializeComponentOfVisualBasic(vbRoot) ?? (SyntaxNode)vbRoot).DescendantNodes().OfType<VbSyntax.StatementSyntax>()
 				.Where(statement => statement is not (VbSyntax.MethodBlockBaseSyntax or VbSyntax.TypeBlockSyntax or VbSyntax.NamespaceBlockSyntax)
 					&& statement.DescendantNodesAndSelf().OfType<VbSyntax.IdentifierNameSyntax>()
 						.Any(identifier => identifier.Identifier.ValueText == elementId)).ToArray();
 			vbRoot = vbRoot.RemoveNodes(vbStatements, SyntaxRemoveOptions.KeepNoTrivia)!;
-			var vbFields = vbRoot.DescendantNodes().OfType<VbSyntax.FieldDeclarationSyntax>()
-				.Where(field => field.Declarators.SelectMany(declarator => declarator.Names)
-					.Any(name => name.Identifier.ValueText == elementId)).ToArray();
-			vbRoot = vbRoot.TrackNodes(vbFields);
-			foreach (var vbField in vbFields)
-				vbRoot = DesignerSourceLayout.RemoveMember(vbRoot, vbRoot.GetCurrentNode(vbField)!);
+			// "Friend WithEvents Button1, Button2 As Button" keeps the other one.
+			while (vbRoot.DescendantNodes().OfType<VbSyntax.ModifiedIdentifierSyntax>().FirstOrDefault(name => name.Identifier.ValueText.Equals(elementId, NameComparison)
+				&& name.Parent?.Parent is VbSyntax.FieldDeclarationSyntax { Parent: VbSyntax.ClassBlockSyntax type } && type.ClassStatement.Identifier.ValueText.Equals(FormClassName, NameComparison)) is { } vbName) {
+				var declarator = (VbSyntax.VariableDeclaratorSyntax)vbName.Parent!;
+				var vbField = (VbSyntax.FieldDeclarationSyntax)declarator.Parent!;
+				vbRoot = declarator.Names.Count > 1 ? vbRoot.RemoveNode(vbName, SyntaxRemoveOptions.KeepNoTrivia)!
+					: vbField.Declarators.Count > 1 ? vbRoot.RemoveNode(declarator, SyntaxRemoveOptions.KeepNoTrivia)!
+					: DesignerSourceLayout.RemoveMember(vbRoot, vbField);
+			}
 			file.Text = vbRoot.ToDesignerSourceText();
 			return;
 		}
@@ -3728,17 +3747,18 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// RemoveNodes drops an ANCESTOR before its own now-redundant descendants, silently wiping
 		// the WHOLE METHOD BODY (every other component's statements included) instead of just the
 		// deleted component's own few statements.
-		var statements = root.DescendantNodes().OfType<StatementSyntax>()
+		// Only InitializeComponent: a form in one file also has the user's code.
+		var statements = (InitializeComponentOf(root) ?? (SyntaxNode)root).DescendantNodes().OfType<StatementSyntax>()
 			.Where(statement => statement is not BlockSyntax
 				&& statement.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
 					.Any(identifier => identifier.Identifier.ValueText == elementId)).ToArray();
 		root = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!;
-		var fields = root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-			.Where(variable => variable.Identifier.ValueText == elementId)
-			.Select(variable => variable.Parent?.Parent).OfType<FieldDeclarationSyntax>().Distinct().ToArray();
-		root = root.TrackNodes(fields);
-		foreach (var field in fields)
-			root = DesignerSourceLayout.RemoveMember(root, root.GetCurrentNode(field)!);
+		// "private Button button1, button2;" keeps the other one.
+		while (root.DescendantNodes().OfType<VariableDeclaratorSyntax>().FirstOrDefault(variable => variable.Identifier.ValueText == elementId
+			&& variable.Parent?.Parent is FieldDeclarationSyntax { Parent: ClassDeclarationSyntax type } && type.Identifier.ValueText == FormClassName) is { } name) {
+			var field = (FieldDeclarationSyntax)name.Parent!.Parent!;
+			root = field.Declaration.Variables.Count > 1 ? root.RemoveNode(name, SyntaxRemoveOptions.KeepNoTrivia)! : DesignerSourceLayout.RemoveMember(root, field);
+		}
 		file.Text = root.ToDesignerSourceText();
 	}
 
@@ -4231,6 +4251,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Diagnostics = diagnostics,
 			Tree = tree,
 			Components = components,
+			MemberNames = host == null ? [] : MemberNames().ToList(),
 			TrayComponents = components.Where(component => component.IsTrayComponent)
 				.Select(component => new DesignerTrayItem { Id = component.Name, Name = component.Name, Type = component.Type }).ToList(),
 			Popups = rootControl == null ? [] : CapturePopupFrames(rootControl),

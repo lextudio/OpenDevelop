@@ -1636,7 +1636,8 @@ namespace ICSharpCode.FormsDesigner
 				var shortType = e.ControlType[(e.ControlType.LastIndexOf('.') + 1)..];
 				var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
 				var suffix = 1;
-				while (state.Components.Any(component => component.Name == prefix + suffix)) suffix++;
+				var used = UsedRemoteNames(state);
+				while (used.Contains(prefix + suffix)) suffix++;
 				name = prefix + suffix;
 				return remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
 					new DesignerToolboxItemInfo { TypeName = e.ControlType }, name, e.X, e.Y,
@@ -2306,8 +2307,7 @@ namespace ICSharpCode.FormsDesigner
 
 		void AddRemoteToolStripItem(string stripName, string itemType)
 			=> ReportRemoteErrors(ExecuteRemoteEditAsync(() => {
-				var existing = new HashSet<string>((RemoteDesignerState?.Components ?? new List<DesignerComponentInfo>())
-					.Select(item => item.Name), StringComparer.Ordinal);
+				var existing = UsedRemoteNames(RemoteDesignerState);
 				var baseName = Char.ToLowerInvariant(itemType[0]) + itemType.Substring(1);
 				var newItemId = baseName;
 				for (var index = 1; existing.Contains(newItemId); index++)
@@ -2329,12 +2329,15 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None);
 			}));
 
+		/// <summary>The names that a new component cannot have: those of the components and of the members in the user's code.</summary>
+		HashSet<string> UsedRemoteNames(DesignerSessionState state)
+			=> new((state?.Components.Select(component => component.Name) ?? []).Concat(state?.MemberNames ?? []), IsVisualBasicForm ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
 		/// <summary>An unused component name derived from the type's short name, matching the
 		/// designer's own "button1, button2, ..." convention.</summary>
 		string NextRemoteComponentName(string itemTypeName)
 		{
-			var existing = new HashSet<string>((RemoteDesignerState?.Components ?? new List<DesignerComponentInfo>())
-				.Select(item => item.Name), StringComparer.Ordinal);
+			var existing = UsedRemoteNames(RemoteDesignerState);
 			var shortName = itemTypeName.Substring(itemTypeName.LastIndexOf('.') + 1);
 			var baseName = Char.ToLowerInvariant(shortName[0]) + shortName.Substring(1);
 			var name = baseName + "1";
@@ -3059,7 +3062,7 @@ namespace ICSharpCode.FormsDesigner
 				var root = latest.Components.First(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent).Name;
 				var present = latest.Components.Select(component => component.Name).ToHashSet(StringComparer.Ordinal);
 				var copies = copied.Items.Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
-				var names = copied.NewNames(present);
+				var names = copied.NewNames(UsedRemoteNames(latest));
 				var added = new HashSet<string>(StringComparer.Ordinal);
 				Exception firstError = null;
 				foreach (var item in copied.Items) {

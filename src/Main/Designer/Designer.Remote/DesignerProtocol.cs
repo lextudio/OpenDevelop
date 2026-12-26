@@ -314,6 +314,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>The event whose handler a <c>design/activate-default-event</c> call just bound or found; valid only on that
 		/// response. Additive: null from a host that does not name it.</summary>
 		public string? ActivatedEvent { get; set; }
+		/// <summary>The names that the user's code gives to other members of the designed class, so that a new component cannot have them
+		/// (WinForms shape). Additive: empty from a host that does not name them.</summary>
+		public List<string> MemberNames { get; set; } = new List<string>();
 		/// <summary>The element id a <c>design/hit-test-popup</c> call just selected inside its
 		/// popup (see <see cref="Popups"/>), valid only on that RPC's own response - null for
 		/// every other response, and also null when the click did not land on an item. The
