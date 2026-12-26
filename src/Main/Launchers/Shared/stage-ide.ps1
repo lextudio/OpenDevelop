@@ -47,7 +47,8 @@ if (-not [IO.File]::Exists($list)) { throw "$built has no complete desktop build
 Clear-OwnFolder $Output
 
 $excluded = @('AddIns/LanguageServices', 'AddIns/Debugger/android', 'AddIns/Debugger/ios') + ($Without -split ',').ForEach({ $_.TrimEnd('/') })  # From another shell a list is one text.
-Copy-Wanted $built $Output { param($path) $path -cin 'AddIns', 'data', 'RoslynHost' -or $path -cin $excluded }
+# publish/ is the whole IDE once more, after a run of dist.ps1.
+Copy-Wanted $built $Output { param($path) $path -cin 'AddIns', 'data', 'RoslynHost', 'publish' -or $path -cin $excluded }
 Copy-Wanted "$Repository/data" "$Output/data" { param($path) "data/$path" -cin $excluded }
 Copy-Wanted "$Repository/AddIns" "$Output/AddIns" { param($path, $folder) "AddIns/$path" -cin $excluded -or $folder -cin $unwantedInAddIns }
 
