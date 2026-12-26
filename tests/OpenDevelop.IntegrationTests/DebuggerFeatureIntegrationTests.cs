@@ -1110,6 +1110,58 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task BreakAll_StopsARunningProgram()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll");
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+
+        using var process = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            ArgumentList = { dll }
+        })!;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+
+            // Without a session there is nothing to break; it says so at once instead of waiting for a stop.
+            var refused = await _app.InvokeAsync("od.debug.break");
+            Assert.False(refused.GetProperty("success").GetBoolean(), refused.ToString());
+
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            // No breakpoint is set. The program sleeps nearly all the time, so it stops in the framework, called from Main.
+            // The second round comes after a stop, when the session knows its thread.
+            for (int round = 0; round < 2; round++)
+            {
+                await _app.InvokeAsync("od.debug.continue", false, 0);
+                // Continue answers before the program runs again; until then there is nothing to break.
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await _app.InvokeAsync("od.debug.location")).GetProperty("isProcessRunning").GetBoolean(),
+                    TimeSpan.FromSeconds(30)), "The program did not run again.");
+                var broken = await _app.InvokeAsync("od.debug.break", 30);
+                Assert.True(broken.GetProperty("stopped").GetBoolean(), broken.ToString());
+                Assert.False(broken.GetProperty("isProcessRunning").GetBoolean(), broken.ToString());
+                Assert.NotEqual(0, broken.GetProperty("threadId").GetInt32());
+                var stack = await _app.InvokeAsync("od.debug.call-stack");
+                Assert.Contains("Program.Main", stack.ToString());
+            }
+
+            refused = await _app.InvokeAsync("od.debug.break");
+            Assert.False(refused.GetProperty("success").GetBoolean(), refused.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
+    [Fact]
     public async Task StepOnlyCurrentThread_KeepsTheOtherThreadsSuspended()
     {
         var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));

@@ -3843,6 +3843,25 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return SerializeDebugLocation(stopped);
 		}
 		
+		[DevFlowAction("od.debug.break", Description = "Debug > Break All: pause the running debuggee and wait until it has stopped. The stop may have no source line (currentLine 0); read it with od.debug.call-stack and od.debug.threads")]
+		public static async Task<string> BreakDebugAsync(int timeoutSeconds = 30)
+		{
+			var debugger = SD.Debugger;
+			// As the menu item, which is off then: Break() would do nothing, and the wait would only run out.
+			if (!debugger.IsDebugging || !debugger.IsProcessRunning) {
+				return JsonSerializer.Serialize(new {
+					success = false,
+					error = debugger.IsDebugging ? "The program is stopped already." : "No program is being debugged.",
+					isDebugging = debugger.IsDebugging,
+					isProcessRunning = debugger.IsProcessRunning
+				});
+			}
+			int stopSequence = GetIntProperty(debugger, "CurrentStopSequence");
+			var wait = WaitForStopAsync(debugger, timeoutSeconds, stopSequence, needsLine: false);
+			debugger.Break();
+			return SerializeDebugLocation(await wait);
+		}
+
 		[DevFlowAction("od.debug.step-over", Description = "Step over and wait for the next stop")]
 		public static async Task<string> StepOverDebugAsync(int timeoutSeconds = 30)
 		{
@@ -5999,13 +6018,14 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			addIn?.LoadRuntimeAssemblies();
 		}
 		
-		static async Task<bool> WaitForStopAsync(IDebuggerService debugger, int timeoutSeconds, int previousStopSequence)
+		/// <param name="needsLine">Whether only a stop with a source line counts; Break All can stop anywhere.</param>
+		static async Task<bool> WaitForStopAsync(IDebuggerService debugger, int timeoutSeconds, int previousStopSequence, bool needsLine = true)
 		{
 			var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(timeoutSeconds);
 			while (DateTime.UtcNow < deadline) {
 				if (debugger.IsDebugging
 				    && !debugger.IsProcessRunning
-				    && GetIntProperty(debugger, "CurrentLine") > 0
+				    && (!needsLine || GetIntProperty(debugger, "CurrentLine") > 0)
 				    && GetIntProperty(debugger, "CurrentStopSequence") > previousStopSequence) {
 					return true;
 				}
