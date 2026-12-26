@@ -6,7 +6,9 @@ using System.Text.RegularExpressions;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Project;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -142,42 +144,50 @@ namespace ICSharpCode.WpfDesign.AddIn
 		}
 
 		/// <summary>
-		/// Ensures the handler exists in <c>xamlPath + ".cs"</c> and opens it at the method. The open
-		/// editor's buffer is authoritative when the file is already open (the edit lands on its undo
-		/// stack); otherwise the file on disk is updated. No code-behind file means nothing to do and
-		/// null is returned. When this call created the method, the returned
+		/// Finds or creates the handler: in <c>xamlPath + ".cs"</c> or <c>".vb"</c>, or for an F# project in the class that inherits the
+		/// page's (<see cref="FSharpCodeBehind"/>). The open editor's buffer is authoritative when the file is already open (the edit
+		/// lands on its undo stack); otherwise the file on disk is updated. When this call created the method, the returned
 		/// <see cref="GeneratedHandler"/> can take that creation back and redo it.
 		/// </summary>
-		public static HandlerResult? EnsureAndNavigate(string xamlPath, string? xamlText, string handlerName, string argsType)
+		/// <exception cref="InvalidOperationException">The method cannot be made; the message tells the user why.</exception>
+		public static HandlerResult Ensure(string xamlPath, string? xamlText, string handlerName, string argsType)
 		{
-			var codePath = File.Exists(xamlPath + ".cs") ? xamlPath + ".cs"
-				: File.Exists(xamlPath + ".vb") ? xamlPath + ".vb" : null;
-			if (codePath == null)
-				return null;
 			try {
-				var className = ClassNameOf(xamlText);
-				var before = ReadSource(codePath, out var hasBom);
-				var updated = AddHandlerTo(codePath, before, className, handlerName, argsType, out var line);
-				if (line == 0)
-					return null;
-				GeneratedHandler? generated = null;
-				if (updated != null) {
+				var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(xamlPath));
+				var fSharp = project?.FileName.ToString().EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase) == true;
+				var className = fSharp ? FullClassNameOf(xamlText) : ClassNameOf(xamlText);
+				var codePaths = fSharp
+					? project!.Items.OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile).Select(item => item.FileName.ToString()).Where(IsFSharp)
+					: new[] { xamlPath + ".cs", xamlPath + ".vb" };
+				foreach (var codePath in codePaths.Where(File.Exists)) {
+					var before = ReadSource(codePath, out var hasBom);
+					var updated = AddHandlerTo(codePath, before, className, handlerName, argsType, out var line);
+					if (line == 0)
+						continue;
+					if (updated == null)
+						return new HandlerResult(codePath, line, null);
 					WriteSource(codePath, updated, hasBom);
-					generated = new GeneratedHandler(codePath, className, handlerName, argsType, before, updated);
+					return new HandlerResult(codePath, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
 				}
-				var view = SD.FileService.OpenFile(FileName.Create(codePath));
-				(view?.GetService(typeof(ITextEditor)) as ITextEditor)?.JumpTo(line, 1);
-				return new HandlerResult(generated);
-			} catch (Exception exception) {
-				AddInLog.Log.Warn("WPF designer: could not create event handler " + handlerName + " in " + codePath + ": " + exception.Message);
-				return null;
+				throw new InvalidOperationException(fSharp && className != null
+					? string.Format(DesignerText.Get("Designer.EventHandler.NoFSharpClass", "The method '{0}' cannot be created: no class of the project inherits '{1}'. Add one to a source file, for example: type Main() = inherit {1}()"), handlerName, className)
+					: string.Format(DesignerText.Get("Designer.EventHandler.NoClass", "The method '{0}' cannot be created: '{1}' has no code-behind class."), handlerName, Path.GetFileName(xamlPath)));
+			} catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+				throw new InvalidOperationException(string.Format(DesignerText.Get("Designer.EventHandler.NotWritten", "The method '{0}' cannot be created: {1}"), handlerName, exception.Message), exception);
 			}
 		}
 
+		static bool IsFSharp(string codePath) => codePath.EndsWith(".fs", StringComparison.OrdinalIgnoreCase);
+
 		static string? AddHandlerTo(string codePath, string source, string? className, string handlerName, string argsType, out int line)
-			=> codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
+		{
+			line = 0;
+			if (IsFSharp(codePath))
+				return className == null ? null : FSharpCodeBehind.AddHandler(source, className, handlerName, argsType, out line);
+			return codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
 				? AddVisualBasicHandler(source, className, handlerName, argsType, out line)
 				: AddHandler(source, className, handlerName, argsType, out line);
+		}
 
 		static ITextEditor? FindOpenEditor(string codePath)
 		{
@@ -206,9 +216,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				File.WriteAllText(codePath, text, new System.Text.UTF8Encoding(hasBom));
 		}
 
-		/// <summary>What <see cref="EnsureAndNavigate"/> did: <see cref="Generated"/> is set only when
-		/// it created the method, not when the method already existed.</summary>
-		public sealed record HandlerResult(GeneratedHandler? Generated);
+		/// <summary>Where the method is. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it
+		/// already existed.</summary>
+		public sealed record HandlerResult(string CodePath, int Line, GeneratedHandler? Generated)
+		{
+			public void Navigate()
+				=> (SD.FileService.OpenFile(FileName.Create(CodePath))?.GetService(typeof(ITextEditor)) as ITextEditor)?.JumpTo(Line, 1);
+		}
 
 		/// <summary>
 		/// A code-behind method this designer created, with the means to take that back and redo it
@@ -240,6 +254,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			/// <summary>Removes the method; false when it was kept because the user has written in it.</summary>
 			public bool Undo() => Apply(current => current == after
 				? before
+				: IsFSharp(codePath) ? FSharpCodeBehind.RemoveEmptyHandler(current, HandlerName, argsType)
 				: codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
 					? RemoveEmptyVisualBasicHandler(current, className, HandlerName)
 					: RemoveEmptyHandler(current, className, HandlerName));

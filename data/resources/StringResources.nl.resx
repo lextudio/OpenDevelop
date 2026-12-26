@@ -11778,6 +11778,15 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Naam van de resource:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>De methode '{0}' kan niet worden gemaakt: '{1}' heeft geen code-behind-klasse.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>De methode '{0}' kan niet worden gemaakt: geen klasse in het project erft van '{1}'. Voeg er een toe aan een bronbestand, bijvoorbeeld: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>De methode '{0}' kan niet worden gemaakt: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Uit bestand...</value>
   </data>

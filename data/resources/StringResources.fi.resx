@@ -11780,6 +11780,15 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Resurssin nimi:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Metodia ”{0}” ei voi luoda: tiedostolla ”{1}” ei ole taustakoodiluokkaa.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Metodia ”{0}” ei voi luoda: mikään projektin luokka ei peri luokkaa ”{1}”. Lisää sellainen lähdetiedostoon, esimerkiksi: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Metodia ”{0}” ei voi luoda: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Tiedostosta...</value>
   </data>

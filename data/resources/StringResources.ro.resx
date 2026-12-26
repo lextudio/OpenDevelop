@@ -12003,6 +12003,15 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Numele resursei:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Metoda „{0}” nu poate fi creată: „{1}” nu are o clasă code-behind.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Metoda „{0}” nu poate fi creată: nicio clasă din proiect nu moștenește „{1}”. Adăugați una într-un fișier sursă, de exemplu: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Metoda „{0}” nu poate fi creată: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Din fișier...</value>
   </data>

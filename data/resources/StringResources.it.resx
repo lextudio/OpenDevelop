@@ -11788,6 +11788,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nome della risorsa:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Impossibile creare il metodo '{0}': '{1}' non ha una classe code-behind.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Impossibile creare il metodo '{0}': nessuna classe del progetto eredita da '{1}'. Aggiungerne una a un file di origine, ad esempio: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Impossibile creare il metodo '{0}': {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Da file...</value>
   </data>

@@ -11782,6 +11782,15 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Resursens namn:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Metoden ”{0}” kan inte skapas: ”{1}” har ingen code-behind-klass.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Metoden ”{0}” kan inte skapas: ingen klass i projektet ärver från ”{1}”. Lägg till en i en källfil, till exempel: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Metoden ”{0}” kan inte skapas: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Från fil...</value>
   </data>

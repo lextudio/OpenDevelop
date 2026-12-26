@@ -831,11 +831,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// returns null, or returns why the edit must not be made now.</summary>
 		internal Func<string?>? PrepareEdit { get; set; }
 
-		/// <summary>Raised after a Properties-pad double-click bound (or found) an event handler; the
-		/// view creates or opens the method in the code-behind.</summary>
-		public event EventHandler<WpfEventBinding>? EventHandlerBound;
-
-		void OnEventHandlerBound(WpfEventBinding binding) => EventHandlerBound?.Invoke(this, binding);
+		/// <summary>Asked before a double-clicked event is bound: finds or creates its method in the code, or throws with the reason why
+		/// there can be none.</summary>
+		internal Func<DesignerEventInfo, WpfEventMethod>? CreateEventMethod { get; set; }
 
 		/// <summary>The currently selected element's id (its tree path), or null.</summary>
 		public string? SelectedElementId => controller.SelectedElementName;
@@ -1206,7 +1204,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// if unbound, then create or find the code-behind method through the same path the
 			// Properties pad's Events view uses.
 			if (hitNode != null && ReferenceEquals(hitNode, state?.Tree) && hitNode.Events.Any(@event => @event.Name == "Loaded"))
-				new WpfSurfaceElementPropertyAdapter(client, hitNode, PropertyEditQueueOf(hitNode), OnEventHandlerBound).BindEvent("Loaded");
+				new WpfSurfaceElementPropertyAdapter(client, hitNode, PropertyEditQueueOf(hitNode), CreateEventMethod).BindEvent("Loaded");
 		}
 
 		Button RichTextTool(string text, string toolTip, Action action)
@@ -1958,7 +1956,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), CreateEventMethod) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -1973,7 +1971,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), CreateEventMethod) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)

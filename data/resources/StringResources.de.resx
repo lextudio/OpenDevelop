@@ -11789,6 +11789,15 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Name der Ressource:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Die Methode „{0}“ kann nicht erstellt werden: „{1}“ hat keine Code-Behind-Klasse.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Die Methode „{0}“ kann nicht erstellt werden: Keine Klasse des Projekts erbt von „{1}“. Fügen Sie eine in einer Quelldatei hinzu, zum Beispiel: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Die Methode „{0}“ kann nicht erstellt werden: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Aus Datei...</value>
   </data>

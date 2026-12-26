@@ -11782,6 +11782,15 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nombre del recurso:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>No se puede crear el método «{0}»: «{1}» no tiene una clase de código subyacente.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>No se puede crear el método «{0}»: ninguna clase del proyecto hereda de «{1}». Agregue una a un archivo de código fuente, por ejemplo: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>No se puede crear el método «{0}»: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Desde archivo...</value>
   </data>

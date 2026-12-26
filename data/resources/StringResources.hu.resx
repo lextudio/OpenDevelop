@@ -11779,6 +11779,15 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Az erőforrás neve:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>A(z) „{0}” metódus nem hozható létre: a(z) „{1}” fájlhoz nem tartozik code-behind osztály.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>A(z) „{0}” metódus nem hozható létre: a projekt egyetlen osztálya sem származik a(z) „{1}” osztályból. Vegyen fel egyet egy forrásfájlba, például: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>A(z) „{0}” metódus nem hozható létre: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Fájlból...</value>
   </data>

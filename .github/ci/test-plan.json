@@ -1234,6 +1234,19 @@
       "note": "An open WPF or Windows Forms design loads again when its project file moves to another WPF or Windows Forms. On Windows it needs the Microsoft design hosts and has not been run there yet. Starts as observe."
     },
     {
+      "id": "fsharp-event-handler",
+      "batch": 4,
+      "lane": "integration-designer",
+      "measuredSeconds": 47,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.FSharpEventHandlerTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "The event step of the WPF designer in an F# project: the method goes into the class that inherits the page's, else the XAML stays. Starts as observe."
+    },
+    {
       "id": "librewpf-designer-property-editors",
       "batch": 4,
       "lane": "integration-designer",

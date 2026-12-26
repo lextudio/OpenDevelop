@@ -11757,6 +11757,15 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nome do recurso:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Não é possível criar o método '{0}': '{1}' não tem uma classe code-behind.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Não é possível criar o método '{0}': nenhuma classe do projeto herda de '{1}'. Adicione uma a um arquivo de origem, por exemplo: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Não é possível criar o método '{0}': {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Do arquivo...</value>
   </data>

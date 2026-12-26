@@ -11566,6 +11566,15 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>資源名稱:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>無法建立方法「{0}」：「{1}」沒有程式碼後置類別。</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>無法建立方法「{0}」：專案中沒有繼承「{1}」的類別。請在原始程式檔中加入一個，例如：type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>無法建立方法「{0}」：{1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>從檔案...</value>
   </data>

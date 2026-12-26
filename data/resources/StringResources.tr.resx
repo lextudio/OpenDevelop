@@ -11780,6 +11780,15 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Kaynağın adı:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>'{0}' yöntemi oluşturulamıyor: '{1}' için arka plan kod sınıfı yok.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>'{0}' yöntemi oluşturulamıyor: projede '{1}' sınıfından türeyen bir sınıf yok. Bir kaynak dosyasına ekleyin, örneğin: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>'{0}' yöntemi oluşturulamıyor: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Dosyadan...</value>
   </data>

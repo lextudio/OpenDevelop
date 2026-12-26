@@ -11649,6 +11649,15 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>资源名称:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>无法创建方法“{0}”：“{1}”没有代码隐藏类。</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>无法创建方法“{0}”：项目中没有继承“{1}”的类。请在源文件中添加一个，例如：type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>无法创建方法“{0}”：{1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>从文件...</value>
   </data>

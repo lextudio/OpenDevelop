@@ -12336,6 +12336,15 @@ Every translation is marked to be checked by you.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Name of the resource:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>The method '{0}' cannot be created: '{1}' has no code-behind class.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>The method '{0}' cannot be created: no class of the project inherits '{1}'. Add one to a source file, for example: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>The method '{0}' cannot be created: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>From file...</value>
   </data>

@@ -30,14 +30,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// remains a synchronous framework callback, but it only submits the edit; it never waits for
 	/// the remote host. The surface applies accepted state on its dispatcher.
 	/// </summary>
-	/// <summary>A double-clicked event that now names a handler. <see cref="XamlChanged"/> is true when
-	/// this double-click wrote the attribute (and so pushed a designer undo entry) and false when it
-	/// found the event already bound.</summary>
-	public sealed record WpfEventBinding(DesignerEventInfo Event, bool XamlChanged)
-	{
-		/// <summary>The state that the edit of the XAML led to, which tells its undo entry from those of later edits.</summary>
-		internal DesignerSessionState? EditedState { get; init; }
-	}
+	/// <summary>The method of a double-clicked event, which exists before the XAML names it. <see cref="Show"/> opens it; its argument is
+	/// the state that the edit of the XAML led to, which tells its undo entry from those of later edits, or null when the event was
+	/// bound already. <see cref="TakeBack"/> removes a method made for a binding that the XAML did not get.</summary>
+	sealed record WpfEventMethod(Action<DesignerSessionState?> Show, Action TakeBack);
 
 	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
 	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
@@ -47,12 +43,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		readonly WpfSurfaceHostClient client;
 		readonly DesignerElementNode node;
 		readonly Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> queueEdit;
-		readonly Action<WpfEventBinding>? onEventHandlerBound;
+		readonly Func<DesignerEventInfo, WpfEventMethod>? createEventMethod;
 
 		internal WpfSurfaceElementPropertyAdapter(WpfSurfaceHostClient client,
-			DesignerElementNode node, Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> queueEdit, Action<WpfEventBinding>? onEventHandlerBound = null)
+			DesignerElementNode node, Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> queueEdit, Func<DesignerEventInfo, WpfEventMethod>? createEventMethod = null)
 		{
-			this.onEventHandlerBound = onEventHandlerBound;
+			this.createEventMethod = createEventMethod;
 			this.client = client ?? throw new ArgumentNullException(nameof(client));
 			this.node = node ?? throw new ArgumentNullException(nameof(node));
 			this.queueEdit = queueEdit ?? throw new ArgumentNullException(nameof(queueEdit));
@@ -287,47 +283,53 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		internal string GetEventBindingHandler(string eventName) => (node.Name ?? node.Type) + "_" + eventName;
 
-		// Double-click follows the in-process designer: bind the XAML attribute if the event has no
-		// handler yet, then let the view create (or find) the method in the IDE-owned code-behind
-		// and open it. The isolated host only ever writes the attribute; project code is the IDE's.
+		// Double-click follows the in-process designer: let the view create (or find) the method in the
+		// IDE-owned code, bind the XAML attribute if the event has no handler yet, and open the method.
+		// Without a method the XAML must not name one: the program would fail at its start.
+		// The isolated host only ever writes the attribute; project code is the IDE's.
 		internal Task? BindEvent(string eventName)
 		{
 			var bindsXaml = string.IsNullOrEmpty(((IPropertyGridEventSource)this).GetEventHandler(eventName));
-			Task<WpfPropertyEditOutcome>? pending = null;
 			DesignerEventInfo? bound = node.Events.FirstOrDefault(candidate => candidate.Name == eventName);
-			if (bindsXaml) {
-				var handler = GetEventBindingHandler(eventName);
-				pending = SetEvent(eventName, handler);
-				if (bound != null)
-					bound = new DesignerEventInfo { Name = bound.Name, Category = bound.Category, HandlerTypeName = bound.HandlerTypeName, Handler = handler };
-			}
-			if (bound is { Handler.Length: > 0 }) {
-				var completion = NotifyEventHandlerBoundAsync(pending, new WpfEventBinding(bound, bindsXaml));
-				ObserveEventBinding(completion);
-				return completion;
-			}
-			return null;
+			if (bound == null)
+				return null;
+			if (bindsXaml)
+				bound = new DesignerEventInfo { Name = bound.Name, Category = bound.Category, HandlerTypeName = bound.HandlerTypeName, Handler = GetEventBindingHandler(eventName) };
+			var completion = BindEventAsync(bound, bindsXaml);
+			ObserveEventBinding(completion);
+			return completion;
 		}
 
 		void IEventBindingHost.BindEvent(string eventName) => _ = BindEvent(eventName);
 
-		async Task NotifyEventHandlerBoundAsync(Task<WpfPropertyEditOutcome>? pending, WpfEventBinding binding)
+		async Task BindEventAsync(DesignerEventInfo bound, bool bindsXaml)
 		{
-			if (pending != null) {
-				var outcome = await pending.ConfigureAwait(true);
+			var method = createEventMethod?.Invoke(bound);
+			DesignerSessionState? edited = null;
+			if (bindsXaml) {
+				WpfPropertyEditOutcome? outcome = null;
+				try {
+					outcome = await SetEvent(bound.Name, bound.Handler).ConfigureAwait(true);
+				} finally {
+					if (outcome?.Accepted != true)
+						method?.TakeBack();
+				}
 				if (!outcome.Accepted) {
 					AddInLog.Log.Warn("WPF designer event binding rejected: " + (outcome.Error ?? "Unknown host error."));
 					return;
 				}
-				binding = binding with { EditedState = outcome.State };
+				edited = outcome.State;
 			}
-			onEventHandlerBound?.Invoke(binding);
+			method?.Show(edited);
 		}
 
 		async void ObserveEventBinding(Task bindingTask)
 		{
 			try { await bindingTask.ConfigureAwait(true); }
-			catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); }
+			catch (Exception exception) {
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
 		}
 
 		public string GetClassName() => node.Type;

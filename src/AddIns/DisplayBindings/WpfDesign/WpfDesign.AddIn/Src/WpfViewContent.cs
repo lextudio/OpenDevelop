@@ -387,7 +387,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.RenameRequestedByUser += OnRenameRequested;
 					surfaceControl.DocumentCommitted = OnDocumentCommittedAsync;
 					surfaceControl.PrepareEdit = TakeOverFile;
-					surfaceControl.EventHandlerBound += OnEventHandlerBound;
+					surfaceControl.CreateEventMethod = CreateEventMethod;
 					surfaceControl.PrepareCodeRename = PrepareCodeRenameAsync;
 					surfaceControl.RenamedInCode += OnRenamedInCode;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
@@ -852,24 +852,24 @@ namespace ICSharpCode.WpfDesign.AddIn
 				undoStack.Push(entry);
 		}
 
-		/// <summary>Creates or opens the code-behind method a double-clicked event names, as the
-		/// in-process designer did. The XAML attribute is already a designer edit with its own undo
+		/// <summary>Creates or finds the code-behind method a double-clicked event names, as the
+		/// in-process designer did. The XAML attribute is a designer edit with its own undo
 		/// entry; a method created now is attached to that entry, so the designer's Undo removes the
 		/// binding and the empty method together and Redo restores both. Undo from the code editor
 		/// still only affects that document's text.</summary>
-		void OnEventHandlerBound(object? sender, WpfEventBinding binding)
+		WpfEventMethod CreateEventMethod(DesignerEventInfo @event)
 		{
 			var xamlText = SD.FileService.GetOpenFile(PrimaryFile.FileName)?.GetService(typeof(ICSharpCode.SharpDevelop.Editor.ITextEditor)) is ICSharpCode.SharpDevelop.Editor.ITextEditor editor
 				? editor.Document.Text
 				: System.IO.File.Exists(PrimaryFile.FileName) ? System.IO.File.ReadAllText(PrimaryFile.FileName) : null;
-			var result = WpfCodeBehindHandlers.EnsureAndNavigate(PrimaryFile.FileName, xamlText, binding.Event.Handler,
-				ICSharpCode.SharpDevelop.Designer.Presentation.EventHandlerSignature.EventArgsTypeName(binding.Event.HandlerTypeName));
-			if (result == null)
-				throw new InvalidOperationException("The WPF event handler could not be created or located: " + binding.Event.Handler);
-			// Only the entry this very double-click pushed may carry the method: a binding that was
-			// already in the XAML pushed nothing, and a later edit can have pushed another entry since.
-			if (result.Generated is { } generated && binding.XamlChanged && binding.EditedState is { } edited)
-				AttachToUndo(edited, new CodeCompanion(() => generated.Undo(), () => generated.Redo()));
+			var result = WpfCodeBehindHandlers.Ensure(PrimaryFile.FileName, xamlText, @event.Handler, EventHandlerSignature.EventArgsTypeName(@event.HandlerTypeName));
+			return new WpfEventMethod(edited => {
+				result.Navigate();
+				// Only the entry this very double-click pushed may carry the method: a binding that was
+				// already in the XAML pushed nothing, and a later edit can have pushed another entry since.
+				if (result.Generated is { } generated && edited != null)
+					AttachToUndo(edited, new CodeCompanion(() => generated.Undo(), () => generated.Redo()));
+			}, () => result.Generated?.Undo());
 		}
 
 		/// <summary>Marks the file dirty after any accepted mutation (bounds/add/delete/rename/

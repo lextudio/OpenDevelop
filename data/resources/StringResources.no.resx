@@ -11774,6 +11774,15 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Navn på ressursen:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Metoden «{0}» kan ikke opprettes: «{1}» har ingen code-behind-klasse.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Metoden «{0}» kan ikke opprettes: ingen klasse i prosjektet arver fra «{1}». Legg til en i en kildefil, for eksempel: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Metoden «{0}» kan ikke opprettes: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Fra fil...</value>
   </data>

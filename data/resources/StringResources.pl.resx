@@ -11780,6 +11780,15 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nazwa zasobu:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Nie można utworzyć metody „{0}”: „{1}” nie ma klasy kodu powiązanego.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Nie można utworzyć metody „{0}”: żadna klasa projektu nie dziedziczy po „{1}”. Dodaj ją do pliku źródłowego, na przykład: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Nie można utworzyć metody „{0}”: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Z pliku...</value>
   </data>

@@ -11766,6 +11766,15 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Název prostředku:</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Metodu „{0}“ nelze vytvořit: „{1}“ nemá třídu s kódem na pozadí.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Metodu „{0}“ nelze vytvořit: žádná třída projektu nedědí z „{1}“. Přidejte ji do zdrojového souboru, například: type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Metodu „{0}“ nelze vytvořit: {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>Ze souboru...</value>
   </data>

@@ -11765,6 +11765,15 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
     <value>Nom de la ressource :</value>
   </data>
+  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
+    <value>Impossible de créer la méthode « {0} » : « {1} » n’a pas de classe code-behind.</value>
+  </data>
+  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
+    <value>Impossible de créer la méthode « {0} » : aucune classe du projet n’hérite de « {1} ». Ajoutez-en une à un fichier source, par exemple : type Main() = inherit {1}()</value>
+  </data>
+  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
+    <value>Impossible de créer la méthode « {0} » : {1}</value>
+  </data>
   <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
     <value>À partir d’un fichier...</value>
   </data>
