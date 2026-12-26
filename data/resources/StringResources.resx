@@ -202,10 +202,10 @@
     <value>Disabled</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn will be enabled after restarting SharpDevelop</value>
+    <value>AddIn will be enabled after restarting OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn will be installed after restarting SharpDevelop</value>
+    <value>AddIn will be installed after restarting OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>This AddIns is installed twice. Please uninstall one  copy.</value>
@@ -214,13 +214,13 @@
     <value>The AddIn must have an &lt;Identity&gt; for use with the AddIn-Manager.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn will be removed after restarting SharpDevelop</value>
+    <value>AddIn will be removed after restarting OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn will be updated after restarting SharpDevelop</value>
+    <value>AddIn will be updated after restarting OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn will be disabled after restarting SharpDevelop</value>
+    <value>AddIn will be disabled after restarting OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>You cannot disable the AddInManager because you need it to re-enable AddIns!</value>
@@ -410,7 +410,7 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
     <value>{0} cannot be installed here: it supports only {1}, and this is {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Selected package doesn't contain a valid SharpDevelop AddIn.</value>
+    <value>Selected package doesn't contain a valid OpenDevelop AddIn.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>I &amp;Accept</value>
@@ -533,10 +533,10 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
     <value>All functions for {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>The selected SharpDevelop profiling session was created by a newer version of SharpDevelop and thus cannot be opened.</value>
+    <value>The selected OpenDevelop profiling session was created by a newer version of OpenDevelop and thus cannot be opened.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop Profiling Session</value>
+    <value>OpenDevelop Profiling Session</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>This project cannot be started because the executable file was not found, please ensure that the project and all its depencies are built correctly!
@@ -937,7 +937,7 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
     <value>Project file name</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop Startup Directory</value>
+    <value>OpenDevelop Startup Directory</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Target directory</value>
@@ -2344,7 +2344,7 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>.NET Resource File</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop Solution</value>
+    <value>OpenDevelop Solution</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET Source File</value>
@@ -2387,7 +2387,7 @@ you have write permission in that path and file. (maybe a write protection probl
     <value>Can't open file '${FileName}'. It is no valid solution or project file.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop loaded the solution '${SolutionName}', but it does not contain the project '${ProjectName}'.</value>
+    <value>OpenDevelop loaded the solution '${SolutionName}', but it does not contain the project '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Add '${ProjectName}' to '${SolutionName}'.</value>
@@ -2503,7 +2503,7 @@ has been changed externally. Do you want to reload it?</value>
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Select the file types you want to associate with SharpDevelop:</value>
+    <value>&amp;Select the file types you want to associate with OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>File Format Associations</value>
@@ -2713,7 +2713,7 @@ If set to false, this reference specifies only a build-order dependency and does
     <value>Project Upgrade</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>This solution was created using a previous version of SharpDevelop.
+    <value>This solution was created using a previous version of OpenDevelop.
 You might want to upgrade it so that you can use new language or framework features.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -3038,7 +3038,7 @@ You might want to upgrade it so that you can use new language or framework featu
     <value>MSBuild is already running!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Skipped ${Name} (no changes inside SharpDevelop)</value>
+    <value>Skipped ${Name} (no changes inside OpenDevelop)</value>
     <comment>Message when a project is not compiled because it was not modified</comment>
   </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
@@ -4087,7 +4087,7 @@ Removed the end part of the original message ", reason '${Message}'" since this 
     <value>All known project formats</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>This SharpDevelop version cannot load projects created using Visual Studio .NET 2003 (or earlier).
+    <value>This OpenDevelop version cannot load projects created using Visual Studio .NET 2003 (or earlier).
 Try using SharpDevelop 3.2 for the conversion; or create a new project and add the existing source code files.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">

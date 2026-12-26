@@ -102,7 +102,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 		{
 			logger.Log(
 				MessageLevel.Info,
-				"Project imports have been modified outside SharpDevelop for project '{0}'.",
+				"Project imports have been modified outside OpenDevelop for project '{0}'.",
 				project.Name);
 		}
 		

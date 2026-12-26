@@ -292,10 +292,10 @@
     <value>{0}的所有函数</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>无法打开选中的分析会话，因为它是由新版本的SharpDevelop创建的。</value>
+    <value>无法打开选中的分析会话，因为它是由新版本的OpenDevelop创建的。</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop分析会话</value>
+    <value>OpenDevelop分析会话</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>找不到可执行文件项目无法启动，请确认项目和它的依赖项是否已生成！</value>
@@ -721,7 +721,7 @@
     <value>项目文件名</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop 起始目录</value>
+    <value>OpenDevelop 起始目录</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>目标目录(&amp;T)</value>
@@ -1999,7 +1999,7 @@
     <value>.NET资源文件</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop 解决方案</value>
+    <value>OpenDevelop 解决方案</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET源文件</value>
@@ -2032,7 +2032,7 @@
     <value>打不开文件 '${FileName}'。它是一个无效的解决方案或项目文件。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop 加载了解决方案'${SolutionName}'，但是它不包含项目'${ProjectName}'。</value>
+    <value>OpenDevelop 加载了解决方案'${SolutionName}'，但是它不包含项目'${ProjectName}'。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>将'${ProjectName}'添加到'${SolutionName}'.</value>
@@ -2144,7 +2144,7 @@
     <value>正确</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>选择想要和SharpDevelop相关的文件类型：(&amp;S)</value>
+    <value>选择想要和OpenDevelop相关的文件类型：(&amp;S)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>文件格式关联</value>
@@ -2318,7 +2318,7 @@
     <value>项目升级</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>这个解决方案是用SharpDevelop的旧版本创建的。
+    <value>这个解决方案是用OpenDevelop的旧版本创建的。
 您需要转换为新版本的解决方案，因为它支持新语言或框架的新特性。</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -2585,7 +2585,7 @@
     <value>MSBuild 已经在运行！</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>跳过${Name} （在SharpDevelop中未更改）</value>
+    <value>跳过${Name} （在OpenDevelop中未更改）</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>程序集版本：${Version}</value>
@@ -3467,7 +3467,7 @@
     <value>所有已知的项目格式</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>当前版本的SharpDevelop无法打开由Visual Studio .Net 2003（或更旧的VS）创建的项目。
+    <value>当前版本的OpenDevelop无法打开由Visual Studio .Net 2003（或更旧的VS）创建的项目。
 可以尝试使用SharpDevelop 3.2进行转换，或者创建一个新的项目并手工添加现有源码。</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
@@ -4866,7 +4866,7 @@
 暂停此插件期间它们将停止工作！确定要继续吗？</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>所选包不包含有效的 SharpDevelop 插件。</value>
+    <value>所选包不包含有效的 OpenDevelop 插件。</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>我接受(&amp;A)</value>
@@ -4893,7 +4893,7 @@
     <value>移除</value>
   </data>
   <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>SharpDevelop 插件|*.odaddin;*.addin|所有文件|*.*</value>
+    <value>OpenDevelop 插件|*.odaddin;*.addin|所有文件|*.*</value>
   </data>
   <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
     <value>单击此处查看更新。</value>

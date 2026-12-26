@@ -34,7 +34,7 @@ namespace ICSharpCode.AddInManager2
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			Metadata = new ExtensionMetadata("ICSharpCode.AddInManager2", typeof(AddInManagerExtension).Assembly.GetName().Version ?? new Version(1, 0),
-				"Andreas Weizel", "AddInManager 2nd Generation", "Allows installing and updating SharpDevelop AddIns."),
+				"Andreas Weizel", "AddInManager 2nd Generation", "Allows installing and updating OpenDevelop AddIns."),
 			// The manager works on the IDE's own add-in tree.
 			RequiresInProcessHosting = true,
 		};

@@ -193,10 +193,10 @@
     <value>Letiltva</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>A kiegészítő a SharpDevelop újraindítása után lesz engedélyezve</value>
+    <value>A kiegészítő az OpenDevelop újraindítása után lesz engedélyezve</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>A kiegészítő a SharpDevelop újraindítása után lesz telepítve</value>
+    <value>A kiegészítő az OpenDevelop újraindítása után lesz telepítve</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Ez a kiegészítő két példányban van telepítve. Kérem, távolítsa el az egyiket.</value>
@@ -205,13 +205,13 @@
     <value>A beépülőnek rendelkeznie kell egy  &lt;Identity&gt;-vel, hogy használni lehessen a kiegészítőkezelőben.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>A kiegészítő a SharpDevelop újraindítása után lesz eltávolítva</value>
+    <value>A kiegészítő az OpenDevelop újraindítása után lesz eltávolítva</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>A kiegészítő a SharpDevelop újraindítása után lesz frissítve</value>
+    <value>A kiegészítő az OpenDevelop újraindítása után lesz frissítve</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>A kiegészítő a SharpDevelop újraindítása után lesz letiltva</value>
+    <value>A kiegészítő az OpenDevelop újraindítása után lesz letiltva</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>A kiegészítőkezelő nem tiltható le, mert szükséges a kiegészítők engedélyezéséhez és letiltásához.</value>
@@ -453,7 +453,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Projekt fájl neve</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop indítási mappa</value>
+    <value>OpenDevelop indítási mappa</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Cél mappa</value>
@@ -1311,7 +1311,7 @@ Ugyancsak választhatja hogy a beállításokat .user-fájlban tárolja a projek
     <value>.NET erőforrás fájl</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop Megoldás</value>
+    <value>OpenDevelop Megoldás</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET forrás fájl</value>
@@ -1343,7 +1343,7 @@ Ellenőrizze a fájlhozzáféréseket és a meglétét.
     <value>Megnyithatatlan fájl: '${FileName}'. Hibás megoldás vagy projekt fájl.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop betöltötte '${SolutionName}' Megoldást, de ez nem tartalmazza '${ProjectName}' projektet.</value>
+    <value>OpenDevelop betöltötte '${SolutionName}' Megoldást, de ez nem tartalmazza '${ProjectName}' projektet.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>'${ProjectName}' hozzáadása '${SolutionName}'-hoz.</value>
@@ -1435,7 +1435,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Igaz</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Válassza ki a fájltípusokat, melyeket a #Develop-hoz szeretne rendelni:</value>
+    <value>&amp;Válassza ki a fájltípusokat, melyeket az OpenDevelop-hoz szeretne rendelni:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Fájl Formátum Hozzárendelések</value>
@@ -3064,7 +3064,7 @@ Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folyt
     <value>A(z) {0} nem telepíthető ide: csak a következőt támogatja: {1}, ez pedig {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>A kiválasztott csomag nem tartalmaz érvényes SharpDevelop-kiegészítőt.</value>
+    <value>A kiválasztott csomag nem tartalmaz érvényes OpenDevelop-kiegészítőt.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Elfogadom</value>
@@ -3166,10 +3166,10 @@ Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folyt
     <value>{0} összes függvénye</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>A kiválasztott SharpDevelop-profilozási munkamenetet a SharpDevelop újabb verziója hozta létre, ezért nem nyitható meg.</value>
+    <value>A kiválasztott OpenDevelop-profilozási munkamenetet az OpenDevelop újabb verziója hozta létre, ezért nem nyitható meg.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop-profilozási munkamenet</value>
+    <value>OpenDevelop-profilozási munkamenet</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>A projekt nem indítható, mert a végrehajtható fájl nem található. Győződjön meg arról, hogy a projekt és minden függősége megfelelően összeállt!
@@ -4006,7 +4006,7 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
     <value>Projekt frissítése</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Ezt a megoldást a SharpDevelop egy korábbi verziójával hozták létre.
+    <value>Ezt a megoldást az OpenDevelop egy korábbi verziójával hozták létre.
 Érdemes frissíteni, hogy az új nyelvi vagy keretrendszer-funkciókat használhassa.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" xml:space="preserve">
@@ -4191,7 +4191,7 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
     <value>${Count} üzenet</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>${Name} kihagyva (nincs módosítás a SharpDevelopon belül)</value>
+    <value>${Name} kihagyva (nincs módosítás az OpenDevelopon belül)</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Az összes könyvjelző törlése az összes pufferben.</value>
@@ -4785,7 +4785,7 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
     <value>Az aktuális dokumentumhoz nem érhetők el eszközök.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>A SharpDevelop ezen verziója nem tudja betölteni a Visual Studio .NET 2003-mal (vagy korábbival) létrehozott projekteket.
+    <value>Az OpenDevelop ezen verziója nem tudja betölteni a Visual Studio .NET 2003-mal (vagy korábbival) létrehozott projekteket.
 Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új projektet, és adja hozzá a meglévő forráskódfájlokat.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.ReadOnly" xml:space="preserve">

@@ -23,7 +23,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			// The id other add-ins import this add-in's assembly by (ICSharpCode.AvalonEdit/ICSharpCode.AvalonEdit.AddIn.dll).
 			Metadata = new ExtensionMetadata("ICSharpCode.AvalonEdit", new Version(1, 0), "Daniel Grunwald", "AvalonEdit AddIn",
-				"The main text editor for SharpDevelop"),
+				"The main text editor for OpenDevelop"),
 			RequiresInProcessHosting = true,
 		};
 

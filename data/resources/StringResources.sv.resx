@@ -193,10 +193,10 @@
     <value>Avaktiverad</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn kommer att aktiveras efter omstart av SharpDevelop</value>
+    <value>AddIn kommer att aktiveras efter omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn kommer att installeras efter omstart av SharpDevelop</value>
+    <value>AddIn kommer att installeras efter omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Detta AddIn har installerats två gånger. Var god avinstallera en av installationerna.</value>
@@ -205,13 +205,13 @@
     <value>Detta AddIn måste ha en &lt;Identity&gt; för att kunna användas tillsammans med AddIn-hanteraren.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn kommer att tas bort efter omstart av SharpDevelop</value>
+    <value>AddIn kommer att tas bort efter omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn kommer att uppdateras efter omstart av SharpDevelop</value>
+    <value>AddIn kommer att uppdateras efter omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn kommer att avaktiveras efter omstart av SharpDevelop</value>
+    <value>AddIn kommer att avaktiveras efter omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Du kan inte inaktivera AddInManager eftersom du behöver den för att kunna återaktivera AddIns!</value>
@@ -386,10 +386,10 @@ Dessa kommer att sluta fungera om detta AddIn avaktiveras! Är du säker på att
     <value>Alla funktioner för {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Den valda SharpDevelop-profileringssessionen skapades av en nyare version av SharpDevelop och kan därför inte öppnas.</value>
+    <value>Den valda OpenDevelop-profileringssessionen skapades av en nyare version av OpenDevelop och kan därför inte öppnas.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop-profileringssession</value>
+    <value>OpenDevelop-profileringssession</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Detta projekt kunde inte startas eftersom den exekverbara filen inte kunde hittas. Kontrollera att projektet och dess beroenden är korrekt byggda!</value>
@@ -768,7 +768,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Projektfilnamn</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop startmapp</value>
+    <value>OpenDevelop startmapp</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Målmapp</value>
@@ -1722,7 +1722,7 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
     <value>.NET Resursfil</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop Samling</value>
+    <value>OpenDevelop Samling</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET Källfil</value>
@@ -1811,7 +1811,7 @@ Alla ändringar kommer att förloras.</value>
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Välj vilka filtyper som du vill ska associeras med SharpDevelop:</value>
+    <value>&amp;Välj vilka filtyper som du vill ska associeras med OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Filtyper</value>
@@ -3539,7 +3539,7 @@ De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?
     <value>{0} kan inte installeras här: det stöder bara {1}, och det här är {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Det valda paketet innehåller inget giltigt SharpDevelop-tillägg.</value>
+    <value>Det valda paketet innehåller inget giltigt OpenDevelop-tillägg.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
     <value>Följande paket kräver att licensen godkänns genom ett klick:</value>
@@ -4033,7 +4033,7 @@ Du kan även ange en arbetskatalog och kommandoradsargument.
     <value>Typdefinition eller typmedlem hittades inte vid markörens position.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop läste in samlingen '${SolutionName}', men den innehåller inte projektet '${ProjectName}'.</value>
+    <value>OpenDevelop läste in samlingen '${SolutionName}', men den innehåller inte projektet '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.CreateNewSolution" xml:space="preserve">
     <value>Skapa ny samling för '${ProjectName}'.</value>
@@ -4150,7 +4150,7 @@ Du kan även ange en arbetskatalog och kommandoradsargument.
     <value>Ändra version för markerade projekt</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Den här samlingen skapades med en tidigare version av SharpDevelop.
+    <value>Den här samlingen skapades med en tidigare version av OpenDevelop.
 Du kanske vill uppgradera den så att du kan använda nya språk- eller ramverksfunktioner.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.ShadowCopy" xml:space="preserve">
@@ -4311,7 +4311,7 @@ Du kanske vill uppgradera den så att du kan använda nya språk- eller ramverks
     <value>MSBuild körs redan!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Hoppade över ${Name} (inga ändringar i SharpDevelop)</value>
+    <value>Hoppade över ${Name} (inga ändringar i OpenDevelop)</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Ta bort alla bokmärken i alla buffertar.</value>
@@ -4836,7 +4836,7 @@ Du kanske vill uppgradera den så att du kan använda nya språk- eller ramverks
     <value>Byt namn på överlagringar</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Den här versionen av SharpDevelop kan inte läsa in projekt som skapats med Visual Studio .NET 2003 (eller tidigare).
+    <value>Den här versionen av OpenDevelop kan inte läsa in projekt som skapats med Visual Studio .NET 2003 (eller tidigare).
 Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt projekt och lägg till de befintliga källkodsfilerna.</value>
   </data>
   <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">

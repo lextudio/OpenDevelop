@@ -193,10 +193,10 @@
     <value>Dezactivat</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn va fi activat la restartarea SharpDevelop</value>
+    <value>AddIn va fi activat la restartarea OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn va fi instalat dupa restartarea SharpDevelop</value>
+    <value>AddIn va fi instalat dupa restartarea OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Acest AddIn este instalat de doua ori. Va rugam dezinstalati una dintre copii.</value>
@@ -205,13 +205,13 @@
     <value>Modulul trebuie să posede &lt;Identity&gt; pentru a putea fi folosit de către Managerul de Module.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn va fi sters dupa restartul SharpDevelop</value>
+    <value>AddIn va fi sters dupa restartul OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn-ul va fi updatat dupa restartarea SharpDevelop</value>
+    <value>AddIn-ul va fi updatat dupa restartarea OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn-ul va fi dezactivat dupa restartarea SharpDevelop</value>
+    <value>AddIn-ul va fi dezactivat dupa restartarea OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Nu puteţi dezactiva Managerul de Module deoarece este necesar pentru reactivarea modulelor!</value>
@@ -445,7 +445,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Denumire fisier proiect</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>Director pornire #Develop</value>
+    <value>Director pornire OpenDevelop</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>Director &amp;Tinta</value>
@@ -1045,7 +1045,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Fişier de resurse .NET</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>Soluţie SharpDevelop</value>
+    <value>Soluţie OpenDevelop</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>Fişier sursă VB.NET</value>
@@ -1121,7 +1121,7 @@ Toate modificările se vor pierde.</value>
     <value>Adevarat</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selecteaza tipurile de fisiere pe care le asociezi cu SharpDevelop:</value>
+    <value>&amp;Selecteaza tipurile de fisiere pe care le asociezi cu OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tipuri fisiere</value>
@@ -2507,7 +2507,7 @@ Vor înceta să funcționeze cât timp acest supliment este suspendat! Sigur vre
     <value>{0} nu poate fi instalat aici: suportă doar {1}, iar acesta este {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Pachetul selectat nu conține un supliment SharpDevelop valid.</value>
+    <value>Pachetul selectat nu conține un supliment OpenDevelop valid.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Accept</value>
@@ -2612,10 +2612,10 @@ Vor înceta să funcționeze cât timp acest supliment este suspendat! Sigur vre
     <value>Toate funcțiile pentru {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Sesiunea de profilare SharpDevelop selectată a fost creată de o versiune mai nouă de SharpDevelop și nu poate fi deschisă.</value>
+    <value>Sesiunea de profilare OpenDevelop selectată a fost creată de o versiune mai nouă de OpenDevelop și nu poate fi deschisă.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>Sesiune de profilare SharpDevelop</value>
+    <value>Sesiune de profilare OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Acest proiect nu poate fi pornit, deoarece fișierul executabil nu a fost găsit. Asigură-te că proiectul și toate dependențele sale sunt compilate corect!
@@ -3623,7 +3623,7 @@ Puteți, de asemenea, alege să stocați setarea în fișierul .user în loc de 
     <value>Nu s-a găsit definiția tipului sau a membrului de tip la poziția cursorului.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop a încărcat soluția '${SolutionName}', dar nu conține proiectul '${ProjectName}'.</value>
+    <value>OpenDevelop a încărcat soluția '${SolutionName}', dar nu conține proiectul '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Adaugă '${ProjectName}' la '${SolutionName}'.</value>
@@ -3814,7 +3814,7 @@ a fost modificat extern. Doriți să-l reîncărcați?</value>
     <value>Actualizare proiect</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Această soluție a fost creată cu o versiune anterioară a SharpDevelop.
+    <value>Această soluție a fost creată cu o versiune anterioară a OpenDevelop.
 Poate doriți să o actualizați pentru a putea folosi noile funcții de limbaj sau framework.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.CodeCoverage" xml:space="preserve">
@@ -4041,7 +4041,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de limbaj 
     <value>MSBuild rulează deja!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>${Name} a fost omis (nicio modificare în SharpDevelop)</value>
+    <value>${Name} a fost omis (nicio modificare în OpenDevelop)</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Șterge toate marcajele din toate bufferele.</value>
@@ -4758,7 +4758,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de limbaj 
     <value>Nu există unelte disponibile pentru documentul curent.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Această versiune de SharpDevelop nu poate încărca proiecte create cu Visual Studio .NET 2003 (sau anterior).
+    <value>Această versiune de OpenDevelop nu poate încărca proiecte create cu Visual Studio .NET 2003 (sau anterior).
 Încearcă să folosești SharpDevelop 3.2 pentru conversie; sau creează un proiect nou și adaugă fișierele sursă existente.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">

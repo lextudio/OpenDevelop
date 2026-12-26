@@ -479,7 +479,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		void ImportButtonClick(object sender, RoutedEventArgs e)
 		{
 			OpenFileDialog dialog = new OpenFileDialog {
-				Filter = @"All known settings|*.vssettings;*.sdsettings|Visual Studio settings (*.vssettings)|*.vssettings|SharpDevelop settings (*.sdsettings)|*.sdsettings",
+				Filter = @"All known settings|*.vssettings;*.sdsettings|Visual Studio settings (*.vssettings)|*.vssettings|OpenDevelop settings (*.sdsettings)|*.sdsettings",
 				CheckFileExists = true
 			};
 			if (dialog.ShowDialog() != true)
@@ -750,7 +750,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		void ExportButtonClick(object sender, RoutedEventArgs e)
 		{
 			SaveFileDialog dialog = new SaveFileDialog {
-				Filter = @"SharpDevelop settings (*.sdsettings)|*.sdsettings",
+				Filter = @"OpenDevelop settings (*.sdsettings)|*.sdsettings",
 			};
 			if (dialog.ShowDialog() != true)
 				return;

@@ -193,10 +193,10 @@
     <value>Отключен</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Плагин станет доступным после перезапуска SharpDevelop</value>
+    <value>Плагин станет доступным после перезапуска OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Плагин будет установлен после перезапуска SharpDevelop</value>
+    <value>Плагин будет установлен после перезапуска OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Установлены две копии плагина. Пожалуйста, удалите одну из копий.</value>
@@ -205,13 +205,13 @@
     <value>У этого плагина должен быть &lt;Identity&gt; для использовании в Менеджере Плагинов</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Плагин будет удален после перезапуска SharpDevelop</value>
+    <value>Плагин будет удален после перезапуска OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Плагин будет обновлен после перезапуска SharpDevelop</value>
+    <value>Плагин будет обновлен после перезапуска OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Плагин станет недоступным после перезапуска SharpDevelop</value>
+    <value>Плагин станет недоступным после перезапуска OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Вы не можете отключить Менеджер Плагинов. Он необходим для переподключения плагинов!</value>
@@ -288,7 +288,7 @@
 Они прекратят работу после отключения этого плагина! Вы действительно хотите продолжить?</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>В выбранном пакете не содержится правильного плагина SharpDevelop.</value>
+    <value>В выбранном пакете не содержится правильного плагина OpenDevelop.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>Принять</value>
@@ -321,7 +321,7 @@
     <value>Разное</value>
   </data>
   <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Плагины SharpDevelop|*.odaddin;*.addin|Все файлы|*.*</value>
+    <value>Плагины OpenDevelop|*.odaddin;*.addin|Все файлы|*.*</value>
   </data>
   <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
     <value>Щелкните сюда, чтобы посмотреть обновления</value>
@@ -414,10 +414,10 @@
     <value>Все процедуры для {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Выбранная сессия профилирования создана в более новой версии SharpDevelop и не может быть открыта.</value>
+    <value>Выбранная сессия профилирования создана в более новой версии OpenDevelop и не может быть открыта.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>Сессия профилирования SharpDevelop</value>
+    <value>Сессия профилирования OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Проект не может стартовать, потому что выполняемый файл не найден. Пожалуйста проверьте, что проект и все его зависимости корректны!</value>
@@ -865,7 +865,7 @@
     <value>Имя файла проекта</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>Стартовый каталог #Develop</value>
+    <value>Стартовый каталог OpenDevelop</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>Целевой каталог</value>
@@ -2065,7 +2065,7 @@
     <value>Файл ресурсов .NET</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>Решение SharpDevelop</value>
+    <value>Решение OpenDevelop</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>Исходный код на VB.NET</value>
@@ -2098,7 +2098,7 @@
     <value>Невозможно открыть файл '${FileName}'. Это неправильный файл решения или проекта.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop загрузил решение '${SolutionName}', но оно не содержит проект '${ProjectName}'.</value>
+    <value>OpenDevelop загрузил решение '${SolutionName}', но оно не содержит проект '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Добавить '${ProjectName}' в '${SolutionName}'.</value>
@@ -2210,7 +2210,7 @@
     <value>Истина</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>Выберите типы файлов, которые Вы хотите ассоциировать с SharpDevelop:</value>
+    <value>Выберите типы файлов, которые Вы хотите ассоциировать с OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Ассоциации форматов файлов</value>
@@ -2387,7 +2387,7 @@
     <value>Обновление проекта</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Это решение было создано с помощью предыдущей версии SharpDevelop.
+    <value>Это решение было создано с помощью предыдущей версии OpenDevelop.
 Возможно, вы захотите, преобразовать его так, чтобы  использовать новый язык или новые возможности framework'a.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -2625,7 +2625,7 @@
     <value>MSBuild уже запущен!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Пропущено ${Name} (со стороны SharpDevelop не было изменений)</value>
+    <value>Пропущено ${Name} (со стороны OpenDevelop не было изменений)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Версия сборки: ${Version}</value>
@@ -3336,7 +3336,7 @@
     <value>Все известные форматы проектов</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Текущая версия SharpDevelop не может загружать проекты, созданные в Visual Studio .NET 2003 (или ранее). Попробуйте использовать SharpDevelop 3.2 для преобразования в современный формат или создайте новый проект, использую существующие исходные файлы.</value>
+    <value>Текущая версия OpenDevelop не может загружать проекты, созданные в Visual Studio .NET 2003 (или ранее). Попробуйте использовать SharpDevelop 3.2 для преобразования в современный формат или создайте новый проект, использую существующие исходные файлы.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>Не удалось сохранить {0}:\n{1}</value>

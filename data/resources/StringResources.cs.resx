@@ -193,10 +193,10 @@
     <value>Zakázaný</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn bude povolen po restartu SharpDevelopu.</value>
+    <value>AddIn bude povolen po restartu OpenDevelopu.</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn bude nainstalován po restartu SharpDevelopu.</value>
+    <value>AddIn bude nainstalován po restartu OpenDevelopu.</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Tento AddIn je nainstalován dvakrát. Prosím odinstalujte jednu kopii.</value>
@@ -205,13 +205,13 @@
     <value>AddIn musí mít &lt;Identity&gt;, pokud jej chcete používat ve Správci AddInů.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn bude odstraněn po restartu SharpDevelopu.</value>
+    <value>AddIn bude odstraněn po restartu OpenDevelopu.</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn bude aktualizován po restartu SharpDevelopu.</value>
+    <value>AddIn bude aktualizován po restartu OpenDevelopu.</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn bude zakázán po restartu SharpDevelopu.</value>
+    <value>AddIn bude zakázán po restartu OpenDevelopu.</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Nemůžete zakázat Správce AddInů, potřebujete ho ke znovupovolení AddInů!</value>
@@ -288,7 +288,7 @@
 Pokud doplněk deaktivujete, přestanou fungovat. Myslíte to vážně?</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Vybraný balíček neobsahuje platný doplněk SharpDevelop.</value>
+    <value>Vybraný balíček neobsahuje platný doplněk OpenDevelop.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Akceptuji</value>
@@ -321,7 +321,7 @@ Pokud doplněk deaktivujete, přestanou fungovat. Myslíte to vážně?</value>
     <value>Obecné</value>
   </data>
   <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Doplňky SharpDevelop |*.odaddin;*.addin|Všechny soubory|*.*</value>
+    <value>Doplňky OpenDevelop |*.odaddin;*.addin|Všechny soubory|*.*</value>
   </data>
   <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
     <value>Klikněte pro zobrazení aktualizací.</value>
@@ -369,10 +369,10 @@ Pokud doplněk deaktivujete, přestanou fungovat. Myslíte to vážně?</value>
     <value>Všechny funkce pro {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Vybraná SharpDevelop profiling session byla vytvořena novější verzí SharpDevelopu, tudíž bohužel nejde otevřít.</value>
+    <value>Vybraná OpenDevelop profiling session byla vytvořena novější verzí OpenDevelopu, tudíž bohužel nejde otevřít.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>Profilovací seance SharpDevelop</value>
+    <value>Profilovací seance OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Projekt nemůže nastartovat, protože nebyl nalezen EXE. Zkontrolujte, zda projekt včetně všech závislostí byl korektně sestaven.</value>
@@ -648,7 +648,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Název souboru projektu</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>Počáteční adresář SharpDevelopu</value>
+    <value>Počáteční adresář OpenDevelopu</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>Cí&amp;lový adresář</value>
@@ -1011,7 +1011,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Možnosti</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>Možnosti SharpDevelopu</value>
+    <value>Možnosti OpenDevelopu</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
     <value>Aplikace</value>
@@ -1668,7 +1668,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Soubory resource</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>Řešení SharpDevelopu</value>
+    <value>Řešení OpenDevelopu</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>Zdrojový kód VB.NET</value>
@@ -1800,7 +1800,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Ano</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Vyberte si typy souborů, které chcete asociovat s aplikací SharpDevelop:</value>
+    <value>&amp;Vyberte si typy souborů, které chcete asociovat s aplikací OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Asociace typů souborů</value>
@@ -4190,7 +4190,7 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
     <value>Upgrade projektu</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Toto řešení bylo vytvořeno v předchozí verzi SharpDevelopu.
+    <value>Toto řešení bylo vytvořeno v předchozí verzi OpenDevelopu.
 Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyka či frameworku.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" xml:space="preserve">
@@ -4309,7 +4309,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
     <value>Počet zpráv: ${Count}</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Přeskočeno ${Name} (uvnitř SharpDevelopu nedošlo k žádným změnám)</value>
+    <value>Přeskočeno ${Name} (uvnitř OpenDevelopu nedošlo k žádným změnám)</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Odstranit všechny záložky ve všech vyrovnávacích pamětech.</value>
@@ -4855,7 +4855,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
     <value>Přejmenovat přetížení</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Tato verze SharpDevelopu nedokáže načíst projekty vytvořené ve Visual Studiu .NET 2003 (nebo starším).
+    <value>Tato verze OpenDevelopu nedokáže načíst projekty vytvořené ve Visual Studiu .NET 2003 (nebo starším).
 Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a přidejte do něj existující soubory se zdrojovým kódem.</value>
   </data>
   <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">

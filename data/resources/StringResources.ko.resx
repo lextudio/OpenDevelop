@@ -193,10 +193,10 @@
     <value>비활성화됨</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>SharpDevelop을 다시 시작하면 추가 기능이 활성화됩니다.</value>
+    <value>OpenDevelop을 다시 시작하면 추가 기능이 활성화됩니다.</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>SharpDevelop을 다시 시작하면 추가 기능이 설치됩니다.</value>
+    <value>OpenDevelop을 다시 시작하면 추가 기능이 설치됩니다.</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>이 추가 기능은 두 번 설치되었습니다. 하나를 제거하십시오.</value>
@@ -205,13 +205,13 @@
     <value>추가 기능은 &lt;Identity&gt;를 가지고 있어야 추가 기능 관리자에서 사용할 수 있습니다.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>추가 기능은 SharpDevelop을 다시 시작하고 나서 제거됩니다.</value>
+    <value>추가 기능은 OpenDevelop을 다시 시작하고 나서 제거됩니다.</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>추가 기능은 SharpDevelop을 다시 시작하면 갱신됩니다.</value>
+    <value>추가 기능은 OpenDevelop을 다시 시작하면 갱신됩니다.</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>추가 기능은 SharpDevelop을 다시 시작하고 나서 비활성화됩니다.</value>
+    <value>추가 기능은 OpenDevelop을 다시 시작하고 나서 비활성화됩니다.</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>추가 기능을 다시 활성화할 때 필요하기 때문에 추가 기능 관리자를 비활성화할 수 없습니다!</value>
@@ -475,7 +475,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>프로젝트 파일 이름</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop 시작 디렉터리</value>
+    <value>OpenDevelop 시작 디렉터리</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>대상 디렉터리(&amp;T)</value>
@@ -1516,7 +1516,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>.NET 리소스 파일</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop 솔루션</value>
+    <value>OpenDevelop 솔루션</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET 소스 파일</value>
@@ -1656,7 +1656,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>참</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>SharpDevelop에 연결하려는 파일 형식을 선택하십시오(&amp;S):</value>
+    <value>OpenDevelop에 연결하려는 파일 형식을 선택하십시오(&amp;S):</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>파일 형식 연결</value>
@@ -1983,7 +1983,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>MSBuild가 이미 실행 중입니다!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>${Name}을(를) 건너뛰었습니다 (SharpDevelop에서 아무 것도 바꾸지 않았습니다)</value>
+    <value>${Name}을(를) 건너뛰었습니다 (OpenDevelop에서 아무 것도 바꾸지 않았습니다)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>어셈블리 버전: ${Version}</value>
@@ -3557,7 +3557,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>{0}을(를) 여기에 설치할 수 없습니다. {1}만 지원하며 현재는 {2}입니다.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>선택한 패키지에 올바른 SharpDevelop 추가 기능이 없습니다.</value>
+    <value>선택한 패키지에 올바른 OpenDevelop 추가 기능이 없습니다.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>동의(&amp;A)</value>
@@ -3656,10 +3656,10 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>{0}의 모든 함수</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>선택한 SharpDevelop 프로파일링 세션은 더 최신 버전의 SharpDevelop에서 만들어졌으므로 열 수 없습니다.</value>
+    <value>선택한 OpenDevelop 프로파일링 세션은 더 최신 버전의 OpenDevelop에서 만들어졌으므로 열 수 없습니다.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop 프로파일링 세션</value>
+    <value>OpenDevelop 프로파일링 세션</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>실행 파일을 찾을 수 없어 이 프로젝트를 시작할 수 없습니다. 프로젝트와 모든 종속 항목이 올바르게 빌드되었는지 확인하십시오!
@@ -4265,7 +4265,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>프로젝트 업그레이드</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>이 솔루션은 이전 버전의 SharpDevelop으로 만들어졌습니다.
+    <value>이 솔루션은 이전 버전의 OpenDevelop으로 만들어졌습니다.
 새로운 언어 또는 프레임워크 기능을 사용하려면 업그레이드하는 것이 좋습니다.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" xml:space="preserve">
@@ -4858,7 +4858,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>오버로드 이름 바꾸기</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>이 SharpDevelop 버전은 Visual Studio .NET 2003(또는 이전 버전)으로 만든 프로젝트를 로드할 수 없습니다.
+    <value>이 OpenDevelop 버전은 Visual Studio .NET 2003(또는 이전 버전)으로 만든 프로젝트를 로드할 수 없습니다.
 변환에는 SharpDevelop 3.2를 사용하거나, 새 프로젝트를 만들어 기존 소스 코드 파일을 추가하십시오.</value>
   </data>
   <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">

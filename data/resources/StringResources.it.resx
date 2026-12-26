@@ -193,10 +193,10 @@
     <value>Disabilitato</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Il componente sarà abilitato dopo il riavvio di SharpDevelop</value>
+    <value>Il componente sarà abilitato dopo il riavvio di OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Il componente sarà installato dopo il riavvio di SharpDevelop</value>
+    <value>Il componente sarà installato dopo il riavvio di OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Il componente è stato installato due volte. Rimuovere una copia.</value>
@@ -205,13 +205,13 @@
     <value>Il componente deve avere un &lt;Identity&gt; per poter essere utilizzato dal gestore di AddIn.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Il componente sarà rimosso dopo il riavvio di SharpDevelop</value>
+    <value>Il componente sarà rimosso dopo il riavvio di OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Il componente sarà aggiornato dopo il riavvio di SharpDevelop</value>
+    <value>Il componente sarà aggiornato dopo il riavvio di OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Il componente sarà disabilitato dopo il riavvio di SharpDevelop</value>
+    <value>Il componente sarà disabilitato dopo il riavvio di OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Impossibile disabilitare il gestore degli AddIn in quanto è necessario riabilitare gli AddIn !!!</value>
@@ -290,7 +290,7 @@
 Smetteranno di funzionare dopo aver disabilitato questo Componente! Sei sicuro di voler continuare?</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Il pacchetto selezionato non contiene un Componente valido per SharpDevelop.</value>
+    <value>Il pacchetto selezionato non contiene un Componente valido per OpenDevelop.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Accetto</value>
@@ -323,7 +323,7 @@ Smetteranno di funzionare dopo aver disabilitato questo Componente! Sei sicuro d
     <value>Generale</value>
   </data>
   <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Componenti di SharpDevelop|*.odaddin;*.addin|All files|*.*</value>
+    <value>Componenti di OpenDevelop|*.odaddin;*.addin|All files|*.*</value>
   </data>
   <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
     <value>Clicca qui per visualizzare gli aggiornamenti.</value>
@@ -419,10 +419,10 @@ Smetteranno di funzionare dopo aver disabilitato questo Componente! Sei sicuro d
     <value>Tutte le funzioni di {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>La sessione di profilazione selezionato è stata creata con una versione più recente di SharpDevelop e quindi non può essere aperta.</value>
+    <value>La sessione di profilazione selezionato è stata creata con una versione più recente di OpenDevelop e quindi non può essere aperta.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>Sessione di Profilazione SharpDevelop</value>
+    <value>Sessione di Profilazione OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Il progetto non può essere avviato perché non è stato trovato l'eseguibile, verificare che il progetto e tutte le sue dipendenze siano stati compilati correttamente!</value>
@@ -871,7 +871,7 @@ Vuoi aggiungere il nuovo file al progetto ${CurrentProjectName}?</value>
     <value>Nome file Progetto</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>Directory Iniziale #Develop</value>
+    <value>Directory Iniziale OpenDevelop</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>Directory &amp;Destinazione</value>
@@ -2094,7 +2094,7 @@ Puoi anche scegliere di memorizzare le impostazioni in un file .user invece che 
     <value>File di Risorse .NET</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>Soluzione SharpDevelop</value>
+    <value>Soluzione OpenDevelop</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>File Sorgente VB.NET</value>
@@ -2132,7 +2132,7 @@ Controllare i permessi e la presenza del file.</value>
 </value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop ha caricato la soluzione '${SolutionName}', ma non contiene il progetto '${ProjectName}'.</value>
+    <value>OpenDevelop ha caricato la soluzione '${SolutionName}', ma non contiene il progetto '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Aggiungi '${ProjectName}' a '${SolutionName}'.</value>
@@ -2246,7 +2246,7 @@ ${File}
     <value>Vero</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selezionare il tipo di file che si vuole associare a SharpDevelop:</value>
+    <value>&amp;Selezionare il tipo di file che si vuole associare a OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Associazioni File</value>
@@ -2429,7 +2429,7 @@ ${File}
     <value>Aggiorna Progetto</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Questa soluzione è stata creata con una versione precedente di SharpDevelop. 
+    <value>Questa soluzione è stata creata con una versione precedente di OpenDevelop.
 Potresti volerla aggiornare così da utilizzare le nuove funzionalità del linguaggio o del framework.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -2673,7 +2673,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del lingu
     <value>MSBuild già in esecuzione!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Ignoro ${Name} (nessuna modifica da SharpDevelop)</value>
+    <value>Ignoro ${Name} (nessuna modifica da OpenDevelop)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Versione dell’assembly: ${Version}</value>
@@ -3390,7 +3390,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del lingu
     <value>Tutti i formati di progetto conosciuti</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Questa versione di SharpDevelop non riesce a caricare progetti creati con Visual Studio .NET 2003 (o precedenti).
+    <value>Questa versione di OpenDevelop non riesce a caricare progetti creati con Visual Studio .NET 2003 (o precedenti).
 Prova ad usare SharpDevelop 3.2 per convertirli oppure crea un nuovo progetto e aggiungi i file esistenti.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">

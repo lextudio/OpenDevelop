@@ -20,7 +20,7 @@ namespace ICSharpCode.UnitTesting
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			Metadata = new ExtensionMetadata("ICSharpCode.UnitTesting", new Version(1, 0), "Matt Ward", "Unit Testing AddIn",
-				"Runs unit tests inside SharpDevelop"),
+				"Runs unit tests inside OpenDevelop"),
 			RequiresInProcessHosting = true,
 		};
 

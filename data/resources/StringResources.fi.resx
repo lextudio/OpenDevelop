@@ -609,7 +609,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Projektin Tiedostonimi</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop Aloituskansio</value>
+    <value>OpenDevelop Aloituskansio</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Kohdekansio</value>
@@ -1533,7 +1533,7 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>.ResX Resurssitiedostot</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop ratkaisutiedosto</value>
+    <value>OpenDevelop ratkaisutiedosto</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET lähdekoodi</value>
@@ -1621,7 +1621,7 @@ Kaikki muutokset menetetään.</value>
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Valitse tiedostotyypit jotka haluat liittää SharpDevelop iin:</value>
+    <value>&amp;Valitse tiedostotyypit jotka haluat liittää OpenDevelop iin:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tiedostotyypit</value>
@@ -3393,7 +3393,7 @@ Ne lakkaavat toimimasta, kun tämä AddIn on keskeytettynä! Haluatko varmasti j
     <value>Kohdetta {0} ei voi asentaa tänne: se tukee vain järjestelmää {1}, ja tämä on {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Valittu paketti ei sisällä kelvollista SharpDevelop AddIniä.</value>
+    <value>Valittu paketti ei sisällä kelvollista OpenDevelop AddIniä.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Hyväksyn</value>
@@ -3444,10 +3444,10 @@ Ne lakkaavat toimimasta, kun tämä AddIn on keskeytettynä! Haluatko varmasti j
     <value>Siirtymä</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Valittu SharpDevelop-profilointiistunto on luotu SharpDevelopin uudemmalla versiolla, eikä sitä voi avata.</value>
+    <value>Valittu OpenDevelop-profilointiistunto on luotu OpenDevelopin uudemmalla versiolla, eikä sitä voi avata.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop-profilointiistunto</value>
+    <value>OpenDevelop-profilointiistunto</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Tätä projektia ei voi käynnistää, koska suoritettavaa tiedostoa ei löytynyt. Varmista, että projekti ja kaikki sen riippuvuudet on rakennettu oikein!
@@ -4020,7 +4020,7 @@ Voit halutessasi määrittää työkansion ja komentoriviargumentit.
     <value>Tyyppimääritystä tai tyypin jäsentä ei löytynyt kohdistimen kohdalta.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop latasi ratkaisun '${SolutionName}', mutta se ei sisällä projektia '${ProjectName}'.</value>
+    <value>OpenDevelop latasi ratkaisun '${SolutionName}', mutta se ei sisällä projektia '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.CreateNewSolution" xml:space="preserve">
     <value>Luo uusi ratkaisu projektille '${ProjectName}'.</value>
@@ -4146,7 +4146,7 @@ Voit halutessasi määrittää työkansion ja komentoriviargumentit.
     <value>Kääntäjän versio</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Tämä ratkaisu on luotu SharpDevelopin aiemmalla versiolla.
+    <value>Tämä ratkaisu on luotu OpenDevelopin aiemmalla versiolla.
 Voit päivittää sen, jotta voit käyttää uusia kieli- tai kehysominaisuuksia.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.ShadowCopy" xml:space="preserve">
@@ -4313,7 +4313,7 @@ Voit päivittää sen, jotta voit käyttää uusia kieli- tai kehysominaisuuksia
     <value>MSBuild on jo käynnissä!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Ohitettiin ${Name} (ei muutoksia SharpDevelopin sisällä)</value>
+    <value>Ohitettiin ${Name} (ei muutoksia OpenDevelopin sisällä)</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Poista kaikki kirjanmerkit kaikista puskureista.</value>
@@ -4838,7 +4838,7 @@ Voit päivittää sen, jotta voit käyttää uusia kieli- tai kehysominaisuuksia
     <value>Nimeä ylikuormitukset uudelleen</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Tämä SharpDevelop-versio ei voi ladata Visual Studio .NET 2003:lla (tai aiemmalla) luotuja projekteja.
+    <value>Tämä OpenDevelop-versio ei voi ladata Visual Studio .NET 2003:lla (tai aiemmalla) luotuja projekteja.
 Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi projekti ja lisää olemassa olevat lähdekooditiedostot.</value>
   </data>
   <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">

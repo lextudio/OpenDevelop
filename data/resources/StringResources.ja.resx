@@ -193,10 +193,10 @@
     <value>無効</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>アドインはSharpDevelopの再起動後に有効になります</value>
+    <value>アドインはOpenDevelopの再起動後に有効になります</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>アドインはSharpDevelopの再起動後にインストールされます</value>
+    <value>アドインはOpenDevelopの再起動後にインストールされます</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>このアドインは2度インストールされました。1つをアンインストールしてください</value>
@@ -205,13 +205,13 @@
     <value>アドインマネージャで利用するために、アドインは&lt;識別子&gt;を持たなければなりません</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>アドインをSharpDevelopの再起動後に削除します</value>
+    <value>アドインをOpenDevelopの再起動後に削除します</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>アドインをSharpDevelopの再起動後にアップデートします</value>
+    <value>アドインをOpenDevelopの再起動後にアップデートします</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>アドインをSharpDevelopの再起動後に無効にします</value>
+    <value>アドインをOpenDevelopの再起動後に無効にします</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>アドインマネジャーは無効にできません。アドインを再度有効にするのに必要です！</value>
@@ -307,7 +307,7 @@
     <value>{0} のすべての関数</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop プロファイル セッション</value>
+    <value>OpenDevelop プロファイル セッション</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>実行可能ファイルが見つからないため、このプロジェクトを開始できません。プロジェクトとそのすべての依存関係が正しくビルドされていることを確認してください。
@@ -592,7 +592,7 @@
     <value>プロジェクトファイル名</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop 起動ディレクトリ</value>
+    <value>OpenDevelop 起動ディレクトリ</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>ターゲットディレクトリ(&amp;T)</value>
@@ -886,7 +886,7 @@
     <value>オプション</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>SharpDevelopの設定</value>
+    <value>OpenDevelopの設定</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
     <value>アプリケーション アイコン(&amp;C):</value>
@@ -1277,7 +1277,7 @@
     <value>'${FileName}'をオープン出来ませんでした。有効なソリューションやプロジェクトではありません。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop はソリューション '${SolutionName}' を読み込みましたが、プロジェクト '${ProjectName}' は含まれていません。</value>
+    <value>OpenDevelop はソリューション '${SolutionName}' を読み込みましたが、プロジェクト '${ProjectName}' は含まれていません。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>'${ProjectName}' を '${SolutionName}' に追加します。</value>
@@ -1356,7 +1356,7 @@
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Select the file types you want to associate with SharpDevelop:</value>
+    <value>&amp;Select the file types you want to associate with OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>ファイルタイプ</value>
@@ -1476,7 +1476,7 @@
     <value>プロジェクトのアップグレード</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>このソリューションは、以前のバージョンの SharpDevelop で作成されました。
+    <value>このソリューションは、以前のバージョンの OpenDevelop で作成されました。
 新しい言語機能やフレームワーク機能を使用するために、アップグレードすることをお勧めします。</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -1642,7 +1642,7 @@
     <value>ビルドを開始しました。</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>${Name} をスキップしました (SharpDevelop 内で変更なし)</value>
+    <value>${Name} をスキップしました (OpenDevelop 内で変更なし)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>アセンブリ バージョン: ${Version}</value>
@@ -2089,7 +2089,7 @@
     <value>既知のすべてのプロジェクト形式</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>このバージョンの SharpDevelop では、Visual Studio .NET 2003 (またはそれ以前) で作成されたプロジェクトを読み込めません。
+    <value>このバージョンの OpenDevelop では、Visual Studio .NET 2003 (またはそれ以前) で作成されたプロジェクトを読み込めません。
 変換には SharpDevelop 3.2 を使用するか、新しいプロジェクトを作成して既存のソース コード ファイルを追加してください。</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
@@ -2991,7 +2991,7 @@
     <value>{0} はここにインストールできません。サポートされるのは {1} のみで、この環境は {2} です。</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>選択したパッケージには有効な SharpDevelop アドインが含まれていません。</value>
+    <value>選択したパッケージには有効な OpenDevelop アドインが含まれていません。</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>同意する(&amp;A)</value>
@@ -3066,7 +3066,7 @@
     <value>8 進数</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>選択した SharpDevelop のプロファイル セッションは新しいバージョンの SharpDevelop で作成されたため、開くことができません。</value>
+    <value>選択した OpenDevelop のプロファイル セッションは新しいバージョンの OpenDevelop で作成されたため、開くことができません。</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectWantToProfileStartupProject" xml:space="preserve">
     <value>このプロジェクトは起動できません。代わりにソリューションのスタートアップ プロジェクトをプロファイルしますか?</value>
@@ -3939,7 +3939,7 @@
     <value>シンボル</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop ソリューション</value>
+    <value>OpenDevelop ソリューション</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
     <value>定義へ移動(&amp;G)</value>

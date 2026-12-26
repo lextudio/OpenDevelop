@@ -193,10 +193,10 @@
     <value>Etkisiz</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Eklenti SharpDevelop yeniden başlatıldıktan sonra kullanılabilir.</value>
+    <value>Eklenti OpenDevelop yeniden başlatıldıktan sonra kullanılabilir.</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Eklenti SharpDevelop yeniden başlatıldıktan sonra yüklenecektir.</value>
+    <value>Eklenti OpenDevelop yeniden başlatıldıktan sonra yüklenecektir.</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Bu eklenti iki kez kurulmuş. Lütfen birini kaldırın.</value>
@@ -205,13 +205,13 @@
     <value>Eklenti Eklenti Yöneticisi tarafından kullanılabilmesi için bir &lt;kimlik&gt; sahibi olmalıdır.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Eklenti SharpDevelop yeniden başlatıldığında kaldırılacak.</value>
+    <value>Eklenti OpenDevelop yeniden başlatıldığında kaldırılacak.</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Eklenti SharpDevelop yeniden başlatıldığında güncellenecek.</value>
+    <value>Eklenti OpenDevelop yeniden başlatıldığında güncellenecek.</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Eklenti SharpDevelop yeniden başlatıldığında etkisiz olacak.</value>
+    <value>Eklenti OpenDevelop yeniden başlatıldığında etkisiz olacak.</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Eklenti yöneticisini devre dışı bırakamazsınız çünkü eklentileri yeniden etkinleştirmelisiniz.</value>
@@ -290,7 +290,7 @@
 Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin misiniz?</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Seçili paket geçerli SharpDevelop Eklentisi içermiyor.</value>
+    <value>Seçili paket geçerli OpenDevelop Eklentisi içermiyor.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>&amp;Kabul et</value>
@@ -323,7 +323,7 @@ Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin
     <value>Genel</value>
   </data>
   <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>SharpDevelop Eklentileri|*.odaddin;*.addin|All files|*.*</value>
+    <value>OpenDevelop Eklentileri|*.odaddin;*.addin|All files|*.*</value>
   </data>
   <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
     <value>Güncellemeleri görmek için buraya tıklayın.</value>
@@ -416,10 +416,10 @@ Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin
     <value>{0} için tüm fonksiyonlar</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Seçili SharpDevelop profili yeni bir SharpDevelop sürümü ile oluşturulmuş ve açılamıyor.</value>
+    <value>Seçili OpenDevelop profili yeni bir OpenDevelop sürümü ile oluşturulmuş ve açılamıyor.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop Profil Oturumu</value>
+    <value>OpenDevelop Profil Oturumu</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Çalıştırılabilir dosya bulunamadığı için proje başlatılamadı, lütfen projenin kendisinin ve tüm bağlantılarının doğruluğundan emin olunuz!</value>
@@ -867,7 +867,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Proje dosya adı</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop Başlangıç Dizini</value>
+    <value>OpenDevelop Başlangıç Dizini</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>Hedef dizin</value>
@@ -2088,7 +2088,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>.NET Kaynak Dosyası</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop Çözümü</value>
+    <value>OpenDevelop Çözümü</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET Kaynak Dosyası</value>
@@ -2126,7 +2126,7 @@ Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazm
     <value>'${FileName}' dosyası açılamıyor. Geçerli bir çözüm veya proje dosyası değil.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop '${SolutionName}' çözümünü yükledi; fakat '${ProjectName}' projesini içermiyor.</value>
+    <value>OpenDevelop '${SolutionName}' çözümünü yükledi; fakat '${ProjectName}' projesini içermiyor.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>'${ProjectName}' projesini '${SolutionName}'çözümüne ekle</value>
@@ -2237,7 +2237,7 @@ Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazm
     <value>Doğru</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>SharpDevelop ile ilişkilendirilecek dosya türlerini seçin:</value>
+    <value>OpenDevelop ile ilişkilendirilecek dosya türlerini seçin:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Dosya Türü İlişkileri</value>
@@ -2420,7 +2420,7 @@ Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazm
     <value>Proje Yükseltmesi</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Bu çözüm SharpDevelop önceki bir sürümü kullanılarak oluşturulmuş.
+    <value>Bu çözüm OpenDevelop önceki bir sürümü kullanılarak oluşturulmuş.
 Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özelliklerini kullanabilirsiniz.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
@@ -2658,7 +2658,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>MSBuild zaten çalışıyor!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>${Name} atlandı (SharpDevelop içinde değişiklik yapılmadı)</value>
+    <value>${Name} atlandı (OpenDevelop içinde değişiklik yapılmadı)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Derleme sürümü: ${Version}</value>
@@ -3375,7 +3375,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Bilinen tüm proje formatları</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Bu SharpDevelop sürümü, Visual Studio .NET 2003 (veya öncesi) kullanılarak oluşturulan projeleri yükleyemiyor.
+    <value>Bu OpenDevelop sürümü, Visual Studio .NET 2003 (veya öncesi) kullanılarak oluşturulan projeleri yükleyemiyor.
 Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan kaynak kodu yeni bir proje dosyasına ekleyin.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">

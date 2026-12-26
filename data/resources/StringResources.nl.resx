@@ -193,10 +193,10 @@
     <value>Uitgeschakeld</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Na herstarten van SharpDevelop is de invoegtoepassing actief</value>
+    <value>Na herstarten van OpenDevelop is de invoegtoepassing actief</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Invoegtoepassing wordt geïnstalleerd na herstarten SharpDevelop</value>
+    <value>Invoegtoepassing wordt geïnstalleerd na herstarten OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Deze invoegtoepassing is dubbel geïnstalleerd. Verwijder aub één kopie.</value>
@@ -205,13 +205,13 @@
     <value>De invoegtoepassing moet een &lt;Identity&gt; hebben om met de Invoegtoepassing manager te werken.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>De invoegtoepassing wordt na herstarten SharpDevelop verwijderd</value>
+    <value>De invoegtoepassing wordt na herstarten OpenDevelop verwijderd</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>De invoegtoepassing wordt na herstarten SharpDevelop bijgewerkt</value>
+    <value>De invoegtoepassing wordt na herstarten OpenDevelop bijgewerkt</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>De invoegtoepassing wordt na herstarten SharpDevelop uitgeschakeld</value>
+    <value>De invoegtoepassing wordt na herstarten OpenDevelop uitgeschakeld</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>De Invoegtoepassing manager kan niet worden uitgeschakeld vanwege de noodzaak om invoegtoepassingen opnieuw te activeren.</value>
@@ -290,7 +290,7 @@
 Ze stoppen met werken nadat deze AddIn wordt uitgeschakeld. Weet u zeker dat u wilt doorgaan?</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>De geselecteerde package bevat geen geldige SharpDevelop AddIn.</value>
+    <value>De geselecteerde package bevat geen geldige OpenDevelop AddIn.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>Ik &amp;accepteer</value>
@@ -398,10 +398,10 @@ Ze stoppen met werken nadat deze AddIn wordt uitgeschakeld. Weet u zeker dat u w
     <value>Alle functies van {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>De gekozen SharpDevelop profileer sessie is gemaakt met een jongere versie van SharpDevelop en kan daardoor niet geopend worden.</value>
+    <value>De gekozen OpenDevelop profileer sessie is gemaakt met een jongere versie van OpenDevelop en kan daardoor niet geopend worden.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop Profileer Sessie</value>
+    <value>OpenDevelop Profileer Sessie</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Dit project kan niet gestart worden omdat het uitvoerend bestand niet gevonden werd. Ga aub na, of het project en alle afhankelijkheden correct gebouwd werden!</value>
@@ -843,7 +843,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Project bestandsnaam</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop opstart map</value>
+    <value>OpenDevelop opstart map</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Doelmap</value>
@@ -2026,7 +2026,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>.NET hulpbron bestand</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop Oplossing</value>
+    <value>OpenDevelop Oplossing</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET bronbestand</value>
@@ -2059,7 +2059,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Kan bestand '${FileName}' niet openen. Het is geen geldig Combine- of Projectbestand.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop heeft Oplossing '${SolutionName}' geladen, maar deze mist project '${ProjectName}'.</value>
+    <value>OpenDevelop heeft Oplossing '${SolutionName}' geladen, maar deze mist project '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Voeg '${ProjectName}' toe aan '${SolutionName}'.</value>
@@ -2170,7 +2170,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Waar</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selecteer de bestandstypes die u wilt verbinden met SharpDevelop.</value>
+    <value>&amp;Selecteer de bestandstypes die u wilt verbinden met OpenDevelop.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Bestandstypes</value>
@@ -2353,7 +2353,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Project opwaarderen</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Deze oplossing werd met een eerdere versie van SharpDevelop gemaakt. Door te upgraden kan gebruik gemaakt worden van nieuwe taal- of raamwerk mogelijkheden.</value>
+    <value>Deze oplossing werd met een eerdere versie van OpenDevelop gemaakt. Door te upgraden kan gebruik gemaakt worden van nieuwe taal- of raamwerk mogelijkheden.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
     <value>Alles markeren gereed.</value>
@@ -2587,7 +2587,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>MSBuild is reeds geladen</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Overgeslagen ${Name} (Ongewijzigd binnen SharpDevelop)</value>
+    <value>Overgeslagen ${Name} (Ongewijzigd binnen OpenDevelop)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Assemblyversie: ${Version}</value>
@@ -3262,7 +3262,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Alle bekende Project formaten</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Deze versie van SharpDevelop kan projecten die gemaakt zijn met Visual Studio .NET 2003 (of ouder) niet laden.
+    <value>Deze versie van OpenDevelop kan projecten die gemaakt zijn met Visual Studio .NET 2003 (of ouder) niet laden.
 Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de bestaande broncode bestanden hier aan toe.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">

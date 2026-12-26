@@ -26,7 +26,7 @@ namespace Debugger.AddIn
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			Metadata = new ExtensionMetadata("ICSharpCode.Debugger", new Version(1, 0), "David Srbecký", "Debugger",
-				"SharpDevelop Managed Debugger"),
+				"OpenDevelop Managed Debugger"),
 			RequiresInProcessHosting = true,
 		};
 

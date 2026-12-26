@@ -193,10 +193,10 @@
     <value>Deaktivert</value>
   </data>
   <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Tillegget vil aktiveres etter en omstart av SharpDevelop</value>
+    <value>Tillegget vil aktiveres etter en omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Tillegget vil installeres etter en omstart av SharpDevelop</value>
+    <value>Tillegget vil installeres etter en omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>Dette tillegget er installert to ganger. Vennligst avinstaller en av kopiene.</value>
@@ -205,13 +205,13 @@
     <value>Tillegget må ha en identitet (&lt;Identity&gt;) for tilleggshåndtereren.</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Tillegget vil bli fjernet etter en omstart av SharpDevelop</value>
+    <value>Tillegget vil bli fjernet etter en omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Tilleget vil bli oppdatert etter en omstart av SharpDevelop</value>
+    <value>Tilleget vil bli oppdatert etter en omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Tillegget vil bli deaktivert etter en omstart av SharpDevelop</value>
+    <value>Tillegget vil bli deaktivert etter en omstart av OpenDevelop</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
     <value>Du kan ikke slå av tilleggshåndtereren, du trenger den for å slå på igjen tillegg!</value>
@@ -262,10 +262,10 @@
     <value>Alle funksjoner for {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Den valgte SharpDevelop profilsesjonen ble opprettet av en nyere versjon av SharpDevelop og kan derfor ikke åpnes.</value>
+    <value>Den valgte OpenDevelop profilsesjonen ble opprettet av en nyere versjon av OpenDevelop og kan derfor ikke åpnes.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop profilsesjon</value>
+    <value>OpenDevelop profilsesjon</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>Prosjektet kan ikke startes fordi den kjørbare filen finnes ikke. Vennligst påse at prosjektet og alle avhengigheter er bygget korrekt!</value>
@@ -687,7 +687,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Prosjekt filnavn</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>#Develop oppstartskatalog</value>
+    <value>OpenDevelop oppstartskatalog</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
     <value>&amp;Målkatalog</value>
@@ -1806,7 +1806,7 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>.NET ressursfil</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
-    <value>SharpDevelop løsning</value>
+    <value>OpenDevelop løsning</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
     <value>VB.NET kildekodefil</value>
@@ -1840,7 +1840,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Kan ikke åpne filen '${FileName}'. Det er ikke en gyldig løsnings- eller prosjektfil.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
-    <value>SharpDevelop lastet løsningen '${SolutionName}', men den inneholder ikke prosjektet '${ProjectName}'.</value>
+    <value>OpenDevelop lastet løsningen '${SolutionName}', men den inneholder ikke prosjektet '${ProjectName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" xml:space="preserve">
     <value>Legg til '${ProjectName}' i '${SolutionName}'.</value>
@@ -1951,7 +1951,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Sant</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Velg filtypene du vil assosiere med SharpDevelop:</value>
+    <value>&amp;Velg filtypene du vil assosiere med OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Filtype assosiasjoner</value>
@@ -2116,7 +2116,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Prosjektoppgradering</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>Denne løsningen ble opprettet med en tidligere versjon av SharpDevelop. Du bør kanskje oppgradere den slik at du kan bruke nye funksjoner i språk eller rammeverk.</value>
+    <value>Denne løsningen ble opprettet med en tidligere versjon av OpenDevelop. Du bør kanskje oppgradere den slik at du kan bruke nye funksjoner i språk eller rammeverk.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
     <value>Alle er markert.</value>
@@ -2344,7 +2344,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>MSBuild kjører allerede!</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>Hoppet over ${Name} (ingen endringer i SharpDevelop)</value>
+    <value>Hoppet over ${Name} (ingen endringer i OpenDevelop)</value>
   </data>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Assembly-versjon: ${Version}</value>
@@ -3965,7 +3965,7 @@ De slutter å fungere mens dette tillegget er satt på pause! Er du sikker på a
     <value>{0} kan ikke installeres her: det støtter bare {1}, og dette er {2}.</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>Den valgte pakken inneholder ikke et gyldig SharpDevelop-tillegg.</value>
+    <value>Den valgte pakken inneholder ikke et gyldig OpenDevelop-tillegg.</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
     <value>Jeg &amp;godtar</value>
@@ -4884,7 +4884,7 @@ De slutter å fungere mens dette tillegget er satt på pause! Er du sikker på a
     <value>Endre navn på overlastinger</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>Denne versjonen av SharpDevelop kan ikke laste prosjekter opprettet med Visual Studio .NET 2003 (eller eldre).
+    <value>Denne versjonen av OpenDevelop kan ikke laste prosjekter opprettet med Visual Studio .NET 2003 (eller eldre).
 Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosjekt og legg til de eksisterende kildekodefilene.</value>
   </data>
   <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">
