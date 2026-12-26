@@ -2801,10 +2801,14 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Single(renamedSource.Split('\n'), line => line.Contains("renameMe", StringComparison.Ordinal));
 		var sentBack = await client.SetZOrderAsync(7, "button1", false, timeout.Token);
 		Assert.True(sentBack.Accepted);
-		Assert.Contains("Controls.SetChildIndex(button1,", DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
+		var backSource = DesignerText(await client.FlushAsync(7, timeout.Token));
+		Assert.DoesNotContain("SetChildIndex", backSource, StringComparison.Ordinal);
+		Assert.Contains("Controls.Add(button1);", backSource.Split('\n').Last(line => line.TrimStart().StartsWith("Controls.Add(", StringComparison.Ordinal)), StringComparison.Ordinal);
 		var broughtFront = await client.SetZOrderAsync(7, "button1", true, timeout.Token);
 		Assert.True(broughtFront.Accepted);
-		Assert.Contains("Controls.SetChildIndex(button1, 0);", DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
+		var frontSource = DesignerText(await client.FlushAsync(7, timeout.Token));
+		Assert.DoesNotContain("SetChildIndex", frontSource, StringComparison.Ordinal);
+		Assert.Contains("Controls.Add(button1);", frontSource.Split('\n').First(line => line.TrimStart().StartsWith("Controls.Add(", StringComparison.Ordinal)), StringComparison.Ordinal);
 		var aligned = await client.ApplyLayoutAsync(7, "align-left", new[] { "button1", "label1" }, 0, 0, timeout.Token);
 		Assert.Equal(40, aligned.Components.Single(item => item.Name == "button1").X);
 		Assert.Equal(40, aligned.Components.Single(item => item.Name == "label1").X);

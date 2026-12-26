@@ -2460,7 +2460,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			control.Parent.Controls.SetChildIndex(control, bringToFront ? 0 : control.Parent.Controls.Count - 1);
 			transaction.Commit();
 		}
-		RewriteZOrder(DesignedComponents.NameOf(control.Parent) ?? "", elementId, bringToFront ? 0 : control.Parent.Controls.Count - 1);
+		RewriteZOrder(DesignedComponents.NameOf(control.Parent) ?? "", elementId);
 		return CurrentState(baseVersion);
 	}
 
@@ -3809,47 +3809,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 			root = field.Declaration.Variables.Count > 1 ? root.RemoveNode(name, SyntaxRemoveOptions.KeepNoTrivia)! : DesignerSourceLayout.RemoveMember(root, field);
 		}
 		file.Text = root.ToDesignerSourceText();
-	}
-
-	void RewriteZOrder(string parentId, string elementId, int childIndex)
-	{
-		var file = CurrentDesignerFile();
-		if (IsVisualBasic) { RewriteZOrderVisualBasic(parentId, elementId, childIndex); return; }
-		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-		var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-			.First(item => item.Identifier.ValueText == "InitializeComponent");
-		var oldStatements = initialize.Body!.Statements.Where(statement => {
-			var invocation = statement.DescendantNodes().OfType<InvocationExpressionSyntax>().FirstOrDefault();
-			return invocation?.Expression is MemberAccessExpressionSyntax member
-				&& member.Name.Identifier.ValueText == "SetChildIndex"
-				&& NormalizeTarget(invocation.ArgumentList.Arguments.FirstOrDefault()?.Expression.ToString() ?? "") == elementId;
-		}).ToArray();
-		var body = initialize.Body.RemoveNodes(oldStatements, SyntaxRemoveOptions.KeepNoTrivia)!;
-		var parentExpression = String.IsNullOrEmpty(parentId) || parentId == initialize.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.ValueText
-			? "this" : "this." + parentId;
-		file.Text = root.ReplaceNode(initialize, WithStatementsAtEnd(initialize.WithBody(body),
-			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.SetChildIndex(this.{elementId}, {childIndex});\n"))).ToDesignerSourceText();
-	}
-
-	void RewriteZOrderVisualBasic(string parentId, string elementId, int childIndex)
-	{
-		var file = CurrentDesignerFile();
-		var root = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-		var initialize = root.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>()
-			.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
-				&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
-				&& ms.Identifier.ValueText == "InitializeComponent");
-		var oldStatements = initialize.Statements.Where(statement => {
-			var invocation = statement.DescendantNodes().OfType<VbSyntax.InvocationExpressionSyntax>().FirstOrDefault();
-			return invocation?.Expression is VbSyntax.MemberAccessExpressionSyntax member
-				&& member.Name.Identifier.ValueText == "SetChildIndex"
-				&& NormalizeTarget(invocation.ArgumentList.Arguments.FirstOrDefault() is VbSyntax.SimpleArgumentSyntax first ? first.Expression.ToString() : "") == elementId;
-		}).ToArray();
-		var body = initialize.WithStatements(Vb.SyntaxFactory.List(initialize.Statements.Where(statement => !oldStatements.Contains(statement))));
-		var parentExpression = String.IsNullOrEmpty(parentId) || parentId == initialize.Ancestors().OfType<VbSyntax.ClassBlockSyntax>().First().BlockStatement.Identifier.ValueText
-			? "Me" : "Me." + parentId;
-		body = WithStatementsAtEnd(body, Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.SetChildIndex(Me.{elementId}, {childIndex})"));
-		file.Text = root.ReplaceNode(initialize, body).ToDesignerSourceText();
 	}
 
 	DesignerSourceFileSnapshot CurrentDesignerFile() => current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
