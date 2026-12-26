@@ -163,7 +163,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
             LocalizeToolbarToolTips(VisualTreeHelper.GetChild(element, i));
     }
 
-    DateTime lastEventsRowPressUtc = DateTime.MinValue;
+    int lastEventsRowPressTime;
     string lastEventsRowPressed;
     Point lastEventsRowPressPosition;
     // Half of the rectangle that Windows allows by default for the second press is 2; a hand on a touchpad needs a little more.
@@ -179,14 +179,14 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     {
         // LibreWPF does not reliably populate ClickCount on MouseLeftButtonDown; detect the
         // double click manually by press timing (same pattern as the WinForms design surface).
-        var now = DateTime.UtcNow;
+        var pressTime = ICSharpCode.SharpDevelop.Designer.Surface.SystemDoubleClickTime.TimeOf(e.Timestamp);
         var pressed = EventAt(e.OriginalSource as DependencyObject)?.Descriptor.Name;
         var position = e.GetPosition(propertyGrid);
         var isDoubleClick = pressed != null && pressed == lastEventsRowPressed
-            && now - lastEventsRowPressUtc <= ICSharpCode.SharpDevelop.Designer.Surface.SystemDoubleClickTime.Interval
+            && ICSharpCode.SharpDevelop.Designer.Surface.SystemDoubleClickTime.Covers(lastEventsRowPressTime, pressTime)
             && Math.Abs(position.X - lastEventsRowPressPosition.X) <= DoubleClickDistance
             && Math.Abs(position.Y - lastEventsRowPressPosition.Y) <= DoubleClickDistance;
-        lastEventsRowPressUtc = now;
+        lastEventsRowPressTime = pressTime;
         // A third press does not make a second double click.
         lastEventsRowPressed = isDoubleClick ? null : pressed;
         lastEventsRowPressPosition = position;

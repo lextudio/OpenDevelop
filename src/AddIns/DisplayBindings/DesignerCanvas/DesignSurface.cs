@@ -146,7 +146,7 @@ public class DesignSurface : DesignerCanvas
 	Rect textEditRect;
 	// Manual double-click detection (LibreWPF does not populate ClickCount), within the
 	// system double-click interval (see SystemDoubleClickTime).
-	DateTime lastPressUtc;
+	int? lastPressTime;
 	Point lastPressPosition;
 	// Pointer injection and window deactivation can deliver the matching key-up before the
 	// mouse-up reaches this control. A click's modifier semantics belong to its press, so retain
@@ -2076,11 +2076,11 @@ public class DesignSurface : DesignerCanvas
 			e.Handled = true;
 			return;
 		}
-		var now = DateTime.UtcNow;
-		var isDoubleClick = now - lastPressUtc < SystemDoubleClickTime.Interval
+		var pressTime = SystemDoubleClickTime.TimeOf(e.Timestamp);
+		var isDoubleClick = lastPressTime is { } previous && SystemDoubleClickTime.Covers(previous, pressTime)
 			&& Math.Abs(position.X - lastPressPosition.X) < 8
 			&& Math.Abs(position.Y - lastPressPosition.Y) < 8;
-		lastPressUtc = now;
+		lastPressTime = pressTime;
 		lastPressPosition = position;
 		if (isDoubleClick)
 		{

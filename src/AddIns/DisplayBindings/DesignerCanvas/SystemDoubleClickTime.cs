@@ -18,6 +18,15 @@ static class SystemDoubleClickTime
 	/// the setting is consulted at the first press.</summary>
 	public static TimeSpan Interval => cached ??= Read();
 
+	/// <summary>When a press was made, in milliseconds: the timestamp of its event, or now if that carries none.</summary>
+	public static int TimeOf(int eventTimestamp) => eventTimestamp != 0 ? eventTimestamp : Environment.TickCount;
+
+	/// <summary>Whether two presses, by <see cref="TimeOf"/>, were made close enough together for a double click.
+	/// It must not be the time at which they are handled: the first click selects the element and fills the
+	/// Properties pad, and the second press waits for that. The difference is right across a wrap of the counter.</summary>
+	public static bool Covers(int firstPress, int secondPress)
+		=> unchecked((uint)(secondPress - firstPress)) < Interval.TotalMilliseconds;
+
 	static TimeSpan Read()
 	{
 		try {
