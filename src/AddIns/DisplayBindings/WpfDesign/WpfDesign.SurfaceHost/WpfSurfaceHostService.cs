@@ -230,9 +230,21 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		public DesignerSessionState Update(DesignerDocumentRequest request)
 			=> dispatcher.Dispatch(() => OpenCore(request.Snapshot));
 
+		static readonly bool traceTimes = Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE") == "1";
+
+		/// <summary>With the milliseconds of a clock and those spent in the JIT compiler so far, which tell where a slow machine takes its
+		/// time: the difference to the line before is the step the message names. The Forms designer's host writes the same.</summary>
+		static void Trace(string message)
+		{
+			if (traceTimes)
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: {Environment.TickCount64} ms, {System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds:0} ms compiling: {message}");
+		}
+
 		DesignerSessionState OpenCore(DesignerDocumentSnapshot snapshot)
 		{
+			Trace("open begins");
 			EnsureInitialized();
+			Trace("WPF initialized");
 			EnsureOwnSession(snapshot.SessionId, snapshot.DocumentId);
 			documentId = snapshot.DocumentId;
 			var file = snapshot.Files.FirstOrDefault(item => item.FileName == snapshot.PrimaryFileName)
@@ -257,6 +269,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (typeFinder?.ProjectAssembly == null)
 					Console.Error.WriteLine($"design-host: project assembly unavailable; snapshot path='{projectAssemblyPath}'.");
 				AddGlobalUsingLookups(typeFinder, snapshot);
+				Trace($"{snapshot.ReferencedAssemblyPaths.Count} references loaded");
 				var loadSettings = typeFinder == null ? new XamlLoadSettings() : new XamlLoadSettings { TypeFinder = typeFinder };
 				loadSettings.TypeFinder.CSharpExpressions = snapshot.CSharpExpressions;
 				loadSettings.TypeFinder.XBind = snapshot.XBind;
@@ -273,6 +286,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// down is still required for implicit styles on the design root (see the remarks on
 				// ParseAppResources).
 				InstallApplicationResources(appResources);
+				Trace("application resources read");
 				// The page text is parsed exactly as the IDE sent it. It must never be rewritten here:
 				// XamlDesignContext keeps the parsed XmlDocument as the document model, so anything
 				// spliced into the text (app resources, rewritten pack URIs) was saved back into the
@@ -283,6 +297,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				using var stringReader = new StringReader(xaml);
 				using var xmlReader = ImplicitXamlNamespaceReader.Create(stringReader, snapshot.ImplicitXamlNamespaces);
 				current = new XamlDesignContext(xmlReader, loadSettings);
+				Trace("document parsed");
 				openSnapshot = snapshot;
 				parsedText = xaml;
 				parsedPositionsValid = true;
@@ -5905,9 +5920,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					throw new LayoutFailure(e);
 				}
 			}
+			Trace("layout done");
 			state.Tree = BuildNode(current.RootItem, current.RootItem, "", DesignerLayoutMode.Unknown);
 			state.TrayComponents = BuildTrayComponents(state.Tree);
+			Trace("element tree built");
 			state.Render = Render(current.RootItem.View as FrameworkElement, state.Tree);
+			Trace("picture drawn");
 			state.WindowChrome = DescribeWindowChrome(current.RootItem);
 			#if !MICROSOFT_WPF
 			// A temporary frame is no problem to report: the real one replaces it.

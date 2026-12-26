@@ -159,6 +159,10 @@ line is written *before* the blocking call. If the designer hangs, the Output pa
 therefore names the exact stage; restart with `OPENDEVELOP_WPF_GPU_RENDER=0` to force the bounded
 software fallback frame (`0`/`false`/`off`/`no` all disable it).
 
+With `OPENDEVELOP_DESIGNER_TRACE=1` the host also writes a line after each step of opening a document (references, application
+resources, parsing, layout, element tree, picture) with a clock in milliseconds and the time the JIT compiler has used so far.
+A host that is still computing is waited for up to five minutes, as in the Windows Forms designer.
+
 ## Current Baseline
 
 | Component | Location | Current Status |

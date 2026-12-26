@@ -569,6 +569,8 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 		/// <summary>The first document of a host loads the framework and the project's assemblies and brings up the GPU. That
 		/// took up to 28 s on a machine with two processors, so the limit of an ordinary operation ended hosts that worked.</summary>
 		public override TimeSpan OpenTimeout => TimeSpan.FromMinutes(2);
+		/// <summary>A host that is still computing on a slow machine is waited for beyond those limits, as in the Forms designer.</summary>
+		protected override TimeSpan BusyLimit => TimeSpan.FromMinutes(5);
 
 		public Connection(string hostDllPath, TimeSpan? operationTimeout) : base(operationTimeout) => this.hostDllPath = hostDllPath;
 		public Task StartConnectionAsync(CancellationToken token) => StartAsync(token);

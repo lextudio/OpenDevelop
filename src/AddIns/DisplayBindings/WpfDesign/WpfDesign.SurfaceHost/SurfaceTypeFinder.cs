@@ -133,9 +133,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		/// <summary>WPF and what it is built on. The output of a project that brings its own WPF has copies of them; loaded a second
 		/// time, their types are not the ones that this process works with, and a control's template fails with "Storyboard is not a
-		/// valid value for property Storyboard".</summary>
+		/// valid value for property Storyboard". The assemblies of .NET itself are taken by their file names: to load them all just for
+		/// their names took two of the five seconds that the first page needs after a cold start.</summary>
 		static readonly Lazy<HashSet<string>> WpfAssemblies = new Lazy<HashSet<string>>(() => {
-			var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var names = new HashSet<string>(DotNetAssemblies(), StringComparer.OrdinalIgnoreCase);
 			var open = new Stack<Assembly>();
 			open.Push(typeof(System.Windows.FrameworkElement).Assembly);
 			while (open.TryPop(out var assembly))
@@ -144,6 +145,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					continue;
 				foreach (var reference in assembly.GetReferencedAssemblies())
 				{
+					if (names.Contains(reference.Name!))
+						continue;
 					try
 					{
 						open.Push(Assembly.Load(reference));
@@ -156,6 +159,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 			return names;
 		});
+
+		/// <summary>The names of the assemblies in the folder of the .NET runtime; none when the runtime has no folder of its own.</summary>
+		static IEnumerable<string> DotNetAssemblies()
+		{
+			var folder = Path.GetDirectoryName(typeof(object).Assembly.Location);
+			if (string.IsNullOrEmpty(folder) || folder == Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)
+				|| AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is not string files)
+				return Array.Empty<string>();
+			return files.Split(Path.PathSeparator).Where(file => Path.GetDirectoryName(file) == folder).Select(file => Path.GetFileNameWithoutExtension(file)!);
+		}
 
 		// Assembly.LoadFrom keeps the file open for as long as this process lives, and this host is
 		// deliberately long-lived: SharedDesignerHostPool reuses it across documents and even across
