@@ -1,0 +1,150 @@
+using ICSharpCode.FormsDesigner.OutOfProcess;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using Xunit;
+
+namespace ICSharpCode.FormsDesigner.Host.Tests;
+
+/// <summary>Handlers in every form that Visual Studio and this designer write: read, opened, changed and cleared.</summary>
+public sealed class EventHandlerTests
+{
+	const string CSharpHandler = "\nprivate void Pressed(object sender, System.EventArgs e)\n{\n}\n";
+	static string BasicHandler(string handles) => "\nPrivate Sub Pressed(sender As Object, e As System.EventArgs)" + handles + "\nEnd Sub\n";
+
+	/// <summary>Form1 with button1 and button2. A class Helper stands before the form's own in the user's file.</summary>
+	static DesignerDocumentSnapshot Snapshot(bool vb, string members = "", string hookup = "", bool oneFile = false)
+	{
+		var (me, end, create) = vb ? ("Me", "", "New") : ("this", ";", "new");
+		var body = string.Concat(new[] { "button1", "button2" }.Select(name => $"{me}.{name} = {create} System.Windows.Forms.Button(){end}\n{me}.{name}.Size = {create} System.Drawing.Size(75, 23){end}\n{me}.Controls.Add({me}.{name}){end}\n"))
+			+ (hookup.Length == 0 ? "" : hookup + end + "\n");
+		var method = vb ? "Private Sub InitializeComponent()\n" + body + "End Sub\nFriend WithEvents button1 As System.Windows.Forms.Button\nFriend WithEvents button2 As System.Windows.Forms.Button\n"
+			: "private void InitializeComponent()\n{\n" + body + "}\nprivate System.Windows.Forms.Button button1;\nprivate System.Windows.Forms.Button button2;\n";
+		string Type(string content) => vb ? "Partial Class Form1\nInherits System.Windows.Forms.Form\n" + content + "End Class\n" : "partial class Form1 : System.Windows.Forms.Form\n{\n" + content + "}\n";
+		var helper = vb ? "Class Helper\nEnd Class\n" : "class Helper\n{\n}\n";
+		var extension = vb ? ".vb" : ".cs";
+		var designer = "/project/Form1" + (oneFile ? "" : ".Designer") + extension;
+		var snapshot = new DesignerDocumentSnapshot { Version = 1, PrimaryFileName = "/project/Form1" + extension, DesignerFileName = designer };
+		if (!oneFile) snapshot.Files.Add(new() { FileName = "/project/Form1" + extension, Kind = "Source", Text = helper + Type(members) });
+		snapshot.Files.Add(new() { FileName = designer, Kind = "Designer", Text = oneFile ? helper + Type(members + method) : Type(method) });
+		return snapshot;
+	}
+
+	static async Task<FormsDesignerHostClient> OpenAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellation)
+	{
+		var client = await FormsDesignerHostClient.StartAsync("", "", cancellation, FormsDesignerHostClientTests.HostDll());
+		var state = await client.OpenAsync(snapshot, cancellation);
+		Assert.True(state.Accepted, state.Error);
+		return client;
+	}
+
+	static string Handler(DesignerSessionState state, string component, string name) => state.Components.Single(item => item.Name == component).Events.Single(item => item.Name == name).Handler;
+
+	static async Task<(string Code, string Designer)> TextsAsync(FormsDesignerHostClient client, CancellationToken cancellation)
+	{
+		var files = (await client.FlushAsync(1, cancellation)).Files;
+		return (files.SingleOrDefault(file => file.Kind == "Source")?.Text ?? "", files.Single(file => file.Kind == "Designer").Text);
+	}
+
+	/// <summary>The texts as the host returns them when nothing changed: without "this." in InitializeComponent.</summary>
+	static (string Code, string Designer) Unchanged(DesignerDocumentSnapshot snapshot)
+		=> (snapshot.Files[0].Text, snapshot.Files[1].Text.Replace("this.", "").Replace("Me.", ""));
+
+	static int Count(string text, string part) => text.Split(part).Length - 1;
+
+	[Theory]
+	[InlineData(false, "this.button1.Click += new System.EventHandler(this.Pressed)")]
+	[InlineData(false, "this.button1.Click += this.Pressed")]
+	[InlineData(false, "button1.Click += Pressed")]
+	[InlineData(true, "AddHandler Me.button1.Click, AddressOf Me.Pressed")]
+	[InlineData(true, "AddHandler Button1.Click, AddressOf Pressed")]
+	[InlineData(true, "AddHandler Me.button1.Click, New System.EventHandler(AddressOf Me.Pressed)")]
+	public async Task AHookup_IsRead_KeptAndChanged(bool vb, string hookup)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb, vb ? BasicHandler("") : CSharpHandler, hookup);
+		var unchanged = Unchanged(snapshot);
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		var state = await client.ActivateDefaultEventAsync(1, "button1", timeout.Token);
+		Assert.Equal("Pressed", Handler(state, "button1", "Click"));
+		var texts = await TextsAsync(client, timeout.Token);
+		Assert.Equal(unchanged, texts);
+
+		await client.SetEventAsync(1, "button1", "Click", "Other", timeout.Token);
+		await client.ActivateDefaultEventAsync(1, "button1", timeout.Token);
+		texts = await TextsAsync(client, timeout.Token);
+		Assert.Equal(1, Count(texts.Code, vb ? "Sub Other(" : "void Other("));
+		Assert.Equal(1, Count(texts.Designer, "Other"));
+		Assert.Equal(hookup.Contains("EventHandler"), texts.Designer.Contains("EventHandler"));
+		// Not in the class before the form's.
+		Assert.True(texts.Code.IndexOf("Other", StringComparison.Ordinal) > texts.Code.IndexOf("Class Form1", StringComparison.OrdinalIgnoreCase));
+
+		Assert.Equal("", Handler(await client.SetEventAsync(1, "button1", "Click", "", timeout.Token), "button1", "Click"));
+		Assert.DoesNotContain(".Click", (await TextsAsync(client, timeout.Token)).Designer);
+	}
+
+	[Fact]
+	public async Task AHandlesClause_IsRead_ChangedAndCleared()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(true, BasicHandler(" Handles Button1.Click, button2.Click, MyBase.Load"));
+		var unchanged = Unchanged(snapshot);
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		foreach (var element in new[] { "button1", "button2", "Form1" }) {
+			var state = await client.ActivateDefaultEventAsync(1, element, timeout.Token);
+			Assert.Equal("Pressed", Handler(state, element, element == "Form1" ? "Load" : "Click"));
+		}
+		var texts = await TextsAsync(client, timeout.Token);
+		Assert.Equal(unchanged, texts);
+
+		await client.SetEventAsync(1, "button2", "Click", "Other", timeout.Token);
+		texts = await TextsAsync(client, timeout.Token);
+		Assert.Contains("e As System.EventArgs) Handles Button1.Click, MyBase.Load\n", texts.Code);
+		Assert.Contains("Private Sub Other(sender As System.Object, e As System.EventArgs) Handles button2.Click", texts.Code);
+		Assert.DoesNotContain("AddHandler", texts.Designer);
+
+		var back = await client.SetEventAsync(1, "button2", "Click", "pressed", timeout.Token);
+		Assert.Equal("Pressed", Handler(back, "button2", "Click"));
+		await client.SetEventAsync(1, "Form1", "Load", "", timeout.Token);
+		texts = await TextsAsync(client, timeout.Token);
+		Assert.Contains("e As System.EventArgs) Handles Button1.Click, button2.Click\n", texts.Code);
+		Assert.Contains("Private Sub Other(sender As System.Object, e As System.EventArgs)" + Environment.NewLine, texts.Code.ReplaceLineEndings());
+	}
+
+	[Fact]
+	public async Task ADeletedControl_LeavesTheHandlesClauses()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await OpenAsync(Snapshot(true, BasicHandler(" Handles Button1.Click, button2.Click")), timeout.Token);
+		Assert.True((await client.DeleteElementsAsync(1, ["button1"], timeout.Token)).Accepted);
+		Assert.Contains("e As System.EventArgs) Handles button2.Click\n", (await TextsAsync(client, timeout.Token)).Code);
+		Assert.True((await client.DeleteElementsAsync(1, ["button2"], timeout.Token)).Accepted);
+		Assert.Contains("e As System.EventArgs)\n", (await TextsAsync(client, timeout.Token)).Code);
+	}
+
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AFormInOneFile_GetsTheMethodToo(bool vb)
+	{
+		var constructor = vb ? "Dim title As String\nPublic Sub New(title As String)\nMe.title = title\nEnd Sub\n" : "string title;\npublic Form1(string title)\n{\nthis.title = title;\n}\n";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await OpenAsync(Snapshot(vb, constructor, oneFile: true), timeout.Token);
+		await client.ActivateDefaultEventAsync(1, "button1", timeout.Token);
+		await client.ActivateDefaultEventAsync(1, "button1", timeout.Token);
+		var text = (await TextsAsync(client, timeout.Token)).Designer;
+		Assert.Equal(1, Count(text, vb ? "Sub button1_Click(" : "void button1_Click("));
+		Assert.Equal(1, Count(text, vb ? "AddHandler" : ".Click +="));
+		Assert.Contains(constructor, text);
+	}
+
+	[Theory]
+	[InlineData(false, "this.button1.Click += (sender, e) => Close()")]
+	[InlineData(true, "AddHandler Me.button1.Click, Sub() Close()")]
+	public async Task CodeThatIsNoMethodName_IsNeverWrittenAsOne(bool vb, string hookup)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb, "", hookup);
+		var unchanged = Unchanged(snapshot);
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		Assert.False((await client.ActivateDefaultEventAsync(1, "button1", timeout.Token)).Accepted);
+		await Assert.ThrowsAnyAsync<Exception>(() => client.SetEventAsync(1, "button1", "Click", "AddressOf Pressed", timeout.Token));
+		Assert.Equal(unchanged, await TextsAsync(client, timeout.Token));
+	}
+}

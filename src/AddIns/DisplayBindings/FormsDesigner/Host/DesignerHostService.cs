@@ -135,12 +135,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (current is null || current.Version != baseVersion)
 			throw new InvalidOperationException("Cannot flush a stale or unopened document baseVersion.");
 		foreach (var file in current.Files.Where(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))) {
+			// Only there: a form in one file also has the user's code, where "this.name = name" needs its "this".
 			if (IsVisualBasic) {
-				var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-				file.Text = new MeQualifierRewriter().Visit(vbRoot)!.ToFullString();
+				var vbRoot = Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
+				if (InitializeComponentOfVisualBasic(vbRoot) is { } vbMethod)
+					file.Text = vbRoot.ReplaceNode(vbMethod, new MeQualifierRewriter().Visit(vbMethod)!).ToFullString();
 			} else {
-				var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-				file.Text = new ThisQualifierRewriter().Visit(root)!.ToFullString();
+				var root = CSharpSyntaxTree.ParseText(file.Text).GetRoot();
+				if (InitializeComponentOf(root) is { } method)
+					file.Text = root.ReplaceNode(method, new ThisQualifierRewriter().Visit(method)!).ToFullString();
 			}
 		}
 		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion,
@@ -638,8 +641,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				ordered.Add(name);
 			}
 		}
-		var designerFile = CurrentDesignerFile();
-		var originalSource = designerFile.Text;
+		var originalSources = current!.Files.Select(file => file.Text).ToArray();
 		try {
 			foreach (var name in removedNames)
 				RewriteDeletedComponent(name);
@@ -656,7 +658,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				: $"this.{elementId}.{collectionMember}.AddRange(new {collectionElementType}[] {{ {string.Join(", ", ordered.Select(name => "this." + name))} }});");
 			CreateDesignSurface(current!);
 		} catch (Exception exception) {
-			designerFile.Text = originalSource;
+			for (int i = 0; i < originalSources.Length; i++)
+				current.Files[i].Text = originalSources[i];
 			try {
 				CreateDesignSurface(current!);
 			} catch (Exception recoveryException) {
@@ -876,7 +879,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			throw new ArgumentException("Invalid item source index.", nameof(items));
 		var texts = items.Select(entry => entry.Text ?? "").ToList();
 		var designerFile = CurrentDesignerFile();
-		var originalSource = designerFile.Text;
+		var originalSources = current!.Files.Select(file => file.Text).ToArray();
 		if (!RemoveItemLocals(elementId, "Items", "ListViewItem", CarriedListViewItemSettings, out var unsupported))
 			throw new InvalidOperationException($"{elementId}.Items sets {unsupported} on an item, which the list editor cannot carry through; edit it in the source.");
 		try {
@@ -885,7 +888,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				: $"this.{elementId}.Items.AddRange(new System.Windows.Forms.ListViewItem[] {{ {string.Join(", ", texts.Select(text => ListViewItemSource(text, false)))} }});");
 			CreateDesignSurface(current!);
 		} catch (Exception exception) {
-			designerFile.Text = originalSource;
+			for (int i = 0; i < originalSources.Length; i++)
+				current.Files[i].Text = originalSources[i];
 			try {
 				CreateDesignSurface(current!);
 			} catch (Exception recoveryException) {
@@ -943,8 +947,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				ordered.Add(name);
 			}
 		}
-		var designerFile = CurrentDesignerFile();
-		var originalSource = designerFile.Text;
+		var originalSources = current!.Files.Select(file => file.Text).ToArray();
 		try {
 			foreach (var name in removedNames)
 				RewriteDeletedComponent(name);
@@ -959,7 +962,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				: $"this.{elementId}.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {{ {string.Join(", ", ordered.Select(name => "this." + name))} }});");
 			CreateDesignSurface(current!);
 		} catch (Exception exception) {
-			designerFile.Text = originalSource;
+			for (int i = 0; i < originalSources.Length; i++)
+				current.Files[i].Text = originalSources[i];
 			try {
 				CreateDesignSurface(current!);
 			} catch (Exception recoveryException) {
@@ -2172,7 +2176,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (descriptor == null)
 			return Rejected(baseVersion, $"{elementId} has no default event.");
 		var existing = DescribeEvents(component, BuildEventHandlerIndex()).FirstOrDefault(item => item.Name == descriptor.Name)?.Handler;
-		RewriteEvent(elementId, descriptor, String.IsNullOrEmpty(existing) ? elementId + "_" + descriptor.Name : existing);
+		if (!String.IsNullOrEmpty(existing) && !IsValidIdentifier(existing))
+			return Rejected(baseVersion, $"{elementId}.{descriptor.Name} is connected with code that is not a method of the form: {existing}");
+		RewriteEvent(elementId, descriptor, String.IsNullOrEmpty(existing) ? elementId.Replace('.', '_') + "_" + descriptor.Name : existing);
 		var state = CurrentState(baseVersion);
 		state.ActivatedEvent = descriptor.Name;
 		return state;
@@ -2325,8 +2331,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.Where(name => !String.IsNullOrEmpty(name))
 			.OrderByDescending(name => ComponentDepth(selected.TryGetValue(name!, out var component) ? component : host.Container.Components[name!]))
 			.ToArray();
-		var designerFile = CurrentDesignerFile();
-		var originalSource = designerFile.Text;
+		var originalSources = current!.Files.Select(file => file.Text).ToArray();
 		try {
 			using (var transaction = host.CreateTransaction("Delete " + String.Join(", ", roots.Select(component => component.Site?.Name)))) {
 				foreach (var component in roots)
@@ -2340,7 +2345,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// DestroyComponent transactions are not proven to restore all nested Control and
 			// ToolStrip state on every backend. Restore the source first, then rebuild from that
 			// authority rather than returning a rejection backed by a partially deleted live tree.
-			designerFile.Text = originalSource;
+			for (int i = 0; i < originalSources.Length; i++)
+				current.Files[i].Text = originalSources[i];
 			try {
 				CreateDesignSurface(current!);
 			} catch (Exception recoveryException) {
@@ -3388,108 +3394,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 		_ => Vb.SyntaxFactory.ParseExpression(InstanceSource(value, "New", item => SerializeValueVisualBasic(item).ToString()))
 	};
 
-	void RewriteEvent(string elementId, EventDescriptor descriptor, string handlerName)
-	{
-		if (IsVisualBasic) { RewriteEventVisualBasic(elementId, descriptor, handlerName); return; }
-		var designerFile = CurrentDesignerFile();
-		var root = CSharpSyntaxTree.ParseText(designerFile.Text).GetCompilationUnitRoot();
-		var target = elementId + "." + descriptor.Name;
-		var isRootComponent = elementId == GetHost().RootComponent?.Site?.Name;
-		var existing = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-			.FirstOrDefault(item => item.IsKind(SyntaxKind.AddAssignmentExpression)
-				&& EventTargetMatches(NormalizeTarget(item.Left.ToString()), target, descriptor.Name, isRootComponent));
-		if (String.IsNullOrEmpty(handlerName)) {
-			if (existing?.Parent is StatementSyntax statement)
-				designerFile.Text = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
-			return;
-		}
-		var handlerExpression = SyntaxFactory.ParseExpression(handlerName);
-		if (existing != null)
-			root = root.ReplaceNode(existing.Right, handlerExpression.WithTriviaFrom(existing.Right));
-		else {
-			var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-				.First(item => item.Identifier.ValueText == "InitializeComponent");
-			var sourceTarget = isRootComponent ? "this." + descriptor.Name : "this." + target;
-			var statement = SyntaxFactory.ParseStatement($"{sourceTarget} += {handlerName};\n");
-			root = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(statement)));
-		}
-		designerFile.Text = root.ToDesignerSourceText();
-
-		var primaryFile = current!.Files.FirstOrDefault(item => item.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase));
-		if (primaryFile == null) return;
-		var primaryRoot = CSharpSyntaxTree.ParseText(primaryFile.Text).GetCompilationUnitRoot();
-		if (primaryRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(item => item.Identifier.ValueText == handlerName)) return;
-		var declaration = primaryRoot.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault();
-		if (declaration == null) return;
-		var invoke = descriptor.EventType?.GetMethod("Invoke");
-		if (invoke != null && InheritedForm.HasHandler(GetHost().RootComponent.GetType(), projectAssembly, declaration.Identifier.ValueText, handlerName, invoke, visualBasic: false)) return;
-		var parameters = invoke?.GetParameters() ?? [];
-		var parameterList = String.Join(", ", parameters.Select((parameter, index) =>
-			(parameter.ParameterType.FullName ?? parameter.ParameterType.Name) + " " + (parameter.Name ?? "arg" + index)));
-		var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
-			$"private void {handlerName}({parameterList}) {{\n}}\n")!;
-		primaryFile.Text = primaryRoot.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, method, blankLineBefore: true)).ToFullString();
-	}
-
-	void RewriteEventVisualBasic(string elementId, EventDescriptor descriptor, string handlerName)
-	{
-		var designerFile = CurrentDesignerFile();
-		var root = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(designerFile.Text).GetRoot();
-		var target = elementId + "." + descriptor.Name;
-		var isRootComponent = elementId == GetHost().RootComponent?.Site?.Name;
-		var existing = root.DescendantNodes().OfType<VbSyntax.AddRemoveHandlerStatementSyntax>()
-			.FirstOrDefault(item => item.IsKind(Vb.SyntaxKind.AddHandlerStatement)
-				&& EventTargetMatches(NormalizeTarget(item.EventExpression.ToString()), target, descriptor.Name, isRootComponent));
-		if (String.IsNullOrEmpty(handlerName)) {
-			if (existing != null)
-				designerFile.Text = root.RemoveNode(existing, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
-			return;
-		}
-		if (existing != null) {
-			var handlerExpression = Vb.SyntaxFactory.AddressOfExpression(
-				Vb.SyntaxFactory.ParseExpression("Me." + handlerName));
-			designerFile.Text = root.ReplaceNode(existing.DelegateExpression, handlerExpression.WithTriviaFrom(existing.DelegateExpression))
-				.ToDesignerSourceText();
-		} else {
-			var initialize = root.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>()
-				.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
-				&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
-				&& ms.Identifier.ValueText == "InitializeComponent");
-			var sourceTarget = isRootComponent ? "Me." + descriptor.Name : "Me." + target;
-			var statement = Vb.SyntaxFactory.ParseExecutableStatement($"AddHandler {sourceTarget}, AddressOf Me.{handlerName}");
-			designerFile.Text = root.ReplaceNode(initialize, initialize.WithStatements(initialize.Statements.Add(statement)))
-				.ToDesignerSourceText();
-		}
-
-		var primaryFile = current!.Files.FirstOrDefault(item => item.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase));
-		if (primaryFile == null) return;
-		var primaryRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(primaryFile.Text).GetRoot();
-		if (primaryRoot.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>().Any(item =>
-			item.BlockStatement is VbSyntax.MethodStatementSyntax ms
-			&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
-			&& ms.Identifier.ValueText == handlerName)) return;
-		var declaration = primaryRoot.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().FirstOrDefault();
-		if (declaration == null) return;
-		var invoke = descriptor.EventType?.GetMethod("Invoke");
-		if (invoke != null && InheritedForm.HasHandler(GetHost().RootComponent.GetType(), projectAssembly, declaration.ClassStatement.Identifier.ValueText, handlerName, invoke, visualBasic: true)) return;
-		var parameters = invoke?.GetParameters() ?? [];
-		// VB's NormalizeWhitespace round-trips "name As Type" parameter lists cleanly, while a
-		// bare "Type name" list gets "System . Object" spacing artifacts.
-		var parameterList = String.Join(", ", parameters.Select((parameter, index) =>
-			(parameter.Name ?? "arg" + index) + " As " + (parameter.ParameterType.FullName ?? parameter.ParameterType.Name)));
-		var member = ParseMemberMethod($"Private Sub {handlerName}({parameterList})\nEnd Sub");
-		primaryFile.Text = primaryRoot.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, member, blankLineBefore: true))
-			.ToFullString();
-	}
-
-	/// <summary>Parses a single VB member declaration through a dummy partial class; the
-	/// VisualBasic SyntaxFactory has no ParseMemberDeclaration equivalent.</summary>
-	static VbSyntax.MethodBlockSyntax ParseMemberMethod(string text)
-	{
-		var unit = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText("Partial Class Dummy\n" + text + "\nEnd Class").GetRoot();
-		return unit.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>().First();
-	}
-
 	readonly Dictionary<string, string> typeIconCache = new(StringComparer.Ordinal);
 
 	/// <summary>Real WinForms toolbox icon for a CLR type - the same embedded-resource lookup
@@ -3774,6 +3678,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	void RewriteDeletedComponent(string elementId)
 	{
+		RemoveHandledEventsOf(elementId);
 		var file = CurrentDesignerFile();
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
@@ -4656,58 +4561,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Children = children
 		};
 	}
-
-	/// <summary>Parses the current designer file once and indexes every "target.Event" (or bare
-	/// root-shorthand "Event") handler assignment it contains, so <see cref="DescribeEvents"/>
-	/// can do an O(1) lookup per event instead of re-parsing the file and re-walking its whole
-	/// syntax tree for EVERY browsable event of EVERY component - the same
-	/// O(components x events x fileSize) blowup <see cref="BuildAssignedTargetIndex"/> fixes for
-	/// properties, just worse here because the old code didn't even hoist the parse out of the
-	/// per-event closure.</summary>
-	Dictionary<string, string> BuildEventHandlerIndex()
-	{
-		var handlers = new Dictionary<string, string>(StringComparer.Ordinal);
-		if (IsVisualBasic) {
-			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(CurrentDesignerFile().Text).GetRoot();
-			foreach (var statement in vbRoot.DescendantNodes().OfType<VbSyntax.AddRemoveHandlerStatementSyntax>()) {
-				if (!statement.IsKind(Vb.SyntaxKind.AddHandlerStatement)) continue;
-				var key = NormalizeTarget(statement.EventExpression.ToString());
-				if (handlers.ContainsKey(key)) continue;
-				var handler = statement.DelegateExpression.ToString();
-				if (handler.StartsWith("AddressOf Me.", StringComparison.Ordinal)) handler = handler["AddressOf ".Length..];
-				if (handler.StartsWith("Me.", StringComparison.Ordinal)) handler = handler[3..];
-				handlers[key] = handler;
-			}
-		} else {
-			var root = CSharpSyntaxTree.ParseText(CurrentDesignerFile().Text).GetCompilationUnitRoot();
-			foreach (var assignment in root.DescendantNodes().OfType<AssignmentExpressionSyntax>()) {
-				if (!assignment.IsKind(SyntaxKind.AddAssignmentExpression)) continue;
-				var key = NormalizeTarget(assignment.Left.ToString());
-				if (handlers.ContainsKey(key)) continue;
-				var handler = assignment.Right.ToString();
-				if (handler.StartsWith("this.", StringComparison.Ordinal)) handler = handler[5..];
-				handlers[key] = handler;
-			}
-		}
-		return handlers;
-	}
-
-	List<DesignerEventInfo> DescribeEvents(IComponent component, Dictionary<string, string> handlerIndex)
-	{
-		// The root form is conventionally emitted as "this.Load += ..." rather
-		// than "Form1.Load += ...".  A component's site name is still Form1,
-		// so accept the root shorthand as well as the normal component target.
-		var isRootComponent = ReferenceEquals(component, GetHost().RootComponent);
-		return TypeDescriptor.GetEvents(component).Cast<EventDescriptor>().Where(item => item.IsBrowsable).Select(item => {
-			var target = (component.Site?.Name ?? "") + "." + item.Name;
-			var handler = handlerIndex.TryGetValue(target, out var direct) ? direct
-				: isRootComponent && handlerIndex.TryGetValue(item.Name, out var bare) ? bare : "";
-			return new DesignerEventInfo { Name = item.Name, Category = item.Category ?? "Action", HandlerTypeName = item.EventType?.FullName ?? item.EventType?.Name ?? "", Handler = handler };
-		}).ToList();
-	}
-
-	static bool EventTargetMatches(string normalizedTarget, string componentTarget, string eventName, bool isRootComponent)
-		=> normalizedTarget == componentTarget || (isRootComponent && normalizedTarget == eventName);
 
 	/// <summary>Parses the current designer file once and indexes every "target.Property"
 	/// assignment it contains, so <see cref="DescribeProperties"/> can do an O(1) lookup per
