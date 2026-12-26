@@ -5398,6 +5398,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Panel) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+		} else if (control is MonthCalendar) {
+			DesignerControlPainter.PaintItself(control, graphics, bounds);
+			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+		} else if (control is ListBox { MultiColumn: true, DrawMode: DrawMode.Normal } && DesignerControlPainter.PaintItself(control, graphics, bounds)) {
+			// With its columns. An owner-drawn list would stay empty, as the code that draws it does not run here.
 		} else if (control is ListBox listBox) {
 			graphics.FillRectangle(background, bounds);
 			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);

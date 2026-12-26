@@ -245,6 +245,26 @@ public sealed class ImageDrawingTests
 #endif
 	}
 
+	[Fact]
+	public async Task ACalendarAndAListWithColumns_DrawThemselves()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		const string red = "ForeColor = System.Drawing.Color.Red", bold = "Font = new System.Drawing.Font(\"Arial\", 14F, System.Drawing.FontStyle.Bold)";
+		var items = "Items.AddRange(new object[] { " + String.Join(", ", Enumerable.Repeat("\"MMM\"", 8)) + " })";
+		var frame = await OpenAsync(client, Control("MonthCalendar", "calendar", 10, 10, 227, 162, red)
+			+ Control("ListBox", "columns", 10, 200, 180, 60, red, bold, "MultiColumn = true", "ColumnWidth = 60", items)
+			+ Control("ListBox", "single", 200, 200, 180, 60, red, bold, items), "", timeout.Token);
+
+		var (calendar, columns, single) = (frame.Area("calendar", true), frame.Area("columns", true), frame.Area("single", true));
+#if !MICROSOFT_FORMS_DESIGNER_HOST // Visual styles have their own colours for a calendar.
+		// Rows and columns of days fill it.
+		Assert.True(calendar is { Count: > 100, X: < 60, Right: > 150, Y: < 80, Bottom: > 100 }, calendar.ToString());
+#endif
+		Assert.True(columns is { Count: > 50, Right: > 120 }, columns.ToString());
+		Assert.True(single is { Count: > 50, Right: < 70 }, single.ToString());
+	}
+
 	/// <summary>An ImageList with the red and blue image at 16 x 16, and its entry in the resources.</summary>
 	static async Task<(string Body, string Resource)> ImagesAsync(FormsDesignerHostClient client, CancellationToken token)
 	{

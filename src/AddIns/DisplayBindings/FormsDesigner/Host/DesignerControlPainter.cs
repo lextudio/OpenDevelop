@@ -63,6 +63,29 @@ static class DesignerControlPainter
 		_ => ContentAlignment.MiddleLeft
 	};
 
+	/// <summary>Reaches the protected OnPaint of another control.</summary>
+	sealed class Painter : Control
+	{
+		public void Paint(Control control, PaintEventArgs e) => InvokePaint(control, e);
+	}
+
+	static Painter? painter;
+
+	/// <summary>Lets a control draw itself, as in the running program. False when its code fails; what it drew until then stays.</summary>
+	public static bool PaintItself(Control control, Graphics graphics, Rectangle bounds)
+	{
+		var state = graphics.Save();
+		try {
+			using var e = new PaintEventArgs(graphics, bounds);
+			(painter ??= new Painter()).Paint(control, e);
+			return true;
+		} catch (Exception) {
+			return false;
+		} finally {
+			graphics.Restore(state);
+		}
+	}
+
 	static void Frame(Graphics graphics, Pen border, Rectangle bounds)
 		=> graphics.DrawRectangle(border, bounds.X, bounds.Y, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 
