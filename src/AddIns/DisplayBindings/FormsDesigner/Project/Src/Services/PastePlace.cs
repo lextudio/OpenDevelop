@@ -42,6 +42,14 @@ namespace ICSharpCode.FormsDesigner.Services
 			return components.Any(one => one.Name == item.Parent) ? item.Parent : null;
 		}
 
+		/// <summary>Whether a new control is brought to the front of its container. In a panel that arranges its controls the order is their
+		/// place, pages come one after the other, and a ContextMenuStrip is a control in no container.</summary>
+		public static bool ComesInFront(DesignerSessionState state, string name)
+			=> state.Components.FirstOrDefault(component => component.Name == name) is { IsControl: true, Parent: { Length: > 0 } parent }
+				&& !FormsDropContainer.IsPanelOfAnother(name)
+				&& state.Components.FirstOrDefault(component => component.Name == parent)?.Type
+					is not (null or "System.Windows.Forms.FlowLayoutPanel" or "System.Windows.Forms.TableLayoutPanel" or "System.Windows.Forms.TabControl");
+
 		/// <summary>How far the copied controls move together: into the room of the container, and a little further while another control
 		/// has the same place.</summary>
 		public static (int X, int Y) Offset(DesignerSessionState state, IReadOnlyList<CopiedComponent> controls, string container)

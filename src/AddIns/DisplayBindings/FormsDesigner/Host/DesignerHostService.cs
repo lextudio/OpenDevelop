@@ -2263,6 +2263,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				table!.Controls.Add(control, place.Column, place.Row);
 			else
 				parent.Controls.Add(control);
+			parent.Controls.SetChildIndex(control, PlaceOfNew(parent, control));
 			transaction.Commit();
 		}
 		if (parent is TableLayoutPanel or FlowLayoutPanel)
@@ -3634,15 +3635,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var className = method.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.ValueText;
 		var parentExpression = parentId == className
 			? "this" : "this." + parentId;
-		var statements = new[] {
-			SyntaxFactory.ParseStatement($"this.{elementId} = new {type.FullName}();\n"),
+		var creation = SyntaxFactory.ParseStatement($"this.{elementId} = new {type.FullName}();\n");
+		var values = new[] {
 			SyntaxFactory.ParseStatement($"this.{elementId}.Location = new System.Drawing.Point({x}, {y});\n"),
 			// Controls.Find and accessibility tools know a control by this name, as in what Visual Studio writes.
 			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
-			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n"),
-			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId}{CellArguments(cell)});\n")
+			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n")
 		};
-		var updatedMethod = WithStatementsAtEnd(method, statements);
+		var add = SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId}{CellArguments(cell)});\n");
+		var updatedMethod = WithNewControl(method, parentId, elementId, creation, values, add);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
 		var field = (FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!;
@@ -3664,14 +3665,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 				&& ms.Identifier.ValueText == "InitializeComponent");
 		var className = method.Ancestors().OfType<VbSyntax.ClassBlockSyntax>().First().BlockStatement.Identifier.ValueText;
 		var parentExpression = parentId == className ? "Me" : "Me." + parentId;
-		var statements = new[] {
-			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId} = New {type.FullName}()"),
+		var creation = Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId} = New {type.FullName}()");
+		var values = new[] {
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Location = New System.Drawing.Point({x}, {y})"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
-			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})"),
-			Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId}{CellArguments(cell)})")
+			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})")
 		};
-		var updatedMethod = WithStatementsAtEnd(method, statements);
+		var add = Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId}{CellArguments(cell)})");
+		var updatedMethod = WithNewControl(method, parentId, elementId, creation, values, add);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == className);
 		var field = ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}");

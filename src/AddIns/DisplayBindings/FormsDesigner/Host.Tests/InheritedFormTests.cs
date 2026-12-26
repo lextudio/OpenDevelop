@@ -218,6 +218,23 @@ public sealed class InheritedFormTests
 		Assert.Equal("okButton", (await client.UpdateAsync(snapshot, timeout.Token)).Tree!.Children[0].Name);
 	}
 
+	/// <summary>A new control comes in front of the inherited ones, which only SetChildIndex can say.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ANewControl_ComesInFrontOfTheInheritedOnes(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var snapshot = Snapshot(vb, Fixture + ".BaseForm");
+		await client.OpenAsync(snapshot, timeout.Token);
+		var state = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "Label" }, "label9", 5, 5, cancellationToken: timeout.Token);
+		Assert.Equal("label9", state.Tree!.Children[0].Name);
+		var file = snapshot.Files.Single(item => item.Kind == "Designer");
+		file.Text = (await client.FlushAsync(1, timeout.Token)).Files.Single(item => item.Kind == "Designer").Text;
+		Assert.Contains("Controls.SetChildIndex(" + (vb ? "Me." : "this.") + "label9, 0)", file.Text);
+		snapshot.Version = 2;
+		Assert.Equal(state.Tree.Children.Select(child => child.Name), (await client.UpdateAsync(snapshot, timeout.Token)).Tree!.Children.Select(child => child.Name));
+	}
+
 	/// <summary>How the source may name the base form: C# using, alias, own namespace of the project; Visual Basic Imports; and the bare name,
 	/// for Visual Basic's root namespace and C#'s global usings, which no file of the form shows.</summary>
 	[Theory]

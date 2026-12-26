@@ -27,6 +27,22 @@ public sealed class PastePlaceTests
 		Tree = new() { Id = "Form1", Children = [new() { Id = "base1", IsDesignTimeLocked = true }] }
 	};
 
+	[Theory]
+	[InlineData("button1", true)]
+	[InlineData("split1", true)]
+	[InlineData("split1.Panel1", false)] // came with its container
+	[InlineData("page1", false)]
+	[InlineData("file1", false)]
+	[InlineData("contextMenu1", false)] // a control, but in no container
+	[InlineData("inFlow1", false)] // its order is its place
+	[InlineData("missing", false)]
+	public void ACopyComesInFront_WhereTheOrderIsNotAPlace(string name, bool expected)
+	{
+		var pasted = new DesignerSessionState { Components = [.. state.Components, Component("contextMenu1", "ContextMenuStrip", ""),
+			Component("flow1", "FlowLayoutPanel", "Form1", container: true), Component("inFlow1", "Button", "flow1")] };
+		Assert.Equal(expected, PastePlace.ComesInFront(pasted, name));
+	}
+
 	static string Place(CopiedComponents copied, string selected) => PastePlace.Container(state, copied.Items[0], selected, PastePlace.Closed(state, copied));
 
 	[Theory]

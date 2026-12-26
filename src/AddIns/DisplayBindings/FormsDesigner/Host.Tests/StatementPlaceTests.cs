@@ -99,6 +99,7 @@ public sealed class StatementPlaceTests
 		set = await client.SetPropertyAsync(1, "button1", "Tag", "x", timeout.Token);
 		Assert.True(set.Accepted, set.Error);
 
-		AssertOrder(await LinesAsync(client, timeout.Token), "button1.Name", "button1.Tag", "button1.Click", "Name = ", "label1 = ", "label1.Size", "label1.Anchor", "Controls.Add(label1", "ResumeLayout");
+		AssertOrder(await LinesAsync(client, timeout.Token), "button1 = ", "label1 = ", "SuspendLayout", "button1.Name", "button1.Tag", "button1.Click",
+			"button2.Name", "label1.Size", "label1.Anchor", "ClientSize", "Controls.Add(label1", "Controls.Add(button1", "Name = ", "ResumeLayout");
 	}
 }

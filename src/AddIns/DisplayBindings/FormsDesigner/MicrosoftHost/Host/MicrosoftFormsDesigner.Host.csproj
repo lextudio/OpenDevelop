@@ -30,6 +30,7 @@
     <Compile Include="..\..\Host\DesignerHostService.DataBinding.cs" Link="DesignerHostService.DataBinding.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Events.cs" Link="DesignerHostService.Events.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Containers.cs" Link="DesignerHostService.Containers.cs" />
+    <Compile Include="..\..\Host\DesignerHostService.NewControl.cs" Link="DesignerHostService.NewControl.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Places.cs" Link="DesignerHostService.Places.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Order.cs" Link="DesignerHostService.Order.cs" />
     <Compile Include="..\..\Host\PartProperty.cs" Link="PartProperty.cs" />
