@@ -2939,8 +2939,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }
     }
 
-    [Fact(Skip = "The Microsoft designer backends are Windows-only; see MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(MicrosoftDesignerBackendsAvailable))]
-    [Trait("DesignerBackend", "Microsoft")]
+    [Fact]
+    [Trait("DesignerBackend", "Microsoft")] // On Windows; elsewhere the copied project asks for LibreWinForms.
     public async Task VbDesigner_OutOfProcess_RoundTripsEditsToDesignerFile()
     {
         // The VB WinForms designer runs in a separate child process (FormsDesigner.Host, launched
@@ -2953,6 +2953,14 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // disk in both Form1.vb (handler) and Form1.Designer.vb (generated code).
         var formCodePath = Path.Combine(Path.GetDirectoryName(_vbFormsSolutionPath)!, "Form1.vb");
         var designerPath = Path.Combine(Path.GetDirectoryName(_vbFormsSolutionPath)!, "Form1.Designer.vb");
+        if (!OperatingSystem.IsWindows())
+        {
+            // The project is a copy for this run. Microsoft Windows Forms has no design host here.
+            var projectPath = Path.Combine(Path.GetDirectoryName(_vbFormsSolutionPath)!, "VbWinFormsFixture.vbproj");
+            var project = await File.ReadAllTextAsync(projectPath);
+            await File.WriteAllTextAsync(projectPath, project.Replace("<UseWindowsForms>",
+                "<UseMicrosoftDesktopRuntime>false</UseMicrosoftDesktopRuntime><UseWindowsForms>", StringComparison.Ordinal));
+        }
 
         var openSolutionResult = await _app.ReopenSolutionAsync(_vbFormsSolutionPath);
         Assert.True(openSolutionResult.GetProperty("success").GetBoolean());
@@ -2963,13 +2971,18 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // so poll rather than assert on the first status call. od.forms-designer.status switches
         // the active tab to the designer view, which is what triggers the child launch at all.
         JsonElement status = default;
-        var loaded = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        async Task WaitForDesignerAsync()
         {
-            status = await _app.InvokeAsync("od.forms-designer.status");
-            return status.GetProperty("designerLoaded").GetBoolean()
-                && status.GetProperty("outOfProcess").GetBoolean();
-        }, TimeSpan.FromSeconds(60), initialDelayMs: 100, maxDelayMs: 1000);
-        Assert.True(loaded, "The VB designer did not come up out-of-process. Status: " + status);
+            var loaded = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                status = await _app.InvokeAsync("od.forms-designer.status");
+                return status.GetProperty("designerLoaded").GetBoolean()
+                    && status.GetProperty("outOfProcess").GetBoolean();
+            }, TimeSpan.FromSeconds(60), initialDelayMs: 100, maxDelayMs: 1000);
+            Assert.True(loaded, "The VB designer did not come up out-of-process. Status: " + status
+                + " " + await _app.InvokeAsync("od.designer-canvas.status"));
+        }
+        await WaitForDesignerAsync();
         Assert.Equal("System.Windows.Forms.Form", status.GetProperty("rootComponentType").GetString());
         Assert.True(status.GetProperty("hostProcessId").GetInt32() > 0, status.ToString());
         Assert.Contains("button1", status.GetProperty("controlNames").EnumerateArray()
@@ -2982,6 +2995,9 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.True(edited.GetProperty("success").GetBoolean(), edited.ToString());
         var bound = await _app.InvokeAsync("od.forms-designer.set-event", "button1", "Click", "button1_Click");
         Assert.True(bound.GetProperty("success").GetBoolean(), bound.ToString());
+        // The event has brought the code to the front. The design is loaded again when it is shown, from texts that are not saved yet.
+        await WaitForDesignerAsync();
+        Assert.Contains("label1", status.GetProperty("controlNames").ToString());
         var moved = await _app.InvokeAsync("od.forms-designer.set-bounds", "button1", 40, 50, 120, 35);
         Assert.True(moved.GetProperty("success").GetBoolean(), moved.ToString());
 
