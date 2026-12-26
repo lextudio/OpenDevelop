@@ -50,5 +50,28 @@ public class ProjectFileEditsTests
 		}
 	}
 
+	[Theory]
+	[InlineData("\n", false)]
+	[InlineData("\r\n", false)]
+	[InlineData("\r\n", true)]
+	public void SavingKeepsBlankLinesAndLineBreaks(string lineBreak, bool mark)
+	{
+		string file = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".csproj");
+		try {
+			string text = "<Project>\n\n  <PropertyGroup>\n    <A>é</A>\n  </PropertyGroup>\n\n  <!-- b -->\n\n</Project>\n";
+			File.WriteAllText(file, text.Replace("\n", lineBreak), new System.Text.UTF8Encoding(mark));
+			var root = ProjectRootElement.Open(file, new Microsoft.Build.Evaluation.ProjectCollection(), preserveFormatting: true);
+			root.AddItemGroup().AddItem("None", "a.txt");
+
+			MSBuildBasedProject.SaveFile(root, file);
+
+			Assert.Equal(mark, File.ReadAllBytes(file)[0] == 0xEF);
+			string added = "\n\n  <ItemGroup>\n    <None Include=\"a.txt\" />\n  </ItemGroup>";
+			Assert.Equal(text.Replace("\n  </PropertyGroup>", "\n  </PropertyGroup>" + added).Replace("\n", lineBreak), File.ReadAllText(file));
+		} finally {
+			File.Delete(file);
+		}
+	}
+
 	static ProjectRootElement Read(string xml) => ProjectRootElement.Create(System.Xml.XmlReader.Create(new StringReader(xml)));
 }

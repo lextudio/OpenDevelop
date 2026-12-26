@@ -287,6 +287,10 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			T val;
 			PropertyStorageLocations location;
 			bool isLoading;
+			// What the project said when it was last read or written.
+			T savedValue;
+			PropertyStorageLocations savedLocation;
+			bool isInProject;
 			
 			public ProjectProperty(ProjectOptionPanel parentPanel, string propertyName, T defaultValue, PropertyStorageLocations defaultLocation, bool treatPropertyValueAsLiteral)
 			{
@@ -296,8 +300,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				this.defaultLocation = defaultLocation;
 				this.treatPropertyValueAsLiteral = treatPropertyValueAsLiteral;
 				
-				this.val = defaultValue;
-				this.location = defaultLocation;
+				this.val = this.savedValue = defaultValue;
+				this.location = this.savedLocation = defaultLocation;
 			}
 			
 			public TextBoxEditMode TextBoxEditMode {
@@ -347,22 +351,38 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				else
 					v = project.GetUnevalatedProperty(configuration, platform, propertyName, out newLocation);
 				
-				if (newLocation == PropertyStorageLocations.Unknown)
+				isInProject = newLocation != PropertyStorageLocations.Unknown;
+				if (!isInProject)
 					newLocation = defaultLocation;
 				
 				isLoading = true;
 				try {
 					this.Value = GenericConverter.FromString(v, defaultValue);
 					this.Location = newLocation;
+					savedValue = val;
+					savedLocation = location;
 				} finally {
 					isLoading = false;
 				}
 			}
 			
+			/// <summary>
+			/// Whether saving writes to the project. A value nobody changed is not written, in particular not the default of a
+			/// property the project does not set (whose location alone says nothing).
+			/// </summary>
+			public bool IsChanged {
+				get { return !object.Equals(val, savedValue) || isInProject && location != savedLocation; }
+			}
+
 			public bool Save(MSBuildBasedProject project, string configuration, string platform)
 			{
+				if (!IsChanged)
+					return true;
 				string newValue = GenericConverter.ToString(val);
 				project.SetProperty(configuration, platform, propertyName, newValue, location, treatPropertyValueAsLiteral);
+				savedValue = val;
+				savedLocation = location;
+				isInProject = newValue != null;
 				return true;
 			}
 		}

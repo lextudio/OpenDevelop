@@ -23,6 +23,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		readonly Button checkCertificate = new() { Content = Text("CheckCertificate"), MinWidth = 170, Margin = new Thickness(0, 0, 8, 0) };
 		readonly Button trustCertificate = new() { Content = Text("TrustCertificate"), MinWidth = 180 };
 		AspNetCoreLaunchProfileProvider provider;
+		string savedProfile;
 
 		public AspNetCoreLaunchOptionsPanel()
 		{
@@ -73,6 +74,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			profile.ItemsSource = provider.Profiles.Select(p => p.Name).ToArray();
 			var selected = project.GetEvaluatedProperty("AspNetCoreLaunchProfile");
 			profile.SelectedItem = provider.Profiles.Any(p => p.Name == selected) ? selected : provider.GetProfile()?.Name;
+			savedProfile = profile.SelectedItem as string;
 			LoadSelectedProfile();
 			requestStartPage.IsEnabled = launchBrowser.IsChecked == true;
 			requestStartPage.IsChecked = AspNetCoreProjectBehavior.RequestsPage(project);
@@ -141,15 +143,39 @@ namespace ICSharpCode.AspNetCore.AddIn
 		protected override bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
 			if (provider != null && profile.SelectedItem is string name) {
-				provider.UpdateProfile(name, applicationUrl.Text, launchUrl.Text, launchBrowser.IsChecked == true);
-				provider.SaveLaunchSettings();
-				project.SetProperty("AspNetCoreLaunchProfile", name);
+				SaveProfile(provider, name, applicationUrl.Text, launchUrl.Text, launchBrowser.IsChecked == true);
+				if (name != savedProfile) {
+					project.SetProperty("AspNetCoreLaunchProfile", name);
+					savedProfile = name;
+				}
 			}
 			bool requests = requestStartPage.IsChecked == true;
 			// A choice of this user, so not in the project file, and nothing is written for the default.
 			if (requests != AspNetCoreProjectBehavior.RequestsPage(project))
 				project.SetProperty(configuration, platform, AspNetCoreProjectBehavior.RequestStartPageProperty, requests ? "true" : null, PropertyStorageLocations.UserFile | PropertyStorageLocations.Base, true);
 			return base.Save(project, configuration, platform);
+		}
+
+		/// <summary>Writes the values that differ from the profile's own; the rest of the file stays as it is, order and comments included.</summary>
+		internal static void SaveProfile(AspNetCoreLaunchProfileProvider provider, string name, string applicationUrl, string launchUrl, bool launchBrowser)
+		{
+			var saved = provider.Profiles.First(p => p.Name == name);
+			if (applicationUrl == saved.ApplicationUrl && launchUrl == saved.LaunchUrl && launchBrowser == saved.LaunchBrowser)
+				return;
+			if (!File.Exists(provider.LaunchSettingsJsonPath)) {
+				provider.UpdateProfile(name, applicationUrl, launchUrl, launchBrowser);
+				provider.SaveLaunchSettings();
+				return;
+			}
+			string text = LaunchSettingsEditor.ReadFile(provider.LaunchSettingsJsonPath);
+			if (applicationUrl != saved.ApplicationUrl)
+				text = LaunchSettingsEditor.SetProfileProperty(text, name, "applicationUrl", string.IsNullOrWhiteSpace(applicationUrl) ? null : applicationUrl);
+			if (launchUrl != saved.LaunchUrl)
+				text = LaunchSettingsEditor.SetProfileProperty(text, name, "launchUrl", launchUrl.Length == 0 ? null : launchUrl);
+			if (launchBrowser != saved.LaunchBrowser)
+				text = LaunchSettingsEditor.SetProfileProperty(text, name, "launchBrowser", launchBrowser ? "true" : "false");
+			LaunchSettingsEditor.WriteFile(provider.LaunchSettingsJsonPath, text);
+			provider.LoadLaunchSettings();
 		}
 	}
 }

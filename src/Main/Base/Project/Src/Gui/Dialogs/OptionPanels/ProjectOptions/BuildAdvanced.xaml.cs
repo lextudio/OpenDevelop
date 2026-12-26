@@ -41,6 +41,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 	{
 
 		private string dllBaseAddress;
+		private string loadedDllBaseAddress;
 		private System.Windows.Input.ICommand baseIntermediateOutputPathCommand;
 		private System.Windows.Input.ICommand intermediateOutputPathCommand;
 		private ProjectOptionPanel projectOptions;
@@ -82,7 +83,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (!int.TryParse(BaseAddress.Value, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out val)) {
 				val = 0x400000;
 			}
-			DllBaseAddress = "0x" + val.ToString("x", NumberFormatInfo.InvariantInfo);
+			DllBaseAddress = loadedDllBaseAddress = "0x" + val.ToString("x", NumberFormatInfo.InvariantInfo);
 			
 			this.TargetCPU = new List<KeyItemPair>();
 			supports32BitPreferred = false;
@@ -106,15 +107,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			this.TargetCPU.Add(new KeyItemPair("Itanium", StringParser.Parse("${res:Dialog.ProjectOptions.Build.TargetCPU.Itanium}")));
 			
 			if (supports32BitPreferred && string.Equals(this.PlatformTarget.Value, "AnyCPU", StringComparison.OrdinalIgnoreCase)) {
-				bool default32BitPreferred = false;
-				var upgradableProject = projectOptions.Project as IUpgradableProject;
-				if (upgradableProject != null && upgradableProject.CurrentTargetFramework.Supports32BitPreferredOption) {
-					default32BitPreferred = true;
-				}
-				if (Prefer32Bit.Value ?? default32BitPreferred)
-					targetCpuComboBox.SelectedValue = "AnyCPU32";
-				else
-					targetCpuComboBox.SelectedValue = "AnyCPU64";
+				targetCpuComboBox.SelectedValue = TargetCpuKey;
 			} else {
 				targetCpuComboBox.SelectedValue = this.PlatformTarget.Value;
 			}
@@ -122,6 +115,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
+			if (dllBaseAddress == loadedDllBaseAddress)
+				return true;
 			NumberStyles style = NumberStyles.Integer;
 			string dllBaseAddressWithoutHexPrefix = dllBaseAddress;
 			if (dllBaseAddress.StartsWith("0x")) {
@@ -132,6 +127,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			int val;
 			if (int.TryParse(dllBaseAddressWithoutHexPrefix, style, NumberFormatInfo.InvariantInfo, out val)) {
 				BaseAddress.Value = val.ToString(NumberFormatInfo.InvariantInfo);
+				loadedDllBaseAddress = dllBaseAddress;
 			} else {
 				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.PleaseEnterValidNumber}");
 				return false;
@@ -141,8 +137,23 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			return true;
 		}
 		
+		/// <summary>The entry of the list that stands for what the project says.</summary>
+		string TargetCpuKey {
+			get {
+				if (!supports32BitPreferred || !string.Equals(this.PlatformTarget.Value, "AnyCPU", StringComparison.OrdinalIgnoreCase))
+					return this.PlatformTarget.Value;
+				bool default32BitPreferred = projectOptions.Project is IUpgradableProject upgradableProject
+					&& upgradableProject.CurrentTargetFramework.Supports32BitPreferredOption;
+				return Prefer32Bit.Value ?? default32BitPreferred ? "AnyCPU32" : "AnyCPU64";
+			}
+		}
+
 		void TargetCpuComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
+			// Showing the project's own value, or one the list does not have, is no choice of the user.
+			if (targetCpuComboBox.SelectedValue == null
+			    || string.Equals((string)targetCpuComboBox.SelectedValue, TargetCpuKey, StringComparison.OrdinalIgnoreCase))
+				return;
 			if (string.Equals((string)targetCpuComboBox.SelectedValue, "AnyCPU32", StringComparison.OrdinalIgnoreCase)) {
 				this.PlatformTarget.Value = "AnyCPU";
 				this.Prefer32Bit.Value = true;

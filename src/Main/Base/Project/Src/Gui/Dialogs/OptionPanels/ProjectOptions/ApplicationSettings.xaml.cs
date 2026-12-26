@@ -147,13 +147,20 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			} else {
 				applicationManifestComboBox.Text = this.ApplicationManifest.Value;
 			}
+			loadedManifest = (applicationManifestComboBox.SelectedIndex, applicationManifestComboBox.Text);
 			this.projectInformation.OutputTypeName = AssemblyName.Value + CompilableProject.GetExtension(OutputType.Value);
 			IsDirty = false;
 		}
 		
 		
+		(int Index, string Text) loadedManifest;
+
 		protected override bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
+			var manifest = (applicationManifestComboBox.SelectedIndex, applicationManifestComboBox.Text);
+			if (manifest == loadedManifest && !ApplicationManifest.IsChanged)
+				return base.Save(project, configuration, platform);
+			loadedManifest = manifest;
 			if (applicationManifestComboBox.SelectedIndex == 0) {
 				// Embed default manifest
 				this.NoWin32Manifest.Value = false;

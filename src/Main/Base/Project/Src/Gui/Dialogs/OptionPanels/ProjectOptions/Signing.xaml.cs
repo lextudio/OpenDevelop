@@ -80,7 +80,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		protected override bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
-			if (signAssemblyCheckBox.IsChecked == true) {
+			if (signAssemblyCheckBox.IsChecked == true && (SignAssembly.IsChanged || AssemblyOriginatorKeyFile.IsChanged)) {
 				this.AssemblyOriginatorKeyMode.Value = "File";
 			}
 			return base.Save(project, configuration, platform);

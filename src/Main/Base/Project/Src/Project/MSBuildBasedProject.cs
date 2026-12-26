@@ -220,7 +220,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (projectFile != null && File.Exists(this.FileName.ToString())) {
 					projectFile.Reload(false);
 				} else {
-					projectFile = ProjectRootElement.Open(this.FileName.ToString(), MSBuildProjectCollection);
+					projectFile = OpenRootElement(this.FileName.ToString());
 				}
 
 				string userFileName = this.FileName + ".user";
@@ -228,7 +228,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					if (userProjectFile != null && userProjectFile.FullPath == userFileName) {
 						userProjectFile.Reload(false);
 					} else {
-						userProjectFile = ProjectRootElement.Open(userFileName, MSBuildProjectCollection);
+						userProjectFile = OpenRootElement(userFileName);
 					}
 				} else {
 					userProjectFile = ProjectRootElement.Create(userFileName, MSBuildProjectCollection);
@@ -1895,14 +1895,18 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>Opens a project file so that saving it keeps its blank lines and indentation.</summary>
+		ProjectRootElement OpenRootElement(string fileName)
+			=> ProjectRootElement.Open(fileName, MSBuildProjectCollection, preserveFormatting: true);
+
 		void LoadProjectInternal(ProjectLoadInformation loadInformation)
 		{
-			projectFile = ProjectRootElement.Open(loadInformation.FileName, MSBuildProjectCollection);
+			projectFile = OpenRootElement(loadInformation.FileName);
 			
 			string userFileName = loadInformation.FileName + ".user";
 			if (File.Exists(userFileName)) {
 				try {
-					userProjectFile = ProjectRootElement.Open(userFileName, MSBuildProjectCollection);
+					userProjectFile = OpenRootElement(userFileName);
 				} catch (InvalidProjectFileException ex) {
 					throw new ProjectLoadException("Error loading user part " + userFileName + ":\n" + ex.Message, ex);
 				}
@@ -1949,20 +1953,31 @@ namespace ICSharpCode.SharpDevelop.Project
 			static string Comparable(string text) => text.ReplaceLineEndings("\n").TrimEnd();
 		}
 
-		/// <summary>MSBuild drops the line break at the end of the file, which the user would see as one more change: a file that had one keeps it.</summary>
+		/// <summary>
+		/// MSBuild drops the line break at the end of the file and writes new elements with the system's line breaks, which the user
+		/// would see as more changes: the file keeps the ones it had.
+		/// </summary>
 		internal static void SaveFile(ProjectRootElement root, string fileName)
 		{
 			string before = File.Exists(fileName) ? fileName : root.FullPath;
-			bool endsWithLineBreak = false;
+			string old = string.Empty;
 			if (File.Exists(before))
-				SharingViolationRetry.Run(() => endsWithLineBreak = File.ReadAllText(before).EndsWith('\n'));
+				SharingViolationRetry.Run(() => old = File.ReadAllText(before, root.Encoding));
 			SharingViolationRetry.Run(() => root.Save(fileName));
-			if (!endsWithLineBreak)
+			if (!old.Contains('\n'))
 				return;
 			SharingViolationRetry.Run(() => {
-				string text = File.ReadAllText(fileName);
-				if (!text.EndsWith('\n'))
-					File.AppendAllText(fileName, text.Contains("\r\n") ? "\r\n" : "\n", root.Encoding);
+				string saved = File.ReadAllText(fileName, root.Encoding);
+				string text = old.EndsWith('\n') && !saved.EndsWith('\n') ? saved + "\n" : saved;
+				bool windows = old.Contains("\r\n");
+				// A file that mixes them has no line break of its own.
+				if (!windows || !old.Replace("\r\n", "").Contains('\n'))
+					text = text.ReplaceLineEndings(windows ? "\r\n" : "\n");
+				if (text == saved)
+					return;
+				byte[] mark = root.Encoding.GetPreamble();
+				bool marked = mark.Length > 0 && File.ReadAllBytes(fileName).AsSpan().StartsWith(mark);
+				File.WriteAllBytes(fileName, (marked ? mark : Array.Empty<byte>()).Concat(root.Encoding.GetBytes(text)).ToArray());
 			});
 		}
 

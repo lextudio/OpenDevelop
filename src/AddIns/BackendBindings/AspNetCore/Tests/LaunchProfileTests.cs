@@ -1,3 +1,4 @@
+using ICSharpCode.AspNetCore.AddIn;
 using System.Text.Json;
 using System.Diagnostics;
 using System.Net;
@@ -120,6 +121,24 @@ public sealed class LaunchProfileTests : IDisposable
 		Assert.Equal(JsonValueKind.Null, custom.GetProperty("optional").ValueKind);
 		Assert.Equal("http://localhost:9000", json.RootElement.GetProperty("profiles").GetProperty("Web").GetProperty("applicationUrl").GetString());
 		Assert.Equal("health", json.RootElement.GetProperty("profiles").GetProperty("Web").GetProperty("launchUrl").GetString());
+	}
+
+	[Fact]
+	public void TheOptionsPageWritesOnlyTheValuesThatChanged()
+	{
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		string path = Path.Combine(directory, "Properties", "launchSettings.json");
+		string text = "{\n  \"profiles\": {\n    \"http\": {\n      \"commandName\": \"Project\",\n\n      \"launchBrowser\": true,\n      \"applicationUrl\": \"http://localhost:5000\"\n    }\n  },\n  \"$schema\": \"x\"\n}\n";
+		File.WriteAllText(path, text);
+		var provider = new AspNetCoreLaunchProfileProvider(directory, "Web");
+		provider.LoadLaunchSettings();
+
+		AspNetCoreLaunchOptionsPanel.SaveProfile(provider, "http", "http://localhost:5000", "", launchBrowser: true);
+		Assert.Equal(text, File.ReadAllText(path));
+
+		AspNetCoreLaunchOptionsPanel.SaveProfile(provider, "http", "http://localhost:5001", "", launchBrowser: false);
+		Assert.Equal(text.Replace("5000", "5001").Replace("true", "false"), File.ReadAllText(path));
+		Assert.Equal("http://localhost:5001", provider.GetProfile("http")!.ApplicationUrl);
 	}
 
 	[Fact]

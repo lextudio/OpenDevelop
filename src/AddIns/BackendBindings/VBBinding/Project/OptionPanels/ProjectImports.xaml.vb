@@ -54,11 +54,15 @@ Namespace OptionPanels
 				End If
 			Next
 
-			For Each item As ImportProjectItem In [imports]
-				project.Items.Remove(item)
+			' Imports that stay are not touched, so that they keep their place in the project file.
+			Dim added As New List(Of String)(ProjectItems)
+			For Each item As ProjectItem In [imports]
+				If Not added.Remove(item.Include) Then
+					project.Items.Remove(item)
+				End If
 			Next
 
-			For Each importedNamespace As String In ProjectItems
+			For Each importedNamespace As String In added
 				project.Items.Add(New ImportProjectItem(project, importedNamespace))
 			Next
 
