@@ -5428,6 +5428,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			for (var x = 36; x < bounds.Width; x += 80) graphics.DrawLine(border, x, 1, x, bounds.Height - 2);
 			for (var y = 24; y < bounds.Height; y += 22) graphics.DrawLine(border, 1, y, bounds.Width - 2, y);
 			graphics.DrawString("DataGridView", font, foreground, new PointF(42, 4));
+		} else if (control is ToolStrip && control.Site is { } site && site.Component != control) {
+			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that. The words for an
+			// empty strip would stand beside the items of the menu.
 		} else if (control is MenuStrip or ToolStrip) {
 			graphics.FillRectangle(new SolidBrush(SystemColors.Menu), bounds);
 			DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);

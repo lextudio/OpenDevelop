@@ -134,6 +134,19 @@ public sealed class ImageDrawingTests
 		Assert.True(tabRed.Count > 80 && tabBlue.Count > 80 && tabRed.X < tabBlue.X, $"{tabRed} {tabBlue}");
 	}
 
+	/// <summary>The designer has a small strip of its own where the next item goes. It does not show the words of an empty strip.</summary>
+	[Fact]
+	public async Task BesideTheItemsOfAMenu_NothingIsWritten()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Component("ToolStripMenuItem", "open") + "        this.open.Text = \"Open\";\n"
+			+ Component("MenuStrip", "menuStrip") + "        this.menuStrip.Items.Add(this.open);\n        this.Controls.Add(this.menuStrip);\n", "", timeout.Token);
+
+		Assert.True(frame.Dark("open") > 20);
+		Assert.Equal(frame.Dark("open"), frame.Dark("menuStrip"));
+	}
+
 	[Fact]
 	public async Task Lists_DrawTheirOwnEntries()
 	{
