@@ -43,6 +43,11 @@ public sealed class ThemeControlTemplateTests
 	public void TreeViewItem_TakesItsArrowFromTheTheme(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.TreeViewItem_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void EditorLinksAndGridHeadersFollowTheTheme(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.LinksAndGridHeaders_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void EveryLightKeyHasADarkCounterpart()
 	{
@@ -228,6 +233,29 @@ public sealed class ThemeControlTemplateChildTests
 		}
 
 		static System.Windows.Media.Color ColorOf(object brush) => Assert.IsType<System.Windows.Media.SolidColorBrush>(brush).Color;
+	}
+
+	[UIFact]
+	public void LinksAndGridHeaders_Child()
+	{
+		string name = ChildTheme();
+		ResourceDictionary theme = Load(name);
+		// A plain editor, as the Output pad has it.
+		var editor = new ICSharpCode.AvalonEdit.TextEditor { Text = "http://example.com" };
+		var host = new Border { Child = editor };
+		host.Resources.MergedDictionaries.Add(theme);
+		host.Measure(new Size(300, 100));
+		host.Arrange(new Rect(0, 0, 300, 100));
+		Assert.Same(theme["EditorHyperlinkForeground"], editor.TextArea.TextView.LinkTextForegroundBrush);
+
+		if (name != "Dark")
+			return; // the light theme keeps the framework's header
+		var header = new System.Windows.Controls.Primitives.DataGridColumnHeader { Content = "Active" };
+		header.Resources.MergedDictionaries.Add(theme);
+		header.Style = StyleFor(theme, typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
+		Assert.True(header.ApplyTemplate());
+		Assert.Same(theme["ToolWindowBackground"], Assert.IsType<Border>(header.Template.FindName("HeaderBorder", header)).Background);
+		Assert.IsType<System.Windows.Controls.Primitives.Thumb>(header.Template.FindName("PART_RightHeaderGripper", header));
 	}
 
 	static string ChildTheme()

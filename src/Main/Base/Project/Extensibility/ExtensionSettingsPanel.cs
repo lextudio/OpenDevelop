@@ -194,6 +194,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly HashSet<Button> unavailableItemActions = new HashSet<Button>();
 		readonly List<Button> moveButtons = new List<Button>();
 
+		// The headings with their buttons and previews, and the settings each of them is for.
+		readonly List<(FrameworkElement Row, string[] SettingIds)> headingRows = new List<(FrameworkElement, string[])>();
 		readonly List<(string Source, ContentControl Slot)> previewSlots = new List<(string Source, ContentControl Slot)>();
 
 		/// <summary>The category preview places: the preview source and the control that shows it.</summary>
@@ -365,6 +367,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var placed = Settings.SelectMany(s => (s.Placements ?? Array.Empty<string[]>()).Select(p => (Heading: Heading(p), Setting: s)))
 				.GroupBy(p => p.Heading, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(p => p.Setting).Distinct().ToList(), StringComparer.Ordinal);
 			var linkedHeadings = new HashSet<string>(StringComparer.Ordinal);
+			// The rows of a heading go when the filter hides all the settings below it or linked from it.
+			void AddHeadingRow(string heading, FrameworkElement element)
+			{
+				AddRow(element);
+				headingRows.Add((element, Settings.Where(s => Heading(s.Category) is string own
+						&& (own == heading || own.StartsWith(heading + " › ", StringComparison.Ordinal)))
+					.Concat(placed.TryGetValue(heading, out var linked) ? linked : Enumerable.Empty<SettingDescription>())
+					.Select(s => s.Id).Distinct().ToArray()));
+			}
 			void AddPlacementLinks(string heading)
 			{
 				if (!placed.TryGetValue(heading, out var targets) || !linkedHeadings.Add(heading))
@@ -388,24 +399,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					string heading = string.Join(" › ", (outer.Category ?? Array.Empty<string>()).Select(n => LabelText(n ?? string.Empty)));
 					if (outer.Actions is not { Length: > 0 } || outer.Source == null || !shownCategoryActions.Add(heading))
 						continue;
-					AddRow(new TextBlock {
+					AddHeadingRow(heading, new TextBlock {
 						Text = heading, FontWeight = FontWeights.SemiBold,
 						Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
 					});
-					AddRow(ActionButtonRow(CategoryKey(heading), outer.Actions, outer.Source));
+					AddHeadingRow(heading, ActionButtonRow(CategoryKey(heading), outer.Actions, outer.Source));
 					AddPlacementLinks(heading);
 					currentCategory = null;
 				}
 				if (category != currentCategory) {
 					currentCategory = category;
 					if (category != null) {
-						AddRow(new TextBlock {
+						AddHeadingRow(category, new TextBlock {
 							Text = category, FontWeight = FontWeights.SemiBold,
 							Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
 						});
 						if (setting.CategoryActions is { Length: > 0 } && setting.CategoryActionSource != null && shownCategoryActions.Add(category)) {
 							var buttons = ActionButtonRow(CategoryKey(category), setting.CategoryActions, setting.CategoryActionSource);
-							AddRow(buttons);
+							AddHeadingRow(category, buttons);
 						}
 						AddPlacementLinks(category);
 						if (setting.CategoryPreviewSource != null) {
@@ -415,7 +426,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							string previewSource = setting.CategoryPreviewSource;
 							slot.Unloaded += (_, _) => slot.Content = null;
 							slot.Loaded += (_, _) => { if (slot.Content == null) FillPreview(previewSource, slot); };
-							AddRow(slot);
+							AddHeadingRow(category, slot);
 						}
 					}
 				}
@@ -948,6 +959,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 				editors[setting.Id].Editor.IsEnabled = enable;
 			}
+			foreach (var (row, settingIds) in headingRows)
+				row.Visibility = string.IsNullOrWhiteSpace(filterBox.Text) || settingIds.Any(id => editors[id].Editor.Visibility == Visibility.Visible)
+					? Visibility.Visible : Visibility.Collapsed;
 			foreach (Button button in itemActionButtons)
 				button.IsEnabled = runItemAction != null && !unavailableItemActions.Contains(button);
 			foreach (var (settingId, button, enabled) in actionButtons)

@@ -126,6 +126,25 @@ public class SettingsFilterTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void TheFilter_HidesTheHeadingsOfHiddenSettings()
+	{
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("a.step", ExtensionSettingsPanel.BooleanKind, "Step", "False") { Category = new[] { "Stepping" } },
+			new ExtensionSettingsPanel.SettingDescription("a.pause", ExtensionSettingsPanel.BooleanKind, "Pause", "False") { Category = new[] { "Exceptions" } },
+		});
+		var panel = new ExtensionSettingsPanel(json, _ => null!, (_, _) => { }, _ => { });
+		panel.LoadOptions();
+		string Headings() => string.Join(",", panel.Captions.OfType<System.Windows.Controls.TextBlock>().Where(t => t.Visibility == Visibility.Visible).Select(t => t.Text));
+		Assert.Equal("Stepping,Exceptions", Headings());
+		panel.Filter = "pause";
+		Assert.Equal("Exceptions", Headings());
+		panel.Filter = "nothing";
+		Assert.Equal("", Headings());
+		panel.Filter = "";
+		Assert.Equal("Stepping,Exceptions", Headings());
+	}
+
+	[Xunit.UIFactAttribute]
 	public void TheFilter_HidesSettingsThatDoNotMatch_AndKeepsTheirRules()
 	{
 		string json = System.Text.Json.JsonSerializer.Serialize(new[] {

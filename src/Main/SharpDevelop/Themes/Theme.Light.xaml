@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avalonedit="clr-namespace:ICSharpCode.AvalonEdit.Rendering;assembly=ICSharpCode.AvalonEdit"
                     xmlns:core="clr-namespace:ICSharpCode.Core.Presentation;assembly=ICSharpCode.Core.Presentation"
     xmlns:reskeys="clr-namespace:AvalonDock.Themes.VS2013.Themes;assembly=AvalonDock.Themes.VS2013"
     xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit">
@@ -70,6 +71,11 @@
     <SolidColorBrush x:Key="InfoBarBackground" Color="#FFD6E8FF" />
     <SolidColorBrush x:Key="InfoBarBorder" Color="#FF3399FF" />
     <SolidColorBrush x:Key="EditorHyperlinkForeground" Color="#FF0066CC" />
+
+    <!-- Links in every text editor: AvalonEdit's own default is a dark blue. -->
+    <Style TargetType="{x:Type avalonedit:TextView}">
+        <Setter Property="LinkTextForegroundBrush" Value="{DynamicResource EditorHyperlinkForeground}" />
+    </Style>
 
     <Style TargetType="{x:Type GroupBox}">
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
