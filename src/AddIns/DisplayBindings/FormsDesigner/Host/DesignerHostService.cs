@@ -2155,7 +2155,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return Rejected(baseVersion, $"{elementId} has no default event.");
 		var existing = DescribeEvents(component, BuildEventHandlerIndex()).FirstOrDefault(item => item.Name == descriptor.Name)?.Handler;
 		RewriteEvent(elementId, descriptor, String.IsNullOrEmpty(existing) ? elementId + "_" + descriptor.Name : existing);
-		return CurrentState(baseVersion);
+		var state = CurrentState(baseVersion);
+		state.ActivatedEvent = descriptor.Name;
+		return state;
 	}
 
 	[JsonRpcMethod("design/add-element")]

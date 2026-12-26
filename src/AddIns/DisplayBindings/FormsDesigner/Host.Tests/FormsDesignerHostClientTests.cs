@@ -911,6 +911,23 @@ public sealed class FormsDesignerHostClientTests
 	}
 
 	[Fact]
+	public async Task ChildHost_NamesTheDefaultEvent_WhenAnotherEventHasAHandlerToo()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(1, "two-handlers"), timeout.Token)).Accepted);
+		await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.Button" }, "button9", 10, 10, cancellationToken: timeout.Token);
+		await client.SetEventAsync(1, "button9", "BackColorChanged", "ColorHandler", timeout.Token);
+		Assert.Null((await client.SetEventAsync(1, "button9", "Click", "ClickHandler", timeout.Token)).ActivatedEvent);
+
+		var activated = await client.ActivateDefaultEventAsync(1, "button9", timeout.Token);
+
+		Assert.Equal("Click", activated.ActivatedEvent);
+		Assert.Equal(new[] { "BackColorChanged=ColorHandler", "Click=ClickHandler" }, activated.Components.Single(item => item.Name == "button9").Events
+			.Where(item => !String.IsNullOrEmpty(item.Handler)).Select(item => item.Name + "=" + item.Handler).Order(StringComparer.Ordinal));
+	}
+
+	[Fact]
 	public async Task ChildHost_RefusesTheDefaultEventOfAComponentWithoutOne()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));

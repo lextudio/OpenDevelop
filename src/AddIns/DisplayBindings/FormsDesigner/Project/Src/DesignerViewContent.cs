@@ -1600,7 +1600,7 @@ namespace ICSharpCode.FormsDesigner
 				return;
 			}
 			var handler = activated.Components.FirstOrDefault(item => item.Name == componentName)?.Events
-				.FirstOrDefault(item => !String.IsNullOrEmpty(item.Handler))?.Handler;
+				.FirstOrDefault(item => !String.IsNullOrEmpty(item.Handler) && (activated.ActivatedEvent == null || item.Name == activated.ActivatedEvent))?.Handler;
 			if (!String.IsNullOrEmpty(handler))
 				JumpToHandler(handler);
 		}

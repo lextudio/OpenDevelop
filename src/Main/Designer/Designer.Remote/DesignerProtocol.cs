@@ -311,6 +311,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>The ids of the elements a <c>design/paste-elements</c> or
 		/// <c>design/clone-into</c> call just created, in insertion order; valid only on that response.</summary>
 		public List<string> CreatedElementIds { get; set; } = new List<string>();
+		/// <summary>The event whose handler a <c>design/activate-default-event</c> call just bound or found; valid only on that
+		/// response. Additive: null from a host that does not name it.</summary>
+		public string? ActivatedEvent { get; set; }
 		/// <summary>The element id a <c>design/hit-test-popup</c> call just selected inside its
 		/// popup (see <see cref="Popups"/>), valid only on that RPC's own response - null for
 		/// every other response, and also null when the click did not land on an item. The
