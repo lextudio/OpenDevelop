@@ -51,7 +51,7 @@ public sealed class ProjectExportTests : IDisposable
 	}
 
 	/// <summary>A library for another framework, which uses an assembly of the .NET that runs this test.</summary>
-	static void WriteLibrary(string file, string framework)
+	internal static void WriteLibrary(string file, string framework)
 	{
 		var library = new PersistedAssemblyBuilder(new AssemblyName("Library"), typeof(object).Assembly,
 			[new CustomAttributeBuilder(typeof(TargetFrameworkAttribute).GetConstructor([typeof(string)])!, [framework])]);

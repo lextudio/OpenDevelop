@@ -69,7 +69,7 @@ namespace OpenDevelop.AssemblyProjects
 					id = decompiler.DecompileProject(module, folder, writer, cancellationToken);
 				cancellationToken.ThrowIfCancellationRequested();
 				var project = XElement.Load(projectFile);
-				ProjectReferences.Repair(project, folder, module.AssemblyReferences.GroupBy(reference => reference.Name).ToDictionary(group => group.Key, group => group.First().Version ?? new Version()), ProjectReferences.Dependencies(assemblyFile), standardFolders);
+				ProjectReferences.Repair(project, folder, module, assemblyFile, standardFolders);
 				File.WriteAllText(projectFile, FileHeader.AsXml(header) + Environment.NewLine + project + Environment.NewLine);
 				done = true;
 				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray(), id);

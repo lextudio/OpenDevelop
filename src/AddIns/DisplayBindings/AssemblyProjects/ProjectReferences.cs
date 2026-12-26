@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
+using ICSharpCode.Decompiler.Metadata;
+
 namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
@@ -44,6 +46,10 @@ namespace OpenDevelop.AssemblyProjects
 			["System.Threading.Tasks.Extensions"] = "4.5.4",
 			["System.ValueTuple"] = "4.5.0",
 		};
+
+		/// <param name="project">The project written for <paramref name="module"/>, the assembly in <paramref name="assemblyFile"/>.</param>
+		internal static void Repair(XElement project, string projectFolder, MetadataFile module, string assemblyFile, IReadOnlyList<string> standardFolders)
+			=> Repair(project, projectFolder, module.AssemblyReferences.GroupBy(reference => reference.Name).ToDictionary(group => group.Key, group => group.First().Version ?? new Version()), Dependencies(assemblyFile), standardFolders);
 
 		/// <param name="project">The project element, whose references are changed.</param>
 		/// <param name="versions">The version of each assembly the library references.</param>

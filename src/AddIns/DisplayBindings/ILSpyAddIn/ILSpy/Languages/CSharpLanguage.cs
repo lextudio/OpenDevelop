@@ -24,6 +24,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Xml.Linq;
 
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Decompiler;
@@ -41,6 +42,8 @@ using ICSharpCode.ILSpy.AssemblyTree;
 using ICSharpCode.ILSpy.TextView;
 using ICSharpCode.ILSpy.TreeNodes;
 using ICSharpCode.ILSpyX;
+
+using OpenDevelop.AssemblyProjects;
 
 using LanguageVersion = ICSharpCode.ILSpyX.LanguageVersion;
 
@@ -432,10 +435,18 @@ namespace ICSharpCode.ILSpy
 				{
 					options.DecompilerSettings.UseSdkStyleProjectFormat = false;
 				}
-				var decompiler = new ILSpyWholeProjectDecompiler(assembly, options) {
+				// OpenDevelop: the references of the project are those ProjectExport writes, so that a library for another framework than the installed .NET builds
+				var standardFolders = module is PEFile library ? StandardReferences.Folders(assembly.FileName, library, assembly.TargetFrameworkIdOverride) : [];
+				var decompiler = new ILSpyWholeProjectDecompiler(assembly, options, standardFolders.Count == 0 ? null
+					: ModuleFile.ResolverForCode(assembly.FileName, (PEFile)module, assembly.TargetFrameworkIdOverride, standardFolders)) {
 					ProgressIndicator = options.Progress
 				};
-				return decompiler.DecompileProject(module, options.SaveAsProjectDirectory, new TextOutputWriter(output), options.CancellationToken);
+				var projectText = new StringWriter();
+				var projectId = decompiler.DecompileProject(module, options.SaveAsProjectDirectory, projectText, options.CancellationToken);
+				var project = XElement.Parse(projectText.ToString());
+				ProjectReferences.Repair(project, options.SaveAsProjectDirectory, module, assembly.FileName, standardFolders);
+				output.WriteLine(project.ToString());
+				return projectId;
 			}
 			else
 			{
@@ -546,8 +557,9 @@ namespace ICSharpCode.ILSpy
 			readonly LoadedAssembly assembly;
 			readonly DecompilationOptions options;
 
-			public ILSpyWholeProjectDecompiler(LoadedAssembly assembly, DecompilationOptions options)
-				: base(options.DecompilerSettings, assembly.GetAssemblyResolver(options.DecompilerSettings.AutoLoadAssemblyReferences, options.DecompilerSettings.ApplyWindowsRuntimeProjections), null, assembly.GetAssemblyReferenceClassifier(options.DecompilerSettings.ApplyWindowsRuntimeProjections), assembly.GetDebugInfoOrNull())
+			/// <param name="standardResolver">Finds the references of a .NET Standard library in .NET Standard; null for every other one.</param>
+			public ILSpyWholeProjectDecompiler(LoadedAssembly assembly, DecompilationOptions options, UniversalAssemblyResolver standardResolver)
+				: base(options.DecompilerSettings, standardResolver ?? assembly.GetAssemblyResolver(options.DecompilerSettings.AutoLoadAssemblyReferences, options.DecompilerSettings.ApplyWindowsRuntimeProjections), null, standardResolver ?? assembly.GetAssemblyReferenceClassifier(options.DecompilerSettings.ApplyWindowsRuntimeProjections), assembly.GetDebugInfoOrNull())
 			{
 				this.assembly = assembly;
 				this.options = options;

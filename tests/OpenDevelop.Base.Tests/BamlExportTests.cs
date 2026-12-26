@@ -152,6 +152,17 @@ public sealed class BamlExportTests : IDisposable
 		}
 	}
 
+	/// <summary>As the export of the Projects pad does it: see <see cref="ProjectExportTests"/>.</summary>
+	[UIFact]
+	public async Task ALibraryILSpySaves_ReferencesPackages()
+	{
+		string file = Path.Combine(directory, "Library.dll");
+		ProjectExportTests.WriteLibrary(file, ".NETStandard,Version=v2.0");
+		var (_, project, _) = await Export(file, withILSpy: true);
+		Assert.Contains(project.Descendants("PackageReference"), e => (string?)e.Attribute("Include") == "System.Net.Http.Json");
+		Assert.DoesNotContain(project.Descendants("HintPath"), e => e.Value.Contains("Microsoft.NETCore.App"));
+	}
+
 	sealed class FindsNothing : IAssemblyResolver
 	{
 		public MetadataFile? Resolve(IAssemblyReference reference) => null;
