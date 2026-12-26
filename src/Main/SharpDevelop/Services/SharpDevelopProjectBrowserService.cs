@@ -122,14 +122,12 @@ namespace ICSharpCode.SharpDevelop.Services
 		public bool TryIncludeItemInProject(string itemPath, out string includedItemName)
 		{
 			includedItemName = Path.GetFileName(itemPath);
-			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(itemPath));
+			// No project has the file yet: it goes to the one whose folder it is in.
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(itemPath)) ?? FindProjectOfFolder(itemPath);
 			if (project == null)
 				return false;
 
-			if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), itemPath, StringComparison.OrdinalIgnoreCase)))
-				return true; // already included
-
-			AddFilesToOwningProject([itemPath]);
+			AddFiles(project, [itemPath]);
 			return true;
 		}
 
@@ -229,20 +227,23 @@ namespace ICSharpCode.SharpDevelop.Services
 		private static void AddFilesToOwningProject(IEnumerable<string> filePaths)
 		{
 			foreach (var group in filePaths.GroupBy(path => SD.ProjectService.FindProjectContainingFile(FileName.Create(path)) ?? SD.ProjectService.CurrentProject)) {
-				if (group.Key is not { } project)
-					continue; // no open project - the file exists on disk but isn't tracked yet.
-
-				// The wildcards of an SDK-style project find new files by themselves: naming one again would include it twice.
-				if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
-					sdkProject.PerformUpdateOnProjectFile(() => { });
-				foreach (var path in group) {
-					if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
-						continue;
-					// By FileName, which makes the path relative to the project.
-					project.Items.Add(new FileProjectItem(project, ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) });
-				}
-				SaveChanges([project]);
+				if (group.Key is { } project) // else no open project - the file exists on disk but isn't tracked yet.
+					AddFiles(project, group);
 			}
+		}
+
+		private static void AddFiles(IProject project, IEnumerable<string> paths)
+		{
+			// The wildcards of an SDK-style project find new files by themselves: naming one again would include it twice.
+			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
+				sdkProject.PerformUpdateOnProjectFile(() => { });
+			foreach (var path in paths) {
+				if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
+					continue;
+				// By FileName, which makes the path relative to the project.
+				project.Items.Add(new FileProjectItem(project, ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) });
+			}
+			SaveChanges([project]);
 		}
 
 		/// <summary>

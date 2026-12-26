@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using ICSharpCode.SharpDevelop.Services;
 using Xunit;
 
@@ -27,6 +28,22 @@ public sealed class ProjectFoldersTests : IDisposable
 		Assert.Equal("Sub\\NewFolder\\", ProjectFolders.IncludeOf(project, At("Sub", "NewFolder")));
 		Assert.Null(ProjectFolders.IncludeOf(At("Sub"), At("NewFolder")));
 		Assert.Null(ProjectFolders.IncludeOf(project, project));
+	}
+
+	[Fact]
+	public void OnDisk_HasEveryFileAndFolderButThoseLeftOut()
+	{
+		foreach (var folder in new[] { "Empty", ".git", "bin" })
+			Directory.CreateDirectory(At(folder));
+		File.WriteAllText(At("bin", "App.dll"), "");
+		File.WriteAllText(At("logo.png"), "");
+		File.WriteAllText(At(".git", "HEAD"), "");
+		Directory.CreateSymbolicLink(At("Empty", "Loop"), project);
+
+		var found = ProjectFolders.OnDisk(project).ToArray();
+		Assert.Equal([("Empty", true), (Path.Combine("Empty", "Loop"), true), ("bin", true), (Path.Combine("bin", "App.dll"), false), ("logo.png", false)],
+			found.OrderBy(entry => entry.Path, StringComparer.Ordinal));
+		Assert.True(Array.IndexOf(found, ("bin", true)) < Array.IndexOf(found, (Path.Combine("bin", "App.dll"), false)));
 	}
 
 	[Fact]

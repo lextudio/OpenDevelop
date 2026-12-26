@@ -185,7 +185,7 @@ internal static partial class ProjectBrowserTreeBuilder
             return projectNode;
         }
 
-        var cpsTree = new SharpDevelopProjectTreeProvider(project).BuildTree();
+        var cpsTree = new SharpDevelopProjectTreeProvider(project, showAllFiles).BuildTree();
         foreach (var child in cpsTree.Children)
         {
             var childNode = ConvertProjectTreeNode(child, project.FileName.ToString(), showAllFiles);

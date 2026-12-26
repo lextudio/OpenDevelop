@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Services;
 
@@ -19,6 +20,32 @@ internal static class ProjectFolders
             .Where(folder => folder != null && Directory.Exists(Path.Combine(projectDirectory, folder)))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray()!;
+    }
+
+    /// <summary>
+    /// The folders and files below the project's folder, relative to it, each folder before its contents. The data of Git and
+    /// Subversion and installed npm packages are left out, and links to folders are not followed: they may leave the project or form a cycle.
+    /// </summary>
+    internal static IEnumerable<(string Path, bool IsFolder)> OnDisk(string projectDirectory)
+    {
+        var folders = new Stack<string>([string.Empty]);
+        while (folders.TryPop(out var folder)) {
+            FileSystemInfo[] entries;
+            try {
+                entries = new DirectoryInfo(Path.Combine(projectDirectory, folder)).GetFileSystemInfos();
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                continue; // gone meanwhile, or not for this user: the rest is shown
+            }
+            foreach (var entry in entries) {
+                var path = Path.Combine(folder, entry.Name);
+                bool isFolder = (entry.Attributes & FileAttributes.Directory) != 0;
+                if (isFolder && (entry.Name == ".svn" || FolderWorkspace.IsLeftOutOfFolderView(entry.Name)))
+                    continue;
+                yield return (path, isFolder);
+                if (isFolder && (entry.Attributes & FileAttributes.ReparsePoint) == 0)
+                    folders.Push(path);
+            }
+        }
     }
 
     /// <summary>

@@ -471,16 +471,41 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
             return;
         }
 
-        foreach (var file in EnumeratePhysicalProjectFiles(projectDir))
-        {
-            var fullPath = Path.GetFullPath(file);
-            if (projectItemPaths.Contains(fullPath)
-                || string.Equals(fullPath, Path.GetFullPath(projectFile), StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+        AddFilesOnDisk(root, projectFile, projectDir, projectItemPaths);
+    }
 
-            AddGhostProjectFileNode(root, projectDir, fullPath);
+    /// <summary>Adds what is on disk in the project's folder and not in the project: folders without a file and build output too, as before the tree came from CPS.</summary>
+    private static void AddFilesOnDisk(MutableProjectTree root, string projectFile, string projectDir, HashSet<string> shownPaths)
+    {
+        shownPaths.Add(Path.GetFullPath(projectFile));
+        AddFilePaths(root); // the parent of a dependent file is shown without being in the project
+
+        var folders = new Dictionary<string, MutableProjectTree>(StringComparer.OrdinalIgnoreCase) { [string.Empty] = root };
+        foreach (var (path, isFolder) in ProjectFolders.OnDisk(projectDir))
+        {
+            var fullPath = Path.GetFullPath(Path.Combine(projectDir, path));
+            var parent = folders[Path.GetDirectoryName(path) ?? string.Empty];
+            if (isFolder)
+            {
+                folders[path] = GetOrAddFolder(parent, Path.GetFileName(path), fullPath, isGhost: true);
+            }
+            else if (!shownPaths.Contains(fullPath))
+            {
+                parent.AddChild(CreateFileNode(Path.GetFileName(path), fullPath, isLinked: false, isMissing: false, isGhost: true, isProjectItem: false));
+            }
+        }
+
+        void AddFilePaths(MutableProjectTree node)
+        {
+            foreach (var child in node.MutableChildren)
+            {
+                if (!child.IsFolder && !string.IsNullOrEmpty(child.FilePath))
+                {
+                    shownPaths.Add(child.FilePath);
+                }
+
+                AddFilePaths(child);
+            }
         }
     }
 
@@ -516,23 +541,6 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
         {
             current = GetOrAddFolder(current, segments[i], Path.Combine(projectDir, BuildDisplayPath(segments.Take(i + 1))), isGhost: false);
         }
-    }
-
-    private static void AddGhostProjectFileNode(MutableProjectTree root, string projectDir, string fullPath)
-    {
-        var segments = SplitDisplayPath(Path.GetRelativePath(projectDir, fullPath));
-        if (segments.Length == 0)
-        {
-            return;
-        }
-
-        var current = root;
-        for (var i = 0; i < segments.Length - 1; i++)
-        {
-            current = GetOrAddFolder(current, segments[i], Path.Combine(projectDir, BuildDisplayPath(segments.Take(i + 1))), isGhost: true);
-        }
-
-        current.AddChild(CreateFileNode(segments[^1], fullPath, isLinked: false, isMissing: false, isGhost: true, isProjectItem: false));
     }
 
     private static void AddDependentProjectItemNode(MutableProjectTree root, string projectDir, ProjectDisplayItems.ProjectDisplayItem item, string[] childSegments)
@@ -743,42 +751,4 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
             .Split(';')
             .Select(framework => framework.Trim())
             .Where(framework => framework.Length > 0 && !framework.Contains("$(", StringComparison.Ordinal));
-
-    private static IEnumerable<string> EnumeratePhysicalProjectFiles(string projectDir)
-    {
-        foreach (var file in Directory.EnumerateFiles(projectDir, "*", SearchOption.AllDirectories))
-        {
-            if (IsExcludedProjectPath(file, projectDir) || !IsSupportedProjectTreePath(file))
-            {
-                continue;
-            }
-
-            yield return file;
-        }
-    }
-
-    private static bool IsExcludedProjectPath(string path, string projectDir)
-    {
-        var relative = Path.GetRelativePath(projectDir, path);
-        var segments = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        return segments.Any(segment => string.Equals(segment, "bin", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(segment, "obj", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(segment, ".git", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(segment, ".vs", StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static bool IsSupportedProjectTreePath(string path)
-    {
-        var extension = Path.GetExtension(path);
-        return string.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".xaml", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".csproj", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".props", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".targets", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".json", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".md", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".txt", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".resx", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".xml", StringComparison.OrdinalIgnoreCase);
-    }
 }
