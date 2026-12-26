@@ -69,6 +69,15 @@ static class InheritedForm
 	/// <summary>What the source says about the form's class: the names of its base types with the places to look for them, and its fields.</summary>
 	sealed record ClassSource(List<(string Name, List<string> Namespaces, Dictionary<string, string> Aliases)> Bases, HashSet<string> Fields);
 
+	/// <summary>Whether two states of the sources say the same about the form's class, so that the surface of one is right for the other.</summary>
+	public static bool IsSameClass(DesignerDocumentSnapshot first, DesignerDocumentSnapshot second, bool visualBasic, string className)
+	{
+		var (one, other) = visualBasic ? (ReadVisualBasic(first, className), ReadVisualBasic(second, className)) : (ReadCSharp(first, className), ReadCSharp(second, className));
+		return one.Fields.SetEquals(other.Fields) && one.Bases.Count == other.Bases.Count && one.Bases.Zip(other.Bases).All(pair =>
+			pair.First.Name == pair.Second.Name && pair.First.Namespaces.SequenceEqual(pair.Second.Namespaces)
+			&& pair.First.Aliases.Count == pair.Second.Aliases.Count && !pair.First.Aliases.Except(pair.Second.Aliases).Any());
+	}
+
 	static IEnumerable<string> Sources(DesignerDocumentSnapshot snapshot)
 		=> snapshot.Files.Where(file => file.Kind is "Designer" or "Source" && !String.IsNullOrEmpty(file.Text)).Select(file => file.Text);
 

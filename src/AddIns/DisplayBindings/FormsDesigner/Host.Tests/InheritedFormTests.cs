@@ -121,6 +121,44 @@ public sealed class InheritedFormTests
 		}
 	}
 
+	/// <summary>A change of the code alone leaves the surface as it is, seen here by the menu that the selection holds open; the host takes
+	/// the new code all the same. Another base class makes a new surface.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AChangeOfTheCodeAlone_KeepsTheSurface(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var create = vb ? "New" : "new";
+		DesignerDocumentSnapshot Next(long version, string baseName, string member)
+		{
+			var snapshot = Snapshot(vb, baseName, "", vb ? "Friend WithEvents menuStrip1 As System.Windows.Forms.MenuStrip\nFriend WithEvents fileMenu As System.Windows.Forms.ToolStripMenuItem"
+				: "private System.Windows.Forms.MenuStrip menuStrip1;\nprivate System.Windows.Forms.ToolStripMenuItem fileMenu;",
+				$"menuStrip1 = {create} System.Windows.Forms.MenuStrip()", $"fileMenu = {create} System.Windows.Forms.ToolStripMenuItem()",
+				$"menuStrip1.Items.AddRange({create} System.Windows.Forms.ToolStripItem() {{{(vb ? "Me" : "this")}.fileMenu}})".Replace("ToolStripItem()", vb ? "ToolStripItem()" : "ToolStripItem[]"),
+				"fileMenu.Text = \"File\"", $"Controls.Add({(vb ? "Me" : "this")}.menuStrip1)");
+			snapshot.Version = version;
+			var primary = snapshot.Files.Single(file => file.Kind == "Source");
+			primary.Text = primary.Text.Replace(vb ? "\nEnd Class" : "\n{\n}\n}", vb ? "\n" + member + "\nEnd Class" : "\n{\n" + member + "\n}\n}");
+			return snapshot;
+		}
+		Assert.True((await client.OpenAsync(Next(1, Fixture + ".BaseForm", ""), timeout.Token)).Accepted);
+		Assert.NotEmpty((await client.SetSelectionAsync(1, new[] { "fileMenu" }, timeout.Token)).Popups);
+
+		var code = vb ? "Private Sub Typed()\nEnd Sub" : "void Typed() { }";
+		var state = await client.UpdateAsync(Next(2, Fixture + ".BaseForm", code), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.NotEmpty(state.Popups);
+		await client.SetEventAsync(2, "okButton", "Click", "Pressed", timeout.Token);
+		var primaryText = (await client.FlushAsync(2, timeout.Token)).Files.Single(file => file.Kind == "Source").Text;
+		Assert.Contains("Typed()", primaryText);
+		Assert.Contains("Pressed(", primaryText);
+
+		state = await client.UpdateAsync(Next(3, Fixture + ".MiddleForm", code), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.Empty(state.Popups);
+		Assert.Contains(state.Components, item => item.Name == "checkBox1");
+	}
+
 	/// <summary>The form's own controls and its own properties are edited as in any form, and the source keeps only them.</summary>
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheOwnControls_AreEditedAndWritten(bool vb)

@@ -722,6 +722,7 @@ namespace ICSharpCode.FormsDesigner
 			UpdateOutline(state);
 			ApplyRemoteSourceEdits(edits);
 			ApplyRemoteResourceEdits(edits);
+			lastLoadedDocuments = CaptureRemoteDocuments();
 			MakeDirty();
 			return state;
 		}
@@ -809,6 +810,7 @@ namespace ICSharpCode.FormsDesigner
 			// Once the child accepted, local source/resource state is authoritative. Keep
 			// presentation refresh outside the rollback scope: a broken outline must not undo
 			// documents after the child already applied the update.
+			lastLoadedDocuments = applied;
 			return state;
 		}
 
@@ -1138,8 +1140,9 @@ namespace ICSharpCode.FormsDesigner
 
 		/// <summary>
 		/// Starts (or reuses) the out-of-process WinForms design session. Never blocks the
-		/// dispatcher: if a live session already exists and nothing changed since the last
-		/// successful load, this returns immediately without any RPC; otherwise it shows the
+		/// dispatcher: if a live session already exists and the host has these documents, this returns
+		/// immediately without any RPC, and a change of the code alone, or a build, goes to the live session
+		/// (<see cref="UpdateRemoteCodeAsync"/>); otherwise it shows the
 		/// shared "please wait" chrome (<see cref="DesignerCanvas.SetLoading"/>) and kicks
 		/// off the acquire+open round-trip in the background, applying the result only if this is
 		/// still the most recent load request when it completes. See
@@ -1150,7 +1153,7 @@ namespace ICSharpCode.FormsDesigner
 			var backend = GetProjectBackend();
 			var currentTexts = CaptureRemoteDocuments();
 			bool sameBackend = shownBackend == backend;
-			if (!force && sameBackend && IsRemoteDesignerLoaded && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
+			if (!force && sameBackend && IsRemoteDesignerLoaded && !projectChangedSinceLoad && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
 				base.UserContent = remoteControl;
 				return;
 			}
@@ -1162,6 +1165,12 @@ namespace ICSharpCode.FormsDesigner
 			}
 			if (inFlightDocuments != null && sameBackend && RemoteDocumentsUnchanged(currentTexts, inFlightDocuments))
 				return;
+			if (!force && sameBackend && IsRemoteDesignerLoaded && RemoteDocumentsUnchanged(WithoutCode(currentTexts), WithoutCode(lastLoadedDocuments))) {
+				base.UserContent = remoteControl;
+				ReportRemoteErrors(remoteOperations.Run(UpdateRemoteCodeAsync, isEdit: false));
+				return;
+			}
+			projectChangedSinceLoad = false;
 			if (!sameBackend) {
 				if (shownBackend != null) {
 					UnloadRemoteDesigner();
@@ -1209,12 +1218,57 @@ namespace ICSharpCode.FormsDesigner
 				}), System.Threading.Tasks.TaskScheduler.Default);
 		}
 
+		/// <summary>The documents that the designer shows: all but the source files without InitializeComponent.</summary>
+		RemoteDocumentSet WithoutCode(RemoteDocumentSet documents)
+		{
+			if (documents == null) return null;
+			var result = new RemoteDocumentSet();
+			foreach (var pair in documents.SourceTexts)
+				result.SourceTexts.Add(pair.Key, FileUtility.IsEqualFileName(pair.Key, DesignerCodeFile.FileName) ? pair.Value : "");
+			foreach (var pair in documents.ResourceBytes)
+				result.ResourceBytes.Add(pair.Key, pair.Value);
+			return result;
+		}
+
+		/// <summary>Part of an operation of <see cref="remoteOperations"/>: gives the host the code as it is now. The host keeps its
+		/// surface unless the class of the form or an assembly changed.</summary>
+		async System.Threading.Tasks.Task<DesignerSessionState> UpdateRemoteCodeAsync()
+		{
+			var client = remoteClient;
+			var control = remoteControl;
+			try {
+				var documents = CaptureRemoteDocuments();
+				projectChangedSinceLoad = false;
+				var snapshot = CreateRemoteSnapshot(++remoteDocumentVersion);
+				FormsProjectToolbox.AddProjectControls(snapshot);
+				var state = await client.UpdateAsync(snapshot, System.Threading.CancellationToken.None);
+				EnsureStillShown(client, control);
+				if (!state.Accepted) throw new FormsDesignerLoadException(state.Error);
+				lastLoadedDocuments = documents;
+				remoteControl.Show(state);
+				QueuePropertyPadRefresh();
+				UpdateOutline(state);
+				return state;
+			} catch (Exception exception) when (exception is not OperationCanceledException && IsStillShown(client, control)) {
+				// The load shows its own error, if it fails too.
+				AddInLog.Log.Warn("Forms designer: the design is loaded again, as its session did not take the changed code: " + exception.Message);
+				lastLoadedDocuments = null;
+				LoadRemoteDesigner(force: true);
+				return RemoteDesignerState;
+			}
+		}
+
+		// A build or another project file can change what a form of the same source shows.
+		bool projectChangedSinceLoad;
 		readonly IDisposable projectReloaded;
 		// The backend of the last load; null before the first one.
 		FormsDesignerBackend? shownBackend;
 
 		// Later, when the other listeners know the new project, too.
-		void OnProjectChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(ReloadForOtherBackend);
+		void OnProjectChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(() => {
+			projectChangedSinceLoad = true;
+			ReloadForOtherBackend();
+		});
 
 		/// <summary>Loads the design again when the project uses another Windows Forms than at the last load. Every edit is in the
 		/// documents already, so none is lost.</summary>

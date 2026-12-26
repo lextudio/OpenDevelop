@@ -104,10 +104,28 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return Rejected(snapshot.Version, "No designer session is open.");
 		if (snapshot.Version <= current.Version)
 			return Rejected(snapshot.Version, $"Stale document baseVersion {snapshot.Version}; current baseVersion is {current.Version}.");
-		CreateDesignSurface(snapshot);
+		if (!OnlyCodeChanged(snapshot))
+			CreateDesignSurface(snapshot);
 		current = snapshot;
 		return CurrentState(snapshot.Version);
 	}
+
+	/// <summary>The assemblies that the surface was made with.</summary>
+	(string Path, DateTime Written)[] surfaceAssemblies = [];
+
+	static (string Path, DateTime Written)[] AssembliesOf(DesignerDocumentSnapshot snapshot)
+		=> snapshot.ReferencedAssemblyPaths.Concat(snapshot.ToolboxAssemblyPaths).Prepend(snapshot.ProjectAssemblyPath)
+			.Select(path => (path, File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default)).ToArray();
+
+	/// <summary>Whether the document differs from the one on the surface only in code that the designer does not show.</summary>
+	bool OnlyCodeChanged(DesignerDocumentSnapshot next)
+		=> current is { } shown && designSurface?.IsLoaded == true && GetHost().RootComponent?.Site?.Name is { } className
+			&& shown.PrimaryFileName == next.PrimaryFileName && shown.DesignerFileName == next.DesignerFileName && shown.Language == next.Language
+			&& shown.Files.Count == next.Files.Count && shown.Files.Zip(next.Files).All(pair => pair.First.FileName == pair.Second.FileName
+				&& pair.First.Kind == pair.Second.Kind && pair.First.Base64 == pair.Second.Base64
+				&& (pair.First.Text == pair.Second.Text || pair.First.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase)))
+			&& surfaceAssemblies.SequenceEqual(AssembliesOf(next))
+			&& InheritedForm.IsSameClass(shown, next, IsVisualBasic, className);
 
 	[JsonRpcMethod("session/flush")]
 	public DesignerEditSet Flush(string sessionId, string documentId, long baseVersion)
@@ -3870,6 +3888,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Trace("CreateDesignSurface disposing previous surface");
 		typeSuggestions = null;
 		DisposeDesignSurface();
+		surfaceAssemblies = AssembliesOf(snapshot);
 		projectLoadContext?.Unload();
 		projectLoadContext = null;
 		projectAssembly = null;
