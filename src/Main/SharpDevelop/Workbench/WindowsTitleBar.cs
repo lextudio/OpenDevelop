@@ -119,6 +119,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			{
 				window.ContentRendered -= Stop;
 				source.RemoveHook(Fill);
+				// WPF presents from another thread: a fill can come after its picture and cover it, and WPF would then redraw only
+				// what changes. No fill follows from here on, so one whole repaint is enough.
+				if (!source.IsDisposed)
+					InvalidateRect(source.Handle, IntPtr.Zero, false);
 			}
 
 			IntPtr Fill(IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -173,6 +177,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		[DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
 		static extern int SetWindowLong(IntPtr window, int index, int value);
+
+		[DllImport("user32.dll")]
+		static extern bool InvalidateRect(IntPtr window, IntPtr rectangle, bool erase);
 
 		[DllImport("user32.dll")]
 		static extern bool GetClientRect(IntPtr window, out Rect client);
