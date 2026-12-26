@@ -29,12 +29,16 @@ internal static class ProjectFolders
     internal static string? IncludeOfEmptied(string projectDirectory, string deletedPath, IEnumerable<string> shownPaths)
     {
         var folder = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(deletedPath));
-        if (folder == null || !Directory.Exists(folder) || RelativePath(projectDirectory, folder) is not { } relative)
+        if (folder == null || !Directory.Exists(folder))
             return null;
         if (shownPaths.Any(path => string.Equals(Path.TrimEndingDirectorySeparator(path), folder, StringComparison.OrdinalIgnoreCase) || RelativePath(folder, path) != null))
             return null;
-        return relative.Replace('/', '\\') + "\\";
+        return IncludeOf(projectDirectory, folder);
     }
+
+    /// <summary>The include that names a folder, or null for one that is not inside the project's folder.</summary>
+    internal static string? IncludeOf(string projectDirectory, string folder)
+        => RelativePath(projectDirectory, folder) is { } relative ? relative.Replace('/', '\\') + "\\" : null;
 
     /// <summary>The path below the folder, or null when it is the folder itself or not in it.</summary>
     private static string? RelativePath(string folder, string path)

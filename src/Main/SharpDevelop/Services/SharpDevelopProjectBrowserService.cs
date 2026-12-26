@@ -21,6 +21,11 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			var path = ResolveUniquePath(targetDirectory, baseName, extension: null, isDirectory: true);
 			Directory.CreateDirectory(path);
+			// The tree shows the folders of the files a project has, so the project names this one, as Visual Studio does.
+			if (FindProjectOfFolder(path) is MSBuildBasedProject project && ProjectFolders.IncludeOf(project.Directory.ToString(), path) is { } include) {
+				project.Items.Add(new FileProjectItem(project, ItemType.Folder, include));
+				SaveChanges([project]);
+			}
 			return path;
 		}
 

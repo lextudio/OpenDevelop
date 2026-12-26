@@ -22,6 +22,14 @@ public sealed class ProjectFoldersTests : IDisposable
 	}
 
 	[Fact]
+	public void ANewFolder_IsNamedWithinTheProject()
+	{
+		Assert.Equal("Sub\\NewFolder\\", ProjectFolders.IncludeOf(project, At("Sub", "NewFolder")));
+		Assert.Null(ProjectFolders.IncludeOf(At("Sub"), At("NewFolder")));
+		Assert.Null(ProjectFolders.IncludeOf(project, project));
+	}
+
+	[Fact]
 	public void AFolderThatLostItsLastFile_IsNamed()
 	{
 		Directory.CreateDirectory(At("Sub", "Inner"));
