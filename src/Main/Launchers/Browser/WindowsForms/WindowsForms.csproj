@@ -1,0 +1,20 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!-- What Windows Forms asks of an operating system, in the tab of a program (ProgramLauncher in Page). Only such a tab downloads it, together
+       with OpenAvalon's Windows Forms, so neither is part of the page. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <AssemblyName>OpenDevelop.Launchers.Browser.WindowsForms</AssemblyName>
+    <RootNamespace>OpenDevelop.Launchers.Browser.WindowsForms</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Both have classes of these names. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+</Project>

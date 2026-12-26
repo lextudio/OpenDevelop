@@ -163,13 +163,13 @@ function failQueue(error) {
 /** id -> the program */
 const programs = new Map();
 
-/** @param hasWindows whether it needs a tab */
-function startProgram(id, name, folder, args, env, roots, hasWindows) {
+/** @param windows of which kind, see Port/ProgramWindows.cs. A program that has any needs a tab. */
+function startProgram(id, name, folder, args, env, roots, windows) {
 	const isDebugger = args[0].endsWith('/SharpDbg.Cli.dll'); // It is part of the worker.
 	if (baseline.has(args[0]) && !isDebugger)
 		return false; // A tool of the IDE's own.
 	const program = {
-		worker: hasWindows ? new ProgramTab(name, address => program.sign.prepend(linkTo(address, name)))
+		worker: windows ? new ProgramTab(name, address => program.sign.prepend(linkTo(address, name)))
 			: new Worker('build/worker.js?program', { type: 'module', name }),
 		known: new Map(baseline),
 		isReady: false,
@@ -182,15 +182,15 @@ function startProgram(id, name, folder, args, env, roots, hasWindows) {
 		}),
 	};
 	programs.set(id, program);
-	const run = { id, folder, args, env, roots };
+	const run = { id, folder, args, env, roots, windows };
 	connect(program, run, name);
-	program.debugInTab = tabName => {
+	program.debugInTab = (tabName, windows) => {
 		program.worker.terminate();
 		program.isReady = false;
 		program.known = new Map(baseline);
 		program.worker = new ProgramTab(tabName, address => program.sign.prepend(linkTo(address, tabName)), true);
 		program.sign = showRunning(tabName, () => endProgram(id, 137));
-		connect(program, { ...run, isDebugged: true }, tabName);
+		connect(program, { ...run, windows, isDebugged: true }, tabName);
 	};
 	return true;
 }
@@ -295,7 +295,7 @@ export const build = {
 	program: startProgram,
 
 	/** What the program shows its windows in also has the debugger. */
-	debugInTab: (id, name) => programs.get(id)?.debugInTab(name),
+	debugInTab: (id, name, windows) => programs.get(id)?.debugInTab(name, windows),
 
 	/** Whether another page needs this one, also while nobody sees it. */
 	hasTabs: () => [...programs.values()].some(({ worker }) => worker instanceof ProgramTab),

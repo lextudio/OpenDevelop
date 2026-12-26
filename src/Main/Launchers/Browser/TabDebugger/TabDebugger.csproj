@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The debugger of Build/Debugging for a WPF program, in the program's own tab. Only such a tab downloads it, so it is no part of the page. -->
+  <!-- The debugger of Build/Debugging for a program with windows, in the program's own tab. Only such a tab downloads it, so it is no part of the page. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>OpenDevelop.Launchers.Browser.TabDebugger</AssemblyName>
@@ -11,7 +11,7 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Build/Debugging/*.cs;../Build/Instructions.cs;../Build/IProgramHost.cs;../Port/RunMessage.cs;../Port/ProgramWindows.cs" />
+    <Compile Include="../Build/Debugging/*.cs;../Build/Instructions.cs;../Build/IProgramHost.cs;../Port/RunMessage.cs" />
     <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
     <PackageReference Include="Mono.Cecil" />
   </ItemGroup>

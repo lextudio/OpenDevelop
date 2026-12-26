@@ -26,9 +26,8 @@ $debugAdapter = 'SharpDbg.*', 'ICorDebugSharp*', 'Microsoft.Diagnostics.Runtime*
 # Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
 $inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
 
-# Templates of File > New whose programs do not build or run in a page: windows of Windows Forms, add-ins of the user, and `dotnet run` with a file.
-$templates = 'OpenAvalon.winforms-csharp', 'OpenAvalon.winforms-fsharp', 'OpenAvalon.winforms-visualbasic',
-    'FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow'
+# Templates of File > New whose programs do not build or run in a page: add-ins of the user, and `dotnet run` with a file.
+$templates = 'FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow'
 
 function Get-Existing([string]$path, [string]$hint) {
     if (-not [IO.Path]::Exists($path)) { throw "$path is missing: $hint" }

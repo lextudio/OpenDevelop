@@ -15,3 +15,9 @@
 # split-site.ps1 compressed these.
 /v-:version/parts/*
   Content-Encoding: zstd
+
+# Windows Forms and the debugger. The server compresses files of this type, and none that it does not know.
+/v-:version/forms/*
+  Content-Type: application/wasm
+/v-:version/debugger/*
+  Content-Type: application/wasm

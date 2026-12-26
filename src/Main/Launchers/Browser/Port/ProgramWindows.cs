@@ -8,6 +8,7 @@ enum ProgramWindows
 {
 	None,
 	Wpf,
+	/// <summary>Maybe beside WPF: a project with OpenAvalon.Sdk has both unless it sets UseWPF to false.</summary>
 	WindowsForms,
 }
 
@@ -20,8 +21,8 @@ static class ProgramWindowsReader
 			using var image = new PEReader(File.OpenRead(file));
 			MetadataReader metadata = image.GetMetadataReader();
 			HashSet<string> references = [.. metadata.AssemblyReferences.Select(reference => metadata.GetString(metadata.GetAssemblyReference(reference).Name))];
-			return references.Contains("PresentationFramework") ? ProgramWindows.Wpf
-				: references.Contains("System.Windows.Forms") ? ProgramWindows.WindowsForms
+			return references.Contains("System.Windows.Forms") ? ProgramWindows.WindowsForms
+				: references.Contains("PresentationFramework") ? ProgramWindows.Wpf
 				: ProgramWindows.None;
 		} catch (Exception e) when (e is IOException or BadImageFormatException or InvalidOperationException) {
 			return ProgramWindows.None;

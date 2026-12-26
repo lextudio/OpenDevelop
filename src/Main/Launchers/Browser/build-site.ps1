@@ -29,7 +29,7 @@ Push-Location $PSScriptRoot
 try {
     foreach ($name in 'Console', 'FileVersion', 'Process', 'Watcher') { Invoke-Dotnet build "Runtime/$name" }
     # Files of an earlier publish would stay. A page mixed with those of another OpenAvalon, or of the other way to compile, does not start.
-    foreach ($folder in 'Page/obj', 'Page/out', 'CSharp/obj', 'CSharp/out', 'Build/obj', 'Build/out') {
+    foreach ($folder in 'Page/obj', 'Page/out', 'CSharp/obj', 'CSharp/out', 'Build/obj', 'Build/out', 'WindowsForms/obj', 'WindowsForms/bin') {
         if ([IO.Directory]::Exists("$PSScriptRoot/$folder")) { [IO.Directory]::Delete("$PSScriptRoot/$folder", $true) }
     }
     Invoke-Dotnet publish Page/Page.csproj (@('-f', 'net11.0-browser', '-o', 'Page/out') + $compiled)
@@ -41,6 +41,13 @@ try {
     foreach ($name in 'Mono.Cecil', 'Mono.Cecil.Rocks', 'OpenDevelop.Launchers.Browser.TabDebugger') {
         [IO.File]::Copy("$PSScriptRoot/TabDebugger/bin/Release/net11.0/$name.dll", "$site/debugger/$name.dll", $true)
     }
+    # Windows Forms, for the tabs of its programs: what the page does not have itself.
+    Invoke-Dotnet build WindowsForms/WindowsForms.csproj
+    [void][IO.Directory]::CreateDirectory("$site/forms")
+    $inPage = [IO.Directory]::GetFiles("$site/_framework", '*.wasm').ForEach({ [IO.Path]::GetFileName($_) -creplace '(\.[a-z0-9]{10})?\.wasm$', '.dll' })
+    $forms = [IO.Directory]::GetFiles("$PSScriptRoot/WindowsForms/bin/Release/net11.0-windows", '*.dll').ForEach({ [IO.Path]::GetFileName($_) }).Where({ $_ -cnotin $inPage })
+    foreach ($name in $forms) { [IO.File]::Copy("$PSScriptRoot/WindowsForms/bin/Release/net11.0-windows/$name", "$site/forms/$name", $true) }
+    [IO.File]::WriteAllText("$site/forms/files.json", (ConvertTo-Json @($forms)))
     Invoke-Dotnet build Services/Services.csproj $ide
     Invoke-Dotnet build DesignHost/DesignHost.csproj
     Invoke-Dotnet build Patcher/Patcher.csproj

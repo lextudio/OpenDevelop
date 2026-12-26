@@ -6,12 +6,14 @@ using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Loader;
 using System.Text;
 using System.Windows;
+using System.Windows.Media.ProGPU;
 using System.Windows.Threading;
+using LibreWPF.Hosting;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>What runs in place of the IDE in a tab of its own (wwwroot/program.js), which uses the page's runtime once more: a WPF program that the
-/// user has built. The page's OpenAvalon draws its windows, not the desktop's one beside the program.</summary>
+/// <summary>What runs in place of the IDE in a tab of its own (wwwroot/program.js), which uses the page's runtime once more: a WPF or Windows Forms
+/// program that the user has built. The page's OpenAvalon draws its windows, not the desktop's one beside the program.</summary>
 static partial class ProgramLauncher
 {
 	const int Aborted = 134;
@@ -61,7 +63,11 @@ static partial class ProgramLauncher
 	[DllImport("openavalon_wait", EntryPoint = "openavalon_wait_for_frame")]
 	private static extern void WaitForFrame();
 
-	const string DebuggerFolder = "/debugger/";
+	[DllImport("openavalon_wait", EntryPoint = "openavalon_cannot_wait")]
+	private static extern int CannotWait();
+
+	/// <summary>FormsFolder has Windows Forms, which only a program with windows of it gets.</summary>
+	const string DebuggerFolder = "/debugger/", FormsFolder = "/forms/", FormsPlatform = "OpenDevelop.Launchers.Browser.WindowsForms";
 
 	static bool hasEnded;
 	static Action<int>? ending;
@@ -117,7 +123,11 @@ static partial class ProgramLauncher
 		Directory.CreateDirectory(folder);
 		Directory.SetCurrentDirectory(folder);
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", home + "/");
+		bool isForms = Directory.Exists(FormsFolder);
 		AssemblyLoadContext.Default.Resolving += (_, name) => {
+			// Before the program's own copy, which is for a desktop.
+			if (isForms && File.Exists(FormsFolder + name.Name + ".dll"))
+				return AssemblyLoadContext.Default.LoadFromAssemblyPath(FormsFolder + name.Name + ".dll");
 			string library = Path.Combine(home, name.CultureName ?? "", name.Name + ".dll");
 			return File.Exists(library) ? load(library) : null;
 		};
@@ -128,17 +138,31 @@ static partial class ProgramLauncher
 		MethodInfo main = assembly.EntryPoint ?? throw new InvalidOperationException($"{file} has no entry point.");
 		// Its module initializer starts OpenAvalon for a desktop, unless something else is the program: here the page has started it.
 		Assembly.SetEntryAssembly(typeof(ProgramLauncher).Assembly);
+		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
+		if (isForms)
+			RuntimeHelpers.RunModuleConstructor(Assembly.Load("System.Windows.Forms").ManifestModule.ModuleHandle);
 		RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
 		// F# has no module initializers: OpenAvalon.Sdk's code for F# (OpenAvalon.Wpf.Bootstrap.fs) would start with the first window. It does nothing twice.
 		assembly.GetType("ProGpu.Wpf.Sdk.PortableBootstrap")?.GetMethod("ensure", AllMembers)?.Invoke(null, BindingFlags.DoNotWrapExceptions, null, null, null);
+		if (isForms)
+			StartForms();
 		Assembly.SetEntryAssembly(assembly);
-		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => EndOnce(Environment.ExitCode); // Environment.Exit
 
 		object? result = main.Invoke(null, BindingFlags.DoNotWrapExceptions, null, main.GetParameters().Length == 0 ? [] : [arguments], null);
 		int exitCode = result as int? ?? Environment.ExitCode;
 		// Where the page owns the event loop, Application.Run may only show the window and return.
 		return Application.Current is { } application && !application.Dispatcher.HasShutdownStarted ? WaitForEnd(application) : exitCode;
+	}
+
+	/// <summary>Gives Windows Forms the page in place of a desktop.</summary>
+	static void StartForms()
+	{
+		LibreWpfSurfaceHost host = LibreWpfWindowRouter.Hosts[0];
+		Assembly.Load(FormsPlatform).GetType(FormsPlatform + ".FormsPlatform", throwOnError: true)!.GetMethod("Start")!
+			.CreateDelegate<Action<ProGpuWpfCompositionTarget, Action, Action<Func<bool>>, Func<bool>, Func<double>>>()
+			(host.Target, host.InvalidateRender, condition => LibreWpfSurfaceHost.NestedLoop?.Invoke(condition), () => CannotWait() == 0, () => host.PopupDeviceScale);
+		EndAtUnhandledException();
 	}
 
 	static int WaitForEnd(Application application)
@@ -149,17 +173,20 @@ static partial class ProgramLauncher
 			exitCode = e.ApplicationExitCode;
 			frame.Continue = false;
 		};
-		// The page's input calls the dispatcher without a frame below it, so nobody else would learn of an exception there. Later than the
-		// program's own handlers, which may handle it.
-		application.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => application.Dispatcher.UnhandledException += (_, e) => {
+		EndAtUnhandledException();
+		Dispatcher.PushFrame(frame);
+		return exitCode;
+	}
+
+	/// <summary>The page's input calls the dispatcher without a frame below it, so nobody else would learn of an exception there. Later than the
+	/// program's own handlers, which may handle it.</summary>
+	static void EndAtUnhandledException()
+		=> Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => Dispatcher.CurrentDispatcher.UnhandledException += (_, e) => {
 			if (e.Handled)
 				return;
 			Report(e.Exception);
 			EndOnce(Aborted);
 		});
-		Dispatcher.PushFrame(frame);
-		return exitCode;
-	}
 
 	static void EndOnce(int exitCode)
 	{

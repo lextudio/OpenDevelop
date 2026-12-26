@@ -71,7 +71,6 @@ namespace OpenDevelop.Launchers.Browser.Build
 		public static Assembly[] Assemblies => AppDomain.CurrentDomain.GetAssemblies();
 		public static void Connect(int id, IProgramHost host) => Host = host;
 		public static void CheckEnd() { }
-		public static string? WhyNotDebugged(string program) => null;
 		public static void End(int exitCode) => TabDebugger.Leave(exitCode);
 		public static Assembly LoadProgramFile(string file) => AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
 

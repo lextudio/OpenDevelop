@@ -114,6 +114,7 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 | `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, and the templates of File > New, less than 1 MB. Only templates whose programs run in a page are there |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | `Build/out/wwwroot` |
+| `debugger/`, `forms/` | `TabDebugger`, and `WindowsForms` with OpenAvalon's Windows Forms, for the tabs of programs that need them |
 
 The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
 the SDK's memory with its workers.
@@ -226,14 +227,26 @@ ends with its worker, so it can be stopped at any time. It differs from a progra
 - `Environment.GetCommandLineArgs` has no arguments; those of `Main` are right.
 - The program ends when `Main` returns, also if a foreground thread still runs. `Console.CancelKeyPress` is never raised.
 
-A WPF program (`Port/ProgramWindows.cs`) gets a tab of its own, `program.html`, with the page's runtime once more: `ProgramLauncher` in Page calls its `Main`. The page's
+A program with windows of WPF or Windows Forms (`Port/ProgramWindows.cs`) gets a tab of its own, `program.html`, with the page's runtime once more: `ProgramLauncher` in Page calls its `Main`. The page's
 OpenAvalon draws its windows, not the version that the project names. `program-tab.js` stands for the worker in `build.js`; both pages talk over a `BroadcastChannel`.
 
 - A browser opens a tab only soon after a click or a key. After a longer build the sign of the program has a link instead, "Show ...".
 - All windows are on the tab's one canvas, as on a tablet. The program ends with its last window or with the tab, and files that it has changed come back then, not when it is stopped.
 - A tab in the background gets no frames from the browser. The IDE goes on with a timer while a program has a tab; a program that is not debugged stands still while nobody sees it.
-- There is no input from the terminal. Programs with Windows Forms alone do not run.
+- There is no input from the terminal.
 - For a project in F#, OpenAvalon.Sdk starts a program that makes F# of the XAML. `Sdk/InProcessFsc/Exec.cs` runs it within the build.
+
+Windows Forms asks the services of `LibrePlatform` for everything that an operating system does. OpenAvalon has them for desktops only. `WindowsForms` has them for
+the tab: `ProgramLauncher` lets the program's start register the desktop's, which do nothing before the first window, and `FormsPlatform` then takes their place.
+The tab is the screen. A WPF window fills it and gets the input (`Desktop`); each form is a visual of OpenAvalon's renderer above it with a title bar of its own, to
+move, resize, maximize and minimize it (`DesktopWindow`). The tab uses the Windows Forms of the page's OpenAvalon version, not the one that the project names. What differs:
+
+- Nothing can be dragged into the program from outside, or out of it. Within it, drag and drop works.
+- A form cannot be moved out of the tab. `Screen` has one screen, the tab, and no taskbar; copying from the screen does not work.
+- In a program with windows of both kinds, the forms are on a layer that covers the WPF windows while one is open. `WindowsFormsHost` was not tried.
+- Reading pixels back from the GPU never ends, and the program fails after 30 seconds: `Bitmap.GetPixel`, `Save` or `Clone` after drawing into the bitmap, also the
+  icons of `PropertyGrid`. The page's one thread waits in OpenAvalon's `ReadPixels` for a result that only comes when it does not run.
+- Forms open as text: the forms designer does not run in the page.
 
 ### The debugger
 
@@ -252,7 +265,7 @@ Breakpoints (condition, hit count, log message, function, column), steps (also t
 - No Set Next Statement, Edit and Continue, Hot Reload, memory, disassembly, attaching or dumps; no lambdas, queries or patterns in expressions.
 - An exception in a task counts as unhandled only when it reaches the code that waits for it.
 
-A WPF program is debugged in its tab, which opens as a window of its own, so that the IDE beside it can be seen. The worker answers until "launch" names such a program
+A program with windows is debugged in its tab, which opens as a window of its own, so that the IDE beside it can be seen. The worker answers until "launch" names such a program
 (`PageDotnet`); then the tab takes its place, with the same `Build/Debugging` in `TabDebugger`, which only such a tab downloads. The page has one thread. A stopped
 program waits in its statement for the IDE's requests with OpenAvalon's wait for modal dialogs, while `frames.js` holds back the browser's frames and a cover keeps the
 input away. Both pages go on with a timer while they are hidden. It differs from a console program: only the page's thread exists, and Break All stops at the next

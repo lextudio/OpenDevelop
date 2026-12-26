@@ -883,11 +883,97 @@ public partial class MainWindow : System.Windows.Window {
 	},
 
 	async 'runs the WPF template of VB, until its tab closes'() {
-		await runWpfTemplate('visualbasic', 'OpenAvalonApp1.vbproj');
+		await runTemplate('wpf-visualbasic', 'OpenAvalonApp1.vbproj');
 	},
 
 	async 'runs the WPF template of F#, until its tab closes'() {
-		await runWpfTemplate('fsharp', 'OpenAvalonApp1.fsproj');
+		await runTemplate('wpf-fsharp', 'OpenAvalonApp1.fsproj');
+	},
+
+	async 'runs the Windows Forms template of C#, until its tab closes'() {
+		await runTemplate('winforms-csharp', 'OpenAvalonApp1.csproj');
+	},
+
+	async 'runs the Windows Forms template of VB, until its tab closes'() {
+		await runTemplate('winforms-visualbasic', 'OpenAvalonApp1.vbproj');
+	},
+
+	async 'runs the Windows Forms template of F#, until its tab closes'() {
+		await runTemplate('winforms-fsharp', 'OpenAvalonApp1.fsproj');
+	},
+
+	/** The program prints what reaches it. */
+	async 'runs a Windows Forms program with a menu, text and a message box'() {
+		await start();
+		await dropFolder('Forms', {
+			'Forms.csproj': formsProject,
+			'Program.cs': `using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+ApplicationConfiguration.Initialize();
+Form form = new Form { Text = "Forms", ClientSize = new Size(500, 300), StartPosition = FormStartPosition.Manual, Location = new Point(50, 50) };
+var menu = new MenuStrip();
+var file = new ToolStripMenuItem("File");
+file.DropDownItems.Add("Say", null, (_, _) => Console.WriteLine("said"));
+menu.Items.Add(file);
+var text = new TextBox { Location = new Point(20, 60), Width = 200 };
+text.TextChanged += (_, _) => Console.WriteLine("text " + text.Text);
+var ask = new Button { Text = "Ask", Location = new Point(20, 110), Size = new Size(100, 40) };
+ask.Click += (_, _) => Console.WriteLine("answer " + MessageBox.Show(form, "Right?", "Question", MessageBoxButtons.OK));
+var close = new Button { Text = "Close", Location = new Point(140, 110), Size = new Size(100, 40) };
+close.Click += (_, _) => form.Close();
+form.Controls.AddRange([menu, text, ask, close]);
+form.MainMenuStrip = menu;
+var timer = new Timer { Interval = 100, Enabled = true };
+string Middle(Control control) { Point p = control.PointToScreen(new Point(control.Width / 2, control.Height / 2)); return p.X + "," + p.Y; }
+timer.Tick += (_, _) => { timer.Stop(); Point p = menu.PointToScreen(new Point(20, 10)); Console.WriteLine($"at {Middle(text)} {Middle(ask)} {Middle(close)} {p.X},{p.Y}."); };
+Application.Run(form);
+Console.WriteLine("run ends");
+return 7;
+`,
+		});
+		await openProject('/folders/Forms/Forms.csproj');
+		await browser.press('Ctrl+F5');
+		const tab = await programTab();
+		const [, ...places] = await terminalMatches(/at (\d+,\d+) (\d+,\d+) (\d+,\d+) (\d+,\d+)\./);
+		const [text, ask, close, menu] = places.map(place => place.split(',').map(Number));
+		await tab.click(...text);
+		await tab.type('abc');
+		await terminalShows('text abc');
+		await tab.click(...menu);
+		await sleep(700);
+		await tab.click(menu[0] + 10, menu[1] + 26);
+		await terminalShows('said');
+		await tab.click(...ask);
+		await sleep(1500);
+		await tab.press('Enter');
+		await terminalShows('answer OK');
+		await tab.click(...close);
+		await terminalShows('run ends');
+		await programEnds();
+		await terminalShows('exited with code 7');
+	},
+
+	async 'stops a Windows Forms program at a breakpoint in the handler of a button'() {
+		await start();
+		await dropFolder('Stops', {
+			'Stops.csproj': formsProject,
+			'Program.cs': 'using System.Windows.Forms;\n\nApplicationConfiguration.Initialize();\nint clicks = 6;\nvar button = new Button { Text = "Click", Dock = DockStyle.Fill };\nbutton.Click += (_, _) => {\n\tint next = clicks + 1;\n\tclicks = next;\n\tbutton.Text = $"Clicked {clicks}";\n};\nvar form = new Form { Text = "Stops", WindowState = FormWindowState.Maximized };\nform.Controls.Add(button);\nApplication.Run(form);\n',
+		});
+		await openProject('/folders/Stops/Stops.csproj');
+		await browser.action('od.open-file', '/folders/Stops/Program.cs');
+		await browser.action('od.debug.set-breakpoint', '/folders/Stops/Program.cs', 8);
+		await browser.press('F5');
+		const tab = await programTab();
+		await sleep(2000);
+		await tab.click(300, 300);
+		await stopsAt(8);
+		expect((await browser.action('od.debug.locals')).find(local => local.Name === 'next')?.Value, '7');
+		await browser.press('F5');
+		await sleep(3000); // For who watches.
+		await tab.call('Page.close');
+		await programEnds();
 	},
 
 	async 'builds F# with a package, and reports an error in the XAML of an F# project'() {
@@ -1004,13 +1090,17 @@ async function endRuntime() {
 
 const exists = path => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath(${JSON.stringify(path)}).exists`);
 
-/** A text file as it is on the page's disk, not in an editor. */
 /** Runs one of OpenAvalon's templates, whose project is for the SDK's own .NET, and closes its tab. */
-async function runWpfTemplate(language, project) {
+async function runTemplate(name, project) {
 	await start();
-	const template = `/ide/Templates/Bundled/OpenAvalon.wpf-${language}`, files = {};
-	for (const name of await browser.evaluate(`getDotnetRuntime(0).Module.FS.readdir('${template}').filter(name => !name.startsWith('.'))`))
-		files[name] = await readFile(`${template}/${name}`);
+	const template = `/ide/Templates/Bundled/OpenAvalon.${name}`, files = {};
+	for (const file of await browser.evaluate(`(() => {
+		const { FS } = getDotnetRuntime(0).Module;
+		const list = folder => FS.readdir('${template}' + folder).filter(name => !name.startsWith('.')).flatMap(name =>
+			FS.isDir(FS.stat('${template}' + folder + '/' + name).mode) ? list(folder + '/' + name) : [folder + '/' + name]);
+		return list('');
+	})()`))
+		files[file.slice(1)] = await readFile(template + file);
 	await dropFolder('Template', files);
 	await openProject(`/folders/Template/${project}`);
 	await browser.press('Ctrl+F5');
@@ -1031,13 +1121,17 @@ async function programTab() {
 		await browser.click(...link);
 	const tab = await browser.tab('/program.html#');
 	// The tab may have no page yet.
-	await until('the window is drawn', () => tab.evaluate(`!!document.getElementById('status') && !document.getElementById('loading')`), 120);
+	await until('the window is drawn', () => tab.evaluate(`!!document.getElementById('status') && !document.getElementById('loading')`).catch(e => {
+		if (!e.message.includes('execution context'))
+			throw e;
+	}), 120);
 	expect(await tab.evaluate(`document.getElementById('status').textContent`), '');
 	return tab;
 }
 
 const programEnds = () => until('the program has ended', () => browser.evaluate(`!document.querySelector('#programs > div')`));
 
+/** A text file as it is on the page's disk, not in an editor. */
 function readFile(path) {
 	return browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile(${JSON.stringify(path)}, { encoding: 'utf8' })`);
 }
@@ -1124,6 +1218,8 @@ const projectFile = (items = '') => `<Project Sdk="Microsoft.NET.Sdk">
 </Project>
 `;
 
+const formsProject = '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>';
+
 /**
  * Makes a folder and drops it on the page. It is one of the browser's own (OPFS), as nothing can answer a headless browser's question
  * whether the page may write to a folder of the disk. The page gets the same kind of handle.
@@ -1132,7 +1228,11 @@ async function dropFolder(name, files) {
 	await browser.evaluate(`
 		globalThis.folderOf = async name => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
 		globalThis.writeInFolder = async (folder, name, text) => {
-			const writer = await (await (await folderOf(folder)).getFileHandle(name, { create: true })).createWritable();
+			const folders = name.split('/'), file = folders.pop();
+			let place = await folderOf(folder);
+			for (const below of folders)
+				place = await place.getDirectoryHandle(below, { create: true });
+			const writer = await (await place.getFileHandle(file, { create: true })).createWritable();
 			await writer.write(text);
 			await writer.close();
 		};
@@ -1157,6 +1257,11 @@ function terminalShows(text, seconds = 30) {
 		const answer = await browser.action('od.terminal.text').catch(() => null); // None is open yet.
 		return answer?.text.includes(text);
 	}, seconds);
+}
+
+/** What the terminal shows, by a pattern. */
+function terminalMatches(pattern) {
+	return until(`the terminal shows ${pattern}`, async () => (await browser.action('od.terminal.text').catch(() => null))?.text.match(pattern));
 }
 
 function stopsAt(line) {

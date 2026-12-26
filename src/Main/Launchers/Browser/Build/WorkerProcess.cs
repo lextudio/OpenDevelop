@@ -16,10 +16,6 @@ static partial class ProgramRun
 
 	static bool HasFramework(string name) => false;
 
-	/// <summary>The page debugs a WPF program in the program's tab.</summary>
-	public static string? WhyNotDebugged(string program) => ProgramWindowsReader.Read(program) == ProgramWindows.None ? null
-		: $"{Path.GetFileNameWithoutExtension(program)} has windows of Windows Forms, which are not available {Here}. Console and WPF programs run there.";
-
 	/// <summary>For the thread that has stopped.</summary>
 	public static JsonObject TakeRequest(BlockingCollection<JsonObject> requests) => requests.Take();
 

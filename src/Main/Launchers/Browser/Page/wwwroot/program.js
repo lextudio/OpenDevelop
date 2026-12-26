@@ -1,4 +1,4 @@
-// The page of a WPF program of the user, in a tab of its own: the page's runtime once more, with ProgramLauncher.cs in place of the IDE. The IDE's
+// The page of a WPF or Windows Forms program of the user, in a tab of its own: the page's runtime once more, with ProgramLauncher.cs in place of the IDE. The IDE's
 // page has the other side (program-tab.js). Both use a channel whose name is in the address, after #.
 import { takeChanges, within } from './changes.js';
 import { writeFile } from './filesystem.js';
@@ -7,11 +7,14 @@ import { resourceLoader } from './parts.js';
 
 /** As in Port/RunMessage.cs. */
 const Ready = 0, Output = 1, ErrorText = 2, Exit = 3;
+/** As in Port/ProgramWindows.cs. */
+const WindowsForms = 2;
 const Patience = 30000;
 
 const status = document.querySelector('#loading p');
 const channel = new BroadcastChannel(location.hash.slice(1));
-const debuggerFiles = [];
+/** Of the debugger and of Windows Forms: [path, bytes] */
+const parts = [];
 /** What the program got: path -> stamp */
 const known = new Map();
 let run = null, hasEnded = false;
@@ -75,8 +78,8 @@ globalThis.shell = {
 	isProgram: () => true,
 	program: {
 		prepare() {
-			for (const [name, bytes] of debuggerFiles)
-				writeFile(`/debugger/${name}`, bytes, Date.now());
+			for (const [path, bytes] of parts.splice(0))
+				writeFile(path, bytes, Date.now());
 			for (const [path, bytes, time] of run.files.splice(0)) {
 				if (bytes)
 					known.set(path, writeFile(path, bytes, time));
@@ -137,9 +140,23 @@ addEventListener('error', e => e.error instanceof WebAssembly.RuntimeError && fa
 addEventListener('unhandledrejection', e => e.reason instanceof WebAssembly.RuntimeError && failed(e.reason));
 addEventListener('pagehide', () => end(0)); // The user closes the tab, which is the program's window.
 
-if (run.isDebugged) {
-	for (const name of ['Mono.Cecil.dll', 'Mono.Cecil.Rocks.dll', 'OpenDevelop.Launchers.Browser.TabDebugger.dll'])
-		debuggerFiles.push([name, new Uint8Array(await (await fetch(`debugger/${name}`)).arrayBuffer())]);
+async function fetchPart(name) {
+	const response = await fetch(name);
+	if (!response.ok)
+		throw new Error(`${name}: ${response.status}`);
+	return response;
+}
+async function load(folder, names) {
+	parts.push(...await Promise.all(names.map(async name => [`/${folder}/${name}`, new Uint8Array(await (await fetchPart(`${folder}/${name}`)).arrayBuffer())])));
+}
+try {
+	await Promise.all([
+		run.isDebugged && load('debugger', ['Mono.Cecil.dll', 'Mono.Cecil.Rocks.dll', 'OpenDevelop.Launchers.Browser.TabDebugger.dll']),
+		run.windows === WindowsForms && fetchPart('forms/files.json').then(list => list.json()).then(names => load('forms', names)),
+	]);
+} catch (e) {
+	failed(e);
+	throw e;
 }
 const { dotnet } = await import('./_framework/dotnet.js');
 dotnet
