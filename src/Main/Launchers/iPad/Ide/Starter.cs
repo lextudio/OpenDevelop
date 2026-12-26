@@ -85,6 +85,7 @@ public static class Starter
 			SetProjectsFolder(Path.Combine(home, "OpenDevelop Projects"));
 		}, () => {
 			WhenReady(shown);
+			MemoryUse.Connect();
 			DesignerNotice.Connect("on the iPad", alsoXaml: true);
 		}, allowUserAddIns: false);
 	}

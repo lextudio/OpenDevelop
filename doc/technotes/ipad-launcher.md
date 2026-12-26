@@ -41,7 +41,8 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
 the user's files in `Documents`, which the Files app and a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
-with the memory that was used: iPadOS ends an application that takes too much, without a message.
+with the memory that was used: iPadOS ends an application that takes too much, without a message. The status bar warns when less than 400 MB are left
+(`Ide/MemoryUse.cs`).
 
 ## What differs from a desktop
 
