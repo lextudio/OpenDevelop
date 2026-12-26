@@ -44,6 +44,7 @@ internal partial class ProjectBrowserView : UserControl
         treeView.AllowDrop = true;
         treeView.DragEnter += TreeViewOnDragOver;
         treeView.DragOver += TreeViewOnDragOver;
+        treeView.DragLeave += TreeViewOnDragLeave;
         treeView.Drop += TreeViewOnDrop;
     }
 
@@ -207,7 +208,8 @@ internal partial class ProjectBrowserView : UserControl
     }
 
     // Dragging a file or folder row hands its path to the system as a file drop, so it can be dropped into the
-    // file manager, another application or one of OpenDevelop's own editors. Rows without a file on disk
+    // file manager, another application or one of OpenDevelop's own editors. On another row of the pad it moves the file, or
+    // copies it with Ctrl. The system hears only of copying: a file manager would move the file out of the project. Rows without a file on disk
     // (references, ghost and missing files, virtual folders) do not start a drag.
     private static readonly HashSet<ProjectBrowserNodeKind> DraggableFileKinds = new() {
         ProjectBrowserNodeKind.File,
@@ -224,6 +226,9 @@ internal partial class ProjectBrowserView : UserControl
     private ProjectBrowserNodeModel _dragCandidate;
     private Point _dragStart;
     private bool _isDragging;
+    private IReadOnlyList<ProjectBrowserNodeContext> _draggedNodes = [];
+    // The answer for the row under the mouse, which DragOver asks for again and again.
+    private (ProjectBrowserNodeModel Target, bool Copy, ProjectBrowserDrop Drop) _dropOfNodes;
 
     private void TreeViewOnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -270,22 +275,53 @@ internal partial class ProjectBrowserView : UserControl
         // A portable (non-Windows) DoDragDrop keeps pumping input while it blocks, so this handler can run
         // again inside it; _isDragging keeps that from starting a second drag.
         _isDragging = true;
+        _draggedNodes = GetDraggedNodes(node);
+        _dropOfNodes = default;
+        treeView.Tree.GiveFeedback += TreeOnGiveFeedback;
         try {
             DragDrop.DoDragDrop(treeView.Tree, data, DragDropEffects.Copy);
         } finally {
+            treeView.Tree.GiveFeedback -= TreeOnGiveFeedback;
             _isDragging = false;
+            _draggedNodes = [];
+            _dropOfNodes = default;
         }
         e.Handled = true;
+    }
+
+    private void TreeOnGiveFeedback(object sender, GiveFeedbackEventArgs e)
+    {
+        // Without the plus sign of a copy.
+        if (_dropOfNodes.Drop == ProjectBrowserDrop.Move && e.Effects != DragDropEffects.None) {
+            Mouse.SetCursor(Cursors.Arrow);
+            e.UseDefaultCursors = false;
+            e.Handled = true;
+        }
+    }
+
+    private void TreeViewOnDragLeave(object sender, DragEventArgs e) => _dropOfNodes = default;
+
+    private ProjectBrowserNodeModel GetDropTargetOfNodes(DragEventArgs e)
+    {
+        var node = (e.OriginalSource as FrameworkElement)?.DataContext as ProjectBrowserNodeModel;
+        bool copy = e.KeyStates.HasFlag(DragDropKeyStates.ControlKey);
+        if (node == null)
+            _dropOfNodes = default;
+        else if (!ReferenceEquals(node, _dropOfNodes.Target) || copy != _dropOfNodes.Copy)
+            _dropOfNodes = (node, copy, ServiceSingleton.GetRequiredService<IProjectBrowserController>().GetDropOfNodes(node.ToContext(), _draggedNodes, copy));
+        return _dropOfNodes.Drop == ProjectBrowserDrop.None ? null : node;
     }
 
     // Files and folders of another program are copied into the project or folder they are dropped on. Elsewhere in the pad the
     // main window opens them, as it does everywhere else.
     private void TreeViewOnDragOver(object sender, DragEventArgs e)
     {
-        if (_isDragging) {
-            e.Effects = DragDropEffects.None;
-            e.Handled = true;
-        } else if (GetDropTarget(e) is { } node) {
+        if ((_isDragging ? GetDropTargetOfNodes(e) : GetDropTarget(e)) is not { } node) {
+            if (_isDragging) {
+                e.Effects = DragDropEffects.None;
+                e.Handled = true;
+            }
+        } else {
             e.Effects = e.AllowedEffects & DragDropEffects.Copy;
             e.Handled = true;
             // Shows where the files go.
@@ -298,6 +334,11 @@ internal partial class ProjectBrowserView : UserControl
     {
         if (_isDragging) {
             e.Handled = true;
+            if (GetDropTargetOfNodes(e) is { } target) {
+                var (nodes, copy) = (_draggedNodes, _dropOfNodes.Copy);
+                // After the drag, as with files of another program.
+                Dispatcher.BeginInvoke(() => ServiceSingleton.GetRequiredService<IProjectBrowserController>().DropNodes(target.ToContext(), nodes, copy));
+            }
             return;
         }
         if (GetDropTarget(e) is not { } node)
@@ -331,11 +372,13 @@ internal partial class ProjectBrowserView : UserControl
     /// <summary>What dragging the row takes along: every selected node when the row is one of several, or nothing when one of them cannot be dragged.</summary>
     internal string[] GetDraggablePaths(ProjectBrowserNodeModel node)
     {
-        var nodes = IsOneOfSeveral(node)
-            ? ProjectBrowserControllerBase.WithoutContentsOfFolders(ProjectBrowserViewModel.ToContext(ViewModel.SelectedNodes).Nodes) : [node.ToContext()];
-        var paths = nodes.Select(GetDraggablePath).ToArray();
+        var paths = GetDraggedNodes(node).Select(GetDraggablePath).ToArray();
         return paths.Contains(null) ? [] : paths;
     }
+
+    private IReadOnlyList<ProjectBrowserNodeContext> GetDraggedNodes(ProjectBrowserNodeModel node)
+        => IsOneOfSeveral(node)
+            ? ProjectBrowserControllerBase.WithoutContentsOfFolders(ProjectBrowserViewModel.ToContext(ViewModel.SelectedNodes).Nodes) : [node.ToContext()];
 
     private static string GetDraggablePath(ProjectBrowserNodeContext node)
     {

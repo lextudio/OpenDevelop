@@ -94,7 +94,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray(), dependentUpon);
 		}
 
-		public bool MoveInto(string targetDirectory, string sourcePath, bool isDirectory)
+		public string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory)
 		{
 			var source = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath)) ?? (isDirectory ? FindProjectOfFolder(sourcePath) : null);
 			var target = FindProjectOfFolder(targetDirectory);
@@ -112,7 +112,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				: moves.Select((move, index) => DescribeAt(move.OldPath, move.NewPath, index == 0 ? null : newName)).ToArray();
 
 			if (!MoveTogether(moves, isDirectory, source == null ? [] : [source]))
-				return false;
+				return null;
 			if (source != null) {
 				if (source != target) {
 					// The items of the old project followed the files.
@@ -128,7 +128,48 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 			if (target != null && source != target)
 				AddFiles(target, files);
-			return true;
+			return moves[0].NewPath;
+		}
+
+		public void LinkInto(string targetDirectory, string path, string? projectPathHint)
+		{
+			var source = ResolveProjectByPathHint(projectPathHint);
+			var target = FindProjectOfFolder(targetDirectory);
+			if (target == null || source?.FindFile(FileName.Create(path)) is not { } item)
+				return;
+			var link = FileUtility.GetRelativePath(target.Directory, Path.Combine(targetDirectory, Path.GetFileName(path)));
+			CheckCanSave(target, [path]);
+			if (source == target) {
+				SetItemMetadata(item, "Link", link);
+			} else {
+				var file = new NewFile(path, item.ItemType, item.MetadataNames.Where(name => name is not ("DependentUpon" or "Link"))
+					.Select(name => (name, item.GetEvaluatedMetadata(name))).Append(("Link", link)).ToArray());
+				AddFiles(target, [file]);
+			}
+		}
+
+		public bool HasParentFile(string path)
+			=> FindItem(path) is { DependentUpon.Length: > 0 };
+
+		public void SetParentFile(string path, string? parentName)
+		{
+			if (FindItem(path) is not { } item)
+				return;
+			CheckCanSave(item.Project, [path]);
+			SetItemMetadata(item, "DependentUpon", parentName);
+		}
+
+		private static FileProjectItem? FindItem(string path)
+			=> SD.ProjectService.FindProjectContainingFile(FileName.Create(path))?.FindFile(FileName.Create(path));
+
+		private static void SetItemMetadata(FileProjectItem item, string name, string? value)
+		{
+			var project = item.Project;
+			if (project is MSBuildBasedProject msbuildProject)
+				msbuildProject.SetItemMetadata(item, name, value);
+			else
+				item.SetEvaluatedMetadata(name, value);
+			SaveChanges([project]);
 		}
 
 		private static bool IsAt(FileProjectItem item, string path, bool isDirectory)
@@ -283,7 +324,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		/// <summary>The project whose folder the folder is in; that of the innermost one, as projects can lie in each other.</summary>
-		private static IProject? FindProjectOfFolder(string folder)
+		internal static IProject? FindProjectOfFolder(string folder)
 		{
 			return SD.ProjectService.CurrentSolution?.Projects
 				.Where(project => FileUtility.IsBaseDirectory(project.Directory, folder))

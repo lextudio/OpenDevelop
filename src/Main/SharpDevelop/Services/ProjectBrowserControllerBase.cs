@@ -47,7 +47,14 @@ internal interface IProjectBrowserService
     IReadOnlyList<string> GetDependentFiles(string path);
     string RenameItem(string sourcePath, bool isDirectory, string newName);
     /// <summary>Moves a file with those that depend on it, or a folder, into another folder and its project: all of them or, after a message, none.</summary>
-    bool MoveInto(string targetDirectory, string sourcePath, bool isDirectory);
+    /// <returns>Its new path, or null when nothing was moved.</returns>
+    string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory);
+    /// <summary>Shows a linked file in another folder, or links it into another project too. The file stays where it is.</summary>
+    void LinkInto(string targetDirectory, string path, string? projectPathHint);
+    /// <summary>Whether the project says that the file depends on another one.</summary>
+    bool HasParentFile(string path);
+    /// <summary>Makes a file depend on another one in its folder, or on none.</summary>
+    void SetParentFile(string path, string? parentName);
     /// <summary>Deletes a file and then those that depend on it. When the file itself cannot be deleted, the others stay too.</summary>
     /// <param name="deleted">Called for each file that is gone.</param>
     void DeleteItem(string sourcePath, bool isDirectory, Action<string> deleted);
@@ -106,6 +113,10 @@ internal interface IProjectBrowserController
     bool CanDropFiles(ProjectBrowserNodeContext node);
     /// <summary>Copies files and folders of another program into the project or folder of the node.</summary>
     void DropFiles(ProjectBrowserNodeContext node, IReadOnlyList<string> paths);
+    /// <summary>What dropping rows of the pad on another row does, with Ctrl held (<paramref name="copy"/>) or not.</summary>
+    ProjectBrowserDrop GetDropOfNodes(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes, bool copy);
+    /// <summary>Moves or copies the files and folders of the rows as <see cref="GetDropOfNodes"/> says.</summary>
+    void DropNodes(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes, bool copy);
     IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     /// <summary>What can be done with these nodes together: each action is one that works on every one of them.</summary>
     IEnumerable<string> GetActions(IReadOnlyList<ProjectBrowserNodeContext> nodes);
@@ -119,6 +130,8 @@ internal interface IProjectBrowserController
     bool IsShowAllFilesEnabled { get; }
     void CollapseAll();
 }
+
+internal enum ProjectBrowserDrop { None, Copy, Move }
 
 /// <summary>Host-neutral result of the "Add New Item" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewItemDialogAsync"/>.</summary>
 internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, IReadOnlyDictionary<string, string?> AdditionalParameters);
@@ -1427,36 +1440,13 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             try
             {
-                foreach (var item in _clipboardItems.ToArray())
+                if (_clipboardIsCut)
                 {
-                    if (item.IsDirectory && FileUtility.IsBaseDirectory(item.Path, targetDirectory))
-                    {
-                        continue; // not into itself
-                    }
-
-                    if (_clipboardIsCut)
-                    {
-                        // It may have moved with the file it depends on.
-                        if (IsIn(item.Path, targetDirectory) || !item.IsDirectory && !File.Exists(item.Path))
-                        {
-                            continue;
-                        }
-                        if (!_explorerService.MoveInto(targetDirectory, item.Path, item.IsDirectory))
-                        {
-                            break;
-                        }
-                        _clipboardItems.Remove(item);
-                    }
-                    else if (item.IsDirectory)
-                    {
-                        _explorerService.ImportExistingFolder(targetDirectory, item.Path);
-                    }
+                    MoveInto(targetDirectory, _clipboardItems.ToArray(), item => _clipboardItems.Remove(item));
                 }
-
-                // Together, as one may depend on another.
-                if (!_clipboardIsCut && _clipboardItems.Where(item => !item.IsDirectory).Select(item => item.Path).ToArray() is { Length: > 0 } files)
+                else
                 {
-                    _explorerService.ImportExistingFiles(targetDirectory, files);
+                    CopyInto(targetDirectory, _clipboardItems);
                 }
             }
             finally
@@ -1464,6 +1454,37 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 Host?.RefreshSolutionTree();
             }
         }, "Failed to paste item.");
+    }
+
+    private void MoveInto(string targetDirectory, IEnumerable<(string Path, bool IsDirectory)> items, Action<(string Path, bool IsDirectory)>? moved = null)
+    {
+        foreach (var item in items)
+        {
+            // Not into itself. A file may have moved with the one it depends on.
+            if (IsIn(item.Path, targetDirectory) || (item.IsDirectory ? FileUtility.IsBaseDirectory(item.Path, targetDirectory) : !File.Exists(item.Path)))
+            {
+                continue;
+            }
+            if (_explorerService.MoveInto(targetDirectory, item.Path, item.IsDirectory) == null)
+            {
+                break;
+            }
+            moved?.Invoke(item);
+        }
+    }
+
+    private void CopyInto(string targetDirectory, IReadOnlyList<(string Path, bool IsDirectory)> items)
+    {
+        foreach (var item in items.Where(item => item.IsDirectory && !FileUtility.IsBaseDirectory(item.Path, targetDirectory)))
+        {
+            _explorerService.ImportExistingFolder(targetDirectory, item.Path);
+        }
+
+        // Together, as one may depend on another.
+        if (items.Where(item => !item.IsDirectory).Select(item => item.Path).ToArray() is { Length: > 0 } files)
+        {
+            _explorerService.ImportExistingFiles(targetDirectory, files);
+        }
     }
 
     private static bool IsIn(string path, string directory)
@@ -1498,9 +1519,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public void DropFiles(ProjectBrowserNodeContext node, IReadOnlyList<string> paths)
     {
-        var isFolder = node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder;
-        var targetDirectory = isFolder ? node.FullPath : Path.GetDirectoryName(node.FullPath);
-        if (!CanDropFiles(node) || string.IsNullOrEmpty(targetDirectory))
+        if (GetDropDirectory(node) is not { } targetDirectory)
         {
             return;
         }
@@ -1524,6 +1543,108 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 Host?.RefreshSolutionTree();
             }
         }, "Failed to add existing file.");
+    }
+
+    private string? GetDropDirectory(ProjectBrowserNodeContext node)
+    {
+        var isFolder = node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder;
+        var directory = isFolder ? Path.TrimEndingDirectorySeparator(node.FullPath) : Path.GetDirectoryName(node.FullPath);
+        return CanDropFiles(node) && !string.IsNullOrEmpty(directory) ? directory : null;
+    }
+
+    public ProjectBrowserDrop GetDropOfNodes(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes, bool copy)
+    {
+        if (GetDropDirectory(target) is not { } directory || nodes.Count == 0 || !nodes.All(node => CanCutOrCopy(node)))
+        {
+            return ProjectBrowserDrop.None;
+        }
+        return IsDropOnFile(target, nodes) ? GetDropOnFile(target, nodes[0], directory, copy) : nodes.Max(node => GetDropInFolder(directory, node, nodes.Count == 1, copy));
+    }
+
+    private static bool IsDropOnFile(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes)
+        => target.IsFileLike && nodes.Count == 1 && nodes[0].IsFileLike;
+
+    /// <summary>A file dropped on another one depends on it afterwards.</summary>
+    private ProjectBrowserDrop GetDropOnFile(ProjectBrowserNodeContext target, ProjectBrowserNodeContext node, string directory, bool copy)
+    {
+        if (target.Kind is not (ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.MissingFile) || node.Kind != ProjectBrowserNodeKind.File
+            || FileUtility.IsEqualFileName(target.FullPath, node.FullPath)
+            || _explorerService.GetDependentFiles(node.FullPath).Any(file => FileUtility.IsEqualFileName(file, target.FullPath)))
+        {
+            return ProjectBrowserDrop.None;
+        }
+        return copy && !IsIn(node.FullPath, directory) ? ProjectBrowserDrop.Copy : ProjectBrowserDrop.Move;
+    }
+
+    private ProjectBrowserDrop GetDropInFolder(string directory, ProjectBrowserNodeContext node, bool isAlone, bool copy)
+    {
+        var projectFile = SharpDevelopProjectBrowserService.FindProjectOfFolder(directory)?.FileName.ToString();
+        if (node.Kind == ProjectBrowserNodeKind.LinkedFile)
+        {
+            return projectFile == null ? ProjectBrowserDrop.None
+                : FileUtility.IsEqualFileName(projectFile, GetProjectFile(node)) ? ProjectBrowserDrop.Move : ProjectBrowserDrop.Copy;
+        }
+        if (IsIn(node.FullPath, directory))
+        {
+            // Back in its folder it does not depend on another file any more.
+            return isAlone && node.Kind == ProjectBrowserNodeKind.File && _explorerService.HasParentFile(node.FullPath) ? ProjectBrowserDrop.Move : ProjectBrowserDrop.None;
+        }
+        if (node.Kind == ProjectBrowserNodeKind.Folder && FileUtility.IsBaseDirectory(node.FullPath, directory))
+        {
+            return ProjectBrowserDrop.None;
+        }
+        return copy || projectFile != SharpDevelopProjectBrowserService.FindProjectOfFolder(node.FullPath)?.FileName.ToString() ? ProjectBrowserDrop.Copy : ProjectBrowserDrop.Move;
+    }
+
+    private static string? GetProjectFile(ProjectBrowserNodeContext node) => node.BoundProjectTree?.Root?.FilePath ?? node.ProjectPathHint;
+
+    public void DropNodes(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes, bool copy)
+    {
+        var drop = GetDropOfNodes(target, nodes, copy);
+        if (drop == ProjectBrowserDrop.None || GetDropDirectory(target) is not { } directory)
+        {
+            return;
+        }
+
+        ExecuteFileSystemAction(() =>
+        {
+            try
+            {
+                if (IsDropOnFile(target, nodes))
+                {
+                    DropOnFile(target, nodes[0].FullPath, directory, drop);
+                    return;
+                }
+
+                var drops = nodes.ToLookup(node => node.Kind == ProjectBrowserNodeKind.LinkedFile ? ProjectBrowserDrop.None : GetDropInFolder(directory, node, nodes.Count == 1, copy),
+                    node => (Path: node.FullPath, IsDirectory: node.Kind == ProjectBrowserNodeKind.Folder));
+                foreach (var link in nodes.Where(node => node.Kind == ProjectBrowserNodeKind.LinkedFile))
+                {
+                    _explorerService.LinkInto(directory, link.FullPath, GetProjectFile(link));
+                }
+                CopyInto(directory, drops[ProjectBrowserDrop.Copy].ToArray());
+                foreach (var file in drops[ProjectBrowserDrop.Move].Where(item => IsIn(item.Path, directory)))
+                {
+                    _explorerService.SetParentFile(file.Path, null);
+                }
+                MoveInto(directory, drops[ProjectBrowserDrop.Move]);
+            }
+            finally
+            {
+                Host?.RefreshSolutionTree();
+            }
+        }, "Failed to paste item.");
+    }
+
+    private void DropOnFile(ProjectBrowserNodeContext target, string path, string directory, ProjectBrowserDrop drop)
+    {
+        var newPath = IsIn(path, directory) ? path
+            : drop == ProjectBrowserDrop.Move ? _explorerService.MoveInto(directory, path, isDirectory: false)
+            : _explorerService.ImportExistingFiles(directory, [path]).FirstOrDefault();
+        if (newPath != null)
+        {
+            _explorerService.SetParentFile(newPath, Path.GetFileName(target.FullPath));
+        }
     }
 
     public IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes => Host?.SelectedNodes ?? [];
