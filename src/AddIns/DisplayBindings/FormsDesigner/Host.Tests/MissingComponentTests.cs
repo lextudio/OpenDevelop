@@ -4,9 +4,33 @@ using Xunit;
 
 namespace ICSharpCode.FormsDesigner.Host.Tests;
 
-/// <summary>A form with components of types that are not there opens without them, says so, and keeps their code.</summary>
+/// <summary>A component of the Toolbox whose type is not there or whose constructor fails is refused with the reason. A form with components of types that are not there opens without them, says so, and keeps their code.</summary>
 public sealed class MissingComponentTests
 {
+	[Fact]
+	public async Task ARefusedComponent_SaysWhy()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		Assert.True((await client.OpenAsync(new() {
+			Version = 1, PrimaryFileName = "/project/Form1.cs", DesignerFileName = "/project/Form1.cs",
+			Files = { new DesignerSourceFileSnapshot { FileName = "/project/Form1.cs", Kind = "Designer", Text = "partial class Form1 : System.Windows.Forms.Form\n{\nprivate void InitializeComponent()\n{\n}\n}\n" } }
+		}, timeout.Token)).Accepted);
+		async Task<string> RefusalOf(string type)
+			=> (await Assert.ThrowsAnyAsync<Exception>(() => client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = type }, "added1", 5, 5, cancellationToken: timeout.Token))).Message;
+
+		Assert.Contains("System.IO.Ports.SerialPort was not found. It is in the NuGet package System.IO.Ports.", await RefusalOf("System.IO.Ports.SerialPort"));
+		Assert.Contains("Missing.Gauge was not found. Add the package or reference", await RefusalOf("Missing.Gauge"));
+		// This one exists only on Windows; elsewhere its constructor fails.
+		if (!OperatingSystem.IsWindows()) {
+			var reason = await RefusalOf("System.Diagnostics.EventLog");
+			Assert.Contains("System.Diagnostics.EventLog", reason);
+			Assert.DoesNotContain("target of an invocation", reason);
+		}
+		var saved = (await client.FlushAsync(1, timeout.Token)).Files.Single().Text;
+		Assert.DoesNotContain("added1", saved);
+	}
+
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheFormNamesThem_AndKeepsTheirCode(bool vb)
 	{

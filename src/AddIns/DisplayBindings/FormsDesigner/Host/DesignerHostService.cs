@@ -2225,7 +2225,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// A non-visual component (Timer, ToolTip, ImageList...) has no parent or bounds: it
 			// joins the component tray, as the in-process designer's toolbox drop did.
 			using (var transaction = host.CreateTransaction("Add " + elementId)) {
-				host.CreateComponent(componentType, elementId);
+				CreateComponent(host, componentType, elementId);
 				transaction.Commit();
 			}
 			RewriteAddedComponent(componentType, elementId);
@@ -2242,7 +2242,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 		Control control;
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
-			control = (Control)host.CreateComponent(type, elementId);
+			control = (Control)CreateComponent(host, type, elementId);
 			if (control.Width <= 0 || control.Height <= 0)
 				control.Size = type == typeof(NumericUpDown) ? new Size(120, 20) : new Size(75, 23);
 			if (dropTarget?.ConstrainToContainer == true) {
@@ -2260,6 +2260,17 @@ sealed partial class DesignerHostService : IDesignerChildService
 			(x, y) = (control.Left, control.Top); // the panel has put it into its place
 		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height, cell);
 		return CurrentState(baseVersion);
+	}
+
+	/// <summary>Says why a constructor failed, which the reflection hides behind an exception of its own.</summary>
+	static IComponent CreateComponent(IDesignerHost host, Type type, string elementId)
+	{
+		try {
+			return host.CreateComponent(type, elementId);
+		} catch (TargetInvocationException exception) {
+			var reason = exception.GetBaseException();
+			throw new InvalidOperationException($"{type.FullName} cannot be created: {reason.Message}", reason);
+		}
 	}
 
 	/// <summary>The cell of a table for a control that is dropped at a point: the one there, or the next free one when that is taken.
@@ -3506,10 +3517,17 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var fullName = name.Contains('.') ? name : "System.Windows.Forms." + name;
 		var type = projectAssembly?.GetType(fullName, false) ?? referencedAssemblies.Select(assembly => assembly.GetType(fullName, false)).FirstOrDefault(candidate => candidate != null) ?? typeof(Control).Assembly.GetType(fullName, false)
 			?? AppDomain.CurrentDomain.GetAssemblies().Select(item => item.GetType(fullName, false)).FirstOrDefault(item => item != null);
-		if (type == null || !typeof(Control).IsAssignableFrom(type) || type.IsAbstract)
-			throw new NotSupportedException("Unsupported WinForms control type: " + name);
+		if (type == null)
+			throw new NotSupportedException($"{fullName} was not found. " + (ToolboxPackages.Contains(fullName)
+				? $"It is in the NuGet package {(fullName == "System.IO.Ports.SerialPort" ? "System.IO.Ports" : fullName)}. Add the package to the project"
+				: "Add the package or reference that has it to the project") + ", build the project and open the form again.");
+		if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract)
+			throw new NotSupportedException("A form cannot contain a " + fullName + ".");
 		return type;
 	}
+
+	/// <summary>What the Toolbox offers but not every project has. Each is in the package of its name, SerialPort in that of its namespace.</summary>
+	static readonly string[] ToolboxPackages = ["System.Diagnostics.EventLog", "System.Diagnostics.PerformanceCounter", "System.IO.Ports.SerialPort"];
 
 	/// <summary>A creatable component type that belongs in the tray, or null (the name
 	/// is then resolved as a control, which reports an unsupported type). Like
