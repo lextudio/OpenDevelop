@@ -567,15 +567,6 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Ejecutar con el analizador</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>Verifique el proyecto actual con StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>Verificar con StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>Análisis de Código</value>
-  </data>
   <data name="AddIns.Subversion.Commit" xml:space="preserve">
     <value>Enviar</value>
   </data>
@@ -6282,12 +6273,6 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Profiler.Overview" xml:space="preserve">
     <value>Resumen</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>Buscar la ruta de StyleCop</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>Modificar la configuración maestra de StyleCop</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>Alto</value>
   </data>
@@ -6551,9 +6536,6 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>Columnas</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>Modificar la configuración de StyleCop</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>Buscar</value>

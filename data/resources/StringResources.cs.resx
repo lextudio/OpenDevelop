@@ -3733,15 +3733,6 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Spustit s profilerem</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>Zkontrolovat aktuální projekt pomocí StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>Zkontrolovat pomocí StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>Analýza zdrojového kódu</value>
-  </data>
   <data name="Dialog.HighlightingEditor.ColorDlg.Underline" xml:space="preserve">
     <value>Podtržené</value>
   </data>
@@ -6271,12 +6262,6 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="Profiler.Overview" xml:space="preserve">
     <value>Přehled</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>Najít cestu ke StyleCop</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>Upravit hlavní nastavení StyleCop</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>Výška</value>
   </data>
@@ -6540,9 +6525,6 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>Sloupce</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>Upravit nastavení StyleCop</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>Hledat</value>

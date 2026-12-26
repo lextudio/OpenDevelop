@@ -366,15 +366,6 @@
   <data name="AddIns.Profiler.ProfilingView.Top20TabText" xml:space="preserve">
     <value>Topp 20</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>Tarkista nykyinen projekti StyleCop lla</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>Tarkista StyleCop lla</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>Lähde Analyysi</value>
-  </data>
   <data name="AddIns.Subversion.Commit" xml:space="preserve">
     <value>Tee</value>
   </data>
@@ -6279,12 +6270,6 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="Profiler.Overview" xml:space="preserve">
     <value>Yleiskatsaus</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>Etsi StyleCopin polku</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>Muokkaa StyleCopin pääasetuksia</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>Korkeus</value>
   </data>
@@ -6548,9 +6533,6 @@ Haluatko lopettaa debuggauksen?</value>
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>Sarakkeet</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>Muokkaa StyleCopin asetuksia</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>Haku</value>

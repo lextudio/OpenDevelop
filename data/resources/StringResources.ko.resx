@@ -3829,15 +3829,6 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>프로파일러로 실행</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>StyleCop으로 현재 프로젝트 검사</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>StyleCop으로 검사</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>소스 분석</value>
-  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>현재 인코딩 ${encoding}(으)로는 데이터 손실 없이 파일을 저장할 수 없습니다.</value>
   </data>
@@ -6277,12 +6268,6 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Profiler.Overview" xml:space="preserve">
     <value>개요</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>StyleCop 경로 찾기</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>마스터 StyleCop 설정 수정</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>높이</value>
   </data>
@@ -6546,9 +6531,6 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>열</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>StyleCop 설정 수정</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>검색</value>

@@ -582,15 +582,6 @@
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Старт с профайлером</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>Проверить текущий проект с помощью StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>Проверить с помощью StyleCop</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>Анализ исходного кода</value>
-  </data>
   <data name="AddIns.Subversion.Commit" xml:space="preserve">
     <value>Commit</value>
   </data>
@@ -6275,12 +6266,6 @@
   <data name="Profiler.Overview" xml:space="preserve">
     <value>Обзор</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>Найти путь к StyleCop</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>Изменить главные параметры StyleCop</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>Высота</value>
   </data>
@@ -6544,9 +6529,6 @@
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>Столбцы</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>Изменить параметры StyleCop</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>Поиск</value>

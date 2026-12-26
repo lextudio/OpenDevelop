@@ -461,12 +461,6 @@
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>运行探查器</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
-    <value>用 StyleCop 检查</value>
-  </data>
-  <data name="AddIns.SourceAnalysis.Title" xml:space="preserve">
-    <value>源代码风格分析</value>
-  </data>
   <data name="AddIns.Subversion.Commit" xml:space="preserve">
     <value>提交</value>
   </data>
@@ -4710,9 +4704,6 @@
   <data name="AddIns.PackageManagement.Options.Title" xml:space="preserve">
     <value>包管理</value>
   </data>
-  <data name="AddIns.SourceAnalysis.CheckProjectWithStyleCop" xml:space="preserve">
-    <value>使用 StyleCop 检查当前项目</value>
-  </data>
   <data name="Dialog.Options.ServicesReferencesText" xml:space="preserve">
     <value>服务引用</value>
   </data>
@@ -6146,12 +6137,6 @@
   <data name="Profiler.Overview" xml:space="preserve">
     <value>概览</value>
   </data>
-  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
-    <value>查找 StyleCop 路径</value>
-  </data>
-  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
-    <value>修改主 StyleCop 设置</value>
-  </data>
   <data name="Global.Height" xml:space="preserve">
     <value>高度</value>
   </data>
@@ -6415,9 +6400,6 @@
   </data>
   <data name="Profiler.QueryView.Columns" xml:space="preserve">
     <value>列</value>
-  </data>
-  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
-    <value>修改 StyleCop 设置</value>
   </data>
   <data name="Global.Search" xml:space="preserve">
     <value>搜索</value>
