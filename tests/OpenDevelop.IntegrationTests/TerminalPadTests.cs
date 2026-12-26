@@ -92,7 +92,9 @@ public sealed class TerminalPadTests
 		Assert.False((await app.InvokeAsync("od.terminal.key", "Oem3")).GetProperty("handled").GetBoolean(),
 			"A plain text key must be left to text input.");
 		// Ctrl+C reaches the shell as ETX and interrupts a running program.
-		await SendAsync("\u0004sleep 60; echo interrupted-$?\r");
+		// The program says that it runs and becomes the sleep then: pressed earlier, Ctrl+C would be lost.
+		await SendAsync("\u0004sh -c 'echo started-$((1+1)); exec sleep 60'; echo interrupted-$?\r");
+		await WaitForAsync("started-2");
 		await KeyAsync("C", "ctrl");
 		await WaitForAsync("interrupted-130");
 
