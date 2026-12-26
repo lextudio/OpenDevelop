@@ -30,7 +30,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// </summary>
 	public static class WpfCodeBehindHandlers
 	{
-		static readonly Regex ClassDirective = new("\\bx:Class\\s*=\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant);
+		static readonly Regex ClassDirective = new("\\bx:Class\\s*=\\s*[\"']([^\"']+)[\"']", RegexOptions.CultureInvariant);
 
 		/// <summary>The x:Class simple name declared by <paramref name="xamlText"/>, or null.</summary>
 		public static string? ClassNameOf(string? xamlText) => FullClassNameOf(xamlText)?.Split('.').Last();
@@ -44,16 +44,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		/// <summary>
 		/// Adds <c>private void handlerName(object sender, argsType e) { }</c> to the class named
-		/// <paramref name="className"/> (else the file's first class) unless a method with that name
+		/// <paramref name="className"/> unless a method with that name
 		/// already exists. Returns the new source (null when nothing was added) and the 1-based line of
-		/// the handler, whether added or found; line is 0 when there is no class.
+		/// the handler, whether added or found; line is 0 when the file has no such class.
 		/// </summary>
 		public static string? AddHandler(string source, string? className, string handlerName, string argsType, out int line)
 		{
 			line = 0;
 			var root = CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot();
 			var classes = root.DescendantNodes().OfType<ClassDeclarationSyntax>().ToList();
-			var target = classes.FirstOrDefault(c => c.Identifier.Text == className) ?? classes.FirstOrDefault();
+			var target = classes.FirstOrDefault(c => c.Identifier.ValueText == className);
 			if (target == null)
 				return null;
 			var existing = target.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == handlerName);
@@ -86,10 +86,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 			line = 0;
 			var root = (VBSyntax.CompilationUnitSyntax)VisualBasicSyntaxTree.ParseText(source).GetRoot();
 			var classes = root.DescendantNodes().OfType<VBSyntax.ClassBlockSyntax>().ToList();
-			var target = classes.FirstOrDefault(c => c.ClassStatement.Identifier.ValueText == className) ?? classes.FirstOrDefault();
+			var target = classes.FirstOrDefault(c => IsVisualBasicName(c.ClassStatement.Identifier, className));
 			if (target == null)
 				return null;
-			var existing = target.Members.OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => m.SubOrFunctionStatement.Identifier.ValueText == handlerName);
+			var existing = target.Members.OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => IsVisualBasicName(m.SubOrFunctionStatement.Identifier, handlerName));
 			if (existing != null) {
 				line = existing.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 				return null;
@@ -115,7 +115,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			var root = CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot();
 			var classes = root.DescendantNodes().OfType<ClassDeclarationSyntax>().ToList();
-			var target = classes.FirstOrDefault(c => c.Identifier.Text == className) ?? classes.FirstOrDefault();
+			var target = classes.FirstOrDefault(c => c.Identifier.ValueText == className);
 			var method = target?.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == handlerName);
 			if (method?.Body == null || method.Body.Statements.Count > 0
 				|| method.Body.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)))
@@ -130,13 +130,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			var root = (VBSyntax.CompilationUnitSyntax)VisualBasicSyntaxTree.ParseText(source).GetRoot();
 			var classes = root.DescendantNodes().OfType<VBSyntax.ClassBlockSyntax>().ToList();
-			var target = classes.FirstOrDefault(c => c.ClassStatement.Identifier.ValueText == className) ?? classes.FirstOrDefault();
-			var method = target?.Members.OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => m.SubOrFunctionStatement.Identifier.ValueText == handlerName);
+			var target = classes.FirstOrDefault(c => IsVisualBasicName(c.ClassStatement.Identifier, className));
+			var method = target?.Members.OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => IsVisualBasicName(m.SubOrFunctionStatement.Identifier, handlerName));
 			if (method == null || method.Statements.Count > 0
 				|| method.DescendantTrivia().Any(t => t.IsKind(Microsoft.CodeAnalysis.VisualBasic.SyntaxKind.CommentTrivia)))
 				return null;
 			return root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia)!.ToFullString();
 		}
+
+		// Visual Basic ignores capitals: two names that differ only in them are the same.
+		static bool IsVisualBasicName(SyntaxToken identifier, string? name) => string.Equals(identifier.ValueText, name, StringComparison.OrdinalIgnoreCase);
 
 		static SyntaxNode FormatInserted(SyntaxNode root, string newLine)
 		{
@@ -188,9 +191,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (line == 0)
 						continue;
 					if (updated == null)
-						return new HandlerResult(codePath, line, null);
+						return new HandlerResult(codePath, SpellingOf(codePath, before, className, handlerName), line, null);
 					WriteSource(codePath, updated, hasBom);
-					return new HandlerResult(codePath, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
+					return new HandlerResult(codePath, handlerName, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
 				}
 				throw new InvalidOperationException(fSharp && className != null
 					? string.Format(DesignerText.Get("Designer.EventHandler.NoFSharpClass", "The method '{0}' cannot be created: no class of the project inherits '{1}'. Add one to a source file, for example: type Main() = inherit {1}()"), handlerName, className)
@@ -255,7 +258,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					continue;
 				var source = ReadSource(path, out _);
 				if (source.Contains(handlerName, StringComparison.OrdinalIgnoreCase) && FindHandler(path, source, fullClassName, handlerName) is var line and > 0)
-					return new HandlerResult(path, line, null);
+					return new HandlerResult(path, SpellingOf(path, source, fullClassName.Split('.').Last(), handlerName), line, null);
 			}
 			return null;
 		}
@@ -273,11 +276,19 @@ namespace ICSharpCode.WpfDesign.AddIn
 						_ => null
 					}).Where(part => part != null)) == fullClassName);
 			else if (codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase))
-				method = VisualBasicSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m =>
-					string.Equals(m.SubOrFunctionStatement.Identifier.ValueText, handlerName, StringComparison.OrdinalIgnoreCase)
-					&& m.Parent is VBSyntax.ClassBlockSyntax c && string.Equals(c.ClassStatement.Identifier.ValueText, fullClassName.Split('.').Last(), StringComparison.OrdinalIgnoreCase));
+				method = FindVisualBasicMethod(source, fullClassName.Split('.').Last(), handlerName);
 			return method == null ? 0 : method.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 		}
+
+		static VBSyntax.MethodBlockSyntax? FindVisualBasicMethod(string source, string? className, string handlerName)
+			=> VisualBasicSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m =>
+				IsVisualBasicName(m.SubOrFunctionStatement.Identifier, handlerName)
+				&& m.Parent is VBSyntax.ClassBlockSyntax c && IsVisualBasicName(c.ClassStatement.Identifier, className));
+
+		/// <summary>The name as the existing method spells it, which can have other capitals in Visual Basic.</summary>
+		static string SpellingOf(string codePath, string source, string? className, string handlerName)
+			=> codePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase) && FindVisualBasicMethod(source, className, handlerName) is { } method
+				? method.SubOrFunctionStatement.Identifier.ValueText : handlerName;
 
 		static bool IsFSharp(string codePath) => codePath.EndsWith(".fs", StringComparison.OrdinalIgnoreCase);
 
@@ -318,9 +329,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 				File.WriteAllText(codePath, text, new System.Text.UTF8Encoding(hasBom));
 		}
 
-		/// <summary>Where the method is. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it
+		/// <summary>Where the method is, and its name as the code spells it. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it
 		/// already existed.</summary>
-		public sealed record HandlerResult(string CodePath, int Line, GeneratedHandler? Generated)
+		public sealed record HandlerResult(string CodePath, string Name, int Line, GeneratedHandler? Generated)
 		{
 			public void Navigate()
 				=> (SD.FileService.OpenFile(FileName.Create(CodePath))?.GetService(typeof(ITextEditor)) as ITextEditor)?.JumpTo(Line, 1);

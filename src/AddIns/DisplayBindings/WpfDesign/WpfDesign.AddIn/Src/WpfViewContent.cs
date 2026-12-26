@@ -861,7 +861,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				? editor.Document.Text
 				: System.IO.File.Exists(PrimaryFile.FileName) ? System.IO.File.ReadAllText(PrimaryFile.FileName) : null;
 			var result = WpfCodeBehindHandlers.Ensure(PrimaryFile.FileName, xamlText, @event.Handler, EventHandlerSignature.EventArgsTypeName(@event.HandlerTypeName));
-			return new WpfEventMethod(edited => {
+			return new WpfEventMethod(result.Name, edited => {
 				// Only the entry of this very edit may carry the method: a later edit can have pushed another entry since.
 				if (result.Generated is { } generated)
 					AttachToUndo(edited, new CodeCompanion(() => generated.Undo(), () => generated.Redo()));

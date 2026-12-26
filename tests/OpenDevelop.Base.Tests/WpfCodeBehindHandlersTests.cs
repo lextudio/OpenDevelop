@@ -1,11 +1,18 @@
 using System;
+using System.IO;
 
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Dom;
+using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.WpfDesign.AddIn;
 
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class WpfCodeBehindHandlersTests
 {
 	const string CodeBehind = """
@@ -24,6 +31,7 @@ public sealed class WpfCodeBehindHandlersTests
 	public void ReadsTheSimpleClassNameFromXClass()
 	{
 		Assert.Equal("MainWindow", WpfCodeBehindHandlers.ClassNameOf("<Window x:Class=\"sample.MainWindow\" />"));
+		Assert.Equal("MainWindow", WpfCodeBehindHandlers.ClassNameOf("<Window x:Class='sample.MainWindow' />"));
 		Assert.Null(WpfCodeBehindHandlers.ClassNameOf("<Window />"));
 	}
 
@@ -87,13 +95,62 @@ public sealed class WpfCodeBehindHandlersTests
 	}
 
 	[Fact]
-	public void AnUnknownClassFallsBackToTheFirstClassAndNoClassDoesNothing()
+	public void AMissingClassGetsNoHandler()
 	{
-		var updated = WpfCodeBehindHandlers.AddHandler(CodeBehind, "Missing", "h", "global::System.EventArgs", out var line);
-		Assert.True(updated!.IndexOf("void h(", StringComparison.Ordinal) < updated.IndexOf("class MainWindow", StringComparison.Ordinal));
-		Assert.True(line > 0);
-		Assert.Null(WpfCodeBehindHandlers.AddHandler("namespace empty { }", "MainWindow", "h", "global::System.EventArgs", out var none));
-		Assert.Equal(0, none);
+		const string visualBasic = "Class Helper\nEnd Class\n";
+		foreach (var name in new[] { "Missing", null }) {
+			Assert.Null(WpfCodeBehindHandlers.AddHandler(CodeBehind, name, "h", "global::System.EventArgs", out var line));
+			Assert.Equal(0, line);
+			Assert.Null(WpfCodeBehindHandlers.AddVisualBasicHandler(visualBasic, name, "h", "global::System.EventArgs", out line));
+			Assert.Equal(0, line);
+		}
+	}
+
+	[Fact]
+	public void VisualBasicNamesAreFoundWhateverTheirCapitals()
+	{
+		const string source = "Class Helper\nEnd Class\nClass mainwindow\n    Private Sub button1_click(sender As Object, e As EventArgs)\n    End Sub\nEnd Class\n";
+		Assert.Null(WpfCodeBehindHandlers.AddVisualBasicHandler(source, "MainWindow", "Button1_Click", "global::System.EventArgs", out var line));
+		Assert.Equal(4, line);
+		Assert.DoesNotContain("button1_click", WpfCodeBehindHandlers.RemoveEmptyVisualBasicHandler(source, "MainWindow", "Button1_Click"));
+	}
+
+	[Theory]
+	[InlineData("MainWindow.xaml.vb", "SaveButton_Click")] // the name that a double click makes
+	[InlineData("MainWindow.xaml.vb", "savebutton_click")] // a typed name
+	[InlineData("Part.vb", "SaveButton_Click")]
+	public void AnEventGetsTheExistingVisualBasicMethodInItsOwnSpelling(string codeFile, string asked)
+	{
+		const string xaml = "<Window x:Class=\"Sample.MainWindow\" />";
+		const string code = "Class MainWindow\n    Private Sub saveButton_Click(sender As Object, e As EventArgs)\n    End Sub\nEnd Class\n";
+		var directory = Directory.CreateTempSubdirectory("od-wpf-handlers");
+		SD.InitializeForUnitTests();
+		try {
+			var xamlPath = Path.Combine(directory.FullName, "MainWindow.xaml");
+			var codePath = Path.Combine(directory.FullName, codeFile);
+			File.WriteAllText(xamlPath + ".vb", "Class MainWindow\nEnd Class\n");
+			File.WriteAllText(codePath, code);
+			var item = new SimpleModelCollection<ProjectItem>();
+			var project = FileChangeWatcherTests.Answering<IProject>.Create((name, _) => name switch {
+				"get_FileName" => FileName.Create(Path.Combine(directory.FullName, "Sample.vbproj")),
+				"get_Directory" => DirectoryName.Create(directory.FullName),
+				"get_Items" => item,
+				"get_SyncRoot" => directory,
+				_ => null
+			});
+			if (codeFile == "Part.vb")
+				item.Add(new FileProjectItem(project, ItemType.Compile, codeFile));
+			SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((name, _) => name == "FindProjectContainingFile" ? project : null));
+			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((name, _) => name == "IsOpen" ? false : null));
+
+			var result = WpfCodeBehindHandlers.Ensure(xamlPath, xaml, asked, "global::System.EventArgs");
+			Assert.Equal((codePath, "saveButton_Click", 2), (result.CodePath, result.Name, result.Line));
+			Assert.Null(result.Generated);
+			Assert.Equal(code, File.ReadAllText(codePath));
+		} finally {
+			SD.TearDownForUnitTests();
+			directory.Delete(true);
+		}
 	}
 
 	[Fact]

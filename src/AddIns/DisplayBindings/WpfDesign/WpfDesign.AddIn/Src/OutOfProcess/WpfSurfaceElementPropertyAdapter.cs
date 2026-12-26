@@ -30,10 +30,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// remains a synchronous framework callback, but it only submits the edit; it never waits for
 	/// the remote host. The surface applies accepted state on its dispatcher.
 	/// </summary>
-	/// <summary>The method of an event, which exists before the XAML names it. <see cref="Keep"/> makes one undo of it and the edit of the
+	/// <summary>The method of an event, which exists before the XAML names it. <see cref="Name"/> is what the XAML gets: Visual Basic finds a
+	/// method whatever the capitals of the name that was asked for. <see cref="Keep"/> makes one undo of it and the edit of the
 	/// XAML; its argument is the state that the edit led to, which tells its undo entry from those of later edits. <see cref="Show"/>
 	/// opens it. <see cref="TakeBack"/> removes a method made for a binding that the XAML did not get.</summary>
-	sealed record WpfEventMethod(Action<DesignerSessionState> Keep, Action Show, Action TakeBack);
+	sealed record WpfEventMethod(string Name, Action<DesignerSessionState> Keep, Action Show, Action TakeBack);
 
 	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
 	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
@@ -325,7 +326,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (bindsXaml) {
 				WpfPropertyEditOutcome? outcome = null;
 				try {
-					outcome = await SetEvent(bound.Name, bound.Handler).ConfigureAwait(true);
+					outcome = await SetEvent(bound.Name, method?.Name ?? bound.Handler).ConfigureAwait(true);
 				} finally {
 					if (outcome?.Accepted != true)
 						method?.TakeBack();
