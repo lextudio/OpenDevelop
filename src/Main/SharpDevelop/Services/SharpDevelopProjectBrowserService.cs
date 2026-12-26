@@ -477,9 +477,10 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		private static void AddFiles(IProject project, IEnumerable<NewFile> files)
 		{
+			files = files.ToArray();
 			// The wildcards of an SDK-style project find new files by themselves: naming one again would include it twice.
 			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
-				sdkProject.PerformUpdateOnProjectFile(() => { });
+				sdkProject.FindFilesAgain(files.Select(file => file.Path));
 			var added = new List<string>();
 			foreach (var file in files) {
 				var path = file.Path;

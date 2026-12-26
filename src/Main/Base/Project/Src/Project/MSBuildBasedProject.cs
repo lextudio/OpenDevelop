@@ -1660,6 +1660,34 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
+		/// Takes back what excluded files from the project (see <see cref="RemoveProjectItem"/>), and reads the items again, so that
+		/// the wildcards of an SDK-style project find the files.
+		/// </summary>
+		public void FindFilesAgain(IEnumerable<string> files)
+		{
+			PerformUpdateOnProjectFile(() => TakeBackExclusions(projectFile, Directory, files.ToArray()));
+		}
+
+		internal static void TakeBackExclusions(ProjectRootElement root, string directory, IReadOnlyList<string> files)
+		{
+			bool IsOneOf(string path) => path.IndexOfAny(new[] { '*', '?', '$', '@' }) < 0
+				&& files.Any(file => FileUtility.IsEqualFileName(file, Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(path.Trim()).Replace('\\', Path.DirectorySeparatorChar)))));
+			foreach (var item in root.Items.Where(item => item.Remove.Length > 0 && string.IsNullOrEmpty(item.Condition) && string.IsNullOrEmpty(item.Parent.Condition) && item.Parent.Parent == root).ToArray()) {
+				var paths = item.Remove.Split(';');
+				var kept = paths.Where(path => !IsOneOf(path)).ToArray();
+				if (kept.Length == paths.Length)
+					continue;
+				var group = item.Parent;
+				if (kept.Any(path => !string.IsNullOrWhiteSpace(path)))
+					item.Remove = string.Join(";", kept);
+				else
+					group.RemoveChild(item);
+				if (group.Count == 0)
+					root.RemoveChild(group);
+			}
+		}
+
+		/// <summary>
 		/// Where the order of the files is that of compiling, new ones go above the first file of their folder, as Visual Studio puts
 		/// them, or of the folder around it when it has none. MSBuild has sorted them in by name.
 		/// </summary>
