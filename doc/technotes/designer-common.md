@@ -495,6 +495,18 @@ value of its own. The editors of whole categories stand in the same columns, so 
 - A `Thickness` or `CornerRadius` row has its four numbers in four boxes (`BoxValueEditor`). A box also takes the text of the whole value,
   `8,4`. A value that is no four numbers, such as a binding, shows as text.
 
+### The methods that fit an event
+
+The arrow in a row of the Events view (`EventHandlersButton`; F4 or Alt+Down in the box) lists the methods of the code whose parameters fit
+the event, and binds the chosen one as if its name was typed. An object shown in the pad offers it with `IEventHandlerCandidates`; without
+that, for several selected objects and for F#, the rows have no arrow.
+
+- `EventHandlerMethods` reads the source of C# and Visual Basic files, not the compiled types: a type counts by the name that is written, so
+  an alias for it is not found, and a type of the same name in another namespace is, when only the short name is written. The type of the
+  arguments comes from the name of the delegate (`EventHandlerSignature`); a delegate outside the `XxxEventHandler` convention has an empty list.
+- WPF looks in all parts of the class of the page.
+- `od.property-pad.event-handlers` lists and chooses in the tests.
+
 ### Editors for several properties at once (category editors)
 
 A category of the Properties pad can have one editor for several properties, in place of the rows it stands for, as the Text

@@ -6518,6 +6518,12 @@
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Поиск свойств</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Выбрать существующий метод</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Нет подходящих методов</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Поиск событий</value>
   </data>

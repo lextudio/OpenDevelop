@@ -6518,6 +6518,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Özellik ara</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Var olan bir yöntemi seçin</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Eşleşen yöntem yok</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Olay ara</value>
   </data>

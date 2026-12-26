@@ -6530,6 +6530,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Eigenschaften durchsuchen</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Vorhandene Methode auswählen</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Keine passenden Methoden</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Ereignisse durchsuchen</value>
   </data>

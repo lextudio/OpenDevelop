@@ -227,6 +227,9 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     static Xceed.Wpf.Toolkit.PropertyGrid.EventItem EventAt(DependencyObject hit)
     {
         for (; hit != null; hit = ParentOf(hit)) {
+            // Two presses on the button that lists the methods are no double click on the event.
+            if (hit is EventHandlersButton)
+                return null;
             if (((hit as FrameworkElement)?.DataContext ?? (hit as FrameworkContentElement)?.DataContext) is Xceed.Wpf.Toolkit.PropertyGrid.EventItem viaDataContext)
                 return viaDataContext;
             if ((hit as ContentPresenter)?.Content is Xceed.Wpf.Toolkit.PropertyGrid.EventItem content)

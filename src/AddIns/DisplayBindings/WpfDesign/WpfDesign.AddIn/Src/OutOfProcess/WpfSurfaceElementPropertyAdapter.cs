@@ -38,7 +38,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
 	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
 
-	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands
+	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands, IEventHandlerCandidates
 	{
 		readonly WpfSurfaceHostClient client;
 		readonly DesignerElementNode node;
@@ -285,6 +285,15 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			else
 				ObserveEventBinding(BindEventAsync(WithHandler(@event, handlerName), bindsXaml: true, show: false));
 		}
+
+		/// <summary>The methods of the code that can handle an event; null when its language is not known here.</summary>
+		internal Func<DesignerEventInfo, Task<System.Collections.Generic.IReadOnlyList<string>>>? EventHandlers { get; init; }
+
+		bool IEventHandlerCandidates.ListsEventHandlers => EventHandlers != null;
+
+		Task<System.Collections.Generic.IReadOnlyList<string>> IEventHandlerCandidates.GetEventHandlersAsync(string eventName)
+			=> node.Events.FirstOrDefault(candidate => candidate.Name == eventName) is { } @event && EventHandlers is { } find
+				? find(@event) : Task.FromResult<System.Collections.Generic.IReadOnlyList<string>>(Array.Empty<string>());
 
 		static DesignerEventInfo WithHandler(DesignerEventInfo @event, string handlerName)
 			=> new() { Name = @event.Name, Category = @event.Category, HandlerTypeName = @event.HandlerTypeName, Handler = handlerName };

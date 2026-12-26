@@ -393,6 +393,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
 					surfaceControl.ResourceNavigation = FindResourceNavigation;
+					surfaceControl.EventHandlers = WpfCodeBehindHandlers.FindsMethods(PrimaryFile.FileName) ? FindEventHandlers : null;
 					InitWpfToolbox();
 				}
 
@@ -711,6 +712,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					: null;
 			return element != null && string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal) ? element : null;
 		}
+
+		System.Threading.Tasks.Task<IReadOnlyList<string>> FindEventHandlers(DesignerEventInfo @event)
+			=> EventHandlerSignature.KnownEventArgsTypeName(@event.HandlerTypeName) is { } argsType
+				? WpfCodeBehindHandlers.FindMethodsAsync(PrimaryFile.FileName, lastKnownGoodXaml, argsType)
+				: System.Threading.Tasks.Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
 
 		/// <summary>For a property whose value refers to a resource, as an attribute or as an element: what goes to its definition, as Go To
 		/// Definition on that name in the source does, so it finds App.xaml and merged dictionaries too. Null for any other property.</summary>

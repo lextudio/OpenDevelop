@@ -6525,6 +6525,12 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Buscar propiedades</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Elegir un método existente</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>No hay métodos compatibles</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Buscar eventos</value>
   </data>

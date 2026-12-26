@@ -6516,6 +6516,12 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Szukaj właściwości</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Wybierz istniejącą metodę</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Brak pasujących metod</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Szukaj zdarzeń</value>
   </data>

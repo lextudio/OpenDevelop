@@ -13,6 +13,11 @@ public static class EventHandlerSignature
 {
 	public const string Fallback = "global::System.EventArgs";
 
+	/// <summary>As <see cref="EventArgsTypeName"/>, but null for a delegate that does not follow the convention, whose parameters are not known.</summary>
+	public static string? KnownEventArgsTypeName(string? delegateTypeFullName)
+		=> EventArgsTypeName(delegateTypeFullName) is var name && name == Fallback && delegateTypeFullName?.Trim() is not "System.EventHandler"
+			&& delegateTypeFullName?.StartsWith("System.EventHandler`1[[System.EventArgs,", StringComparison.Ordinal) != true ? null : name;
+
 	public static string EventArgsTypeName(string? delegateTypeFullName)
 	{
 		if (string.IsNullOrWhiteSpace(delegateTypeFullName))

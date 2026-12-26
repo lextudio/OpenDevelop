@@ -86,6 +86,12 @@ static class PropertyPadLook
 		PrepareCategories(grid, events);
 		// The grid commits a box on Enter only while one of its properties is selected.
 		events.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, e) => {
+			// As in a combo box.
+			if ((e.Key == Key.F4 || e.Key == Key.System && e.SystemKey == Key.Down) && EventHandlersButton.Beside(e.OriginalSource) is { IsVisible: true } list) {
+				list.Open();
+				e.Handled = true;
+				return;
+			}
 			if (e.Key != Key.Enter || e.OriginalSource is not TextBox box || box.DataContext is not EventItem)
 				return;
 			box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();

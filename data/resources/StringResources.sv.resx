@@ -6520,6 +6520,12 @@ Vill du sluta felsöka?</value>
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Sök egenskaper</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Välj en befintlig metod</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Inga passande metoder</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Sök händelser</value>
   </data>

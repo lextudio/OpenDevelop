@@ -6743,6 +6743,12 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Caută proprietăți</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Alegeți o metodă existentă</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Nicio metodă potrivită</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Caută evenimente</value>
   </data>

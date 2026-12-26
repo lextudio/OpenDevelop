@@ -6525,6 +6525,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Cerca proprietà</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Scegli un metodo esistente</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Nessun metodo compatibile</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Cerca eventi</value>
   </data>

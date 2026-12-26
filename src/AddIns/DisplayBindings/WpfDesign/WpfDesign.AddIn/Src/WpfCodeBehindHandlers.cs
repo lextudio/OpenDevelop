@@ -1,13 +1,16 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 
 using Microsoft.CodeAnalysis;
@@ -211,6 +214,36 @@ namespace ICSharpCode.WpfDesign.AddIn
 			".fs" => SyntaxFacts.IsValidIdentifier(name) && !FSharpKeywords.Contains(name),
 			_ => SyntaxFacts.IsValidIdentifier(name) && SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None
 		};
+
+		/// <summary>Whether <see cref="FindMethodsAsync"/> knows the language of the code of a page.</summary>
+		public static bool FindsMethods(string xamlPath) => File.Exists(xamlPath + ".cs") || File.Exists(xamlPath + ".vb");
+
+		/// <summary>The methods in all parts of the class of a page that can handle an event with this type of arguments, sorted.</summary>
+		public static async Task<IReadOnlyList<string>> FindMethodsAsync(string xamlPath, string? xamlText, string argsType)
+		{
+			if (FullClassNameOf(xamlText) is not { } className)
+				return Array.Empty<string>();
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(xamlPath));
+			// Only what is open in an editor needs this thread.
+			var parts = new[] { xamlPath + ".cs", xamlPath + ".vb" }
+				.Concat(project?.Items.OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile).Select(item => item.FileName.ToString()) ?? Enumerable.Empty<string>())
+				.Where(EventHandlerMethods.Knows).Distinct(StringComparer.OrdinalIgnoreCase)
+				.Select(path => (Path: path, Text: FindOpenEditor(path)?.Document.Text)).ToList();
+			var simpleName = className.Split('.').Last();
+			return await Task.Run(() => {
+				var methods = new List<string>();
+				foreach (var (path, text) in parts) {
+					try {
+						var source = text ?? (File.Exists(path) ? File.ReadAllText(path) : "");
+						if (source.Contains(simpleName, StringComparison.OrdinalIgnoreCase))
+							methods.AddRange(EventHandlerMethods.Find(path, source, className, argsType));
+					} catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+						AddInLog.Log.Debug("WPF designer: " + path + " was not searched for event handlers: " + exception.Message);
+					}
+				}
+				return methods.Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+			});
+		}
 
 		/// <summary>The method in another file of the partial class, where a second one of its name would not compile.</summary>
 		static HandlerResult? FindInOtherPart(IProject project, string xamlPath, string? fullClassName, string handlerName)

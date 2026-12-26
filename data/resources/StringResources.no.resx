@@ -6513,6 +6513,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Søk i egenskaper</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Velg en eksisterende metode</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Ingen passende metoder</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Søk i hendelser</value>
   </data>

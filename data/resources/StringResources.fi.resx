@@ -6522,6 +6522,12 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Hae ominaisuuksia</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Valitse olemassa oleva metodi</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Ei sopivia metodeja</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Hae tapahtumia</value>
   </data>

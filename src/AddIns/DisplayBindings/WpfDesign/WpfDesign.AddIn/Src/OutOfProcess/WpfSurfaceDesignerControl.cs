@@ -2014,7 +2014,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), EventMethodOf) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), EventMethodOf) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -2023,13 +2023,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>Goes from a property of an element to the resource it refers to.</summary>
 		internal Func<DesignerElementNode, string, Action?>? ResourceNavigation { get; set; }
 
+		/// <summary>The methods of the code that can handle an event; null when its language is not known here.</summary>
+		internal Func<DesignerEventInfo, Task<IReadOnlyList<string>>>? EventHandlers { get; set; }
+
 		Action? NavigationOfSelection(string propertyName)
 			=> controller.SelectedNames.Count == 1 && NodeById(controller.SelectedNames[0]) is { } node ? ResourceNavigation?.Invoke(node, propertyName) : null;
 
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), EventMethodOf) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), EventMethodOf) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)

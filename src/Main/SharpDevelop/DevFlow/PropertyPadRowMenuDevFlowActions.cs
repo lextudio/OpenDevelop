@@ -77,6 +77,22 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = name != null, property = name == null ? null : PropertyPadViewModel.PropertyAt(name) });
 		}
 
+		[DevFlowAction("od.property-pad.event-handlers", Description = "List the methods that the button of a row in the Events view offers and, when <choice> is given, click that one. The Events view has to be shown")]
+		public static async Task<string> EventHandlers(string eventName, string choice = "")
+		{
+			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
+			var button = await ScrollToAsync<EventHandlersButton>(grid, candidate => (candidate.DataContext as EventItem)?.Name == eventName);
+			if (button == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No row of an event: " + eventName });
+			var list = button.IsVisible ? await button.CreateListAsync() : null;
+			var entries = list?.Items.OfType<MenuItem>().Where(entry => entry.IsEnabled).ToArray() ?? [];
+			string Name(MenuItem entry) => ((TextBlock)entry.Header).Text;
+			var chosen = entries.FirstOrDefault(entry => Name(entry) == choice);
+			var names = entries.Select(Name).ToArray();
+			chosen?.RaiseEvent(new System.Windows.RoutedEventArgs(MenuItem.ClickEvent));
+			return JsonSerializer.Serialize(new { success = list != null && (choice.Length == 0 || chosen != null), shown = button.IsVisible, height = button.ActualHeight, width = button.ActualWidth, methods = names });
+		}
+
 		[DevFlowAction("od.property-pad.double-click-event-name", Description = "Press twice on the name of a row in the Events view of the Properties pad, on the text itself, which a mouse event names as its source on Windows")]
 		public static string DoubleClickEventName(string eventName)
 		{

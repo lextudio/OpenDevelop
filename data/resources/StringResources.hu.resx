@@ -6516,6 +6516,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Tulajdonságok keresése</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Meglévő metódus kiválasztása</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Nincs megfelelő metódus</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Események keresése</value>
   </data>

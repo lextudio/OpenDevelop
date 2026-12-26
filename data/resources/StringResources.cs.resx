@@ -6514,6 +6514,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>Hledat vlastnosti</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>Vybrat existující metodu</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>Žádné odpovídající metody</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Hledat události</value>
   </data>

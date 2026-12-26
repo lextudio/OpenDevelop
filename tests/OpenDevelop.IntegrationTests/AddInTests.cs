@@ -2161,6 +2161,27 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
                 await _app.InvokeAsync("od.file.save-all");
                 return (await File.ReadAllTextAsync(xamlPath)).Contains("MouseEnter=\"PrimaryButton_MouseEnter\"", StringComparison.Ordinal);
             }, TimeSpan.FromSeconds(15)), await File.ReadAllTextAsync(xamlPath));
+
+            // The button of a row lists the methods that fit its event, also those in another part of the class; the chosen one is bound.
+            JsonElement offered = default;
+            async Task<string?[]> OfferedAsync(string eventName, string choice = "")
+            {
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    offered = await _app.InvokeAsync("od.property-pad.event-handlers", eventName, choice);
+                    return offered.GetProperty("success").GetBoolean();
+                }, TimeSpan.FromSeconds(10)), offered.ToString());
+                return offered.GetProperty("methods").EnumerateArray().Select(method => method.GetString()).ToArray();
+            }
+            var forClick = await OfferedAsync("Click");
+            Assert.Contains("InOtherPart", forClick);
+            Assert.DoesNotContain("PrimaryButton_MouseEnter", forClick);
+            Assert.Equal(["PrimaryButton_MouseEnter"], await OfferedAsync("MouseLeave", "PrimaryButton_MouseEnter"));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.file.save-all");
+                return (await File.ReadAllTextAsync(xamlPath)).Contains("MouseLeave=\"PrimaryButton_MouseEnter\"", StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(15)), await File.ReadAllTextAsync(xamlPath));
         }
         finally
         {

@@ -6,6 +6,7 @@
                     xmlns:pg="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid;assembly=Xceed.Wpf.Toolkit"
                     xmlns:pgconv="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Converters;assembly=Xceed.Wpf.Toolkit"
                     xmlns:pged="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Editors;assembly=Xceed.Wpf.Toolkit"
+                    xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui"
                     xmlns:commands="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Commands;assembly=Xceed.Wpf.Toolkit">
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <pgconv:IsStringEmptyConverter x:Key="IsStringEmptyConverter" />
@@ -243,10 +244,25 @@
                                      Text="{Binding DisplayName}" HighlightedBrush="{DynamicResource SearchHighlight}"
                                      HighlightedText="{Binding Filter, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
             </Border>
-            <pged:PropertyGridEditorTextBox Grid.Column="1" Height="20" MinHeight="0" Padding="2,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
+            <pged:PropertyGridEditorTextBox Grid.Column="1" Height="20" MinHeight="0" Padding="2,0,16,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
                                             Text="{Binding HandlerName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Description}"
                                             Foreground="{DynamicResource Foreground}" Background="{DynamicResource ControlBackground}"
                                             BorderBrush="{DynamicResource Border}" BorderThickness="1" />
+            <!-- The methods of the code that fit, over the right end of the box. -->
+            <gui:EventHandlersButton Grid.Column="1" Width="16" Height="18" Margin="0,0,1,0" HorizontalAlignment="Right" VerticalAlignment="Center" Focusable="False">
+                <gui:EventHandlersButton.Template>
+                    <ControlTemplate TargetType="{x:Type gui:EventHandlersButton}">
+                        <Border x:Name="Face" Background="{DynamicResource ControlBackground}">
+                            <Path HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource Foreground}" Data="M 0 0 L 8 0 L 4 4 Z" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource HoverBackground}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </gui:EventHandlersButton.Template>
+            </gui:EventHandlersButton>
             <!-- Filled when the event has a handler. -->
             <Rectangle Grid.Column="2" Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#FF8A8A8A" StrokeThickness="1"
                        Fill="{Binding IsDefaultValue, Converter={StaticResource DefaultValueToBrushConverter}}" />

@@ -6389,6 +6389,12 @@
   <data name="PropertyPad.SearchProperties" xml:space="preserve">
     <value>搜索属性</value>
   </data>
+  <data name="PropertyPad.ChooseEventHandler" xml:space="preserve">
+    <value>选择现有方法</value>
+  </data>
+  <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
+    <value>没有匹配的方法</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>搜索事件</value>
   </data>
