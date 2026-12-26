@@ -104,13 +104,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = run != null, pressed = run?.GetType().Name });
 		}
 
-		[DevFlowAction("od.property-pad.brush-area", Description = "Report the brush editor below the brush rows of the Properties pad. With a property it first clicks that row's brush; with a script (see edit-brush) it changes the brush as the user does in the editor")]
+		[DevFlowAction("od.property-pad.brush-area", Description = "Report the brush editor below the brush rows of the Properties pad. With a property ('FlatAppearance.BorderColor' for a row in an unfolded row) it first clicks that row's brush; with a script (see edit-brush) it changes the brush as the user does in the editor")]
 		public static async Task<string> BrushEditor(string propertyName = "", string script = "")
 		{
 			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
 			grid.UpdateLayout();
 			if (propertyName.Length > 0) {
-				var row = await ScrollToAsync<BrushRowEditor>(grid, candidate => candidate.PropertyName == propertyName);
+				var row = await ScrollToAsync<BrushRowEditor>(grid, candidate => BrushArea.PathOf(candidate) == propertyName);
 				if (row == null)
 					return JsonSerializer.Serialize(new { success = false, error = "No brush row: " + propertyName });
 				row.RaiseEvent(new RoutedEventArgs(BrushRowEditor.OpenEvent, row));
@@ -126,7 +126,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 			var tabs = All<System.Windows.Controls.Primitives.ToggleButton>(area).Where(tab => tab.IsVisible && tab.Content is System.Windows.Shapes.Shape).ToArray();
 			return JsonSerializer.Serialize(new { success = true, open = area.PropertyName, kind = area.Editor.Model.Kind, color = BrushEditModel.FormatColor(area.Editor.Model.SelectedColor),
-				isSet = grid.Properties.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == area.PropertyName)?.IsDefaultValue == false,
+				isSet = All<PropertyItem>(grid).FirstOrDefault(item => BrushArea.PathOf(item) == area.PropertyName)?.IsDefaultValue == false,
 				selectedStop = area.Editor.Model.SelectedStop, tabs = tabs.Select(tab => (string)tab.ToolTip).ToArray(), tab = tabs.FirstOrDefault(tab => tab.IsChecked == true)?.ToolTip as string,
 				shown = area.IsVisible, height = area.ActualHeight, width = area.ActualWidth, padWidth = grid.ActualWidth });
 		}

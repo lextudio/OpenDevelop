@@ -19,9 +19,10 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// properties at once (<see cref="CategoryEditor"/>), or more than one, as the Text category of Visual Studio's XAML designers has;
 /// this panel shows each above the rows or in place of the first row it stands for, and hides those rows. A brush row that is open has its
 /// editor below it (<see cref="BrushArea"/>). The grid's own templates stay as they are, since the
-/// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show, and the brush editor of the one that is open.
+/// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. The rows
+/// inside of a row, such as those of FlatAppearance, stand in such a panel as well, for their brush editors. While the user searches, only the rows show, and the brush editor of the one that is open.
 /// </summary>
-sealed class PropertyCategoryPanel : Panel
+public sealed class PropertyCategoryPanel : Panel
 {
 	/// <summary>Makes a grid, whose template is applied, use this panel for the rows of its categories.</summary>
 	public static void Attach(PropertyGrid grid)
@@ -49,12 +50,14 @@ sealed class PropertyCategoryPanel : Panel
 	// The editors and the brush area: children of this panel that the grid does not know.
 	readonly List<UIElement> extras = new();
 	PropertyGrid? grid;
+	bool isNested;
 	PropertyItem[] known = Array.Empty<PropertyItem>();
 
 	public PropertyCategoryPanel()
 	{
 		Loaded += (_, _) => {
 			grid = FindGrid();
+			isNested = BrushArea.PathOf(this).Length > 0;
 			if (grid != null) grid.PropertyChanged += OnGridPropertyChanged;
 			BrushArea.OpenChanged += OnOpenChanged;
 			Update();
@@ -71,7 +74,7 @@ sealed class PropertyCategoryPanel : Panel
 			// Without an answer the row opens its dialog.
 			if (e.OriginalSource is not BrushRowEditor row) return;
 			e.Handled = true;
-			BrushArea.Toggle(row.PropertyName);
+			BrushArea.Toggle(BrushArea.PathOf(row));
 		}));
 	}
 
@@ -118,7 +121,7 @@ sealed class PropertyCategoryPanel : Panel
 				ShowRows(editor, true);
 				Remove(editor);
 			}
-			editors = kinds.Select(create => create(items)).OfType<CategoryEditor>().ToArray();
+			editors = isNested ? [] : kinds.Select(create => create(items)).OfType<CategoryEditor>().ToArray();
 			foreach (var editor in editors) {
 				editor.RowsShownChanged += (_, _) => Update();
 				Add(editor);

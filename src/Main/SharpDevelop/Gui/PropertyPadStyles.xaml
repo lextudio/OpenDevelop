@@ -195,6 +195,12 @@
                                     <ItemsControl.GroupStyle>
                                         <GroupStyle ContainerStyleSelector="{StaticResource CategoryStyles}" />
                                     </ItemsControl.GroupStyle>
+                                    <!-- The brush editor opens below a row in here, too. -->
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <gui:PropertyCategoryPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
                                     <ItemsControl.Template>
                                         <ControlTemplate>
                                             <ItemsPresenter />

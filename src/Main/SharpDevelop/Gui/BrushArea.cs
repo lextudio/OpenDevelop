@@ -75,22 +75,32 @@ public sealed class BrushArea : Border
 	}
 
 	public BrushEditorPanel Editor { get; }
+	/// <summary>The path of the row, see <see cref="PathOf"/>.</summary>
 	public string PropertyName => property;
+
+	/// <summary>The names of the rows in which an element of the grid stands, the outer one first: "FlatAppearance.BorderColor".</summary>
+	internal static string PathOf(DependencyObject element)
+	{
+		var names = new List<string>();
+		for (DependencyObject? parent = element; parent is not (null or PropertyGrid); parent = VisualTreeHelper.GetParent(parent))
+			if (parent is PropertyItem { PropertyDescriptor: { } descriptor }) names.Insert(0, descriptor.Name);
+		return string.Join('.', names);
+	}
 
 	/// <summary>Another property is open, or none.</summary>
 	internal static event EventHandler? OpenChanged;
 
 	/// <summary>Opens the editor for a property, or closes it when it is open.</summary>
-	internal static void Toggle(string propertyName)
+	internal static void Toggle(string path)
 	{
-		open = open == propertyName ? null : propertyName;
+		open = open == path ? null : path;
 		OpenChanged?.Invoke(null, EventArgs.Empty);
 	}
 
 	/// <summary>The editor for these rows and the row that it stands below; null when none of them is open.</summary>
 	internal static (BrushArea Area, PropertyItem After)? For(IReadOnlyList<PropertyItem> rows)
 	{
-		var index = open == null ? -1 : rows.ToList().FindIndex(row => row.PropertyDescriptor?.Name == open);
+		var index = open == null ? -1 : rows.ToList().FindIndex(row => PathOf(row) == open);
 		if (index < 0 || TargetOf(rows[index]) is not { } target) return null;
 		if (current?.property == open && current.theme == IdeThemeService.CurrentTheme && current.elements == target.ElementNames && current.StaysFor(target.CreateModel().Text))
 			current.target = target;
