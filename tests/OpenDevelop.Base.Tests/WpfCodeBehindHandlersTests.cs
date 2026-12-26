@@ -4,6 +4,7 @@ using System.IO;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Dom;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.WpfDesign.AddIn;
@@ -40,7 +41,7 @@ public sealed class WpfCodeBehindHandlersTests
 	{
 		var updated = WpfCodeBehindHandlers.AddHandler(CodeBehind, "MainWindow", "owner_Click", "global::System.Windows.RoutedEventArgs", out var line);
 		Assert.NotNull(updated);
-		Assert.Contains("private void owner_Click(object sender, global::System.Windows.RoutedEventArgs e)", updated, StringComparison.Ordinal);
+		Assert.Contains("private void owner_Click(object sender, System.Windows.RoutedEventArgs e)", updated, StringComparison.Ordinal);
 		var lines = updated!.Replace("\r\n", "\n").Split('\n');
 		Assert.Contains("owner_Click", lines[line - 1], StringComparison.Ordinal);
 		// The handler lands in MainWindow, not in the first class of the file.
@@ -154,12 +155,69 @@ public sealed class WpfCodeBehindHandlersTests
 	}
 
 	[Fact]
+	public void AMethodInAClosedFile_IsAnUnsavedChangeOfItsEditor()
+	{
+		const string code = "partial class MainWindow\n{\n}\n";
+		var directory = Directory.CreateTempSubdirectory("od-wpf-handlers");
+		SD.InitializeForUnitTests();
+		try {
+			var xamlPath = Path.Combine(directory.FullName, "MainWindow.xaml");
+			File.WriteAllText(xamlPath + ".cs", code);
+			var document = new ICSharpCode.AvalonEdit.Document.TextDocument(code);
+			var editor = FileChangeWatcherTests.Answering<ITextEditor>.Create((name, _) => name == "get_Document" ? document : null);
+			var view = FileChangeWatcherTests.Answering<IViewContent>.Create((name, _) => name == "GetService" ? editor : null);
+			var open = false;
+			SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null));
+			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((name, arguments) => {
+				if (name == "OpenFile") {
+					// The designer stays in front.
+					Assert.Equal(false, arguments[1]);
+					open = true;
+				}
+				return name == "IsOpen" ? open : name is "OpenFile" or "GetOpenFile" ? view : null;
+			}));
+
+			var result = WpfCodeBehindHandlers.Ensure(xamlPath, "<Window x:Class=\"MainWindow\" />", "Go", "global::System.EventArgs");
+			Assert.Contains("void Go(object sender, System.EventArgs e)", document.Text, StringComparison.Ordinal);
+			Assert.Equal(code, File.ReadAllText(xamlPath + ".cs"));
+			document.UndoStack.Undo();
+			Assert.Equal(code, document.Text);
+			Assert.True(result.Generated!.Redo());
+			Assert.True(result.Generated.Undo());
+			Assert.Equal(code, document.Text);
+		} finally {
+			SD.TearDownForUnitTests();
+			directory.Delete(true);
+		}
+	}
+
+	[Theory]
+	[InlineData("using System.Windows;\n", "", "RoutedEventArgs")]
+	[InlineData("", "using System.Windows;\n", "RoutedEventArgs")]
+	[InlineData("using System;\n", "", "System.Windows.RoutedEventArgs")]
+	[InlineData("using static System.Windows;\n", "", "System.Windows.RoutedEventArgs")]
+	[InlineData("using W = System.Windows;\n", "", "System.Windows.RoutedEventArgs")]
+	[InlineData("using System.Windows;\nusing System.Windows.Forms;\n", "", "System.Windows.RoutedEventArgs")]
+	public void TheTypeIsWrittenAsTheFileAllows(string usings, string innerUsings, string type)
+	{
+		var updated = WpfCodeBehindHandlers.AddHandler(usings + "namespace sample\n{\n" + innerUsings + "class MainWindow\n{\n}\n}\n", "MainWindow", "Go", "global::System.Windows.RoutedEventArgs", out _);
+		Assert.Contains("(object sender, " + type + " e)", updated, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AVisualBasicFileWithImports_GetsTheShortTypeName()
+	{
+		var updated = WpfCodeBehindHandlers.AddVisualBasicHandler("Imports System.Windows\nClass MainWindow\nEnd Class\n", "MainWindow", "Go", "global::System.Windows.RoutedPropertyChangedEventArgs<global::System.Double>", out _);
+		Assert.Contains("e As RoutedPropertyChangedEventArgs(Of System.Double)", updated, StringComparison.Ordinal);
+	}
+
+	[Fact]
 	public void AddsAndFindsAVisualBasicHandler()
 	{
 		const string source = "Namespace sample\n    Public Partial Class MainWindow\n    End Class\nEnd Namespace\n";
 		var updated = WpfCodeBehindHandlers.AddVisualBasicHandler(source, "MainWindow", "owner_Click", "global::System.EventArgs", out var line);
 		Assert.NotNull(updated);
-		Assert.Contains("Private Sub owner_Click(sender As Object, e As Global.System.EventArgs)", updated, StringComparison.Ordinal);
+		Assert.Contains("Private Sub owner_Click(sender As Object, e As System.EventArgs)", updated, StringComparison.Ordinal);
 		Assert.Contains("owner_Click", updated!.Replace("\r\n", "\n").Split('\n')[line - 1], StringComparison.Ordinal);
 		Assert.Null(WpfCodeBehindHandlers.AddVisualBasicHandler(updated, "MainWindow", "owner_Click", "global::System.EventArgs", out var existingLine));
 		Assert.True(existingLine > 0);
@@ -170,7 +228,7 @@ public sealed class WpfCodeBehindHandlersTests
 	{
 		const string source = "Public Partial Class MainWindow\nEnd Class\n";
 		var updated = WpfCodeBehindHandlers.AddVisualBasicHandler(source, "MainWindow", "owner_Changed", "global::System.Windows.RoutedPropertyChangedEventArgs<global::System.Double>", out _);
-		Assert.Contains("e As Global.System.Windows.RoutedPropertyChangedEventArgs(Of Global.System.Double)", updated, StringComparison.Ordinal);
+		Assert.Contains("e As System.Windows.RoutedPropertyChangedEventArgs(Of System.Double)", updated, StringComparison.Ordinal);
 	}
 
 	[Fact]

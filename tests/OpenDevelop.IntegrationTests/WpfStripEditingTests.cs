@@ -1659,12 +1659,14 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             await app.InvokeAsync("od.file.save", xamlPath);
             var saved = await File.ReadAllTextAsync(xamlPath);
             Assert.Contains("TargetUpdated=\"owner_TargetUpdated\"", saved, StringComparison.Ordinal);
-            // The code-behind was closed, so the method was written to disk with the event's own
-            // argument type.
+            // The code-behind was closed: the method is an unsaved change in its editor, like the binding was.
+            Assert.Equal(originalCodeBehind, await File.ReadAllBytesAsync(codeBehindPath));
+            await app.InvokeAsync("od.file.save", codeBehindPath);
             var codeBehind = await File.ReadAllTextAsync(codeBehindPath);
-            // Rewriting the closed file keeps its UTF-8 byte order mark.
+            // Saving keeps the file's UTF-8 byte order mark.
             Assert.Equal(originalCodeBehind.Take(3), (await File.ReadAllBytesAsync(codeBehindPath)).Take(3));
-            Assert.Contains("private void owner_TargetUpdated(object sender, global::System.Windows.Data.DataTransferEventArgs e)", codeBehind, StringComparison.Ordinal);
+            Assert.Contains("private void owner_TargetUpdated(object sender, ", codeBehind, StringComparison.Ordinal);
+            Assert.DoesNotContain("global::", codeBehind, StringComparison.Ordinal);
 
             // Double-clicking the bound event again opens the existing handler; nothing is duplicated.
             // Navigation left the code-behind document active: bring the XAML document back, then its

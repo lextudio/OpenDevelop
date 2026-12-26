@@ -68,7 +68,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				.AddModifiers(SyntaxFactory.Token(SyntaxKind.PrivateKeyword))
 				.AddParameterListParameters(
 					SyntaxFactory.Parameter(SyntaxFactory.Identifier("sender")).WithType(SyntaxFactory.ParseTypeName("object")),
-					SyntaxFactory.Parameter(SyntaxFactory.Identifier("e")).WithType(SyntaxFactory.ParseTypeName(argsType)))
+					SyntaxFactory.Parameter(SyntaxFactory.Identifier("e")).WithType(SyntaxFactory.ParseTypeName(ShortTypeName(argsType, ImportedNamespaces(root, target)))))
 				.WithBody(SyntaxFactory.Block())
 				.WithAdditionalAnnotations(Formatter.Annotation);
 			var updated = root.ReplaceNode(target, target.AddMembers(method));
@@ -94,7 +94,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 				line = existing.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 				return null;
 			}
-			var typeName = ToVisualBasicTypeName(argsType);
+			var typeName = ToVisualBasicTypeName(ShortTypeName(argsType, root.Imports.SelectMany(import => import.ImportsClauses).OfType<VBSyntax.SimpleImportsClauseSyntax>()
+				.Where(import => import.Alias == null).Select(import => import.Name.ToString()).ToList()));
 			var newLine = NewLineBefore(source, target.EndClassStatement.SpanStart);
 			var member = VisualBasicSyntaxTree.ParseText(string.Join(newLine, "Class Placeholder", "    Private Sub " + handlerName + "(sender As Object, e As " + typeName + ")", "    End Sub", "End Class"))
 				.GetRoot().DescendantNodes().OfType<VBSyntax.ClassBlockSyntax>().Single().Members.Single()
@@ -156,9 +157,22 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return end < 0 ? Environment.NewLine : end > 0 && source[end - 1] == '\r' ? "\r\n" : "\n";
 		}
 
+		static IReadOnlyList<string> ImportedNamespaces(CompilationUnitSyntax root, SyntaxNode target)
+			=> root.Usings.Concat(target.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().SelectMany(n => n.Usings))
+				.Where(import => import.Alias == null && !import.StaticKeyword.IsKind(SyntaxKind.StaticKeyword) && import.Name != null)
+				.Select(import => import.Name!.ToString().Replace("global::", "", StringComparison.Ordinal)).ToList();
+
+		static readonly Regex GlobalTypeName = new(@"global::(?:([\w.]+)\.)?(\w+)", RegexOptions.CultureInvariant);
+
+		/// <summary>A type name as one would write it in the file: without the namespace when the file imports it, else with it.
+		/// Windows Forms has argument types of the same names, so beside it the namespace stays.</summary>
+		static string ShortTypeName(string typeName, IReadOnlyList<string> imports)
+			=> GlobalTypeName.Replace(typeName, match => match.Groups[1].Value is var name && (name.Length == 0
+				|| imports.Contains(name, StringComparer.Ordinal) && !imports.Contains("System.Windows.Forms", StringComparer.Ordinal))
+				? match.Groups[2].Value : name + "." + match.Groups[2].Value);
+
 		static string ToVisualBasicTypeName(string typeName)
 		{
-			typeName = typeName.Replace("global::", "Global.", StringComparison.Ordinal);
 			var open = typeName.IndexOf('<');
 			if (open < 0 || !typeName.EndsWith('>'))
 				return typeName;
@@ -168,7 +182,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <summary>
 		/// Finds or creates the handler: in <c>xamlPath + ".cs"</c> or <c>".vb"</c>, or for an F# project in the class that inherits the
 		/// page's (<see cref="FSharpCodeBehind"/>). The open editor's buffer is authoritative when the file is already open (the edit
-		/// lands on its undo stack); otherwise the file on disk is updated. When this call created the method, the returned
+		/// lands on its undo stack); otherwise the file is opened behind the designer. When this call created the method, the returned
 		/// <see cref="GeneratedHandler"/> can take that creation back and redo it.
 		/// </summary>
 		/// <exception cref="InvalidOperationException">The method cannot be made; the message tells the user why.</exception>
@@ -186,13 +200,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (!fSharp && project != null && FindInOtherPart(project, xamlPath, FullClassNameOf(xamlText), handlerName) is { } other)
 					return other;
 				foreach (var codePath in codePaths.Where(File.Exists)) {
-					var before = ReadSource(codePath, out var hasBom);
+					var before = ReadSource(codePath);
 					var updated = AddHandlerTo(codePath, before, className, handlerName, argsType, out var line);
 					if (line == 0)
 						continue;
 					if (updated == null)
 						return new HandlerResult(codePath, SpellingOf(codePath, before, className, handlerName), line, null);
-					WriteSource(codePath, updated, hasBom);
+					WriteSource(codePath, updated);
 					return new HandlerResult(codePath, handlerName, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
 				}
 				throw new InvalidOperationException(fSharp && className != null
@@ -256,7 +270,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			foreach (var path in project.Items.OfType<FileProjectItem>().Where(item => item.ItemType == ItemType.Compile).Select(item => item.FileName.ToString())) {
 				if (path.StartsWith(xamlPath + ".", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
 					continue;
-				var source = ReadSource(path, out _);
+				var source = ReadSource(path);
 				if (source.Contains(handlerName, StringComparison.OrdinalIgnoreCase) && FindHandler(path, source, fullClassName, handlerName) is var line and > 0)
 					return new HandlerResult(path, SpellingOf(path, source, fullClassName.Split('.').Last(), handlerName), line, null);
 			}
@@ -310,23 +324,18 @@ namespace ICSharpCode.WpfDesign.AddIn
 				: null;
 		}
 
-		/// <summary>The current source: the open editor's buffer, else the file (keeping its UTF-8 BOM).</summary>
-		static string ReadSource(string codePath, out bool hasBom)
-		{
-			hasBom = false;
-			if (FindOpenEditor(codePath) is { } editor)
-				return editor.Document.Text;
-			var bytes = File.ReadAllBytes(codePath);
-			hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
-			return new System.Text.UTF8Encoding(false).GetString(bytes, hasBom ? 3 : 0, bytes.Length - (hasBom ? 3 : 0));
-		}
+		/// <summary>The current source: the open editor's buffer, else the file.</summary>
+		static string ReadSource(string codePath)
+			=> FindOpenEditor(codePath) is { } editor ? editor.Document.Text : File.ReadAllText(codePath);
 
-		static void WriteSource(string codePath, string text, bool hasBom)
+		/// <summary>Changes the text in the editor, which opens the file behind the designer when it is closed: the method is an unsaved
+		/// change like the binding in the XAML, and closing without saving takes back both.</summary>
+		static void WriteSource(string codePath, string text)
 		{
-			if (FindOpenEditor(codePath) is { } editor)
+			if (SD.FileService.OpenFile(FileName.Create(codePath), switchToOpenedView: false)?.GetService(typeof(ITextEditor)) is not ITextEditor editor)
+				throw new IOException("The editor could not open " + Path.GetFileName(codePath) + ".");
+			using (editor.Document.OpenUndoGroup())
 				editor.Document.Text = text;
-			else
-				File.WriteAllText(codePath, text, new System.Text.UTF8Encoding(hasBom));
 		}
 
 		/// <summary>Where the method is, and its name as the code spells it. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it
@@ -380,11 +389,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 			bool Apply(Func<string, string?> transform)
 			{
 				try {
-					var current = ReadSource(codePath, out var hasBom);
+					var current = ReadSource(codePath);
 					var updated = transform(current);
 					if (updated == null)
 						return false;
-					WriteSource(codePath, updated, hasBom);
+					WriteSource(codePath, updated);
 					return true;
 				} catch (Exception exception) {
 					AddInLog.Log.Warn("WPF designer: could not update event handler " + HandlerName + " in " + codePath + ": " + exception.Message);

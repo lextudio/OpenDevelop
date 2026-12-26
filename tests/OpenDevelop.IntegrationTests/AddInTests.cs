@@ -2133,7 +2133,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             await TypeHandlerAsync("class", "InOtherPart", "InOtherPart");
             Assert.Equal(originalCode, await File.ReadAllBytesAsync(codePath));
             await TypeHandlerAsync("Go", "Go", "Go");
-            Assert.Contains("private void Go(object sender, global::System.Windows.RoutedEventArgs e)", await File.ReadAllTextAsync(codePath));
+            Assert.Contains("private void Go(object sender, ", await File.ReadAllTextAsync(codePath));
             Assert.Equal(xamlPath, (await _app.InvokeAsync("od.active-view")).GetProperty("fileName").GetString());
             // No name: the attribute goes, the method stays.
             await TypeHandlerAsync(" ", "", null);
