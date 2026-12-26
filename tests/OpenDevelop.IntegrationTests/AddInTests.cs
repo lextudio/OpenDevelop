@@ -2970,9 +2970,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         var moved = await _app.InvokeAsync("od.forms-designer.set-bounds", "button1", 40, 50, 120, 35);
         Assert.True(moved.GetProperty("success").GetBoolean(), moved.ToString());
 
-        // SaveInternal merges the child's flushed edits into the parent documents and then writes
-        // both the primary file and the dirty designer file (see FormsDesignerViewContent.SaveInternal).
-        var saved = await _app.InvokeAsync("od.file.save", formCodePath);
+        // The code is in front since the event; the designer file is saved beside it, as File > Save does.
+        var saved = await _app.InvokeAsync("od.file.save-all");
         Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
 
         var savedDesigner = await File.ReadAllTextAsync(designerPath);

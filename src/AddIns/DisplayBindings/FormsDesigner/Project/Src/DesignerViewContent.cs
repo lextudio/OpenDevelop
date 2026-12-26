@@ -1053,7 +1053,12 @@ namespace ICSharpCode.FormsDesigner
 			} else {
 				this.resourceStore.Save(file, stream);
 			}
-			if (file == PrimaryFile) {
+			// OpenedFile asks for the text of the file as well when another view of it, like the code, is to be shown. Then nothing goes to
+			// disk, or a build could meet the designer's half of an event without its handler. The code has to know that half, though.
+			if (file == PrimaryFile && stream is not FileStream) {
+				if (DesignerCodeFile != null && DesignerCodeFile != file && DesignerCodeFile.IsDirty)
+					SD.ParserService.ParseAsync(DesignerCodeFile.FileName, DesignerCodeFileDocument.CreateSnapshot()).FireAndForget();
+			} else if (file == PrimaryFile) {
 				if (remoteControl != null && DesignerCodeFile != null
 					&& DesignerCodeFile != file && DesignerCodeFile.IsDirty)
 					DesignerCodeFile.SaveToDisk();

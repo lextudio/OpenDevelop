@@ -68,8 +68,45 @@ public sealed class DesignerProjectChangeTests(OpenDevelopAppFixture app)
 
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, openAvalon);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.LibreWinForms), available: true);
+		await CheckEventAsync(Path.Combine(directory, "Form1.cs"));
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, microsoft);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.MicrosoftWinForms), available: OperatingSystem.IsWindows());
+	}
+
+	/// <summary>A new event changes the designer file and the code. Both wait for a save, and the code knows the unsaved control.</summary>
+	async Task CheckEventAsync(string codePath)
+	{
+		var designerPath = Path.ChangeExtension(codePath, ".Designer.cs");
+		var code = await File.ReadAllTextAsync(codePath);
+		var designer = await File.ReadAllTextAsync(designerPath);
+		foreach (var edit in new object[][] {
+			["od.forms-designer.add-control", "Form1", "System.Windows.Forms.Label", "farLabel", 30, 70],
+			["od.forms-designer.set-event", "farLabel", "Click", "farLabel_Click"]
+		}) {
+			var result = await app.InvokeAsync((string)edit[0], edit[1..]);
+			Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+		}
+		Assert.Contains("AvalonEdit", (await app.InvokeAsync("od.active-view")).ToString());
+		Assert.Equal(designer, await File.ReadAllTextAsync(designerPath));
+		Assert.Equal(code, await File.ReadAllTextAsync(codePath));
+
+		const string constructor = "InitializeComponent();";
+		await app.InvokeAsync("od.editor.type-text", " farLa", code.IndexOf(constructor, StringComparison.Ordinal) + constructor.Length);
+		JsonElement completion = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			completion = await app.InvokeAsync("od.editor.completion-status");
+			return completion.ToString().Contains("farLabel", StringComparison.Ordinal);
+		}, TimeSpan.FromSeconds(15)), completion.ToString());
+		await app.InvokeAsync("od.editor.type-text", "bel.Show();");
+
+		// The design comes back with what is not saved.
+		await app.InvokeAsync("od.forms-designer.activate-design");
+		var status = await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.LibreWinForms), available: true);
+		Assert.Contains("farLabel", status.GetProperty("controlNames").ToString());
+		Assert.Equal(designer, await File.ReadAllTextAsync(designerPath));
+		await app.InvokeAsync("od.file.save-all");
+		Assert.Contains("farLabel_Click(", await File.ReadAllTextAsync(codePath));
+		Assert.Contains("farLabel.Click += farLabel_Click;", await File.ReadAllTextAsync(designerPath));
 	}
 
 	/// <summary>Copies the sample to the ignored obj folder of <paramref name="parent"/>: the settings of this repository apply there.</summary>
