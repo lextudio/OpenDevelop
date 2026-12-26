@@ -1117,7 +1117,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						changeGroup.Commit();
 					}
 					else
-						property.SetValue(ConvertValue(property.ReturnType, value));
+					{
+						var converted = ConvertValue(property.ReturnType, value);
+						// What the property itself refuses (Width="-7", Grid.ColumnSpan="0") would be written all the same, and then the program
+						// fails with a XamlParseException and some pages do not even open here again.
+						if (property.DependencyProperty is { } dependencyProperty && converted != null
+							&& dependencyProperty.PropertyType.IsInstanceOfType(converted)
+							&& !(dependencyProperty.IsValidValue(converted) && PropertyOfTheParts(dependencyProperty)?.IsValidValue(converted) != false))
+							return NotFound(state, $"'{value}' is not a valid value for property '{propertyName}'.");
+						property.SetValue(converted);
+					}
 				}
 				catch (Exception e)
 				{
@@ -1125,6 +1134,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		/// <summary>The property of its headers or rows to which a DataGrid gives the value of one of its own, or null. The grid takes any
+		/// number, and its parts then throw while they are laid out.</summary>
+		static DependencyProperty? PropertyOfTheParts(DependencyProperty property)
+			=> property == DataGrid.ColumnHeaderHeightProperty || property == DataGrid.RowHeightProperty ? FrameworkElement.HeightProperty
+				: property == DataGrid.MinRowHeightProperty ? FrameworkElement.MinHeightProperty
+				: property == DataGrid.RowHeaderWidthProperty ? FrameworkElement.WidthProperty : null;
 
 		/// <summary>Whether a value in braces is neither a C# expression of this project nor a markup extension that the document knows.</summary>
 		bool IsBracedText(DesignItem item, string value)
@@ -5117,6 +5133,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						info.Value = TransformDisplayText(transformOps);
 						return info;
 					}
+					// {x:Null}, for example the third state of a CheckBox: as null without the element.
+					if (reference.Component is System.Windows.Markup.NullExtension)
+					{
+						info.Kind = "Null";
+						info.IsNull = true;
+						return info;
+					}
 					info.Kind = "Reference";
 					info.IsReadOnly = true;
 					info.Value = reference.ToString() ?? "";
@@ -5133,6 +5156,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					return info;
 				}
 				var value = property.ValueOnInstance;
+				// A Frame takes its Content later, by navigating to it.
+				if (value == null && property.IsSet && property.TextValue is { } written)
+				{
+					info.Kind = "String";
+					info.Value = written;
+					return info;
+				}
 				if (value == null)
 				{
 					info.IsNull = true;

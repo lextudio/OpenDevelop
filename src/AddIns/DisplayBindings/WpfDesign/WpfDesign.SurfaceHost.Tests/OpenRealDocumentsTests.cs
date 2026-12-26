@@ -186,4 +186,44 @@ public sealed class OpenRealDocumentsTests
 			Directory.Delete(folder, true);
 		}
 	}
+
+	/// <summary>WPF refuses these when the program loads the page; the pad wrote them and showed the old value.</summary>
+	[Fact]
+	public async Task AValueThatThePropertyRefuses_IsNotWritten()
+	{
+		var xaml = $"<Grid {Namespaces}><Border x:Name=\"border\" /><Button x:Name=\"button\" /><DataGrid x:Name=\"grid\" /></Grid>";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, xaml), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		foreach (var (element, property, value) in new[] { (0, "Width", "-7"), (0, "BorderThickness", "-3"), (0, "Grid.ColumnSpan", "0"), (0, "Grid.Row", "-7"),
+			(1, "FontSize", "0"), (2, "ColumnHeaderHeight", "-7"), (2, "ColumnHeaderHeight", "-0.25"), (2, "RowHeight", "-7") })
+		{
+			var refused = await client.SetPropertyAsync(1, opened.Tree!.Children[element].Id, property, value, timeout.Token);
+			Assert.False(refused.Accepted, property + "=" + value);
+			Assert.Equal($"'{value}' is not a valid value for property '{property}'.", refused.Error);
+		}
+		Assert.Equal(xaml, (await client.FlushAsync(1, timeout.Token)).Files.Single().Text);
+		foreach (var (element, property, value) in new[] { (0, "Margin", "-3,0,0,-7"), (0, "Width", "NaN"), (0, "Grid.Row", "7"), (0, "Background", "Red"),
+			(1, "FontSize", "1"), (2, "ColumnHeaderHeight", "30") })
+		{
+			var taken = await client.SetPropertyAsync(1, opened.Tree!.Children[element].Id, property, value, timeout.Token);
+			Assert.True(taken.Accepted, property + "=" + value + ": " + taken.Error);
+		}
+	}
+
+	[Fact]
+	public async Task ValuesThatTheInstanceDoesNotHave_AreShownAsTheyAreWritten()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1,
+			$"<Window {Namespaces} WindowStartupLocation=\"CenterScreen\"><StackPanel><CheckBox IsChecked=\"{{x:Null}}\" /><Frame Content=\"plain\" /></StackPanel></Window>"), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		DesignerPropertyInfo Property(DesignerElementNode node, string name) => node.Properties.Single(item => item.Name == name);
+		var panel = opened.Tree!.Children[0];
+		Assert.Equal(("Null", "", false), (Property(panel.Children[0], "IsChecked").Kind, Property(panel.Children[0], "IsChecked").Value, Property(panel.Children[0], "IsChecked").IsReadOnly));
+		Assert.Equal(("String", "plain"), (Property(panel.Children[1], "Content").Kind, Property(panel.Children[1], "Content").Value));
+		Assert.Equal(("Enum", "CenterScreen"), (Property(opened.Tree, "WindowStartupLocation").Kind, Property(opened.Tree, "WindowStartupLocation").Value));
+	}
 }
