@@ -14,6 +14,24 @@ static class DesignerControlPainter
 	public static IEnumerable<Control> BackToFront(Control parent) => parent.Controls.Cast<Control>().Reverse()
 		.Where(child => child is not TabPage page || parent is not TabControl tabs || tabs.SelectedTab == null || tabs.SelectedTab == page);
 
+	/// <summary>The lines between the cells of a table, which only the designer shows.</summary>
+	public static void PaintCells(TableLayoutPanel table, Graphics graphics)
+	{
+		using var line = new Pen(SystemColors.ControlDark, 1) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
+		var area = table.DisplayRectangle;
+		var x = table.RightToLeft == RightToLeft.Yes ? area.Right : area.Left;
+		foreach (var width in table.GetColumnWidths().SkipLast(1)) {
+			// In the middle of a pixel, or the line would be two pixels wide and pale.
+			x += table.RightToLeft == RightToLeft.Yes ? -width : width;
+			graphics.DrawLine(line, x + 0.5f, 0, x + 0.5f, table.Height - 1);
+		}
+		var y = area.Top;
+		foreach (var height in table.GetRowHeights().SkipLast(1)) {
+			y += height;
+			graphics.DrawLine(line, 0, y + 0.5f, table.Width - 1, y + 0.5f);
+		}
+	}
+
 	/// <summary>Text in lines, broken at the width of its place, and placed as a whole.</summary>
 	public static void Text(Graphics graphics, string text, Font font, Brush brush, Rectangle place, ContentAlignment alignment, bool wrap = true)
 	{

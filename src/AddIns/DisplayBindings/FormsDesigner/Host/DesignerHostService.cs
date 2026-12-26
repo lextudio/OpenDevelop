@@ -5447,6 +5447,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Panel) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
 		} else if (control is MonthCalendar) {
 			DesignerControlPainter.PaintItself(control, graphics, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));

@@ -148,6 +148,20 @@ public sealed class ImageDrawingTests
 	}
 
 	[Fact]
+	public async Task ATable_ShowsTheLinesBetweenItsCells()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		string Style(string part) => $"{part}Styles.Add(new System.Windows.Forms.{part}Style(System.Windows.Forms.SizeType.Absolute, 40F))";
+		var frame = await OpenAsync(client, Control("TableLayoutPanel", "table", 10, 10, 100, 100, "ColumnCount = 2", "RowCount = 2",
+				Style("Column"), Style("Column"), Style("Row"), Style("Row"))
+			+ Control("TableLayoutPanel", "single", 150, 10, 100, 100, "ColumnCount = 1", "RowCount = 1"), "", timeout.Token);
+
+		// Dashes of one line down and one across.
+		Assert.InRange(frame.Different("table", "single"), 80, 180);
+	}
+
+	[Fact]
 	public async Task Lists_DrawTheirOwnEntries()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
