@@ -12,14 +12,16 @@
     <LibreWpfApplication>OpenDevelop.Launchers.iPad.IdeLauncher</LibreWpfApplication>
     <ApplicationId>com.lextudio.opendevelop</ApplicationId>
     <ApplicationTitle>OpenDevelop</ApplicationTitle>
+    <!-- build.ps1 sets both: the version of the IDE, and a number that grows with each commit. -->
     <ApplicationDisplayVersion>6.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+    <AppIcon>AppIcon</AppIcon>
     <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
     <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
     <!-- sign.ps1 does it, once all files are there. -->
     <EnableCodeSigning>false</EnableCodeSigning>
-    <!-- The IDE's files need parts of the libraries that no compiler can see here. -->
-    <MtouchLink>None</MtouchLink>
+    <!-- See KeepLibraries. -->
+    <TrimMode>partial</TrimMode>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- The texts of exceptions are part of the output of builds and programs. -->
@@ -34,6 +36,30 @@
     <PrecompiledFromIde Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.Workspaces;Microsoft.CodeAnalysis.CSharp.Workspaces;Microsoft.CodeAnalysis.Features;Microsoft.CodeAnalysis.CSharp.Features" />
     <Reference Include="@(PrecompiledFromIde->'$(IdeFolder)%(Identity).dll')" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Made by make-icon.ps1. -->
+    <ImageAsset Include="obj/Assets.xcassets/**" Link="Assets.xcassets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="obj/start-logo.txt" LogicalName="start-logo.txt" />
+    <BundleResource Include="PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+  </ItemGroup>
+  <!-- The IDE's files need parts of the libraries that no compiler can see here. Apple's frameworks are used by the application only: whole,
+       their library would link each of them, also those that need a permission of the user. So would the SDK's list of its classes. -->
+  <Target Name="KeepLibraries" BeforeTargets="PrepareForILLink">
+    <ItemGroup>
+      <ManagedAssemblyToLink Condition="'%(Filename)' != 'Microsoft.iOS' and !$([System.String]::Copy('%(Filename)').StartsWith('_Microsoft.iOS.TypeMap'))">
+        <IsTrimmable>false</IsTrimmable>
+        <TrimMode>copy</TrimMode>
+      </ManagedAssemblyToLink>
+    </ItemGroup>
+  </Target>
+  <!-- Libraries that take the place of those from the packages, see build.ps1. -->
+  <Target Name="ReplaceLibraries" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ReplacedLibrary Include="@(ResolvedFileToPublish)" Condition="Exists('obj/Libraries/%(Filename)%(Extension)')" />
+      <ResolvedFileToPublish Remove="@(ReplacedLibrary)" />
+      <ResolvedFileToPublish Include="@(ReplacedLibrary->'$(MSBuildThisFileDirectory)obj/Libraries/%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
   <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.ps1." />
   </Target>

@@ -4,11 +4,13 @@
 #   files/           what was collected for it: ide/, dotnet/, programs/, runtime/ and OpenDevelop.iPad.Ide.dll
 # Needs macOS, the iOS workload of the .NET SDK and the Xcode that goes with it.
 #
-#   build.ps1 [-NoSdk] [-Configuration Release] [-IdeSource <folder>]
+#   build.ps1 [-NoSdk] [-Store] [-Configuration Release] [-IdeSource <folder>]
 #
-# -NoSdk leaves out the packed .NET SDK; the IDE then cannot build. -IdeSource names another checkout whose desktop build is used.
+# -NoSdk leaves out the packed .NET SDK; the IDE then cannot build. -Store leaves out the agent that tests the IDE through a port. -IdeSource
+# names another checkout whose desktop build is used.
 param(
     [switch]$NoSdk,
+    [switch]$Store,
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release',
     [string]$IdeSource
 )
@@ -72,6 +74,17 @@ function Copy-Interpreted([string]$file, [string]$folder) {
     [IO.File]::WriteAllBytes("$folder/$([IO.Path]::GetFileName($file))", $bytes)
 }
 
+<# Removes the folders of a template package that match. #>
+function Remove-Templates([string]$package, [string[]]$patterns) {
+    $archive = [IO.Compression.ZipFile]::Open($package, 'Update')
+    try {
+        foreach ($entry in @($archive.Entries)) {
+            if (Test-Pattern $entry.FullName $patterns.ForEach({ "content/$_/*" })) { $entry.Delete() }
+        }
+    }
+    finally { $archive.Dispose() }
+}
+
 Write-Host "The IDE's files"
 [void][IO.Directory]::CreateDirectory($files)
 $leftOut = @(
@@ -86,6 +99,14 @@ $leftOut = @(
     'AddIns/Misc/Terminal'
 )
 & "$shared/stage-ide.ps1" $IdeSource $ide -Configuration $Configuration -Without $leftOut
+# Templates whose projects cannot be built: extensions and F# need programs. Copies of the first ones are in other add-ins.
+foreach ($folder in [IO.Directory]::GetDirectories($ide, 'Bundled', [IO.SearchOption]::AllDirectories)) {
+    foreach ($template in [IO.Directory]::GetDirectories($folder)) {
+        if (Test-Pattern ([IO.Path]::GetFileName($template)) 'Extension*', '*-fsharp') { [IO.Directory]::Delete($template, $true) }
+    }
+}
+foreach ($template in [IO.Directory]::GetDirectories("$ide/AddIns/BackendBindings/TypeScriptBinding/Templates", 'NodeProject*')) { [IO.Directory]::Delete($template, $true) }
+if ($Store) { foreach ($library in 'LeXtudio.DevFlow.Agent.Core', 'LeXtudio.DevFlow.Agent.LibreWpf', 'Fizzler') { [IO.File]::Delete("$ide/$library.dll") } }
 & "$shared/hide-entries.ps1" $ide "$shared/hidden-entries.txt", "$PSScriptRoot/hidden-entries.txt"
 $built = "$IdeSource/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
@@ -112,7 +133,24 @@ Copy-Into "$PSScriptRoot/Programs/bin/Release/net11.0/OpenDevelop.iPad.Programs.
 Write-Host 'The application'
 $project = "$PSScriptRoot/OpenDevelop.iPad.csproj"
 $framework = 'net11.0-ios27.2'
-Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/"
+& "$PSScriptRoot/make-icon.ps1" "$PSScriptRoot/../Browser/Page/wwwroot/index.html" "$PSScriptRoot/obj/Assets.xcassets"
+# iPadOS takes an update only when its number is higher.
+$number = "$(& git -C $repository rev-list --count HEAD)".Trim()
+if ($LASTEXITCODE -ne 0) { throw 'The number of commits is not known.' }
+$libraries = "$PSScriptRoot/obj/Libraries"
+if ([IO.Directory]::Exists($libraries)) { [IO.Directory]::Delete($libraries, $true) }
+[void][IO.Directory]::CreateDirectory($libraries)
+$version = "$(& $dotnet --version)".Trim()
+$sdks = (& $dotnet --list-sdks).Where({ $_.StartsWith("$version [") }, 'First')[0].Substring($version.Length + 2).TrimEnd(']')
+# The application, the IDE and MSBuild share a process, which can have one version of each library: the newer one.
+Invoke-Dotnet restore $project '-v:q' '-nologo' "-p:IdeFolder=$ide/"
+$fromPackages = (& $dotnet msbuild $project -t:ComputeResolvedFilesToPublishList -getItem:ResolvedFileToPublish -p:Configuration=Release "-p:TargetFramework=$framework" "-p:IdeFolder=$ide/" | ConvertFrom-Json).Items.ResolvedFileToPublish
+foreach ($library in $fromPackages.Where({ $_.Extension -ceq '.dll' -and $_.NuGetPackageId -and $_.NuGetPackageId -cnotlike 'Microsoft.NETCore.App.Runtime.*' })) {
+    $newer = "$sdks/$version/$($library.Filename).dll"
+    if ([IO.File]::Exists($newer) -and (Read-Assembly $newer).Version -gt (Read-Assembly $library.FullPath).Version) { Copy-Into $newer $libraries }
+}
+[void](& "$shared/il-only.ps1" $libraries)
+Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/", "-p:ApplicationDisplayVersion=$((Read-Assembly "$ide/OpenDevelop.dll").Version.ToString(3))", "-p:ApplicationVersion=$number"
 $precompiled = (& $dotnet msbuild $project -getItem:PrecompiledFromIde "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.PrecompiledFromIde.Identity
 $bundle = "$PSScriptRoot/bin/Release/$framework/ios-arm64/OpenDevelop.iPad.app"
 
@@ -123,10 +161,13 @@ else {
     Write-Host 'The packed .NET SDK'
     Build-Project "$shared/InProcessCsc/InProcessCsc.csproj"
     Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
-    $version = "$(& $dotnet --version)".Trim()
-    $sdks = (& $dotnet --list-sdks).Where({ $_.StartsWith("$version [") }, 'First')[0].Substring($version.Length + 2).TrimEnd(']')
     $openAvalon = ([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk'
     & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon
+    foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Into "$sdks/../$file" "$files/dotnet" }
+    # F# and Playwright need programs.
+    foreach ($package in [IO.Directory]::GetFiles("$files/dotnet/templates", '*.projecttemplates.*.nupkg', [IO.SearchOption]::AllDirectories)) {
+        Remove-Templates $package '*-FSharp*', 'Playwright-*'
+    }
 
     # The IDE and MSBuild share a process, which can have one version of each library: the newer one.
     $sdk = "$files/dotnet/sdk/$version"
@@ -164,6 +205,12 @@ if (-not $pack) { throw 'The .NET runtime for iOS was not found.' }
 if ([IO.Directory]::Exists("$files/runtime")) { [IO.Directory]::Delete("$files/runtime", $true) }
 [void][IO.Directory]::CreateDirectory("$files/runtime")
 foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/lib/net11.0", '*.dll')) { Copy-Interpreted $library "$files/runtime" }
+
+# The Help menu opens the notices from here; the texts of the fonts are beside them in the IDE's folder.
+if ([IO.Directory]::Exists("$files/licenses")) { [IO.Directory]::Delete("$files/licenses", $true) }
+Copy-Folder "$repository/legal" "$files/licenses"
+foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md') { Copy-Into "$repository/$file" "$files/licenses" }
+Copy-Folder "$pack/" "$files/licenses/dotnet" { param($path) $path -cnotlike '*.TXT' }
 
 # iPadOS refuses an application that holds programs or libraries of macOS.
 $magic = [byte[]]::new(4)

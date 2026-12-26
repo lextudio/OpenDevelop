@@ -18,6 +18,11 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
   above is for that: without it a solution build compiles the projects that the solution does not list for Debug. `-IdeSource` takes the
   desktop build of another checkout.
 - Compiling ahead takes about 15 minutes, and the iOS SDK does it again in every build.
+- The application has the version of the IDE, and the number of commits as its build number. `make-icon.ps1` makes the icon, and the pieces of
+  the logo for the start picture, from the web version's start page. `build.ps1 -Store` leaves out the DevFlow agent.
+- Only `Microsoft.iOS` is trimmed. Whole, it would link all of Apple's frameworks, also those for which an application has to ask the user. Everything
+  else stays as it is, because the IDE's files use parts that no compiler sees here. A newer library of the .NET SDK takes the place of one from a
+  package (`obj/Libraries`).
 - `sign.ps1 -BundleId <id>` gives the application the id of the profile. It makes and renews nothing: a profile has to be made in Xcode first.
 - `run.ps1 -NoInstall OD_TEST_MODE=1 DEVFLOW_ENABLE=1` starts the installed application with settings of the IDE. While it runs, the DevFlow agent
   is reachable at `localhost:9299`, or at another port with `-Port`. The iPad has to be unlocked.
@@ -31,10 +36,12 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
+| `licenses` | our licence and the notices, which **Help > Web** opens |
 | `runtime` | a second .NET runtime for these programs, with its framework, all of it interpreted |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
-the user's files in `Documents`, which a computer on the cable can see.
+the user's files in `Documents`, which a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
+with the memory that was used: iPadOS ends an application that takes too much, without a message.
 
 ## What differs from a desktop
 
@@ -43,6 +50,9 @@ interpreted.
 
 - **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process, and
   `../Shared/Ide/IdeStart.cs` starts the IDE.
+- **The start picture** covers the IDE until its window no longer changes (`Starter.WhenReady`). The launch screen can only be a still picture, so it is a
+  plain colour (`LaunchScreen.storyboard`), from which the web version's animation starts (`StartPicture.cs`). Core Animation moves it outside the process,
+  while the start keeps the thread of the user interface busy.
 - **`dotnet`.** `Ide/DotnetInProcess.cs` gives the IDE `build`, `restore`, `clean` and `msbuild` through a stream to `../Shared/Ide/BuildHost.cs`, which
   runs the packed SDK's MSBuild in the IDE's process. MSBuild takes the console while it runs, so
   the IDE's log goes to the console of the start (`Starter.SeparateLog`).
@@ -74,6 +84,7 @@ interpreted.
   (`PlatformNotSupportedException`), so `Starter.cs` switches on `InMemoryLanguageServers`, which connects the IDE to an extension's
   `LanguageServerProvider` without one.
 - **Links** open in the browser. **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents`.
+- **Templates** whose projects cannot be built are removed by `build.ps1`: F#, extensions, and those that start a program (Playwright, Node).
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
 - **Add-ins and entries that cannot work** are not in the bundle. `build.ps1` names the add-ins that are left out, with the reason; the menu entries, pads and
   settings of the others are in `../Shared/hidden-entries.txt`, which the web version uses too, and `iPad/hidden-entries.txt`. An entry that no longer

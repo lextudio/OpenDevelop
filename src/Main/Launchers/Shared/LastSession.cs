@@ -82,6 +82,9 @@ sealed class LastSession
 	/// <summary>For the IDE to open at its start: the solution. A project file that was open as text would replace it here.</summary>
 	public string[] InitialFiles => last?.Solution is { } solution && Path.Exists(solution) ? [solution] : [];
 
+	/// <summary>Whether all that this start brings back is open.</summary>
+	public bool IsBack => last == null;
+
 	/// <summary>Once the workbench is shown.</summary>
 	public void Start()
 	{

@@ -21,7 +21,15 @@ public static class IdeStart
 	static readonly TextWriter console = Console.Out;
 	static LastSession? session;
 
-	internal static void Log(string text) => console.WriteLine($"[launcher] {clock.ElapsedMilliseconds} ms: {text}");
+	/// <summary>Gets the lines of the launcher too, where the console is not kept.</summary>
+	internal static TextWriter? LogFile { get; set; }
+
+	internal static void Log(string text)
+	{
+		string line = $"[launcher] {clock.ElapsedMilliseconds} ms: {text}";
+		console.WriteLine(line);
+		LogFile?.WriteLine(line);
+	}
 
 	/// <summary>Loads the IDE's program, whose types may be touched only afterwards. The environment has to be complete before.</summary>
 	/// <param name="launcher">The assembly of the package.</param>
@@ -88,6 +96,9 @@ public static class IdeStart
 		};
 		timer.Start();
 	}
+
+	/// <summary>Whether the start has brought back the solution and the files of the last session.</summary>
+	public static bool IsLastSessionOpen => session?.IsBack != false;
 
 	/// <summary>The application leaves the screen.</summary>
 	public static void SaveState()

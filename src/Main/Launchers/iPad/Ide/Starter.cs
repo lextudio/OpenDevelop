@@ -1,13 +1,19 @@
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using log4net;
 using log4net.Appender;
+using log4net.Core;
 using log4net.Repository.Hierarchy;
 using OpenDevelop.Launchers.Ide;
 
@@ -33,11 +39,14 @@ public static class Starter
 	/// <param name="data">The folder with Documents and Library.</param>
 	/// <param name="launcher">The assembly of the application.</param>
 	/// <param name="openLink">Opens a web address in the browser.</param>
-	public static Application Create(string bundle, string data, Assembly launcher, Action<string> openLink)
+	/// <param name="shown">Called when the window of the IDE is there and does not change any more.</param>
+	public static Application Create(string bundle, string data, Assembly launcher, Action<string> openLink, Action shown)
 	{
-		IdeStart.Log("starting");
 		data = GetRealPath(data);
-		string ide = Path.Combine(bundle, "ide"), dotnet = Path.Combine(bundle, "dotnet"), home = Path.Combine(data, "Documents");
+		string ide = Path.Combine(bundle, "ide"), dotnet = Path.Combine(bundle, "dotnet"), home = Path.Combine(data, "Documents"), config = Path.Combine(data, "Library", "OpenDevelop");
+		IdeStart.LogFile = OpenLog(Path.Combine(home, "Logs"));
+		IdeStart.Log($"starting {typeof(SD).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion} on iPadOS {Environment.OSVersion.Version}");
+		MemoryUse.Watch();
 		bool hasSdk = Directory.Exists(dotnet);
 		Environment.SetEnvironmentVariable("HOME", home);
 		if (hasSdk) {
@@ -55,8 +64,8 @@ public static class Starter
 		}
 		IdeStart.Prepare(ide, launcher);
 		ConnectInMemory();
-		return IdeStart.Create(ide, Path.Combine(data, "Library", "OpenDevelop"), home, otherFiles: null, services => {
-			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "the iPad"));
+		return IdeStart.Create(ide, config, home, otherFiles: null, services => {
+			services.AddService(typeof(ISystemOpener), new LinkOpener(address => OpenLink(address, Path.Combine(bundle, "licenses", "THIRD-PARTY-NOTICES.md"), openLink), "the iPad"));
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
 				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, bundle));
@@ -64,7 +73,64 @@ public static class Starter
 		}, () => {
 			SeparateLog();
 			SetProjectsFolder(Path.Combine(home, "OpenDevelop Projects"));
-		}, () => DesignerNotice.Connect("on the iPad", alsoXaml: true), allowUserAddIns: false);
+		}, () => {
+			WhenReady(shown);
+			DesignerNotice.Connect("on the iPad", alsoXaml: true);
+		}, allowUserAddIns: false);
+	}
+
+	/// <summary>
+	/// After its window is there, the IDE still arranges it, and opens the files of the last run. An idle priority would never get its turn, and
+	/// layout never ends: the caret blinks.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.NoInlining)] // See ConnectInMemory.
+	static void WhenReady(Action action)
+	{
+		const int interval = 100, quietTicks = 6, longest = 15_000;
+		var window = SD.Workbench.MainWindow;
+		var clock = Stopwatch.StartNew();
+		long lastTick = 0;
+		int layouts = 0, quiet = 0;
+		void OnLayout(object? sender, EventArgs e) => layouts++;
+		window.LayoutUpdated += OnLayout;
+		var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(interval) };
+		timer.Tick += (_, _) => {
+			long now = clock.ElapsedMilliseconds;
+			quiet = layouts <= 1 && now - lastTick < 2 * interval && IdeStart.IsLastSessionOpen ? quiet + 1 : 0;
+			layouts = 0;
+			lastTick = now;
+			if (quiet < quietTicks && now < longest && !ComponentDispatcher.IsThreadModal)
+				return;
+			timer.Stop();
+			window.LayoutUpdated -= OnLayout;
+			action();
+			IdeStart.Log("ready");
+		};
+		timer.Start();
+	}
+
+	/// <summary>In a folder that the Files app shows, so that a user can send it: of this run, and of the one before, which may have ended with an error.</summary>
+	static TextWriter? OpenLog(string folder)
+	{
+		string file = Path.Combine(folder, "OpenDevelop.log");
+		try {
+			Directory.CreateDirectory(folder);
+			if (File.Exists(file))
+				File.Move(file, Path.Combine(folder, "OpenDevelop (before).log"), overwrite: true);
+			return TextWriter.Synchronized(new StreamWriter(file) { AutoFlush = true });
+		} catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+			console.WriteLine("[launcher] no log file: " + e.Message);
+			return null;
+		}
+	}
+
+	/// <summary>The notices are part of the application.</summary>
+	static void OpenLink(string address, string notices, Action<string> openInBrowser)
+	{
+		if (address.EndsWith("/THIRD-PARTY-NOTICES.md", StringComparison.Ordinal) && File.Exists(notices))
+			SD.FileService.OpenFile(FileName.Create(notices));
+		else
+			openInBrowser(address);
 	}
 
 	/// <summary>For new projects. The IDE would ask .NET for the documents, and get the path with the link; a stored path ends with an update of the application.</summary>
@@ -89,6 +155,11 @@ public static class Starter
 				separate.ActivateOptions();
 				logger.RemoveAppender(appender);
 				logger.AddAppender(separate);
+				if (IdeStart.LogFile is { } file) {
+					var kept = new TextWriterAppender { Writer = file, ImmediateFlush = true, Layout = appender.Layout, Threshold = Level.Info };
+					kept.ActivateOptions();
+					logger.AddAppender(kept);
+				}
 			}
 	}
 }

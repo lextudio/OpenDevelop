@@ -12,8 +12,8 @@ public sealed class IdeLauncher
 	public static implicit operator Application(IdeLauncher _)
 	{
 		IdeFiles.ResolveFromIde();
-		var application = IdeFiles.Method<Func<string, string, Assembly, Action<string>, Application>>("iPad.Ide.Starter", "Create")(
-			IdeFiles.Bundle, IdeFiles.Data, typeof(IdeLauncher).Assembly, OpenLink);
+		var application = IdeFiles.Method<Func<string, string, Assembly, Action<string>, Action, Application>>("iPad.Ide.Starter", "Create")(
+			IdeFiles.Bundle, IdeFiles.Data, typeof(IdeLauncher).Assembly, OpenLink, StartPicture.TakeAway);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// iPadOS may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();
