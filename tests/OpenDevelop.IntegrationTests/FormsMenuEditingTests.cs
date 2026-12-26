@@ -476,10 +476,9 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await RunAsync("paste");
 		AssertPasted(await SavedAsync("Form2"));
 
-		// What is copied later in another program takes the place of the components. OpenAvalon 220 keeps a program's own formats inside the
-		// program outside Windows, so there it holds from 221 on.
-		if (OperatingSystem.IsWindows()) {
-			using (var copy = Process.Start(new ProcessStartInfo("clip") { RedirectStandardInput = true, UseShellExecute = false })!) {
+		// What is copied later in another program takes the place of the components. Linux has no program for it that is always there.
+		if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) {
+			using (var copy = Process.Start(new ProcessStartInfo(OperatingSystem.IsMacOS() ? "pbcopy" : "clip") { RedirectStandardInput = true, UseShellExecute = false })!) {
 				await copy.StandardInput.WriteAsync("text");
 				copy.StandardInput.Close();
 				await copy.WaitForExitAsync();

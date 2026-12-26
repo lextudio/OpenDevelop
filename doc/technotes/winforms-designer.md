@@ -1890,8 +1890,7 @@ the property values that the source sets. Containers come before their children 
 what lies on top. The text goes to the system clipboard under one format of our own, `OpenDevelop.WindowsForms.Components.1`, and no
 other, so Paste works in another form and in another OpenDevelop, and whatever is copied later, here or elsewhere, takes its place.
 The format's number changes with the content.
-Outside Windows both need OpenAvalon 221: version 220 gives other programs text only and keeps our format inside the process, so there
-Paste works between the forms of one OpenDevelop, and text copied in another program does not take the place of the components.
+Outside Windows this needs OpenAvalon 223 or later: older versions keep our format inside the process and give other programs text only.
 
 Paste is one edit, so one undo step. The copied components themselves move by 10 pixels, their children stay where they were, and a
 size is set before the children come because anchored ones keep their distance to the edges. The container is the original one where
