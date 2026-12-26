@@ -2384,6 +2384,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (type == null)
 					return NotFound(state, $"Could not resolve type '{item.TypeName}' in namespace '{item.XamlNamespace}'.");
 				DesignItem created;
+				var position = OffsetInContainer(parent, x, y);
 				var before = DocumentText();
 				try
 				{
@@ -2394,7 +2395,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						created.Properties["Content"].SetValue(type.Name);
 					var (size, writeWidth, writeHeight) = NewElementSize(created);
 					var operation = PlacementOperation.TryStartInsertNewComponents(
-						parent, new[] { created }, new[] { new Rect(new Point(x, y), size) }, PlacementType.AddItem);
+						parent, new[] { created }, new[] { new Rect(position, size) }, PlacementType.AddItem);
 					if (operation == null)
 						return NotFound(state, "The parent element does not accept a new child here.");
 					// The placement writes the size of the rectangle, which an element without one has only to be placed.
@@ -2628,6 +2629,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					return NotFound(state, error!);
 				if (!CanTake(canvas, pasted))
 					return NotFound(state, "The Canvas cannot hold the pasted elements.");
+				var point = OffsetInContainer(canvas, x, y);
 				var sourceLeft = pasted.Min(item => CanvasCoordinate(item, isLeft: true));
 				var sourceTop = pasted.Min(item => CanvasCoordinate(item, isLeft: false));
 				try
@@ -2637,8 +2639,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						canvas.ContentProperty.CollectionElements.Add(item);
 					foreach (var item in pasted)
 					{
-						item.Properties.GetAttachedProperty(Canvas.LeftProperty).SetValue(x + CanvasCoordinate(item, isLeft: true) - sourceLeft);
-						item.Properties.GetAttachedProperty(Canvas.TopProperty).SetValue(y + CanvasCoordinate(item, isLeft: false) - sourceTop);
+						item.Properties.GetAttachedProperty(Canvas.LeftProperty).SetValue(point.X + CanvasCoordinate(item, isLeft: true) - sourceLeft);
+						item.Properties.GetAttachedProperty(Canvas.TopProperty).SetValue(point.Y + CanvasCoordinate(item, isLeft: false) - sourceTop);
 					}
 					changeGroup.Commit();
 				}
@@ -2651,7 +2653,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		/// <summary>Pastes snippets into one exact Grid at the context-menu pointer: every pasted
 		/// element joins the Grid's children and is assigned the cell whose measured row and column
-		/// contain <paramref name="x"/>, <paramref name="y"/> (Grid-local). Row/column 0 resets the
+		/// contain <paramref name="x"/>, <paramref name="y"/> (from the Grid's corner). Row/column 0 resets the
 		/// attached property rather than writing a default; spans, margins and alignment stay as
 		/// copied. A point outside the Grid is rejected, never clamped. One native undo group.</summary>
 		[JsonRpcMethod("design/paste-elements-into-cell")]
@@ -2662,10 +2664,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var state = NewState(baseVersion);
 				if (!pathToItem.TryGetValue(gridId ?? "", out var gridItem) || gridItem.Component is not Grid grid || gridItem.ContentProperty?.IsCollection != true)
 					return NotFound(state, "Paste Here target is not a Grid: " + gridId);
-				if (!double.IsFinite(x) || !double.IsFinite(y) || x < 0 || y < 0 || x > grid.ActualWidth || y > grid.ActualHeight)
+				var point = OffsetInContainer(gridItem, x, y);
+				if (!double.IsFinite(point.X) || !double.IsFinite(point.Y) || point.X < 0 || point.Y < 0 || point.X > grid.ActualWidth || point.Y > grid.ActualHeight)
 					return NotFound(state, "The paste point is outside the Grid.");
-				var row = TrackAt(grid.RowDefinitions.Select(definition => definition.ActualHeight).ToList(), y);
-				var column = TrackAt(grid.ColumnDefinitions.Select(definition => definition.ActualWidth).ToList(), x);
+				var row = TrackAt(grid.RowDefinitions.Select(definition => definition.ActualHeight).ToList(), point.Y);
+				var column = TrackAt(grid.ColumnDefinitions.Select(definition => definition.ActualWidth).ToList(), point.X);
 				if (ParsePastedSnippets(gridItem, snippets, out var error) is not { } pasted)
 					return NotFound(state, error!);
 				if (!CanTake(gridItem, pasted))
@@ -3179,6 +3182,19 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				position += VisualTreeHelper.GetOffset(element) - (Vector)element.TransformToAncestor(parent).Transform(new Point());
 			// Without the noise of the transforms, which would be written into the XAML.
 			return new Point(Math.Round(position.X, 4), Math.Round(position.Y, 4));
+		}
+
+		/// <summary>The IDE knows only where a container's corner is, so it sends a drop or paste point as the distance from that corner
+		/// in units of the root. In a scaled or rotated container this is another point than the same distance in its own units.</summary>
+		Point OffsetInContainer(DesignItem container, double x, double y)
+		{
+			if (container.View is not Visual view || current?.RootItem?.View is not Visual root || !root.IsAncestorOf(view))
+				return new Point(x, y);
+			var corner = view.TransformToAncestor(root).Transform(new Point());
+			// Null when it is scaled to nothing: no point of the root belongs to a point in it.
+			if (root.TransformToDescendant(view) is not { } toContainer || !toContainer.TryTransform(corner + new Vector(x, y), out var offset))
+				return new Point(x, y);
+			return new Point(Math.Round(offset.X, 4), Math.Round(offset.Y, 4));
 		}
 
 		/// <summary>A StackPanel places its children itself: a new size is written, and a move changes the order when the middle of the
