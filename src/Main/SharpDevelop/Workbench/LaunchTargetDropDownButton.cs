@@ -42,6 +42,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public LaunchTargetDropDownButton()
 		{
+			// A toolbar gives its button style to Button itself only, not to a class derived from it.
+			SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
 			Content = text;
 			ShowDevice(null);
 			Padding = new Thickness(2, 0, 2, 0);

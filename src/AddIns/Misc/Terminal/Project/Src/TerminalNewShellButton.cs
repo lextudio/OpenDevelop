@@ -9,6 +9,8 @@ namespace OpenDevelop.Terminal
 	{
 		public TerminalNewShellButton()
 		{
+			// A toolbar gives its button style to Button itself only, not to a class derived from it.
+			SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
 			Content = "▾";
 			ToolTip = "Select the shell for a new terminal";
 			Padding = new Thickness(4, 0, 4, 0);
