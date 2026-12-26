@@ -175,6 +175,22 @@ public sealed class DesignerSourceValueTests
 		Assert.Equal("Another Missing Family, 14, Regular", Value(edited, "button1", "Font"));
 	}
 
+	/// <summary>The culture of the code is another object than the one that the converter knows.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AnEmptyCulture_IsShownAsDefault_AlsoAfterLoading(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb);
+		using (var client = await StartAsync(timeout.Token)) {
+			Assert.True((await client.OpenAsync(Snapshot(vb), timeout.Token)).Accepted);
+			Assert.True((await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.MaskedTextBox" }, "masked1", 5, 5, cancellationToken: timeout.Token)).Accepted);
+			Assert.Equal("(Default)", Value(await client.SetPropertyAsync(1, "masked1", "Culture", "", timeout.Token), "masked1", "Culture"));
+			snapshot.Files.Single(file => file.Kind == "Designer").Text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		}
+		using var second = await StartAsync(timeout.Token);
+		Assert.Equal("(Default)", Value(await second.OpenAsync(snapshot, timeout.Token), "masked1", "Culture"));
+	}
+
 	/// <summary>The live browser has no address in the designer.</summary>
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheAddressOfABrowser_IsShownAsTheCodeSays(bool vb)

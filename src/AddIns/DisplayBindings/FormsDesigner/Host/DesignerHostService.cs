@@ -4681,6 +4681,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				if (property.Name == "Visible" && shadowedVisible.TryGetValue(elementId, out var shadowed))
 					value = shadowed;
 #endif
+				// The converter knows only this very object as "(Default)", not the CultureInfo("") of the code.
+				if (value is CultureInfo { Name: "" }) value = CultureInfo.InvariantCulture;
 				if (value == null) serialized = isImageProperty && assignedInSource ? "[binary]" : "";
 				else if (referenceCandidates != null) serialized = (value as IComponent)?.Site?.Name ?? "";
 				// Portable resource loading can materialize an image entry as a byte-backed
