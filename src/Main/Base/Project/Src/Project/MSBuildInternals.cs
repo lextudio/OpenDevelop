@@ -119,6 +119,10 @@ namespace ICSharpCode.SharpDevelop.Project
 
 			Environment.SetEnvironmentVariable("MSBuildToolsPath", latestSdk);
 			Environment.SetEnvironmentVariable("MSBuildToolsVersion", "Current");
+			// dotnet's own MSBuild sets this property from the place it runs from, the one of this process does not know it. An
+			// SDK-style project says it by itself; the language targets that an old project imports need it to find the compiler's.
+			// A child process of any SDK puts its own value over the inherited one.
+			Environment.SetEnvironmentVariable("RoslynTargetsPath", Path.Combine(latestSdk, "Roslyn"));
 
 			// Every SDK-style project unconditionally imports Microsoft.NET.Sdk.ImportWorkloads.props
 			// (not just workload-based projects like MAUI - any plain Microsoft.NET.Sdk project pulls

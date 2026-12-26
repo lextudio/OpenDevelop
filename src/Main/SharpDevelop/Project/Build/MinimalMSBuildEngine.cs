@@ -184,7 +184,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (string name in new[] {
 				"DOTNET_ROOT", "DOTNET_ROOT(x86)", "DOTNET_HOST_PATH", "DOTNET_MULTILEVEL_LOOKUP",
 				"MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBuildExtensionsPath32", "MSBuildExtensionsPath64",
-				"MSBuildToolsPath", "MSBuildToolsVersion", "MSBuildEnableWorkloadResolver",
+				"MSBuildToolsPath", "MSBuildToolsVersion", "RoslynTargetsPath", "MSBuildEnableWorkloadResolver",
 				"MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBUILD_EXE_PATH"
 			}) {
 				command.Environment.Remove(name);
