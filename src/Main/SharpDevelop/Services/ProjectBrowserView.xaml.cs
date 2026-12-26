@@ -39,19 +39,31 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Tree.PreviewKeyDown += (_, e) => extendsSelection = Keyboard.Modifiers == ModifierKeys.Shift;
         // After the tree moved its selection for the key.
         treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
-        BindRename();
+        BindKeys();
     }
 
-    // The menu of a row is made when it opens and binds no keys, so the tree has the shortcut of Rename, F2 unless the user
-    // chose another one, for itself.
-    private void BindRename()
+    // The menu of a row is made when it opens and binds no keys, so the tree has the shortcuts of Rename and Delete, F2 and
+    // Delete unless the user chose others, for itself.
+    private void BindKeys()
     {
-        var rename = SD.AddInTree.GetTreeNode("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase", throwOnNotFound: false)
-            ?.Codons.FirstOrDefault(codon => codon.Id == "Rename");
-        if (rename == null)
-            return;
-        var command = new ProjectBrowserViewModel.DelegateCommand(() => ICSharpCode.Core.ServiceSingleton.GetRequiredService<IProjectBrowserController>().Rename());
-        KeyBindingService.Default.Register(treeView.Tree, CommandKey.FromCodon(rename), rename, rename.Properties["shortcut"], command, "Rename", _ => { });
+        var controller = ICSharpCode.Core.ServiceSingleton.GetRequiredService<IProjectBrowserController>();
+        Bind("Rename", () => controller.Rename());
+        Bind("Delete", () => {
+            // As the menu does: several nodes have one question together, one alone may be a project, which has its own.
+            var nodes = controller.SelectedNodes;
+            if (nodes.Count > 1)
+                controller.Delete(nodes);
+            else
+                controller.Delete();
+        });
+    }
+
+    private void Bind(string id, Action execute)
+    {
+        var codon = SD.AddInTree.GetTreeNode("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase", throwOnNotFound: false)
+            ?.Codons.FirstOrDefault(codon => codon.Id == id);
+        if (codon != null)
+            KeyBindingService.Default.Register(treeView.Tree, CommandKey.FromCodon(codon), codon, codon.Properties["shortcut"], new ProjectBrowserViewModel.DelegateCommand(execute), id, _ => { });
     }
 
     internal Controls.StickyTreeView StickyTree => treeView;

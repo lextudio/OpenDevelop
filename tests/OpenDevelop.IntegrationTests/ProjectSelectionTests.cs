@@ -100,7 +100,7 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
         await app.InvokeAsync("od.test.clear-dialog-answers");
         await app.InvokeAsync("od.test.queue-dialog-answer", "button", "[\"1\"]");
         await app.InvokeAsync("od.test.queue-dialog-answer", "question", "[\"yes\"]");
-        await RunAsync("D.cs", "Delete");
+        await PressDeleteAsync();
         await WaitForAsync(() => !File.Exists(Path.Combine(folder, "D.cs")) && !File.Exists(Path.Combine(folder, "E.cs")), () => Tree(folder));
         // A project that takes every file says nothing about one that is gone.
         Assert.DoesNotContain("D.cs", File.ReadAllText(project));
@@ -346,6 +346,12 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
     {
         var started = await app.InvokeAsync("od.project-browser.right-click", "File", node, id);
         Assert.True(started.GetProperty("success").GetBoolean(), started.ToString());
+    }
+
+    async Task PressDeleteAsync()
+    {
+        var pressed = await app.InvokeAsync("od.keybindings.invoke", "Delete", true);
+        Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
     }
 
     static async Task WaitForAsync(Func<bool> condition, Func<string> state)

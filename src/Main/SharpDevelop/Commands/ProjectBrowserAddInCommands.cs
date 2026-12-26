@@ -287,6 +287,7 @@ internal sealed class DeleteProjectBrowserItemCommand : ProjectBrowserCommandBas
             ForSeveral(50),
         ],
         ItemId = "Delete",
+        Shortcut = new CommandShortcut(ModifierKey.None, "Delete"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.Delete(node);
