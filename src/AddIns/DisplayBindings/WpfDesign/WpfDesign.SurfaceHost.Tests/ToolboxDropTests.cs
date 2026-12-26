@@ -1,0 +1,134 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.WpfDesign.SurfaceHost;
+using Xunit;
+
+namespace WpfDesign.SurfaceHost.Tests;
+
+/// <summary>What a drop from the Toolbox, a paste and a wrap write.</summary>
+public sealed class ToolboxDropTests
+{
+	const string Names = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"";
+	const string Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+	static DesignerToolboxItemInfo Item(string type, string xamlNamespace = Presentation) => new() { Name = type, DisplayName = type, TypeName = type, XamlNamespace = xamlNamespace };
+
+	static async Task<string> After(DesignerDocumentSnapshot snapshot, Func<WpfSurfaceHostClient, DesignerSessionState, CancellationToken, Task<DesignerSessionState>> edit)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var edited = await edit(client, opened, timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		return (await client.FlushAsync(1, timeout.Token)).Files.Single().Text;
+	}
+
+	static string Id(DesignerSessionState state, string name)
+	{
+		string? Find(DesignerElementNode node) => node.Name == name ? node.Id : node.Children.Select(Find).FirstOrDefault(id => id != null);
+		return Find(state.Tree!) ?? throw new InvalidOperationException(name);
+	}
+
+	/// <summary>A project that brings its own WPF has a copy of PresentationFramework beside its output. The host once loaded that copy
+	/// too, and a shape, whose Toolbox item names the assembly, then failed with "An item with the same key has already been added".</summary>
+	[Theory]
+	[InlineData("Rectangle")]
+	[InlineData("Ellipse")]
+	[InlineData("Line")]
+	[InlineData("Path")]
+	public async Task AShape_CanBeDropped_WhenTheProjectHasItsOwnCopyOfWpf(string shape)
+	{
+		var output = Directory.CreateTempSubdirectory("wpf-shape").FullName;
+		try
+		{
+			var snapshot = WpfSurfaceHostRpcTests.Snapshot(1, $"<Canvas {Names} Width=\"200\" Height=\"100\" />");
+			var beside = Path.GetDirectoryName(typeof(System.Windows.FrameworkElement).Assembly.Location)!;
+			foreach (var name in new[] { "PresentationFramework.dll", "PresentationCore.dll", "WindowsBase.dll" })
+			{
+				File.Copy(Path.Combine(beside, name), Path.Combine(output, name));
+				snapshot.ReferencedAssemblyPaths.Add(Path.Combine(output, name));
+			}
+			var text = await After(snapshot, (client, opened, token) => client.AddElementAsync(1, opened.Tree!.Id,
+				Item(shape, "clr-namespace:System.Windows.Shapes;assembly=PresentationFramework"), "", 10, 10, cancellationToken: token));
+			Assert.Contains("<" + shape, text, StringComparison.Ordinal);
+		}
+		finally
+		{
+			Directory.Delete(output, recursive: true);
+		}
+	}
+
+	[Theory]
+	[InlineData("Canvas", "")]
+	[InlineData("Grid", "<Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>")]
+	public async Task ADrop_WritesWholeNumbers(string container, string content)
+	{
+		foreach (var x in new[] { 12.34, 110.4, 190.7 })
+		{
+			var text = await After(WpfSurfaceHostRpcTests.Snapshot(1, $"<{container} {Names} Width=\"200\" Height=\"100\">{content}</{container}>"),
+				(client, opened, token) => client.AddElementAsync(1, opened.Tree!.Id, Item("Button"), "", x, 20.6, cancellationToken: token));
+			var button = Regex.Match(text, "<Button[^>]*>").Value;
+			Assert.NotEmpty(button);
+			Assert.DoesNotMatch("[0-9]\\.[0-9]", button);
+			Assert.DoesNotContain("Grid.Row=", button, StringComparison.Ordinal);
+			if (x < 60)
+				Assert.DoesNotContain("Grid.Column=", button, StringComparison.Ordinal);
+		}
+	}
+
+	[Theory]
+	// Stretched, and in the second column: the Grid is there now, and the button still fills it.
+	[InlineData("<Button x:Name=\"b\" Grid.Column=\"1\" />", "<Grid Grid.Column=\"1\">", "<Button x:Name=\"b\" />")]
+	[InlineData("<Button x:Name=\"b\" Margin=\"5\" HorizontalAlignment=\"Left\" Width=\"30\" />", "<Grid HorizontalAlignment=\"Left\" Margin=\"5,5,5,5\">", "<Button x:Name=\"b\" Width=\"30\" />")]
+	public async Task WrapInGrid_AddsNoSizeAndNoMargin(string button, string grid, string inside)
+	{
+		var text = await After(WpfSurfaceHostRpcTests.Snapshot(1, $"""
+			<Grid {Names} Width="200" Height="100">
+			  <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+			  {button}
+			</Grid>
+			"""), async (client, opened, token) => {
+				DesignerElementNode Button(DesignerSessionState state) => All(state.Tree!).Single(node => node.Name == "b");
+				var wrapped = await client.WrapElementsAsync(1, [Id(opened, "b")], "Grid", token);
+				Assert.True(wrapped.Accepted, wrapped.Error);
+				var (before, after) = (Button(opened), Button(wrapped));
+				Assert.Equal((before.X, before.Y, before.Width, before.Height), (after.X, after.Y, after.Width, after.Height));
+				return wrapped;
+			});
+		Assert.Equal(Attributes(grid), Attributes(Regex.Matches(text, "<Grid( [^>]*)?>").Last().Value));
+		Assert.Equal(Attributes(inside), Attributes(Regex.Match(text, "<Button[^>]*>").Value));
+	}
+
+	[Fact]
+	public async Task APastedCopy_LiesBesideItsOriginal()
+	{
+		var text = await After(WpfSurfaceHostRpcTests.Snapshot(1, $"""
+			<Canvas {Names} Width="400" Height="300">
+			  <Button x:Name="near" Canvas.Left="20" Canvas.Top="30" />
+			  <Button x:Name="far" Canvas.Right="20" Canvas.Bottom="30" />
+			  <Button x:Name="none" />
+			  <Grid x:Name="cells" />
+			</Canvas>
+			"""), async (client, opened, token) => {
+				var copied = await client.CopyElementsAsync(1, [Id(opened, "near"), Id(opened, "far"), Id(opened, "none")], token);
+				return await client.PasteElementsAsync(1, opened.Tree!.Id, copied.Snippets.ToArray(), token);
+			});
+		string Copy(string name) => Regex.Match(text, "<Button[^>]*x:Name=\"" + name + "1\"[^>]*>").Value;
+		Assert.Contains("Canvas.Left=\"30\"", Copy("near"), StringComparison.Ordinal);
+		Assert.Contains("Canvas.Top=\"40\"", Copy("near"), StringComparison.Ordinal);
+		Assert.Contains("Canvas.Right=\"10\"", Copy("far"), StringComparison.Ordinal);
+		Assert.Contains("Canvas.Bottom=\"20\"", Copy("far"), StringComparison.Ordinal);
+		Assert.Contains("Canvas.Left=\"10\"", Copy("none"), StringComparison.Ordinal);
+		Assert.Contains("Canvas.Top=\"10\"", Copy("none"), StringComparison.Ordinal);
+	}
+
+	static string Attributes(string element) => string.Join(" ", element.Trim('<', '>', '/', ' ').Split(' ').OrderBy(part => part, StringComparer.Ordinal));
+
+	static System.Collections.Generic.IEnumerable<DesignerElementNode> All(DesignerElementNode node) => node.Children.SelectMany(All).Prepend(node);
+}

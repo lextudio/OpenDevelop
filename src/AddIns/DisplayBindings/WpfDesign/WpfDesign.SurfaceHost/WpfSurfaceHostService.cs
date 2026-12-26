@@ -2384,7 +2384,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (type == null)
 					return NotFound(state, $"Could not resolve type '{item.TypeName}' in namespace '{item.XamlNamespace}'.");
 				DesignItem created;
-				var position = OffsetInContainer(parent, x, y);
+				var position = WholeNumbers(OffsetInContainer(parent, x, y));
 				var before = DocumentText();
 				try
 				{
@@ -2403,6 +2403,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						created.Properties["Width"].Reset();
 					if (!writeHeight && created.Properties["Height"].IsSet)
 						created.Properties["Height"].Reset();
+					// The right or bottom margin is counted from the end of a column or row, which star sizes put between two pixels.
+					if (parent.Component is Grid && created.Properties["Margin"].IsSet && created.View is FrameworkElement { Margin: var margin })
+					{
+						var whole = new Thickness(Math.Round(margin.Left), Math.Round(margin.Top), Math.Round(margin.Right), Math.Round(margin.Bottom));
+						if (whole != margin)
+							created.Properties["Margin"].SetValue(whole);
+					}
 					if (parent.Component is StackPanel && dropTarget?.Index is int index
 						&& parent.ContentProperty is { IsCollection: true } content
 						&& content.CollectionElements.Contains(created)) {
@@ -2598,7 +2605,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					using var changeGroup = container.Context.OpenGroup("Paste " + pasted.Count + " elements", pasted);
 					if (container.ContentProperty.IsCollection)
 						foreach (var item in pasted)
+						{
 							container.ContentProperty.CollectionElements.Add(item);
+							PlaceBesideTheOriginal(item, container);
+						}
 					else
 						container.ContentProperty.SetValue(pasted[0]);
 					changeGroup.Commit();
@@ -2609,6 +2619,40 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				state.Accepted = true;
 				return state;
 			});
+
+		/// <summary>A copy at exactly the place of its original would hide it. Same offsets as the placements of the designer library
+		/// (<see cref="PlacementType.PasteItem"/>).</summary>
+		static void PlaceBesideTheOriginal(DesignItem item, DesignItem container)
+		{
+			if (container.Component is Canvas && item.Component is UIElement element)
+			{
+				Move(Canvas.LeftProperty, Canvas.RightProperty);
+				Move(Canvas.TopProperty, Canvas.BottomProperty);
+
+				void Move(DependencyProperty near, DependencyProperty far)
+				{
+					// Canvas takes the near edge when both are set.
+					var fromFar = double.IsNaN((double)element.GetValue(near)) && !double.IsNaN((double)element.GetValue(far));
+					var value = (double)element.GetValue(fromFar ? far : near);
+					item.Properties.GetAttachedProperty(fromFar ? far : near).SetValue(fromFar ? value - PlacementOperation.PasteOffset
+						: (double.IsNaN(value) ? 0 : value) + PlacementOperation.PasteOffset);
+				}
+			}
+			else if (container.Component is Grid && item.Component is FrameworkElement placed)
+			{
+				var margin = placed.Margin;
+				if (placed.HorizontalAlignment == HorizontalAlignment.Left)
+					margin.Left += PlacementOperation.PasteOffset;
+				else if (placed.HorizontalAlignment == HorizontalAlignment.Right)
+					margin.Right -= PlacementOperation.PasteOffset;
+				if (placed.VerticalAlignment == VerticalAlignment.Top)
+					margin.Top += PlacementOperation.PasteOffset;
+				else if (placed.VerticalAlignment == VerticalAlignment.Bottom)
+					margin.Bottom -= PlacementOperation.PasteOffset;
+				if (margin != placed.Margin)
+					item.Properties["Margin"].SetValue(margin);
+			}
+		}
 
 		/// <summary>Pastes snippets into one exact Canvas at the context-menu pointer. Unlike ordinary
 		/// Paste this never walks to an ancestor: the visible Canvas that supplied the coordinate must
@@ -2629,7 +2673,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					return NotFound(state, error!);
 				if (!CanTake(canvas, pasted))
 					return NotFound(state, "The Canvas cannot hold the pasted elements.");
-				var point = OffsetInContainer(canvas, x, y);
+				var point = WholeNumbers(OffsetInContainer(canvas, x, y));
 				var sourceLeft = pasted.Min(item => CanvasCoordinate(item, isLeft: true));
 				var sourceTop = pasted.Min(item => CanvasCoordinate(item, isLeft: false));
 				try
@@ -2960,6 +3004,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return state;
 			});
 
+		static readonly DependencyProperty[] attachedPlaces = { Grid.RowProperty, Grid.ColumnProperty, Grid.RowSpanProperty, Grid.ColumnSpanProperty,
+			Canvas.LeftProperty, Canvas.TopProperty, Canvas.RightProperty, Canvas.BottomProperty, DockPanel.DockProperty, Panel.ZIndexProperty };
+
+		/// <summary>What says where in its parent an element is, always in the same order.</summary>
+		static IEnumerable<DesignItemProperty> PlaceInParent(DesignItem item)
+			=> new[] { item.Properties["HorizontalAlignment"], item.Properties["VerticalAlignment"], item.Properties["Margin"] }
+				.Concat(attachedPlaces.Select(property => item.Properties.GetAttachedProperty(property)));
+
 		static readonly Dictionary<string, Type> wrapContainerTypes = new(StringComparer.Ordinal) {
 			["Canvas"] = typeof(Canvas), ["Grid"] = typeof(Grid), ["Viewbox"] = typeof(Viewbox)
 		};
@@ -2999,6 +3051,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					var parentContent = parent.ContentProperty is { IsCollection: true } contentProperty ? contentProperty : null;
 					var firstIndex = parentContent != null && items.All(item => item.ParentProperty == parentContent)
 						? items.Min(item => parentContent.CollectionElements.IndexOf(item)) : -1;
+					// A Grid around one element takes its place in the parent, and the element fills it: nothing gets a fixed size.
+					var place = type == typeof(Grid) && items.Count == 1 ? PlaceInParent(items[0]).Select(property => property.IsSet ? property.ValueOnInstance : null).ToArray() : null;
 					using var changeGroup = items[0].OpenGroup("Wrap in " + containerType);
 					// doInsert:false, then insert as ModelTools does but without its final
 					// Selection.SetSelectedComponents: selecting raises the in-process selection
@@ -3014,6 +3068,17 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					if (items.Count == 1 && firstIndex >= 0 && parentContent!.CollectionElements.Remove(container))
 						parentContent.CollectionElements.Insert(Math.Min(firstIndex, parentContent.CollectionElements.Count), container);
 					insert.Commit();
+					if (place != null)
+					{
+						foreach (var property in PlaceInParent(items[0]).Append(container.Properties["Width"]).Append(container.Properties["Height"]))
+							if (property.IsSet)
+								property.Reset();
+						foreach (var (property, value) in PlaceInParent(container).Zip(place))
+							if (value != null)
+								property.SetValue(value);
+							else if (property.IsSet)
+								property.Reset();
+					}
 					changeGroup.Commit();
 				}
 				catch (Exception e) { return NotFound(state, e.GetBaseException().Message); }
@@ -3183,6 +3248,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			// Without the noise of the transforms, which would be written into the XAML.
 			return new Point(Math.Round(position.X, 4), Math.Round(position.Y, 4));
 		}
+
+		/// <summary>The pointer is between the pixels of the design when that is zoomed. New places are whole numbers, as those of a move.</summary>
+		static Point WholeNumbers(Point point) => new Point(Math.Round(point.X), Math.Round(point.Y));
 
 		/// <summary>The IDE knows only where a container's corner is, so it sends a drop or paste point as the distance from that corner
 		/// in units of the root. In a scaled or rotated container this is another point than the same distance in its own units.</summary>
