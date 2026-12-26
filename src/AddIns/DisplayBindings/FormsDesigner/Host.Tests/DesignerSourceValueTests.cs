@@ -62,6 +62,22 @@ public sealed class DesignerSourceValueTests
 	};
 
 	[Theory, InlineData(false), InlineData(true)]
+	public async Task AComponentMadeInACast_IsLoaded_AndAValueNobodyKnows_StaysInTheSource(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var unknown = vb ? "button1.Text = \"a\" & Texts.Of(1)" : "button1.Text = \"a\" + Texts.Of(1)";
+		var state = await client.OpenAsync(Snapshot(vb, unknown,
+			vb ? "column1 = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)" : "column1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()))",
+			// The line breaks as Visual Studio writes them, and as users do.
+			"column1.Text = " + (vb ? "\"a\" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & \"b\" & vbTab & \"c\" & Microsoft.VisualBasic.ControlChars.Lf & vbCrLf" : "\"a\\r\\nb\\tc\\n\\r\\n\"")), timeout.Token);
+		Assert.Equal("a\r\nb\tc\n\r\n", Value(state, "column1", "Text"));
+		await client.SetPropertyAsync(1, "button1", "Enabled", "False", timeout.Token);
+		await client.SetBoundsAsync(1, "button1", 10, 10, 90, 30, timeout.Token);
+		Assert.Contains(unknown, (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text);
+	}
+
+	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheStatementsOfVisualStudio_AreLoaded(bool vb)
 	{
 		var statements = vb ? VisualStudioVisualBasic : VisualStudioCSharp;

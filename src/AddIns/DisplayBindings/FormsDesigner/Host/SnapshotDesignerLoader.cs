@@ -107,7 +107,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		if (statement is not ExpressionStatementSyntax expression) return;
 		if (expression.Expression is AssignmentExpressionSyntax assignment) {
 			var target = StripThis(assignment.Left.ToString());
-			if (!target.Contains('.') && assignment.Right is ObjectCreationExpressionSyntax creation) {
+			if (!target.Contains('.') && Creation(assignment.Right) is { } creation) {
 				var type = ResolveType(creation.Type.ToString());
 				if (type != null && typeof(IComponent).IsAssignableFrom(type)) {
 					components[target] = LoaderHost.CreateComponent(type, target);
@@ -187,7 +187,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		}
 		if (statement is VbSyntax.AssignmentStatementSyntax assignment) {
 			var target = StripMe(assignment.Left.ToString());
-			if (!target.Contains('.') && assignment.Right is VbSyntax.ObjectCreationExpressionSyntax creation) {
+			if (!target.Contains('.') && CreationVisualBasic(assignment.Right) is { } creation) {
 				var type = ResolveType(creation.Type.ToString());
 				if (type != null && typeof(IComponent).IsAssignableFrom(type)) {
 					components[target] = LoaderHost.CreateComponent(type, target);
@@ -536,10 +536,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	object? EvaluateVisualBasic(VbSyntax.ExpressionSyntax expression) => expression switch {
 		VbSyntax.LiteralExpressionSyntax literal => literal.Token.Value,
-		VbSyntax.IdentifierNameSyntax identifier => ResolveObject(identifier.Identifier.ValueText),
+		VbSyntax.IdentifierNameSyntax identifier => ResolveObject(identifier.Identifier.ValueText) ?? VisualBasicCharacters(identifier),
 		VbSyntax.MeExpressionSyntax => components["this"],
 		VbSyntax.MemberAccessExpressionSyntax access when access.Expression is VbSyntax.MeExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
-		VbSyntax.MemberAccessExpressionSyntax access => TryGetProjectValue(access, out var given) ? given.Value : EvaluateMemberVisualBasic(access),
+		VbSyntax.MemberAccessExpressionSyntax access => TryGetProjectValue(access, out var given) ? given.Value : VisualBasicCharacters(access) ?? EvaluateMemberVisualBasic(access),
 		VbSyntax.ObjectCreationExpressionSyntax creation => CreateValueVisualBasic(creation),
 		VbSyntax.CTypeExpressionSyntax cast => Cast(EvaluateVisualBasic(cast.Expression), cast.Type.ToString()),
 		VbSyntax.BinaryExpressionSyntax binary when binary.IsKind(Vb.SyntaxKind.OrExpression) || binary.IsKind(Vb.SyntaxKind.ConcatenateExpression) || binary.IsKind(Vb.SyntaxKind.AddExpression)
@@ -560,6 +560,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		VbSyntax.InvocationExpressionSyntax invocation when invocation.Expression is VbSyntax.IdentifierNameSyntax identifier
 			&& identifier.Identifier.ValueText.Equals("NameOf", StringComparison.OrdinalIgnoreCase) && invocation.ArgumentList.Arguments.Count == 1
 			=> NameOfVisualBasic(VbArgument(invocation, 0)),
+		VbSyntax.InvocationExpressionSyntax invocation => VisualBasicCharacters(invocation),
 		VbSyntax.UnaryExpressionSyntax unary when unary.IsKind(Vb.SyntaxKind.UnaryMinusExpression) => Negate(EvaluateVisualBasic(unary.Operand)),
 		_ => null
 	};
@@ -621,9 +622,46 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		catch (Exception e) when (e is OverflowException or InvalidCastException or ArgumentException) { return value; }
 	}
 
+	/// <summary>The "new" of a component. Older Visual Studio versions write <c>((ColumnHeader)(new ColumnHeader()))</c>.</summary>
+	static ObjectCreationExpressionSyntax? Creation(ExpressionSyntax expression) => expression switch {
+		ObjectCreationExpressionSyntax creation => creation,
+		ParenthesizedExpressionSyntax inner => Creation(inner.Expression),
+		CastExpressionSyntax cast => Creation(cast.Expression),
+		_ => null
+	};
+
+	static VbSyntax.ObjectCreationExpressionSyntax? CreationVisualBasic(VbSyntax.ExpressionSyntax expression) => expression switch {
+		VbSyntax.ObjectCreationExpressionSyntax creation => creation,
+		VbSyntax.ParenthesizedExpressionSyntax inner => CreationVisualBasic(inner.Expression),
+		VbSyntax.CastExpressionSyntax cast => CreationVisualBasic(cast.Expression),
+		_ => null
+	};
+
+	/// <summary>A constant such as vbCrLf or ControlChars.Tab, or a call of ChrW or Chr, with or without the names before it: these stand
+	/// in a text with a line break. Null for anything else.</summary>
+	object? VisualBasicCharacters(VbSyntax.ExpressionSyntax expression)
+	{
+		var name = expression is VbSyntax.InvocationExpressionSyntax call ? call.Expression : expression;
+		if (name is VbSyntax.MemberAccessExpressionSyntax access
+			? access.Expression?.ToString().Split('.').Last().ToLowerInvariant() is not ("visualbasic" or "constants" or "controlchars" or "strings")
+			: name is not VbSyntax.IdentifierNameSyntax) return null;
+		var text = name.ToString().Split('.').Last().ToLowerInvariant();
+		if (expression is VbSyntax.InvocationExpressionSyntax invocation)
+			return text is "chrw" or "chr" && invocation.ArgumentList?.Arguments is [VbSyntax.SimpleArgumentSyntax code] && EvaluateVisualBasic(code.Expression) is int number && number is >= 0 and < 65536
+				&& (text == "chrw" || number < 128) ? (char)number : null;
+		return (name is VbSyntax.MemberAccessExpressionSyntax && !text.StartsWith("vb", StringComparison.Ordinal) ? "vb" + text : text) switch {
+			"vbcrlf" or "vbnewline" => "\r\n",
+			"vbcr" => "\r",
+			"vblf" => "\n",
+			"vbtab" => "\t",
+			"vbquote" => "\"",
+			_ => null
+		};
+	}
+
 	/// <summary>Combined flags (<c>Top | Left</c>), or a long string that was split over lines.</summary>
 	static object? Combine(object? left, object? right) => (left, right) switch {
-		(string first, string second) => first + second,
+		(string or char, string or char) => left.ToString() + right,
 		(Enum first, Enum second) => Enum.ToObject(first.GetType(), Convert.ToInt64(first, CultureInfo.InvariantCulture) | Convert.ToInt64(second, CultureInfo.InvariantCulture)),
 		_ => null
 	};
