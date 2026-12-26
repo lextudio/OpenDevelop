@@ -385,11 +385,16 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
               </PropertyGroup>
+              <ItemGroup>
+                <Compile Update="Between.cs"><Visible>false</Visible></Compile>
+              </ItemGroup>
             {items}
             </Project>
             """);
         foreach (string name in new[] { "A", "B", "C", "D", "E" })
             File.WriteAllText(Path.Combine(folder, name + ".cs"), $"class {name} {{}}\n");
+        // Hidden by the project: selecting from A to C must not find it.
+        File.WriteAllText(Path.Combine(folder, "Between.cs"), "class Between {}\n");
         File.WriteAllText(Path.Combine(folder, "Sub", "Inner.cs"), "class Inner {}\n");
         Directory.CreateDirectory(Path.Combine(folder, "Target"));
         File.WriteAllText(Path.Combine(folder, "Target", "There.cs"), "class There {}\n");

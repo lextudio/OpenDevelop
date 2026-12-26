@@ -36,6 +36,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var items = project.Items.CreateSnapshot()
 				.OfType<FileProjectItem>()
 				.Where(item => !IsReferenceItemName(item.ItemType.ItemName))
+				.Where(item => !IsHidden(item.GetEvaluatedMetadata("Visible")))
 				// A shared project is nothing but its file list, images and other content included.
 				.Where(item => project is SharedProject || IsSupportedProjectItemPath(projectFile, item.FileName.ToString(), nestingProviders))
 				// Real MSBuild evaluation legitimately declares some generated sources as ordinary
@@ -65,6 +66,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			return ApplyFileNesting(items, projectFile, nestingProviders);
 		}
 
+		/// <summary>What an item's Visible says: a project, or an SDK for its own files, hides an item from the tree with "false".</summary>
+		private static bool IsHidden(string? visible) => string.Equals(visible?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+
 		/// <summary>The paths, relative to the project, of the folders the project names, which are shown without a file too.</summary>
 		internal static IReadOnlyList<string> GetFolders(IProject project)
 		{
@@ -91,6 +95,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			var items = project.GetEvaluatedProjectItems()
 				.Where(item => IsDisplayItemName(item.ItemType) || IsSupportedProjectItemType(projectFile, item.ItemType, nestingProviders))
+				.Where(item => !IsHidden(item.GetMetadata("Visible")))
 				.Select(item => CreateEvaluatedDisplayItem(projectDirectory, projectFile, item, nestingProviders))
 				.Where(item => item != null)
 				.Cast<ProjectDisplayItem>()
