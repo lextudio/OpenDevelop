@@ -165,8 +165,8 @@ namespace OpenDevelop.Terminal
 		{
 			string rid = RuntimeId;
 			string file = OperatingSystem.IsWindows() ? "ghostty-vt.dll" : OperatingSystem.IsMacOS() ? "libghostty-vt.dylib" : "libghostty-vt.so";
-			// In a browser the engine is linked into the runtime: there is no file, and its binding ignores the path.
-			if (OperatingSystem.IsBrowser())
+			// There the engine is linked into the application: there is no file, and its binding ignores the path.
+			if (OperatingSystem.IsBrowser() || OperatingSystem.IsIOS())
 				return file;
 			string addinDir = AddInDirectory;
 			foreach (var nativeDir in new[] { Path.Combine(addinDir, "runtimes", rid, "native"), addinDir }) {
