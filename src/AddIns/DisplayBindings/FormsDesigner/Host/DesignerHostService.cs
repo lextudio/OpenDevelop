@@ -2127,7 +2127,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		try {
 			fresh = Activator.CreateInstance(component.GetType());
 			if (fresh == null) return false;
-			var freshProperty = TypeDescriptor.GetProperties(fresh)[property.Name];
+			var freshProperty = property is PartProperty ? property : TypeDescriptor.GetProperties(fresh)[property.Name];
 			if (freshProperty == null) return false;
 			value = freshProperty.GetValue(fresh);
 			return true;
@@ -3218,16 +3218,18 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var properties = TypeDescriptor.GetProperties(component).Cast<PropertyDescriptor>().ToList();
 		var shared = properties.GroupBy(property => property.Name, StringComparer.Ordinal)
 			.Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.Ordinal);
-		foreach (var property in properties)
+		foreach (var property in properties) {
 			yield return (shared.Contains(property.Name) && ExtenderSetter(property) is { } setter
 				? property.Name + "_" + setter[..setter.IndexOf('.')] : property.Name, property);
+			foreach (var part in PartProperty.Of(component, property)) yield return (part.Name, part);
+		}
 	}
 
 	/// <summary>Whether the source can set the property: the component's class has it, or another component gives it. What only the
 	/// designer adds, such as Locked, would be an assignment that does not compile. Visual Studio keeps those in the form's .resx,
 	/// which this designer does not do. The form's own code may also set what is protected.</summary>
 	bool IsInSource(IComponent component, PropertyDescriptor property)
-		=> property.Name == "Name" || ExtenderSetter(property) != null
+		=> property.Name == "Name" || property is PartProperty || ExtenderSetter(property) != null
 			|| component.GetType().GetMember(property.Name, MemberTypes.Property, BindingFlags.Public | BindingFlags.Instance
 				| (component == GetHost().RootComponent ? BindingFlags.NonPublic : 0)).Length > 0;
 

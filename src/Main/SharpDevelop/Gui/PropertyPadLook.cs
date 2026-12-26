@@ -33,12 +33,39 @@ static class PropertyPadLook
 		grid.PreparePropertyItem += (_, e) => {
 			if (e.PropertyItem is not PropertyItem item) return;
 			FitCells(item.Editor);
+			StayOpen(item);
 			// Some rows get their editor later.
 			item.Loaded += (_, _) => {
 				FitCells(item.Editor);
 				MarkWhatAnEditorSet(item);
 			};
 		};
+	}
+
+	static readonly Dictionary<string, OpenRow> openRows = new(StringComparer.Ordinal);
+
+	/// <summary>A row that opens stays open when the designer's answer builds the rows anew, and for the next control that has it.</summary>
+	static void StayOpen(PropertyItem item)
+	{
+		if (!item.IsExpandable) return;
+		if (!openRows.TryGetValue(item.PropertyName, out var row)) openRows.Add(item.PropertyName, row = new OpenRow());
+		item.SetBinding(PropertyItemBase.IsExpandedProperty, new Binding(nameof(OpenRow.IsOpen)) { Source = row, Mode = BindingMode.TwoWay });
+	}
+
+	sealed class OpenRow : INotifyPropertyChanged
+	{
+		bool isOpen;
+
+		public event PropertyChangedEventHandler? PropertyChanged;
+
+		public bool IsOpen {
+			get => isOpen;
+			set {
+				if (isOpen == value) return;
+				isOpen = value;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOpen)));
+			}
+		}
 	}
 
 	/// <summary>A gradient or a reference to a resource has no text to type, so its row is read-only, and for the grid such a row has no value of its own.</summary>

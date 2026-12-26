@@ -61,12 +61,19 @@ sealed class PropertyPadKeys
 	{
 		if (box.DataContext is EventItem { Name: var name }) return () => PropertyPadViewModel.FindEventRowElement(grid, name);
 		if (Ancestor<TextCategoryEditor>(box) is { } font && font.SizeBox.IsAncestorOf(box)) return () => Descendants<TextCategoryEditor>(grid).FirstOrDefault()?.SizeBox;
-		PropertyItem? top = null;
+		// The names of the rows that contain it, the outermost first.
+		var path = new List<string>();
 		for (DependencyObject? parent = box; parent != null; parent = VisualTreeHelper.GetParent(parent))
-			if (parent is PropertyItem item) top = item;
-		if (top == null) return null;
-		var property = top.PropertyName;
-		return () => grid.Properties?.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == property)?.Editor;
+			if (parent is PropertyItem item) path.Insert(0, item.PropertyName);
+		if (path.Count == 0) return null;
+		return () => {
+			PropertyItem? row = null;
+			foreach (var property in path) {
+				row = (row == null ? grid.Properties : row.Properties)?.OfType<PropertyItem>().FirstOrDefault(item => item.PropertyName == property);
+				if (row == null) return null;
+			}
+			return row!.Editor;
+		};
 	}
 
 	void OnLayoutUpdated(object? sender, EventArgs e)

@@ -2738,8 +2738,12 @@ namespace ICSharpCode.FormsDesigner
 				var descriptors = TypeDescriptor.GetProperties(typeof(RemoteComponentPropertyProxy)).Cast<PropertyDescriptor>()
 					.Where(item => item.Name != nameof(Text)).ToList();
 				var fixedNames = new HashSet<string>(descriptors.Select(item => item.Name), StringComparer.Ordinal);
-				foreach (var property in owner.WithSettings(name, remoteProperties).Where(item => !fixedNames.Contains(item.Name)))
-					descriptors.Add(IsColor(property) ? new RemoteColorDescriptor(owner, name, property) : new RemotePropertyDescriptor(owner, name, property));
+				var rows = owner.WithSettings(name, remoteProperties).ToList();
+				// "FlatAppearance.BorderSize" is a row below "FlatAppearance".
+				var parts = rows.Where(item => item.Name.Contains('.')).ToLookup(item => item.Name.Substring(0, item.Name.IndexOf('.')), StringComparer.Ordinal);
+				foreach (var property in rows.Where(item => !fixedNames.Contains(item.Name) && !item.Name.Contains('.')))
+					descriptors.Add(parts.Contains(property.Name) ? new RemotePartDescriptor(owner, name, property, parts[property.Name])
+						: DescriptorOf(owner, name, property));
 				if (remoteProperties.Any(item => item.Name == LocalizableProperty))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, owner.DescribeLanguage()));
 				return new PropertyDescriptorCollection(descriptors.ToArray(), true);
@@ -2755,6 +2759,56 @@ namespace ICSharpCode.FormsDesigner
 					descriptors[i] = new RemoteEventDescriptor(owner, name, remoteEvents[i]);
 				return new EventDescriptorCollection(descriptors, true);
 			}
+		}
+
+		static RemotePropertyDescriptor DescriptorOf(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
+			=> IsColor(property) ? new RemoteColorDescriptor(owner, componentName, property) : new RemotePropertyDescriptor(owner, componentName, property);
+
+		/// <summary>The row of an object that a component has, such as the FlatAppearance of a button. It opens to the rows of that object.</summary>
+		sealed class RemotePartDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, IEnumerable<DesignerPropertyInfo> properties)
+			: PropertyDescriptor(part.Name, new Attribute[] { new CategoryAttribute(part.Category), new DescriptionAttribute(part.Description ?? ""), new ReadOnlyAttribute(true),
+				new Xceed.Wpf.Toolkit.PropertyGrid.Attributes.ExpandableObjectAttribute() })
+		{
+			readonly RemotePartProxy value = new(owner, componentName, part, properties);
+
+			public override Type ComponentType => typeof(RemoteComponentPropertyProxy);
+			// The grid shows an object as its text.
+			public override Type PropertyType => typeof(object);
+			public override bool IsReadOnly => true;
+			public override object GetValue(object component) => value;
+			public override void SetValue(object component, object newValue) { }
+			public override bool CanResetValue(object component) => false;
+			public override void ResetValue(object component) { }
+			public override bool ShouldSerializeValue(object component) => false;
+		}
+
+		/// <summary>What the rows below such a row belong to.</summary>
+		sealed class RemotePartProxy : CustomTypeDescriptor, IBrushEditorHost, IFormsComponentRow
+		{
+			readonly FormsDesignerViewContent owner;
+			readonly string componentName;
+			readonly DesignerPropertyInfo part;
+			readonly PropertyDescriptorCollection descriptors;
+
+			public RemotePartProxy(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, IEnumerable<DesignerPropertyInfo> properties)
+			{
+				(this.owner, this.componentName, this.part) = (owner, componentName, part);
+				descriptors = new PropertyDescriptorCollection(properties.Select(property => (PropertyDescriptor)DescriptorOf(owner, componentName, property)).ToArray(), true);
+			}
+
+			public override PropertyDescriptorCollection GetProperties() => descriptors;
+			public override PropertyDescriptorCollection GetProperties(Attribute[] attributes) => descriptors;
+			public override object GetPropertyOwner(PropertyDescriptor pd) => this;
+			public override TypeConverter GetConverter() => new TypeConverter();
+			public override string GetClassName() => part.TypeName;
+			public override string GetComponentName() => componentName + "." + part.Name;
+
+			FormsDesignerViewContent IFormsComponentRow.View => owner;
+			string IFormsComponentRow.Name => componentName;
+			void IBrushEditorHost.SetBrush(string propertyName, DesignerBrushInfo brush)
+				=> owner.SetRemoteProperty(componentName, part.Name + "." + propertyName, FormsColors.ToText(brush));
+
+			public override string ToString() => part.Value;
 		}
 
 		sealed class RemoteEventDescriptor : EventDescriptor, IPropertyGridEventTypeName
@@ -2816,7 +2870,8 @@ namespace ICSharpCode.FormsDesigner
 			bool isNull;
 
 			public RemotePropertyDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
-				: base(property.Name, CreateAttributes(owner, property))
+				// The grid binds to the name, which a "." would make a path.
+				: base(property.Name.Substring(property.Name.IndexOf('.') + 1), CreateAttributes(owner, property))
 			{
 				this.owner = owner;
 				this.componentName = componentName;
@@ -2832,7 +2887,8 @@ namespace ICSharpCode.FormsDesigner
 
 			static Attribute[] CreateAttributes(FormsDesignerViewContent owner, DesignerPropertyInfo property)
 			{
-				var attributes = new List<Attribute> { new CategoryAttribute(property.Category), new DescriptionAttribute(property.Description ?? ""), new ReadOnlyAttribute(IsProtocolReadOnly(property)) };
+				var isPart = property.Name.Contains('.');
+				var attributes = new List<Attribute> { isPart ? CategoryAttribute.Default : new CategoryAttribute(property.Category), new DescriptionAttribute(property.Description ?? ""), new ReadOnlyAttribute(IsProtocolReadOnly(property)) };
 				if ((property.Kind == "Enum" || String.Equals(property.EditorKind, "ComponentReference", StringComparison.Ordinal))
 					&& property.AllowedValues.Count > 0)
 					attributes.Add(new TypeConverterAttribute(typeof(RemoteEnumConverter)));

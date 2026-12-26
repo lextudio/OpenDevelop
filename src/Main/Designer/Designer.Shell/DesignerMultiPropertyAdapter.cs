@@ -41,6 +41,8 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 	}
 	public EventDescriptorCollection GetEvents(Attribute[]? attributes) => GetEvents();
 	public object GetPropertyOwner(PropertyDescriptor? pd) => this;
+	// The Properties pad shows it as the value of a row that opens.
+	public override string ToString() => "";
 	void IEventBindingHost.BindEvent(string eventName)
 	{
 		var hosts = targets.OfType<IEventBindingHost>().ToArray();
@@ -58,7 +60,13 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		public override Type PropertyType => properties[0].PropertyType;
 		public override bool IsReadOnly => properties.Any(property => property.IsReadOnly);
 		public override bool CanResetValue(object component) => !IsReadOnly && Enumerable.Range(0, properties.Length).All(index => properties[index].CanResetValue(targets[index]));
-		public override object? GetValue(object? component) { var first = properties[0].GetValue(targets[0]); return properties.Skip(1).Select((property, index) => property.GetValue(targets[index + 1])).All(value => Equals(value, first)) ? first : null; }
+		public override object? GetValue(object? component)
+		{
+			var values = properties.Select((property, index) => property.GetValue(targets[index])).ToArray();
+			// Objects with properties of their own, such as the FlatAppearance of two buttons, are shown together as well.
+			if (values.All(value => value is ICustomTypeDescriptor)) return new DesignerMultiPropertyAdapter(values!);
+			return values.All(value => Equals(value, values[0])) ? values[0] : null;
+		}
 		public override void ResetValue(object component) => ApplyAtomically(component, (property, target) => property.ResetValue(target));
 		public override void SetValue(object? component, object? value) { if (!IsReadOnly) ApplyAtomically(component, (property, target) => property.SetValue(target, value)); }
 		public override bool ShouldSerializeValue(object component) => properties.Where((property, index) => property.ShouldSerializeValue(targets[index])).Any();

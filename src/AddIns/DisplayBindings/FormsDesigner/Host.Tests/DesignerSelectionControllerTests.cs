@@ -131,6 +131,25 @@ public sealed class DesignerSelectionControllerTests
 		Assert.Equal(nameof(EditableTarget.Click), second.BoundEvent);
 	}
 
+	/// <summary>The FlatAppearance of two buttons: the row opens to what both have in common.</summary>
+	[Fact]
+	public void MultiPropertyAdapterCombinesObjectsWithPropertiesOfTheirOwn()
+	{
+		var first = new Whole(); var second = new Whole();
+		var adapter = new DesignerMultiPropertyAdapter(new object[] { first, second });
+		var part = TypeDescriptor.GetProperties(adapter)[nameof(Whole.Part)]!.GetValue(adapter)!;
+		var width = TypeDescriptor.GetProperties(part)[nameof(EditableTarget.Width)]!;
+		width.SetValue(part, 7);
+		Assert.Equal((7, 7, 7), (first.Target.Width, second.Target.Width, (int)width.GetValue(part)!));
+		Assert.Equal("", part.ToString());
+	}
+
+	sealed class Whole
+	{
+		public readonly EditableTarget Target = new();
+		public object Part => new DesignerMultiPropertyAdapter(new object[] { Target });
+	}
+
 	sealed class EditableTarget : IEventBindingHost
 	{
 		string text = "";
