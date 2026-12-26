@@ -219,6 +219,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 			redoStack.Clear();
 			lastKnownGoodXaml = null;
 			missingTextError = null;
+			// From here on the session no longer counts as the design of that text: if this load fails, the text may come back
+			// to what it was, and has to be loaded again.
+			lastLoadedSourceText = null;
 
 			var myGeneration = ++loadGeneration;
 			inFlightSourceText = null;
@@ -880,7 +883,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <c>od.file.is-dirty</c> after a Properties-pad edit.</summary>
 		async System.Threading.Tasks.Task OnDocumentCommittedAsync(DesignerSessionState state)
 		{
-			Console.Error.WriteLine("DIAG5 OnDocumentChanged accepted=" + state.Accepted + " file=" + PrimaryFile.FileName + " isDirtyBefore=" + PrimaryFile.IsDirty);
 			if (!state.Accepted)
 				return;
 			// A newer source text has been handed over while the host worked. It is about to replace this document.
@@ -906,7 +908,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// Structural mutations (notably a Toolbox Menu drop) return a fresh DDP tree.
 			// Keeping the old Outline here made the canvas and Outline disagree until a complete
 			// reload, even though the drop had already committed successfully.
-			Console.Error.WriteLine("DIAG5 after MakeDirty isDirty=" + PrimaryFile.IsDirty);
 			var generation = loadGeneration;
 			try
 			{
