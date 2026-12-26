@@ -74,13 +74,16 @@ public sealed class TextCategoryEditor : CategoryEditor
 		}
 	}
 
+	// The row of a font that is one value would show the same font again.
+	protected override bool HasRowsButton => Items[0].PropertyDescriptor?.Attributes.OfType<TextPartAttribute>().FirstOrDefault()?.Part != TextPart.Font;
+
 	void AddLines(Panel panel, string family, IReadOnlyList<PropertyItem> font, IReadOnlyList<PropertyItem> size, IReadOnlyList<PropertyItem> style)
 	{
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal };
 		foreach (var button in StyleButtons) buttons.Children.Add(button);
 		AddLine(panel, family, FamilyEditor, font);
 		AddLine(panel, DesignerText.Get("Designer.Properties.Size", "Size"), SizeBox, size);
-		AddLine(panel, DesignerText.Get("Designer.Properties.Style", "Style"), buttons, style, withRowsButton: true);
+		AddLine(panel, DesignerText.Get("Designer.Properties.Style", "Style"), buttons, style, HasRowsButton);
 	}
 
 	public FrameworkElement FamilyEditor { get; }

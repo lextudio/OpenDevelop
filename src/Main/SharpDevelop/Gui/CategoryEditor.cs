@@ -44,9 +44,12 @@ public abstract class CategoryEditor : StackPanel
 	/// <summary>Shows the rows too, for what the editor leaves out. It stands at the end of the line that the editor chooses.</summary>
 	public ToggleButton RowsButton { get; }
 
+	/// <summary>Whether the rows show anything that the editor leaves out. Without it they stay hidden.</summary>
+	protected virtual bool HasRowsButton => true;
+
 	/// <summary>Whether the user sees the rows as well, for every editor of this kind.</summary>
 	public bool RowsShown {
-		get => rowsShown.Contains(GetType());
+		get => HasRowsButton && rowsShown.Contains(GetType());
 		protected set {
 			if (value) rowsShown.Add(GetType());
 			else rowsShown.Remove(GetType());
