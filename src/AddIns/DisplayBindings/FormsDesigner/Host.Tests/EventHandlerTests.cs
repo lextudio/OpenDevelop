@@ -81,6 +81,22 @@ public sealed class EventHandlerTests
 		Assert.DoesNotContain(".Click", (await TextsAsync(client, timeout.Token)).Designer);
 	}
 
+	/// <summary>As Visual Studio writes them: a hookup stands with the lines of its component, not after the calls that resume the layout.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ANewHookup_StandsInTheBlockOfItsComponent(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb, vb ? BasicHandler("") : CSharpHandler, vb ? "Me.button2.ResumeLayout(False)\nMe.ResumeLayout(False)" : "this.button2.ResumeLayout(false);\nthis.ResumeLayout(false)");
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		foreach (var (element, name) in new[] { ("button1", "Click"), ("button2", "Click"), ("Form1", "Load"), ("button1", "Enter") })
+			Assert.Equal("Pressed", Handler(await client.SetEventAsync(1, element, name, "Pressed", timeout.Token), element, name));
+
+		var lines = (await TextsAsync(client, timeout.Token)).Designer.Split('\n').Select(line => line.Trim().Replace("this.", "").Replace("Me.", "")).ToList();
+		int Line(string text) => lines.FindIndex(line => line.Contains(text, StringComparison.Ordinal));
+		var order = new[] { "button1.Size", "button1.Click", "button1.Enter", "Controls.Add(button1", "button2 = ", "button2.Size", "button2.Click", "Controls.Add(button2", "Load", "button2.ResumeLayout" }.Select(Line).ToList();
+		Assert.True(order[0] >= 0 && order.SequenceEqual(order.Distinct().Order()), String.Join(", ", order) + "\n" + String.Join("\n", lines));
+	}
+
 	[Fact]
 	public async Task AHandlesClause_IsRead_ChangedAndCleared()
 	{

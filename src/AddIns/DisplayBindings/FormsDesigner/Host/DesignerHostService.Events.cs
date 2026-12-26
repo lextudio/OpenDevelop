@@ -155,10 +155,34 @@ sealed partial class DesignerHostService
 		} else {
 			var sourceTarget = isRootComponent ? "this." + descriptor.Name : "this." + target;
 			var statement = SyntaxFactory.ParseStatement($"{sourceTarget} += {handlerName};\n");
-			root = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(statement)));
+			var statements = initialize.Body!.Statements;
+			root = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body.WithStatements(statements.Insert(PlaceOfHookup(statements, isRootComponent ? "" : elementId), statement))));
 		}
 		designerFile.Text = root.ToDesignerSourceText();
 		return null;
+	}
+
+	/// <summary>Where Visual Studio writes a hookup: at the end of the component's own lines, or of the form's, which stand before the
+	/// calls that resume the layout.</summary>
+	/// <param name="elementId">Empty for the form.</param>
+	int PlaceOfHookup(IReadOnlyList<SyntaxNode> statements, string elementId)
+	{
+		// "splitContainer1.Panel1" is set among the lines of splitContainer1.
+		var prefix = elementId.Split('.')[0] + ".";
+		for (var index = statements.Count; index > 0; index--) {
+			var target = statements[index - 1] switch {
+				ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } => set.Left.ToString(),
+				ExpressionStatementSyntax { Expression: InvocationExpressionSyntax call } => call.Expression.ToString(),
+				VbSyntax.AssignmentStatementSyntax set => set.Left.ToString(),
+				VbSyntax.AddRemoveHandlerStatementSyntax hookup => hookup.EventExpression.ToString(),
+				VbSyntax.ExpressionStatementSyntax { Expression: VbSyntax.InvocationExpressionSyntax call } => call.Expression.ToString(),
+				_ => ""
+			};
+			var ends = target.Split('.').Last() is "ResumeLayout" or "PerformLayout" or "SuspendLayout" or "BeginInit" or "EndInit";
+			if (!ends && (elementId.Length == 0 || NormalizeTarget(target).StartsWith(prefix, NameComparison))) return index;
+		}
+		// It has only been created: before the end of the form's lines.
+		return elementId.Length == 0 ? statements.Count : PlaceOfHookup(statements, "");
 	}
 
 	/// <returns>The entry for the Handles clause of a method that must be made for the event, or null.</returns>
@@ -199,7 +223,7 @@ sealed partial class DesignerHostService
 		} else {
 			var sourceTarget = isRootComponent ? "Me." + descriptor.Name : "Me." + target;
 			var statement = Vb.SyntaxFactory.ParseExecutableStatement($"AddHandler {sourceTarget}, AddressOf Me.{handlerName}");
-			root = root.ReplaceNode(initialize, initialize.WithStatements(initialize.Statements.Add(statement)));
+			root = root.ReplaceNode(initialize, initialize.WithStatements(initialize.Statements.Insert(PlaceOfHookup(initialize.Statements, isRootComponent ? "" : elementId), statement)));
 		}
 		designerFile.Text = root.ToDesignerSourceText();
 		return null;
