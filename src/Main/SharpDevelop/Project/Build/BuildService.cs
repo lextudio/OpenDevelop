@@ -118,6 +118,7 @@ namespace ICSharpCode.SharpDevelop.Project
 						else
 							message = "${res:MainWindow.CompilerMessages.BuildFailed}";
 						
+						message += results.NotBuiltRemark;
 						if (results.ErrorCount > 0)
 							message += " " + StringParser.FormatCount("MainWindow.CompilerMessages.ErrorCount", results.ErrorCount);
 						if (results.WarningCount > 0)

@@ -1862,6 +1862,9 @@ foi alterado deseja recarregá-lo?</value>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Compilação terminada com sucesso.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Não compilado porque não foi possível carregar: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Compilação iniciada.</value>
   </data>

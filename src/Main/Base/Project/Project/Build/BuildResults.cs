@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -88,6 +89,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			set { result = value; }
 		}
 		
+		/// <summary>The names of the projects that were not built because they could not be loaded (<see cref="UnavailableProjects"/>).</summary>
+		internal IReadOnlyList<string> NotBuiltProjects { get; set; } = Array.Empty<string>();
+
+		/// <summary>What the closing line of the build says about <see cref="NotBuiltProjects"/>, with a leading space, or an empty text.</summary>
+		internal string NotBuiltRemark {
+			get {
+				return NotBuiltProjects.Count == 0 ? "" : " " + StringParser.Parse("${res:MainWindow.CompilerMessages.ProjectsNotBuilt}",
+					new StringTagPair("Names", string.Join(", ", NotBuiltProjects)));
+			}
+		}
+
 		public int ErrorCount {
 			get { return errorCount; }
 		}

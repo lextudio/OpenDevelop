@@ -4031,6 +4031,9 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de limbaj 
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Compilarea s-a încheiat cu succes.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Necompilat, deoarece nu a putut fi încărcat: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Compilarea a pornit.</value>
   </data>

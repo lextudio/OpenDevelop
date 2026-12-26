@@ -2575,6 +2575,9 @@
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>生成成功。</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>以下项目无法加载，未生成：${Names}。</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>生成开始。</value>
   </data>

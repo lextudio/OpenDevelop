@@ -2179,6 +2179,9 @@ Todas as alterações serão perdidas.</value>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Montador finalizou com sucesso.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Não compilado porque não pôde ser carregado: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Montador iniciado.</value>
   </data>

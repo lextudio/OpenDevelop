@@ -2577,6 +2577,9 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Bouwen met succes voltooid.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Niet gebouwd, omdat het laden is mislukt: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Bouwen is gestart.</value>
   </data>

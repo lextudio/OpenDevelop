@@ -4304,6 +4304,9 @@ Du kanske vill uppgradera den så att du kan använda nya språk- eller ramverks
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Bygget slutfördes.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Inte byggt eftersom det inte kunde läsas in: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Bygget startade.</value>
   </data>

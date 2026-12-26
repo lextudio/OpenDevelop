@@ -2334,6 +2334,9 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Byggingen fullførte feilfritt.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Ikke bygd, fordi det ikke kunne lastes: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Bygging startet.</value>
   </data>

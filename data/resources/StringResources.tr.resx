@@ -2645,6 +2645,9 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Derleme başarılı oldu.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Yüklenemediği için derlenmedi: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>${Name} projesinin derlenmesi desteklenmemektedir.</value>
   </data>

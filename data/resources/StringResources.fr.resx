@@ -2652,6 +2652,9 @@ La mettre à jour vous permet d'utiliser de nouveaux languages, ou les évolutio
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Construction terminée avec succès.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Non généré, car le chargement a échoué : ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>La compilation du projet ${Name} n'est pas supportée.</value>
   </data>

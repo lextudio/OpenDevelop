@@ -2660,6 +2660,9 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del lingu
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Compilazione completata con successo.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Non compilato perché non è stato possibile caricarlo: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>La generazione del progetto ${Name} non è supportata.</value>
   </data>

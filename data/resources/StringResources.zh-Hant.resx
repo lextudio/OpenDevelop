@@ -2515,6 +2515,9 @@
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>建置成功。</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>以下專案無法載入，未建置：${Names}。</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>建置開始。</value>
   </data>

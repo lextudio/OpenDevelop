@@ -1638,6 +1638,9 @@
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>ビルドが正常に終了しました。</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>読み込めなかったためビルドされていません: ${Names}。</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>ビルドを開始しました。</value>
   </data>

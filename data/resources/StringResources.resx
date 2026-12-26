@@ -3027,6 +3027,9 @@ You might want to upgrade it so that you can use new language or framework featu
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Build finished successfully.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Not built, because it could not be loaded: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Build started.</value>
   </data>

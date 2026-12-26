@@ -1671,6 +1671,9 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Szerkesztés sikeresen befejeződött.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Nem készült el, mert nem sikerült betölteni: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Szerkesztés elindult.</value>
   </data>

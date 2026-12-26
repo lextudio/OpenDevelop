@@ -2612,6 +2612,9 @@
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Сборка проекта успешно завершена.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Не собрано, так как не удалось загрузить: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>Сборка проекта ${Name} не поддерживается.</value>
   </data>

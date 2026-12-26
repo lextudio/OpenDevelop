@@ -2635,6 +2635,9 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Erstellen erfolgreich abgeschlossen.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Nicht erstellt, da nicht ladbar: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Erstellen gestartet.</value>
   </data>

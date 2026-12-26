@@ -1831,6 +1831,9 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego języka lub możliwośc
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Budowanie zakończone sukcesem.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Nie zbudowano, ponieważ nie udało się wczytać: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Budowanie rozpoczęte.</value>
   </data>

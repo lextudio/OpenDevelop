@@ -1973,6 +1973,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>빌드가 성공적으로 끝났습니다.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>로드할 수 없어 빌드하지 않음: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>빌드가 시작되었습니다.</value>
   </data>

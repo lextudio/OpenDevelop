@@ -2606,6 +2606,9 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Generación completada correctamente.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>No se compiló porque no se pudo cargar: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Generación iniciada.</value>
   </data>

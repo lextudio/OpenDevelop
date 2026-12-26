@@ -4306,6 +4306,9 @@ Voit päivittää sen, jotta voit käyttää uusia kieli- tai kehysominaisuuksia
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Rakennus valmistui onnistuneesti.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Ei käännetty, koska lataaminen epäonnistui: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Rakennus alkoi.</value>
   </data>

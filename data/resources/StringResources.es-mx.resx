@@ -2642,6 +2642,9 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Generación finalizada correctamente.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>No se compiló porque no se pudo cargar: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>La compilación del proyecto ${Name} no está soportada.</value>
   </data>

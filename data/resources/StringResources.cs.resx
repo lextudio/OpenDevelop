@@ -2117,6 +2117,9 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Sestavení úspěšně dokončeno.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectsNotBuilt" xml:space="preserve">
+    <value>Nesestaveno, protože nešlo načíst: ${Names}.</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Sestavení začalo.</value>
   </data>

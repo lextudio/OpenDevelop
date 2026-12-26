@@ -81,6 +81,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				return engine.tcs.Task;
 			}
 			
+			engine.FindUnavailableProjects();
+
 			engine.workersToStart = options.ParallelProjectCount;
 			if (engine.workersToStart < 1)
 				engine.workersToStart = 1;
@@ -92,6 +94,20 @@ namespace ICSharpCode.SharpDevelop.Project
 			return engine.tcs.Task;
 		}
 		
+		/// <summary>
+		/// A project that could not be loaded fails the build when it is what was asked for, or when there is nothing else to
+		/// build. Otherwise it is a warning, and the closing line names it.
+		/// </summary>
+		void FindUnavailableProjects()
+		{
+			var projects = nodeDict.Values.Select(n => BuildModifiedProjectsOnlyService.ProjectOf(n.project))
+				.Where(p => p != null && !(p is UnloadedProject)).ToList();
+			results.NotBuiltProjects = projects.Where(p => UnavailableProjects.ReasonOf(p) != null).Select(p => p.Name).ToList();
+			unavailableProjectsFailBuild = UnavailableProjects.FailBuild(
+				UnavailableProjects.ReasonOf(BuildModifiedProjectsOnlyService.ProjectOf(rootNode.project)) != null,
+				projects.Select(p => UnavailableProjects.ReasonOf(p) != null).ToList());
+		}
+
 		/// <summary>
 		/// `dotnet build` restores on every call, so building N projects ran N restores (a third of a
 		/// no-op build's time per project, measured). Restore the build's root once instead, and let
@@ -336,6 +352,12 @@ namespace ICSharpCode.SharpDevelop.Project
 						Done(false);
 						return;
 					}
+					var projectToBuild = BuildModifiedProjectsOnlyService.ProjectOf(project);
+					if (UnavailableProjects.ReasonOf(projectToBuild) is string reason) {
+						ReportError(new BuildError(projectToBuild.FileName, reason) { IsWarning = !engine.unavailableProjectsFailBuild });
+						Done(!engine.unavailableProjectsFailBuild);
+						return;
+					}
 					bool success = await project.BuildAsync(options, this, perNodeProgressMonitor).ConfigureAwait(false);
 					Done(success);
 				} catch (ObjectDisposedException) {
@@ -395,6 +417,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		readonly BuildOptions options;
 		readonly bool stopAfterFirstFailure;
 		bool buildHasFailed;
+		bool unavailableProjectsFailBuild;
 		IProgressMonitor progressMonitor;
 		CancellationTokenRegistration cancellationRegistration;
 		readonly TaskCompletionSource<BuildResults> tcs = new TaskCompletionSource<BuildResults>();
@@ -631,11 +654,11 @@ namespace ICSharpCode.SharpDevelop.Project
 			} else if (rootNode.hasErrors || (stopAfterFirstFailure && buildHasFailed)) {
 				results.Result = BuildResultCode.Error;
 				
-				ReportMessageLine("${res:MainWindow.CompilerMessages.BuildFailed}" + buildTime);
+				ReportMessageLine("${res:MainWindow.CompilerMessages.BuildFailed}" + results.NotBuiltRemark + buildTime);
 			} else {
 				results.Result = BuildResultCode.Success;
 				
-				ReportMessageLine("${res:MainWindow.CompilerMessages.BuildFinished}" + buildTime);
+				ReportMessageLine("${res:MainWindow.CompilerMessages.BuildFinished}" + results.NotBuiltRemark + buildTime);
 			}
 			cancellationRegistration.Dispose();
 			ReportDone();
