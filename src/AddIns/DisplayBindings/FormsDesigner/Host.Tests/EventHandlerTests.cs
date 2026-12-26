@@ -114,7 +114,7 @@ public sealed class EventHandlerTests
 		await client.SetEventAsync(1, "button2", "Click", "Other", timeout.Token);
 		texts = await TextsAsync(client, timeout.Token);
 		Assert.Contains("e As System.EventArgs) Handles Button1.Click, MyBase.Load\n", texts.Code);
-		Assert.Contains("Private Sub Other(sender As System.Object, e As System.EventArgs) Handles button2.Click", texts.Code);
+		Assert.Contains("Private Sub Other(sender As Object, e As System.EventArgs) Handles button2.Click", texts.Code);
 		Assert.DoesNotContain("AddHandler", texts.Designer);
 
 		var back = await client.SetEventAsync(1, "button2", "Click", "pressed", timeout.Token);
@@ -122,7 +122,7 @@ public sealed class EventHandlerTests
 		await client.SetEventAsync(1, "Form1", "Load", "", timeout.Token);
 		texts = await TextsAsync(client, timeout.Token);
 		Assert.Contains("e As System.EventArgs) Handles Button1.Click, button2.Click\n", texts.Code);
-		Assert.Contains("Private Sub Other(sender As System.Object, e As System.EventArgs)" + Environment.NewLine, texts.Code.ReplaceLineEndings());
+		Assert.Contains("Private Sub Other(sender As Object, e As System.EventArgs)" + Environment.NewLine, texts.Code.ReplaceLineEndings());
 	}
 
 	[Fact]

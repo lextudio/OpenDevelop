@@ -44,10 +44,8 @@ sealed partial class DesignerHostService
 				// It has only been created: its lines begin above those of the form.
 				index = statements.FindIndex(IsOfForm);
 				if (index < first) index = EndOfLines(statements);
-				else if (HasComment(statements[index])) {
-					statement = statement.WithLeadingTrivia(IsVisualBasic ? Vb.SyntaxFactory.ParseLeadingTrivia($"'\n'{owner}\n'\n")
-						: SyntaxFactory.ParseLeadingTrivia($"//\n// {owner}\n//\n"));
-				}
+				if (HeadingLike(statements, owner) is { } heading)
+					statement = statement.WithLeadingTrivia(IsVisualBasic ? Vb.SyntaxFactory.ParseLeadingTrivia(heading) : SyntaxFactory.ParseLeadingTrivia(heading));
 			}
 		}
 		statements.Insert(Math.Max(index, first), statement);
@@ -114,8 +112,24 @@ sealed partial class DesignerHostService
 		}
 	}
 
-	static bool HasComment(SyntaxNode statement) => statement.GetLeadingTrivia().Any(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-		|| trivia.IsKind(Vb.SyntaxKind.CommentTrivia));
+	/// <summary>The comment above the lines of a component, as the file has it above those of another one or of the form: its name between two
+	/// empty comments. Null when the file has none.</summary>
+	static string? HeadingLike(IEnumerable<SyntaxNode> statements, string name)
+	{
+		foreach (var statement in statements) {
+			var lines = statement.GetLeadingTrivia().Where(IsComment).Select(trivia => trivia.ToString()).TakeLast(3).ToArray();
+			if (lines.Length < 3 || lines[0].Trim() is not ("//" or "'") || lines[2].Trim() != lines[0].Trim()) continue;
+			var text = lines[1].TrimEnd();
+			var start = lines[0].Trim().Length;
+			while (start < text.Length && text[start] == ' ') start++;
+			if (start < text.Length && SyntaxFacts.IsValidIdentifier(text[start..])) return $"{lines[0]}\n{text[..start]}{name}\n{lines[2]}\n";
+		}
+		return null;
+	}
+
+	static bool IsComment(SyntaxTrivia trivia) => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(Vb.SyntaxKind.CommentTrivia);
+
+	static bool HasComment(SyntaxNode statement) => statement.GetLeadingTrivia().Any(IsComment);
 
 	/// <summary>What the statement sets, hooks up or calls, as it is written.</summary>
 	internal static string TargetOf(SyntaxNode statement) => statement switch {

@@ -179,7 +179,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public bool ImplicitXamlNamespaces { get; set; }
 		/// <summary>The namespaces of the project's <c>global using</c> directives (no alias, no <c>static</c>), sent with
 		/// <see cref="ImplicitXamlNamespaces"/>: Simpler XAML, as in .NET MAUI, finds a type of one of them in the default namespace without
-		/// an <c>xmlns</c> declaration. Additive: a child that does not know it reads an empty list.</summary>
+		/// an <c>xmlns</c> declaration. The Windows Forms designer always sends them (of a Visual Basic project, its imports), for the code of new
+		/// event handlers. Additive: a child that does not know it reads an empty list.</summary>
 		public List<string> GlobalUsingNamespaces { get; set; } = new List<string>();
 		/// <summary>The project has LibreWPF's C# expressions on (the XAML source generator and <c>LibreWpfCSharpExpressions</c>): an attribute
 		/// value such as <c>{Items.Count}</c> that is not a markup extension is an expression, not an unknown extension. Additive: a child that

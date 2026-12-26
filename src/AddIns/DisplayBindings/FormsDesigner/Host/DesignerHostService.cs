@@ -3646,7 +3646,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// Controls.Find and accessibility tools know a control by this name, as in what Visual Studio writes.
 			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
 			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n")
-		};
+		}.ToList();
+		if (WrittenTabIndex(elementId) is { } tabIndex) values.Add(SyntaxFactory.ParseStatement($"this.{elementId}.TabIndex = {tabIndex};\n"));
 		var add = SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId}{CellArguments(cell)});\n");
 		var updatedMethod = WithNewControl(method, parentId, elementId, creation, values, add);
 		root = root.ReplaceNode(method, updatedMethod);
@@ -3675,7 +3676,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Location = New System.Drawing.Point({x}, {y})"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})")
-		};
+		}.ToList();
+		if (WrittenTabIndex(elementId) is { } tabIndex) values.Add(Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.TabIndex = {tabIndex}"));
 		var add = Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId}{CellArguments(cell)})");
 		var updatedMethod = WithNewControl(method, parentId, elementId, creation, values, add);
 		root = root.ReplaceNode(method, updatedMethod);

@@ -26,6 +26,14 @@ sealed partial class DesignerHostService
 			&& parent.Controls.Cast<Control>().All(other => other == control || other.Dock != DockStyle.None)
 			&& TypeDescriptor.GetProperties(control)["Dock"] is { IsBrowsable: true };
 
+	/// <summary>The place in the tab order that the container gave to a new control; null for a control whose code does not have one.</summary>
+	int? WrittenTabIndex(string elementId)
+	{
+		var control = DesignedControl(elementId);
+		return TypeDescriptor.GetProperties(control)["TabIndex"] is { SerializationVisibility: DesignerSerializationVisibility.Visible } property
+			&& property.ShouldSerializeValue(control) ? control.TabIndex : null;
+	}
+
 	/// <summary>InitializeComponent with the lines of a new control, each where Visual Studio writes it.</summary>
 	T WithNewControl<T>(T method, string parentId, string elementId, SyntaxNode creation, IEnumerable<SyntaxNode> values, SyntaxNode add) where T : SyntaxNode
 	{

@@ -2737,7 +2737,7 @@ public sealed class FormsDesignerHostClientTests
 			item => item.Name == "Click" && item.Handler == "button1_Click");
 		var eventFiles = await client.FlushAsync(7, timeout.Token);
 		Assert.Contains("button1.Click += button1_Click;", DesignerText(eventFiles), StringComparison.Ordinal);
-		Assert.Contains("private void button1_Click(System.Object sender, System.EventArgs e)", eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
+		Assert.Contains("private void button1_Click(object sender, System.EventArgs e)", eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 		var eventCleared = await client.SetEventAsync(7, "button1", "Click", "", timeout.Token);
 		Assert.Contains(eventCleared.Components.Single(item => item.Name == "button1").Events,
 			item => item.Name == "Click" && item.Handler == "");
@@ -3927,7 +3927,7 @@ public sealed class FormsDesignerHostClientTests
 		var flushed = await client.FlushAsync(1, timeout.Token);
 		Assert.Contains("toolStripButton1.Click += toolStripButton1_Click;",
 			DesignerText(flushed), StringComparison.Ordinal);
-		Assert.Contains("private void toolStripButton1_Click(System.Object sender, System.EventArgs e)",
+		Assert.Contains("private void toolStripButton1_Click(object sender, System.EventArgs e)",
 			flushed.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 	}
 
@@ -4638,7 +4638,7 @@ public sealed class FormsDesignerHostClientTests
 		var eventFiles = await client.FlushAsync(7, timeout.Token);
 		Assert.Contains("AddHandler button1.Click, AddressOf button1_Click",
 			DesignerText(eventFiles), StringComparison.Ordinal);
-		Assert.Contains("Private Sub button1_Click(sender As System.Object, e As System.EventArgs)",
+		Assert.Contains("Private Sub button1_Click(sender As Object, e As System.EventArgs)",
 			eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 		var eventCleared = await client.SetEventAsync(7, "button1", "Click", "", timeout.Token);
 		Assert.Contains(eventCleared.Components.Single(item => item.Name == "button1").Events,

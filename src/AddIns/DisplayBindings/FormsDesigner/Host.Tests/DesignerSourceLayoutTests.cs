@@ -153,7 +153,7 @@ public sealed class DesignerSourceLayoutTests
 		Assert.Equal(WithEol(primaryHead + """
 
 
-			    private void button1_Click(System.Object sender, System.EventArgs e)
+			    private void button1_Click(object sender, EventArgs e)
 			    {
 			      ~
 			    }

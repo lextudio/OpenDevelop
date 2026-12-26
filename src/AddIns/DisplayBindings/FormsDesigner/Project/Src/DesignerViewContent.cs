@@ -1539,6 +1539,12 @@ namespace ICSharpCode.FormsDesigner
 					});
 			}
 			AddProjectResourceValues(snapshot, project);
+			// A new event handler names its types as the file can: with implicit usings, or the imports of a Visual Basic project, without a namespace.
+			if (project is MSBuildBasedProject evaluated)
+				snapshot.GlobalUsingNamespaces.AddRange(evaluated.GetEvaluatedProjectItems()
+					.Where(item => item.ItemType == (snapshot.Language == "VisualBasic" ? "Import" : "Using") && !String.IsNullOrWhiteSpace(item.EvaluatedInclude)
+						&& String.IsNullOrWhiteSpace(item.GetMetadata("Alias")) && !String.Equals(item.GetMetadata("Static"), "true", StringComparison.OrdinalIgnoreCase))
+					.Select(item => item.EvaluatedInclude.Trim()).Distinct(StringComparer.Ordinal));
 			return snapshot;
 		}
 

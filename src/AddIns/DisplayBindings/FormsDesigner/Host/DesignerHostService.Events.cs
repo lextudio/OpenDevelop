@@ -227,26 +227,42 @@ sealed partial class DesignerHostService
 		if (exists || IsInheritedHandler(descriptor, handlerName)) return;
 		var parameters = descriptor.EventType?.GetMethod("Invoke")?.GetParameters() ?? [];
 		if (IsVisualBasic) {
-			// VB's NormalizeWhitespace round-trips "name As Type" parameter lists cleanly, while a
-			// bare "Type name" list gets "System . Object" spacing artifacts.
-			var list = String.Join(", ", parameters.Select((parameter, index) =>
-				(parameter.Name ?? "arg" + index) + " As " + (parameter.ParameterType.FullName ?? parameter.ParameterType.Name)));
-			var member = ParseMemberMethod($"Private Sub {handlerName}({list}){(handledIn == null ? "" : " Handles " + handledIn)}\nEnd Sub");
 			foreach (var file in CodeFiles())
 				if (FormClassesVisualBasic(file.Text).FirstOrDefault() is { } type) {
+					// VB's NormalizeWhitespace round-trips "name As Type" parameter lists cleanly, while a
+					// bare "Type name" list gets "System . Object" spacing artifacts.
+					var list = String.Join(", ", parameters.Select((parameter, index) => (parameter.Name ?? "arg" + index) + " As " + TypeNameAt(type, parameter.ParameterType)));
+					var member = ParseMemberMethod($"Private Sub {handlerName}({list}){(handledIn == null ? "" : " Handles " + handledIn)}\nEnd Sub");
 					file.Text = type.SyntaxTree.GetRoot().ReplaceNode(type, DesignerSourceLayout.AddMember(type, member, blankLineBefore: true)).ToFullString();
 					return;
 				}
 		} else {
-			var list = String.Join(", ", parameters.Select((parameter, index) =>
-				(parameter.ParameterType.FullName ?? parameter.ParameterType.Name) + " " + (parameter.Name ?? "arg" + index)));
-			var member = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private void {handlerName}({list}) {{\n}}\n")!;
 			foreach (var file in CodeFiles())
 				if (FormClasses(file.Text).FirstOrDefault() is { } type) {
+					var list = String.Join(", ", parameters.Select((parameter, index) => TypeNameAt(type, parameter.ParameterType) + " " + (parameter.Name ?? "arg" + index)));
+					var member = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private void {handlerName}({list}) {{\n}}\n")!;
 					file.Text = type.SyntaxTree.GetRoot().ReplaceNode(type, DesignerSourceLayout.AddMember(type, member, blankLineBefore: true)).ToFullString();
 					return;
 				}
 		}
+	}
+
+	/// <summary>The type as Visual Studio writes it there: without its namespace where the file or the project imports that.</summary>
+	string TypeNameAt(SyntaxNode place, Type type)
+	{
+		if (type == typeof(object)) return IsVisualBasic ? "Object" : "object";
+		var fullName = (type.FullName ?? type.Name).Replace('+', '.');
+		if (type.IsGenericType || type.Namespace is not { Length: > 0 } space) return fullName;
+		var imported = new HashSet<string>(current!.GlobalUsingNamespaces.Concat(place.SyntaxTree.GetRoot().DescendantNodes().Select(node => node switch {
+			UsingDirectiveSyntax { Alias: null, StaticKeyword.RawKind: 0, Name: { } name } => name.ToString().Replace("global::", ""),
+			VbSyntax.SimpleImportsClauseSyntax { Alias: null } clause => clause.Name.ToString(),
+			_ => ""
+		})), NameComparer);
+		if (!imported.Contains(space)) return fullName;
+		var name = fullName[(space.Length + 1)..];
+		// Another imported namespace can have the name too.
+		return AppDomain.CurrentDomain.GetAssemblies().Any(assembly => imported.Any(other => other.Length > 0 && !NameComparer.Equals(other, space)
+			&& assembly.GetType(other + "." + name, false, IsVisualBasic) is { IsPublic: true })) ? fullName : name;
 	}
 
 	/// <summary>Parses a single VB member declaration through a dummy partial class; the
