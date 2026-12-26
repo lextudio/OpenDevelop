@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 
 namespace ICSharpCode.SharpDevelop.Services;
@@ -40,6 +41,10 @@ internal partial class ProjectBrowserView : UserControl
         // After the tree moved its selection for the key.
         treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
         BindKeys();
+        treeView.AllowDrop = true;
+        treeView.DragEnter += TreeViewOnDragOver;
+        treeView.DragOver += TreeViewOnDragOver;
+        treeView.Drop += TreeViewOnDrop;
     }
 
     // The menu of a row is made when it opens and binds no keys, so the tree has the shortcuts of Rename and Delete, F2 and
@@ -271,6 +276,56 @@ internal partial class ProjectBrowserView : UserControl
             _isDragging = false;
         }
         e.Handled = true;
+    }
+
+    // Files and folders of another program are copied into the project or folder they are dropped on. Elsewhere in the pad the
+    // main window opens them, as it does everywhere else.
+    private void TreeViewOnDragOver(object sender, DragEventArgs e)
+    {
+        if (_isDragging) {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+        } else if (GetDropTarget(e) is { } node) {
+            e.Effects = e.AllowedEffects & DragDropEffects.Copy;
+            e.Handled = true;
+            // Shows where the files go.
+            if (e.Effects != DragDropEffects.None && !ReferenceEquals(node, ViewModel.SelectedNode) && treeView.ContainerOf(node) is { } item)
+                item.IsSelected = true;
+        }
+    }
+
+    private void TreeViewOnDrop(object sender, DragEventArgs e)
+    {
+        if (_isDragging) {
+            e.Handled = true;
+            return;
+        }
+        if (GetDropTarget(e) is not { } node)
+            return;
+        e.Handled = true;
+        string[] paths;
+        try {
+            paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+        } catch (System.Runtime.InteropServices.COMException) {
+            return;
+        }
+        if (paths == null || paths.Length == 0)
+            return;
+        // After the event, so that the other program does not wait while a question is shown.
+        Dispatcher.BeginInvoke(() => ServiceSingleton.GetRequiredService<IProjectBrowserController>().DropFiles(node.ToContext(), paths));
+    }
+
+    private static ProjectBrowserNodeModel GetDropTarget(DragEventArgs e)
+    {
+        try {
+            if (e.Data == null || !e.Data.GetDataPresent(DataFormats.FileDrop))
+                return null;
+        } catch (System.Runtime.InteropServices.COMException) {
+            return null; // such as an attachment dragged out of a mail program
+        }
+        // A row of the tree or a pinned one.
+        return (e.OriginalSource as FrameworkElement)?.DataContext is ProjectBrowserNodeModel node
+            && ServiceSingleton.GetRequiredService<IProjectBrowserController>().CanDropFiles(node.ToContext()) ? node : null;
     }
 
     /// <summary>What dragging the row takes along: every selected node when the row is one of several, or nothing when one of them cannot be dragged.</summary>

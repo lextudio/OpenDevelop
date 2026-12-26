@@ -4341,6 +4341,12 @@
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>確定要刪除這 {0} 個項目嗎？</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
+    <value>名為'${FileName}'的檔案已存在， 您要取代它嗎？</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
+    <value>取代已存在的檔案</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>輸入新名稱：</value>
   </data>

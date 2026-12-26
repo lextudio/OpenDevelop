@@ -5079,6 +5079,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Er du sikker på at du vil slette disse {0} elementene?</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
+    <value>En fil med navnet '${FileName}' eksisterer allerede. Vil du erstatte den?</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
+    <value>Erstatt eksisterende fil</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Skriv inn det nye navnet:</value>
   </data>

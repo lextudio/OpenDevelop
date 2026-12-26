@@ -88,4 +88,32 @@ internal sealed class ProjectBrowserController : ProjectBrowserControllerBase
     {
         ICSharpCode.SharpDevelop.SD.Clipboard.SetText(text);
     }
+
+    protected override IReadOnlyList<string> GetClipboardFiles()
+    {
+        try
+        {
+            return ICSharpCode.SharpDevelop.SD.Clipboard.GetDataObject()?.GetData(System.Windows.DataFormats.FileDrop) as string[] ?? [];
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            return []; // not logged: the menu asks this each time it opens
+        }
+    }
+
+    protected override void SetClipboardFiles(IReadOnlyList<string> paths)
+    {
+        var files = new System.Collections.Specialized.StringCollection();
+        files.AddRange(paths.ToArray());
+        var data = new System.Windows.DataObject();
+        data.SetFileDropList(files);
+        try
+        {
+            ICSharpCode.SharpDevelop.SD.Clipboard.SetDataObject(data, copy: true);
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            ICSharpCode.Core.LoggingService.Warn("The clipboard could not be written, another program may be using it: " + ex.Message);
+        }
+    }
 }

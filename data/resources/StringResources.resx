@@ -5257,6 +5257,12 @@ Error while starting:
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Are you sure you want to delete these {0} items?</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
+    <value>A file with the name '${FileName}' already exists. Do you want to replace it?</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
+    <value>Replace existing file</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Enter the new name:</value>
   </data>

@@ -5080,6 +5080,12 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Tem a certeza de que pretende eliminar estes {0} itens?</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
+    <value>Um ficheiro com o nome '${FileName}' já existe. Deseja substituí-lo?</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
+    <value>Substituir ficheiro existente</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Introduza o novo nome:</value>
   </data>

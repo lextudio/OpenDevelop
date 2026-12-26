@@ -27,6 +27,8 @@ internal interface IProjectBrowserHost
     bool ConfirmDelete(string name);
     bool ConfirmDelete(int count);
     bool ConfirmDeleteProject(string projectName, string directory);
+    /// <summary>Whether the file there may be replaced by another of the same name.</summary>
+    bool ConfirmReplace(string fileName);
     void CloseViewsForPath(string path);
     void ShowPropertiesForNode(ProjectBrowserNodeContext node);
     void ToggleShowAllFiles();
@@ -39,6 +41,8 @@ internal interface IProjectBrowserService
     string CreateFile(string targetDirectory, string baseName = "NewFile", string extension = ".cs", string? initialContent = "// New file\n");
     IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths);
     string ImportExistingFolder(string targetDirectory, string sourceDirectory);
+    /// <summary>Copies files of another program into the folder and its project under their own names; <paramref name="mayReplace"/> is asked for each that exists there.</summary>
+    void CopyFilesInto(string targetDirectory, IEnumerable<string> sourcePaths, Func<string, bool> mayReplace);
     string RenameItem(string sourcePath, bool isDirectory, string newName);
     /// <param name="wasMoved">Its content is at another place already, so that nothing goes to the recycle bin.</param>
     void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false);
@@ -93,6 +97,10 @@ internal interface IProjectBrowserController
     void Cut(ProjectBrowserNodeContext? node = null);
     void Copy(ProjectBrowserNodeContext? node = null);
     void Paste(ProjectBrowserNodeContext? node = null);
+    /// <summary>Whether files and folders of another program can be dropped on the node.</summary>
+    bool CanDropFiles(ProjectBrowserNodeContext node);
+    /// <summary>Copies files and folders of another program into the project or folder of the node.</summary>
+    void DropFiles(ProjectBrowserNodeContext node, IReadOnlyList<string> paths);
     IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     /// <summary>What can be done with these nodes together: each action is one that works on every one of them.</summary>
     IEnumerable<string> GetActions(IReadOnlyList<ProjectBrowserNodeContext> nodes);
@@ -150,6 +158,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     /// <summary>Puts <paramref name="text"/> on the host's native clipboard.</summary>
     protected abstract void CopyTextToClipboard(string text);
+
+    /// <summary>The files and folders on the system's clipboard; none while another program holds it.</summary>
+    protected abstract IReadOnlyList<string> GetClipboardFiles();
+
+    /// <summary>Puts the files and folders on the system's clipboard.</summary>
+    protected abstract void SetClipboardFiles(IReadOnlyList<string> paths);
 
     public void BindHost(IProjectBrowserHost host)
     {
@@ -1344,12 +1358,13 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public bool CanPaste(ProjectBrowserNodeContext? node = null)
     {
-        if (_clipboardItems.Count == 0)
+        var target = ResolveNode(node);
+        if (target is null)
         {
             return false;
         }
 
-        return ResolveNode(node) is not null;
+        return GetFilesOfOtherProgram().Count > 0 ? CanDropFiles(target) : _clipboardItems.Count > 0;
     }
 
     public void Cut(ProjectBrowserNodeContext? node = null)
@@ -1376,6 +1391,15 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public void Paste(ProjectBrowserNodeContext? node = null)
     {
+        if (GetFilesOfOtherProgram() is { Count: > 0 } files)
+        {
+            if (ResolveNode(node) is { } target && CanDropFiles(target))
+            {
+                DropFiles(target, files);
+            }
+            return;
+        }
+
         _clipboardItems.RemoveAll(item => !File.Exists(item.Path) && !Directory.Exists(item.Path));
         if (_clipboardItems.Count == 0)
         {
@@ -1419,6 +1443,57 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         _clipboardItems.Clear();
         _clipboardItems.AddRange(nodes.Select(node => (node.FullPath, node.Kind == ProjectBrowserNodeKind.Folder)));
         _clipboardIsCut = isCut;
+        SetClipboardFiles(_clipboardItems.Select(item => item.Path).ToArray());
+    }
+
+    /// <summary>What another program put on the clipboard after this pad did; Cut and Copy put the pad's own files there too.</summary>
+    private IReadOnlyList<string> GetFilesOfOtherProgram()
+    {
+        var files = GetClipboardFiles().Where(path => File.Exists(path) || Directory.Exists(path)).ToArray();
+        return files.All(file => _clipboardItems.Any(item => FileUtility.IsEqualFileName(item.Path, file))) ? [] : files;
+    }
+
+    // A linked file lies in a folder that is not the project's, and an unavailable project cannot take a file.
+    public bool CanDropFiles(ProjectBrowserNodeContext node)
+    {
+        return node.Kind switch
+        {
+            ProjectBrowserNodeKind.Project => node.State.HasFlag(ProjectBrowserNodeState.LoadedProject),
+            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder
+                or ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.GhostFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.WorkspaceFile => true,
+            _ => false,
+        };
+    }
+
+    public void DropFiles(ProjectBrowserNodeContext node, IReadOnlyList<string> paths)
+    {
+        var isFolder = node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder;
+        var targetDirectory = isFolder ? node.FullPath : Path.GetDirectoryName(node.FullPath);
+        if (!CanDropFiles(node) || string.IsNullOrEmpty(targetDirectory))
+        {
+            return;
+        }
+
+        ExecuteFileSystemAction(() =>
+        {
+            try
+            {
+                foreach (var folder in paths.Where(Directory.Exists))
+                {
+                    // Not into itself, and not where it is already.
+                    if (!FileUtility.IsBaseDirectory(folder, targetDirectory)
+                        && !FileUtility.IsEqualFileName(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder)) ?? folder, targetDirectory))
+                    {
+                        _explorerService.ImportExistingFolder(targetDirectory, folder);
+                    }
+                }
+                _explorerService.CopyFilesInto(targetDirectory, paths.Where(File.Exists), fileName => Host?.ConfirmReplace(fileName) ?? false);
+            }
+            finally
+            {
+                Host?.RefreshSolutionTree();
+            }
+        }, "Failed to add existing file.");
     }
 
     public IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes => Host?.SelectedNodes ?? [];

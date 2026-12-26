@@ -52,6 +52,25 @@ namespace ICSharpCode.SharpDevelop.Services
 			return imported;
 		}
 
+		public void CopyFilesInto(string targetDirectory, IEnumerable<string> sourcePaths, Func<string, bool> mayReplace)
+		{
+			var copied = new List<string>();
+			foreach (var sourcePath in sourcePaths) {
+				var destination = Path.Combine(targetDirectory, Path.GetFileName(sourcePath));
+				if (!FileUtility.IsEqualFileName(sourcePath, destination)) {
+					bool replaces = File.Exists(destination);
+					if (replaces && !(SD.FileService.FireFileReplacing(destination, false) && mayReplace(destination)))
+						continue;
+					if (!SD.FileService.CopyFile(sourcePath, destination, isDirectory: false, overwrite: replaces))
+						continue; // which said why
+					if (replaces)
+						SD.FileService.FireFileReplaced(destination, false); // closes the old content
+				}
+				copied.Add(destination);
+			}
+			AddFilesToOwningProject(copied);
+		}
+
 		public string ImportExistingFolder(string targetDirectory, string sourceDirectory)
 		{
 			var destination = ResolveUniquePath(targetDirectory, Path.GetFileName(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), extension: null, isDirectory: true);
@@ -226,7 +245,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		private static void AddFilesToOwningProject(IEnumerable<string> filePaths)
 		{
-			foreach (var group in filePaths.GroupBy(path => SD.ProjectService.FindProjectContainingFile(FileName.Create(path)) ?? SD.ProjectService.CurrentProject)) {
+			foreach (var group in filePaths.GroupBy(path => SD.ProjectService.FindProjectContainingFile(FileName.Create(path)) ?? FindProjectOfFolder(path) ?? SD.ProjectService.CurrentProject)) {
 				if (group.Key is { } project) // else no open project - the file exists on disk but isn't tracked yet.
 					AddFiles(project, group);
 			}

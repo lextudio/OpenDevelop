@@ -549,6 +549,13 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             + "Use Remove from Solution to keep the files.");
     }
 
+    bool IProjectBrowserHost.ConfirmReplace(string fileName)
+    {
+        return ServiceSingleton.GetRequiredService<IMessageService>().AskQuestion(
+            StringParser.Parse("${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile}", new StringTagPair("FileName", Path.GetFileName(fileName))),
+            "${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title}");
+    }
+
     void IProjectBrowserHost.CloseViewsForPath(string path)
     {
         var view = SD.FileService.GetOpenFile(FileName.Create(path));

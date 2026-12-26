@@ -5080,6 +5080,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
     <value>Opravdu chcete odstranit tyto položky ({0})?</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
+    <value>Soubor jménem '${FileName}' již existuje. Chcete ho nahradit?</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
+    <value>Nahradit existující soubor</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Zadejte nový název:</value>
   </data>
