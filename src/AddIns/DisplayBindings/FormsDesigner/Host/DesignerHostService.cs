@@ -2819,7 +2819,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
 			SyntaxFactory.ParseStatement($"{collectionExpression}.Add(this.{elementId});\n")
 		};
-		var updatedMethod = method.WithBody(method.Body!.AddStatements(statements));
+		var updatedMethod = WithStatementsAtEnd(method, statements);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
 		var field = (FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!;
@@ -2844,7 +2844,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"{collectionExpression}.Add(Me.{elementId})")
 		};
-		var updatedMethod = method.WithStatements(method.Statements.AddRange(statements));
+		var updatedMethod = WithStatementsAtEnd(method, statements);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == className);
 		var field = ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}");
@@ -3185,7 +3185,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var statement = SyntaxFactory.ExpressionStatement(
 			SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
 				SyntaxFactory.ParseExpression("this." + target), expression));
-		file.Text = root.ReplaceNode(method, method.WithBody(method.Body!.AddStatements(statement)))
+		file.Text = root.ReplaceNode(method, WithStatement(method, isRootComponent ? "" : elementId, statement))
 			.ToDesignerSourceText();
 	}
 
@@ -3207,7 +3207,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
 				&& ms.Identifier.ValueText == "InitializeComponent");
 		var statement = Vb.SyntaxFactory.ParseExecutableStatement($"Me.{target} = {expression}");
-		file.Text = root.ReplaceNode(method, method.WithStatements(method.Statements.Add(statement)))
+		file.Text = root.ReplaceNode(method, WithStatement(method, isRootComponent ? "" : elementId, statement))
 			.ToDesignerSourceText();
 	}
 
@@ -3277,7 +3277,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			} else {
 				var statement = Vb.SyntaxFactory.ParseExecutableStatement(
 					$"Me.{setter}({(isRootComponent ? "Me" : "Me." + elementId)}, {SerializeValueVisualBasic(value)})");
-				file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(vbMethod.Statements.Add(statement))).ToDesignerSourceText();
+				file.Text = vbRoot.ReplaceNode(vbMethod, WithStatement(vbMethod, isRootComponent ? "" : elementId, statement)).ToDesignerSourceText();
 			}
 			return;
 		}
@@ -3294,7 +3294,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			file.Text = root.ReplaceNode(old, SerializeValue(value).WithTriviaFrom(old)).ToFullString();
 		} else {
 			var statement = SyntaxFactory.ParseStatement($"this.{setter}({(isRootComponent ? "this" : "this." + elementId)}, {SerializeValue(value)});");
-			file.Text = root.ReplaceNode(method, method.WithBody(method.Body.AddStatements(statement))).ToDesignerSourceText();
+			file.Text = root.ReplaceNode(method, WithStatement(method, isRootComponent ? "" : elementId, statement)).ToDesignerSourceText();
 		}
 	}
 
@@ -3600,7 +3600,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n"),
 			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId}{CellArguments(cell)});\n")
 		};
-		var updatedMethod = method.WithBody(method.Body!.AddStatements(statements));
+		var updatedMethod = WithStatementsAtEnd(method, statements);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
 		var field = (FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!;
@@ -3629,7 +3629,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId}{CellArguments(cell)})")
 		};
-		var updatedMethod = method.WithStatements(method.Statements.AddRange(statements));
+		var updatedMethod = WithStatementsAtEnd(method, statements);
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == className);
 		var field = ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}");
@@ -3697,8 +3697,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
 				&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
 				&& ms.Identifier.ValueText == "InitializeComponent");
-			file.Text = vbRoot.ReplaceNode(vbInitialize, vbInitialize.WithStatements(vbInitialize.Statements.Add(
-				Vb.SyntaxFactory.ParseExecutableStatement($"Me.ClientSize = New System.Drawing.Size({width}, {height})"))))
+			file.Text = vbRoot.ReplaceNode(vbInitialize, WithStatement(vbInitialize, "",
+				Vb.SyntaxFactory.ParseExecutableStatement($"Me.ClientSize = New System.Drawing.Size({width}, {height})")))
 				.ToDesignerSourceText();
 			return;
 		}
@@ -3716,8 +3716,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 		var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
 			.First(item => item.Identifier.ValueText == "InitializeComponent");
-		file.Text = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(
-			SyntaxFactory.ParseStatement($"this.ClientSize = new System.Drawing.Size({width}, {height});\n"))))
+		file.Text = root.ReplaceNode(initialize, WithStatement(initialize, "",
+			SyntaxFactory.ParseStatement($"this.ClientSize = new System.Drawing.Size({width}, {height});\n")))
 			.ToDesignerSourceText();
 	}
 
@@ -3785,8 +3785,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var body = initialize.Body.RemoveNodes(oldStatements, SyntaxRemoveOptions.KeepNoTrivia)!;
 		var parentExpression = String.IsNullOrEmpty(parentId) || parentId == initialize.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.ValueText
 			? "this" : "this." + parentId;
-		body = body.AddStatements(SyntaxFactory.ParseStatement($"{parentExpression}.Controls.SetChildIndex(this.{elementId}, {childIndex});\n"));
-		file.Text = root.ReplaceNode(initialize, initialize.WithBody(body)).ToDesignerSourceText();
+		file.Text = root.ReplaceNode(initialize, WithStatementsAtEnd(initialize.WithBody(body),
+			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.SetChildIndex(this.{elementId}, {childIndex});\n"))).ToDesignerSourceText();
 	}
 
 	void RewriteZOrderVisualBasic(string parentId, string elementId, int childIndex)
@@ -3806,8 +3806,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var body = initialize.WithStatements(Vb.SyntaxFactory.List(initialize.Statements.Where(statement => !oldStatements.Contains(statement))));
 		var parentExpression = String.IsNullOrEmpty(parentId) || parentId == initialize.Ancestors().OfType<VbSyntax.ClassBlockSyntax>().First().BlockStatement.Identifier.ValueText
 			? "Me" : "Me." + parentId;
-		body = body.WithStatements(body.Statements.Add(Vb.SyntaxFactory.ParseExecutableStatement(
-			$"{parentExpression}.Controls.SetChildIndex(Me.{elementId}, {childIndex})")));
+		body = WithStatementsAtEnd(body, Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.SetChildIndex(Me.{elementId}, {childIndex})"));
 		file.Text = root.ReplaceNode(initialize, body).ToDesignerSourceText();
 	}
 

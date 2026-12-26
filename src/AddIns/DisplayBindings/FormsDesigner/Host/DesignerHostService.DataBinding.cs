@@ -180,7 +180,7 @@ sealed partial class DesignerHostService
 			} else {
 				var self = IsVisualBasic ? "Me." : "this.";
 				var statement = $"{self}{PropertyTarget(elementId, AddBinding, isRootComponent)}({(IsVisualBasic ? "New" : "new")} System.Windows.Forms.Binding({Expression(property)}, {Expression(source)}, {Expression(member)}, {Expression(true)}))";
-				changed = AppendStatement(root, statement).ToDesignerSourceText();
+				changed = AddStatement(root, isRootComponent ? "" : elementId, statement).ToDesignerSourceText();
 			}
 		}
 		file.Text = changed;
@@ -194,14 +194,14 @@ sealed partial class DesignerHostService
 		return CurrentState(baseVersion);
 	}
 
-	/// <summary>Adds a statement, written without its semicolon, at the end of InitializeComponent.</summary>
-	static SyntaxNode AppendStatement(SyntaxNode root, string statement)
+	/// <summary>Adds a statement, written without its semicolon, to the lines of the component.</summary>
+	SyntaxNode AddStatement(SyntaxNode root, string elementId, string statement)
 	{
 		if (root is VbSyntax.CompilationUnitSyntax) {
 			var vbMethod = root.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>().First(method => method.BlockStatement is VbSyntax.MethodStatementSyntax { Identifier.ValueText: "InitializeComponent" });
-			return root.ReplaceNode(vbMethod, vbMethod.WithStatements(vbMethod.Statements.Add(Vb.SyntaxFactory.ParseExecutableStatement(statement))));
+			return root.ReplaceNode(vbMethod, WithStatement(vbMethod, elementId, Vb.SyntaxFactory.ParseExecutableStatement(statement)));
 		}
 		var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(method => method.Identifier.ValueText == "InitializeComponent");
-		return root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(SyntaxFactory.ParseStatement(statement + ";"))));
+		return root.ReplaceNode(initialize, WithStatement(initialize, elementId, SyntaxFactory.ParseStatement(statement + ";")));
 	}
 }

@@ -134,9 +134,8 @@ sealed partial class DesignerHostService
 				} else
 					vbStatements.Add(statement);
 			}
-			vbStatements.Add(Vb.SyntaxFactory.ParseExecutableStatement(
-				$"{(parentId == rootName ? "Me" : "Me." + parentId)}.Controls.Add(Me.{elementId}{CellArguments(cell)})"));
-			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbStatements))).ToDesignerSourceText();
+			file.Text = vbRoot.ReplaceNode(vbMethod, WithStatementsAtEnd(vbMethod.WithStatements(Vb.SyntaxFactory.List(vbStatements)), Vb.SyntaxFactory.ParseExecutableStatement(
+				$"{(parentId == rootName ? "Me" : "Me." + parentId)}.Controls.Add(Me.{elementId}{CellArguments(cell)})"))).ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -151,7 +150,7 @@ sealed partial class DesignerHostService
 			} else
 				statements.Add(statement);
 		}
-		statements.Add(SyntaxFactory.ParseStatement($"{(parentId == rootName ? "this" : "this." + parentId)}.Controls.Add(this.{elementId}{CellArguments(cell)});\n"));
-		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements)))).ToDesignerSourceText();
+		file.Text = root.ReplaceNode(method, WithStatementsAtEnd(method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements))),
+			SyntaxFactory.ParseStatement($"{(parentId == rootName ? "this" : "this." + parentId)}.Controls.Add(this.{elementId}{CellArguments(cell)});\n"))).ToDesignerSourceText();
 	}
 }
