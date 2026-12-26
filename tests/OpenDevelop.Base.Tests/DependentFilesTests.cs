@@ -71,4 +71,35 @@ public class DependentFilesTests
 		Assert.Empty(alone.Metadata);
 		Assert.Empty(left.Metadata);
 	}
+
+	[Theory]
+	[InlineData("New.fs", "New.fs Lib/A.fs Lib/B.fs Program.fs")]
+	[InlineData("Lib/New.fs", "Lib/New.fs Lib/A.fs Lib/B.fs Program.fs")]
+	[InlineData("Last/New.fs", "Last/New.fs Lib/A.fs Lib/B.fs Program.fs")]
+	public void AnAddedFSharpFileGoesAboveTheFilesOfItsFolder(string added, string expected)
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		var root = ProjectRootElement.Create(new ProjectCollection());
+		var group = root.AddItemGroup();
+		foreach (string file in new[] { "Lib/A.fs", "Lib/B.fs", "Program.fs", added })
+			group.AppendChild(root.CreateItemElement("Compile", file));
+
+		MSBuildBasedProject.PlaceAddedFiles(root, directory, [Path.Combine(directory, added)]);
+
+		Assert.Equal(expected, string.Join(" ", root.Items.Select(item => item.Include)));
+	}
+
+	[Fact]
+	public void AnAddedFSharpFileLeavesTheFilesOfOtherFoldersAbove()
+	{
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+		var root = ProjectRootElement.Create(new ProjectCollection());
+		var group = root.AddItemGroup();
+		foreach (string file in new[] { "Lib/A.fs", "Zoo/B.fs", "Zoo/M.fs", "Zoo/N.fs", "Zoo/P.fs", "Program.fs" })
+			group.AppendChild(root.CreateItemElement("Compile", file));
+
+		MSBuildBasedProject.PlaceAddedFiles(root, directory, [Path.Combine(directory, "Zoo", "N.fs"), Path.Combine(directory, "Zoo", "M.fs")]);
+
+		Assert.Equal("Lib/A.fs Zoo/N.fs Zoo/M.fs Zoo/B.fs Zoo/P.fs Program.fs", string.Join(" ", root.Items.Select(item => item.Include)));
+	}
 }

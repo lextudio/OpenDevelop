@@ -1659,6 +1659,35 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// Where the order of the files is that of compiling, new ones go above the first file of their folder, as Visual Studio puts
+		/// them, or of the folder around it when it has none. MSBuild has sorted them in by name.
+		/// </summary>
+		public void PlaceAddedFiles(IReadOnlyList<string> files)
+		{
+			PerformUpdateOnProjectFile(() => PlaceAddedFiles(projectFile, Directory, files));
+		}
+
+		internal static void PlaceAddedFiles(ProjectRootElement root, string directory, IReadOnlyList<string> files)
+		{
+			var items = root.Items.Where(item => item.ItemType == ItemType.Compile.ItemName && item.Include.Length > 0 && item.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
+				.Select(item => (Element: item, Path: Path.GetFullPath(Path.Combine(directory, MSBuild.ProjectCollection.Unescape(item.Include).Replace('\\', Path.DirectorySeparatorChar))))).ToList();
+			var added = files.SelectMany(file => items.Where(item => FileUtility.IsEqualFileName(item.Path, file))).Select(item => item.Element).ToList();
+			items.RemoveAll(item => added.Contains(item.Element));
+			ProjectItemElement first = null;
+			for (string folder = files.Select(Path.GetDirectoryName).MinBy(path => path.Length); first == null && folder != null && FileUtility.IsBaseDirectory(directory, folder); folder = Path.GetDirectoryName(folder))
+				first = items.FirstOrDefault(item => FileUtility.IsBaseDirectory(folder, item.Path)).Element;
+			if (first == null)
+				return;
+			foreach (var item in added) {
+				var group = item.Parent;
+				group.RemoveChild(item);
+				first.Parent.InsertBeforeChild(item, first);
+				if (group.Count == 0)
+					group.Parent.RemoveChild(group);
+			}
+		}
+
 		const string SharedImportLabel = "Shared";
 
 		/// <summary>The full paths of the .projitems files of the shared projects this project references.</summary>

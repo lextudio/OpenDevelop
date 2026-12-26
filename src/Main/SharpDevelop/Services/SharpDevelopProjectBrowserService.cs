@@ -107,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				: GetFreePaths(targetDirectory, sourcePath, GetDependentFiles(sourcePath));
 			var newName = Path.GetFileName(moves[0].NewPath);
 			NewFile[] files = source == target ? [] : isDirectory
-				? Directory.GetFiles(sourcePath, "*", SearchOption.AllDirectories).Where(path => source == null || source.FindFile(FileName.Create(path)) != null)
+				? GetFilesInOrder(sourcePath).Where(path => source == null || source.FindFile(FileName.Create(path)) != null)
 					.Select(path => DescribeAt(path, Path.Combine(moves[0].NewPath, Path.GetRelativePath(sourcePath, path)), source?.FindFile(FileName.Create(path))?.DependentUpon)).ToArray()
 				: moves.Select((move, index) => DescribeAt(move.OldPath, move.NewPath, index == 0 ? null : newName)).ToArray();
 
@@ -245,6 +245,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public string ImportExistingFolder(string targetDirectory, string sourceDirectory)
 		{
 			var destination = ResolveUniquePath(targetDirectory, Path.GetFileName(sourceDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), extension: null, isDirectory: true);
+			var files = GetFilesInOrder(sourceDirectory).Select(path => Path.GetRelativePath(sourceDirectory, path)).ToArray();
 			CheckCanSave(FindProjectOfFolder(targetDirectory), [sourceDirectory]);
 			try {
 				CopyDirectoryRecursive(sourceDirectory, destination);
@@ -253,8 +254,17 @@ namespace ICSharpCode.SharpDevelop.Services
 					Directory.Delete(destination, recursive: true);
 				throw;
 			}
-			AddFilesToOwningProject(Directory.GetFiles(destination, "*", SearchOption.AllDirectories).Select(path => new NewFile(path)));
+			AddFilesToOwningProject(files.Select(path => new NewFile(Path.Combine(destination, path))));
 			return destination;
+		}
+
+		/// <summary>The files of a folder and its subfolders, those of a project in the project's order, which is that of compiling for F#.</summary>
+		private static IEnumerable<string> GetFilesInOrder(string directory)
+		{
+			var order = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+			foreach (var item in FindProjectOfFolder(directory)?.Items.CreateSnapshot().OfType<FileProjectItem>() ?? [])
+				order.TryAdd(item.FileName, order.Count);
+			return Directory.GetFiles(directory, "*", SearchOption.AllDirectories).OrderBy(path => order.GetValueOrDefault(FileName.Create(path), int.MaxValue));
 		}
 
 		public string RenameItem(string sourcePath, bool isDirectory, string newName)
@@ -458,18 +468,22 @@ namespace ICSharpCode.SharpDevelop.Services
 			// The wildcards of an SDK-style project find new files by themselves: naming one again would include it twice.
 			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
 				sdkProject.PerformUpdateOnProjectFile(() => { });
+			var added = new List<string>();
 			foreach (var file in files) {
 				var path = file.Path;
 				if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
 					continue;
 				// By FileName, which makes the path relative to the project.
-				var newItem = new FileProjectItem(project, file.ItemType ?? ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) };
+				var newItem = new FileProjectItem(project, file.ItemType ?? GetItemType(project, path)) { FileName = FileName.Create(path) };
 				foreach (var (name, value) in file.Metadata ?? [])
 					newItem.SetEvaluatedMetadata(name, value);
 				if (file.DependentUpon != null)
 					newItem.DependentUpon = file.DependentUpon;
 				project.Items.Add(newItem);
+				added.Add(path);
 			}
+			if (project is MSBuildBasedProject { Language: "F#" } orderedProject && added.Count > 0)
+				orderedProject.PlaceAddedFiles(added);
 			SaveChanges([project]);
 		}
 
@@ -488,9 +502,10 @@ namespace ICSharpCode.SharpDevelop.Services
 				MessageBus.Send(typeof(SharpDevelopProjectBrowserService), new ProjectFilesChangedMessageEventArgs(projects));
 		}
 
-		private static ItemType ResolveItemTypeForExtension(string extension)
+		private static ItemType GetItemType(IProject project, string path)
 		{
-			return extension.ToLowerInvariant() switch {
+			var itemType = project.GetDefaultItemType(path);
+			return itemType != ItemType.None ? itemType : Path.GetExtension(path).ToLowerInvariant() switch {
 				".cs" or ".vb" => ItemType.Compile,
 				".xaml" => ItemType.Page,
 				".resx" => ItemType.EmbeddedResource,
