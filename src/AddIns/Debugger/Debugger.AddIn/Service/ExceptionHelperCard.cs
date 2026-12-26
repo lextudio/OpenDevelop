@@ -126,7 +126,8 @@ namespace Debugger.AddIn.Service
 				popup.PlacementTarget = SD.Workbench?.MainWindow;
 				var editor = SD.GetActiveViewContentService<ITextEditor>();
 				var ui = editor?.GetService(typeof(IEditorUIService)) as IEditorUIService;
-				if (ui != null && line > 0) {
+				// The file of the symbols may be gone, or shorter by now: then another one is in front, or none.
+				if (ui != null && line > 0 && line <= editor.Document.LineCount) {
 					Point at = ui.GetScreenPosition(line, Math.Max(1, column));
 					popup.Placement = PlacementMode.AbsolutePoint;
 					popup.HorizontalOffset = at.X;
