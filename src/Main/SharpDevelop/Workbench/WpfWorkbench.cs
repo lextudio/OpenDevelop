@@ -91,6 +91,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		public WpfWorkbench()
 		{
+			WindowsTitleBar.Connect();
 			// Integration-test runs (OpenDevelopAppFixture sets OD_TEST_MODE=1) must not steal
 			// focus from the user's active app: ShowActivated=false keeps the window fully
 			// rendered and the DevFlow agent fully functional, but never activates it on macOS.
