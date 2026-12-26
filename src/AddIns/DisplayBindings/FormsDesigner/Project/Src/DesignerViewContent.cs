@@ -2754,10 +2754,9 @@ namespace ICSharpCode.FormsDesigner
 				var fixedNames = new HashSet<string>(descriptors.Select(item => item.Name), StringComparer.Ordinal);
 				var rows = owner.WithSettings(name, remoteProperties).ToList();
 				// "FlatAppearance.BorderSize" is a row below "FlatAppearance".
-				var parts = rows.Where(item => item.Name.Contains('.')).ToLookup(item => item.Name.Substring(0, item.Name.IndexOf('.')), StringComparer.Ordinal);
+				var parts = rows.Where(item => item.Name.Contains('.')).ToList();
 				foreach (var property in rows.Where(item => !fixedNames.Contains(item.Name) && !item.Name.Contains('.')))
-					descriptors.Add(parts.Contains(property.Name) ? new RemotePartDescriptor(owner, name, property, parts[property.Name])
-						: DescriptorOf(owner, name, property));
+					descriptors.Add(DescriptorOf(owner, name, property, parts));
 				if (remoteProperties.Any(item => item.Name == LocalizableProperty))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, owner.DescribeLanguage()));
 				return new PropertyDescriptorCollection(descriptors.ToArray(), true);
@@ -2775,12 +2774,15 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		static RemotePropertyDescriptor DescriptorOf(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
-			=> IsColor(property) ? new RemoteColorDescriptor(owner, componentName, property) : new RemotePropertyDescriptor(owner, componentName, property);
+		/// <param name="parts">The rows of the component that stand below others.</param>
+		static PropertyDescriptor DescriptorOf(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property, List<DesignerPropertyInfo> parts)
+			=> parts.Where(item => item.Name.StartsWith(property.Name + ".", StringComparison.Ordinal)).ToList() is { Count: > 0 } own
+				? new RemotePartDescriptor(owner, componentName, property, own)
+				: IsColor(property) ? new RemoteColorDescriptor(owner, componentName, property) : new RemotePropertyDescriptor(owner, componentName, property);
 
 		/// <summary>The row of an object that a component has, such as the FlatAppearance of a button. It opens to the rows of that object.</summary>
-		sealed class RemotePartDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, IEnumerable<DesignerPropertyInfo> properties)
-			: PropertyDescriptor(part.Name, new Attribute[] { new CategoryAttribute(part.Category), new DescriptionAttribute(part.Description ?? ""), new ReadOnlyAttribute(true),
+		sealed class RemotePartDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, List<DesignerPropertyInfo> properties)
+			: PropertyDescriptor(part.Name.Substring(part.Name.LastIndexOf('.') + 1), new Attribute[] { new CategoryAttribute(part.Category), new DescriptionAttribute(part.Description ?? ""), new ReadOnlyAttribute(true),
 				new Xceed.Wpf.Toolkit.PropertyGrid.Attributes.ExpandableObjectAttribute() })
 		{
 			readonly RemotePartProxy value = new(owner, componentName, part, properties);
@@ -2804,10 +2806,11 @@ namespace ICSharpCode.FormsDesigner
 			readonly DesignerPropertyInfo part;
 			readonly PropertyDescriptorCollection descriptors;
 
-			public RemotePartProxy(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, IEnumerable<DesignerPropertyInfo> properties)
+			public RemotePartProxy(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo part, List<DesignerPropertyInfo> properties)
 			{
 				(this.owner, this.componentName, this.part) = (owner, componentName, part);
-				descriptors = new PropertyDescriptorCollection(properties.Select(property => (PropertyDescriptor)DescriptorOf(owner, componentName, property)).ToArray(), true);
+				descriptors = new PropertyDescriptorCollection(properties.Where(property => property.Name.LastIndexOf('.') == part.Name.Length)
+					.Select(property => DescriptorOf(owner, componentName, property, properties)).ToArray(), true);
 			}
 
 			public override PropertyDescriptorCollection GetProperties() => descriptors;
@@ -2886,7 +2889,7 @@ namespace ICSharpCode.FormsDesigner
 
 			public RemotePropertyDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
 				// The grid binds to the name, which a "." would make a path.
-				: base(property.Name.Substring(property.Name.IndexOf('.') + 1), CreateAttributes(owner, property))
+				: base(property.Name.Substring(property.Name.LastIndexOf('.') + 1), CreateAttributes(owner, property))
 			{
 				this.owner = owner;
 				this.componentName = componentName;

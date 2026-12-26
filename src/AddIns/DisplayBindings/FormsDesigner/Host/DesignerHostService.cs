@@ -3205,7 +3205,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
 			?? current.Files.First();
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-		var target = PropertyTarget(elementId, propertyName, isRootComponent);
+		var style = CellStyleInCode(elementId, propertyName, isRootComponent, root);
+		var target = style == null ? PropertyTarget(elementId, propertyName, isRootComponent) : NormalizeTarget(style);
 		var assignment = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
 			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target);
 		var expression = SerializeValue(value);
@@ -3217,8 +3218,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.First(item => item.Identifier.ValueText == "InitializeComponent");
 		var statement = SyntaxFactory.ExpressionStatement(
 			SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
-				SyntaxFactory.ParseExpression("this." + target), expression));
-		file.Text = root.ReplaceNode(method, WithStatement(method, isRootComponent ? "" : elementId, statement))
+				SyntaxFactory.ParseExpression(style ?? "this." + target), expression));
+		file.Text = root.ReplaceNode(method, WithStatement(method, style != null ? target : isRootComponent ? "" : elementId, statement))
 			.ToDesignerSourceText();
 	}
 
@@ -3227,7 +3228,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
 			?? current.Files.First();
 		var root = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-		var target = PropertyTarget(elementId, propertyName, isRootComponent);
+		var style = CellStyleInCode(elementId, propertyName, isRootComponent, root);
+		var target = style == null ? PropertyTarget(elementId, propertyName, isRootComponent) : NormalizeTarget(style);
 		var assignment = root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
 			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target);
 		var expression = SerializeValueVisualBasic(value);
@@ -3239,9 +3241,26 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
 				&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
 				&& ms.Identifier.ValueText == "InitializeComponent");
-		var statement = Vb.SyntaxFactory.ParseExecutableStatement($"Me.{target} = {expression}");
-		file.Text = root.ReplaceNode(method, WithStatement(method, isRootComponent ? "" : elementId, statement))
+		var statement = Vb.SyntaxFactory.ParseExecutableStatement($"{style ?? "Me." + target} = {expression}");
+		file.Text = root.ReplaceNode(method, WithStatement(method, style != null ? target : isRootComponent ? "" : elementId, statement))
 			.ToDesignerSourceText();
+	}
+
+	/// <summary>How the code names a property of a style of cells that it makes in a variable and then gives to the grid, as Visual Studio
+	/// writes it: "dataGridViewCellStyle1.BackColor" for DefaultCellStyle.BackColor of grid1. Null when the property has its own name.</summary>
+	string? CellStyleInCode(string elementId, string propertyName, bool isRootComponent, SyntaxNode root)
+	{
+		var dot = propertyName.LastIndexOf('.');
+		if (dot < 0 || (isRootComponent ? GetHost().RootComponent : DesignedComponents.Find(GetHost(), elementId)) is not { } component
+			|| FindProperty(component, propertyName) is not PartProperty { CellStyle: not null }) return null;
+		var target = PropertyTarget(elementId, propertyName[..dot], isRootComponent);
+		SyntaxNode? given = IsVisualBasic
+			? root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>().LastOrDefault(item => NameComparer.Equals(NormalizeTarget(item.Left.ToString()), target))?.Right
+			: root.DescendantNodes().OfType<AssignmentExpressionSyntax>().LastOrDefault(item => NormalizeTarget(item.Left.ToString()) == target)?.Right;
+		if (given == null) return null;
+		var name = given.ToString();
+		return NormalizeTarget(name).All(character => character == '_' || Char.IsLetterOrDigit(character)) ? name + propertyName[dot..]
+			: throw new InvalidOperationException($"The code gives {target} the value of an expression, so its properties can only be changed there.");
 	}
 
 	/// <summary>A component's properties and the names that the IDE knows them by: two ToolTips on a form both give a property called
@@ -3363,12 +3382,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var target = PropertyTarget(elementId, propertyName, isRootComponent);
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
+			if (CellStyleInCode(elementId, propertyName, isRootComponent, vbRoot) is { } vbStyle) target = NormalizeTarget(vbStyle);
 			var vbStatements = vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
 				.Where(statement => NormalizeTarget(statement.Left.ToString()) == target).ToArray();
 			file.Text = vbRoot.RemoveNodes(vbStatements, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
+		if (CellStyleInCode(elementId, propertyName, isRootComponent, root) is { } style) target = NormalizeTarget(style);
 		var statements = root.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(statement =>
 			statement.Expression is AssignmentExpressionSyntax assignment
 			&& assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -4629,15 +4650,27 @@ sealed partial class DesignerHostService : IDesignerChildService
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(CurrentDesignerFile().Text).GetRoot();
 			foreach (var assignment in vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>())
 				targets.Add(NormalizeTarget(assignment.Left.ToString()));
+			AddCellStyles(vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>().Select(assignment => (assignment.Left.ToString(), assignment.Right.ToString())));
 			targets.UnionWith(vbRoot.DescendantNodes().OfType<VbSyntax.InvocationExpressionSyntax>().Select(ExtenderCallKey).OfType<string>());
 		} else {
 			var root = CSharpSyntaxTree.ParseText(CurrentDesignerFile().Text).GetCompilationUnitRoot();
 			foreach (var assignment in root.DescendantNodes().OfType<AssignmentExpressionSyntax>())
 				if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
 					targets.Add(NormalizeTarget(assignment.Left.ToString()));
+			AddCellStyles(root.DescendantNodes().OfType<AssignmentExpressionSyntax>().Select(assignment => (assignment.Left.ToString(), assignment.Right.ToString())));
 			targets.UnionWith(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Select(ExtenderCallKey).OfType<string>());
 		}
 		return targets;
+
+		// What is set in a variable is set in each property that gets it.
+		void AddCellStyles(IEnumerable<(string Left, string Right)> assignments)
+		{
+			foreach (var (left, right) in assignments.Where(item => item.Left.EndsWith("CellStyle", NameComparison)).ToList()) {
+				var style = NormalizeTarget(right) + ".";
+				foreach (var set in targets.Where(item => item.StartsWith(style, NameComparison)).ToList())
+					targets.Add(NormalizeTarget(left) + set[(style.Length - 1)..]);
+			}
+		}
 	}
 
 	List<DesignerPropertyInfo> DescribeProperties(IComponent component, HashSet<string> assignedTargets, bool isRootComponent,

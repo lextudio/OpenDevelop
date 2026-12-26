@@ -216,7 +216,9 @@ namespace ICSharpCode.FormsDesigner.Services
 			// Copy/paste is another generic scalar-edit path. Keep its eligibility on the same protocol boundary as the Properties
 			// pad, so that an opaque/read-only value from a host that omitted IsReadOnly cannot be copied and later submitted as text.
 			if (!property.ShouldSerialize || DesignerPropertySemantics.IsReadOnly(property) || property.IsNull
-				|| property.Name is "Name" or "Location" or "Size" or "Bounds" or "Parent") return false;
+				|| property.Name is "Name" or "Location" or "Size" or "Bounds" or "Parent"
+				// CopiedCode takes the styles of cells, with the variables that they are made in.
+				|| property.Name.Contains("CellStyle.", StringComparison.Ordinal)) return false;
 			return property.IsEnum || property.Name == "DataSource" || property.TypeName is "System.String" or "System.Boolean" or "System.Char"
 				or "System.Byte" or "System.SByte" or "System.Int16" or "System.UInt16"
 				or "System.Int32" or "System.UInt32" or "System.Int64" or "System.UInt64"
