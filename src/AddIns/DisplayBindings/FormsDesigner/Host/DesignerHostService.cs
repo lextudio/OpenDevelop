@@ -2251,6 +2251,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Control control;
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
 			control = (Control)CreateComponent(host, type, elementId);
+			if (ShowsItsText(control) && control.Text.Length == 0) control.Text = elementId;
 			if (control.Width <= 0 || control.Height <= 0)
 				control.Size = type == typeof(NumericUpDown) ? new Size(120, 20) : new Size(75, 23);
 			if (dropTarget?.ConstrainToContainer == true) {
@@ -2267,8 +2268,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (parent is TableLayoutPanel or FlowLayoutPanel)
 			(x, y) = (control.Left, control.Top); // the panel has put it into its place
 		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height, cell);
+		if (ShowsItsText(control) && control.Text == elementId) RewriteProperty(elementId, "Text", elementId);
 		return CurrentState(baseVersion);
 	}
+
+	/// <summary>Whether a new control gets its name as its text, as in Visual Studio: buttons and those whose main property is Text, but none
+	/// that the user types in.</summary>
+	static bool ShowsItsText(Control control) => control is ButtonBase
+		|| control is not (TextBoxBase or ListControl or UpDownBase) && TypeDescriptor.GetDefaultProperty(control) is { Name: "Text", IsReadOnly: false, IsBrowsable: true };
 
 	/// <summary>Says why a constructor failed, which the reflection hides behind an exception of its own.</summary>
 	static IComponent CreateComponent(IDesignerHost host, Type type, string elementId)

@@ -3160,6 +3160,10 @@ namespace ICSharpCode.FormsDesigner
 					}
 					added.Add(item.Name);
 					if (isTop) pasted.Add(name);
+					// A new button has its name as its text; the copied one may have none.
+					if (item.Properties.All(property => property.Name != "Text") && latest.Components.First(component => component.Name == name)
+						.Properties.Any(property => property.Name == "Text" && property.Value == name))
+						latest = Accepted(await client.ResetPropertyAsync(remoteDocumentVersion, name, "Text", System.Threading.CancellationToken.None));
 					foreach (var property in item.Properties.Where(property => CopiedComponents.DataOrder(property.Name) == null))
 						await SetAsync(name, property.Name, property.Value);
 				}

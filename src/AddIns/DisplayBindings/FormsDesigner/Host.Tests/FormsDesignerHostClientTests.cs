@@ -2796,7 +2796,9 @@ public sealed class FormsDesignerHostClientTests
 		var renamedSource = DesignerText(await client.FlushAsync(7, timeout.Token));
 		Assert.Contains("renamedButton = new System.Windows.Forms.Button();", renamedSource, StringComparison.Ordinal);
 		Assert.Contains("renamedButton.Name = \"renamedButton\";", renamedSource, StringComparison.Ordinal);
-		Assert.DoesNotContain("renameMe", renamedSource, StringComparison.Ordinal);
+		// Its text is the user's, also when it is still the first name.
+		Assert.Contains("renamedButton.Text = \"renameMe\";", renamedSource, StringComparison.Ordinal);
+		Assert.Single(renamedSource.Split('\n'), line => line.Contains("renameMe", StringComparison.Ordinal));
 		var sentBack = await client.SetZOrderAsync(7, "button1", false, timeout.Token);
 		Assert.True(sentBack.Accepted);
 		Assert.Contains("Controls.SetChildIndex(button1,", DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
