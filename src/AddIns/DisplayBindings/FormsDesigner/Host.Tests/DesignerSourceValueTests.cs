@@ -103,6 +103,28 @@ public sealed class DesignerSourceValueTests
 		Assert.True(height > 60, $"{height}");
 	}
 
+	/// <summary>Other casts of Visual Basic, names from the root of all namespaces, and the line break of the system.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task CastsAndLineBreaks_AreLoaded(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var state = await client.OpenAsync(vb ? Snapshot(true,
+			"button1.Anchor = DirectCast((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)",
+			"button1.Text = \"a\" & Environment.NewLine & \"b\" & Global.System.Environment.NewLine",
+			"column1 = TryCast(New Global.System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)",
+			"column1.Text = TryCast(\"c\", String)")
+			: Snapshot(false,
+			"button1.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right",
+			"button1.Text = \"a\" + Environment.NewLine + \"b\" + global::System.Environment.NewLine",
+			"column1 = new System.Windows.Forms.ColumnHeader()",
+			"column1.Text = \"c\""), timeout.Token);
+
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal(("Bottom, Right", "a" + Environment.NewLine + "b" + Environment.NewLine, "c"),
+			(Value(state, "button1", "Anchor"), Value(state, "button1", "Text"), Value(state, "column1", "Text")));
+	}
+
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheStatementsOfVisualStudio_AreLoaded(bool vb)
 	{

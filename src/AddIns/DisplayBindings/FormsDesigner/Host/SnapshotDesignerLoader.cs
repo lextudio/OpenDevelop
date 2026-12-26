@@ -518,7 +518,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 			origin = new ResourceOrigin(given.FileName, expression.ToString());
 			return true;
 		}
-		if (expression is VbSyntax.CTypeExpressionSyntax cast)
+		if (expression is VbSyntax.CastExpressionSyntax cast)
 			return TryGetResourceOrigin(cast.Expression, out origin);
 		if (expression is VbSyntax.ParenthesizedExpressionSyntax parenthesized)
 			return TryGetResourceOrigin(parenthesized.Expression, out origin);
@@ -574,7 +574,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		VbSyntax.MemberAccessExpressionSyntax access when access.Expression is VbSyntax.MeExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
 		VbSyntax.MemberAccessExpressionSyntax access => TryGetProjectValue(access, out var given) ? given.Value : VisualBasicCharacters(access) ?? EvaluateMemberVisualBasic(access),
 		VbSyntax.ObjectCreationExpressionSyntax creation => CreateValueVisualBasic(creation),
-		VbSyntax.CTypeExpressionSyntax cast => Cast(EvaluateVisualBasic(cast.Expression), cast.Type.ToString()),
+		// CType, DirectCast and TryCast.
+		VbSyntax.CastExpressionSyntax cast => Cast(EvaluateVisualBasic(cast.Expression), cast.Type.ToString()),
 		VbSyntax.BinaryExpressionSyntax binary when binary.IsKind(Vb.SyntaxKind.OrExpression) || binary.IsKind(Vb.SyntaxKind.ConcatenateExpression) || binary.IsKind(Vb.SyntaxKind.AddExpression)
 			=> Combine(EvaluateVisualBasic(binary.Left), EvaluateVisualBasic(binary.Right)),
 		VbSyntax.ParenthesizedExpressionSyntax parenthesized => EvaluateVisualBasic(parenthesized.Expression),
@@ -927,6 +928,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	internal Type? ResolveType(string name)
 	{
 		name = name.Replace("global::", "", StringComparison.Ordinal);
+		if (IsVisualBasic && name.StartsWith("Global.", StringComparison.Ordinal)) name = name["Global.".Length..];
 		if (typeAliases.TryGetValue(name, out var alias)) return alias;
 		var fullName = name.Contains('.') ? name : "System.Windows.Forms." + name;
 		return projectTypeResolver(fullName) ?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(fullName, false)).FirstOrDefault(t => t != null)
@@ -946,6 +948,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		["int"] = typeof(int), ["Integer"] = typeof(int), ["long"] = typeof(long), ["Long"] = typeof(long),
 		["float"] = typeof(float), ["Single"] = typeof(float), ["double"] = typeof(double), ["Double"] = typeof(double),
 		["decimal"] = typeof(decimal), ["Decimal"] = typeof(decimal), ["char"] = typeof(char), ["Char"] = typeof(char),
+		["Environment"] = typeof(Environment),
 		["Form"] = typeof(Form), ["Button"] = typeof(Button), ["Label"] = typeof(Label),
 		["Panel"] = typeof(Panel), ["TextBox"] = typeof(TextBox),
 		["System.Drawing.Point"] = typeof(System.Drawing.Point), ["Point"] = typeof(System.Drawing.Point),
