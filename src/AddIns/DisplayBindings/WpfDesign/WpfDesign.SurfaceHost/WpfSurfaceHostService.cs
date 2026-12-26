@@ -1088,7 +1088,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						property.SetValue(value.Trim());
 					}
 					// A C# expression ({Count + 1}, {= Foo}) is written as the attribute text as typed, not converted to the property's type.
-					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(value))
+					// Without C# expressions in the project it is a text, for example {hello}, that the conversion below writes with the {} escape.
+					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value) && !IsBracedText(item, value) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(value))
 						property.SetValue(new ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.Text(value.Trim()));
 					// {Binding Name}, as typed into a XAML file. As text it would be shown with its braces.
 					else if (simpleBinding.Match(value) is { Success: true } binding && property.DependencyProperty != null)
@@ -1108,6 +1109,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		/// <summary>Whether a value in braces is neither a C# expression of this project nor a markup extension that the document knows.</summary>
+		bool IsBracedText(DesignItem item, string value)
+		{
+			if (current?.ParserSettings.TypeFinder is not { CSharpExpressions: false } types || item is not XamlDesignItem xamlItem)
+				return false;
+			var name = System.Text.RegularExpressions.Regex.Match(value, @"^\s*\{\s*(\w+)").Groups[1].Value;
+			var xmlNamespace = xamlItem.XamlObject.XmlElement.GetNamespaceOfPrefix("");
+			return name.Length == 0 || !new[] { name + "Extension", name }.Any(type => typeof(System.Windows.Markup.MarkupExtension).IsAssignableFrom(types.GetType(xmlNamespace, type)));
+		}
 
 		static readonly System.Text.RegularExpressions.Regex simpleBinding = new(@"^\s*\{Binding(?:\s+(?:Path=)?([\w.\[\]()]+))?\s*\}\s*$");
 
@@ -2561,13 +2572,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var state = NewState(baseVersion);
 				if (!pathToItem.TryGetValue(targetId ?? "", out var target) || current?.RootItem is not XamlDesignItem rootItem)
 					return NotFound(state, "Paste target not found: " + targetId);
-				var usedNames = new HashSet<string>(pathToItem.Values.Select(item => item.Name).Where(name => !string.IsNullOrEmpty(name))!, StringComparer.Ordinal);
 				var pasted = new List<DesignItem>();
 				try
 				{
-					foreach (var snippet in (snippets ?? Array.Empty<string>()).Where(text => !string.IsNullOrWhiteSpace(text)))
+					foreach (var snippet in PastedNames.MakeUnique((snippets ?? Array.Empty<string>()).Where(text => !string.IsNullOrWhiteSpace(text)), UsedNames(rootItem)))
 					{
-						var obj = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, UniqueNames(snippet, usedNames), current.ParserSettings);
+						var obj = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, snippet, current.ParserSettings);
 						if (obj != null && ((XamlComponentService)target.Services.Component).RegisterXamlComponentRecursive(obj) is { } registered)
 							pasted.Add(registered);
 					}
@@ -2711,13 +2721,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				error = "The document is not loaded.";
 				return null;
 			}
-			var usedNames = new HashSet<string>(pathToItem.Values.Select(item => item.Name).Where(name => !string.IsNullOrEmpty(name))!, StringComparer.Ordinal);
 			var pasted = new List<DesignItem>();
 			try
 			{
-				foreach (var snippet in (snippets ?? Array.Empty<string>()).Where(text => !string.IsNullOrWhiteSpace(text)))
+				foreach (var snippet in PastedNames.MakeUnique((snippets ?? Array.Empty<string>()).Where(text => !string.IsNullOrWhiteSpace(text)), UsedNames(rootItem)))
 				{
-					var obj = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, UniqueNames(snippet, usedNames), current.ParserSettings);
+					var obj = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, snippet, current.ParserSettings);
 					if (obj != null && ((XamlComponentService)container.Services.Component).RegisterXamlComponentRecursive(obj) is { } registered)
 						pasted.Add(registered);
 				}
@@ -2758,23 +2767,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return items.Count == 1 && !content.IsSet && content.ReturnType != null && content.ReturnType.IsInstanceOfType(items[0].Component);
 		}
 
-		/// <summary>Renames every <c>x:Name</c>/<c>Name</c> in a snippet that the document (or an
-		/// earlier pasted snippet) already uses: <c>button1</c> becomes <c>button2</c>, <c>ok</c>
-		/// becomes <c>ok1</c>.</summary>
-		static string UniqueNames(string snippet, HashSet<string> usedNames)
-			// Only a real x:Name or Name attribute: not preceded by '.', ':' or a name character, so
-			// an attached AutomationProperties.Name or a d:Name keeps its value. Either quote.
-			=> System.Text.RegularExpressions.Regex.Replace(snippet, "(?<![\\w.:])(?<attr>(?:x:)?Name\\s*=\\s*)(?<quote>[\"'])(?<name>[^\"']+)\\k<quote>", match => {
-				var name = match.Groups["name"].Value;
-				if (usedNames.Add(name))
-					return match.Value;
-				var stem = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-				var suffix = 1;
-				while (!usedNames.Add(stem + suffix))
-					suffix++;
-				var quote = match.Groups["quote"].Value;
-				return match.Groups["attr"].Value + quote + stem + suffix + quote;
-			});
+		/// <summary>The names in the document, also of what is no element, such as a named transform or storyboard.</summary>
+		HashSet<string> UsedNames(XamlDesignItem rootItem)
+			=> pathToItem.Values.Select(item => item.Name).Where(name => !string.IsNullOrEmpty(name))
+				.Concat(PastedNames.Declared(rootItem.XamlObject.XmlElement.OuterXml)).ToHashSet(StringComparer.Ordinal)!;
 
 		/// <summary>Moves elements into a container, as dragging them in the in-process Outline did
 		/// (<c>OutlineNodeBase.Insert</c>): into the container's content property - a collection
@@ -2891,10 +2887,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				DesignItem? clone;
 				try
 				{
-					var usedNames = new HashSet<string>(pathToItem.Values.Select(item => item.Name).Where(name => !string.IsNullOrEmpty(name))!, StringComparer.Ordinal);
 					var snippet = ICSharpCode.WpfDesign.XamlDom.XamlStaticTools.GetXaml(sourceItem.XamlObject);
 					var parsed = current?.RootItem is XamlDesignItem rootItem
-						? ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, UniqueNames(snippet, usedNames), current.ParserSettings)
+						? ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(rootItem.XamlObject, PastedNames.MakeUnique(new[] { snippet }, UsedNames(rootItem))[0], current.ParserSettings)
 						: null;
 					clone = parsed == null ? null : ((XamlComponentService)target.Services.Component).RegisterXamlComponentRecursive(parsed);
 				}
