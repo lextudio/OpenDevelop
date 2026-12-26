@@ -5104,7 +5104,13 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
     <value>Progetto esistente...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nuova cartella della soluzione...</value>
+    <value>Nuova cartella della soluzione</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nuova cartella</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Impossibile creare la cartella della soluzione.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Elemento esistente...</value>

@@ -5097,7 +5097,13 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
     <value>Var Olan Proje...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Yeni Çözüm Klasörü...</value>
+    <value>Yeni Çözüm Klasörü</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Yeni klasör</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Çözüm klasörü oluşturulamadı.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Var Olan Öğe...</value>

@@ -5093,7 +5093,13 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
     <value>Bestaand project...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nieuwe oplossingsmap...</value>
+    <value>Nieuwe oplossingsmap</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nieuwe map</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>De oplossingsmap kan niet worden gemaakt.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Bestaand item...</value>

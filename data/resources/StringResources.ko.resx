@@ -5099,7 +5099,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>기존 프로젝트...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>새 솔루션 폴더...</value>
+    <value>새 솔루션 폴더</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>새 폴더</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>솔루션 폴더를 만들 수 없습니다.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>기존 항목...</value>

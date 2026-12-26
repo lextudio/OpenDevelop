@@ -5270,7 +5270,13 @@ Error while starting:
     <value>Existing Project...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>New Solution Folder...</value>
+    <value>New Solution Folder</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>New Folder</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>The solution folder could not be created.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Existing Item...</value>

@@ -5095,7 +5095,13 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Meglévő projekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Új megoldásmappa...</value>
+    <value>Új megoldásmappa</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Új mappa</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>A megoldásmappa nem hozható létre.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Meglévő elem...</value>

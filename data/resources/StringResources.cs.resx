@@ -5093,7 +5093,13 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
     <value>Existující projekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nová složka řešení...</value>
+    <value>Nová složka řešení</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nová složka</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Složku řešení se nepodařilo vytvořit.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Existující položka...</value>

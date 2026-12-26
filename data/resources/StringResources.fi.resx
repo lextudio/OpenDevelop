@@ -5101,7 +5101,13 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Olemassa oleva projekti...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Uusi ratkaisukansio...</value>
+    <value>Uusi ratkaisukansio</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Uusi kansio</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Ratkaisukansiota ei voitu luoda.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Olemassa oleva kohde...</value>

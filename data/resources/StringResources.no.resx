@@ -5092,7 +5092,13 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Eksisterende prosjekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Ny løsningsmappe...</value>
+    <value>Ny løsningsmappe</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Ny mappe</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Løsningsmappen kunne ikke opprettes.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Eksisterende element...</value>

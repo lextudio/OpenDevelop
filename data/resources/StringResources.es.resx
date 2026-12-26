@@ -5104,7 +5104,13 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
     <value>Proyecto existente...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nueva carpeta de solución...</value>
+    <value>Nueva carpeta de solución</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nueva carpeta</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>No se pudo crear la carpeta de solución.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Elemento existente...</value>

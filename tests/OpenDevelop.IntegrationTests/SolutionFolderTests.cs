@@ -57,7 +57,6 @@ public sealed class SolutionFolderTests : IAsyncDisposable
         // Nothing queued = every prompt cancelled; the file must not be touched.
         var beforeCancel = File.ReadAllText(_slnx);
         await SelectAsync("SolutionFolder", "src");
-        await RunAsync("NewSolutionFolderProjectBrowserCommand");
         await RunAsync("AddExistingProjectProjectBrowserCommand");
         await RunAsync("RemoveFromProjectProjectBrowserCommand");
         Assert.Equal(beforeCancel, File.ReadAllText(_slnx));
@@ -65,13 +64,13 @@ public sealed class SolutionFolderTests : IAsyncDisposable
         await SelectAsync("SolutionFolder", "src");
         await QueueAsync("input", "tools");
         await RunAsync("NewSolutionFolderProjectBrowserCommand");
-        Assert.Contains("/src/tools/", FolderNames());
+        await WaitForFolderAsync("/src/tools/");
         Child(Child(await SolutionNodeAsync(), "src", "SolutionFolder"), "tools", "SolutionFolder");
 
         await SelectAsync("SolutionFolder", "tools");
         await QueueAsync("input", "utilities");
         await RunAsync("RenameProjectBrowserItemCommand");
-        Assert.Contains("/src/utilities/", FolderNames());
+        await WaitForFolderAsync("/src/utilities/");
         Assert.DoesNotContain("/src/tools/", FolderNames());
 
         await SelectAsync("SolutionFolder", "utilities");
@@ -148,7 +147,7 @@ public sealed class SolutionFolderTests : IAsyncDisposable
         });
         await RunAsync("NewSolutionFolderProjectBrowserCommand");
         await release;
-        Assert.Contains("/docs/drafts/", FolderNames());
+        await WaitForFolderAsync("/docs/drafts/");
     }
 
     async Task OpenAsync()
@@ -194,6 +193,14 @@ public sealed class SolutionFolderTests : IAsyncDisposable
         }
         Assert.Fail($"'{node.GetProperty("name").GetString()}' has no child '{name}': {node}");
         return default;
+    }
+
+    // A name typed in a row of the tree is taken after the command has returned.
+    async Task WaitForFolderAsync(string name)
+    {
+        for (int i = 0; i < 50 && !FolderNames().Contains(name); i++)
+            await Task.Delay(200);
+        Assert.Contains(name, FolderNames());
     }
 
     string[] FolderNames() =>

@@ -5095,7 +5095,13 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
     <value>Projet existant...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nouveau dossier de solution...</value>
+    <value>Nouveau dossier de solution</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nouveau dossier</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Impossible de créer le dossier de solution.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Élément existant...</value>

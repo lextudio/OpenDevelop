@@ -54,7 +54,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     // Files and folders renamed since the tree was last built.
     private readonly List<FileRenameEventArgs> renames = new();
-    private (string Path, Action<ProjectBrowserNodeModel> Edit) folderToName;
+    private (Func<ProjectBrowserNodeModel, bool> IsNode, Action<ProjectBrowserNodeModel> Edit) folderToName;
     private ProjectBrowserNodeModel editedNode;
     private (ISolution, FolderWorkspace.Session) editedIn;
     private bool? refreshAfterEdit; // the value of keepNodes
@@ -472,7 +472,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     }
 
     void IProjectBrowserHost.EditFolderNameAfterRefresh(string path, Func<string, string> check, Action<string> rename)
-        => folderToName = (path, node => EditName(node, Path.GetFileName(path), Path.GetFileName(path).Length, check, rename));
+        => folderToName = (node => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder && FileUtility.IsEqualFileName(node.FullPath, path),
+            node => EditName(node, Path.GetFileName(path), Path.GetFileName(path).Length, check, rename));
+
+    void IProjectBrowserHost.EditFolderNameAfterRefresh(ISolutionFolder folder, Func<string, string> check, Action<string> rename)
+        => folderToName = (node => node.BoundItem == folder, node => EditName(node, folder.Name, folder.Name.Length, check, rename));
 
     void IProjectBrowserHost.EditName(ProjectBrowserNodeContext node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
     {
@@ -563,11 +567,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     layout.DockingManager.ActiveContent = this;
             }));
         }
-    }
-
-    string IProjectBrowserHost.ShowInputBox(string title, string prompt, string defaultValue)
-    {
-        return ServiceSingleton.GetRequiredService<IMessageService>().ShowInputBox(title, prompt, defaultValue);
     }
 
     bool IProjectBrowserHost.ConfirmDelete(string name, IReadOnlyList<string> dependentNames)
@@ -747,8 +746,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         // Nodes that are gone must not stay selected. One that moved to another project does, although the TreeView let go of it.
                         ChangeSelection(() => selection.Keep(VisibleNodes()));
                         ProjectBrowserNodeModel newFolder = null;
-                        if (folderToName.Path != null) {
-                            newFolder = All(RootNodes).FirstOrDefault(node => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder && FileUtility.IsEqualFileName(node.FullPath, folderToName.Path));
+                        if (folderToName.IsNode != null) {
+                            newFolder = All(RootNodes).FirstOrDefault(folderToName.IsNode);
                             if (newFolder is { } folder) {
                                 selected = folder;
                                 foreach (var parent in ProjectBrowserNodeModel.PathTo(RootNodes, folder).SkipLast(1))

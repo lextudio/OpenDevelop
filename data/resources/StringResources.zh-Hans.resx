@@ -4435,6 +4435,12 @@
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
     <value>新建解决方案文件夹</value>
   </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>新建文件夹</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>无法创建解决方案文件夹。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>现有项...</value>
   </data>

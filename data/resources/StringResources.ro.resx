@@ -5165,7 +5165,13 @@ Dorești să oprești depanarea?</value>
     <value>Proiect existent...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Folder nou de soluție...</value>
+    <value>Folder nou de soluție</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Dosar nou</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Folderul de soluție nu a putut fi creat.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Element Existent...</value>

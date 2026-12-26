@@ -5109,7 +5109,13 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
     <value>Vorhandenes Projekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Neuer Projektmappenordner...</value>
+    <value>Neuer Projektmappenordner</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Der Projektmappenordner konnte nicht erstellt werden.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Vorhandenes Element...</value>

@@ -28,10 +28,11 @@ internal interface IProjectBrowserHost
     void EditName(ProjectBrowserNodeContext node, string name, int selectionLength, Func<string, string?> check, Action<string> rename);
     /// <summary>The next refresh selects this folder, expands what hides it, and does the same in its row.</summary>
     void EditFolderNameAfterRefresh(string path, Func<string, string?> check, Action<string> rename);
+    /// <summary>The same for a solution folder.</summary>
+    void EditFolderNameAfterRefresh(ISolutionFolder folder, Func<string, string?> check, Action<string> rename);
     void OpenFileInWorkbench(string filePath);
     /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
     void PreviewFileInWorkbench(string filePath);
-    string? ShowInputBox(string title, string prompt, string defaultValue);
     /// <param name="dependentNames">The names of the files that are deleted with it.</param>
     bool ConfirmDelete(string name, IReadOnlyList<string> dependentNames);
     /// <param name="names">Those of everything that is deleted, dependent files included.</param>
@@ -1220,24 +1221,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
 
         var parent = TargetSolutionFolder(ResolveNode(node), solution);
-        var name = Host?.ShowInputBox("New Solution Folder", "Folder name:", UniqueFolderName(parent, "New Folder"))?.Trim();
-        if (string.IsNullOrEmpty(name))
-        {
-            return;
-        }
-
-        if (FindChildFolder(parent, name) is not null)
-        {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowError("'" + parent.Name + "' already contains a folder named '" + name + "'.");
-            return;
-        }
-
         ExecuteFileSystemAction(() =>
         {
-            parent.CreateFolder(name);
+            // As a new folder of a project: it is there at once, and the user types its name in its row.
+            var folder = parent.CreateFolder(UniqueFolderName(parent, StringParser.Parse("${res:ProjectBrowser.NewSolutionFolder.DefaultName}")));
             solution.Save();
+            Host?.EditFolderNameAfterRefresh(folder, newName => CheckNewName(folder, newName), newName => RenameSolutionFolder(folder, newName));
             Host?.RefreshSolutionTree();
-        }, "Failed to create the solution folder.");
+        }, "${res:ProjectBrowser.NewSolutionFolder.Failed}");
     }
 
     public async void AddSolutionItems(ProjectBrowserNodeContext? node = null)
@@ -1302,10 +1293,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     void RenameSolutionFolder(ProjectBrowserNodeContext target, ISolutionFolder folder)
     {
-        Host?.EditName(target, folder.Name, folder.Name.Length,
-            newName => InPlaceNameEdit.CheckFileName(newName, "", name => folder.ParentFolder is not null && FindChildFolder(folder.ParentFolder, name) is { } existing && existing != folder),
-            newName => RenameSolutionFolder(folder, newName));
+        Host?.EditName(target, folder.Name, folder.Name.Length, newName => CheckNewName(folder, newName), newName => RenameSolutionFolder(folder, newName));
     }
+
+    /// <summary>What is wrong with a new name for a solution folder, or null.</summary>
+    private static string? CheckNewName(ISolutionFolder folder, string newName)
+        => InPlaceNameEdit.CheckFileName(newName, "", name => folder.ParentFolder is not null && FindChildFolder(folder.ParentFolder, name) is { } existing && existing != folder);
 
     private void RenameSolutionFolder(ISolutionFolder folder, string newName)
     {

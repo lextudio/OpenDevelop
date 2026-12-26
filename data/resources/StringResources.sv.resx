@@ -5099,7 +5099,13 @@ Vill du sluta felsöka?</value>
     <value>Befintligt projekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Ny samlingsmapp...</value>
+    <value>Ny samlingsmapp</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Ny mapp</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Det gick inte att skapa samlingsmappen.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Befintligt objekt...</value>

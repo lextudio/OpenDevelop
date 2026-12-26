@@ -5095,7 +5095,13 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
     <value>Istniejący projekt...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nowy folder rozwiązania...</value>
+    <value>Nowy folder rozwiązania</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nowy folder</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Nie można utworzyć folderu rozwiązania.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Istniejący element...</value>

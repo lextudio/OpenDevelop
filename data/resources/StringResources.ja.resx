@@ -5104,7 +5104,13 @@
     <value>既存のプロジェクト...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>新しいソリューション フォルダー...</value>
+    <value>新しいソリューション フォルダー</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>新しいフォルダー</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>ソリューション フォルダーを作成できませんでした。</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>既存の項目...</value>

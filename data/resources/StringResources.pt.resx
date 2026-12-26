@@ -5093,7 +5093,13 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
     <value>Projecto existente...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>Nova pasta de solução...</value>
+    <value>Nova pasta de solução</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>Nova pasta</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>Não foi possível criar a pasta de solução.</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>Item existente...</value>

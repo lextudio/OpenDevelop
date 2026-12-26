@@ -4356,6 +4356,12 @@
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
     <value>新增方案資料夾</value>
   </data>
+  <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
+    <value>新資料夾</value>
+  </data>
+  <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
+    <value>無法建立方案資料夾。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
     <value>現有項目...</value>
   </data>
