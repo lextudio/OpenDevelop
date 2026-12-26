@@ -109,14 +109,18 @@ public sealed class NestedPanelTests
 	}
 
 	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public async Task ADraggedControl_LeavesTheCallsOfItsOldContainer_AndNoOtherControlDoes(bool visualBasic)
+	[InlineData(false, "new System.Windows.Forms.Control[] { this.first, this.second }")]
+	[InlineData(false, "new System.Windows.Forms.Control[2] { this.first, this.second }")]
+	[InlineData(false, "new[] { first, second }")]
+	[InlineData(false, "[first, second]")]
+	[InlineData(false, "second, first")]
+	[InlineData(true, "New System.Windows.Forms.Control() {Me.first, Me.second}")]
+	[InlineData(true, "{Me.second, me.First}")]
+	public async Task ADraggedControl_LeavesTheCallsOfItsOldContainer_AndNoOtherControlDoes(bool visualBasic, string array)
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
 		var (me, end, create) = visualBasic ? ("Me", "", "New") : ("this", ";", "new");
-		var array = visualBasic ? $"New {Forms}Control() {{Me.first, Me.second}}" : $"new {Forms}Control[] {{ this.first, this.second }}";
 		var state = await client.OpenAsync(Snapshot(visualBasic, $"""
 			{me}.table = {create} {Forms}TableLayoutPanel(){end}
 			{me}.box = {create} {Forms}GroupBox(){end}
@@ -148,7 +152,8 @@ public sealed class NestedPanelTests
 		var text = await SourceAsync(client, 1, timeout.Token);
 		Assert.DoesNotContain("SetColumnSpan", text, StringComparison.Ordinal);
 		Assert.DoesNotContain("table.Controls.Add", text, StringComparison.Ordinal);
-		Assert.Contains("box.Controls.AddRange(", text, StringComparison.Ordinal);
+		Assert.Contains("second", text.Split('\n').Single(line => line.Contains("box.Controls.AddRange(", StringComparison.Ordinal)), StringComparison.Ordinal);
+		Assert.DoesNotContain("first", text.Split('\n').Single(line => line.Contains("AddRange", StringComparison.Ordinal)), StringComparison.OrdinalIgnoreCase);
 		var again = Snapshot(visualBasic);
 		again.Version = 2;
 		again.Files.Single(file => file.Kind == "Designer").Text = text;

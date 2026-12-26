@@ -65,6 +65,17 @@ static class ComponentNames
 			.Where(node => node is StatementSyntax and not BlockSyntax or VbSyntax.StatementSyntax).Distinct().ToArray(), SyntaxRemoveOptions.KeepNoTrivia)!;
 	}
 
+	/// <summary>A call without the component that it is given, as in Controls.AddRange, or null when it was given only that. The call stays as it
+	/// is when it is about another component.</summary>
+	/// <param name="uses">The <see cref="Uses"/> of the component in the method.</param>
+	public static T? WithoutArgument<T>(T call, SyntaxNode firstArgument, IEnumerable<SyntaxNode> uses) where T : SyntaxNode
+	{
+		foreach (var use in uses.Where(use => call.Span.Contains(use.Span)))
+			if (WithoutElement(use) is var (list, shorter)) return call.ReplaceNode(list, shorter);
+			else if (firstArgument.Span.Contains(use.Span)) return null;
+		return call;
+	}
+
 	/// <summary>The list with several elements in which this use is one, and the same without it.</summary>
 	static (SyntaxNode List, SyntaxNode Shorter)? WithoutElement(SyntaxNode use)
 	{
@@ -96,6 +107,25 @@ static class ComponentNames
 				return null;
 		}
 	}
+
+	/// <summary>What a call of AddRange adds, in each spelling: "new Control[] { a, b }", "new[] { a, b }", "[a, b]", "a, b", and "{a, b}" in
+	/// Visual Basic. Anything else, such as a variable, is one element.</summary>
+	public static IReadOnlyList<SyntaxNode> AddRangeElements(SyntaxNode call) => call switch {
+		InvocationExpressionSyntax { ArgumentList.Arguments: [{ Expression: var list }] } => list switch {
+			ArrayCreationExpressionSyntax array => array.Initializer?.Expressions.ToArray() ?? [],
+			ImplicitArrayCreationExpressionSyntax array => array.Initializer.Expressions.ToArray(),
+			CollectionExpressionSyntax collection => collection.Elements.OfType<ExpressionElementSyntax>().Select(element => element.Expression).ToArray(),
+			_ => [list]
+		},
+		InvocationExpressionSyntax csharp => csharp.ArgumentList.Arguments.Select(argument => argument.Expression).ToArray(),
+		VbSyntax.InvocationExpressionSyntax { ArgumentList.Arguments: [VbSyntax.SimpleArgumentSyntax { Expression: var list }] } => list switch {
+			VbSyntax.ArrayCreationExpressionSyntax array => array.Initializer?.Initializers.ToArray() ?? [],
+			VbSyntax.CollectionInitializerSyntax collection => collection.Initializers.ToArray(),
+			_ => [list]
+		},
+		VbSyntax.InvocationExpressionSyntax basic => basic.ArgumentList?.Arguments.OfType<VbSyntax.SimpleArgumentSyntax>().Select(argument => argument.Expression).ToArray() ?? [],
+		_ => []
+	};
 
 	/// <summary>Visual Basic takes "Me.button1" for the field Button1. This gives InitializeComponent the spelling of the fields, so that
 	/// everything after it can compare names as they are.</summary>

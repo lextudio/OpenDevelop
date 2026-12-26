@@ -124,20 +124,15 @@ sealed partial class DesignerHostService
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
 			var vbMethod = vbRoot.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>()
 				.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax { Identifier.ValueText: "InitializeComponent" });
+			var vbUses = ComponentNames.Uses(vbMethod, elementId).ToArray();
 			var vbStatements = new List<VbSyntax.StatementSyntax>();
 			foreach (var statement in vbMethod.Statements) {
 				if (statement is VbSyntax.ExpressionStatementSyntax { Expression: VbSyntax.InvocationExpressionSyntax {
-						Expression: VbSyntax.MemberAccessExpressionSyntax { Expression: { } receiver }, ArgumentList.Arguments: [VbSyntax.SimpleArgumentSyntax first, ..] } }
+						Expression: VbSyntax.MemberAccessExpressionSyntax { Expression: { } receiver }, ArgumentList.Arguments: [var first, ..] } }
 					&& receivers.Contains(NormalizeTarget(receiver.ToString()))) {
-					if (VbSimpleTargetName(first.Expression) == elementId) continue;
-					if (first.Expression is VbSyntax.ArrayCreationExpressionSyntax { Initializer: { } list }
-						&& list.Initializers.FirstOrDefault(item => VbSimpleTargetName(item) == elementId) is { } entry) {
-						if (list.Initializers.Count > 1)
-							vbStatements.Add(statement.ReplaceNode(list, list.WithInitializers(list.Initializers.Remove(entry))));
-						continue;
-					}
-				}
-				vbStatements.Add(statement);
+					if (ComponentNames.WithoutArgument(statement, first, vbUses) is { } rest) vbStatements.Add(rest);
+				} else
+					vbStatements.Add(statement);
 			}
 			vbStatements.Add(Vb.SyntaxFactory.ParseExecutableStatement(
 				$"{(parentId == rootName ? "Me" : "Me." + parentId)}.Controls.Add(Me.{elementId}{CellArguments(cell)})"));
@@ -146,20 +141,15 @@ sealed partial class DesignerHostService
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
 		var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(item => item.Identifier.ValueText == "InitializeComponent");
+		var uses = ComponentNames.Uses(method, elementId).ToArray();
 		var statements = new List<StatementSyntax>();
 		foreach (var statement in method.Body!.Statements) {
 			if (statement is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax {
 					Expression: MemberAccessExpressionSyntax { Expression: { } receiver }, ArgumentList.Arguments: [var first, ..] } }
 				&& receivers.Contains(NormalizeTarget(receiver.ToString()))) {
-				if (SimpleTargetName(first.Expression) == elementId) continue;
-				if (first.Expression is ArrayCreationExpressionSyntax { Initializer: { } list }
-					&& list.Expressions.FirstOrDefault(item => SimpleTargetName(item) == elementId) is { } entry) {
-					if (list.Expressions.Count > 1)
-						statements.Add(statement.ReplaceNode(list, list.WithExpressions(list.Expressions.Remove(entry))));
-					continue;
-				}
-			}
-			statements.Add(statement);
+				if (ComponentNames.WithoutArgument(statement, first, uses) is { } rest) statements.Add(rest);
+			} else
+				statements.Add(statement);
 		}
 		statements.Add(SyntaxFactory.ParseStatement($"{(parentId == rootName ? "this" : "this." + parentId)}.Controls.Add(this.{elementId}{CellArguments(cell)});\n"));
 		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements)))).ToDesignerSourceText();
