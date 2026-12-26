@@ -1076,6 +1076,9 @@ remain untouched.
   opportunistically alongside add-element. It is therefore absent from the optional
   `IDesignHostEventBinding` capability rather than exposed by the core client as a method that
   throws; the Events UI must feature-detect that capability.
+  (2026-12-26: no fixed size any more. `NewElementSize` in the host takes the size of the designer library; text controls
+  such as Label and CheckBox get none and are measured only to be placed, and Label, CheckBox, RadioButton and ToggleButton get
+  their type name as text. The pad lists only properties that XAML can set, `CanBeWritten`; `design/set-property` refuses the others.)
 - Final validation: `dotnet test src/AddIns/DisplayBindings/WpfDesign/WpfDesign.SurfaceHost.Tests
   --filter-query "/*/*/WpfSurfaceHostRpcTests/*"` → `total: 18, failed: 0, succeeded: 18` (the 9
   Phase 0 scenarios plus project-assembly, referenced-assembly, crash/restart, stale-version

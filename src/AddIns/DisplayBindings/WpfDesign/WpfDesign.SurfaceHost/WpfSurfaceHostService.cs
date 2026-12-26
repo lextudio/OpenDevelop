@@ -61,8 +61,23 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static PropertyDescriptor[] BrowsableProperties(Type type)
 		{
 			if (!browsablePropertiesByType.TryGetValue(type, out var descriptors))
-				browsablePropertiesByType[type] = descriptors = TypeDescriptor.GetProperties(type).Cast<PropertyDescriptor>().Where(descriptor => descriptor.IsBrowsable).ToArray();
+				browsablePropertiesByType[type] = descriptors = TypeDescriptor.GetProperties(type).Cast<PropertyDescriptor>().Where(descriptor => descriptor.IsBrowsable && CanBeWritten(descriptor)).ToArray();
 			return descriptors;
+		}
+
+		/// <summary>Properties of UIElement and Visual with a setter that are not for XAML: state of the layout and obsolete members.</summary>
+		static readonly HashSet<string> notForXaml = new(StringComparer.Ordinal) { "PersistId", "RenderSize", "BitmapEffect", "BitmapEffectInput" };
+
+		/// <summary>Whether XAML can give the property a value: it has a public setter, or it is a collection that is filled in place.</summary>
+		static bool CanBeWritten(PropertyDescriptor descriptor)
+		{
+			if (ICSharpCode.WpfDesign.XamlDom.CollectionSupport.IsCollectionType(descriptor.PropertyType))
+				return true;
+			if (descriptor.IsReadOnly || notForXaml.Contains(descriptor.Name) && descriptor.ComponentType.Assembly == typeof(UIElement).Assembly)
+				return false;
+			var property = descriptor.ComponentType.GetProperty(descriptor.Name, System.Reflection.BindingFlags.Public
+				| System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly, null, descriptor.PropertyType, Type.EmptyTypes, null);
+			return property == null || property.GetSetMethod() != null;
 		}
 
 		static EventDescriptor[] BrowsableEvents(Type type)
@@ -1043,6 +1058,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				catch (ArgumentException e) { return NotFound(state, e.Message); }
 				if (property == null)
 					return NotFound(state, "Property not found: " + propertyName);
+				if (item.ComponentType != null && TypeDescriptor.GetProperties(item.ComponentType)[propertyName] is { } descriptor && !CanBeWritten(descriptor))
+					return NotFound(state, "The property cannot be set in XAML: " + propertyName);
 				try
 				{
 					// An image URI is written as the authored text: converting it here, without the
@@ -2288,12 +2305,37 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			savedRootHeight = null;
 		}
 
-		/// <summary>Default size for a newly added element - DesignerToolboxItemInfo carries no
-		/// size and IDesignHostClient.AddElementAsync's signature has no width/height parameters
-		/// either (matching WinForms/WinUI, which use their own runtime's default-size
-		/// convention), so this backend needs one too. Mirrors the scale of the live in-process
-		/// designer's own toolbox drop defaults, not tied to any particular control type.</summary>
-		const double DefaultElementSize = 75;
+		/// <summary>Controls that a new one of is as large as its content: no Width and Height are written.</summary>
+		static readonly Type[] sizedByContent = {
+			typeof(TextBlock), typeof(Label), typeof(CheckBox), typeof(RadioButton), typeof(DatePicker), typeof(System.Windows.Controls.Calendar), typeof(MenuItem),
+			typeof(TabItem), typeof(ListBoxItem), typeof(TreeViewItem), typeof(System.Windows.Controls.Primitives.StatusBarItem)
+		};
+
+		/// <summary>The size of a new element of the Toolbox, and which of the two are written. A drop names no size
+		/// (IDesignHostClient.AddElementAsync). The sizes are those of the designer library (BasicMetadata), except where they are wrong
+		/// for the type: its 120 x 20 for every ContentControl is no size for a GroupBox or a ScrollViewer. A size that is not written
+		/// is measured, so that the element lands where it was dropped.</summary>
+		static (Size Size, bool WriteWidth, bool WriteHeight) NewElementSize(DesignItem created)
+		{
+			var type = created.ComponentType;
+			bool Is(Type candidate) => candidate.IsAssignableFrom(type);
+			if (Array.Exists(sizedByContent, Is) || Is(typeof(UserControl)))
+			{
+				var view = created.View;
+				view.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+				var (width, height) = (Math.Ceiling(view.DesiredSize.Width), Math.Ceiling(view.DesiredSize.Height));
+				// An empty control of the project would be invisible.
+				var isEmpty = Is(typeof(UserControl));
+				return (new Size(width > 0 ? width : 120, height > 0 ? height : isEmpty ? 100 : 20), isEmpty && width <= 0, isEmpty && height <= 0);
+			}
+			var size = Is(typeof(Image)) ? new Size(100, 100)
+				: Is(typeof(Separator)) || Is(typeof(System.Windows.Controls.Primitives.StatusBar)) ? new Size(120, 20)
+				: Is(typeof(GridSplitter)) ? new Size(5, 100)
+				: Metadata.GetDefaultSize(type, false)
+					?? (Is(typeof(ContentControl)) && !Is(typeof(System.Windows.Controls.Primitives.ButtonBase)) ? null : Metadata.GetDefaultSize(type))
+					?? new Size(120, 100);
+			return (size, true, true);
+		}
 
 		/// <summary>Inserts a new element under a parent (see IDesignHostClient.AddElementAsync).
 		/// Follows WinForms' TypeName-based convention (per wpf-designer.md's DTO-mapping note),
@@ -2320,10 +2362,20 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				try
 				{
 					created = CreateComponentTool.CreateItem(current, type);
+					// The library gives a text to Button only.
+					if ((type == typeof(Label) || type == typeof(CheckBox) || type == typeof(RadioButton) || type == typeof(System.Windows.Controls.Primitives.ToggleButton))
+						&& created.Properties["Content"].ValueOnInstance == null)
+						created.Properties["Content"].SetValue(type.Name);
+					var (size, writeWidth, writeHeight) = NewElementSize(created);
 					var operation = PlacementOperation.TryStartInsertNewComponents(
-						parent, new[] { created }, new[] { new Rect(x, y, DefaultElementSize, DefaultElementSize) }, PlacementType.AddItem);
+						parent, new[] { created }, new[] { new Rect(new Point(x, y), size) }, PlacementType.AddItem);
 					if (operation == null)
 						return NotFound(state, "The parent element does not accept a new child here.");
+					// The placement writes the size of the rectangle, which an element without one has only to be placed.
+					if (!writeWidth && created.Properties["Width"].IsSet)
+						created.Properties["Width"].Reset();
+					if (!writeHeight && created.Properties["Height"].IsSet)
+						created.Properties["Height"].Reset();
 					if (parent.Component is StackPanel && dropTarget?.Index is int index
 						&& parent.ContentProperty is { IsCollection: true } content
 						&& content.CollectionElements.Contains(created)) {
@@ -2338,14 +2390,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					if (typeof(Menu).IsAssignableFrom(type))
 					{
 						var menuItem = CreateComponentTool.CreateItem(current, typeof(MenuItem));
-						// NaN width/height, not DefaultElementSize: DefaultPlacementBehavior.SetPosition
+						// NaN width/height: DefaultPlacementBehavior.SetPosition
 						// resizes every AddItem placement to the given Rect's size via ModelTools.Resize,
 						// which treats NaN as "leave unset" (Reset()) rather than an explicit value (see
 						// its own doc comment). A MenuItem should size to its Header text like every other
-						// menu item, not get a fixed 75x75 square baked in as explicit Width/Height -
-						// that square size is right for a freeform control dropped on a design canvas
-						// (this method's other TryStartInsertNewComponents call, just above), not for an
-						// item inside an ItemsControl-based menu/strip.
+						// menu item, not get explicit Width/Height.
 						var menuOperation = PlacementOperation.TryStartInsertNewComponents(
 							created, new[] { menuItem }, new[] { new Rect(0, 0, double.NaN, double.NaN) }, PlacementType.AddItem);
 						if (menuOperation != null) {
@@ -2399,8 +2448,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				try
 				{
 					menuItem = CreateComponentTool.CreateItem(current, typeof(MenuItem));
-					// NaN, not DefaultElementSize - see AddElement's Menu-placeholder call for why a
-					// fixed 75x75 square must not be baked in as this MenuItem's explicit Width/Height.
+					// NaN: see AddElement's Menu-placeholder call for why this MenuItem gets no explicit Width/Height.
 					var operation = PlacementOperation.TryStartInsertNewComponents(
 						parent, new[] { menuItem }, new[] { new Rect(0, 0, double.NaN, double.NaN) }, PlacementType.AddItem);
 					if (operation == null)
@@ -3016,7 +3064,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					var itemType = isStatusBar ? typeof(StatusBarItem)
 						: text.Trim() == "-" ? typeof(Separator) : typeof(Button);
 					newItem = CreateComponentTool.CreateItem(current, itemType);
-					// NaN, not DefaultElementSize - same reasoning as AddMenuItem: a StatusBarItem/
+					// NaN - same reasoning as AddMenuItem: a StatusBarItem/
 					// Button/Separator inside a StatusBar/ToolBar should size to its own content,
 					// not get a fixed 75x75 square baked in as explicit Width/Height.
 					var operation = PlacementOperation.TryStartInsertNewComponents(
