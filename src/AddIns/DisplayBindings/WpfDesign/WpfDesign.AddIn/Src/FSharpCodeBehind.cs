@@ -21,7 +21,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 		public static string? AddHandler(string source, string pageClass, string handlerName, string argsType, out int line)
 		{
 			line = 0;
-			var newLine = source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 			var lines = source.Split('\n').ToList();
 			var code = CodeOnly(source, out var insideText).Split('\n');
 			var inherits = new Regex(@"^(?<before>.*?)\binherit\s+(?<qualifier>(\w+\.)*)" + Regex.Escape(pageClass.Split('.').Last()) + @"\s*(\(|$)");
@@ -33,6 +32,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				var oneLine = before.TrimEnd().EndsWith('=');
 				if (!oneLine && !string.IsNullOrWhiteSpace(before))
 					continue;
+				var newLine = i < lines.Count - 1 ? (lines[i].EndsWith('\r') ? "\r\n" : "\n") : WpfCodeBehindHandlers.NewLineBefore(source, source.Length);
 				var indent = oneLine ? before[..(before.Length - before.TrimStart().Length)] + "    " : before;
 				int end = i;
 				for (int next = i + 1; next < code.Length; next++) {

@@ -70,7 +70,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				.WithAdditionalAnnotations(Formatter.Annotation);
 			var updated = root.ReplaceNode(target, target.AddMembers(method));
 			// Format only the inserted method, so the rest of the user's file keeps its layout.
-			var formatted = Formatter.Format(updated, Formatter.Annotation, new AdhocWorkspace());
+			var formatted = FormatInserted(updated, NewLineBefore(source, target.CloseBraceToken.SpanStart));
 			var inserted = formatted.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == handlerName);
 			line = inserted != null ? inserted.GetLocation().GetLineSpan().StartLinePosition.Line + 1 : 0;
 			return formatted.ToFullString();
@@ -92,11 +92,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return null;
 			}
 			var typeName = ToVisualBasicTypeName(argsType);
-			var member = VisualBasicSyntaxTree.ParseText("Class Placeholder\n    Private Sub " + handlerName + "(sender As Object, e As " + typeName + ")\n    End Sub\nEnd Class")
+			var newLine = NewLineBefore(source, target.EndClassStatement.SpanStart);
+			var member = VisualBasicSyntaxTree.ParseText(string.Join(newLine, "Class Placeholder", "    Private Sub " + handlerName + "(sender As Object, e As " + typeName + ")", "    End Sub", "End Class"))
 				.GetRoot().DescendantNodes().OfType<VBSyntax.ClassBlockSyntax>().Single().Members.Single()
 				.WithAdditionalAnnotations(Formatter.Annotation);
 			var updated = root.ReplaceNode(target, target.WithMembers(target.Members.Add(member)));
-			var formatted = Formatter.Format(updated, Formatter.Annotation, new AdhocWorkspace());
+			var formatted = FormatInserted(updated, newLine);
 			var inserted = formatted.DescendantNodes().OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => m.SubOrFunctionStatement.Identifier.ValueText == handlerName);
 			line = inserted != null ? inserted.GetLocation().GetLineSpan().StartLinePosition.Line + 1 : 0;
 			return formatted.ToFullString();
@@ -132,6 +133,21 @@ namespace ICSharpCode.WpfDesign.AddIn
 				|| method.DescendantTrivia().Any(t => t.IsKind(Microsoft.CodeAnalysis.VisualBasic.SyntaxKind.CommentTrivia)))
 				return null;
 			return root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia)!.ToFullString();
+		}
+
+		static SyntaxNode FormatInserted(SyntaxNode root, string newLine)
+		{
+			using var workspace = new AdhocWorkspace();
+			return Formatter.Format(root, Formatter.Annotation, workspace, workspace.Options.WithChangedOption(FormattingOptions.NewLine, root.Language, newLine));
+		}
+
+		/// <summary>The line ending in front of <paramref name="position"/>, else the first one after it.</summary>
+		internal static string NewLineBefore(string source, int position)
+		{
+			var end = position > 0 ? source.LastIndexOf('\n', position - 1) : -1;
+			if (end < 0)
+				end = source.IndexOf('\n', position);
+			return end < 0 ? Environment.NewLine : end > 0 && source[end - 1] == '\r' ? "\r\n" : "\n";
 		}
 
 		static string ToVisualBasicTypeName(string typeName)

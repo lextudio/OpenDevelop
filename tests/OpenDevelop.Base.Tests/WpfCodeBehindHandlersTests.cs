@@ -60,6 +60,23 @@ public sealed class WpfCodeBehindHandlersTests
 	public void KnowsTheNamesAMethodCanHave(string name, string language, bool valid)
 		=> Assert.Equal(valid, WpfCodeBehindHandlers.IsMethodName(name, language));
 
+	[Theory]
+	[InlineData("\n")]
+	[InlineData("\r\n")]
+	public void AHandlerHasTheLineEndingsOfItsFile(string newLine)
+	{
+		string With(string source) => source.Replace("\r\n", "\n").Replace("\n", newLine);
+		foreach (var updated in new[] {
+			WpfCodeBehindHandlers.AddHandler(With(CodeBehind), "MainWindow", "h", "global::System.EventArgs", out _),
+			WpfCodeBehindHandlers.AddVisualBasicHandler(With("Partial Class MainWindow\n    Sub New()\n    End Sub\nEnd Class\n"), "MainWindow", "h", "global::System.EventArgs", out _),
+			FSharpCodeBehind.AddHandler(With("module Program\ntype Main() = inherit MainWindow()\nlet x = 1\n"), "sample.MainWindow", "h", "global::System.EventArgs", out _)
+		}) {
+			Assert.NotNull(updated);
+			Assert.Contains("h(", updated);
+			Assert.Equal(With(updated), updated);
+		}
+	}
+
 	[Fact]
 	public void AnExistingHandlerIsFoundNotDuplicated()
 	{
