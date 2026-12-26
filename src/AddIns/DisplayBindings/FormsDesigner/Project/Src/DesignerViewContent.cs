@@ -88,8 +88,7 @@ namespace ICSharpCode.FormsDesigner
 		// it rather than supersede it with an identical one.
 		RemoteDocumentSet inFlightDocuments;
 		bool pendingCustomToolboxRefresh;
-		readonly Stack<RemoteDocumentSet> remoteUndo = new Stack<RemoteDocumentSet>();
-		readonly Stack<RemoteDocumentSet> remoteRedo = new Stack<RemoteDocumentSet>();
+		EditHistory<RemoteDocumentSet> remoteHistory;
 		// Every call that reads or changes the hosted document goes through this queue: the dispatcher never waits for the
 		// host, and an operation sees the document as the ones before it left it.
 		DesignerOperationQueue remoteOperations = new DesignerOperationQueue();
@@ -327,8 +326,7 @@ namespace ICSharpCode.FormsDesigner
 				var target = CaptureRemoteDocuments();
 				change(target);
 				var state = await RestoreRemoteDocumentsAsync(target);
-				remoteUndo.Push(before);
-				remoteRedo.Clear();
+				remoteHistory.Add(before, lastLoadedDocuments);
 				// The child has already accepted a complete document snapshot. Use the same post-commit
 				// presentation path as undo/redo: a flush here could fail after acceptance and falsely
 				// report this committed resource edit as rejected.
@@ -713,8 +711,6 @@ namespace ICSharpCode.FormsDesigner
 				}
 				throw;
 			}
-			remoteUndo.Push(before);
-			remoteRedo.Clear();
 			remoteControl.Show(state);
 			// Show replaces the component metadata, but keeps the existing selection and therefore
 			// does not raise SelectionChanged. Refresh the proxy so Properties-pad descriptors see
@@ -726,6 +722,7 @@ namespace ICSharpCode.FormsDesigner
 			ApplyRemoteSourceEdits(edits);
 			ApplyRemoteResourceEdits(edits);
 			lastLoadedDocuments = CaptureRemoteDocuments();
+			remoteHistory.Add(before, lastLoadedDocuments);
 			MakeDirty();
 			return state;
 		}
@@ -901,13 +898,14 @@ namespace ICSharpCode.FormsDesigner
 		FormsDesignerViewContent(IViewContent primaryViewContent, bool testable)
 			: base()
 			{
+				remoteHistory = new(RemoteDocumentsUnchanged, (last, current) => RemoteDocumentsUnchanged(WithoutCode(last), WithoutCode(current)), WithTypedCode);
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
 				projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
 				SD.BuildService.BuildFinished += OnProjectChanged;
 				// The commands only start their operation: one asked for while another runs waits for it in the queue. An edit
-				// under way counts for Undo and Redo, since it will have changed their stacks by then.
-				commands.RegisterStandard(() => IsRemoteDesignerLoaded && (remoteUndo.Count > 0 || remoteOperations.PendingEdits > 0), () => Start(UndoRemoteAsync()),
-					() => IsRemoteDesignerLoaded && (remoteRedo.Count > 0 || remoteOperations.PendingEdits > 0), () => Start(RedoRemoteAsync()),
+				// under way counts for Undo and Redo, since it will have changed the history by then.
+				commands.RegisterStandard(() => IsRemoteDesignerLoaded && (remoteHistory.CanUndo || remoteOperations.PendingEdits > 0), () => Start(UndoRemoteAsync()),
+					() => IsRemoteDesignerLoaded && (remoteHistory.CanRedo || remoteOperations.PendingEdits > 0), () => Start(RedoRemoteAsync()),
 					() => SelectedRemoteComponents().Count > 0, () => Start(DeleteRemoteComponentsAsync(SelectedRemoteComponents())));
 				this.TabPageText = "${res:FormsDesigner.DesignTabPages.DesignTabPage}";
 			
@@ -1156,6 +1154,7 @@ namespace ICSharpCode.FormsDesigner
 			var backend = GetProjectBackend();
 			var currentTexts = CaptureRemoteDocuments();
 			bool sameBackend = shownBackend == backend;
+			remoteHistory.Meet(currentTexts);
 			if (!force && sameBackend && IsRemoteDesignerLoaded && !projectChangedSinceLoad && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
 				base.UserContent = remoteControl;
 				return;
@@ -1230,6 +1229,26 @@ namespace ICSharpCode.FormsDesigner
 				result.SourceTexts.Add(pair.Key, FileUtility.IsEqualFileName(pair.Key, DesignerCodeFile.FileName) ? pair.Value : "");
 			foreach (var pair in documents.ResourceBytes)
 				result.ResourceBytes.Add(pair.Key, pair.Value);
+			return result;
+		}
+
+		/// <summary>The documents of an undo or redo step with the code that the user typed since. A step back that made a handler leaves the
+		/// method in the code. One that changed the code otherwise, such as a new name of a control, is no longer possible.</summary>
+		RemoteDocumentSet WithTypedCode(RemoteDocumentSet documents, RemoteDocumentSet from, RemoteDocumentSet current, bool back)
+		{
+			var result = new RemoteDocumentSet();
+			foreach (var (file, text) in documents.SourceTexts) {
+				if (FileUtility.IsEqualFileName(file, DesignerCodeFile.FileName)) {
+					result.SourceTexts.Add(file, text);
+					continue;
+				}
+				if (!from.SourceTexts.TryGetValue(file, out var other) || !current.SourceTexts.TryGetValue(file, out var typed)
+					|| text != other && !(back && EditHistory<RemoteDocumentSet>.OnlyAdds(text, other)))
+					return null;
+				result.SourceTexts.Add(file, typed);
+			}
+			foreach (var (file, bytes) in documents.ResourceBytes)
+				result.ResourceBytes.Add(file, bytes);
 			return result;
 		}
 
@@ -2927,22 +2946,22 @@ namespace ICSharpCode.FormsDesigner
 			/// <summary>Whether the command actually ran. It does not while the designer is (re)loading or has
 			/// nothing to undo; <see cref="Undo"/> ignores that, as a menu command is simply disabled then.</summary>
 			public async System.Threading.Tasks.Task<bool> TryUndoAsync() => commands.CanExecute("Undo") && await UndoRemoteAsync();
-			System.Threading.Tasks.Task<bool> UndoRemoteAsync() => StepHistoryAsync(remoteUndo, remoteRedo);
+			System.Threading.Tasks.Task<bool> UndoRemoteAsync() => StepHistoryAsync(isRedo: false);
 
 			public virtual void Redo() => commands.Execute("Redo");
 			public async System.Threading.Tasks.Task<bool> TryRedoAsync() => commands.CanExecute("Redo") && await RedoRemoteAsync();
-			System.Threading.Tasks.Task<bool> RedoRemoteAsync() => StepHistoryAsync(remoteRedo, remoteUndo);
+			System.Threading.Tasks.Task<bool> RedoRemoteAsync() => StepHistoryAsync(isRedo: true);
 
-			async System.Threading.Tasks.Task<bool> StepHistoryAsync(Stack<RemoteDocumentSet> from, Stack<RemoteDocumentSet> to)
+			async System.Threading.Tasks.Task<bool> StepHistoryAsync(bool isRedo)
 			{
 				var done = false;
 				await RunRemoteEditAsync(async () => {
 					// The step before this one may have taken the last entry.
-					if (!IsRemoteDesignerLoaded || from.Count == 0) return RemoteDesignerState;
+					if (!IsRemoteDesignerLoaded) return RemoteDesignerState;
 					var before = CaptureRemoteDocuments();
-					var state = await RestoreRemoteDocumentsAsync(from.Peek());
-					from.Pop();
-					to.Push(before);
+					if (remoteHistory.Next(isRedo, before) is not { } target) return RemoteDesignerState;
+					var state = await RestoreRemoteDocumentsAsync(target);
+					remoteHistory.Step(isRedo, before, lastLoadedDocuments);
 					ApplyRestoredRemoteState(state);
 					done = true;
 					return state;
