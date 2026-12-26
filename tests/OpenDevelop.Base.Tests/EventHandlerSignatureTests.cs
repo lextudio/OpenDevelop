@@ -7,6 +7,10 @@ namespace OpenDevelop.Base.Tests;
 public sealed class EventHandlerSignatureTests
 {
 	[Theory]
+	[InlineData("System.Windows.Navigation.NavigatedEventHandler", "global::System.Windows.Navigation.NavigationEventArgs")]
+	[InlineData("System.Windows.Navigation.LoadCompletedEventHandler", "global::System.Windows.Navigation.NavigationEventArgs")]
+	[InlineData("System.Windows.Navigation.NavigationStoppedEventHandler", "global::System.Windows.Navigation.NavigationEventArgs")]
+	[InlineData("System.Windows.Navigation.NavigatingCancelEventHandler", "global::System.Windows.Navigation.NavigatingCancelEventArgs")]
 	[InlineData("System.Windows.RoutedEventHandler", "global::System.Windows.RoutedEventArgs")]
 	[InlineData("System.Windows.Input.MouseButtonEventHandler", "global::System.Windows.Input.MouseButtonEventArgs")]
 	[InlineData("System.Windows.Controls.SelectionChangedEventHandler", "global::System.Windows.Controls.SelectionChangedEventArgs")]

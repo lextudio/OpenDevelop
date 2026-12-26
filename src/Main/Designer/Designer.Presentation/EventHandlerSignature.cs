@@ -23,6 +23,10 @@ public static class EventHandlerSignature
 		if (string.IsNullOrWhiteSpace(delegateTypeFullName))
 			return Fallback;
 		var name = delegateTypeFullName.Trim();
+		// The only public delegates of WPF whose arguments do not have the name of the delegate.
+		if (name is "System.Windows.Navigation.NavigatedEventHandler" or "System.Windows.Navigation.LoadCompletedEventHandler"
+			or "System.Windows.Navigation.NavigationStoppedEventHandler")
+			return "global::System.Windows.Navigation.NavigationEventArgs";
 		string? typeArgument = null;
 		var tick = name.IndexOf('`');
 		if (tick >= 0)
