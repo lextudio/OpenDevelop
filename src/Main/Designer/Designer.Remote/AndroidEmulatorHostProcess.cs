@@ -137,7 +137,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public void TerminateApp()
 		{
 			try {
-				var startInfo = new ProcessStartInfo(adb) { RedirectStandardError = true, UseShellExecute = false };
+				var startInfo = new ProcessStartInfo(adb) { RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
 				startInfo.ArgumentList.Add("-s");
 				startInfo.ArgumentList.Add(serial);
 				startInfo.ArgumentList.Add("shell");
@@ -158,7 +158,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			if (bridgedPort == 0)
 				return;
 			try {
-				var startInfo = new ProcessStartInfo(adb) { RedirectStandardError = true, UseShellExecute = false };
+				var startInfo = new ProcessStartInfo(adb) { RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
 				foreach (var argument in new[] { "-s", serial, "reverse", "--remove", "tcp:" + bridgedPort })
 					startInfo.ArgumentList.Add(argument);
 				using (var process = Process.Start(startInfo))
@@ -176,6 +176,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 					RedirectStandardOutput = true,
 					RedirectStandardError = true,
 					UseShellExecute = false,
+					CreateNoWindow = true,
 				};
 				foreach (var argument in new[] { "-s", serial, "logcat", "-s", "DOTNET:I" })
 					startInfo.ArgumentList.Add(argument);
@@ -275,7 +276,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		static IReadOnlyList<string> ListDevices(string adb)
 		{
 			try {
-				var startInfo = new ProcessStartInfo(adb, "devices") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+				var startInfo = new ProcessStartInfo(adb, "devices") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
 				using (var process = Process.Start(startInfo)) {
 					if (process == null)
 						return new string[0];
@@ -326,7 +327,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		static async Task RunAdbAsync(string adb, string serial, string[] arguments, CancellationToken cancellationToken)
 		{
-			var startInfo = new ProcessStartInfo(adb) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+			var startInfo = new ProcessStartInfo(adb) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
 			startInfo.ArgumentList.Add("-s");
 			startInfo.ArgumentList.Add(serial);
 			foreach (var argument in arguments)
@@ -349,7 +350,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		static string? RunAdb(string adb, string serial, string[] arguments)
 		{
 			try {
-				var startInfo = new ProcessStartInfo(adb) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+				var startInfo = new ProcessStartInfo(adb) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
 				startInfo.ArgumentList.Add("-s");
 				startInfo.ArgumentList.Add(serial);
 				foreach (var argument in arguments)

@@ -636,6 +636,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
 				UseShellExecute = false,
+				CreateNoWindow = true,
 			};
 			foreach (string argument in AppProgramArguments(file))
 				info.ArgumentList.Add(argument);
@@ -660,6 +661,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
 				UseShellExecute = false,
+				CreateNoWindow = true,
 			};
 			foreach (var variable in environment)
 				info.Environment[variable.Key] = variable.Value;

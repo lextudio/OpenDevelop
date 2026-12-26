@@ -202,7 +202,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 					return false;
 				}
 			}
-			Process p = Process.Start(StrongNameTool, "-k \"" + keyPath + "\"");
+			Process p = Process.Start(new ProcessStartInfo(StrongNameTool, "-k \"" + keyPath + "\"") { CreateNoWindow = true });
 			p.WaitForExit();
 			if (p.ExitCode != 0) {
 				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.Signing.ErrorCreatingKey}");

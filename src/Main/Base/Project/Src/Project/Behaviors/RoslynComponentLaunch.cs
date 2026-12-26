@@ -105,7 +105,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		static async Task<string> QueryCommandLineAsync(string dotnet, string sdkRoot, string target, string configuration)
 		{
 			var info = new ProcessStartInfo(dotnet) {
-				UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+				UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true,
 				WorkingDirectory = Path.GetDirectoryName(target),
 			};
 			foreach (string argument in QueryArguments(target, configuration))

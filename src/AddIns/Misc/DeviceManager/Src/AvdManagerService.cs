@@ -157,6 +157,7 @@ namespace ICSharpCode.AndroidDeviceManager
 				FileName = emulator,
 				Arguments = "-avd \"" + name + "\"",
 				UseShellExecute = false,
+				CreateNoWindow = true, // the emulator's console, not the device
 			};
 			Process.Start(startInfo);
 		}

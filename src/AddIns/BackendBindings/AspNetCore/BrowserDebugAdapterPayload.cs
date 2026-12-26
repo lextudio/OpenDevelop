@@ -22,6 +22,7 @@ public static class BrowserDebugAdapterPayload
 			FileName = Path.GetFullPath(nodeExecutable),
 			WorkingDirectory = root,
 			UseShellExecute = false,
+			CreateNoWindow = true,
 			RedirectStandardInput = true,
 			RedirectStandardOutput = true,
 			RedirectStandardError = true

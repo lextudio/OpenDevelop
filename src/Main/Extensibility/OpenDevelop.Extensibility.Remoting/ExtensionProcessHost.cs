@@ -60,7 +60,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			Process? process = null;
 			try {
-				var startInfo = new ProcessStartInfo(dotnet) { UseShellExecute = false };
+				// Without CreateNoWindow Windows opens a console window for it, since the IDE has no console to share.
+				var startInfo = new ProcessStartInfo(dotnet) { UseShellExecute = false, CreateNoWindow = true };
 				startInfo.ArgumentList.Add("exec");
 				startInfo.ArgumentList.Add(hostAssembly);
 				startInfo.ArgumentList.Add("--pipe");

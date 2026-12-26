@@ -125,7 +125,7 @@ namespace Debugger.AddIn.Android
 
 		static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, string workingDirectory, string sdkRoot = null, bool showOutput = false)
 		{
-			var info = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = workingDirectory };
+			var info = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = workingDirectory };
 			foreach (var argument in arguments) info.ArgumentList.Add(argument);
 			foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBuildEnableWorkloadResolver", "MSBUILD_EXE_PATH" }) info.Environment.Remove(name);
 			if (sdkRoot != null) info.Environment["DOTNET_ROOT"] = sdkRoot;
