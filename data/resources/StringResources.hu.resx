@@ -1908,6 +1908,12 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Eszközök</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Hiba történt:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Ismeretlen hiba történt.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validáció: sikertelen</value>
   </data>

@@ -1917,6 +1917,12 @@
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>ツール</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>エラーが発生しました:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>不明なエラーが発生しました。</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>検証: 失敗</value>
   </data>

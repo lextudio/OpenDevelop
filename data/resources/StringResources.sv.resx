@@ -2383,6 +2383,12 @@ Alla ändringar kommer att förloras.</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Verktygsfält</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Ett fel inträffade:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Ett okänt fel inträffade.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validering: Misslyckad</value>
   </data>

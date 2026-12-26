@@ -2181,6 +2181,12 @@ Kaikki muutokset menetetään.</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Työkalut</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Tapahtui virhe:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Tapahtui tuntematon virhe.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validointi: Epäonnistunut</value>
   </data>

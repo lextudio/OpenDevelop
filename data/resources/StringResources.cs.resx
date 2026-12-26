@@ -2375,6 +2375,12 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Nástroje</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Došlo k chybě:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Došlo k neznámé chybě.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validace SELHALA</value>
   </data>

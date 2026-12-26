@@ -126,11 +126,14 @@ sealed class WpfMessageService : IMessageService
 			// around: dismissing one would shut the app down under WPF's default
 			// OnLastWindowClose mode, and showing it modally would block startup outright.
 			if (GetDialogOwner() is Window owner)
-				ExceptionBox.ShowCopyableError("An error occurred:", text, owner);
+				ExceptionBox.ShowCopyableError(StringParser.Parse("${res:MessageService.ErrorOccurred}"), text, owner);
 			else
-				MessageBox.Show(text, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+				MessageBox.Show(text, ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
 		});
 	}
+
+	/// <summary>An error can come before the texts are loaded.</summary>
+	static string ErrorTitle => StringParser.GetValue("res:Global.ErrorText") ?? "Error";
 
 	public void ShowWarning(string message)
 	{
@@ -167,7 +170,7 @@ sealed class WpfMessageService : IMessageService
 			TestDialogAnswers.RecordSuppressed("exception: " + (ex?.Message ?? message));
 			return;
 		}
-		string caption = string.IsNullOrEmpty(message) ? "Error" : StringParser.Parse(message);
+		string caption = string.IsNullOrEmpty(message) ? ErrorTitle : StringParser.Parse(message);
 		Invoke(() => ExceptionBox.ShowErrorBox(ex, caption));
 	}
 
@@ -175,7 +178,7 @@ sealed class WpfMessageService : IMessageService
 	{
 		string exceptionText = includeDetails ? ex?.ToString() : ex?.Message;
 		if (string.IsNullOrEmpty(message))
-			return exceptionText ?? "An unknown error occurred.";
+			return exceptionText ?? StringParser.Parse("${res:MessageService.UnknownError}");
 		return string.IsNullOrEmpty(exceptionText) ? message : message + "\n\n" + exceptionText;
 	}
 
@@ -239,8 +242,8 @@ sealed class WpfMessageService : IMessageService
 		content.Children.Add(textBox);
 		content.Children.Add(buttons);
 		var window = CreateDialog(caption, content);
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0) };
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0) };
+		var ok = new Button { Content = StringParser.Parse("${res:Global.OKButtonText}"), IsDefault = true, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0) };
+		var cancel = new Button { Content = StringParser.Parse("${res:Global.CancelButtonText}"), IsCancel = true, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0) };
 		ok.Click += (_, _) => CloseDialog(window);
 		buttons.Children.Add(ok);
 		buttons.Children.Add(cancel);
@@ -300,7 +303,7 @@ sealed class WpfMessageService : IMessageService
 	public ChooseSaveErrorResult ChooseSaveError(FileName fileName, string message, string dialogName, Exception exceptionGot, bool chooseLocationEnabled)
 	{
 		var result = Show(CombineException($"{ResolveSaveErrorMessage(fileName, message, exceptionGot)}\n\n{fileName}", exceptionGot, includeDetails: false),
-			dialogName ?? "Save Error", MessageBoxButton.YesNo, MessageBoxImage.Error);
+			dialogName ?? "${res:FileUtilityService.ErrorWhileSaving}", MessageBoxButton.YesNo, MessageBoxImage.Error);
 		return result == MessageBoxResult.Yes ? ChooseSaveErrorResult.Retry : ChooseSaveErrorResult.Ignore;
 	}
 

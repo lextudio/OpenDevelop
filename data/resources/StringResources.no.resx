@@ -2673,6 +2673,12 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Verktøy</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Det oppstod en feil:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Det oppstod en ukjent feil.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validering: feilet</value>
   </data>

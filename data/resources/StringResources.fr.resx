@@ -3084,6 +3084,12 @@ La mettre à jour vous permet d'utiliser de nouveaux languages, ou les évolutio
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Outils</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Une erreur s'est produite :</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Une erreur inconnue s'est produite.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validation ratée</value>
   </data>

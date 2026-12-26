@@ -2101,6 +2101,12 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego języka lub możliwośc
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Narzędzia</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Wystąpił błąd:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Wystąpił nieznany błąd.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Sprawdzanie poprawności: nieudane</value>
   </data>

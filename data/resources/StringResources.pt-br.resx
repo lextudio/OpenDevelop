@@ -2407,6 +2407,12 @@ Todas as alterações serão perdidas.</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Ferramentas</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Ocorreu um erro:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Ocorreu um erro desconhecido.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validação: falhou</value>
   </data>

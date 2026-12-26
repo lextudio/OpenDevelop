@@ -3071,6 +3071,12 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Herramientas</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Se produjo un error:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Se produjo un error desconocido.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validación: falló</value>
   </data>

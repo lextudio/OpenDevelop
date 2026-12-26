@@ -3092,6 +3092,12 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del lingu
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Strumenti</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Si è verificato un errore:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Si è verificato un errore sconosciuto.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Verifica: fallita</value>
   </data>

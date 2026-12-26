@@ -2982,6 +2982,12 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Werkbalk</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Er is een fout opgetreden:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Er is een onbekende fout opgetreden.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validatie: Mislukt</value>
   </data>

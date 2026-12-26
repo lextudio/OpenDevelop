@@ -3722,6 +3722,12 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Tools</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>An error occurred:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>An unknown error occurred.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validation: failed</value>
     <comment>Displayed in the output window when the xml validation failed.</comment>

@@ -3228,6 +3228,12 @@
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>工具</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>发生错误：</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>发生未知错误。</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>验证：失败</value>
   </data>

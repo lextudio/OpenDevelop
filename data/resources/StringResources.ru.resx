@@ -3038,6 +3038,12 @@
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Инструменты</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Произошла ошибка:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Произошла неизвестная ошибка.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Проверка: сорвалась</value>
   </data>

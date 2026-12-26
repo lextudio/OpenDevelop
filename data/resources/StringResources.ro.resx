@@ -1414,6 +1414,12 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Instrumente</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>A apărut o eroare:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>A apărut o eroare necunoscută.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Validare: eşuată</value>
   </data>

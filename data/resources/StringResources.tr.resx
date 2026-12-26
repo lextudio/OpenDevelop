@@ -3077,6 +3077,12 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
   <data name="MainWindow.Windows.ToolbarLabel" xml:space="preserve">
     <value>Araçlar</value>
   </data>
+  <data name="MessageService.ErrorOccurred" xml:space="preserve">
+    <value>Bir hata oluştu:</value>
+  </data>
+  <data name="MessageService.UnknownError" xml:space="preserve">
+    <value>Bilinmeyen bir hata oluştu.</value>
+  </data>
   <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
     <value>Doğrulama: başarısız</value>
   </data>
