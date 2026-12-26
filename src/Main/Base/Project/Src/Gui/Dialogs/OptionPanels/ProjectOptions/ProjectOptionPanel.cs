@@ -86,6 +86,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		{
 			// First load project properties; then invoke other callbacks
 			// so that the callbacks can use the new values in the properties
+			evaluated = evaluatedElsewhere = null;
 			foreach (ILoadSaveCallback p in projectProperties.Values.Concat(loadSaveCallbacks))
 				p.Load(project, configuration, platform);
 			this.IsDirty = false;
@@ -271,13 +272,48 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			return newProperty;
 		}
 		
+		// What MSBuild evaluates for the shown configuration and for another one, read once for each load of the page.
+		IReadOnlyDictionary<string, string> evaluated, evaluatedElsewhere;
+
 		/// <summary>
-		/// Whether the page shows what MSBuild evaluates when the project does not set the property, such as the assembly name of an
-		/// SDK-style project, instead of the page's own default. Showing it writes nothing.
+		/// What MSBuild evaluates for a property the project does not set, such as the assembly name of an SDK-style project; null for
+		/// nothing. Showing it writes nothing.
 		/// </summary>
-		protected virtual bool ShowsEvaluatedValue(string propertyName)
+		/// <param name="dependsOnConfiguration">Whether another configuration has another value, as OutputPath and Optimize do. The
+		/// changed value must not go to all of them then.</param>
+		string GetEvaluatedValue(MSBuildBasedProject project, string configuration, string platform, string propertyName, out bool dependsOnConfiguration)
 		{
-			return false;
+			evaluated ??= project.GetEvaluatedPropertyValues(configuration, platform);
+			string value = ValueToSet(evaluated, propertyName);
+			dependsOnConfiguration = false;
+			if (string.IsNullOrEmpty(value))
+				return null;
+			if (evaluatedElsewhere == null) {
+				string other = project.ConfigurationNames.FirstOrDefault(name => !ConfigurationAndPlatform.ConfigurationNameComparer.Equals(name, configuration));
+				evaluatedElsewhere = other == null ? evaluated : project.GetEvaluatedPropertyValues(other, platform);
+			}
+			dependsOnConfiguration = value != ValueToSet(evaluatedElsewhere, propertyName);
+			return value;
+		}
+
+		/// <summary>
+		/// The evaluated value as a project would set it: an SDK appends the runtime identifier and the target framework to the output
+		/// paths, also to one the project sets, so they are not part of it.
+		/// </summary>
+		internal static string ValueToSet(IReadOnlyDictionary<string, string> evaluated, string propertyName)
+		{
+			string Get(string name) => evaluated.TryGetValue(name, out string v) ? v : string.Empty;
+			string value = Get(propertyName);
+			if (!MSBuildInternals.PropertyNameComparer.Equals(propertyName, "OutputPath") && !MSBuildInternals.PropertyNameComparer.Equals(propertyName, "IntermediateOutputPath"))
+				return value;
+			foreach (var (append, name) in new[] { ("AppendRuntimeIdentifierToOutputPath", "RuntimeIdentifier"), ("AppendTargetFrameworkToOutputPath", "TargetFramework") }) {
+				string folder = Get(name);
+				string path = value.TrimEnd('/', '\\');
+				if (folder.Length > 0 && string.Equals(Get(append), "true", StringComparison.OrdinalIgnoreCase)
+				    && (path.EndsWith("/" + folder, StringComparison.OrdinalIgnoreCase) || path.EndsWith("\\" + folder, StringComparison.OrdinalIgnoreCase)))
+					value = path.Substring(0, path.Length - folder.Length);
+			}
+			return value;
 		}
 
 		public interface ILoadSaveCallback
@@ -363,8 +399,12 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				isInProject = newLocation != PropertyStorageLocations.Unknown;
 				if (!isInProject) {
 					newLocation = defaultLocation;
-					if (parentPanel.ShowsEvaluatedValue(propertyName))
-						v = project.GetEvaluatedProperties(configuration, platform, null, new[] { propertyName })[propertyName].Value;
+					v = parentPanel.GetEvaluatedValue(project, configuration, platform, propertyName, out bool dependsOnConfiguration);
+					if (dependsOnConfiguration)
+						newLocation = newLocation & ~PropertyStorageLocations.Base | PropertyStorageLocations.ConfigurationSpecific;
+					// The text of a raw property is an expression. A list keeps its semicolons, which MSBuildInternals.Escape would escape.
+					if (v != null && !treatPropertyValueAsLiteral)
+						v = v.Replace("%", "%25").Replace("$(", "%24(").Replace("@(", "%40(");
 				}
 				
 				isLoading = true;

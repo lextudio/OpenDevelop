@@ -424,6 +424,14 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>The value of every evaluated property, imported ones included, for the configuration and platform.</summary>
+		internal IReadOnlyDictionary<string, string> GetEvaluatedPropertyValues(string configuration, string platform)
+		{
+			using (var c = OpenConfiguration(configuration, platform)) {
+				return c.Project.Properties.ToDictionary(p => p.Name, p => p.EvaluatedValue, MSBuildInternals.PropertyNameComparer);
+			}
+		}
+
 		/// <summary>A property as an evaluation left it; the file is the one that set it last, or null when none did.</summary>
 		public readonly record struct EvaluatedProjectProperty(string Value, string UnevaluatedValue, string File, bool IsGlobal, bool IsEnvironment, bool IsReserved);
 

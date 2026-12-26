@@ -38,3 +38,18 @@ public class ProjectValueChoiceTests
 		Assert.Equal("portable", property.Value, ignoreCase: true);
 	}
 }
+
+public class EvaluatedOptionValueTests
+{
+	[Theory]
+	[InlineData("OutputPath", "bin\\Debug/net11.0/", "true", "", "bin\\Debug/")]
+	[InlineData("OutputPath", "bin\\Debug/net11.0/osx-arm64/", "true", "osx-arm64", "bin\\Debug/")]
+	[InlineData("IntermediateOutputPath", "obj\\Debug\\net11.0\\", "true", "", "obj\\Debug\\")]
+	[InlineData("OutputPath", "out/net11.0/", "false", "", "out/net11.0/")]
+	[InlineData("DocumentationFile", "doc/net11.0", "true", "", "doc/net11.0")]
+	public void AnOutputPathIsShownWithoutWhatTheSdkAppends(string name, string value, string append, string runtime, string expected)
+		=> Assert.Equal(expected, ProjectOptionPanel.ValueToSet(new System.Collections.Generic.Dictionary<string, string> {
+			[name] = value, ["TargetFramework"] = "net11.0", ["AppendTargetFrameworkToOutputPath"] = append,
+			["RuntimeIdentifier"] = runtime, ["AppendRuntimeIdentifierToOutputPath"] = "true",
+		}, name));
+}

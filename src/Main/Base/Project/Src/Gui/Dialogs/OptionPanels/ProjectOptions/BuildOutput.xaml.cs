@@ -100,9 +100,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		public void Load(MSBuildBasedProject project, string configuration, string platform)
 		{
 			UpdateTargetFrameworkCombo();
-			if (DocumentationFile.Value.Length > 0) {
-				documentFileIsChecked = true;
-			}
+			documentFileIsChecked = DocumentationFile.Value.Length > 0;
+			RaisePropertyChanged("DocumentFileIsChecked");
 		}
 		
 		public bool Save(MSBuildBasedProject project, string configuration, string platform)

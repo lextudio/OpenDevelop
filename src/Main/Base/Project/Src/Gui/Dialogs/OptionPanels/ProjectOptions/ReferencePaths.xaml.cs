@@ -45,6 +45,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		}
 		
 		
+		string loadedPaths;
+
 		protected override void Load(MSBuildBasedProject project, string configuration, string platform)
 		{
 			base.Load(project, configuration, platform);
@@ -56,12 +58,15 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			} else {
 				editor.LoadList(values);
 			}
+			loadedPaths = String.Join(";", editor.GetList());
 		}
 	
 		
 		protected override bool Save(MSBuildBasedProject project, string configuration, string platform)
 		{
-			ReferencePath.Value = String.Join(";", editor.GetList());
+			string paths = String.Join(";", editor.GetList());
+			if (paths != loadedPaths)
+				ReferencePath.Value = loadedPaths = paths;
 			return base.Save(project, configuration, platform);
 		}
 		

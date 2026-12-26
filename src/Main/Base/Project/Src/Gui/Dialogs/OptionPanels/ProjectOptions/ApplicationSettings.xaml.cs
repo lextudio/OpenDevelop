@@ -127,13 +127,6 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			get { return GetProperty("Win32Resource", "", TextBoxEditMode.EditRawProperty); }
 		}
 		
-		
-		protected override bool ShowsEvaluatedValue(string propertyName)
-		{
-			return propertyName is "AssemblyName" or "RootNamespace" or "OutputType";
-		}
-
-
 		#region Load/Save
 		
 		
