@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Vb = Microsoft.CodeAnalysis.VisualBasic;
 using VbSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
@@ -104,6 +105,36 @@ namespace ICSharpCode.FormsDesigner.Services
 				}).FirstOrDefault(text => text != null);
 				if (string.Equals(bound, propertyName, Comparison(visualBasic))) yield return statement;
 			}
+		}
+
+		/// <summary>The code after the source and the member of a property's binding, with the comma before it, or "".</summary>
+		public static string FurtherArguments(string source, bool visualBasic, string componentName, string propertyName)
+			=> Bindings(source, visualBasic, componentName, propertyName).Select(FurtherSpan).FirstOrDefault(span => span != null) is { } found
+				? source.Substring(found.Start, found.Length) : "";
+
+		/// <summary>Replaces that code. The text comes from the clipboard: anything but arguments is left out.</summary>
+		public static string SetFurtherArguments(string source, bool visualBasic, string componentName, string propertyName, string arguments)
+		{
+			if (!arguments.TrimStart().StartsWith(',')) return source;
+			var list = "(a, b, c" + arguments + ")";
+			SyntaxNode parsed = visualBasic ? Vb.SyntaxFactory.ParseArgumentList(list) : SyntaxFactory.ParseArgumentList(list);
+			if (parsed.ContainsDiagnostics || Bindings(source, visualBasic, componentName, propertyName).Select(FurtherSpan).FirstOrDefault(span => span != null) is not { } span)
+				return source;
+			return source.Substring(0, span.Start) + arguments + source.Substring(span.End);
+		}
+
+		/// <summary>What follows the third argument of a <c>DataBindings.Add</c> or of the new Binding in it.</summary>
+		static TextSpan? FurtherSpan(SyntaxNode statement)
+		{
+			foreach (var node in statement.DescendantNodes()) {
+				var arguments = node switch {
+					ArgumentListSyntax csharp => csharp.Arguments.Cast<SyntaxNode>().ToList(),
+					VbSyntax.ArgumentListSyntax basic => basic.Arguments.Cast<SyntaxNode>().ToList(),
+					_ => null
+				};
+				if (arguments?.Count >= 3) return TextSpan.FromBounds(arguments[2].Span.End, arguments[^1].Span.End);
+			}
+			return null;
 		}
 
 		static SyntaxNode Parse(string source, bool visualBasic)

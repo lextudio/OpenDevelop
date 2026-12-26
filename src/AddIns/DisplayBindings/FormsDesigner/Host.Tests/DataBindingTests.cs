@@ -116,6 +116,25 @@ public sealed class DataBindingTests
 		Assert.Equal("", Row(state, "grid1", "DataSource").Value);
 	}
 
+	/// <summary>What the IDE copies of a component is what its rows say, and a paste sets it in this order.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task TheDataRows_CanBeCopied(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await Session.StartAsync(timeout.Token);
+		var state = await client.Open(Snapshot(vb, "customers.DataSource = " + TypeOf(vb, Customer), "list1.DataSource = " + (vb ? "Me" : "this") + ".customers",
+			"list1.DisplayMember = \"Name\"", Bind(vb, "textBox1", "Text", "customers", "Name")));
+		foreach (var (element, property, value) in new[] { ("customers", "DataSource", Customer), ("list1", "DataSource", "customers"), ("list1", "DisplayMember", "Name"), ("textBox1", "DataBindings_Text", "customers - Name") }) {
+			var row = Row(state, element, property);
+			Assert.Equal((value, true, false), (row.Value, row.ShouldSerialize, DesignerPropertySemantics.IsReadOnly(row)));
+		}
+		await client.SetProperty("orders", "DataSource", Customer);
+		await client.SetProperty("grid1", "DataSource", "orders");
+		state = await client.SetProperty("checkBox1", "DataBindings_Text", "orders - Name");
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal("orders - Name", Row(state, "checkBox1", "DataBindings_Text").Value);
+	}
+
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task AProperty_IsBound_BoundElsewhere_AndFreed(bool vb)
 	{

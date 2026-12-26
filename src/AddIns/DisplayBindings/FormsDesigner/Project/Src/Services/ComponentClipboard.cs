@@ -10,15 +10,20 @@ namespace ICSharpCode.FormsDesigner.Services
 {
 	/// <summary>What a copy keeps of one component: enough to add it again to any form.</summary>
 	sealed record CopiedComponent(string Name, string Type, string Parent, int X, int Y, int Width, int Height, bool IsControl,
-		IReadOnlyList<CopiedProperty> Properties);
+		IReadOnlyList<CopiedProperty> Properties)
+	{
+		/// <summary>The properties that read a setting of the project, each with the setting's name.</summary>
+		public IReadOnlyList<CopiedProperty>? Settings { get; init; }
+	}
 
-	sealed record CopiedProperty(string Name, string Value);
+	/// <param name="More">For a binding: what its code says after the source and the member, such as an update mode or a format.</param>
+	sealed record CopiedProperty(string Name, string Value, string? More = null);
 
 	/// <summary>Copied components and everything in them, each after its container, siblings in the order of their container. They travel
 	/// as text in a clipboard format of their own, so that another form and another OpenDevelop can take them.</summary>
 	sealed record CopiedComponents(IReadOnlyList<CopiedComponent> Items)
 	{
-		/// <summary>The name changes with the content of the text.</summary>
+		/// <summary>The name changes when an older version could not read the text any more.</summary>
 		public const string Format = "OpenDevelop.WindowsForms.Components.1";
 
 		public static CopiedComponents Take(DesignerSessionState state, IEnumerable<string> names)
@@ -57,6 +62,55 @@ namespace ICSharpCode.FormsDesigner.Services
 			}
 		}
 
+		/// <summary>The language that the bindings' further arguments are written in.</summary>
+		public bool VisualBasic { get; init; }
+
+		/// <summary>Begins the names of the design host's rows for bindings, whose value is "source - member".</summary>
+		const string BindingRow = "DataBindings_";
+		const string BindingSeparator = " - ";
+
+		/// <summary>Adds what only the designer file tells: the settings that properties read, and the further arguments of bindings.</summary>
+		public CopiedComponents WithBindings(string source, bool visualBasic, IReadOnlyDictionary<(string Component, string Property), string> settings)
+			=> new(Items.Select(item => {
+				var bound = settings.Where(setting => setting.Key.Component == item.Name).Select(setting => new CopiedProperty(setting.Key.Property, setting.Value)).ToList();
+				return item with {
+					Settings = bound,
+					Properties = item.Properties.Where(property => !bound.Any(setting => property.Name == BindingRow + setting.Name))
+						.Select(property => property.Name.StartsWith(BindingRow, StringComparison.Ordinal)
+							? property with { More = SettingsBindingSource.FurtherArguments(source, visualBasic, item.Name, property.Name[BindingRow.Length..]) } : property).ToList()
+				};
+			}).ToList()) { VisualBasic = visualBasic };
+
+		/// <summary>Whether a property names other components or their members, so that it is set when all components are there: first the
+		/// sources, then the members, then the bindings. Null for any other property.</summary>
+		public static int? DataOrder(string property) => property switch {
+			"DataSource" => 0,
+			"DataMember" or "DisplayMember" or "ValueMember" => 1,
+			_ => property.StartsWith(BindingRow, StringComparison.Ordinal) ? 2 : null
+		};
+
+		/// <summary>The value of a property that names a component, with the name that the component has on this form.</summary>
+		public static string Renamed(CopiedProperty property, Func<string, string> newName)
+		{
+			var end = property.Name.StartsWith(BindingRow, StringComparison.Ordinal) ? property.Value.IndexOf(BindingSeparator, StringComparison.Ordinal) : -1;
+			return end >= 0 ? newName(property.Value[..end]) + property.Value[end..] : property.Name == "DataSource" ? newName(property.Value) : property.Value;
+		}
+
+		/// <summary>Writes into the designer file what <see cref="WithBindings"/> took, for the components that have a new name.</summary>
+		public string WriteBindings(string source, bool visualBasic, Func<string, string?> newName, Func<string, CopiedProperty, ProjectSetting?> findSetting)
+		{
+			foreach (var item in Items) {
+				if (newName(item.Name) is not { } name) continue;
+				foreach (var property in item.Properties)
+					if (VisualBasic == visualBasic && !string.IsNullOrEmpty(property.More))
+						source = SettingsBindingSource.SetFurtherArguments(source, visualBasic, name, property.Name[BindingRow.Length..], property.More);
+				foreach (var setting in item.Settings ?? [])
+					if (findSetting(name, setting) is { } found)
+						source = SettingsBindingSource.Set(source, visualBasic, name, setting.Name, found, bindable: item.IsControl);
+			}
+			return source;
+		}
+
 		public string ToText() => JsonSerializer.Serialize(this);
 
 		/// <summary>Null for a text that is not one of ours.</summary>
@@ -65,7 +119,8 @@ namespace ICSharpCode.FormsDesigner.Services
 			if (string.IsNullOrEmpty(text)) return null;
 			try {
 				return JsonSerializer.Deserialize<CopiedComponents>(text) is { Items: { Count: > 0 } items } copied
-					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && !item.Type.EndsWith('.') && item.Properties.All(property => property is { Name: not null })) ? copied : null;
+					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && !item.Type.EndsWith('.') && item.Properties.All(property => property is { Name: not null }
+						&& (property.More == null || property.Name.StartsWith(BindingRow, StringComparison.Ordinal))) && item.Settings?.Any(setting => setting?.Name == null) != true) ? copied : null;
 			} catch (JsonException) {
 				return null;
 			}
@@ -92,7 +147,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			// pad, so that an opaque/read-only value from a host that omitted IsReadOnly cannot be copied and later submitted as text.
 			if (!property.ShouldSerialize || DesignerPropertySemantics.IsReadOnly(property) || property.IsNull
 				|| property.Name is "Name" or "Location" or "Size" or "Bounds" or "Parent") return false;
-			return property.IsEnum || property.TypeName is "System.String" or "System.Boolean" or "System.Char"
+			return property.IsEnum || property.Name == "DataSource" || property.TypeName is "System.String" or "System.Boolean" or "System.Char"
 				or "System.Byte" or "System.SByte" or "System.Int16" or "System.UInt16"
 				or "System.Int32" or "System.UInt32" or "System.Int64" or "System.UInt64"
 				or "System.Single" or "System.Double" or "System.Decimal"

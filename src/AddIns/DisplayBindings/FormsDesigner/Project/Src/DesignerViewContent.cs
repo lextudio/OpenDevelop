@@ -3006,7 +3006,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var selected = SelectedRemoteComponents();
 			if (selected.Count == 0) return;
-			ComponentClipboard.Set(CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name)));
+			ComponentClipboard.Set(TakeCopy(selected));
 			ReportRemoteErrors(DeleteRemoteComponentsAsync(selected));
 		}
 
@@ -3014,8 +3014,12 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var selected = SelectedRemoteComponents();
 			if (selected.Count > 0)
-				ComponentClipboard.Set(CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name)));
+				ComponentClipboard.Set(TakeCopy(selected));
 		}
+
+		CopiedComponents TakeCopy(List<DesignerComponentInfo> selected)
+			=> CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name))
+				.WithBindings(DesignerCodeFileDocument.Text, IsVisualBasicForm, SettingBindings());
 
 		public void Paste()
 		{
@@ -3065,19 +3069,28 @@ namespace ICSharpCode.FormsDesigner
 					}
 					added.Add(item.Name);
 					if (isTop) pasted.Add(name);
-					foreach (var property in item.Properties) {
-						// A ToolTip on another form gives its property to that form's controls only.
-						var now = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(candidate => candidate.Name == property.Name);
-						if (now == null || now.Value == property.Value) continue;
-						try {
-							latest = Accepted(await client.SetPropertyAsync(remoteDocumentVersion, name, property.Name, property.Value, System.Threading.CancellationToken.None));
-						} catch (Exception exception) when (exception is not OperationCanceledException && client.IsAlive) {
-							AddInLog.Log.Warn("Forms designer: " + name + "." + property.Name + " was not pasted: " + exception.Message);
-						}
-					}
+					foreach (var property in item.Properties.Where(property => CopiedComponents.DataOrder(property.Name) == null))
+						await SetAsync(name, property.Name, property.Value);
 				}
 				if (added.Count == 0) throw firstError ?? new FormsDesignerLoadException("There is nothing to paste.");
-				return latest;
+				string NewName(string copy) => added.Contains(copy) ? names[copy] : null;
+				var data = copied.Items.Where(item => added.Contains(item.Name))
+					.SelectMany(item => item.Properties, (item, property) => (Item: item, Property: property, Order: CopiedComponents.DataOrder(property.Name)));
+				foreach (var (item, property, _) in data.Where(one => one.Order != null).OrderBy(one => one.Order).ThenBy(one => one.Item.Type != "System.Windows.Forms.BindingSource"))
+					await SetAsync(names[item.Name], property.Name, CopiedComponents.Renamed(property, source => NewName(source) ?? source));
+				return await WriteBindingsAsync(client, latest, copied, NewName);
+
+				async System.Threading.Tasks.Task SetAsync(string name, string propertyName, string value)
+				{
+					// A ToolTip on another form gives its property to that form's controls only, and a form without the binding source has no row for it.
+					var now = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(candidate => candidate.Name == propertyName);
+					if (now == null || now.Value == value) return;
+					try {
+						latest = Accepted(await client.SetPropertyAsync(remoteDocumentVersion, name, propertyName, value, System.Threading.CancellationToken.None));
+					} catch (Exception exception) when (exception is not OperationCanceledException && client.IsAlive) {
+						AddInLog.Log.Warn("Forms designer: " + name + "." + propertyName + " was not pasted: " + exception.Message);
+					}
+				}
 			});
 			if (IsRemoteDesignerLoaded) remoteControl.SelectComponents(pasted.ToArray());
 			if (refused.Count > 0)
@@ -3085,6 +3098,37 @@ namespace ICSharpCode.FormsDesigner
 
 			static DesignerSessionState Accepted(DesignerSessionState state)
 				=> state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
+		}
+
+		/// <summary>Part of a paste: what only the code says of the copied bindings, and the project's settings. The host has no edit for
+		/// that, so it gets the document with the changed code. The flush that follows returns it, as a part of the same undo step.</summary>
+		async System.Threading.Tasks.Task<DesignerSessionState> WriteBindingsAsync(FormsDesignerHostClient client, DesignerSessionState latest, CopiedComponents copied, Func<string, string> newName)
+		{
+			var edits = await client.FlushAsync(remoteDocumentVersion, System.Threading.CancellationToken.None);
+			var designerFile = edits.Files.First(file => FileUtility.IsEqualFileName(file.FileName, DesignerCodeFile.FileName));
+			var settings = ProjectSettings();
+			var code = copied.WriteBindings(designerFile.Text, IsVisualBasicForm, newName, (name, setting) => {
+				var type = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(property => property.Name == setting.Name)?.TypeName;
+				return settings.FirstOrDefault(item => item.Name == setting.Value && item.TypeName == type);
+			});
+			if (code == designerFile.Text) return latest;
+			designerFile.Text = code;
+			var snapshot = CreateRemoteSnapshot(remoteDocumentVersion + 1);
+			FormsProjectToolbox.AddProjectControls(snapshot);
+			foreach (var file in snapshot.Files)
+				if (edits.Files.FirstOrDefault(edit => edit.Kind == file.Kind && FileUtility.IsEqualFileName(edit.FileName, file.FileName)) is { } edit)
+					(file.Text, file.Base64) = (edit.Text, edit.Base64);
+			try {
+				var state = await client.UpdateAsync(snapshot, System.Threading.CancellationToken.None);
+				if (!state.Accepted) throw new FormsDesignerLoadException(state.Error);
+				remoteDocumentVersion = snapshot.Version;
+				return state;
+			} catch when (ReferenceEquals(remoteClient, client) && client.IsAlive) {
+				// The host has the pasted components and the source has not.
+				lastLoadedDocuments = null;
+				LoadRemoteDesigner(force: true);
+				throw;
+			}
 		}
 
 		/// <summary>The strip that a menu item or a toolbar button goes to, below <paramref name="parent"/>; null for any other component.</summary>
