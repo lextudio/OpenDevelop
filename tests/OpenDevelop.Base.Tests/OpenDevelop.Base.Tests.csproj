@@ -53,7 +53,6 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectFolders.cs" Link="Project\ProjectFolders.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\DependentFiles.cs" Link="Project\DependentFiles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
-    <Compile Include="..\..\src\Main\SharpDevelop\Controls\InPlaceNameEdit.cs" Link="Project\InPlaceNameEdit.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ReadOnlyNodeLoader.cs" Link="Project\ReadOnlyNodeLoader.cs" />
