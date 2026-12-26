@@ -6790,6 +6790,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent is met de hand bewerkt (regel {0}: {1}). De designer kan deze code wijzigen of verwijderen.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Niet geladen, omdat het type niet is gevonden: {1}. De code blijft ongewijzigd. Voeg het ontbrekende pakket of de ontbrekende verwijzing toe, of bouw het project, en open het formulier opnieuw.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Ontwerphost van {0} starten…</value>
   </data>

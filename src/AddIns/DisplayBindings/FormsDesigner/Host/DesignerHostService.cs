@@ -4248,9 +4248,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = "GPU frame readback is unavailable; showing the bounded software fallback frame." });
 		if (snapshotLoader?.InheritanceProblem is { } problem)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = problem, FileName = current?.DesignerFileName ?? "" });
-		// Only this one has a line. The message is the code found there; the IDE makes the sentence, in its language.
+		if (current != null && snapshotLoader?.MissingComponents is { Count: > 0 } missing)
+			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.MissingComponents", FileName = CurrentDesignerFile().FileName,
+				Message = String.Join(", ", missing.Select(item => $"{item.Name} ({item.Type})")) });
+		// The message is the code found there; the IDE makes the sentence, in its language.
 		if (current != null && FindHandEdit() is { } edit)
-			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = edit.Code, Line = edit.Line, FileName = CurrentDesignerFile().FileName });
+			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.EditedByHand", Message = edit.Code, Line = edit.Line, FileName = CurrentDesignerFile().FileName });
 		return new DesignerSessionState {
 			SessionId = current?.SessionId ?? sessionId ?? "",
 			DocumentId = current?.DocumentId ?? "",

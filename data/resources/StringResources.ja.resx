@@ -6801,6 +6801,9 @@
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent は手動で編集されています ({0} 行目: {1})。デザイナーがこのコードを変更または削除することがあります。</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>型が見つからないため読み込まれませんでした: {1}。コードはそのまま残ります。不足しているパッケージまたは参照を追加するか、プロジェクトをビルドしてから、フォームを開き直してください。</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0} デザイン ホストを起動しています…</value>
   </data>

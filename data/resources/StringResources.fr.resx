@@ -6792,6 +6792,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent a été modifié à la main (ligne {0} : {1}). Le concepteur peut modifier ou supprimer ce code.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Non chargé, car le type est introuvable : {1}. Le code reste inchangé. Ajoutez le package ou la référence manquante, ou générez le projet, puis rouvrez le formulaire.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Démarrage de l'hôte de conception {0}…</value>
   </data>

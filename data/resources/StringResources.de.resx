@@ -6806,6 +6806,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent wurde von Hand bearbeitet (Zeile {0}: {1}). Der Designer kann diesen Code ändern oder entfernen.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Nicht geladen, weil der Typ nicht gefunden wurde: {1}. Der Code bleibt unverändert. Fügen Sie das fehlende Paket oder den fehlenden Verweis hinzu, oder erstellen Sie das Projekt, und öffnen Sie das Formular erneut.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>{0}-Designhost wird gestartet…</value>
   </data>

@@ -1282,6 +1282,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 	{
 		public string Severity { get; set; } = "Error";
 		public string Message { get; set; } = "";
+		/// <summary>The text of the IDE, in its language, that takes the line as {0} and the message as {1}. Empty when the message is the whole text.</summary>
+		public string ResourceKey { get; set; } = "";
 		public string FileName { get; set; } = "";
 		public int Line { get; set; }
 		public int Column { get; set; }

@@ -6796,6 +6796,9 @@ Vill du sluta felsöka?</value>
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent har redigerats för hand (rad {0}: {1}). Designern kan ändra eller ta bort den här koden.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Inte inläst eftersom typen inte hittades: {1}. Koden lämnas oförändrad. Lägg till paketet eller referensen som saknas, eller bygg projektet, och öppna formuläret igen.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Startar designervärden {0}…</value>
   </data>

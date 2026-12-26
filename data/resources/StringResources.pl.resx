@@ -6792,6 +6792,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>Metoda InitializeComponent była edytowana ręcznie (wiersz {0}: {1}). Projektant może zmienić lub usunąć ten kod.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Nie załadowano, ponieważ nie znaleziono typu: {1}. Kod pozostaje bez zmian. Dodaj brakujący pakiet lub odwołanie albo skompiluj projekt i otwórz formularz ponownie.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Uruchamianie hosta projektanta {0}…</value>
   </data>

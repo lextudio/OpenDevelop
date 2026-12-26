@@ -92,6 +92,15 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	/// <summary>Why the controls of the base form are not shown, or null.</summary>
 	public string? InheritanceProblem { get; private set; }
 
+	/// <summary>What the code creates of a type that is not there, for example because the package of a SerialPort is missing.</summary>
+	public List<(string Name, string Type)> MissingComponents { get; } = [];
+
+	/// <summary>Only a field of the form is a component. "Icon = new X()" sets a property.</summary>
+	void NoteMissing(string target, string type)
+	{
+		if (TypeDescriptor.GetProperties(components["this"])[target] == null) MissingComponents.Add((target, type.Replace("global::", "", StringComparison.Ordinal)));
+	}
+
 	IComponent CreateRoot(string className)
 	{
 		var form = InheritedForm.CreateRoot(LoaderHost, snapshot, IsVisualBasic, className, projectAssemblies, out var problem);
@@ -137,6 +146,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 					components[target] = LoaderHost.CreateComponent(type, target);
 					return;
 				}
+				if (type == null) NoteMissing(target, creation.Type.ToString());
 			}
 			var separator = target.LastIndexOf('.');
 			var name = separator < 0 ? target : target[(separator + 1)..];
@@ -221,6 +231,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 					components[target] = LoaderHost.CreateComponent(type, target);
 					return;
 				}
+				if (type == null) NoteMissing(target, creation.Type.ToString());
 			}
 			var separator = target.LastIndexOf('.');
 			var name = separator < 0 ? target : target[(separator + 1)..];

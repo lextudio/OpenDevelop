@@ -7137,6 +7137,9 @@ Every translation is marked to be checked by you.</value>
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent was edited by hand (line {0}: {1}). The designer may change or remove this code.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Not loaded, because the type was not found: {1}. The code stays as it is. Add the missing package or reference, or build the project, and open the form again.</value>
+  </data>
   <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
     <value>Suggested actions (Ctrl+.)</value>
   </data>

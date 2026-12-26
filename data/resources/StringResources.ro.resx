@@ -7019,6 +7019,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent a fost editat manual (linia {0}: {1}). Designerul poate modifica sau elimina acest cod.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Nu s-a încărcat, deoarece tipul nu a fost găsit: {1}. Codul rămâne neschimbat. Adăugați pachetul sau referința care lipsește ori compilați proiectul, apoi redeschideți formularul.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Se pornește gazda de design {0}…</value>
   </data>

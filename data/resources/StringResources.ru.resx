@@ -6794,6 +6794,9 @@
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>Метод InitializeComponent изменён вручную (строка {0}: {1}). Конструктор может изменить или удалить этот код.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Не загружено, так как тип не найден: {1}. Код остаётся без изменений. Добавьте недостающий пакет или ссылку либо соберите проект и откройте форму снова.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Запуск хоста конструктора {0}…</value>
   </data>

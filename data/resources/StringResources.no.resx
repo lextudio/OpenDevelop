@@ -6789,6 +6789,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="FormsDesigner.EditedByHand" xml:space="preserve">
     <value>InitializeComponent er redigert for hånd (linje {0}: {1}). Designeren kan endre eller fjerne denne koden.</value>
   </data>
+  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
+    <value>Ikke lastet inn fordi typen ikke ble funnet: {1}. Koden forblir uendret. Legg til pakken eller referansen som mangler, eller bygg prosjektet, og åpne skjemaet på nytt.</value>
+  </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Starter {0}-designverten…</value>
   </data>
