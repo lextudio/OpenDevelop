@@ -84,8 +84,8 @@ PTY, fed the bytes into a Ghostty terminal and read the grid back through the re
   the write-back callback (`TerminalOptionWritePty`, needed for device-attribute replies), wide
   characters, rendering speed.
 
-The IDE uses `LibGhostty.Net` 1.1.1 of the lextudio fork: the official `libghostty-vt` 1.1.0 for win-x64, win-arm64, osx-arm64,
-linux-x64, linux-arm64, android-arm64 and android-x64. A new version also needs its SHA-512 in `.github/ci/verify-terminal-assets.ps1`.
+The IDE uses `LibGhostty.Net` 1.2.0 of the lextudio fork: the official `libghostty-vt` 1.1.0 for win-x64, win-arm64, osx-arm64,
+linux-x64, linux-arm64, android-arm64 and android-x64, and a static library for iOS devices. A new version also needs its SHA-512 in `.github/ci/verify-terminal-assets.ps1`.
 
 Known gaps in the package (1.0.2):
 - The upstream 1.0.2 had no `win-arm64` native assets. Resolved: the lextudio fork of `LibGhostty.Net` 1.0.2 (GitHub
