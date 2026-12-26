@@ -79,6 +79,30 @@ public sealed class DesignerSourceValueTests
 		Assert.Contains(unknown, (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text);
 	}
 
+	/// <summary>Properties of an object that a control has, such as its FlatAppearance.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task PropertiesOfPartsOfAControl_AreLoaded_AndARefusedOneDoesNotStopTheForm(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var state = await client.OpenAsync(Snapshot(vb,
+			"button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat",
+			vb ? "button1.AutoSize = True" : "button1.AutoSize = true",
+			"button1.FlatAppearance.BorderSize = 30",
+			"button1.FlatAppearance.BorderColor = System.Drawing.Color.Transparent",
+			"NoSuchThing.Part.Value = 1",
+			vb ? "grid1 = New System.Windows.Forms.DataGridView()" : "grid1 = new System.Windows.Forms.DataGridView()",
+			"grid1.DefaultCellStyle.BackColor = System.Drawing.Color.Red",
+			"button1.Text = \"Go\""), timeout.Token);
+
+		Assert.True(state.Accepted, state.Error);
+		Assert.Contains("Red", Value(state, "grid1", "DefaultCellStyle"));
+		Assert.Equal("Go", Value(state, "button1", "Text"));
+		// The border has its width on both sides.
+		var height = state.Components.Single(component => component.Name == "button1").Height;
+		Assert.True(height > 60, $"{height}");
+	}
+
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheStatementsOfVisualStudio_AreLoaded(bool vb)
 	{

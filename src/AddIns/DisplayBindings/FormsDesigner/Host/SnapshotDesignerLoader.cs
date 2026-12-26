@@ -139,8 +139,12 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				}
 			}
 			var separator = target.LastIndexOf('.');
-			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var name = separator < 0 ? target : target[(separator + 1)..];
+			if (separator >= 0 && ResolveObject(target[..separator]) == null) {
+				SetOnPartOfComponent(target[..separator], name, () => Evaluate(assignment.Right));
+				return;
+			}
+			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var property = owner == null ? null : TypeDescriptor.GetProperties(owner)[name];
 			if (property != null && CanBeSet(property, owner)) {
 				var value = Evaluate(assignment.Right);
@@ -219,8 +223,12 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				}
 			}
 			var separator = target.LastIndexOf('.');
-			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var name = separator < 0 ? target : target[(separator + 1)..];
+			if (separator >= 0 && ResolveObject(target[..separator]) == null) {
+				SetOnPartOfComponent(target[..separator], name, () => EvaluateVisualBasic(assignment.Right));
+				return;
+			}
+			var owner = separator < 0 ? components["this"] : ResolveObject(target[..separator]);
 			var property = owner == null ? null : TypeDescriptor.GetProperties(owner)[name];
 			if (property != null && CanBeSet(property, owner)) {
 				var value = EvaluateVisualBasic(assignment.Right);
@@ -886,6 +894,24 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	object? ResolveObject(string name) => components.TryGetValue(StripMe(name), out var component) ? component
 		: locals.TryGetValue(name, out var local) ? local : (object?)ResolvePanel(name) ?? ResolveType(name);
+
+	/// <summary><c>button1.FlatAppearance.BorderSize = 0</c>: sets a property of an object that a component, or the form itself, has. A
+	/// value that such an object refuses leaves it as it is; the form opens all the same.</summary>
+	void SetOnPartOfComponent(string path, string name, Func<object?> evaluate)
+	{
+		try {
+			var parts = path.Split('.');
+			object? owner = components.TryGetValue(parts[0], out var component) ? component : locals.GetValueOrDefault(parts[0]);
+			var rest = owner == null ? parts : parts.Skip(1);
+			owner ??= components["this"];
+			foreach (var part in rest)
+				owner = owner == null ? null : TypeDescriptor.GetProperties(owner)[part]?.GetValue(owner);
+			if (owner != null && TypeDescriptor.GetProperties(owner)[name] is { IsReadOnly: false } property && evaluate() is { } given)
+				property.SetValue(owner, ConvertValue(given, property.PropertyType));
+		} catch (Exception exception) {
+			Console.Error.WriteLine($"design-host: {path}.{name} is not loaded: {(exception.InnerException ?? exception).Message}");
+		}
+	}
 
 	/// <summary>The panel that a path such as "splitContainer1.Panel1" names.</summary>
 	Control? ResolvePanel(string path)
