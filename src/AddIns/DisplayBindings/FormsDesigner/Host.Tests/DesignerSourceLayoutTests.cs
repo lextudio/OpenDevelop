@@ -155,9 +155,10 @@ public sealed class DesignerSourceLayoutTests
 
 			    private void button1_Click(System.Object sender, System.EventArgs e)
 			    {
+			      ~
 			    }
 
-			""" + primaryTail, "\n"), source);
+			""" + primaryTail, "\n").Replace("~", ""), source);
 		var designer = DesignerText(edits);
 		Assert.StartsWith(WithEol(CSharpDisposeAndRegion, "\n"), designer, StringComparison.Ordinal);
 		Assert.Contains("\t\t\tthis.button1.Click += this.button1_Click;\n", designer, StringComparison.Ordinal);

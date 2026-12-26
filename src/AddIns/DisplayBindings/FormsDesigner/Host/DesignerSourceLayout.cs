@@ -74,6 +74,9 @@ static class DesignerSourceLayout
 			blankLineBefore && declaration.Members.Count > 0);
 		var formatted = IndentLines(member.WithoutTrivia().NormalizeWhitespace(layout.IndentUnit, layout.Eol), indent)
 			.WithLeadingTrivia(leading).WithTrailingTrivia(SyntaxFactory.EndOfLine(layout.Eol));
+		// An event handler has a line for what the user writes.
+		if (formatted is MethodDeclarationSyntax { Body: { Statements.Count: 0 } body })
+			formatted = formatted.ReplaceToken(body.CloseBraceToken, body.CloseBraceToken.WithLeadingTrivia(EmptyLine(LanguageNames.CSharp, indent, layout)));
 		return declaration.AddMembers(formatted).WithCloseBraceToken(close.WithLeadingTrivia(tail));
 	}
 
@@ -92,8 +95,13 @@ static class DesignerSourceLayout
 			blankLineBefore && declaration.Members.Count > 0);
 		var formatted = IndentLines(member.WithoutTrivia().NormalizeWhitespace(layout.IndentUnit, layout.Eol), indent)
 			.WithLeadingTrivia(leading).WithTrailingTrivia(Vb.SyntaxFactory.EndOfLine(layout.Eol));
+		if (formatted is VbSyntax.MethodBlockSyntax { Statements.Count: 0 } method && method.EndBlockStatement.GetFirstToken() is var last)
+			formatted = formatted.ReplaceToken(last, last.WithLeadingTrivia(EmptyLine(LanguageNames.VisualBasic, indent, layout)));
 		return declaration.WithMembers(declaration.Members.Add(formatted)).WithEndClassStatement(end.WithLeadingTrivia(tail));
 	}
+
+	static SyntaxTrivia[] EmptyLine(string language, string indent, Layout layout)
+		=> [Whitespace(language, indent + layout.IndentUnit), EndOfLine(language, layout.Eol), Whitespace(language, indent)];
 
 	static List<SyntaxTrivia> MemberLeadingTrivia(string language, List<SyntaxTrivia> prefix, SyntaxToken previous,
 		string indent, Layout layout, bool blankLineBefore)

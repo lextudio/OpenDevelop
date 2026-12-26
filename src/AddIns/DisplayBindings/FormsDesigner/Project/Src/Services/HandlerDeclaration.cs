@@ -27,14 +27,33 @@ namespace ICSharpCode.FormsDesigner.Services
 		public static string FormClass(string designerSource, bool visualBasic)
 			=> Methods(designerSource, visualBasic).FirstOrDefault(method => NameComparer(visualBasic).Equals(method.Name.ValueText, "InitializeComponent")).Class;
 
-		/// <summary>The line, from 1, of the method in the class, or 0 when it is not there. Of several, the one with the two parameters of an event is taken.</summary>
-		public static int FindLine(string source, string className, string handlerName, bool visualBasic)
+		/// <summary>Where the user goes on to write in the method of the class: its first statement, or the empty line in it. Line and column begin
+		/// with 1; both are 0 when the method is not there. Of several, the one with the two parameters of an event is taken.</summary>
+		public static (int Line, int Column) FindPlace(string source, string className, string handlerName, bool visualBasic)
 		{
 			var names = NameComparer(visualBasic);
 			var method = Methods(source, visualBasic).Where(item => names.Equals(item.Class, className) && names.Equals(item.Name.ValueText, handlerName))
 				.OrderBy(item => item.Parameters == 2 ? 0 : 1).FirstOrDefault();
-			return method.Class == null ? 0 : method.Name.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+			if (method.Class == null) return (0, 0);
+			var text = method.Name.SyntaxTree.GetText();
+			var (first, end) = Body(method.Name.Parent);
+			var place = first?.SpanStart ?? method.Name.SpanStart;
+			if (first == null && end is { } closing) {
+				// The line above the end, when nothing is on it.
+				var line = text.Lines.GetLineFromPosition(closing.SpanStart).LineNumber - 1;
+				if (line > text.Lines.GetLineFromPosition(method.Name.SpanStart).LineNumber && String.IsNullOrWhiteSpace(text.Lines[line].ToString()))
+					place = text.Lines[line].End;
+			}
+			var position = text.Lines.GetLinePosition(place);
+			return (position.Line + 1, position.Character + 1);
 		}
+
+		/// <summary>The first statement of a method, and the brace or the "End Sub" after the last one.</summary>
+		static (SyntaxNode First, SyntaxToken? End) Body(SyntaxNode method) => method switch {
+			MethodDeclarationSyntax { Body: { } body } => (body.Statements.FirstOrDefault(), body.CloseBraceToken),
+			VbSyntax.MethodStatementSyntax { Parent: VbSyntax.MethodBlockSyntax block } => (block.Statements.FirstOrDefault(), block.EndBlockStatement.GetFirstToken()),
+			_ => (null, null)
+		};
 
 		static StringComparer NameComparer(bool visualBasic) => visualBasic ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 

@@ -483,13 +483,13 @@ namespace ICSharpCode.FormsDesigner
 				return;
 			// The designer file last: a form in one file has its handlers there.
 			foreach (var source in SourceFiles.OrderBy(item => item.Key == DesignerCodeFile)) {
-				var line = HandlerDeclaration.FindLine(source.Value.Text, formClass, handlerName, IsVisualBasicForm);
+				var (line, column) = HandlerDeclaration.FindPlace(source.Value.Text, formClass, handlerName, IsVisualBasicForm);
 				if (line == 0)
 					continue;
 				if (source.Key == primaryViewContent.PrimaryFile)
-					ShowSourceCode(line);
+					ShowSourceCode(line, column);
 				else
-					SD.FileService.JumpToFilePosition(FileName.Create(source.Key.FileName), line, 1);
+					SD.FileService.JumpToFilePosition(FileName.Create(source.Key.FileName), line, column);
 				return;
 			}
 		}
@@ -2442,13 +2442,13 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		/// <remarks>if lineNumber = 0 no jump is performed, but the active view content changes.</remarks>
-		public void ShowSourceCode(int lineNumber = 0)
+		public void ShowSourceCode(int lineNumber = 0, int column = 1)
 		{
 			this.WorkbenchWindow.ActiveViewContent = this.PrimaryViewContent;
 			if (lineNumber <= 0) return;
 			ITextEditor editor = this.primaryViewContent.GetService<ITextEditor>();
 			if (editor != null) {
-				editor.JumpTo(lineNumber, 1);
+				editor.JumpTo(lineNumber, column);
 			}
 		}
 
