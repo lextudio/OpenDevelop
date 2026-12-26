@@ -919,6 +919,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					return;
 				ToggleSecondPaneCollapsed();
 			}
+			// A click on the tab is not one in the pane, so nothing there would take the keyboard and the menu commands.
+			if (fromTab && index < ViewContents.Count)
+				SetFocus(() => ViewContents.ElementAtOrDefault(index)?.InitiallyFocusedControl as IInputElement);
 			if (splitActiveIndex == index)
 				return;
 			splitActiveIndex = index;

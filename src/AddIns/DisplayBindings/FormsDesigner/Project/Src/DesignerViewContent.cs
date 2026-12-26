@@ -3001,6 +3001,9 @@ namespace ICSharpCode.FormsDesigner
 				=> new((context?.PropertyDescriptor as RemotePropertyDescriptor)?.AllowedValues.ToArray() ?? Array.Empty<string>());
 		}
 
+		/// <summary>The menu commands, such as Undo, go to the form without a click on it. A box in it that already has the keyboard keeps it.</summary>
+		public override object InitiallyFocusedControl => remoteControl is { IsKeyboardFocusWithin: false } ? remoteControl : null;
+
 		#region IUndoHandler implementation
 		public bool EnableUndo {
 			get {
