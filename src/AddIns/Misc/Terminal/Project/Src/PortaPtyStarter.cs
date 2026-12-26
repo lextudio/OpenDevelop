@@ -30,13 +30,17 @@ namespace OpenDevelop.Terminal
 
 		public async Task<ITerminalProcess> StartAsync(TerminalProcessStart start, CancellationToken cancellationToken)
 		{
+			// Porta.Pty quotes every argument, and cmd.exe does not know a quoted /c.
+			bool cmd = OperatingSystem.IsWindows() && CmdCommandLine.Applies(start.Executable, start.Arguments);
 			var pty = await PtyProvider.SpawnAsync(new PtyOptions {
 				Name = "OpenDevelop",
 				Cols = start.Columns,
 				Rows = start.Rows,
 				Cwd = start.WorkingDirectory,
 				App = start.Executable,
-				CommandLine = start.Arguments?.ToArray() ?? (OperatingSystem.IsWindows() ? Array.Empty<string>() : new[] { "-l" }),
+				CommandLine = cmd ? CmdCommandLine.Write(start.Arguments)
+					: start.Arguments?.ToArray() ?? (OperatingSystem.IsWindows() ? Array.Empty<string>() : new[] { "-l" }),
+				VerbatimCommandLine = cmd,
 				Environment = new Dictionary<string, string>(start.Environment),
 			}, cancellationToken).ConfigureAwait(false);
 			return new PortaPtyProcess(pty);
