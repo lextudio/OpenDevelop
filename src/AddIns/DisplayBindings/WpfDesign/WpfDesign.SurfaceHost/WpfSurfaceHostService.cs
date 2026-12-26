@@ -3111,19 +3111,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// the "bounds changed" operation (move alone is PlacementType.Move, but a
 					// drag-resize also moves the top-left for the nw/n/w handles, so the general
 					// case is a single bounds assignment).
-					var operation = PlacementOperation.Start(new[] { item }, PlacementType.Resize);
-					try
-					{
-						var info = operation.PlacedItems[0];
-						info.Bounds = new Rect(x, y, width, height);
-						operation.CurrentContainerBehavior.SetPosition(info);
-						operation.Commit();
-					}
-					catch
-					{
-						operation.Abort();
-						throw;
-					}
+					Place(item, new Rect(x, y, width, height));
 				}
 				catch (Exception placementFailure)
 				{
@@ -3143,6 +3131,87 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		static IEnumerable<DesignItem> Ancestors(DesignItem item)
+		{
+			for (var parent = item.Parent; parent != null; parent = parent.Parent)
+				yield return parent;
+		}
+
+		void LayOutNow()
+		{
+			if (current?.RootItem?.View is not FrameworkElement root)
+				return;
+			try { root.UpdateLayout(); }
+			catch { LeaveLayoutQueue(root); throw; }
+		}
+
+		/// <summary>Gives an element new bounds. Their position is relative to the root, as in the tree that the client has; the placement
+		/// classes of the library take it relative to the container.</summary>
+		void Place(DesignItem item, Rect bounds)
+		{
+			if (item.Parent is { Component: StackPanel panel } stack && item.ParentProperty is { IsCollection: true } && item.View is FrameworkElement element)
+			{
+				PlaceInStack(item, element, stack, panel, bounds);
+				return;
+			}
+			var operation = PlacementOperation.Start(new[] { item }, PlacementType.Resize);
+			try
+			{
+				var info = operation.PlacedItems.Single();
+				info.Bounds = new Rect(PositionInContainer(item, operation.CurrentContainer, bounds.TopLeft), bounds.Size);
+				operation.CurrentContainerBehavior.SetPosition(info);
+				operation.Commit();
+			}
+			catch { operation.Abort(); throw; }
+		}
+
+		/// <summary>Where an element has to be placed in its container so that its corner is at a point of the root. The container's own
+		/// transform changes only the position: the size is that of the element before any transform.</summary>
+		Point PositionInContainer(DesignItem item, DesignItem? container, Point rootPoint)
+		{
+			if (container?.View is not Visual containerView || current?.RootItem?.View is not Visual root || !root.IsAncestorOf(containerView))
+				return rootPoint;
+			var position = root.TransformToDescendant(containerView).Transform(rootPoint);
+			// The tree has the corner of a rotated element where it is drawn, the container places it as if it were not rotated.
+			if (item.View is { } element && VisualTreeHelper.GetParent(element) is Visual parent)
+				position += VisualTreeHelper.GetOffset(element) - (Vector)element.TransformToAncestor(parent).Transform(new Point());
+			// Without the noise of the transforms, which would be written into the XAML.
+			return new Point(Math.Round(position.X, 4), Math.Round(position.Y, 4));
+		}
+
+		/// <summary>A StackPanel places its children itself: a new size is written, and a move changes the order when the middle of the
+		/// element passes that of a neighbour. A move across the panel does nothing.</summary>
+		void PlaceInStack(DesignItem item, FrameworkElement element, DesignItem stack, StackPanel panel, Rect bounds)
+		{
+			if (Math.Abs(bounds.Width - element.ActualWidth) > 0.01 || Math.Abs(bounds.Height - element.ActualHeight) > 0.01)
+			{
+				using var resize = item.OpenGroup("Resize");
+				ICSharpCode.WpfDesign.Designer.ModelTools.Resize(item, bounds.Width, bounds.Height);
+				resize.Commit();
+				return;
+			}
+			var horizontal = panel.Orientation == Orientation.Horizontal;
+			double Along(Point position, Size size) => horizontal ? position.X + size.Width / 2 : position.Y + size.Height / 2;
+			double Middle(FrameworkElement child) => Along((Point)VisualTreeHelper.GetOffset(child), child.RenderSize);
+			var before = Middle(element);
+			var middle = Along(PositionInContainer(item, stack, bounds.TopLeft), element.RenderSize);
+			if (Math.Abs(middle - before) < 0.01)
+				return;
+			var siblings = item.ParentProperty.CollectionElements;
+			var from = siblings.IndexOf(item);
+			var step = middle > before ? 1 : -1;
+			var to = from;
+			for (var index = from + step; index >= 0 && index < siblings.Count; index += step)
+				if (siblings[index].View is FrameworkElement { Visibility: not Visibility.Collapsed } sibling && (middle - Middle(sibling)) * step > 0)
+					to = index;
+			if (to == from)
+				return;
+			using var move = item.OpenGroup("Move");
+			siblings.RemoveAt(from);
+			siblings.Insert(to, item);
+			move.Commit();
+		}
 
 		/// <summary>Applies all bounds under one <see cref="PlacementOperation"/>. A group drag is
 		/// one user edit: validating every id before starting means an invalid target leaves the
@@ -3172,20 +3241,15 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// native placements in one design-model group: a later failure rolls back
 					// earlier targets and the user gets exactly one undo entry.
 					using var changeGroup = items[0].OpenGroup("Set multiple bounds");
-					for (var i = 0; i < items.Length; i++)
+					// Containers first: where an element in one lands depends on where the container is then.
+					foreach (var i in Enumerable.Range(0, items.Length).OrderBy(index => items[index].DepthLevel))
 					{
 						var edit = edits[i];
+						if (Ancestors(items[i]).Any(items.Contains))
+							LayOutNow();
 						try
 						{
-							var operation = PlacementOperation.Start(new[] { items[i] }, PlacementType.Resize);
-							try
-							{
-								var info = operation.PlacedItems.Single();
-								info.Bounds = new Rect(edit.X, edit.Y, edit.Width, edit.Height);
-								operation.CurrentContainerBehavior.SetPosition(info);
-								operation.Commit();
-							}
-							catch { operation.Abort(); throw; }
+							Place(items[i], new Rect(edit.X, edit.Y, edit.Width, edit.Height));
 						}
 						catch (Exception placementFailure)
 						{

@@ -1082,6 +1082,9 @@ remain untouched.
   (Also 2026-12-26: an edit that WPF's layout cannot take is taken back, `ShowOrTakeBack`: the text from before is parsed again and the
   edit refused with the message of the exception. The failed root leaves the layout queue first, `LeaveLayoutQueue`; else the layout
   manager of the dispatcher measured it again with every later document, and the host refused correct XAML for good.)
+  (Also 2026-12-26: the bounds of `design/set-bounds` and its batch are relative to the root, like `X` and `Y` of the tree; the host turns
+  the position into the container's coordinates, `PositionInContainer`. The points of `design/add-element` and the paste calls are relative
+  to the container, and the client subtracts the container's position. In a StackPanel the host decides the order itself, `PlaceInStack`.)
 - Final validation: `dotnet test src/AddIns/DisplayBindings/WpfDesign/WpfDesign.SurfaceHost.Tests
   --filter-query "/*/*/WpfSurfaceHostRpcTests/*"` → `total: 18, failed: 0, succeeded: 18` (the 9
   Phase 0 scenarios plus project-assembly, referenced-assembly, crash/restart, stale-version

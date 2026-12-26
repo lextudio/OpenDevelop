@@ -2466,13 +2466,15 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			foreach (var parentId in candidateParents)
 			{
 				DesignerDropTarget? target = null;
-				if (NodeById(parentId) is { Type: "StackPanel" } panel) {
+				var parent = NodeById(parentId);
+				if (parent is { Type: "StackPanel" } panel) {
 					var horizontal = string.Equals(panel.Properties.FirstOrDefault(p => p.Name == "Orientation")?.Value, "Horizontal", StringComparison.OrdinalIgnoreCase);
 					var position = horizontal ? designX : designY;
 					var index = panel.Children.FindIndex(child => position < (horizontal ? child.X + child.Width / 2 : child.Y + child.Height / 2));
 					target = new DesignerDropTarget { Index = index < 0 ? panel.Children.Count : index };
 				}
-				result = await WithSampleDataAsync(version, await client.AddElementAsync(version, parentId, item, "", designX, designY, target, default));
+				result = await WithSampleDataAsync(version, await client.AddElementAsync(version, parentId, item, "",
+					designX - (parent?.X ?? 0), designY - (parent?.Y ?? 0), target, default)); // Relative to the parent, as for Paste.
 				EnsureOpen();
 				if (result.Accepted)
 					break;
