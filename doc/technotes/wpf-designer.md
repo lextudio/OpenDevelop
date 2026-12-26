@@ -2644,13 +2644,13 @@ element under the key it has when it is added, so a key set afterwards made the 
 ## Go to Definition of a style or resource (2026-12-25)
 
 A right click on a row in the Properties pad offers "Go to Definition" when the whole value of the property is a `{StaticResource key}`
-or `{DynamicResource key}`; the canvas menu has it under Edit Style and Edit Template. `WpfViewContent.FindResourceNavigation` finds the
-attribute in the last good XAML of the designer, because the source editor does not have the last edits yet, and asks the XAML language
-server for the definition at the key (`GoToDefinition.GoAsync`), as the command in the source does.
+or `{DynamicResource key}`, or the same written as an element (`<Button.Background><StaticResource ResourceKey="key"/></Button.Background>`);
+the canvas menu has it under Edit Style and Edit Template. `ResourceReferenceSource` finds the key in the last good XAML of the designer,
+because the source editor does not have the last edits yet, and `WpfViewContent.GoToResource` asks the XAML language server for the definition at the key (`GoToDefinition.GoAsync`), as the command in the source does.
 
-- Just after a project was opened the server does not know the project's other files for many seconds. `FindSharedResource` then looks in
-  App.xaml and in files whose root is a `ResourceDictionary`, and takes the key only when exactly one of them defines it.
-- Not offered for a reference written as an element (`<Button.Background><StaticResource .../>`) or inside a binding (its converter).
+- Just after a project was opened the server does not know the project's files for many seconds. The resources of the elements around the property come first
+  then, and `FindSharedResource` looks in App.xaml and in files whose root is a `ResourceDictionary`, and takes the key only when exactly one of them defines it.
+- Not offered for a reference inside a binding (its converter), nor for a key that is not text (`{x:Static ...}`, `{x:Type ...}`).
 
 ## Edit Template: Edit a Copy (2026-12-25)
 

@@ -256,8 +256,11 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
                 <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                   <Window.Resources>
                     <SolidColorBrush x:Key="Accent" Color="Red" />
+                    <SolidColorBrush x:Key="Ink" Color="Navy" />
                   </Window.Resources>
-                  <StackPanel><Button x:Name="save" Style="{StaticResource SharedStyle}" Background="{StaticResource Accent}" /></StackPanel>
+                  <StackPanel><Button x:Name="save" Style="{StaticResource SharedStyle}" Background="{StaticResource Accent}">
+                    <Button.Foreground><StaticResource ResourceKey="Ink" /></Button.Foreground>
+                  </Button></StackPanel>
                 </Window>
                 """);
             Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
@@ -284,6 +287,7 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
                 }, TimeSpan.FromSeconds(60)), property + ": " + state);
             }
             await GoAsync("Background", "MainWindow.xaml", "x:Key=\"Accent\"");
+            await GoAsync("Foreground", "MainWindow.xaml", "x:Key=\"Ink\"");
             await GoAsync("Style", "App.xaml", "x:Key=\"SharedStyle\"");
             await app.InvokeAsync("od.close-all-document-views");
         } finally {

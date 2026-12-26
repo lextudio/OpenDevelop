@@ -712,7 +712,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return element != null && string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal) ? element : null;
 		}
 
-		/// <summary>For a property whose attribute refers to a resource (<c>{StaticResource Accent}</c>): what goes to its definition, as Go To
+		/// <summary>For a property whose value refers to a resource, as an attribute or as an element: what goes to its definition, as Go To
 		/// Definition on that name in the source does, so it finds App.xaml and merged dictionaries too. Null for any other property.</summary>
 		Action? FindResourceNavigation(DesignerElementNode node, string propertyName)
 		{
@@ -721,31 +721,23 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return null;
 			try {
 				var root = XDocument.Parse(text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root;
-				var attribute = root == null ? null : FindSourceElement(root, node)?.Attributes().FirstOrDefault(candidate => candidate.Name.LocalName == propertyName);
-				// The whole value: a converter inside a binding is not the value of the property.
-				if (attribute is not IXmlLineInfo info || !info.HasLineInfo() || resourceReference.Match(attribute.Value).Value is not { Length: > 0 } reference || reference != attribute.Value.Trim())
+				if (root == null || FindSourceElement(root, node) is not { } element || ResourceReferenceSource.Find(text, element, propertyName) is not { } reference)
 					return null;
-				var start = new ICSharpCode.AvalonEdit.Document.TextDocument(text).GetOffset(info.LineNumber, info.LinePosition);
-				var inSource = resourceReference.Match(text, start);
-				if (!inSource.Success)
-					return null;
-				var key = inSource.Groups["key"];
-				return () => GoToResource(text, key.Index + 1, key.Value);
+				return () => GoToResource(text, reference.Offset + 1, reference.Key, element);
 			} catch (XmlException) {
 				return null;
 			}
 		}
 
-		static readonly System.Text.RegularExpressions.Regex resourceReference = new(@"\{\s*(?:StaticResource|DynamicResource)\s+(?:ResourceKey\s*=\s*)?(?<key>[^{}\s,=]+)\s*\}",
-			System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-
-		async void GoToResource(string text, int offset, string key)
+		async void GoToResource(string text, int offset, string key, XElement element)
 		{
 			try {
 				if (await ICSharpCode.SharpDevelop.Editor.Commands.GoToDefinition.GoAsync(PrimaryFile.FileName, text, offset))
 					return;
-				// Just after a project was opened the language server does not know the project's other files yet, for many seconds.
-				if (FindSharedResource(key) is { } place)
+				// Just after a project was opened the language server does not know the project's files yet, for many seconds.
+				if (ResourceReferenceSource.FindDefinition(element, key) is { } own)
+					SD.FileService.PreviewFilePosition(PrimaryFile.FileName, own.Line, own.Column);
+				else if (FindSharedResource(key) is { } place)
 					SD.FileService.PreviewFilePosition(place.File, place.Line, place.Column);
 				else
 					SD.MessageService.ShowMessage(string.Format(DesignerText.Get("Designer.GoToDefinition.NotFound", "The definition of the resource {0} was not found."), key));
