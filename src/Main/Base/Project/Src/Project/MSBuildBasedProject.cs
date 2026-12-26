@@ -742,6 +742,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				
 				Dictionary<string, string> globalProps = CreateEvaluationGlobalProperties(configuration, platform, targetFramework);
+				foreach (var property in ToolsetProperties)
+					globalProps[property.Key] = property.Value;
 				var evaluationStartedUtc = DateTime.UtcNow; // before: a file added mid-evaluation must count as newer
 				MSBuild.Project project = null;
 				// The solution loader may already have evaluated the active configuration in parallel,
@@ -1829,6 +1831,22 @@ namespace ICSharpCode.SharpDevelop.Project
 			return result;
 		}
 		
+		/// <summary>
+		/// Properties the project's imports need and the .NET SDK does not set, such as the VCTargetsPath of C++ projects. They
+		/// apply to this project's evaluation, and to a restore of the solution as environment variables.
+		/// </summary>
+		public virtual IReadOnlyDictionary<string, string> ToolsetProperties {
+			get { return System.Collections.Immutable.ImmutableDictionary<string, string>.Empty; }
+		}
+
+		/// <summary>
+		/// Whether the .NET SDK builds this project. A project that answers false overrides <see cref="BuildAsync"/>, and stays
+		/// out of the shared build of a solution's projects.
+		/// </summary>
+		public virtual bool IsBuiltByDotNet {
+			get { return true; }
+		}
+
 		public override Task<bool> BuildAsync(ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, IProgressMonitor progressMonitor)
 		{
 			return SD.MSBuildEngine.BuildAsync(this, options, feedbackSink, progressMonitor.CancellationToken);

@@ -1986,6 +1986,9 @@
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>符号</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>C++ 项目需要 C++ 生成工具，但未找到。请用 Visual Studio 安装程序安装“使用 C++ 的桌面开发”工作负荷，然后重新加载项目。</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET 资源文件（二进制）</value>
   </data>

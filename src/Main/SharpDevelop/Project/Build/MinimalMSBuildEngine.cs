@@ -669,6 +669,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				command.Arguments.Add(solutionOrProject);
 				command.Arguments.Add("--nologo");
 				AddGlobalProperties(command.Arguments, options);
+				// A solution's restore evaluates every project in it, also those another MSBuild builds.
+				foreach (var property in SD.ProjectService.CurrentSolution?.Projects.OfType<MSBuildBasedProject>().SelectMany(p => p.ToolsetProperties) ?? [])
+					command.Environment[property.Key] = property.Value;
 				using var process = command.Start();
 				// IBuildFeedbackSink is explicitly thread-safe. Report each line when the child
 				// emits it so the Restore output channel is useful while a slow NuGet restore is

@@ -3909,6 +3909,9 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Szimbólum</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>A C++-projektekhez a C++ buildeszközök szükségesek, amelyek nem találhatók. Telepítse a „Desktop development with C++” számítási feladatot a Visual Studio Installerrel, majd töltse be újra a projektet.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>A kijelölt elem nem osztály vagy felülbírálható tag, ezért nem jeleníthetők meg származtatott szimbólumok.</value>
   </data>

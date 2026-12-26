@@ -1793,6 +1793,9 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Symbol</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>C++-prosjekter trenger C++-byggverktøyene, som ikke ble funnet. Installer arbeidsbelastningen «Desktop development with C++» med Visual Studio Installer, og last deretter inn prosjektet på nytt.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET ressursfil (binær)</value>
   </data>

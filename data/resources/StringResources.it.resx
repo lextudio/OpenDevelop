@@ -2081,6 +2081,9 @@ Puoi anche scegliere di memorizzare le impostazioni in un file .user invece che 
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Simboli</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>I progetti C++ richiedono gli strumenti di compilazione C++, che non sono stati trovati. Installare il carico di lavoro "Sviluppo di applicazioni desktop con C++" con il programma di installazione di Visual Studio, quindi ricaricare il progetto.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>File di Risorse .NET (binario)</value>
   </data>

@@ -2052,6 +2052,9 @@
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Символ</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>Проектам C++ нужны средства сборки C++, которые не найдены. Установите рабочую нагрузку «Разработка классических приложений на C++» с помощью Visual Studio Installer и перезагрузите проект.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>Файл ресурсов .NET (двоичный)</value>
   </data>

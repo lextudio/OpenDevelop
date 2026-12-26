@@ -4114,6 +4114,9 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Symbol</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>Projekty C++ potřebují nástroje pro sestavení C++, které nebyly nalezeny. Nainstalujte pomocí Instalačního programu sady Visual Studio sadu funkcí „Vývoj desktopových aplikací pomocí C++“ a potom projekt znovu načtěte.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError" xml:space="preserve">
     <value>Na pozici kurzoru nebyla nalezena definice typu ani člena typu.</value>
   </data>

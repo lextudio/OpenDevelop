@@ -2061,6 +2061,9 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Symbol</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>C++-Projekte benötigen die C++-Buildtools, die nicht gefunden wurden. Installieren Sie mit dem Visual Studio-Installer die Workload „Desktopentwicklung mit C++“, und laden Sie das Projekt dann neu.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET Ressourcendatei (binär)</value>
   </data>

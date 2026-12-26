@@ -1709,6 +1709,9 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Symbol</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>C++-projekt behöver byggverktygen för C++, som inte hittades. Installera arbetsbelastningen "Desktop development with C++" med Visual Studio Installer och läs sedan in projektet igen.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET Resursfil (binär)</value>
   </data>

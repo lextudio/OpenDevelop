@@ -3941,6 +3941,9 @@
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>シンボル</value>
   </data>
+  <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
+    <value>C++ プロジェクトには C++ ビルド ツールが必要ですが、見つかりませんでした。Visual Studio インストーラーで「C++ によるデスクトップ開発」ワークロードをインストールしてから、プロジェクトを再読み込みしてください。</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.SolutionFileAssozisation" xml:space="preserve">
     <value>OpenDevelop ソリューション</value>
   </data>
