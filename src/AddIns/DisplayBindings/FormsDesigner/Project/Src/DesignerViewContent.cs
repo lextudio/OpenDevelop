@@ -2989,13 +2989,7 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Whether the selection is something the user may remove or duplicate. The rule
 		/// itself lives in <see cref="DesignerContextMenuPolicy.IsRemovable"/>, where it is unit
 		/// tested - it was wrong once, in four places at the same time.</summary>
-		bool SelectionIsRemovable {
-			get {
-				var component = SelectedRemoteComponent();
-				return IsRemoteDesignerLoaded && component != null && !FormsDropContainer.IsPanelOfAnother(component.Name)
-					&& DesignerContextMenuPolicy.IsRemovable(component.IsTrayComponent, component.Parent);
-			}
-		}
+		bool SelectionIsRemovable => IsRemoteDesignerLoaded && SelectedRemoteComponents().Count > 0;
 
 		/// <summary>The Edit-menu decision, made by the same function every designer's context menu uses
 		/// (<see cref="DesignerStandardCommands.CanExecute"/>): nothing is enabled without a loaded designer, Paste needs something on

@@ -547,6 +547,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// this designer's own selection, which the host, the Properties pad and the tray follow.</summary>
 		void OnCanvasSelectionChanged(IReadOnlyList<string> names)
 		{
+			names = FormsSelection.AfterCanvas(state?.Components, SelectedComponentNames, names, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
 			selectedComponentNames.Clear();
 			foreach (var name in names)
 				selectedComponentNames.Add(name);
@@ -1463,14 +1464,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		public void SelectAllComponents()
 		{
-			selectedComponentNames.Clear();
-			foreach (var component in state.Components.Where(item => !String.IsNullOrEmpty(item.Parent)))
-				selectedComponentNames.Add(component.Name);
-			SelectedComponentName = selectedComponentNames.FirstOrDefault() ?? "";
-			selectedComponent = state.Components.FirstOrDefault(item => item.Name == SelectedComponentName);
-			UpdateDesignGuides();
-			UpdateAdorners();
-			SelectionChanged?.Invoke(this, EventArgs.Empty);
+			if (state != null) SelectComponents(FormsSelection.All(state.Components));
 		}
 
 		/// <summary>
