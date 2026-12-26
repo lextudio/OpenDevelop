@@ -79,6 +79,15 @@ namespace ICSharpCode.GitAddIn
 				return RunGitAsync(wcRoot, "rm", AdaptFileName(wcRoot, fileName));
 		}
 		
+		/// <summary>Lets the index say about the file what the last commit does: nothing when that does not have it.</summary>
+		public static Task ResetAsync(string fileName)
+		{
+			string wcRoot = FindWorkingCopyRoot(fileName);
+			if (wcRoot == null)
+				return Task.FromResult(false);
+			return RunGitAsync(wcRoot, "reset", "-q", "--", AdaptFileName(wcRoot, fileName));
+		}
+
 		public static string AdaptFileName(string wcRoot, string fileName)
 		{
 			string relFileName = FileUtility.GetRelativePath(wcRoot, fileName);

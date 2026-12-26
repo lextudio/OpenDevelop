@@ -59,8 +59,12 @@ namespace ICSharpCode.GitAddIn
 		{
 			if (!AddInOptions.AutomaticallyDeleteFiles)
 				return;
-			if (GitStatusService.GetStatus(fileName) == GitFileStatus.Added) {
+			var status = GitStatusService.GetStatus(fileName);
+			if (status == GitFileStatus.Added) {
 				await Git.RemoveAsync(fileName, true);
+			} else if (status == GitFileStatus.Deleted) {
+				// Also what git says about a file that AddFileAsync named in the index and that is gone.
+				await Git.ResetAsync(fileName);
 			}
 			ClearStatusCacheAndInvalidate(fileName);
 		}
