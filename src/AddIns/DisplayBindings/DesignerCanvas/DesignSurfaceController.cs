@@ -61,6 +61,7 @@ public sealed class DesignSurfaceController : IDisposable
 		surface.SurfaceElementDragStarted += OnSurfaceElementDragStarted;
 		surface.SurfaceElementDragDelta += OnSurfaceElementDragDelta;
 		surface.SurfaceElementDragCommitted += OnSurfaceElementDragCommitted;
+		surface.SurfaceElementDragCancelled += OnSurfaceElementDragCancelled;
 		surface.SurfaceLayoutInsetDragCommitted += OnSurfaceLayoutInsetDragCommitted;
 		surface.SurfaceBrushHandleDragCommitted += OnSurfaceBrushHandleDragCommitted;
 		surface.SurfaceLayoutInsetAnchorToggleRequested += OnSurfaceLayoutInsetAnchorToggleRequested;
@@ -820,6 +821,18 @@ public sealed class DesignSurfaceController : IDisposable
 		dragGroupStart.Clear();
 	}
 
+	void OnSurfaceElementDragCancelled(object? sender, EventArgs e)
+	{
+		dragName = null;
+		dragGroup = new();
+		dragGroupNames.Clear();
+		dragGroupSubtreeNames.Clear();
+		dragGroupStart.Clear();
+		Surface.SetSnapGuides(Array.Empty<(bool, double)>());
+		// The outlines go back to where the elements are.
+		RestoreSelection();
+	}
+
 	/// <summary>Applies a move/resize delta to a design rect for the drag's handle, keeping the
 	/// result at least 1 unit wide/tall so a shrink-past-zero drag cannot crash the outline.</summary>
 	(double X, double Y, double Width, double Height) ApplyHandle(
@@ -1016,6 +1029,7 @@ public sealed class DesignSurfaceController : IDisposable
 		Surface.SurfaceElementDragStarted -= OnSurfaceElementDragStarted;
 		Surface.SurfaceElementDragDelta -= OnSurfaceElementDragDelta;
 		Surface.SurfaceElementDragCommitted -= OnSurfaceElementDragCommitted;
+		Surface.SurfaceElementDragCancelled -= OnSurfaceElementDragCancelled;
 		Surface.SurfaceLayoutInsetDragCommitted -= OnSurfaceLayoutInsetDragCommitted;
 		Surface.SurfaceBrushHandleDragCommitted -= OnSurfaceBrushHandleDragCommitted;
 		Surface.SurfaceLayoutInsetAnchorToggleRequested -= OnSurfaceLayoutInsetAnchorToggleRequested;

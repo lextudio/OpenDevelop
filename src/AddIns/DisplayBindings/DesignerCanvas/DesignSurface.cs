@@ -387,6 +387,9 @@ public class DesignSurface : DesignerCanvas
 	/// <summary>Raised when a drag ends (with the final cumulative surface delta).</summary>
 	public event EventHandler<(double DX, double DY)> SurfaceElementDragCommitted;
 
+	/// <summary>Raised instead of <see cref="SurfaceElementDragCommitted"/> when the user gives the drag up.</summary>
+	public event EventHandler? SurfaceElementDragCancelled;
+
 	/// <summary>Raised when an L/T/R/B layout-inset label is dragged. The edge and value are in
 	/// design coordinates; the controller supplies the selected element and inset kind.</summary>
 	public event EventHandler<(string Edge, double Value)> SurfaceLayoutInsetDragCommitted;
@@ -1913,6 +1916,11 @@ public class DesignSurface : DesignerCanvas
 			e.Handled = true;
 			return;
 		}
+		if (e.Key == Key.Escape && CancelElementDrag())
+		{
+			e.Handled = true;
+			return;
+		}
 		if (e.Key == Key.Space)
 		{
 			spacePanning = true;
@@ -2131,6 +2139,22 @@ public class DesignSurface : DesignerCanvas
 		dragPossible = true;
 		dragActive = false;
 		e.Handled = true;
+	}
+
+	/// <summary>Gives up the drag of an element or a handle, as Escape does: nothing moves, and the release of the button that
+	/// follows does nothing. False when there is none.</summary>
+	public bool CancelElementDrag()
+	{
+		if (!dragActive)
+			return false;
+		dragActive = false;
+		dragPossible = false;
+		Cursor = Cursors.Arrow;
+		SurfaceElementDragCancelled?.Invoke(this, EventArgs.Empty);
+		// Last: a new frame may wait for the end of the capture.
+		if (IsMouseCaptured)
+			ReleaseMouseCapture();
+		return true;
 	}
 
 	/// <summary>Ends a drag whose mouse-up was never delivered, restoring the selection outline.</summary>

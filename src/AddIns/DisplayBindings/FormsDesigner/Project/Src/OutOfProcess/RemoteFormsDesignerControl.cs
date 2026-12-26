@@ -1676,6 +1676,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// Keys typed into an editor on the canvas (rename, Type Here) are the editor's.
 			if (e.OriginalSource is TextBoxBase)
 				return;
+			if (e.Key == Key.Escape && CancelElementDrag()) {
+				HideDropArea();
+				e.Handled = true;
+				return;
+			}
 			if (e.Key == Key.Escape && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)) {
 				SelectSingleComponent(selectedComponent.Parent);
 				e.Handled = true;
