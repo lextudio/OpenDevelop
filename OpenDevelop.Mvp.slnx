@@ -68,6 +68,7 @@
   <Folder Name="/src/AddIns/DisplayBindings/WpfDesign/">
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/WpfDesign.AddIn.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.LanguageServer.LibreWpf/WpfDesign.LanguageServer.LibreWpf.csproj" />
+    <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.LanguageServer.Microsoft/WpfDesign.LanguageServer.Microsoft.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.SurfaceHost.Remote/WpfDesign.SurfaceHost.Remote.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.SurfaceHost/WpfDesign.SurfaceHost.csproj" />
   </Folder>

@@ -12,9 +12,13 @@
     <LanguageServerDeployDir>$(MSBuildProjectDirectory)\..\..\..\..\..\AddIns\LanguageServices\MicrosoftWpfXamlLanguageServer</LanguageServerDeployDir>
     <OpenDevelopAddin>true</OpenDevelopAddin>
     <OpenDevelopAddinKind>OutOfProcessHost</OpenDevelopAddinKind>
+    <!-- As in WpfDesign.LanguageServer.LibreWpf: both build the same server, so they must hand it the same properties. With other ones
+         MSBuild builds it twice at the same time into one folder. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\externals\winappvsce\server\src\WinUiXaml.LanguageServer\WinUiXaml.LanguageServer.csproj"
+                      AdditionalProperties="ShouldUnsetParentConfigurationAndPlatform=false"
                       ReferenceOutputAssembly="false"
                       SkipGetTargetFrameworkProperties="true"
                       Private="false" />

@@ -11,7 +11,7 @@
     <LanguageServerDeployDir>$(MSBuildProjectDirectory)\..\..\..\..\..\AddIns\LanguageServices\LibreWpfXamlLanguageServer</LanguageServerDeployDir>
     <OpenDevelopAddin>true</OpenDevelopAddin>
     <OpenDevelopAddinKind>OutOfProcessHost</OpenDevelopAddinKind>
-    <!-- The solution does not have the server's projects, and would build them as Debug always. -->
+    <!-- The solution does not have the server's projects, and would build them as Debug always. Keep this the same in WpfDesign.LanguageServer.Microsoft. -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
   </PropertyGroup>
   <ItemGroup>
