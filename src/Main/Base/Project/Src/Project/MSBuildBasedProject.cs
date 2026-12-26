@@ -1787,6 +1787,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// Whether the file has this content already, but for line endings and white space at its end. Writing it would replace only
+		/// those, which the user sees as a change of the whole file.
+		/// </summary>
+		static bool IsWritten(ProjectRootElement root, string fileName)
+		{
+			if (!FileUtility.IsEqualFileName(root.FullPath, fileName) || !File.Exists(fileName))
+				return false;
+			string text = null;
+			SharingViolationRetry.Run(() => text = File.ReadAllText(fileName));
+			return Comparable(text) == Comparable(root.RawXml);
+
+			static string Comparable(string text) => text.ReplaceLineEndings("\n").TrimEnd();
+		}
+
 		public override void Save(string fileName)
 		{
 			lock (SyncRoot) {
@@ -1798,10 +1813,11 @@ namespace ICSharpCode.SharpDevelop.Project
 					lock (MSBuildInternals.SolutionProjectCollectionLock) {
 						// A design-time build or the language host may still be reading the file (Windows
 						// then refuses the write with a sharing violation); wait for it briefly.
-						SharingViolationRetry.Run(() => projectFile.Save(fileName));
+						if (!IsWritten(projectFile, fileName))
+							SharingViolationRetry.Run(() => projectFile.Save(fileName));
 						//bool userProjectDirty = userProjectFile.HasUnsavedChanges;
 						string userFile = fileName + ".user";
-						if (File.Exists(userFile) || userProjectFile.Count > 0) {
+						if ((File.Exists(userFile) || userProjectFile.Count > 0) && !IsWritten(userProjectFile, userFile)) {
 							SharingViolationRetry.Run(() => userProjectFile.Save(userFile));
 						}
 					}

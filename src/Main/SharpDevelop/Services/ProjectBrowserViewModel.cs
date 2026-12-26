@@ -641,13 +641,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         var selected = KeepRenamedNodes(roots) ?? SelectedNode;
                         var known = RootNodes.ToArray();
                         var changed = KeepReadOnlyProjects(roots);
+                        var view = (ProjectBrowserView)Content;
+                        bool hadFocus = view.StickyTree.IsKeyboardFocusWithin;
                         ProjectBrowserNodeModel.Merge(RootNodes, roots);
                         foreach (var node in RootNodes.Intersect(known))
                             RefreshOverlayRecursive(node);
                         // Nodes that are gone must not stay selected. One that moved to another project does, although the TreeView let go of it.
                         ChangeSelection(() => selection.Keep(VisibleNodes()));
-                        if (selected != null && SelectedNode != selected && VisibleNodes().Contains(selected))
+                        // The TreeView then selected the parent. It has to follow, or a click on the parent would change nothing.
+                        if (selected != null && SelectedNode != selected && VisibleNodes().Contains(selected)) {
                             SelectedNode = selected;
+                            view.SelectRow(PathTo(RootNodes, selected), hadFocus);
+                        }
                         foreach (var node in changed)
                             ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
                         Mark(markedFile, expand: false);
@@ -698,6 +703,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                 changed.Add(node);
         }
         return changed;
+    }
+
+    /// <summary>The nodes from a root down to <paramref name="node"/>; empty when it is not in the tree.</summary>
+    internal static IReadOnlyList<ProjectBrowserNodeModel> PathTo(IEnumerable<ProjectBrowserNodeModel> nodes, ProjectBrowserNodeModel node)
+    {
+        foreach (var candidate in nodes) {
+            if (candidate == node)
+                return [node];
+            if (PathTo(candidate.Children, node) is { Count: > 0 } path)
+                return [candidate, .. path];
+        }
+        return [];
     }
 
     /// <summary>The way to a file of a project to read: the project, its Source folder, folders and the file. Empty when it is not there.</summary>

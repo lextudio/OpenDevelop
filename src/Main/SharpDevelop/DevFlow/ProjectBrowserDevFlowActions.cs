@@ -342,7 +342,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var keys = string.IsNullOrEmpty(modifiers) ? System.Windows.Input.ModifierKeys.None : Enum.Parse<System.Windows.Input.ModifierKeys>(modifiers, true);
 				if (!view.PressRow(node, keys)) {
 					if (view.StickyTree.ContainerOf(node) == null)
-						view.StickyTree.SelectAndBringIntoView(PathTo(viewModel.RootNodes, node));
+						view.StickyTree.SelectAndBringIntoView(ProjectBrowserViewModel.PathTo(viewModel.RootNodes, node));
 					if (view.StickyTree.ContainerOf(node) is not { } row)
 						return JsonSerializer.Serialize(new { success = false, error = "The row of '" + name + "' is not in view." });
 					row.IsSelected = true;
@@ -394,19 +394,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
-		}
-
-		static List<ProjectBrowserNodeModel> PathTo(IEnumerable<ProjectBrowserNodeModel> nodes, ProjectBrowserNodeModel node)
-		{
-			foreach (var candidate in nodes) {
-				if (candidate == node)
-					return new List<ProjectBrowserNodeModel> { node };
-				if (PathTo(candidate.Children, node) is { Count: > 0 } path) {
-					path.Insert(0, candidate);
-					return path;
-				}
-			}
-			return new List<ProjectBrowserNodeModel>();
 		}
 
 		static string DescribeSelection(ProjectBrowserViewModel viewModel)

@@ -108,19 +108,24 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
 
         await _app.InvokeAsync("od.open-file", state);
         await _app.InvokeAsync("od.editor.type-text", "using Unsaved; ");
-        await SelectAsync("File", "State.cs");
+        await SelectAsync("Folder", "Models", expand: true);
+        await ClickAsync("File", "State.cs");
         await QueueAsync("input", "Status.cs");
         var pressed = await _app.InvokeAsync("od.keybindings.invoke", "F2", true);
         Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
         Assert.True(File.Exists(Path.Combine(library, "Models", "Status.cs")));
 
+        await AssertSelectedAsync("Status.cs");
+
         await SelectAsync("Folder", "ModelsOther", expand: true);
-        await SelectAsync("Folder", "Models", expand: true);
+        // The parent of the renamed file, which the TreeView selects by itself when the row with the old name goes.
+        await ClickAsync("Folder", "Models");
+        await AssertSelectedAsync("Models");
         await QueueAsync("input", "Data");
         await RunAsync("RenameProjectBrowserItemCommand");
         Assert.True(File.Exists(Path.Combine(library, "Data", "Status.cs")));
         // The tree looks as before: the folder is still selected, and what was expanded still is.
-        Assert.Equal("Data", (await _app.InvokeAsync("od.project-browser.selection")).GetProperty("current").GetString());
+        await AssertSelectedAsync("Data");
         var folders = (await _app.InvokeAsync("od.project-browser-state", "Lib")).GetProperty("project").GetProperty("children").EnumerateArray()
             .Where(node => node.GetProperty("kind").GetString() == "Folder").ToDictionary(node => node.GetProperty("name").GetString()!, node => node.GetProperty("expanded").GetBoolean());
         Assert.True(folders["Data"]);
@@ -227,6 +232,21 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
     {
         var result = await _app.ReopenSolutionAsync(_slnx);
         Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+    }
+
+    async Task ClickAsync(string kind, string name)
+    {
+        var result = await _app.InvokeAsync("od.project-browser.click", kind, name);
+        Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+    }
+
+    /// <summary>One node is selected, and the TreeView and what is drawn agree with the commands about which.</summary>
+    async Task AssertSelectedAsync(string name)
+    {
+        var selection = await _app.InvokeAsync("od.project-browser.selection");
+        Assert.Equal(name, selection.GetProperty("current").GetString());
+        Assert.Equal(name, selection.GetProperty("treeSelects").GetString());
+        Assert.Equal([name], selection.GetProperty("highlighted").EnumerateArray().Select(row => row.GetString()));
     }
 
     async Task SelectAsync(string kind, string? name, bool expand = false)

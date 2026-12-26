@@ -92,6 +92,8 @@ internal partial class ProjectBrowserView : UserControl
             ViewModel.MakeCurrent(node);
             selectsAloneOnMouseUp = node;
         } else {
+            // The TreeView reports nothing when it has this row selected already.
+            ViewModel.SelectedNode = node;
             return false;
         }
         changesSelection = true;
@@ -107,6 +109,14 @@ internal partial class ProjectBrowserView : UserControl
             changesSelection = false;
         }
         return true;
+    }
+
+    /// <summary>Selects the last node of a path in the TreeView too, after the view model did.</summary>
+    internal void SelectRow(IReadOnlyList<ProjectBrowserNodeModel> path, bool focus)
+    {
+        treeView.SelectAndBringIntoView(path);
+        if (focus && path.Count > 0)
+            treeView.ContainerOf(path[^1])?.Focus();
     }
 
     /// <summary>Releasing the button without a drag selects the pressed node alone.</summary>
