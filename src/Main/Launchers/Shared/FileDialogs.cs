@@ -15,7 +15,8 @@ sealed class FileDialogs
 	/// <summary>The button to the files outside the IDE's own.</summary>
 	/// <param name="Text">What the button says for a dialog, or null where it has no use.</param>
 	/// <param name="Pick">Returns the chosen folder, to which the dialog goes, or files, which it accepts; or null.</param>
-	public sealed record Outside(Func<PortableFileDialogRequest, string?> Text, Func<PortableFileDialogRequest, Task<string[]?>> Pick);
+	/// <param name="IsOpen">Whether a path is in a folder that was picked. The dialogs do not go above it, and may start there.</param>
+	public sealed record Outside(Func<PortableFileDialogRequest, string?> Text, Func<PortableFileDialogRequest, Task<string[]?>> Pick, Func<string, bool>? IsOpen = null);
 
 	static string root = "/", lastFolder = "/";
 	static Outside? outside;
@@ -112,7 +113,7 @@ sealed class FileDialogs
 			}
 		};
 		// On a tablet the focus in the name opens the keyboard over the list; there a name has to be typed only for a new file.
-		window.Loaded += (_, _) => (isSave || !OperatingSystem.IsAndroid() ? name : (UIElement)entries).Focus();
+		window.Loaded += (_, _) => (isSave || !(OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()) ? name : (UIElement)entries).Focus();
 	}
 
 	static string[] MasksOf(string[] filter, int kind) => filter.ElementAtOrDefault(kind * 2 + 1)?.Split(';', StringSplitOptions.TrimEntries) ?? ["*"];
@@ -121,7 +122,7 @@ sealed class FileDialogs
 
 	PortableFileDialogResult? Show()
 	{
-		string? start = new[] { request.InitialDirectory, lastFolder, request.DefaultDirectory }.FirstOrDefault(path => path.Length > 0 && IsInRoot(path) && Directory.Exists(path));
+		string? start = new[] { request.InitialDirectory, lastFolder, request.DefaultDirectory }.FirstOrDefault(path => path.Length > 0 && IsReachable(path) && Directory.Exists(path));
 		string kept = name.Text;
 		GoTo(start ?? root);
 		name.Text = kept;
@@ -135,6 +136,11 @@ sealed class FileDialogs
 	}
 
 	static bool IsInRoot(string path) => (Path.GetFullPath(path).TrimEnd('/') + "/").StartsWith(root.TrimEnd('/') + "/", StringComparison.Ordinal);
+
+	static bool IsReachable(string path) => IsInRoot(path) || outside?.IsOpen?.Invoke(Path.GetFullPath(path)) == true;
+
+	/// <summary>The folder above, or the root from the top of a picked folder.</summary>
+	string FolderAbove => outside?.IsOpen == null || Path.GetDirectoryName(folder) is { } above && IsReachable(above) ? Path.Combine(folder, "..") : root;
 
 	void GoTo(string path)
 	{
@@ -179,7 +185,7 @@ sealed class FileDialogs
 		if (entries.SelectedItem is not string entry)
 			return;
 		if (IsFolder(entry))
-			GoTo(Path.Combine(folder, entry));
+			GoTo(entry == "../" ? FolderAbove : Path.Combine(folder, entry));
 		else
 			Accept();
 	}

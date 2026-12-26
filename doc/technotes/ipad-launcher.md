@@ -40,7 +40,7 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `runtime` | a second .NET runtime for these programs, with its framework, all of it interpreted |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
-the user's files in `Documents`, which a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
+the user's files in `Documents`, which the Files app and a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
 with the memory that was used: iPadOS ends an application that takes too much, without a message.
 
 ## What differs from a desktop
@@ -83,7 +83,14 @@ interpreted.
   `DotnetInProcess` through the server's `DotnetCommand.Run`, so they wait while a build runs. .NET for iOS has no named pipes
   (`PlatformNotSupportedException`), so `Starter.cs` switches on `InMemoryLanguageServers`, which connects the IDE to an extension's
   `LanguageServerProvider` without one.
-- **Links** open in the browser. **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents`.
+- **Links** open in the browser.
+- **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents` and the folders that the user has
+  picked in the system's dialog, which a button opens. Bookmarks keep the access to those folders for the next run (`SystemFileDialogs.cs`).
+- **Paths change** with every update of the application, because its folder gets another name. `Ide/MovedFolders.cs` changes them in the settings before the
+  IDE reads these, and renames the settings of solutions and projects, whose names are made of the paths. It also deletes the `obj` folders, which are full of
+  paths that a build would keep.
+- **Changes of files** by other applications: .NET for iOS has no `FileSystemWatcher`. `Ide/FileWatchers.cs` asks for the times of the files every two
+  seconds, or less often in large folders. The template engine does without (`TEMPLATE_ENGINE_DISABLE_FILEWATCHER`).
 - **Templates** whose projects cannot be built are removed by `build.ps1`: F#, extensions, and those that start a program (Playwright, Node).
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
 - **Add-ins and entries that cannot work** are not in the bundle. `build.ps1` names the add-ins that are left out, with the reason; the menu entries, pads and
@@ -112,5 +119,5 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 ## Limits
 
 - Only console programs run. There is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
-- Files of other applications cannot be opened. Files get into `Documents` over the cable.
+- The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

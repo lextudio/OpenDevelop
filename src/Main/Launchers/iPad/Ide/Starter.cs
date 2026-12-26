@@ -15,6 +15,7 @@ using log4net;
 using log4net.Appender;
 using log4net.Core;
 using log4net.Repository.Hierarchy;
+using OpenDevelop.Launchers.Browser;
 using OpenDevelop.Launchers.Ide;
 
 namespace OpenDevelop.Launchers.iPad.Ide;
@@ -39,8 +40,11 @@ public static class Starter
 	/// <param name="data">The folder with Documents and Library.</param>
 	/// <param name="launcher">The assembly of the application.</param>
 	/// <param name="openLink">Opens a web address in the browser.</param>
+	/// <param name="pickFolder">Shows the picker of the Files app.</param>
+	/// <param name="isPicked">Whether a path is in a picked folder.</param>
+	/// <param name="movedFolders">The old and the new paths of picked folders that were moved since the last run.</param>
 	/// <param name="shown">Called when the window of the IDE is there and does not change any more.</param>
-	public static Application Create(string bundle, string data, Assembly launcher, Action<string> openLink, Action shown)
+	public static Application Create(string bundle, string data, Assembly launcher, Action<string> openLink, Func<string?> pickFolder, Func<string, bool> isPicked, (string Old, string New)[] movedFolders, Action shown)
 	{
 		data = GetRealPath(data);
 		string ide = Path.Combine(bundle, "ide"), dotnet = Path.Combine(bundle, "dotnet"), home = Path.Combine(data, "Documents"), config = Path.Combine(data, "Library", "OpenDevelop");
@@ -49,6 +53,8 @@ public static class Starter
 		MemoryUse.Watch();
 		bool hasSdk = Directory.Exists(dotnet);
 		Environment.SetEnvironmentVariable("HOME", home);
+		// It would look for changes by another process with a file watcher, which .NET for iOS does not have.
+		Environment.SetEnvironmentVariable("TEMPLATE_ENGINE_DISABLE_FILEWATCHER", "1");
 		if (hasSdk) {
 			Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnet);
 			// The XAML service looks for it, although nothing starts it.
@@ -64,8 +70,12 @@ public static class Starter
 		}
 		IdeStart.Prepare(ide, launcher);
 		ConnectInMemory();
-		return IdeStart.Create(ide, config, home, otherFiles: null, services => {
+		MovedFolders.Update(config, data, movedFolders);
+		// A picked file would come without the folder that its project needs.
+		var otherFiles = new FileDialogs.Outside(_ => "Folders of the Files app...", _ => Task.FromResult<string[]?>(pickFolder() is { } folder ? [folder] : null), isPicked);
+		return IdeStart.Create(ide, config, home, otherFiles, services => {
 			services.AddService(typeof(ISystemOpener), new LinkOpener(address => OpenLink(address, Path.Combine(bundle, "licenses", "THIRD-PARTY-NOTICES.md"), openLink), "the iPad"));
+			services.AddService(typeof(IFileWatcherSource), new FileWatcherSource());
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
 				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, bundle));

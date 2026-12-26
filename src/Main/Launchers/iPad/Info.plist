@@ -36,8 +36,10 @@
 	<string>LaunchScreen</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
-	<!-- The user's files are visible to a computer on the cable. -->
+	<!-- The user's files are visible to a computer on the cable, and in the Files app. -->
 	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 </dict>
 </plist>

@@ -150,6 +150,9 @@ foreach ($library in $fromPackages.Where({ $_.Extension -ceq '.dll' -and $_.NuGe
     if ([IO.File]::Exists($newer) -and (Read-Assembly $newer).Version -gt (Read-Assembly $library.FullPath).Version) { Copy-Into $newer $libraries }
 }
 [void](& "$shared/il-only.ps1" $libraries)
+# .NET for iOS refuses to create even the data of a file event, which Ide/FileWatchers.cs reports.
+Build-Project "$PSScriptRoot/../Browser/Runtime/Watcher/System.IO.FileSystem.Watcher.csproj"
+Copy-Into "$PSScriptRoot/../Browser/Runtime/bin/System.IO.FileSystem.Watcher.dll" $libraries
 Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/", "-p:ApplicationDisplayVersion=$((Read-Assembly "$ide/OpenDevelop.dll").Version.ToString(3))", "-p:ApplicationVersion=$number"
 $precompiled = (& $dotnet msbuild $project -getItem:PrecompiledFromIde "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.PrecompiledFromIde.Identity
 $bundle = "$PSScriptRoot/bin/Release/$framework/ios-arm64/OpenDevelop.iPad.app"
