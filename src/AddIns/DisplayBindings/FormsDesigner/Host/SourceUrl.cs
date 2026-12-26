@@ -3,19 +3,15 @@ using System.Runtime.CompilerServices;
 
 namespace ICSharpCode.FormsDesigner.Host;
 
-/// <summary>The Url of a WebBrowser as the code says it. LibreWinForms returns the address of the page that is shown, of which there is none
-/// in the designer. The designer of Microsoft's WebBrowser keeps the address in the same way.</summary>
+/// <summary>The Url of a WebBrowser as the code says it. The control returns the address of the page that is shown: LibreWinForms shows none in
+/// the designer, and Microsoft's control still has the one before while it loads.</summary>
 sealed class SourceUrl(PropertyDescriptor url) : PropertyDescriptor(url)
 {
 	static readonly ConditionalWeakTable<object, Uri> urls = new();
 
 	/// <summary>The property to use in place of a property of an object: itself, except for that Url.</summary>
 	public static PropertyDescriptor Of(PropertyDescriptor property, object? component)
-#if MICROSOFT_WINFORMS
-		=> property;
-#else
 		=> component is System.Windows.Forms.WebBrowser && property.Name == nameof(System.Windows.Forms.WebBrowser.Url) ? new SourceUrl(property) : property;
-#endif
 
 	public override Type ComponentType => url.ComponentType;
 	public override Type PropertyType => url.PropertyType;

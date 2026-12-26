@@ -42,7 +42,8 @@ public sealed class StandardControlTests
 			state = await client.SetSelectionAsync(1, ["item1"], timeout.Token);
 		}
 		Assert.Empty(state.Diagnostics);
-		Assert.Contains(state.Components, component => component.Name == "item1");
+		// Of the controls on a form only the strips are also listed below it.
+		Assert.Equal(type is "BindingNavigator" || type.EndsWith("Strip", StringComparison.Ordinal), state.Components.Single(component => component.Name == "item1").IsTrayComponent);
 		Assert.NotNull(state.Render);
 	}
 

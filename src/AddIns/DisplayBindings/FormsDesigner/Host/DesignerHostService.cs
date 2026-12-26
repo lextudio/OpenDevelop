@@ -4444,6 +4444,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				return false;
 			var designerType = DeclaredDesignerType(component.GetType());
 			if (IsToolStripDesigner(designerType)) return true;
+			// Modern .NET has no designer for a WebBrowser, although the class names one. It is a control on the form like any other.
+			if (designerType == null && component is Control and not (ToolStrip or Form)) return false;
 			if (!IsControlDesigner(designerType)) return true;
 			return component is Form { TopLevel: true };
 		} catch {
@@ -5405,6 +5407,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// The code that draws its items does not run here.
 			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, bounds);
 			DesignerControlPainter.PaintListBorder(listBox, graphics, back, border, bounds);
+		} else if (control is WebBrowser) {
+			// An empty page: none is loaded in the designer.
+			graphics.FillRectangle(Brushes.White, bounds);
+			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is LinkLabel link) {
 			DesignerImagePainter.PaintLabel(link, graphics, bounds);
 			DesignerControlPainter.PaintLink(link, graphics, font, border, bounds);
