@@ -30,10 +30,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			return path;
 		}
 
-		public string CreateFile(string targetDirectory, string baseName = "NewFile", string extension = ".cs", string? initialContent = "// New file\n")
+		public string CreateFile(string targetDirectory)
 		{
-			var path = ResolveUniquePath(targetDirectory, baseName, extension, isDirectory: false);
-			File.WriteAllText(path, initialContent ?? string.Empty);
+			var projectExtension = (FindProjectOfFolder(Path.Combine(targetDirectory, "NewFile")) ?? SD.ProjectService.CurrentProject)?.FileName.GetExtension();
+			var language = SD.ProjectService.ProjectBindings.FirstOrDefault(binding => string.Equals(binding.ProjectFileExtension, projectExtension, StringComparison.OrdinalIgnoreCase));
+			var extension = language?.CodeFileExtensions.FirstOrDefault() ?? ".cs";
+			var path = ResolveUniquePath(targetDirectory, "NewFile", extension, isDirectory: false);
+			File.WriteAllText(path, extension switch {
+				// The F# compiler refuses a file without a module or namespace.
+				".fs" => "module " + Path.GetFileNameWithoutExtension(path) + "\n",
+				".vb" => "' New file\n",
+				_ => "// New file\n",
+			});
 			AddFilesToOwningProject([new NewFile(path)]);
 			return path;
 		}
