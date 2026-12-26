@@ -217,12 +217,16 @@ namespace ICSharpCode.FormsDesigner
 			return ReportPropertyEditAsync(lastRemoteEdit);
 		}
 
+		/// <summary>What this designer says in the status bar, until the next selection or edit.</summary>
+		readonly StatusNote statusNote = new(() => SD.StatusBar.CurrentMessage,
+			message => SD.StatusBar.SetMessage(message ?? "${res:MainWindow.StatusBar.ReadyMessage}"));
+
 		async System.Threading.Tasks.Task<FormsPropertyEditOutcome> ReportPropertyEditAsync(System.Threading.Tasks.Task<FormsPropertyEditOutcome> edit)
 		{
 			var outcome = await edit;
 			if (!outcome.Accepted) {
 				AddInLog.Log.Warn("WinForms designer property edit rejected: " + outcome.Error);
-				SD.StatusBar.SetMessage(outcome.Error);
+				statusNote.Show(outcome.Error);
 				QueuePropertyPadRefresh();
 			}
 			return outcome;
@@ -689,6 +693,7 @@ namespace ICSharpCode.FormsDesigner
 				}
 				throw;
 			}
+			statusNote.Clear();
 			remoteControl.Show(state);
 			// Show replaces the component metadata, but keeps the existing selection and therefore
 			// does not raise SelectionChanged. Refresh the proxy so Properties-pad descriptors see
@@ -1414,6 +1419,7 @@ namespace ICSharpCode.FormsDesigner
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
+				remoteControl.IsVisibleChanged += (_, _) => statusNote.Clear();
 				remoteControl.SelectionChanged += RemoteSelectionChanged;
 				remoteControl.StateShown += RemoteStateShown;
 				remoteControl.RestartRequested += RemoteRestartRequested;
@@ -1656,7 +1662,7 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None));
 			} catch (FormsDesignerLoadException) when (answer?.Accepted == false) {
 				// A double click on an ImageList: nothing to do, and no error.
-				SD.StatusBar.SetMessage(answer.Error);
+				statusNote.Show(answer.Error);
 				return;
 			}
 			var handler = activated.Components.FirstOrDefault(item => item.Name == componentName)?.Events
@@ -2383,6 +2389,7 @@ namespace ICSharpCode.FormsDesigner
 
 		void RemoteSelectionChanged(object sender, EventArgs e)
 		{
+			statusNote.Clear();
 			var component = RefreshPropertyPadFromSelection();
 			if (component == null) return;
 			shellSelection.Select(remoteControl.SelectedComponentNames);

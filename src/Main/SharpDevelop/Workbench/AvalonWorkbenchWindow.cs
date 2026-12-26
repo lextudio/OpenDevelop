@@ -1065,7 +1065,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				} else {
 					dr = MessageBox.Show(
 						ResourceService.GetString("MainWindow.SaveChangesMessage"),
-						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + Title + " ?",
+						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + (Title.EndsWith('*') ? Title[..^1] : Title) + " ?",
 						MessageBoxButton.YesNoCancel, MessageBoxImage.Question,
 						MessageBoxResult.Yes);
 				}
