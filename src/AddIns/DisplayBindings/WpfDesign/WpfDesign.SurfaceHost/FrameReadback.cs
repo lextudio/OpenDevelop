@@ -30,6 +30,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// <summary>A late readback ended with an error: another try would only cost the same wait again.</summary>
 		public bool HasFailed => failed;
 
+		/// <summary>A readback has brought its pixels, in time or late.</summary>
+		public bool HasSucceeded => warm;
+
+		/// <summary>Ends with the last late readback; ended when there was none.</summary>
+		public Task LateReadback { get; private set; } = Task.CompletedTask;
+
 		/// <summary>The pixels, or null when they did not come in time. An error of <paramref name="read"/> is thrown.</summary>
 		public byte[]? Read(Func<byte[]> read)
 		{
@@ -40,7 +46,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return pixels;
 			}
 			pending = true;
-			_ = readback.ContinueWith(task => {
+			LateReadback = readback.ContinueWith(task => {
 				if (task.Exception == null)
 					warm = true;
 				else

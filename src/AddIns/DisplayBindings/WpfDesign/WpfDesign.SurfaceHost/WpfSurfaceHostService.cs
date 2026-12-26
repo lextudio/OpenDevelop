@@ -135,10 +135,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		Visual? renderPresentationRoot;
 		#endif
 		#if !MICROSOFT_WPF
-		/// <summary>Created once, lazily, on first successful render and reused for the process's
-		/// life - matches every LibreWPF ProGPU test/harness, which all construct one
-		/// CreateHeadless() target and reuse it across frames rather than recreating the GPU
-		/// context per render.</summary>
+		/// <summary>Made for the first frame of this document and kept until it is closed. The device behind it is that of
+		/// all documents, see <see cref="SharedGpu"/>, unless the platform makes the target.</summary>
 		GpuCompositionTarget? renderTarget;
 		internal Func<GpuCompositionTarget>? CreateRenderTarget { get; init; }
 		internal Func<GpuCompositionTarget, int, int, byte[]>? DrawFrame { get; init; }
@@ -163,12 +161,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		}
 		bool renderUnavailable = !portableGpuRenderingEnabled;
 		// One for the process: all documents draw with the same GPU device.
-		static readonly FrameReadback frameReadback = new(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(2));
+		static readonly SharedGpu gpu = new();
 		// For tests: how long the first readback takes longer than it does, as on a slow machine.
 		static int firstReadbackDelay = int.TryParse(Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS"), out var delay) ? delay : 0;
 		// The last frame was the replacement for one that is still being read back.
 		bool gpuFrameIsDue;
-		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && (frameReadback.IsPending || frameReadback.HasFailed));
+		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && (gpu.Readback.IsPending || GpuHasFailed));
+		// The device may have been lost during a late readback: the next frame then gets a new one.
+		bool GpuHasFailed => gpu.Readback.HasFailed && (CreateRenderTarget != null || !gpu.CanReplaceDevice);
 		bool fallbackAnnounced;
 		#endif
 
@@ -1043,8 +1043,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// The GPU fast path exists only because headless LibreWPF cannot hit-test through
 				// VisualTreeHelper (see the summary above); renderTarget is declared only in that
 				// build. On Microsoft WPF the plain walk below is the correct - and only - path.
-				// It waits for the GPU, too, so it is no path for a platform that draws its frames itself.
-				if (renderTarget != null && DrawFrame == null &&
+				// It waits for the GPU, too, so it is no path for a platform that draws its frames itself, or during a late readback.
+				if (renderTarget is { Context.IsDeviceLost: false } && DrawFrame == null && !gpu.Readback.IsPending &&
 					renderTarget.TryHitTestOwner(new System.Numerics.Vector2((float)x, (float)y), out var owner, out _) &&
 					owner is DependencyObject ownerVisual)
 				{
@@ -4013,6 +4013,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				themeSources = null;
 				projectAssembly = null;
 				documentId = null;
+				#if !MICROSOFT_WPF
+				// A target that the platform made is the platform's, see WpfSurfaceHostOptions.CreateRenderTarget.
+				if (renderTarget != null && CreateRenderTarget == null)
+					gpu.Release(renderTarget, dispatcher);
+				renderTarget = null;
+				#endif
 				return true;
 			});
 		}
@@ -6380,7 +6386,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// OpenDevelop's Output pad, GPU composition is what stalled - restart with
 				// OPENDEVELOP_WPF_GPU_RENDER=0 to use the bounded software fallback instead.
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({width}x{height}); if this is the last Output-pad line, composition is blocking.");
-				renderTarget ??= CreateRenderTarget?.Invoke() ?? GpuCompositionTarget.CreateHeadless();
+				if (CreateRenderTarget != null)
+					renderTarget ??= CreateRenderTarget();
+				else
+					renderTarget = gpu.TargetFor(renderTarget);
 				renderTarget.ReplayVisualSubtree(element, width, height);
 				if (DrawFrame != null)
 				{
@@ -6395,7 +6404,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback.");
 					// ProGPU's readback may poll an unavailable device for 30 seconds, so the wait has a limit. After a late
 					// readback the frames come from the GPU again.
-					var pixels = frameReadback.Read(() => {
+					var pixels = gpu.Readback.Read(() => {
 						Thread.Sleep(Interlocked.Exchange(ref firstReadbackDelay, 0));
 						try { return texture.ReadPixels(); }
 						finally { texture.Dispose(); }
@@ -6409,6 +6418,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				gpuFrameIsDue = false;
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {width}x{height} in {stopwatch.ElapsedMilliseconds} ms.");
+			}
+			catch (Exception e) when (CreateRenderTarget == null && gpu.CanReplaceDevice)
+			{
+				Console.Error.WriteLine("WpfDesign.SurfaceHost: the GPU device was lost while drawing: " + e.Message);
+				// Not again for the same frame: the new device can be replaced only after it has drawn one.
+				return Render(element, tree);
 			}
 			catch (Exception e)
 			{
@@ -6437,7 +6452,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 			DesignerRenderFrame LateFrame()
 			{
-				gpuFrameIsDue = !frameReadback.HasFailed;
+				gpuFrameIsDue = !GpuHasFailed;
 				var frame = FallbackFrame(tree, (int)width, (int)height, stopwatch);
 				frame.IsTemporary = gpuFrameIsDue;
 				return frame;
