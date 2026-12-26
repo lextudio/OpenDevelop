@@ -700,8 +700,8 @@ namespace ICSharpCode.FormsDesigner
 			ApplyRemoteSourceEdits(edits);
 			ApplyRemoteResourceEdits(edits);
 			lastLoadedDocuments = CaptureRemoteDocuments();
-			remoteHistory.Add(before, lastLoadedDocuments);
-			MakeDirty();
+			if (remoteHistory.Add(before, lastLoadedDocuments))
+				MakeDirty();
 			return state;
 		}
 

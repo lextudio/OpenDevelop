@@ -50,12 +50,18 @@ namespace ICSharpCode.FormsDesigner.Services
 			return text.Length >= old.Length && text.EndsWith(old.Substring(start), StringComparison.Ordinal);
 		}
 
-		public void Add(T before, T after)
+		/// <summary>False for an edit that changed nothing, such as a double click on a button that has its handler: it is no step.</summary>
+		public bool Add(T before, T after)
 		{
 			Meet(before);
+			if (same(after, before)) {
+				last = after;
+				return false;
+			}
 			undo.Push(before);
 			redo.Clear();
 			last = after;
+			return true;
 		}
 
 		/// <summary>The documents of the next step, or null when there is none from <paramref name="current"/>.</summary>

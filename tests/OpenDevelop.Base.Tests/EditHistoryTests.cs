@@ -35,6 +35,17 @@ public class EditHistoryTests
 	}
 
 	[Fact]
+	public void AnEditThatChangedNothing_IsNoStep()
+	{
+		var (a, b) = (new Form("a", ""), new Form("b", ""));
+		Assert.True(history.Add(a, b));
+		Assert.Equal(a, Step(false, b));
+		Assert.False(history.Add(a, new Form("a", "")));
+		Assert.False(history.CanUndo);
+		Assert.Equal(b, Step(true, a));
+	}
+
+	[Fact]
 	public void TypedCode_StaysWhenTheDesignGoesBack()
 	{
 		history.Add(new("empty", "{}"), new("button", "{}"));
