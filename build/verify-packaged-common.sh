@@ -165,7 +165,7 @@ verify_decompiler() {
 }
 
 verify_wpf_designer() {
-  echo '==> Checking the LibreWPF designer child host and its rendered frame...'
+  echo '==> Checking the WPF designer child host and its rendered frame...'
   local wpf_solution="$repo_root/tests/fixtures/WpfHotReloadFixture/WpfHotReloadFixture.slnx"
   local wpf_xaml="$repo_root/tests/fixtures/WpfHotReloadFixture/MainWindow.xaml" xaml_outline='' wpf_status=''
   [[ -f "$wpf_xaml" ]] || fail "linked WPF fixture source is missing: $wpf_xaml"
@@ -188,10 +188,10 @@ verify_wpf_designer() {
   invoke od.wpf-designer.activate-design | jq -e '.success == true' >/dev/null || fail 'WPF design view did not activate'
   for _ in $(seq 1 30); do
     wpf_status=$(invoke od.wpf-designer.status)
-    jq -e '.backend == "LibreWPF" and .hostAlive == true and .designerLoaded == true and .hasRenderFrame == true and .rootItemType == "Window"' <<<"$wpf_status" >/dev/null && break
+    jq -e '.backend == "OpenAvalon" and .hostAlive == true and .designerLoaded == true and .hasRenderFrame == true and .rootItemType == "Window"' <<<"$wpf_status" >/dev/null && break
     sleep 2
   done
-  jq -e '.backend == "LibreWPF" and .hostAlive == true and .designerLoaded == true and .hasRenderFrame == true and .rootItemType == "Window"' <<<"$wpf_status" >/dev/null \
+  jq -e '.backend == "OpenAvalon" and .hostAlive == true and .designerLoaded == true and .hasRenderFrame == true and .rootItemType == "Window"' <<<"$wpf_status" >/dev/null \
     || fail "WPF designer did not load a rendered frame: $wpf_status"
 }
 
