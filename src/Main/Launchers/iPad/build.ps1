@@ -120,7 +120,7 @@ Write-Host "The IDE's files"
 $leftOut = @(
     # They start other programs, which the iPad does not do; Chat and the Start Page have a process of their own.
     'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/Misc/StartPage', 'AddIns/VersionControl'
-    'AddIns/Analysis/UnitTesting', 'AddIns/BackendBindings/CSharpBinding/Interactive'
+    'AddIns/Analysis/UnitTesting', 'AddIns/BackendBindings/CSharpBinding/Interactive', 'bin/Tools'
     # The designers have a host process; forms and XAML open as text.
     'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/DesignerCanvas', 'AddIns/DisplayBindings/FormsDesigner', 'AddIns/DisplayBindings/WpfDesign'
     # The App Store does not allow an application to install code that changes it (guideline 2.5.2).

@@ -17,6 +17,9 @@ param(
 # megabytes that the IDE does not show.
 $unwantedFiles = [regex]'\.(pdb|exe|dylib|so|xml\.gz)$|^CliclickSharp|^(Microsoft|System)\..*\.resources\.dll$'
 $unwantedFolders = 'runtimes', 'ref', 'wwwroot.br', 'CliclickSharp'
+# Of the desktop build's folder. publish/ is the whole IDE once more, after a run of dist.ps1. The hosts that a platform needs, it takes itself.
+$unwantedInBuild = 'AddIns', 'data', 'RoslynHost', 'publish'
+$wantedInBuild = 'bin', 'Current', 'DesignerProtocol', 'ExtensibilityBuild', 'ExtensibilityHost', 'LibreWPF', 'Roslyn', 'Roslynator', 'SdkResolvers', 'Sdks', 'Templates'
 # Roslynator is loaded from the application's folder only; builds copy it into every add-in that refers to the C# service.
 $unwantedInAddIns = 'Host', 'MicrosoftHost', 'fsautocomplete', 'net10.0', 'net10.0-windows', 'Roslynator'
 
@@ -44,11 +47,18 @@ $Output = Get-FullPath $Output
 $built = "$Repository/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
 $list = "$built/OpenDevelop.host-assemblies.txt"
 if (-not [IO.File]::Exists($list)) { throw "$built has no complete desktop build of the IDE. Build it first: ./build.ps1 all" }
+# A build deletes no folder that something else has left there, and it would be packed. Those with translations need no name.
+$unknown = foreach ($folder in [IO.DirectoryInfo]::new($built).EnumerateDirectories()) {
+    if ($folder.Name -cnotin ($unwantedFolders + $unwantedInBuild + $wantedInBuild) -and
+        $folder.EnumerateFiles('*', 'AllDirectories').Where({ $_.Name -cnotlike '*.resources.dll' }, 'First')) { $folder.Name }
+}
+if ($unknown) {
+    throw "$built has folders that are not known: $($unknown -join ', '). Delete them if they are leftovers. If the IDE needs them, name them in `$wantedInBuild of $PSCommandPath."
+}
 Clear-OwnFolder $Output
 
 $excluded = @('AddIns/LanguageServices', 'AddIns/Debugger/android', 'AddIns/Debugger/ios') + ($Without -split ',').ForEach({ $_.TrimEnd('/') })  # From another shell a list is one text.
-# publish/ is the whole IDE once more, after a run of dist.ps1.
-Copy-Wanted $built $Output { param($path) $path -cin 'AddIns', 'data', 'RoslynHost', 'publish' -or $path -cin $excluded }
+Copy-Wanted $built $Output { param($path) $path -cin $unwantedInBuild -or $path -cin $excluded }
 Copy-Wanted "$Repository/data" "$Output/data" { param($path) "data/$path" -cin $excluded }
 Copy-Wanted "$Repository/AddIns" "$Output/AddIns" { param($path, $folder) "AddIns/$path" -cin $excluded -or $folder -cin $unwantedInAddIns }
 
