@@ -789,15 +789,32 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			}
 
 			// This is discriminating: the old mouse-up modifier read would produce only "second".
-			var expanded = await app.InvokeAsync("od.wpf-designer.status");
-			var expandedIds = expanded.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).ToArray();
+			// Note when the selection changes: a late one is slow, one that never comes is a lost click.
+			JsonElement expanded = default;
+			var expandedIds = Array.Empty<string>();
+			var sinceRelease = System.Diagnostics.Stopwatch.StartNew();
+			var seen = new List<string>();
+			do {
+				var asked = sinceRelease.ElapsedMilliseconds;
+				expanded = await app.InvokeAsync("od.wpf-designer.status");
+				expandedIds = expanded.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).ToArray();
+				var now = "[" + string.Join(",", expandedIds) + "]";
+				if (seen.Count == 0 || !seen[^1].EndsWith(now, StringComparison.Ordinal))
+					seen.Add($"{asked}-{sinceRelease.ElapsedMilliseconds} ms {now}");
+				if (expandedIds.SequenceEqual(new[] { idFirst, idSecond }))
+					break;
+				await Task.Delay(10);
+			} while (sinceRelease.Elapsed < TimeSpan.FromSeconds(5));
+			var timeline = string.Join("; ", seen);
 			if (!expandedIds.SequenceEqual(new[] { idFirst, idSecond })) {
-				// The intermittent shape of this failure is a selection that did not change at all,
-				// which looks like the click landing on the other element: capture fresh geometry
-				// and the second pointer target before failing, so the next run can be diagnosed.
+				// Seen on macOS in about one run of five: the window gets the press, but never the
+				// release, so no click happened. Tell that apart from a selection that is wrong.
+				var pointer = await app.InvokeAsync("od.pointer-events", false);
+				Assert.True(pointer.GetProperty("releases").GetArrayLength() > 0,
+					"The native mouse-up did not reach the main window, so this says nothing about the selection: " + pointer);
 				var firstNow = await app.InvokeAsync("od.wpf-designer.query-element-screen-bounds", "first");
 				var secondNow = await app.InvokeAsync("od.wpf-designer.query-element-screen-bounds", "second");
-				Assert.Fail($"Expected [{idFirst},{idSecond}] after the Ctrl-click at ({secondX},{secondY}); "
+				Assert.Fail($"Expected [{idFirst},{idSecond}] after the Ctrl-click at ({secondX},{secondY}); seen since the release: {timeline}; "
 					+ $"got [{string.Join(",", expandedIds)}]. first={firstNow} second={secondNow} status={expanded}");
 			}
 
