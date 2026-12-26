@@ -3171,6 +3171,11 @@ namespace ICSharpCode.FormsDesigner
 						await SetAsync(name, property.Name, property.Value);
 				}
 				if (added.Count == 0) throw firstError ?? new FormsDesignerLoadException("There is nothing to paste.");
+				// In front of the originals, the first one last, so that the copies keep their order. In a panel that arranges its controls
+				// the order is their place.
+				foreach (var item in controls.Where(item => added.Contains(item.Name) && latest.Components.First(component => component.Name == places[item.Name]).Type
+					is not ("System.Windows.Forms.FlowLayoutPanel" or "System.Windows.Forms.TableLayoutPanel")).Reverse())
+					latest = Accepted(await client.SetZOrderAsync(remoteDocumentVersion, names[item.Name], true, System.Threading.CancellationToken.None));
 				string NewName(string copy) => added.Contains(copy) ? names[copy] : null;
 				var data = copied.Items.Where(item => added.Contains(item.Name))
 					.SelectMany(item => item.Properties, (item, property) => (Item: item, Property: property, Order: CopiedComponents.DataOrder(property.Name)));
