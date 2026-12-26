@@ -41,7 +41,6 @@ namespace FSharpBinding
 				new(typeof(ApplicationSettings), "${res:Dialog.ProjectOptions.ApplicationSettings}"),
 				new(typeof(BuildEvents), "${res:Dialog.ProjectOptions.BuildEvents}"),
 				new(typeof(BuildOptions), "${res:Dialog.ProjectOptions.BuildOptions}"),
-				new(typeof(FsOptions), "F# Options"),
 			],
 			// T4 has no F# template language: only the template body (outside <# #>) uses F#; control blocks follow the
 			// template's C# or VB language.
