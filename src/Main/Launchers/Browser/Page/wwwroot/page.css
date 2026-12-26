@@ -48,6 +48,8 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 #programs { position: fixed; right: 12px; bottom: 26px; z-index: 10; font: 12px system-ui, sans-serif; color: #222; }
 #programs > div { margin-top: 4px; padding: 4px 6px 4px 10px; background: #fff; border: 1px solid #888; border-radius: 4px; box-shadow: 0 1px 4px #0004; }
 
+#stopped { position: fixed; inset: 0; z-index: 11; background: #fff8; }
+#stopped p { margin: 0; padding: 6px 12px; text-align: center; font: 13px system-ui, sans-serif; color: #222; background: #ffe9a8; border-bottom: 1px solid #c9a227; }
 #programs a { margin-right: 8px; font-weight: 600; }
 
 /* When .NET has ended (release.js). */

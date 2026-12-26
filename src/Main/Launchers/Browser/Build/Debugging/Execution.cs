@@ -193,8 +193,10 @@ static class Execution
 	{
 		thread.IsBusy = true; // Exceptions of the debugger itself are not the program's.
 		try {
-			while (stoppedThread == thread)
-				DebugAdapter.Handle(requests.Take());
+			ProgramRun.WhileStopped(() => {
+				while (stoppedThread == thread)
+					DebugAdapter.Handle(ProgramRun.TakeRequest(requests));
+			});
 		} finally {
 			thread.IsBusy = false;
 			lock (handingOver) {

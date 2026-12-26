@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Loader;
 using System.Text;
@@ -38,14 +39,43 @@ static partial class ProgramLauncher
 	[JSImport("globalThis.shell.program.end")]
 	private static partial void End(int exitCode);
 
+	/// <summary>Whether the IDE debugs the program; the files of the debugger are in <see cref="DebuggerFolder"/> then.</summary>
+	[JSImport("globalThis.shell.program.isDebugged")]
+	private static partial bool IsDebugged();
+
+	[JSImport("globalThis.shell.program.nextRequest")]
+	private static partial string? NextRequest();
+
+	[JSImport("globalThis.shell.program.setWaiting")]
+	private static partial void SetWaiting(bool isWaiting);
+
+	/// <param name="taken">Requests have come while the program does not wait for them.</param>
+	[JSImport("globalThis.shell.program.listen")]
+	private static partial void Listen([JSMarshalAs<JSType.Function>] Action taken);
+
+	/// <param name="kind">A RunMessage</param>
+	[JSImport("globalThis.shell.program.send")]
+	private static partial void Send(int kind, string text);
+
+	/// <summary>OpenAvalon's own, for Window.ShowDialog. program.js decides how long a frame takes while the program is stopped.</summary>
+	[DllImport("openavalon_wait", EntryPoint = "openavalon_wait_for_frame")]
+	private static extern void WaitForFrame();
+
+	const string DebuggerFolder = "/debugger/";
+
 	static bool hasEnded;
+	static Action<int>? ending;
+	static Action<bool, string> print = Print;
 
 	/// <summary>Runs the program to its end, and does not return.</summary>
 	public static Application Run()
 	{
 		int exitCode;
 		try {
-			exitCode = RunMain(Prepare());
+			string[] commandLine = Prepare();
+			if (IsDebugged())
+				RunDebugger(); // Does not return.
+			exitCode = RunMain(commandLine[0], commandLine[1..], Folder(), EnvironmentOfProgram(), AssemblyLoadContext.Default.LoadFromAssemblyPath);
 		} catch (Exception e) {
 			Report(e);
 			exitCode = Aborted;
@@ -54,33 +84,56 @@ static partial class ProgramLauncher
 		throw new OperationCanceledException("The program has ended.");
 	}
 
-	static int RunMain(string[] commandLine)
+	static void RunDebugger()
 	{
-		string file = Path.GetFullPath(commandLine[0], Folder()), home = Path.GetDirectoryName(file)!;
-		foreach (string variable in EnvironmentOfProgram()) {
+		AssemblyLoadContext.Default.LoadFromAssemblyPath(DebuggerFolder + "Mono.Cecil.dll");
+		Assembly.LoadFrom(DebuggerFolder + "Mono.Cecil.Rocks.dll");
+		Type debugger = AssemblyLoadContext.Default.LoadFromAssemblyPath(DebuggerFolder + "OpenDevelop.Launchers.Browser.TabDebugger.dll").GetType("TabDebugger", throwOnError: true)!;
+		T Get<T>(string name) where T : Delegate => debugger.GetMethod(name)!.CreateDelegate<T>();
+		Listen(Get<Action>("TakeRequests"));
+		ending = Get<Action<int>>("End");
+		print = Get<Action<bool, string>>("Print");
+		Get<Action<Action<int, string>, Func<string?>, Action, Action<bool>, Func<string, string[], string, string[], Func<string, Assembly>, int>, Action<int>>>("Run")
+			(Send, NextRequest, WaitForFrame, SetWaiting, RunDebugged, EndOnce);
+	}
+
+	static int RunDebugged(string program, string[] arguments, string folder, string[] environment, Func<string, Assembly> load)
+	{
+		try {
+			return RunMain(program, arguments, folder, environment, load);
+		} catch (Exception e) {
+			Report(e);
+			return Aborted;
+		}
+	}
+
+	static int RunMain(string program, string[] arguments, string folder, string[] environment, Func<string, Assembly> load)
+	{
+		string file = Path.GetFullPath(program, folder), home = Path.GetDirectoryName(file)!;
+		foreach (string variable in environment) {
 			if (variable.IndexOf('=') is > 0 and var end)
 				Environment.SetEnvironmentVariable(variable[..end], variable[(end + 1)..]);
 		}
-		Directory.CreateDirectory(Folder());
-		Directory.SetCurrentDirectory(Folder());
+		Directory.CreateDirectory(folder);
+		Directory.SetCurrentDirectory(folder);
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", home + "/");
-		AssemblyLoadContext.Default.Resolving += (context, name) => {
+		AssemblyLoadContext.Default.Resolving += (_, name) => {
 			string library = Path.Combine(home, name.CultureName ?? "", name.Name + ".dll");
-			return File.Exists(library) ? context.LoadFromAssemblyPath(library) : null;
+			return File.Exists(library) ? load(library) : null;
 		};
 		Console.SetOut(new PageWriter(isError: false));
 		Console.SetError(new PageWriter(isError: true));
 
-		Assembly program = AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
-		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{file} has no entry point.");
+		Assembly assembly = load(file);
+		MethodInfo main = assembly.EntryPoint ?? throw new InvalidOperationException($"{file} has no entry point.");
 		// Its module initializer starts OpenAvalon for a desktop, unless something else is the program: here the page has started it.
 		Assembly.SetEntryAssembly(typeof(ProgramLauncher).Assembly);
-		RuntimeHelpers.RunModuleConstructor(program.ManifestModule.ModuleHandle);
-		Assembly.SetEntryAssembly(program);
-		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. commandLine[1..]]]);
+		RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+		Assembly.SetEntryAssembly(assembly);
+		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => EndOnce(Environment.ExitCode); // Environment.Exit
 
-		object? result = main.Invoke(null, BindingFlags.DoNotWrapExceptions, null, main.GetParameters().Length == 0 ? [] : [commandLine[1..]], null);
+		object? result = main.Invoke(null, BindingFlags.DoNotWrapExceptions, null, main.GetParameters().Length == 0 ? [] : [arguments], null);
 		int exitCode = result as int? ?? Environment.ExitCode;
 		// Where the page owns the event loop, Application.Run may only show the window and return.
 		return Application.Current is { } application && !application.Dispatcher.HasShutdownStarted ? WaitForEnd(application) : exitCode;
@@ -113,6 +166,7 @@ static partial class ProgramLauncher
 		hasEnded = true;
 		Console.Out.Flush();
 		Console.Error.Flush();
+		ending?.Invoke(exitCode);
 		End(exitCode);
 	}
 
@@ -123,19 +177,19 @@ static partial class ProgramLauncher
 			return;
 		IEnumerable<string> lines = exception.ToString().Split('\n')
 			.TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains(" InvokeStub_") && !line.Contains($" {typeof(ProgramLauncher).FullName}."));
-		Print(isError: true, $"Unhandled exception. {string.Join('\n', lines)}\n");
+		print(true, $"Unhandled exception. {string.Join('\n', lines)}\n");
 	}
 
 	sealed class PageWriter(bool isError) : TextWriter
 	{
 		public override Encoding Encoding => Encoding.UTF8;
-		public override void Write(char value) => Print(isError, value.ToString());
-		public override void Write(char[] buffer, int index, int count) => Print(isError, new string(buffer, index, count));
+		public override void Write(char value) => print(isError, value.ToString());
+		public override void Write(char[] buffer, int index, int count) => print(isError, new string(buffer, index, count));
 		public override void Write(string? value)
 		{
 			if (!string.IsNullOrEmpty(value))
-				Print(isError, value);
+				print(isError, value);
 		}
-		public override void WriteLine(string? value) => Print(isError, value + "\n");
+		public override void WriteLine(string? value) => print(isError, value + "\n");
 	}
 }

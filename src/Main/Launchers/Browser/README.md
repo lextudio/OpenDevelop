@@ -228,8 +228,8 @@ OpenAvalon draws its windows, not the version that the project names. `program-t
 
 - A browser opens a tab only soon after a click or a key. After a longer build the sign of the program has a link instead, "Show ...".
 - All windows are on the tab's one canvas, as on a tablet. The program ends with its last window or with the tab, and files that it has changed come back then, not when it is stopped.
-- A tab in the background draws nothing, so the program stands still while the user looks at the IDE, and the other way round.
-- There is no input from the terminal, and no debugger yet. Programs with Windows Forms alone do not run.
+- A tab in the background gets no frames from the browser. The IDE goes on with a timer while a program has a tab; a program that is not debugged stands still while nobody sees it.
+- There is no input from the terminal. Programs with Windows Forms alone do not run.
 - WPF in F# does not build: OpenAvalon.Sdk starts a program that makes F# of the XAML.
 
 ### The debugger
@@ -248,6 +248,12 @@ Breakpoints (condition, hit count, log message, function, column), steps (also t
 - Code without a `.pdb`, such as the framework, is not in the call stack and cannot be stepped into. "Step out" stops at the caller's next statement.
 - No Set Next Statement, Edit and Continue, Hot Reload, memory, disassembly, attaching or dumps; no lambdas, queries or patterns in expressions.
 - An exception in a task counts as unhandled only when it reaches the code that waits for it.
+
+A WPF program is debugged in its tab, which opens as a window of its own, so that the IDE beside it can be seen. The worker answers until "launch" names such a program
+(`PageDotnet`); then the tab takes its place, with the same `Build/Debugging` in `TabDebugger`, which only such a tab downloads. The page has one thread. A stopped
+program waits in its statement for the IDE's requests with OpenAvalon's wait for modal dialogs, while `frames.js` holds back the browser's frames and a cover keeps the
+input away. Both pages go on with a timer while they are hidden. It differs from a console program: only the page's thread exists, and Break All stops at the next
+statement of the program, so not before something in its window happens.
 
 Packages bring libraries for desktop systems in `runtimes/<system>/native`, which nothing in a page can load. A build leaves them out of `bin` (`Sdk/Browser.props`), and the
 worker does not hand them over to the page, nor the packages' archives. For a WPF project that is 43 instead of 254 MB in `bin`, and 191 instead of 577 MB of packages.

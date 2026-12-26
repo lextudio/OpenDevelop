@@ -783,7 +783,40 @@ Console.WriteLine($"Seen: '{seen}'");
 	},
 
 	/** The template's project is for the SDK's own .NET, and its packages are from nuget.org. */
-	async 'runs a WPF program in a tab, and refuses to debug it'() {
+	async 'stops a WPF program at a breakpoint in the handler of a button'() {
+		await start();
+		await dropFolder('Shows', {
+			'Shows.csproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF></PropertyGroup></Project>',
+			'App.xaml': '<Application x:Class="Shows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" />',
+			'App.xaml.cs': 'namespace Shows;\npublic partial class App : System.Windows.Application { }\n',
+			'MainWindow.xaml': '<Window x:Class="Shows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Shows"><Button x:Name="button" FontSize="40" Content="Click" Click="OnClick" /></Window>',
+			'MainWindow.xaml.cs': 'using System.Windows;\nnamespace Shows;\npublic partial class MainWindow : Window {\n\tint clicks = 6;\n\tpublic MainWindow() => InitializeComponent();\n\tvoid OnClick(object sender, RoutedEventArgs e) {\n\t\tint next = clicks + 1;\n\t\tclicks = next;\n\t\tbutton.Content = $"Clicked {clicks}";\n\t}\n}\n',
+		});
+		await openProject('/folders/Shows/Shows.csproj');
+		await browser.action('od.open-file', '/folders/Shows/MainWindow.xaml.cs');
+		await browser.action('od.debug.set-breakpoint', '/folders/Shows/MainWindow.xaml.cs', 9);
+		await browser.press('F5');
+		const tab = await programTab();
+		await sleep(2000);
+		await tab.click(300, 300);
+		await until('the program has stopped', () => tab.evaluate(`!!document.getElementById('stopped')`), 30);
+		await stopsAt(9);
+		expect((await browser.action('od.debug.locals')).find(local => local.Name === 'next')?.Value, '7');
+		await browser.press('F10');
+		await stopsAt(10);
+		await sleep(3000); // For who watches.
+		await browser.press('F5');
+		await until('it goes on', async () => !await tab.evaluate(`!!document.getElementById('stopped')`), 30);
+		await sleep(3000);
+		await tab.click(300, 300);
+		await stopsAt(9);
+		expect((await browser.action('od.debug.locals')).find(local => local.Name === 'next')?.Value, '8'); // So the program did go on.
+		await browser.press('Shift+F5');
+		await until('the debugger ends', async () => !(await browser.action('od.debug.service-info')).isDebugging, 30);
+		await until('the tab closes', () => tab.evaluate('1').then(() => false, () => true), 30);
+	},
+
+	async 'runs a WPF program in a tab'() {
 		await start();
 		await dropFolder('Shows', {
 			'Shows.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225">
@@ -821,9 +854,6 @@ public partial class MainWindow : System.Windows.Window {
 		await programEnds();
 		expect(await readFile('/folders/Shows/clicked.txt'), 'OK');
 		expect(browser.lines.some(line => / exit 3 after /.test(line)), true);
-
-		await browser.press('F5');
-		await until('the debugger says why not', async () => (await browser.action('od.output-text', 'Debug')).text.includes('only console programs can be debugged'), 60);
 	},
 
 	async 'runs the WPF template of VB, until its tab closes'() {

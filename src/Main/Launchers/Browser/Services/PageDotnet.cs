@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using System.Text.Json.Nodes;
 using System.Windows.Threading;
 
 namespace OpenDevelop.Launchers.Browser;
@@ -28,7 +29,19 @@ static partial class Dotnet
 	private static partial void SendInput(int id, string? text);
 
 	[JSImport("globalThis.shell.build.debug")]
-	private static partial void SendDebugMessage(int id, string message);
+	private static partial void PostDebugMessage(int id, string message);
+
+	/// <summary>Moves the debugger of a run into a tab for a WPF program.</summary>
+	[JSImport("globalThis.shell.build.debugInTab")]
+	private static partial void DebugInTab(int id, string name);
+
+	static void SendDebugMessage(int id, string message)
+	{
+		if (message.Contains("\"launch\"") && JsonNode.Parse(message) is JsonObject request && (string?)request["command"] == "launch"
+			&& (string?)request["arguments"]?["program"] is { } program && ProgramWindowsReader.Read(program) == ProgramWindows.Wpf)
+			DebugInTab(id, Path.GetFileNameWithoutExtension(program));
+		PostDebugMessage(id, message);
+	}
 
 	[JSImport("globalThis.shell.build.kill")]
 	private static partial void Kill(int id);

@@ -26,16 +26,25 @@ static class DebugAdapter
 	/// <summary>Takes requests until the IDE disconnects or the program ends.</summary>
 	public static void Run(int id)
 	{
+		Connect(id);
+		foreach (JsonObject request in requests.GetConsumingEnumerable())
+			Take(request);
+	}
+
+	public static void Connect(int id)
+	{
 		run = id;
 		Worker.PauseOfAnswers = pauseOfAnswers;
 		ProgramRun.Connect(id, new DebuggedProgram());
-		foreach (JsonObject request in requests.GetConsumingEnumerable()) {
-			if ((string?)request["command"] == "disconnect") {
-				Respond(request, []);
-				ProgramRun.End(0);
-			}
-			if (!Execution.TryHandOver(request))
-				Handle(request);
+	}
+
+	public static void Take(JsonObject request)
+	{
+		if ((string?)request["command"] == "disconnect") {
+			Respond(request, []);
+			ProgramRun.End(0);
+		} else if (!Execution.TryHandOver(request)) {
+			Handle(request);
 		}
 	}
 
@@ -73,7 +82,7 @@ static class DebugAdapter
 		string program = (string)arguments["program"]!;
 		if (!File.Exists(program))
 			throw new EvaluationException($"{program} does not exist.");
-		if (ProgramWindowsReader.Read(program) == ProgramWindows.None)
+		if (ProgramRun.WhyNotDebugged(program) == null)
 			Modules.LoadProgram(program);
 	}
 
@@ -84,10 +93,11 @@ static class DebugAdapter
 		string[] arguments = [.. (launch["args"] as JsonArray ?? []).Select(argument => (string)argument!)];
 		string[] environment = [.. (launch["env"] as JsonObject ?? []).Select(variable => $"{variable.Key}={variable.Value}")];
 		Worker.StartThread(() => {
-			if (ProgramWindowsReader.Read(program) != ProgramWindows.None) {
+			if (ProgramRun.WhyNotDebugged(program) is { } reason) {
 				// Not as the answer to "launch": the IDE goes on after an error there.
-				SendMessage(isError: true, $"{Path.GetFileNameWithoutExtension(program)} has windows. In a browser only console programs can be debugged. Run Without Debugging (Ctrl+F5) opens a WPF program in a tab.\n");
+				SendMessage(isError: true, reason + "\n");
 				ProgramRun.End(NotDebugged);
+				return;
 			}
 			Execution.Start(stopsAtEntry: (bool?)launch["stopAtEntry"] == true);
 			ProgramRun.Run(program, arguments, folder, environment);

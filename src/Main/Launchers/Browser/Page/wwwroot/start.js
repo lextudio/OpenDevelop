@@ -14,12 +14,14 @@ import { missingRequirement } from './requirements.js';
 import { isDrawingVisible } from './drawing-check.js';
 import { texts } from './start-texts.js';
 import { progress } from './start-progress.js';
+import { drawAlsoWhenHidden } from './frames.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
 
 uncoverSlowly();
 progress.useToTryAgain(startOver);
 progress.step('checks');
+drawAlsoWhenHidden(() => build.hasTabs());
 const missing = await missingRequirement();
 if (missing) {
 	progress.unsupported(missing);

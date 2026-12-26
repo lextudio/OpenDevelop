@@ -170,6 +170,10 @@ export class Browser {
 		tab.socket = new WebSocket(page.webSocketDebuggerUrl);
 		await new Promise((done, fail) => { tab.socket.onopen = done; tab.socket.onerror = fail; });
 		tab.socket.onmessage = event => tab.#receive(JSON.parse(event.data));
+		tab.socket.onclose = () => {
+			tab.call = async method => { throw new Error(`${method}: the tab has closed`); };
+			tab.#calls.forEach(answer => answer({ error: { message: 'the tab has closed' } }));
+		};
 		await tab.call('Page.enable');
 		await tab.call('Runtime.enable');
 		return tab;

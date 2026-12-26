@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Text.Json.Nodes;
 
 namespace OpenDevelop.Launchers.Browser.Build;
 
@@ -13,6 +15,15 @@ static partial class ProgramRun
 	static int ExitCode => Environment.ExitCode;
 
 	static bool HasFramework(string name) => false;
+
+	/// <summary>The page debugs a WPF program in the program's tab.</summary>
+	public static string? WhyNotDebugged(string program) => ProgramWindowsReader.Read(program) == ProgramWindows.None ? null
+		: $"{Path.GetFileNameWithoutExtension(program)} has windows of Windows Forms, which are not available {Here}. Console and WPF programs run there.";
+
+	/// <summary>For the thread that has stopped.</summary>
+	public static JsonObject TakeRequest(BlockingCollection<JsonObject> requests) => requests.Take();
+
+	public static void WhileStopped(Action answer) => answer();
 
 	/// <summary>Those that the program can use.</summary>
 	public static Assembly[] Assemblies => AppDomain.CurrentDomain.GetAssemblies();

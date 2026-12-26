@@ -5,16 +5,6 @@ using System.Text.Json;
 
 namespace OpenDevelop.Launchers.Browser.Build;
 
-/// <summary>What the debugger does otherwise than a plain run.</summary>
-interface IProgramHost
-{
-	Assembly Load(string file);
-	void Print(bool isError, string text);
-	/// <summary>The program waits for input.</summary>
-	void BeforeRead();
-	void End(int exitCode);
-}
-
 /// <summary>
 /// `dotnet Program.dll`: a console program. This assembly is loaded for one program only. The platform's part of this class gives the program what
 /// it takes from its process, and ends it: in a browser with its worker, on the iPad within the IDE's process.

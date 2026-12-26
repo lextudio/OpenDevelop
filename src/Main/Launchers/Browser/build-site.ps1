@@ -36,6 +36,11 @@ try {
     Invoke-Dotnet publish CSharp/CSharpWorker.csproj (@('-o', 'CSharp/out') + $ide + $compiled)
     Invoke-Dotnet publish Build/BuildWorker.csproj '-o', 'Build/out'
     foreach ($name in 'CSharp', 'Build') { Copy-Folder "$PSScriptRoot/$name/out/wwwroot" "$site/$($name.ToLowerInvariant())" }
+    Invoke-Dotnet build TabDebugger/TabDebugger.csproj
+    [void][IO.Directory]::CreateDirectory("$site/debugger")
+    foreach ($name in 'Mono.Cecil', 'Mono.Cecil.Rocks', 'OpenDevelop.Launchers.Browser.TabDebugger') {
+        [IO.File]::Copy("$PSScriptRoot/TabDebugger/bin/Release/net11.0/$name.dll", "$site/debugger/$name.dll", $true)
+    }
     Invoke-Dotnet build Services/Services.csproj $ide
     Invoke-Dotnet build DesignHost/DesignHost.csproj
     Invoke-Dotnet build Patcher/Patcher.csproj

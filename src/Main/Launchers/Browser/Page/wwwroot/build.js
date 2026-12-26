@@ -182,6 +182,21 @@ function startProgram(id, name, folder, args, env, roots, hasWindows) {
 		}),
 	};
 	programs.set(id, program);
+	const run = { id, folder, args, env, roots };
+	connect(program, run, name);
+	program.debugInTab = tabName => {
+		program.worker.terminate();
+		program.isReady = false;
+		program.known = new Map(baseline);
+		program.worker = new ProgramTab(tabName, address => program.sign.prepend(linkTo(address, tabName)), true);
+		program.sign = showRunning(tabName, () => endProgram(id, 137));
+		connect(program, { ...run, isDebugged: true }, tabName);
+	};
+	return true;
+}
+
+function connect(program, run, name) {
+	const { id, roots } = run;
 	program.worker.onerror = e => {
 		listen(id, ErrorText, (e.message ?? 'The worker did not load') + '\n');
 		endProgram(id, 1);
@@ -196,7 +211,7 @@ function startProgram(id, name, folder, args, env, roots, hasWindows) {
 			endProgram(id, 134);
 		} else if (data.kind === Ready) {
 			program.sign?.querySelector('a')?.remove();
-			postRun(program.worker, { id, folder, args, env, roots }, program.known);
+			postRun(program.worker, run, program.known);
 			program.isReady = true;
 			for (const message of program.early.splice(0))
 				program.worker.postMessage({ debug: message });
@@ -207,7 +222,6 @@ function startProgram(id, name, folder, args, env, roots, hasWindows) {
 			listen(id, data.kind, data.text);
 		}
 	};
-	return true;
 }
 
 /** Without a code the IDE learns nothing. */
@@ -279,6 +293,12 @@ export const build = {
 	},
 
 	program: startProgram,
+
+	/** What the program shows its windows in also has the debugger. */
+	debugInTab: (id, name) => programs.get(id)?.debugInTab(name),
+
+	/** Whether another page needs this one, also while nobody sees it. */
+	hasTabs: () => [...programs.values()].some(({ worker }) => worker instanceof ProgramTab),
 
 	/** A line or a key that the program asked for; null is the end of its input. */
 	input(id, text) {

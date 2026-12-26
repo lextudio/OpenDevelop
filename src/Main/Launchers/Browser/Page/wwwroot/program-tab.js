@@ -11,7 +11,7 @@ export class ProgramTab {
 	#isReady = false;
 
 	/** @param blocked called when no tab has opened, with the address for a link that the user can click */
-	constructor(name, blocked) {
+	constructor(name, blocked, isDebugged = false) {
 		this.#name = name;
 		const id = crypto.randomUUID();
 		const address = new URL(`program.html#${id}`, import.meta.url).href;
@@ -26,12 +26,13 @@ export class ProgramTab {
 			this.onmessage?.({ data });
 		};
 		this.timer = setTimeout(() => blocked(address), TimeToOpen);
-		open(address, '_blank', 'noopener'); // Without a connection to this page, so that it gets a thread of its own.
+		// Without a connection to this page, so that it gets a thread of its own. Debugged in a window of its own: a page that nobody sees stands still.
+		open(address, '_blank', isDebugged ? 'noopener,popup,width=900,height=600' : 'noopener');
 	}
 
 	/** A run, with its files. A channel copies them. */
 	postMessage(message) {
-		if (message.files)
+		if (message.files || message.debug)
 			this.channel.postMessage({ ...message, name: this.#name });
 	}
 
