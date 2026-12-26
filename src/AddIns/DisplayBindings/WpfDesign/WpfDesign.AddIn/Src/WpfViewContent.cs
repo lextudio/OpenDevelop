@@ -73,6 +73,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			Application.Current.DispatcherUnhandledException += OnDispatcherUnhandledException;
 			projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
 			SD.BuildService.BuildFinished += OnProjectChanged;
+			SD.BuildService.BuildFinished += OnBuildFinished;
 		}
 
 		readonly IDisposable projectReloaded;
@@ -1063,19 +1064,33 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		void InitWpfToolbox()
 		{
-			// Never resolve or load project references on the workbench dispatcher. Besides freezing
-			// the whole IDE while MSBuild runs, AddProjectDlls loaded untrusted project assemblies
-			// into the IDE process and defeated the out-of-process designer boundary. Stock controls
-			// are already present; project controls are supplied as neutral toolbox DTOs by the child.
 			SD.ProjectService.ProjectItemAdded += OnReferenceAdded;
+			AddProjectControls();
 		}
 
 		void OnReferenceAdded(object sender, ProjectItemEventArgs e)
 		{
 			if (!(e.ProjectItem is ReferenceProjectItem)) return;
 			if (e.Project != SD.ProjectService.FindProjectContainingFile(Files[0].FileName)) return;
-			// The next child state refresh republishes the runtime-derived toolbox catalogue.
+			AddProjectControls();
 		}
+
+		async void AddProjectControls()
+		{
+			try {
+				var project = SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName);
+				if (project != null)
+					await WpfToolbox.Instance.AddProjectControlsAsync(GetManagedAssemblyPath(project), project.FileName.ToString(), ReferenceOutputs(project));
+			} catch (Exception exception) {
+				AddInLog.Log.Error("WPF designer: finding the controls of the project for the Toolbox failed", exception);
+			}
+		}
+
+		// A new control of the project is there after a build.
+		void OnBuildFinished(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(() => {
+			if (!IsDisposed && surfaceControl != null)
+				AddProjectControls();
+		});
 
 		#endregion
 
@@ -1086,6 +1101,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			Application.Current.DispatcherUnhandledException -= OnDispatcherUnhandledException;
 			projectReloaded.Dispose();
 			SD.BuildService.BuildFinished -= OnProjectChanged;
+			SD.BuildService.BuildFinished -= OnBuildFinished;
 			outline.SelectionCommitted -= OnOutlineSelectionCommitted;
 			CloseSession();
 

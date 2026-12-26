@@ -40,7 +40,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// referenced by the project being designed, and (once FormsDesigner registers
 	/// <c>IToolboxService</c>) a Windows Forms group - then activates the "wpf"+"winforms" scopes
 	/// so the one shared ListBox shows exactly those categories. Its own public surface
-	/// (<see cref="ISharedToolboxHost.ToolboxControl"/>, <see cref="AddProjectDlls"/>) carries only
+	/// (<see cref="ISharedToolboxHost.ToolboxControl"/>, <see cref="AddProjectControlsAsync"/>) carries only
 	/// neutral toolbox DTOs: the WPF designer engine runs in the out-of-process surface host, and
 	/// this add-in holds no reference to it.
 	/// </summary>
@@ -321,40 +321,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return !t.IsAbstract && !t.IsGenericTypeDefinition && t.IsSubclassOf(typeof(FrameworkElement));
 		}
 
-		static readonly HashSet<string> addedAssemblies = new HashSet<string>();
-		public void AddProjectDlls(OpenedFile file)
+		static readonly WpfProjectControlFinder projectControls = new WpfProjectControlFinder();
+
+		/// <summary>Adds the controls of a project and of its references, one group for each assembly. Only metadata is read, and not on
+		/// this thread: the types are loaded by the design host when a control is dropped.</summary>
+		internal async System.Threading.Tasks.Task AddProjectControlsAsync(string projectAssemblyPath, string projectFileName, IEnumerable<string> references)
 		{
-			var project = SD.ProjectService.FindProjectContainingFile(file.FileName);
-			if (project == null)
-				return;
-
-			// Enumerate the project's referenced assemblies from MSBuild's ResolveAssemblyReferences
-			// target (the Roslyn-aligned reference source) instead of the old NRefactory
-			// ICompilation.ReferencedAssemblies, which is null now that C# projects use Roslyn/LSP.
-			var references = project.ResolveAssemblyReferences(System.Threading.CancellationToken.None)
-				.Select(reference => reference.FileName.ToString())
-				.Where(path => !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
-				.ToArray();
-			foreach (var assemblyFileName in references) {
-				if (addedAssemblies.Contains(assemblyFileName))
-					continue;
-
-				try {
-					var controlTypes = ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.Discover(assemblyFileName, references);
-					string categoryName = StringParser.Parse(System.IO.Path.GetFileNameWithoutExtension(assemblyFileName));
-
-					if (controlTypes.Count > 0) {
-						var items = new List<SharedToolboxItem>();
-						foreach (var t in controlTypes)
-							items.Add(CreateWpfItem(categoryName, t));
-						SharedToolbox.Instance.AddItems(items);
-					}
-
-					addedAssemblies.Add(assemblyFileName);
-				} catch (Exception ex) {
-					WpfViewContent.DllLoadErrors.Add(new SDTask(new BuildError(assemblyFileName, ex.Message)));
-				}
-			}
+			var controls = await System.Threading.Tasks.Task.Run(() => projectControls.FindNew(projectAssemblyPath,
+				ICSharpCode.SharpDevelop.Designer.Remote.DesignerReferencePaths.Find(projectAssemblyPath, projectFileName, references)));
+			if (controls.Count > 0)
+				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(control.AssemblyName, control)).ToList());
 		}
 
 		SharedToolboxItem CreateWpfItem(string categoryName, ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
@@ -392,7 +368,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			};
 		}
 
-		static ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxItemInfo BuildToolboxItemInfo(ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
+		internal static ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxItemInfo BuildToolboxItemInfo(ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
 		{
 			return new ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxItemInfo {
 				Name = componentType.Name,

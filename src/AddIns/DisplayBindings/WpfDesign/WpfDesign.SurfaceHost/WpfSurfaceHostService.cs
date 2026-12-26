@@ -2380,7 +2380,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var state = NewState(baseVersion);
 				if (!pathToItem.TryGetValue(parentId, out var parent))
 					return NotFound(state, "Parent element not found: " + parentId);
-				var type = current!.ParserSettings.TypeFinder.GetType(item.XamlNamespace, item.TypeName);
+				var type = ToolboxType(item);
 				if (type == null)
 					return NotFound(state, $"Could not resolve type '{item.TypeName}' in namespace '{item.XamlNamespace}'.");
 				DesignItem created;
@@ -3003,6 +3003,28 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				state.Accepted = true;
 				return state;
 			});
+
+		/// <summary>The type of a Toolbox item, looked up in the namespace that the new element is to be written with: the one that the page
+		/// has a prefix for, or for the project's own assembly the namespace without the assembly's name, as authors write it.</summary>
+		Type? ToolboxType(DesignerToolboxItemInfo item)
+		{
+			const string clr = "clr-namespace:", assembly = ";assembly=";
+			var finder = current!.ParserSettings.TypeFinder;
+			var end = item.XamlNamespace.IndexOf(assembly, StringComparison.Ordinal);
+			if (item.XamlNamespace.StartsWith(clr, StringComparison.Ordinal) && end > 0)
+			{
+				var fullName = item.XamlNamespace[clr.Length..end] + "." + item.TypeName;
+				var assemblyName = item.XamlNamespace[(end + assembly.Length)..];
+				var names = (current.RootItem as XamlDesignItem)?.XamlObject.XmlElement.Attributes.Cast<XmlAttribute>()
+					.Where(attribute => attribute.Prefix == "xmlns").Select(attribute => attribute.Value) ?? [];
+				if ((finder as SurfaceTypeFinder)?.ProjectAssembly?.GetName().Name == assemblyName)
+					names = names.Append(item.XamlNamespace[..end]);
+				foreach (var name in names.ToList())
+					if (finder.GetType(name, item.TypeName) is { } type && type.FullName == fullName && type.Assembly.GetName().Name == assemblyName)
+						return type;
+			}
+			return finder.GetType(item.XamlNamespace, item.TypeName);
+		}
 
 		static readonly DependencyProperty[] attachedPlaces = { Grid.RowProperty, Grid.ColumnProperty, Grid.RowSpanProperty, Grid.ColumnSpanProperty,
 			Canvas.LeftProperty, Canvas.TopProperty, Canvas.RightProperty, Canvas.BottomProperty, DockPanel.DockProperty, Panel.ZIndexProperty };

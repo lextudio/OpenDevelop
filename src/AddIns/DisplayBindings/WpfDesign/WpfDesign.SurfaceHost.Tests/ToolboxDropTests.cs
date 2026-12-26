@@ -65,6 +65,25 @@ public sealed class ToolboxDropTests
 	}
 
 	[Theory]
+	[InlineData("")]
+	[InlineData(" xmlns:local=\"clr-namespace:CustomControlFixture\"")]
+	public async Task AControlOfTheProject_IsWrittenAsAuthorsDo(string declared)
+	{
+		var snapshot = WpfSurfaceHostRpcTests.Snapshot(1, $"<Canvas {Names}{declared} Width=\"200\" Height=\"100\" />");
+		snapshot.ProjectAssemblyPath = WpfSurfaceHostRpcTests.CustomControlFixtureDll();
+		var text = await After(snapshot, (client, opened, token) => client.AddElementAsync(1, opened.Tree!.Id,
+			Item("GreetingBadge", "clr-namespace:CustomControlFixture;assembly=CustomControlFixture"), "", 10, 10, cancellationToken: token));
+		TestContext.Current.TestOutputHelper?.WriteLine(text);
+		if (declared.Length > 0)
+			Assert.Contains("<local:GreetingBadge", text, StringComparison.Ordinal);
+		// A project's own assembly is not named in its XAML.
+		Assert.DoesNotContain("assembly=CustomControlFixture", text, StringComparison.Ordinal);
+		// And the page opens again.
+		snapshot.Files.Single().Text = text;
+		await After(snapshot, (client, opened, token) => Task.FromResult(opened));
+	}
+
+	[Theory]
 	[InlineData("Canvas", "")]
 	[InlineData("Grid", "<Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>")]
 	public async Task ADrop_WritesWholeNumbers(string container, string content)
