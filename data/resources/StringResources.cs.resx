@@ -5161,6 +5161,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Spuštění ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Vyžádat úvodní stránku před otevřením prohlížeče</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Tím se spustí kód stránky, takže zarážka v něm zastaví program dříve, než se prohlížeč otevře.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publikovat do složky...</value>
   </data>

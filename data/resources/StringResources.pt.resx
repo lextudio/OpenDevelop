@@ -5161,6 +5161,12 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Arranque do ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Pedir a página inicial antes de abrir o browser</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Isto executa o código da página, pelo que um ponto de interrupção nesse código para o programa antes de o browser abrir.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publicar para pasta...</value>
   </data>

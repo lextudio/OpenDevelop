@@ -18,6 +18,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		readonly TextBox applicationUrl = new() { MinWidth = 360 };
 		readonly TextBox launchUrl = new() { MinWidth = 360 };
 		readonly CheckBox launchBrowser = new() { Content = "Launch browser when the server is ready" };
+		readonly CheckBox requestStartPage = new() { Margin = new Thickness(0, 8, 0, 0), Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = SD.ResourceService.GetString("AspNetCore.LaunchOptions.RequestStartPage") } };
 		readonly TextBlock certificateStatus = new() { Margin = new Thickness(0, 5, 0, 5), TextWrapping = TextWrapping.Wrap };
 		readonly Button checkCertificate = new() { Content = "Check HTTPS certificate", MinWidth = 170 };
 		readonly Button trustCertificate = new() { Content = "Install or trust certificate", MinWidth = 180, Margin = new Thickness(8, 0, 0, 0) };
@@ -34,6 +35,8 @@ namespace ICSharpCode.AspNetCore.AddIn
 			panel.Children.Add(Label("Browser launch URL (absolute or relative)"));
 			panel.Children.Add(launchUrl);
 			panel.Children.Add(launchBrowser);
+			panel.Children.Add(requestStartPage);
+			panel.Children.Add(new TextBlock { Margin = new Thickness(20, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Text = SD.ResourceService.GetString("AspNetCore.LaunchOptions.RequestStartPage.Hint") });
 			panel.Children.Add(Label("HTTPS development certificate"));
 			panel.Children.Add(certificateStatus);
 			var certificateButtons = new StackPanel { Orientation = Orientation.Horizontal };
@@ -48,8 +51,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 			profile.SelectionChanged += (_, _) => { LoadSelectedProfile(); IsDirty = true; };
 			applicationUrl.TextChanged += (_, _) => IsDirty = true;
 			launchUrl.TextChanged += (_, _) => IsDirty = true;
-			launchBrowser.Checked += (_, _) => IsDirty = true;
-			launchBrowser.Unchecked += (_, _) => IsDirty = true;
+			launchBrowser.Checked += (_, _) => IsDirty = requestStartPage.IsEnabled = true;
+			launchBrowser.Unchecked += (_, _) => { requestStartPage.IsEnabled = false; IsDirty = true; };
+			requestStartPage.Checked += (_, _) => IsDirty = true;
+			requestStartPage.Unchecked += (_, _) => IsDirty = true;
 			checkCertificate.Click += async (_, _) => await CheckCertificateAsync();
 			trustCertificate.Click += async (_, _) => await TrustCertificateAsync();
 		}
@@ -67,6 +72,8 @@ namespace ICSharpCode.AspNetCore.AddIn
 			var selected = project.GetEvaluatedProperty("AspNetCoreLaunchProfile");
 			profile.SelectedItem = provider.Profiles.Any(p => p.Name == selected) ? selected : provider.GetProfile()?.Name;
 			LoadSelectedProfile();
+			requestStartPage.IsEnabled = launchBrowser.IsChecked == true;
+			requestStartPage.IsChecked = AspNetCoreProjectBehavior.RequestsPage(project);
 			IsDirty = false;
 			certificateStatus.Text = SelectedProfileUsesHttps() ? "Not checked." : "The selected profile does not use HTTPS.";
 		}
@@ -131,6 +138,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 				provider.SaveLaunchSettings();
 				project.SetProperty("AspNetCoreLaunchProfile", name);
 			}
+			bool requests = requestStartPage.IsChecked == true;
+			// A choice of this user, so not in the project file, and nothing is written for the default.
+			if (requests != AspNetCoreProjectBehavior.RequestsPage(project))
+				project.SetProperty(configuration, platform, AspNetCoreProjectBehavior.RequestStartPageProperty, requests ? "true" : null, PropertyStorageLocations.UserFile | PropertyStorageLocations.Base, true);
 			return base.Save(project, configuration, platform);
 		}
 	}

@@ -5167,6 +5167,12 @@ Vill du sluta felsöka?</value>
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Start av ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Begär startsidan innan webbläsaren öppnas</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Då körs sidans kod, så en brytpunkt i den stoppar programmet innan webbläsaren har öppnats.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publicera till mapp...</value>
   </data>

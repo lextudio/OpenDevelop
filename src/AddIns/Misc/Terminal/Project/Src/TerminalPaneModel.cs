@@ -201,11 +201,11 @@ namespace OpenDevelop.Terminal
 				SplitActiveAsync(orientation).FireAndForget();
 		}
 
-		public Task<TerminalPane> NewSessionAsync(string shell = null, string workingDirectory = null, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null, bool focus = true)
+		public Task<TerminalPane> NewSessionAsync(string shell = null, string workingDirectory = null, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null, bool focus = true, Action<string> outputReceived = null)
 		{
 			var group = new TerminalGroup();
 			groups.Add(group);
-			return StartPaneAsync(group, shell, EstimateColumns(1), EstimateRows(), workingDirectory, null, TerminalSplitOrientation.Horizontal, arguments, environment, title, sessionKey, starter, focus);
+			return StartPaneAsync(group, shell, EstimateColumns(1), EstimateRows(), workingDirectory, null, TerminalSplitOrientation.Horizontal, arguments, environment, title, sessionKey, starter, focus, outputReceived);
 		}
 
 		public Task<TerminalPane> SplitActiveAsync(TerminalSplitOrientation orientation = TerminalSplitOrientation.Horizontal)
@@ -226,7 +226,7 @@ namespace OpenDevelop.Terminal
 		int EstimateSplitRows(TerminalSplitOrientation orientation)
 			=> activePane?.View is { IsLaidOut: true } v ? orientation == TerminalSplitOrientation.Vertical ? Math.Max(1, v.RowsFit / 2) : v.RowsFit : 24;
 
-		async Task<TerminalPane> StartPaneAsync(TerminalGroup group, string shell, int columns, int rows, string workingDirectory = null, TerminalPane splitFrom = null, TerminalSplitOrientation orientation = TerminalSplitOrientation.Horizontal, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null, bool focus = true)
+		async Task<TerminalPane> StartPaneAsync(TerminalGroup group, string shell, int columns, int rows, string workingDirectory = null, TerminalPane splitFrom = null, TerminalSplitOrientation orientation = TerminalSplitOrientation.Horizontal, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null, bool focus = true, Action<string> outputReceived = null)
 		{
 			string cwd = !string.IsNullOrEmpty(workingDirectory) && Directory.Exists(workingDirectory) ? workingDirectory : TerminalWorkspace.SolutionDirectories.FirstOrDefault();
 			if (string.IsNullOrEmpty(cwd) || !Directory.Exists(cwd))
@@ -235,7 +235,7 @@ namespace OpenDevelop.Terminal
 			try {
 				if (!WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
 					throw new WorkspaceNotTrustedException(TrustCapability.LaunchTerminal);
-				session = await TerminalSession.StartAsync(shell ?? TerminalSession.DefaultShell(), cwd, columns, rows, TerminalTheme.Current(), arguments, environment, starter).ConfigureAwait(true);
+				session = await TerminalSession.StartAsync(shell ?? TerminalSession.DefaultShell(), cwd, columns, rows, TerminalTheme.Current(), arguments, environment, starter, outputReceived).ConfigureAwait(true);
 			} catch {
 				if (group.Panes.Count == 0)
 					groups.Remove(group);

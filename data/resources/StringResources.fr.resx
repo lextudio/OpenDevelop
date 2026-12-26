@@ -5163,6 +5163,12 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Lancement ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Demander la page de démarrage avant l'ouverture du navigateur</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Le code de la page est alors exécuté : un point d'arrêt dans ce code arrête donc le programme avant l'ouverture du navigateur.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publier dans un dossier...</value>
   </data>

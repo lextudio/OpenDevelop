@@ -5233,6 +5233,12 @@ Dorești să oprești depanarea?</value>
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Lansare ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Solicită pagina de pornire înainte de deschiderea browserului</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Astfel se execută codul paginii, deci un punct de întrerupere din acesta oprește programul înainte de deschiderea browserului.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publică în folder...</value>
   </data>

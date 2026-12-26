@@ -4413,6 +4413,12 @@
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core 啟動</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>開啟瀏覽器前先要求起始頁</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>這會執行該頁面的程式碼，因此其中的中斷點會在瀏覽器開啟之前命中。</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>發佈至資料夾...</value>
   </data>

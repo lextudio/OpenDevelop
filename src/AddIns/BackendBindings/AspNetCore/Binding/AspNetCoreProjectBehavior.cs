@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -46,13 +45,14 @@ namespace ICSharpCode.AspNetCore.AddIn
 				Start(true);
 				return;
 			}
-			launchingUnderDebugger = withDebugging;
-			try { base.StartWithHotReload(withDebugging); }
-			finally { launchingUnderDebugger = false; }
-			AspNetCoreLaunchProfile profile;
+			AspNetCoreLaunchProfile profile = null;
 			try { profile = GetProfile(); }
-			catch (ProjectStartException) { return; } // the start itself has reported it
-			OpenBrowser(profile);
+			catch (ProjectStartException) { } // the start itself reports it
+			StartAndOpenBrowser(profile, withDebugging, () => {
+				launchingUnderDebugger = withDebugging;
+				try { base.StartWithHotReload(withDebugging); }
+				finally { launchingUnderDebugger = false; }
+			});
 		}
 
 		public override void Start(bool withDebugging)
@@ -107,18 +107,32 @@ namespace ICSharpCode.AspNetCore.AddIn
 			// and a second session debugs the page it serves in an isolated browser.
 			if (withDebugging && profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } pageUrl
 				&& mayDebugPage && BrowserDebug.Starter is { } pageStarter && HasScriptBreakpoints() && TryTakePageDebugger()) {
-				StartWithPageDebugging(pageUrl, pageStarter);
+				StartWithPageDebugging(profile, pageUrl, pageStarter);
 				return;
 			}
-			StartBase(withDebugging);
-			OpenBrowser(profile);
+			StartAndOpenBrowser(profile, withDebugging, () => StartBase(withDebugging));
 		}
 
-		static void OpenBrowser(AspNetCoreLaunchProfile profile)
+		void StartAndOpenBrowser(AspNetCoreLaunchProfile profile, bool withDebugging, Action start)
 		{
-			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
-				_ = OpenBrowserWhenReadyAsync(url);
+			var listening = withDebugging && profile != null ? ReadAddresses(profile) : null;
+			try {
+				start();
+			} catch {
+				listening?.Dispose();
+				throw;
+			}
+			if (profile is { LaunchBrowser: true } && profile.GetBrowserUrl() is { Length: > 0 } url)
+				_ = OpenBrowserWhenReadyAsync(url, RequestsStartPage, withDebugging, listening);
+			else
+				listening?.Dispose();
 		}
+
+		/// <summary>Null when the page is not at an address of this program, such as the one of a front end's own development server.</summary>
+		DebuggeeListening ReadAddresses(AspNetCoreLaunchProfile profile)
+			=> Uri.TryCreate(profile.LaunchUrl, UriKind.Absolute, out var other) && !other.IsFile || Project.OutputAssemblyFullPath == null
+				? null
+				: new DebuggeeListening(Path.GetFileNameWithoutExtension(Project.OutputAssemblyFullPath.ToString()));
 
 		bool TryTakePageDebugger()
 		{
@@ -153,20 +167,32 @@ namespace ICSharpCode.AspNetCore.AddIn
 				&& ScriptExtensions.Contains(Path.GetExtension(b.FileName.ToString()), StringComparer.OrdinalIgnoreCase)));
 		}
 
-		void StartWithPageDebugging(string url, Func<LaunchConfiguration, string, Task> starter)
+		void StartWithPageDebugging(AspNetCoreLaunchProfile profile, string url, Func<LaunchConfiguration, string, Task> starter)
 		{
-			if (!StartUnderDebugger()) {
-				_ = OpenBrowserWhenReadyAsync(url);
+			var listening = ReadAddresses(profile);
+			bool accepted;
+			try {
+				accepted = StartUnderDebugger();
+			} catch {
+				listening?.Dispose();
+				throw;
+			}
+			if (!accepted) {
+				listening?.Dispose();
+				_ = OpenBrowserWhenReadyAsync(url, RequestsStartPage);
 				return;
 			}
 			SD.Debugger.DebugStopped -= OnPageDebugStopped;
 			SD.Debugger.DebugStopped += OnPageDebugStopped;
 			string directory = Project.Directory.ToString();
-			var configuration = new LaunchConfiguration(Project.Name + " (browser)", "chrome", "launch", null, Array.Empty<string>(), Array.Empty<string>(),
-				null, new Dictionary<string, string>(), url, null, Path.Combine(directory, "wwwroot"), 0);
+			string name = Project.Name + " (browser)";
+			bool requestPage = RequestsStartPage;
 			_ = Task.Run(async () => {
+				using var reading = listening;
 				try {
-					await UrlReadiness.WaitAsync(url, CancellationToken.None).ConfigureAwait(false);
+					string page = await UrlReadiness.WaitAsync(url, CancellationToken.None, () => SD.Debugger.IsDebugging, listening: listening?.Addresses, requestPage: requestPage).ConfigureAwait(false);
+					var configuration = new LaunchConfiguration(name, "chrome", "launch", null, Array.Empty<string>(), Array.Empty<string>(),
+						null, new Dictionary<string, string>(), page, null, Path.Combine(directory, "wwwroot"), 0);
 					await starter(configuration, directory).ConfigureAwait(false);
 				} catch (Exception ex) {
 					AddInLog.Log.Warn("Unable to start the page debugger: " + ex.Message);
@@ -186,7 +212,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		{
 			StartBase(withDebugging: false);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
-				_ = OpenBrowserWhenReadyAsync(url);
+				_ = OpenBrowserWhenReadyAsync(url, RequestsStartPage);
 		}
 
 		/// <summary>
@@ -222,29 +248,35 @@ namespace ICSharpCode.AspNetCore.AddIn
 			// Subscribe before starting so a quick stop cannot be missed; "-=" first keeps it a single subscription.
 			SD.Debugger.DebugStopped -= OnDebugStopped;
 			SD.Debugger.DebugStopped += OnDebugStopped;
+			var listening = ReadAddresses(profile);
 			bool accepted;
 			try {
 				accepted = StartUnderDebugger();
 			} catch {
+				listening?.Dispose();
 				UnsubscribeIfCurrent(generation);
 				throw;
 			}
 			if (!accepted) {
+				listening?.Dispose();
 				// The debugger declined to start (for example one is already running): behave as without browser debugging.
 				UnsubscribeIfCurrent(generation);
 				if (profile.GetBrowserUrl() is { Length: > 0 } url)
-					_ = OpenBrowserWhenReadyAsync(url);
+					_ = OpenBrowserWhenReadyAsync(url, RequestsStartPage);
 				return;
 			}
 			string[] projectDirectories;
 			try { projectDirectories = GetReferencedProjectDirectories(Project); }
 			catch (Exception ex) {
+				listening?.Dispose();
 				UnsubscribeIfCurrent(generation);
 				AddInLog.Log.Warn("Unable to determine Blazor project directories: " + ex.Message);
 				return;
 			}
 			if (generation == Volatile.Read(ref blazorStartGeneration))
-				_ = StartBlazorBrowserAsync(profile, browser, generation, projectDirectories, proxy, GetSelectedDotnet());
+				_ = StartBlazorBrowserAsync(profile, browser, generation, projectDirectories, proxy, GetSelectedDotnet(), listening);
+			else
+				listening?.Dispose();
 		}
 
 		void UnsubscribeIfCurrent(int generation)
@@ -253,15 +285,19 @@ namespace ICSharpCode.AspNetCore.AddIn
 				SD.Debugger.DebugStopped -= OnDebugStopped;
 		}
 
-		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation, string[] projectDirectories, string proxy, string dotnet)
+		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation, string[] projectDirectories, string proxy, string dotnet, DebuggeeListening listening)
 		{
+			using var reading = listening;
+			bool requestPage = RequestsStartPage;
 			try {
 				await blazorDebug.StartAsync(async cancellationToken => {
 					if (generation != Volatile.Read(ref blazorStartGeneration))
 						throw new OperationCanceledException();
 					var profileDirectory = Path.Combine(Path.GetTempPath(), "OpenDevelop-blazor-" + Guid.NewGuid().ToString("N"));
 					try {
-						await UrlReadiness.WaitAsync(profile.GetBrowserUrl(), cancellationToken).ConfigureAwait(false);
+						string page = await UrlReadiness.WaitAsync(profile.GetBrowserUrl(), cancellationToken, () => SD.Debugger.IsDebugging, listening: listening?.Addresses, requestPage: requestPage).ConfigureAwait(false);
+						if (page != profile.GetBrowserUrl())
+							throw new InvalidOperationException("The program does not listen at the address of its launch profile, but at " + page);
 						var port = BrowserDebugPortAllocator.FindFreePort();
 						if (!BlazorBrowserDebugLauncher.TryCreate(browser, proxy == null ? profile.GetBrowserUrl() : "about:blank", profileDirectory, port, out var startInfo))
 							throw new InvalidOperationException("Unable to prepare the Blazor browser launch.");
@@ -381,22 +417,23 @@ namespace ICSharpCode.AspNetCore.AddIn
 				?? throw new ProjectStartException("launchSettings.json contains no runnable Project or Executable profile.");
 		}
 
-		static async Task OpenBrowserWhenReadyAsync(string url)
+		internal const string RequestStartPageProperty = "AspNetCoreRequestStartPage";
+
+		bool RequestsStartPage => Project is MSBuildBasedProject project && RequestsPage(project);
+
+		/// <summary>The user's choice in the launch options: request the start page before the browser opens.</summary>
+		internal static bool RequestsPage(MSBuildBasedProject project) => string.Equals(project.GetEvaluatedProperty(RequestStartPageProperty), "true", StringComparison.OrdinalIgnoreCase);
+
+		static async Task OpenBrowserWhenReadyAsync(string url, bool requestPage, bool withDebugging = false, DebuggeeListening listening = null)
 		{
-			using var client = UrlReadiness.CreateClient(url);
-			for (var attempt = 0; attempt < 300; attempt++)
-			{
-				await Task.Delay(100).ConfigureAwait(false);
-				try
-				{
-					using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-					ShellOpener.Current.OpenLink(url);
-					return;
-				}
-				catch (HttpRequestException) { }
-				catch (TaskCanceledException) { }
+			using var reading = listening;
+			try {
+				url = await UrlReadiness.WaitAsync(url, CancellationToken.None, withDebugging ? () => SD.Debugger.IsDebugging : null, listening: listening?.Addresses, requestPage: requestPage).ConfigureAwait(false);
+			} catch (InvalidOperationException ex) {
+				AddInLog.Log.Warn("The browser was not opened: " + ex.Message);
+				return;
 			}
-			AddInLog.Log.Warn("ASP.NET Core started, but its launch URL did not become reachable: " + url);
+			ShellOpener.Current.OpenLink(url);
 		}
 	}
 }

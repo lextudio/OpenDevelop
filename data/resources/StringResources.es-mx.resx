@@ -5165,6 +5165,12 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Inicio de ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Solicitar la página de inicio antes de abrir el navegador</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Esto ejecuta el código de la página, por lo que un punto de interrupción en él detiene el programa antes de que se abra el navegador.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publicar en carpeta...</value>
   </data>

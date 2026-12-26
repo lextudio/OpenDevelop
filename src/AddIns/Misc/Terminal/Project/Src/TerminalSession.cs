@@ -110,7 +110,8 @@ namespace OpenDevelop.Terminal
 		/// <param name="colors">Taken by the caller on the UI thread (theme resources are not readable here).</param>
 		/// <param name="arguments">Null for a shell the user opens, see <see cref="TerminalProcessStart.Arguments"/>.</param>
 		/// <param name="starter">What starts the program; null for <see cref="TerminalShells.Starter"/>.</param>
-		public static async Task<TerminalSession> StartAsync(string shell, string workingDirectory, int columns, int rows, TerminalColors colors, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> additionalEnvironment = null, ITerminalProcessStarter starter = null)
+		/// <param name="outputReceived">See <see cref="TerminalLaunchRequest.OutputReceived"/>.</param>
+		public static async Task<TerminalSession> StartAsync(string shell, string workingDirectory, int columns, int rows, TerminalColors colors, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> additionalEnvironment = null, ITerminalProcessStarter starter = null, Action<string> outputReceived = null)
 		{
 			var started = System.Diagnostics.Stopwatch.StartNew();
 			var native = new G(FindNativeLibrary());
@@ -146,7 +147,7 @@ namespace OpenDevelop.Terminal
 			session.ApplyColors(colors);
 			session.SpawnTime = started.Elapsed;
 			session.sinceStart.Restart(); // measured from here, so the first-output time is the shell's own start-up
-			_ = Task.Run(session.ReadLoop);
+			_ = Task.Run(() => session.ReadLoop(outputReceived));
 			_ = session.WatchExitAsync();
 			return session;
 		}
@@ -178,18 +179,21 @@ namespace OpenDevelop.Terminal
 			throw new FileNotFoundException("libghostty-vt was not deployed next to the Terminal add-in", file);
 		}
 
-		async Task ReadLoop()
+		async Task ReadLoop(Action<string> outputReceived)
 		{
 			try {
-				await ReadUntilEndAsync().ConfigureAwait(false);
+				await ReadUntilEndAsync(outputReceived).ConfigureAwait(false);
 			} finally {
 				readFinished.TrySetResult();
 			}
 		}
 
-		async Task ReadUntilEndAsync()
+		async Task ReadUntilEndAsync(Action<string> outputReceived)
 		{
 			var buffer = new byte[16 * 1024];
+			// A character may be split between two reads.
+			var decoder = outputReceived == null ? null : Utf8.GetDecoder();
+			var characters = outputReceived == null ? null : new char[Utf8.GetMaxCharCount(buffer.Length)];
 			while (!disposed) {
 				int n;
 				try {
@@ -210,6 +214,7 @@ namespace OpenDevelop.Terminal
 							native.TerminalWrite(terminal, (IntPtr)p, (UIntPtr)n);
 					}
 				}
+				outputReceived?.Invoke(new string(characters, 0, decoder.GetChars(buffer, 0, n, characters, 0)));
 				Changed?.Invoke();
 			}
 			Changed?.Invoke();

@@ -5348,6 +5348,12 @@ Error while starting:
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core Launch</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Request the start page before the browser opens</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>This runs the code of the page, so a breakpoint there stops before the browser has opened.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publish to Folder...</value>
   </data>

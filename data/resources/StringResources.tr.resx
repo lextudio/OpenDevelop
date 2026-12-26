@@ -5165,6 +5165,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core Başlatma</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Tarayıcı açılmadan önce başlangıç sayfasını iste</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Bu, sayfanın kodunu çalıştırır; bu nedenle koddaki bir kesme noktası programı tarayıcı açılmadan önce durdurur.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Klasöre Yayımla...</value>
   </data>

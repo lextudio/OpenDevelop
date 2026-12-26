@@ -5172,6 +5172,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Avvio ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Richiedi la pagina iniziale prima di aprire il browser</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>In questo modo viene eseguito il codice della pagina, quindi un punto di interruzione al suo interno arresta il programma prima dell'apertura del browser.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Pubblica in cartella...</value>
   </data>

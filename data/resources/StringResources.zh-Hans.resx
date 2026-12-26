@@ -4497,6 +4497,12 @@
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core 启动</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>打开浏览器前先请求起始页</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>这会运行该页面的代码，因此其中的断点会在浏览器打开之前命中。</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>发布到文件夹...</value>
   </data>

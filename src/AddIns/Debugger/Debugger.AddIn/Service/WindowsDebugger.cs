@@ -430,8 +430,10 @@ namespace ICSharpCode.SharpDevelop.Services
 			session.BreakpointChanged += verification => SessionBreakpointChanged(target, verification);
 			session.OutputReceived += message => {
 				// The late words of a program that was restarted do not belong in the new one's output.
-				if (!target.HasEnded)
-					PrintDebugMessage(message);
+				if (target.HasEnded)
+					return;
+				DebuggeeOutput.Report(name, message);
+				PrintDebugMessage(message);
 			};
 			focus.Add(target);
 			return target;
@@ -551,6 +553,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				return await terminal.StartProgramAsync(new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
 					Executable = program, Arguments = arguments, WorkingDirectory = folder, Environment = environment,
 					Title = name + " [Debug]", SessionKey = "debuggee:" + Guid.NewGuid().ToString("N"), Starter = starter,
+					OutputReceived = text => DebuggeeOutput.Report(name, text),
 				});
 			};
 		}

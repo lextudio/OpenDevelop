@@ -5160,6 +5160,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Oppstart av ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Be om startsiden før nettleseren åpnes</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Dette kjører koden på siden, så et stoppunkt i den stopper programmet før nettleseren er åpnet.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publiser til mappe...</value>
   </data>

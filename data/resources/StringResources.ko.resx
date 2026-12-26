@@ -5167,6 +5167,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core 시작</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>브라우저를 열기 전에 시작 페이지 요청</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>페이지의 코드가 실행되므로, 그 안에 중단점이 있으면 브라우저가 열리기 전에 멈춥니다.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>폴더에 게시...</value>
   </data>

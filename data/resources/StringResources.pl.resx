@@ -5163,6 +5163,12 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Uruchomienie ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Zażądaj strony startowej przed otwarciem przeglądarki</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Powoduje to wykonanie kodu strony, więc punkt przerwania w tym kodzie zatrzyma program przed otwarciem przeglądarki.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publikuj do folderu...</value>
   </data>

@@ -5165,6 +5165,12 @@
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>Запуск ASP.NET Core</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Запрашивать начальную страницу перед открытием браузера</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>При этом выполняется код страницы, поэтому точка останова в нём остановит программу до открытия браузера.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Опубликовать в папку...</value>
   </data>

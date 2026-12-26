@@ -5169,6 +5169,12 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core -käynnistys</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>Pyydä aloitussivu ennen selaimen avaamista</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Tämä suorittaa sivun koodin, joten siinä oleva keskeytyskohta pysäyttää ohjelman ennen kuin selain on avautunut.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Julkaise kansioon...</value>
   </data>

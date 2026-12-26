@@ -5172,6 +5172,12 @@
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core の起動</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>ブラウザーを開く前に開始ページを要求する</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>ページのコードが実行されるため、そこにブレークポイントがあると、ブラウザーが開く前に停止します。</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>フォルダーへ発行...</value>
   </data>

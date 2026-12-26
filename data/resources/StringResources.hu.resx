@@ -5163,6 +5163,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
     <value>ASP.NET Core indítása</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
+    <value>A kezdőlap lekérése a böngésző megnyitása előtt</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
+    <value>Ez lefuttatja az oldal kódját, ezért az abban lévő töréspont még a böngésző megnyílása előtt megállítja a programot.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Közzététel mappába...</value>
   </data>
