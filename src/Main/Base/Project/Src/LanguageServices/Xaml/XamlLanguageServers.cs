@@ -66,7 +66,7 @@ public static class XamlLanguageServers
 	}
 
 	/// <summary>
-	/// Why no server serves <paramref name="xamlFileName"/>, for the user; null when one does. A file is never given
+	/// Why no server serves <paramref name="xamlFileName"/>, for the user; null when one does, or when the add-in of the file's dialect has none. A file is never given
 	/// another runtime's server or designer instead, so the reason has to be said.
 	/// </summary>
 	public static string? UnavailableMessage(string xamlFileName)
@@ -83,7 +83,8 @@ public static class XamlLanguageServers
 				+ "Install it to get the designer and XAML language support.",
 			MicrosoftWpf or LibreWpf => "No XAML language support: the " + (key == LibreWpf ? "OpenAvalon" : "Microsoft WPF")
 				+ " language server of the WPF designer add-in is not installed.",
-			_ => "No XAML language support: no language server is registered for " + key + ". Install the add-in that provides it."
+			// The key of an out-of-tree dialect comes from the add-in that registered it, so that add-in is there, and its designer needs no server.
+			_ => null
 		};
 	}
 
