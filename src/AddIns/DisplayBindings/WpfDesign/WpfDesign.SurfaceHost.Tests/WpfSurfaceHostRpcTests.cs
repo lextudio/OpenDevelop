@@ -3136,6 +3136,37 @@ public sealed class WpfSurfaceHostRpcTests
 			string.Equals(assembly.GetName().Name, "CustomControlFixture", StringComparison.OrdinalIgnoreCase));
 
 	[Fact]
+	public async Task TemporaryFrameOfASlowGpu_IsReplacedByTheNextSelection()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		WpfSurfaceHostClient client;
+		Environment.SetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS", "15000");
+		try {
+			client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		} finally {
+			Environment.SetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS", null);
+		}
+		using (client) {
+			var opened = await client.OpenAsync(Snapshot(1, Xaml), timeout.Token);
+			Assert.True(opened.Accepted, opened.Error);
+			if (!opened.Render!.IsTemporary)
+				return; // The Microsoft host, or no GPU at all.
+			Assert.DoesNotContain(opened.Diagnostics, d => d.Message.Contains("software fallback frame", StringComparison.Ordinal));
+			Assert.Null((await client.SelectAsync(1, null, timeout.Token)).Render);
+
+			DesignerSessionState answer;
+			do {
+				await Task.Delay(500, timeout.Token);
+				answer = await client.SelectAsync(1, null, timeout.Token);
+			} while (answer.Render == null);
+			Assert.False(answer.Render.IsTemporary);
+			Assert.NotNull(answer.Tree);
+			Assert.NotEqual(opened.Render.Data, answer.Render.Data);
+			Assert.Null((await client.SelectAsync(1, null, timeout.Token)).Render);
+		}
+	}
+
+	[Fact]
 	public async Task RenderedContent_LandsExactlyAtTheBoundsTheElementTreeReports()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));

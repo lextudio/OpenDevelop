@@ -641,6 +641,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public string Data { get; set; } = "";
 		/// <summary>Render time in milliseconds (rasterize + compress).</summary>
 		public double RenderMs { get; set; }
+		/// <summary>A replacement, because the real frame is not read back yet: another request brings it later (WPF).</summary>
+		public bool IsTemporary { get; set; }
 	}
 
 	/// <summary>One floating design-time surface the real designer is holding open (an expanded

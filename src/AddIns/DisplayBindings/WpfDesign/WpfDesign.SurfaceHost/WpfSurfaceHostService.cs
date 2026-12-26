@@ -137,6 +137,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		bool renderUnavailable = !portableGpuRenderingEnabled;
 		// One for the process: all documents draw with the same GPU device.
 		static readonly FrameReadback frameReadback = new(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(2));
+		// For tests: how long the first readback takes longer than it does, as on a slow machine.
+		static int firstReadbackDelay = int.TryParse(Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS"), out var delay) ? delay : 0;
+		// The last frame was the replacement for one that is still being read back.
+		bool gpuFrameIsDue;
 		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && (frameReadback.IsPending || frameReadback.HasFailed));
 		bool fallbackAnnounced;
 		#endif
@@ -2141,7 +2145,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// only the live CLR <c>Expander.IsExpanded</c> property directly - never
 		/// <c>DesignItem.Properties["IsExpanded"]</c> - so this never touches the XAML text, marks
 		/// the document dirty, or creates an undo entry; it is purely a design-time render aid.
-		/// A no-op re-render (Accepted=true, unchanged Render) when nothing needed to change.</summary>
+		/// A no-op re-render (Accepted=true, unchanged Render) when nothing needed to change. After a temporary frame
+		/// (<see cref="DesignerRenderFrame.IsTemporary"/>) the answer brings the real one as soon as it can be drawn.</summary>
 		[JsonRpcMethod("design/select")]
 		public DesignerSessionState Select(long baseVersion, string? elementId)
 			=> dispatcher.Dispatch(() => {
@@ -2172,6 +2177,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					PumpDispatcherFor(TimeSpan.FromMilliseconds(400));
 					RebuildTreeAndRender(state);
 				}
+				#if !MICROSOFT_WPF
+				else if (gpuFrameIsDue && !ShowsFallbackFrame)
+					RebuildTreeAndRender(state);
+				#endif
 				state.Accepted = true;
 				return state;
 			});
@@ -5617,7 +5626,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			state.Render = Render(current.RootItem.View as FrameworkElement, state.Tree);
 			state.WindowChrome = DescribeWindowChrome(current.RootItem);
 			#if !MICROSOFT_WPF
-			if (ShowsFallbackFrame)
+			// A temporary frame is no problem to report: the real one replaces it.
+			if (ShowsFallbackFrame && !gpuFrameIsDue)
 				state.Diagnostics.Add(new DesignerDiagnostic {
 					Severity = "Warning",
 					Message = "GPU rendering is unavailable or disabled; showing the bounded software fallback frame."
@@ -5957,7 +5967,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return FallbackFrame(tree, (int)width, (int)height, stopwatch);
 			}
 			if (ShowsFallbackFrame)
-				return FallbackFrame(tree, (int)width, (int)height, stopwatch);
+				return LateFrame();
 			byte[] rgbaPixels;
 			try
 			{
@@ -5983,16 +5993,18 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// ProGPU's readback may poll an unavailable device for 30 seconds, so the wait has a limit. After a late
 					// readback the frames come from the GPU again.
 					var pixels = frameReadback.Read(() => {
+						Thread.Sleep(Interlocked.Exchange(ref firstReadbackDelay, 0));
 						try { return texture.ReadPixels(); }
 						finally { texture.Dispose(); }
 					});
 					if (pixels == null)
 					{
 						Console.Error.WriteLine("WpfDesign.SurfaceHost: ProGPU frame readback is late; using software fallback frames until it ends.");
-						return FallbackFrame(tree, (int)width, (int)height, stopwatch);
+						return LateFrame();
 					}
 					rgbaPixels = pixels;
 				}
+				gpuFrameIsDue = false;
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {width}x{height} in {stopwatch.ElapsedMilliseconds} ms.");
 			}
 			catch (Exception e)
@@ -6019,6 +6031,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				Data = data,
 				RenderMs = stopwatch.Elapsed.TotalMilliseconds
 			};
+
+			DesignerRenderFrame LateFrame()
+			{
+				gpuFrameIsDue = !frameReadback.HasFailed;
+				var frame = FallbackFrame(tree, (int)width, (int)height, stopwatch);
+				frame.IsTemporary = gpuFrameIsDue;
+				return frame;
+			}
 #endif
 		}
 

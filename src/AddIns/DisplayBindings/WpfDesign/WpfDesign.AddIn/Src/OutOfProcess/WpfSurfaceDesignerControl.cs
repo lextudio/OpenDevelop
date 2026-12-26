@@ -665,6 +665,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// A reload shows the loading overlay on this surface (WpfViewContent.LoadInternal); a
 			// frame is what ends it. Left up, it dims the design and swallows every press.
 			SetLoading(false);
+			if (!render.IsTemporary)
+				realFrameTries = 0;
+			else if (realFrameTries < MaximumRealFrameTries)
+				_ = AskForRealFrameAsync(shownFrames);
 			// The tree was rebuilt: redraw the selection from its new bounds (dropping elements
 			// that no longer exist) without re-announcing it.
 			controller.RestoreSelection();
@@ -782,6 +786,41 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		int selectRequest;
 		// Frames shown so far: a frame that had to wait is dropped when a newer one came first.
 		int shownFrames;
+
+		const int MaximumRealFrameTries = 6;
+		int realFrameTries;
+
+		/// <summary>The host showed a replacement, because the GPU was slow: asks for the real frame after 2, 4, 8 ... s, until a
+		/// newer frame is shown.</summary>
+		async Task AskForRealFrameAsync(int temporaryFrame)
+		{
+			try {
+				while (realFrameTries < MaximumRealFrameTries) {
+					await Task.Delay(TimeSpan.FromSeconds(1 << ++realFrameTries));
+					var done = false;
+					await RunInTurnAsync(async () => {
+						done = closed || temporaryFrame != shownFrames;
+						if (done || state == null || !client.IsAlive || client.IsRecovering)
+							return false;
+						var newState = await client.SelectAsync(Version, controller.SelectedElementName);
+						EnsureOpen();
+						if (newState.Render == null)
+							return false;
+						done = true;
+						newState.Tree ??= state?.Tree;
+						RunAfterDrag(() => {
+							if (temporaryFrame == shownFrames)
+								Show(newState);
+						});
+						return true;
+					});
+					if (done)
+						return;
+				}
+			} catch (Exception) {
+				// The next change brings the real frame too.
+			}
+		}
 
 		async Task SelectInHostAsync(int request)
 		{

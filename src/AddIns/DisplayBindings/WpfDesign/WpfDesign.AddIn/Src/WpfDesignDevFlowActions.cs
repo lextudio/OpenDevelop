@@ -185,6 +185,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				// fallback image. Report the accepted frame metadata so gallery tests can assert
 				// that every page really reached the compositor without exporting its pixels.
 				hasRenderFrame = state?.Render is { Data.Length: > 0, Width: > 0, Height: > 0 },
+				renderIsTemporary = state?.Render?.IsTemporary == true,
 				renderWidth = state?.Render?.Width ?? 0,
 				renderHeight = state?.Render?.Height ?? 0,
 				// state.RootType is the DDP wire contract's full CLR name (e.g.
