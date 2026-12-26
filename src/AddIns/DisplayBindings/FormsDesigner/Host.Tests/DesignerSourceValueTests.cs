@@ -183,10 +183,15 @@ public sealed class DesignerSourceValueTests
 		("button1", "ForeColor", "Red", "System.Drawing.Color.Red", "System.Drawing.Color.Red"),
 		("upDown1", "ForeColor", "1, 2, 3", "System.Drawing.Color.FromArgb(255, 1, 2, 3)", "System.Drawing.Color.FromArgb(255, 1, 2, 3)"),
 		("button1", "Cursor", "Hand", "System.Windows.Forms.Cursors.Hand", "System.Windows.Forms.Cursors.Hand"),
-		("button1", "Font", "Arial, 12px, Bold, Italic", "new System.Drawing.Font(\"Arial\", 12F, (System.Drawing.FontStyle)3, System.Drawing.GraphicsUnit.Pixel)",
-			"New System.Drawing.Font(\"Arial\", 12!, CType(3, System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Pixel)"),
-		("upDown1", "Font", "Arial, 9.5", "new System.Drawing.Font(\"Arial\", 9.5F, (System.Drawing.FontStyle)0)", "New System.Drawing.Font(\"Arial\", 9.5!, CType(0, System.Drawing.FontStyle))"),
-		("folder1", "RootFolder", "MyDocuments", "(System.Environment.SpecialFolder)5", "CType(5, System.Environment.SpecialFolder)"),
+		("button1", "Font", "Arial, 12px, Bold, Italic", "new System.Drawing.Font(\"Arial\", 12F, System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel)",
+			"New System.Drawing.Font(\"Arial\", 12!, System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel)"),
+		("upDown1", "Font", "Arial, 9.5", "new System.Drawing.Font(\"Arial\", 9.5F, System.Drawing.FontStyle.Regular)", "New System.Drawing.Font(\"Arial\", 9.5!, System.Drawing.FontStyle.Regular)"),
+		("folder1", "RootFolder", "Desktop", "System.Environment.SpecialFolder.Desktop", "System.Environment.SpecialFolder.Desktop"),
+		("button1", "Dock", "Top", "System.Windows.Forms.DockStyle.Top", "System.Windows.Forms.DockStyle.Top"),
+		// A value without a name.
+		("bar1", "Anchor", "17", "(System.Windows.Forms.AnchorStyles)17", "CType(17, System.Windows.Forms.AnchorStyles)"),
+		("upDown1", "Anchor", "Top, Bottom, Right", "System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right",
+			"System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right"),
 	};
 
 	[Theory, InlineData(false), InlineData(true)]

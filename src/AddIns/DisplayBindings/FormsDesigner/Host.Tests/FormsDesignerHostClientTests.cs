@@ -2713,7 +2713,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains(anchored.Components.Single(component => component.Name == "button1").Properties,
 			property => property.Name == "Anchor" && property.IsEnum && property.Kind == "Enum"
 				&& property.AllowedValues.Contains("Top"));
-		Assert.Contains("button1.Anchor = (System.Windows.Forms.AnchorStyles)5;",
+		Assert.Contains("button1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;",
 			DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
 		var padded = await client.SetPropertyAsync(7, "button1", "Padding", "1, 2, 3, 4", timeout.Token);
 		Assert.Contains(padded.Components.Single(component => component.Name == "button1").Properties,

@@ -3369,23 +3369,29 @@ sealed partial class DesignerHostService : IDesignerChildService
 		decimal number => SyntaxFactory.ParseExpression(number.ToString(CultureInfo.InvariantCulture) + "M"),
 		byte or sbyte or short or ushort or int or uint or long or ulong
 			=> SyntaxFactory.ParseExpression(Convert.ToString(value, CultureInfo.InvariantCulture)!),
-		Enum enumeration => SyntaxFactory.ParseExpression(EnumSource(enumeration)),
+		Enum enumeration => SyntaxFactory.ParseExpression(EnumSource(enumeration, visualBasic: false)),
 		Point point => SyntaxFactory.ParseExpression($"new System.Drawing.Point({point.X}, {point.Y})"),
 		Size size => SyntaxFactory.ParseExpression($"new System.Drawing.Size({size.Width}, {size.Height})"),
 		SizeF size => SyntaxFactory.ParseExpression($"new System.Drawing.SizeF({size.Width.ToString(CultureInfo.InvariantCulture)}F, {size.Height.ToString(CultureInfo.InvariantCulture)}F)"),
 		Rectangle rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}F)"),
 		Padding padding => SyntaxFactory.ParseExpression($"new System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(FontFamilyName(font))}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, (System.Drawing.FontStyle){Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}{FontUnitSource(font)})"),
+		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(FontFamilyName(font))}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, {EnumSource(font.Style, visualBasic: false)}{FontUnitSource(font)})"),
 		Color color => SyntaxFactory.ParseExpression(ColorSource(color)),
 		_ => SyntaxFactory.ParseExpression(InstanceSource(value, "new", item => SerializeValue(item).ToString()))
 	};
 
-	static string EnumSource(Enum enumeration)
+	/// <summary>The names of the value, several flags joined with "|" or "Or". Only a value without a name is a cast of its number.</summary>
+	static string EnumSource(Enum enumeration, bool visualBasic)
 	{
+		var type = TypeSourceName(enumeration.GetType());
+		var names = enumeration.ToString().Split(", ");
+		if (!char.IsAsciiDigit(names[0][0]) && names[0][0] != '-')
+			// In C# a keyword is no name even behind a dot.
+			return string.Join(visualBasic ? " Or " : " | ", names.Select(name => type + "." + (!visualBasic && SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" : "") + name));
+		var number = enumeration.ToString("D");
 		// "(Type)-1" reads as a subtraction.
-		var number = Convert.ToInt64(enumeration, CultureInfo.InvariantCulture);
-		return $"({TypeSourceName(enumeration.GetType())}){(number < 0 ? $"({number})" : number)}";
+		return visualBasic ? $"CType({number}, {type})" : $"({type}){(number[0] == '-' ? $"({number})" : number)}";
 	}
 
 	/// <summary>A value without a literal; both languages write it the same way.</summary>
@@ -3437,14 +3443,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 		float single => Vb.SyntaxFactory.ParseExpression(NonFinite(single, "System.Single") ?? single.ToString(CultureInfo.InvariantCulture) + "!"),
 		double number => Vb.SyntaxFactory.ParseExpression(NonFinite(number, "System.Double") ?? number.ToString(CultureInfo.InvariantCulture) + "R"),
 		decimal money => Vb.SyntaxFactory.ParseExpression(money.ToString(CultureInfo.InvariantCulture) + "D"),
-		Enum enumeration => Vb.SyntaxFactory.ParseExpression($"CType({Convert.ToInt64(enumeration, CultureInfo.InvariantCulture)}, {TypeSourceName(enumeration.GetType())})"),
+		Enum enumeration => Vb.SyntaxFactory.ParseExpression(EnumSource(enumeration, visualBasic: true)),
 		Point point => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Point({point.X}, {point.Y})"),
 		Size size => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Size({size.Width}, {size.Height})"),
 		SizeF size => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.SizeF({size.Width.ToString(CultureInfo.InvariantCulture)}!, {size.Height.ToString(CultureInfo.InvariantCulture)}!)"),
 		Rectangle rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}!)"),
 		Padding padding => Vb.SyntaxFactory.ParseExpression($"New System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{FontFamilyName(font)}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, CType({Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}, System.Drawing.FontStyle){FontUnitSource(font)})"),
+		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{FontFamilyName(font)}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, {EnumSource(font.Style, visualBasic: true)}{FontUnitSource(font)})"),
 		Color color => Vb.SyntaxFactory.ParseExpression(ColorSource(color)),
 		_ => Vb.SyntaxFactory.ParseExpression(InstanceSource(value, "New", item => SerializeValueVisualBasic(item).ToString()))
 	};
