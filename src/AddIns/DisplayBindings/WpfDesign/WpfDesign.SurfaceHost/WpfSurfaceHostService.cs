@@ -3201,7 +3201,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// element passes that of a neighbour. A move across the panel does nothing.</summary>
 		void PlaceInStack(DesignItem item, FrameworkElement element, DesignItem stack, StackPanel panel, Rect bounds)
 		{
-			if (Math.Abs(bounds.Width - element.ActualWidth) > 0.01 || Math.Abs(bounds.Height - element.ActualHeight) > 0.01)
+			var size = LayoutBox(element).Size;
+			if (Math.Abs(bounds.Width - size.Width) > 0.01 || Math.Abs(bounds.Height - size.Height) > 0.01)
 			{
 				using var resize = item.OpenGroup("Resize");
 				ICSharpCode.WpfDesign.Designer.ModelTools.Resize(item, bounds.Width, bounds.Height);
@@ -3209,10 +3210,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return;
 			}
 			var horizontal = panel.Orientation == Orientation.Horizontal;
-			double Along(Point position, Size size) => horizontal ? position.X + size.Width / 2 : position.Y + size.Height / 2;
+			double Along(Point position, Size extent) => horizontal ? position.X + extent.Width / 2 : position.Y + extent.Height / 2;
 			double Middle(FrameworkElement child) => Along((Point)VisualTreeHelper.GetOffset(child), child.RenderSize);
 			var before = Middle(element);
-			var middle = Along(PositionInContainer(item, stack, bounds.TopLeft), element.RenderSize);
+			var middle = Along(PositionInContainer(item, stack, bounds.TopLeft), size);
 			if (Math.Abs(middle - before) < 0.01)
 				return;
 			var siblings = item.ParentProperty.CollectionElements;
@@ -3330,6 +3331,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						var top = item.Properties.GetAttachedProperty(Canvas.TopProperty);
 						var bottom = item.Properties.GetAttachedProperty(Canvas.BottomProperty);
 						var margin = canvasElement.Margin;
+						var size = LayoutBox(canvasElement).Size;
 						// Canvas itself gives Left/Top precedence when both opposing properties are
 						// authored. Match that effective anchor rather than accepting a source edit
 						// which has no visual effect.
@@ -3339,18 +3341,18 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						{
 							case "Left":
 								if (useLeft) left.SetValue(value - margin.Left);
-								else right.SetValue(canvas.ActualWidth - value - canvasElement.ActualWidth - margin.Right);
+								else right.SetValue(canvas.ActualWidth - value - size.Width - margin.Right);
 								break;
 							case "Right":
-								if (useLeft) left.SetValue(canvas.ActualWidth - value - canvasElement.ActualWidth - margin.Left);
+								if (useLeft) left.SetValue(canvas.ActualWidth - value - size.Width - margin.Left);
 								else right.SetValue(value - margin.Right);
 								break;
 							case "Top":
 								if (useTop) top.SetValue(value - margin.Top);
-								else bottom.SetValue(canvas.ActualHeight - value - canvasElement.ActualHeight - margin.Bottom);
+								else bottom.SetValue(canvas.ActualHeight - value - size.Height - margin.Bottom);
 								break;
 							default:
-								if (useTop) top.SetValue(canvas.ActualHeight - value - canvasElement.ActualHeight - margin.Top);
+								if (useTop) top.SetValue(canvas.ActualHeight - value - size.Height - margin.Top);
 								else bottom.SetValue(value - margin.Bottom);
 								break;
 						}
@@ -3387,8 +3389,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					return NotFound(state, "Layout anchor toggles are unavailable for height-constrained elements.");
 				try
 				{
-					var origin = element.TranslatePoint(new Point(), grid);
-					var bounds = new Rect(origin, new Size(element.ActualWidth, element.ActualHeight));
+					var box = LayoutBox(element);
+					var bounds = new Rect(element.TranslatePoint(box.TopLeft, grid), box.Size);
 					var column = Grid.GetColumn(element);
 					var row = Grid.GetRow(element);
 					var cellLeft = GridOffset(grid.ColumnDefinitions, column, grid.ActualWidth);
@@ -5892,8 +5894,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 			if (item.View is FrameworkElement element && root.View is Visual rootVisual)
 			{
-				node.Width = element.ActualWidth;
-				node.Height = element.ActualHeight;
+				var box = LayoutBox(element);
+				node.Width = box.Width;
+				node.Height = box.Height;
 				// See DesignerElementNode.IsVisible for why clients need this before drawing any
 				// overlay positioned from X/Y.
 				//
@@ -5906,7 +5909,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				node.IsVisible = IsEffectivelyVisible(element, rootVisual);
 				try
 				{
-					var offset = element.TransformToAncestor(rootVisual).Transform(new Point(0, 0));
+					var offset = element.TransformToAncestor(rootVisual).Transform(box.TopLeft);
 					node.X = offset.X;
 					node.Y = offset.Y;
 				}
@@ -5946,6 +5949,29 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return node;
 		}
 
+		/// <summary>The place of an element in its own coordinates. An Image without a source has no size in the layout, whatever its
+		/// Width and Height are, and lies in the middle of its place (or at the edge it is aligned to): then this is the place that a
+		/// picture would have.</summary>
+		static Rect LayoutBox(FrameworkElement element)
+		{
+			if (element is not Image { Source: null } || element.RenderSize != default || element.LayoutTransform.Value != Matrix.Identity)
+				return new Rect(element.RenderSize);
+			var slot = LayoutInformation.GetLayoutSlot(element);
+			var (x, width) = Extent(slot.Width - element.Margin.Left - element.Margin.Right, element.Width, element.MinWidth, element.MaxWidth,
+				(int)element.HorizontalAlignment);
+			var (y, height) = Extent(slot.Height - element.Margin.Top - element.Margin.Bottom, element.Height, element.MinHeight, element.MaxHeight,
+				(int)element.VerticalAlignment);
+			return new Rect(x, y, width, height);
+
+			// The numbers of both alignments: 0 left or top, 1 center, 2 right or bottom, 3 stretch.
+			static (double Start, double Size) Extent(double room, double size, double min, double max, int alignment)
+			{
+				room = Math.Max(0, room);
+				size = Math.Max(min, Math.Min(max, double.IsNaN(size) ? alignment == 3 ? room : 0 : size));
+				return (alignment switch { 0 => 0, 2 => -size, 1 => -size / 2, _ => -Math.Min(size, room) / 2 }, size);
+			}
+		}
+
 		/// <summary>Publishes only edge measurements whose container semantics WPF can state
 		/// unambiguously.  Margin is useful as an editable design fact for Grid children; Canvas
 		/// position is measured from the actual arranged rectangle so Right/Bottom authored forms
@@ -5971,13 +5997,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 			if (parent is Canvas canvas)
 			{
-				var point = element.TranslatePoint(new Point(0, 0), canvas);
+				var box = LayoutBox(element);
+				var point = element.TranslatePoint(box.TopLeft, canvas);
 				return new DesignerLayoutInsets {
 					Kind = "CanvasPosition", Left = point.X, Top = point.Y,
 					// Do not clamp overflow. A negative visual distance is a real, editable
 					// measurement and is needed for a drag to round-trip an out-of-bounds child.
-					Right = canvas.ActualWidth - point.X - element.ActualWidth,
-					Bottom = canvas.ActualHeight - point.Y - element.ActualHeight
+					Right = canvas.ActualWidth - point.X - box.Width,
+					Bottom = canvas.ActualHeight - point.Y - box.Height
 				};
 			}
 			return null;

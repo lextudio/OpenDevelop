@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using Rectangle = System.Windows.Shapes.Rectangle;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -188,6 +189,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		string? menuTypeHereHotspotContainerType;
 		/// <summary>The hotspot's design-space anchor (just past the container's last child).</summary>
 		Point menuTypeHereHotspotDesignPoint;
+
+		readonly List<Rectangle> imageOutlines = new();
+		static readonly Brush imageOutlineBrush = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xCC));
 
 		readonly WpfSuggestedActions suggestedActions;
 		internal WpfSuggestedActions SuggestedActions => suggestedActions;
@@ -727,6 +731,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			UpdateMenuTypeHereHotspot();
 			suggestedActions.Update(controller.SelectedNames.Count == 1 && SelectedNode is { } node && node.Id != RootElementId ? node : null);
 			PlaceSuggestedActions();
+			PlaceImageOutlines();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
 		}
@@ -739,8 +744,47 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (menuTypeHereHotspot.Visibility == Visibility.Visible)
 				PlaceMenuTypeHereHotspot();
 			PlaceSuggestedActions();
+			PlaceImageOutlines();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
+		}
+
+		/// <summary>An Image without a source draws nothing, so one could neither see nor find it: it has a thin gray outline, as in
+		/// the designer's earlier in-process surface.</summary>
+		void PlaceImageOutlines()
+		{
+			var images = new List<DesignerElementNode>();
+			if (state?.Tree is { } root)
+				CollectImagesWithoutSource(root, images);
+			while (imageOutlines.Count > images.Count)
+			{
+				ExtensionLayer.Children.Remove(imageOutlines[^1]);
+				imageOutlines.RemoveAt(imageOutlines.Count - 1);
+			}
+			while (imageOutlines.Count < images.Count)
+			{
+				var outline = new Rectangle { Stroke = imageOutlineBrush, StrokeThickness = 1, IsHitTestVisible = false };
+				imageOutlines.Add(outline);
+				ExtensionLayer.Children.Insert(0, outline);
+			}
+			for (var i = 0; i < images.Count; i++)
+			{
+				var start = DesignToContentPoint(images[i].X, images[i].Y);
+				var end = DesignToContentPoint(images[i].X + images[i].Width, images[i].Y + images[i].Height);
+				imageOutlines[i].Width = end.X - start.X;
+				imageOutlines[i].Height = end.Y - start.Y;
+				Canvas.SetLeft(imageOutlines[i], start.X);
+				Canvas.SetTop(imageOutlines[i], start.Y);
+			}
+		}
+
+		internal static void CollectImagesWithoutSource(DesignerElementNode node, List<DesignerElementNode> images)
+		{
+			if (node.Type == nameof(Image) && node.IsVisible && node.IsDesignTimeHidden != true && node.Width > 0 && node.Height > 0
+				&& node.Properties.FirstOrDefault(property => property.Name == nameof(Image.Source)) is { IsNull: true })
+				images.Add(node);
+			foreach (var child in node.Children)
+				CollectImagesWithoutSource(child, images);
 		}
 
 		/// <summary>Beside the top right corner of the element, but not outside the design, where it could not be reached.</summary>
