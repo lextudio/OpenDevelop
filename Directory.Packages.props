@@ -59,7 +59,7 @@
          Inc.; the id carries no Xceed name because Ms-PL 3(A) grants no trademark rights, but the assembly is still
          Xceed.Wpf.Toolkit). Published by the fork's own workflow to GitHub Packages; it replaced the
          externals/wpftoolkit submodule. -->
-    <PackageVersion Include="LeXtudio.Wpf.Toolkit" Version="3.7.3" />
+    <PackageVersion Include="LeXtudio.Wpf.Toolkit" Version="3.7.4" />
     <!-- Bundled fonts, published by lextudio/fonts from the unmodified upstream releases. Their buildTransitive targets
          copy the files; SharpDevelop.csproj places them in data/fonts. Each package depends on OpenAvalon.Runtime at least the
          version it was built with, so it must not be newer than the OpenAvalon.Sdk pin in global.json. -->

@@ -109,6 +109,7 @@ patches). AvalonDock's branch begins with our open upstream pull request, Dirkst
 | Date | Part | From, to | Result |
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
+| 2026-12-25 | OpenAvalon, Wpf.Toolkit | 12.0.0-preview.220 to 223, 3.7.3 to 3.7.4 | Clipboard repairs for Windows; the name column of the property grid resizes only from its rows. No upstream base moved. |
 | 2026-12-25 | ProGPU, LibreWPF | ProGPU preview.73, LibreWPF's branch of the same day | Rebased, in OpenAvalon 12.0.0-preview.220. |
 | 2026-12-24 | AvalonDock | e3f5f2cfe to 77f7bd551 | Started again on our upstream pull request with the 8 commits upstream lacks. DevFlow suite on Windows and Linux; docking in the IDE on macOS; dragging on a real iPad. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
