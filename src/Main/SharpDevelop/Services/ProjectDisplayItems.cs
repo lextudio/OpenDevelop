@@ -38,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				.Where(item => !IsReferenceItemName(item.ItemType.ItemName))
 				.Where(item => !IsHidden(item.GetEvaluatedMetadata("Visible")))
 				// A shared project is nothing but its file list, images and other content included.
-				.Where(item => project is SharedProject || IsSupportedProjectItemPath(projectFile, item.FileName.ToString(), nestingProviders))
+				.Where(item => project is SharedProject || IsShown(projectFile, item.FileName.ToString(), item.IsLink, nestingProviders))
 				// Real MSBuild evaluation legitimately declares some generated sources as ordinary
 				// Compile items with no Visible="false" metadata at all (e.g. Uno.Resizetizer's
 				// obj/**/unoresizetizer/*.g.cs) - a real Solution Explorer hides anything physically
@@ -117,25 +117,13 @@ namespace ICSharpCode.SharpDevelop.Services
 			return items.Select(item => {
 				if (!string.IsNullOrWhiteSpace(item.DependentUpon))
 					return item;
-				var parentPath = GetConventionParentPath(item.DisplayPath)
+				var parentPath = DependentFiles.GetParentByConvention(item.DisplayPath)
 					?? GetResourceParentPath(item.DisplayPath, displayPaths)
 					?? GetAddinParentPath(nestingProviders, projectFile, item.DisplayPath, displayPaths);
 				if (parentPath is null || !displayPaths.Contains(parentPath))
 					return item;
 				return item with { DependentUpon = parentPath.Split('\\', '/').Last() };
 			}).ToArray();
-		}
-
-		private static string? GetConventionParentPath(string displayPath)
-		{
-			if (displayPath.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase)
-			    || displayPath.EndsWith(".xaml.vb", StringComparison.OrdinalIgnoreCase))
-				return Path.ChangeExtension(displayPath, null);
-			if (displayPath.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
-				return displayPath.Substring(0, displayPath.Length - ".Designer.cs".Length) + ".cs";
-			if (displayPath.EndsWith(".Designer.vb", StringComparison.OrdinalIgnoreCase))
-				return displayPath.Substring(0, displayPath.Length - ".Designer.vb".Length) + ".vb";
-			return null;
 		}
 
 		private static string? GetAddinParentPath(IReadOnlyList<IProjectFileNestingProvider> providers, string projectFile, string displayPath, IReadOnlySet<string> displayPaths)
@@ -183,13 +171,13 @@ namespace ICSharpCode.SharpDevelop.Services
 		private static ProjectDisplayItem? CreateEvaluatedDisplayItem(string projectDirectory, string projectFile, EvaluatedProjectItem item, IReadOnlyList<IProjectFileNestingProvider> nestingProviders)
 		{
 			var physicalPath = ResolvePhysicalPath(projectDirectory, item.EvaluatedInclude);
+			var link = item.GetMetadata("Link");
 			if (string.IsNullOrWhiteSpace(physicalPath)
-			    || !IsSupportedProjectItemPath(projectFile, physicalPath, nestingProviders)
+			    || !IsShown(projectFile, physicalPath, !string.IsNullOrWhiteSpace(link), nestingProviders)
 			    || string.Equals(Path.GetFullPath(physicalPath), Path.GetFullPath(projectFile), StringComparison.OrdinalIgnoreCase)) {
 				return null;
 			}
 			
-			var link = item.GetMetadata("Link");
 			var displayPath = !string.IsNullOrWhiteSpace(link)
 				? link
 				: Path.GetRelativePath(projectDirectory, physicalPath);
@@ -255,6 +243,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			var name = Path.GetFileName(path);
 			return ContainerBuildFileNames.Any(known => string.Equals(name, known, StringComparison.OrdinalIgnoreCase)
 				|| name.StartsWith(known + ".", StringComparison.OrdinalIgnoreCase));
+		}
+
+		/// <summary>
+		/// The tree shows every file the project lists in its folder or links to: Razor files, style sheets and images as well as code.
+		/// Of the files that packages and SDKs add from elsewhere without a link, it shows only the kinds it always has.
+		/// </summary>
+		private static bool IsShown(string projectFile, string path, bool isLink, IReadOnlyList<IProjectFileNestingProvider> nestingProviders)
+		{
+			var directory = Path.GetDirectoryName(projectFile)!;
+			return isLink
+				|| ICSharpCode.Core.FileUtility.IsBaseDirectory(directory, path) && !IsExcludedProjectPath(path, directory)
+				|| IsSupportedProjectItemPath(projectFile, path, nestingProviders);
 		}
 
 		private static bool IsSupportedProjectItemPath(string projectFile, string path, IReadOnlyList<IProjectFileNestingProvider> nestingProviders)

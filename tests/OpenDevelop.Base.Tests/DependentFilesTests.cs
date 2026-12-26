@@ -38,15 +38,26 @@ public class DependentFilesTests
 	[InlineData("Main.xaml", "Main.xaml.cs")]
 	[InlineData("Strings.resx", "Strings.Designer.cs")]
 	[InlineData("Other.cs", "")]
+	[InlineData("App.razor", "App.razor.cs App.razor.css")]
+	[InlineData("Index.cshtml", "Index.cshtml.cs")]
 	public void AFileOutsideTheProjectHasItsFilesByName(string file, string expected)
 	{
-		string[] names = ["Form1.cs", "Form1.Designer.cs", "Form1.de.resx", "Form1.Notes.resx", "Form1.resx", "Form10.resx", "Main.xaml", "Main.xaml.cs", "Other.cs", "Strings.Designer.cs", "Strings.resx"];
+		string[] names = ["Form1.cs", "Form1.Designer.cs", "Form1.de.resx", "Form1.Notes.resx", "App.css", "App.razor", "App.razor.cs", "App.razor.css", "Index.cshtml", "Index.cshtml.cs", "Form1.resx", "Form10.resx", "Main.xaml", "Main.xaml.cs", "Other.cs", "Strings.Designer.cs", "Strings.resx"];
 		string directory = Path.Combine(Path.GetTempPath(), "App");
 
 		var found = DependentFiles.ByName(Path.Combine(directory, file), names.Select(name => Path.Combine(directory, name)));
 
 		Assert.Equal(expected, string.Join(" ", found.Select(Path.GetFileName)));
 	}
+
+	[Theory]
+	[InlineData("Pages\\Index.cshtml.cs", "Pages\\Index.cshtml")]
+	[InlineData("App.razor.css", "App.razor")]
+	[InlineData("Main.xaml.vb", "Main.xaml")]
+	[InlineData("Form1.Designer.cs", "Form1.cs")]
+	[InlineData("Site.css", null)]
+	[InlineData("App.razor", null)]
+	public void TheNameTellsWhichFileOneBelongsTo(string path, string? expected) => Assert.Equal(expected, DependentFiles.GetParentByConvention(path));
 
 	[Theory]
 	[InlineData("App.xaml", "<!-- x --><Application xmlns='x' />", null, "ApplicationDefinition Generator=MSBuild:Compile SubType=Designer")]

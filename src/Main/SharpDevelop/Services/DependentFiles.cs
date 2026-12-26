@@ -36,9 +36,23 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
+		/// <summary>The file that one belongs to by its name, whether it is there or not: Main.xaml for Main.xaml.cs, and so on. Null when the name says nothing.</summary>
+		public static string? GetParentByConvention(string path)
+		{
+			foreach (var ending in new[] { ".xaml.cs", ".xaml.vb", ".razor.cs", ".razor.css", ".razor.js", ".cshtml.cs", ".cshtml.css", ".cshtml.js" }) {
+				if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+					return Path.ChangeExtension(path, null);
+			}
+			foreach (var ending in new[] { ".Designer.cs", ".Designer.vb" }) {
+				if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+					return path.Substring(0, path.Length - ending.Length) + Path.GetExtension(path);
+			}
+			return null;
+		}
+
 		/// <summary>
 		/// The files beside the given one that belong to it by their names, for a file that no project says anything about: the Designer
-		/// and resource files of a form, the code of a window, the generated code of a resource or settings file.
+		/// and resource files of a form, the code of a window or a Razor file, the generated code of a resource or settings file.
 		/// </summary>
 		public static IReadOnlyList<string> ByName(string path, IEnumerable<string> filesBeside)
 		{
@@ -48,7 +62,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			bool IsThere(string name) => others.Any(file => IsNamed(file, name));
 			return extension switch {
 				".cs" or ".vb" => others.Where(file => IsNamed(file, stem + ".Designer" + extension) || IsResourceFile(file)).ToArray(),
-				".xaml" => others.Where(file => IsNamed(file, stem + ".xaml.cs") || IsNamed(file, stem + ".xaml.vb")).ToArray(),
+				".xaml" or ".razor" or ".cshtml" => others.Where(file => GetParentByConvention(Path.GetFileName(file)) is { } parent && IsNamed(path, parent)).ToArray(),
 				".resx" or ".settings" when !IsThere(stem + ".cs") && !IsThere(stem + ".vb")
 					=> others.Where(file => IsNamed(file, stem + ".Designer.cs") || IsNamed(file, stem + ".Designer.vb")).ToArray(),
 				_ => [],
