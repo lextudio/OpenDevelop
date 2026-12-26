@@ -1091,7 +1091,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			base.Dispose();
 		}
 
-		readonly DocumentOutlineControl outline = new DocumentOutlineControl();
+		readonly DocumentOutlineControl outline = new DocumentOutlineControl { IconSelector = WpfToolbox.GetIcon };
 		readonly DesignerSelectionController shellSelection = new DesignerSelectionController();
 
 		void UpdateOutline(DesignerSessionState state)

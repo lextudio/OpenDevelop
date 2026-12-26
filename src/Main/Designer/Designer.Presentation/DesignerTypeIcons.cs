@@ -80,6 +80,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 			{ "Popup", "PopupControl" },
 			{ "Viewbox", "ViewBox" },
 			{ "Window", "WindowScreenshot" },
+			{ "Viewport3D", "ThreeDScene" },
 			{ "Line", "Shape" },
 			{ "Polyline", "Shape" },
 			{ "Polygon", "Shape" },

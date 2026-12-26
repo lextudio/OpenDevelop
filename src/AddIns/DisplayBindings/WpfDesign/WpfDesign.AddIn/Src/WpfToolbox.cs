@@ -118,6 +118,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 			SD.Services.AddService(typeof(ISharedToolboxHost), this);
 		}
 
+		/// <summary>The icon of an element in the Document Outline. For a control of the project only the Toolbox knows that it is a
+		/// user control: the element has just the name of its class, and there is no icon of that name.</summary>
+		internal static System.Windows.Media.ImageSource GetIcon(ICSharpCode.SharpDevelop.Designer.Remote.DesignerElementNode node)
+			=> SharedToolbox.Instance.Items(WpfScope).FirstOrDefault(item => item.Payload != null && item.DisplayName == node.Type)?.Icon ?? DesignerTypeIcons.GetIcon(node);
+
 		SharedToolboxItem CreateWpfItem(string categoryName, Type componentType)
 		{
 			var item = BuildToolboxItemInfo(componentType);
