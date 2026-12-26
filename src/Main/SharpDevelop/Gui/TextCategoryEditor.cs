@@ -124,7 +124,7 @@ public sealed class TextCategoryEditor : CategoryEditor
 	static string TextOf(PropertyItem item) => Convert.ToString(item.Value, CultureInfo.InvariantCulture) ?? "";
 
 	// Empty when the selected elements differ or have no size of their own.
-	void ShowSize(PropertyItem item) => SizeBox.Text = ParseSize(TextOf(item)) is { } size ? size.ToString(CultureInfo.InvariantCulture) + " px" : TextOf(item);
+	void ShowSize(PropertyItem item) => SizeBox.Text = LayoutLength.HasPhysicalUnit(TextOf(item)) ? TextOf(item) : ParseSize(TextOf(item)) is { } size ? size.ToString(CultureInfo.InvariantCulture) + " px" : TextOf(item);
 
 	void CommitSize(PropertyItem item)
 	{
@@ -134,7 +134,8 @@ public sealed class TextCategoryEditor : CategoryEditor
 		}
 		else if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
 			// Some designers keep the text of the source.
-			item.Value = item.PropertyType == typeof(string) ? size.ToString(CultureInfo.InvariantCulture) : size;
+			item.Value = LayoutLength.HasPhysicalUnit(SizeBox.Text) && item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null ? SizeBox.Text.Trim()
+				: item.PropertyType == typeof(string) ? size.ToString(CultureInfo.InvariantCulture) : size;
 		ShowSize(item);
 	}
 

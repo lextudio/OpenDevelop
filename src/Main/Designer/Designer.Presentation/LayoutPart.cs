@@ -49,6 +49,11 @@ public sealed class LayoutPartAttribute : Attribute
 	public bool WholeNumbers { get; init; }
 }
 
+/// <summary>Put on a property descriptor whose value is a length: its text is written as the user typed it, with the unit ("10cm", "12pt")
+/// or as "Auto". Without it an editor writes the number of device-independent pixels.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class LengthTextAttribute : Attribute;
+
 /// <summary>The values that hold several numbers: a margin or a padding with four, a location or a size with two.</summary>
 public static class LayoutNumbers
 {
@@ -95,6 +100,10 @@ public static class LayoutLength
 			return null;
 		}
 	}
+
+	/// <summary>Whether the text is a number of centimeters, inches or points.</summary>
+	public static bool HasPhysicalUnit(string? text)
+		=> text?.Trim() is { } length && new[] { "cm", "in", "pt" }.Any(unit => length.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) && Parse(length) != null;
 
 	/// <summary>What a box shows: nothing for no size.</summary>
 	public static string Format(double length) => double.IsNaN(length) ? "" : length.ToString(CultureInfo.InvariantCulture);

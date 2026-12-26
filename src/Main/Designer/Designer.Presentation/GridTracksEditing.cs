@@ -12,16 +12,20 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
 
-/// <summary>The height of a Grid row or the width of a column: "40" (<c>px</c>), "2*" (<c>*</c>) or "Auto".</summary>
+/// <summary>The height of a Grid row or the width of a column: "40" (<c>px</c>), "2*" (<c>*</c>) or "Auto". One in another unit ("1cm") keeps its text.</summary>
 public sealed record GridTrackLength(double Value, string Unit)
 {
 	public const string Pixels = "px", Star = "*", Auto = "Auto";
 
 	public static IReadOnlyList<string> Units { get; } = new[] { Pixels, Star, Auto };
 
+	/// <summary>The text of a length in centimeters, inches or points, whose <see cref="Value"/> is in pixels.</summary>
+	public string? Written { get; init; }
+
 	/// <summary>A length of what was typed; null without a number that is not negative (which Auto does not need).</summary>
 	public static GridTrackLength? Create(string? number, string? unit)
 		=> unit == Auto ? new GridTrackLength(1, Auto)
+			: unit == Pixels && LayoutLength.HasPhysicalUnit(number) ? new GridTrackLength(LayoutLength.Parse(number)!.Value, Pixels) { Written = number!.Trim() }
 			: unit is Pixels or Star && double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value) && value >= 0
 				? new GridTrackLength(value, unit) : null;
 
@@ -40,7 +44,7 @@ public sealed record GridTrackLength(double Value, string Unit)
 		return lengths.Contains(null) ? null : lengths!;
 	}
 
-	public string ValueText => Unit == Auto ? "" : Value.ToString(CultureInfo.InvariantCulture);
+	public string ValueText => Unit == Auto ? "" : Written ?? Value.ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The XAML text.</summary>
 	public override string ToString() => Unit switch { Auto => Auto, Star => Value == 1 ? Star : ValueText + Star, _ => ValueText };

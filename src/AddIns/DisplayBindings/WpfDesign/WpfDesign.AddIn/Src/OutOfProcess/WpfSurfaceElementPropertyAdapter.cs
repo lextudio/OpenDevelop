@@ -421,7 +421,9 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			// Binding.Delay is an integer millisecond contract. Keeping the generic Number mapping
 			// would expose it as a double and silently round a fractional Properties-pad value on
 			// the way to the typed child RPC.
-			propertyType = property.EditorKind == "BindingDelay" ? typeof(int) : property.Kind switch {
+			propertyType = property.EditorKind == "BindingDelay" ? typeof(int)
+				// "Auto" and "10cm" are lengths, too: the host reads the text and writes it as it was typed.
+				: property.EditorKind == "Length" ? typeof(string) : property.Kind switch {
 				"Boolean" => typeof(bool),
 				"Number" => typeof(double),
 				"Color" => typeof(Color),
@@ -462,7 +464,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 		};
 
 		// A bound value, a resource and an expression keep their row, which can show them.
-		static LayoutPartAttribute? LayoutPartOf(DesignerPropertyInfo property) => property.EditorKind.Length > 0 ? null : (property.Name, property.Kind) switch {
+		static LayoutPartAttribute? LayoutPartOf(DesignerPropertyInfo property) => property.EditorKind is not ("" or "Length") ? null : (property.Name, property.Kind) switch {
 			("Width", "Number") => new(LayoutPart.Width),
 			("Height", "Number") => new(LayoutPart.Height),
 			("HorizontalAlignment", "Enum") => new(LayoutPart.HorizontalAlignment, "Left", "Center", "Right", "Stretch"),
@@ -484,6 +486,8 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				attributes.Add(textPart);
 			if (layoutPart != null)
 				attributes.Add(layoutPart);
+			if (property.EditorKind == "Length")
+				attributes.Add(new LengthTextAttribute());
 			// A child cannot safely send its runtime enum Type across the process boundary.
 			// Keep the wire value as text and use the protocol's finite choice list instead.
 			// This is the same PropertyDescriptor pattern used by the GTK designer.

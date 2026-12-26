@@ -1118,14 +1118,15 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					}
 					else
 					{
-						var converted = ConvertValue(property.ReturnType, value);
+						var converted = LengthConverterOf(property) is { } lengths ? lengths.ConvertFromInvariantString(value) : ConvertValue(property.ReturnType, value);
 						// What the property itself refuses (Width="-7", Grid.ColumnSpan="0") would be written all the same, and then the program
 						// fails with a XamlParseException and some pages do not even open here again.
 						if (property.DependencyProperty is { } dependencyProperty && converted != null
 							&& dependencyProperty.PropertyType.IsInstanceOfType(converted)
 							&& !(dependencyProperty.IsValidValue(converted) && PropertyOfTheParts(dependencyProperty)?.IsValidValue(converted) != false))
 							return NotFound(state, $"'{value}' is not a valid value for property '{propertyName}'.");
-						property.SetValue(converted);
+						// A length keeps its unit, or "Auto", as it was typed.
+						property.SetValue(converted is GridLength || LengthConverterOf(property) != null ? value.Trim() : converted);
 					}
 				}
 				catch (Exception e)
@@ -1134,6 +1135,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		/// <summary>The converter that reads "Auto" and units for a number that is a length, or null for any other property.</summary>
+		static TypeConverter? LengthConverterOf(DesignItemProperty property)
+			=> property.ReturnType == typeof(double) && property.TypeConverter is LengthConverter or FontSizeConverter ? property.TypeConverter : null;
+
+		/// <summary>The text of a length in the document when it has a unit other than pixels, or null.</summary>
+		static string? TextWithUnit(DesignItemProperty property)
+			=> property.IsSet && property.TextValue?.Trim() is { } text && new[] { "cm", "in", "pt" }.Any(unit => text.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) ? text : null;
 
 		/// <summary>The property of its headers or rows to which a DataGrid gives the value of one of its own, or null. The grid takes any
 		/// number, and its parts then throw while they are laid out.</summary>
@@ -3724,7 +3733,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						if (isNew)
 							property.CollectionElements.Insert(index, definition);
 						if (isNew || TrackLength(definition, isRow) != lengths[index])
-							definition.Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty].SetValue(lengths[index]);
+							definition.Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty].SetValue(tracks[index].Text.Trim());
 					}
 					MoveGridChildrenWithTracks(item, existing.Count, tracks.Select(track => track.SourceIndex).ToList(),
 						isRow ? Grid.RowProperty : Grid.ColumnProperty, isRow ? Grid.RowSpanProperty : Grid.ColumnSpanProperty);
@@ -4452,7 +4461,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				{
 					var name = isRow ? "RowDefinitions" : "ColumnDefinitions";
 					result.RemoveAll(info => info.Name == name);
-					var lengths = tracksProperty.CollectionElements.Select(track => TypeDescriptor.GetConverter(typeof(GridLength)).ConvertToInvariantString(TrackLength(track, isRow)) ?? "").ToList();
+					var lengths = tracksProperty.CollectionElements.Select(track => TextWithUnit(track.Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty]) ?? TypeDescriptor.GetConverter(typeof(GridLength)).ConvertToInvariantString(TrackLength(track, isRow)) ?? "").ToList();
 					result.Add(new DesignerPropertyInfo { Name = name, DisplayName = name, Category = "Layout",
 						TypeName = (isRow ? typeof(RowDefinition) : typeof(ColumnDefinition)).FullName ?? "", Kind = "Collection", EditorKind = "GridTracks", IsReadOnly = true,
 						Value = string.Join(", ", lengths), CollectionItems = lengths, ShouldSerialize = lengths.Count > 0 });
@@ -5209,10 +5218,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					info.Value = names;
 					return info;
 				}
-				var converter = property.ReturnType != null ? TypeDescriptor.GetConverter(property.ReturnType) : null;
+				var lengthConverter = LengthConverterOf(property);
+				var converter = lengthConverter ?? (property.ReturnType != null ? TypeDescriptor.GetConverter(property.ReturnType) : null);
 				if (converter != null && converter.CanConvertTo(typeof(string)) && converter.CanConvertFrom(typeof(string)))
 				{
-					info.Value = converter.ConvertToInvariantString(value) ?? "";
+					info.Value = (lengthConverter != null || value is GridLength ? TextWithUnit(property) : null) ?? converter.ConvertToInvariantString(value) ?? "";
+					if (lengthConverter != null)
+						info.EditorKind = "Length";
 					info.IsEnum = property.ReturnType!.IsEnum;
 					info.Kind = PropertyKind(property.ReturnType, info.IsEnum);
 					// The wire value for an enum is intentionally still its invariant XAML text;

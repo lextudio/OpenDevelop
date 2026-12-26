@@ -226,4 +226,41 @@ public sealed class OpenRealDocumentsTests
 		Assert.Equal(("String", "plain"), (Property(panel.Children[1], "Content").Kind, Property(panel.Children[1], "Content").Value));
 		Assert.Equal(("Enum", "CenterScreen"), (Property(opened.Tree, "WindowStartupLocation").Kind, Property(opened.Tree, "WindowStartupLocation").Value));
 	}
+
+	/// <summary>The converter of the type double refused "Auto" and "10cm", which WPF takes for a length.</summary>
+	[Fact]
+	public async Task Lengths_AreWrittenAsTheyAreTyped()
+	{
+		var xaml = $"<Grid {Namespaces}><Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>"
+			+ "<Canvas><Button Width=\"5\" Canvas.Top=\"1cm\" /></Canvas></Grid>";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var state = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, xaml), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		DesignerElementNode Button() => state.Tree!.Children[0].Children[0];
+		Assert.InRange(Button().Y, 37.7, 37.9);
+		foreach (var (property, value, shown) in new[] { ("Width", "Auto", "Auto"), ("Width", "10cm", "10cm"), ("Height", "2in", "2in"), ("MaxHeight", "300", "300"),
+			("FontSize", "12pt", "12pt"), ("Canvas.Left", "1cm", "") })
+		{
+			state = await client.SetPropertyAsync(1, Button().Id, property, value, timeout.Token);
+			Assert.True(state.Accepted, property + "=" + value + ": " + state.Error);
+			Assert.Contains($" {property}=\"{value}\"", (await client.FlushAsync(1, timeout.Token)).Files.Single().Text);
+			if (shown.Length == 0)
+				continue;
+			var info = Button().Properties.Single(item => item.Name == property);
+			Assert.Equal(("Number", "Length", shown), (info.Kind, info.EditorKind, info.Value));
+		}
+		Assert.InRange(Button().Width, 377.9, 378);
+		Assert.InRange(Button().X, 37.7, 37.9);
+		// Not every length can be automatic, and other text is no length.
+		foreach (var (property, value) in new[] { ("MaxWidth", "Auto"), ("Width", "-1cm"), ("Width", "1abc") })
+			Assert.False((await client.SetPropertyAsync(1, Button().Id, property, value, timeout.Token)).Accepted, property + "=" + value);
+
+		state = await client.SetGridTracksAsync(1, state.Tree!.Id, true, new[] { new DesignerCollectionItemEdit { SourceIndex = 0, Text = "1cm" }, new DesignerCollectionItemEdit { SourceIndex = 1, Text = "2*" } }, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal(new[] { "1cm", "2*" }, state.Tree!.Properties.Single(item => item.Name == "RowDefinitions").CollectionItems);
+		var text = (await client.FlushAsync(1, timeout.Token)).Files.Single().Text;
+		Assert.Contains("Height=\"1cm\"", text);
+		Assert.Contains("Height=\"2*\"", text);
+	}
 }

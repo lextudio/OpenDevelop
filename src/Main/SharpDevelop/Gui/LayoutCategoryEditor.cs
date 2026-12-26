@@ -88,14 +88,18 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			var auto = new TextBlock { Text = "Auto", Opacity = 0.5, IsHitTestVisible = false, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 			// Several elements that differ leave the box empty, too, but their size is not automatic.
 			void ShowAuto() => auto.Visibility = box.Text.Length == 0 && Length(item) is { } length && double.IsNaN(length) ? Visibility.Visible : Visibility.Collapsed;
-			void Revert() => box.Text = Length(item) is { } length ? LayoutLength.Format(length) : "";
+			var asTyped = item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null;
+			void Revert() => box.Text = Length(item) is not { } length ? "" : asTyped && !double.IsNaN(length) ? TextOf(item) : LayoutLength.Format(length);
 			box.TextChanged += (_, _) => ShowAuto();
 			Revert();
 			ShowAuto();
+			// An empty box can stand for several elements that differ.
+			bool WritesAuto() => asTyped && box.Text.Trim().Length > 0;
 			CommitWhenDone(box, () => {
 				if (LayoutLength.Parse(box.Text) == null) PropertyPadRefusal.Value(box.Text, item.DisplayName);
-				else if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null)) {
-					if (double.IsNaN(typed)) Reset(item);
+				else if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null && !WritesAuto())) {
+					if (asTyped && box.Text.Trim().Length > 0) item.Value = box.Text.Trim();
+					else if (double.IsNaN(typed)) Reset(item);
 					else item.Value = item.PropertyType == typeof(string) ? LayoutLength.Format(typed) : typed;
 				}
 				Revert();
