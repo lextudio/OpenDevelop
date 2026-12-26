@@ -125,7 +125,11 @@ public sealed class TextCategoryEditor : CategoryEditor
 
 	void CommitSize(PropertyItem item)
 	{
-		if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
+		if (ParseSize(SizeBox.Text) == null) {
+			// The box also shows values that are no size, such as a binding.
+			if (SizeBox.Text != TextOf(item)) PropertyPadRefusal.Value(SizeBox.Text, item.DisplayName);
+		}
+		else if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
 			// Some designers keep the text of the source.
 			item.Value = item.PropertyType == typeof(string) ? size.ToString(CultureInfo.InvariantCulture) : size;
 		ShowSize(item);

@@ -6537,6 +6537,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Nessun metodo compatibile</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" non è un valore valido per {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Il nome di un metodo inizia con una lettera o _ e contiene solo lettere, cifre e _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Cerca eventi</value>
   </data>

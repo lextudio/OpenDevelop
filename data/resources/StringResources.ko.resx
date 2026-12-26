@@ -6532,6 +6532,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>일치하는 메서드가 없습니다</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}"은(는) {1}에 유효한 값이 아닙니다.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>메서드 이름은 문자 또는 _로 시작하고 문자, 숫자, _만 포함해야 합니다.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>이벤트 검색</value>
   </data>

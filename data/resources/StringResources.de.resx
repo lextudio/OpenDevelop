@@ -6542,6 +6542,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Keine passenden Methoden</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>„{0}“ ist kein gültiger Wert für {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Der Name einer Methode beginnt mit einem Buchstaben oder _ und enthält nur Buchstaben, Ziffern und _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Ereignisse durchsuchen</value>
   </data>

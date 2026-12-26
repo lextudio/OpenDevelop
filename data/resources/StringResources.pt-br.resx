@@ -6518,6 +6518,12 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Nenhum método compatível</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" não é um valor válido para {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>O nome de um método começa com uma letra ou _ e contém apenas letras, dígitos e _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Pesquisar eventos</value>
   </data>

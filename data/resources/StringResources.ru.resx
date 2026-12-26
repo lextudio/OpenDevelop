@@ -6530,6 +6530,12 @@
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Нет подходящих методов</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>«{0}» не является допустимым значением для {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Имя метода начинается с буквы или _ и содержит только буквы, цифры и _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Поиск событий</value>
   </data>

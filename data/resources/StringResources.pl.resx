@@ -6528,6 +6528,12 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Brak pasujących metod</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>„{0}” nie jest prawidłową wartością dla {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Nazwa metody zaczyna się od litery lub _ i zawiera tylko litery, cyfry i _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Szukaj zdarzeń</value>
   </data>

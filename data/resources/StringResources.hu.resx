@@ -6528,6 +6528,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Nincs megfelelő metódus</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>A(z) „{0}” nem érvényes érték ehhez: {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>A metódus neve betűvel vagy _ jellel kezdődik, és csak betűket, számjegyeket és _ jelet tartalmaz.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Események keresése</value>
   </data>

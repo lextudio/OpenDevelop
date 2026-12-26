@@ -6534,6 +6534,12 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Ei sopivia metodeja</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>”{0}” ei ole kelvollinen arvo ominaisuudelle {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Metodin nimi alkaa kirjaimella tai merkillä _ ja sisältää vain kirjaimia, numeroita ja merkkejä _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Hae tapahtumia</value>
   </data>

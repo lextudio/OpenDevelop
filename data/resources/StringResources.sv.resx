@@ -6532,6 +6532,12 @@ Vill du sluta felsöka?</value>
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Inga passande metoder</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" är inte ett giltigt värde för {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Namnet på en metod börjar med en bokstav eller _ och innehåller bara bokstäver, siffror och _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Sök händelser</value>
   </data>

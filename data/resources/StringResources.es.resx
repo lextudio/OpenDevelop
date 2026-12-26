@@ -6537,6 +6537,12 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>No hay métodos compatibles</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>«{0}» no es un valor válido para {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>El nombre de un método empieza por una letra o _ y solo contiene letras, dígitos y _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Buscar eventos</value>
   </data>

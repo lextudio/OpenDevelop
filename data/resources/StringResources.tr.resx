@@ -6530,6 +6530,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Eşleşen yöntem yok</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}", {1} için geçerli bir değer değil.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Yöntem adı bir harfle veya _ ile başlar ve yalnızca harf, rakam ve _ içerir.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Olay ara</value>
   </data>

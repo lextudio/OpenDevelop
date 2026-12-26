@@ -6317,6 +6317,12 @@
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>沒有相符的方法</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>「{0}」不是 {1} 的有效值。</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>方法名稱必須以字母或 _ 開頭，且只能包含字母、數字和 _。</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>搜尋事件</value>
   </data>

@@ -93,7 +93,8 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			Revert();
 			ShowAuto();
 			CommitWhenDone(box, () => {
-				if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null)) {
+				if (LayoutLength.Parse(box.Text) == null) PropertyPadRefusal.Value(box.Text, item.DisplayName);
+				else if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null)) {
 					if (double.IsNaN(typed)) Reset(item);
 					else item.Value = item.PropertyType == typeof(string) ? LayoutLength.Format(typed) : typed;
 				}
@@ -121,8 +122,12 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			Revert();
 			// Together, so that they are one step of the undo.
 			CommitWhenDone(line, () => {
-				if (LayoutNumbers.Read(numbers.Select(box => box.Text).ToArray(), part, mark.WholeNumbers) is { } typed
-					&& LayoutNumbers.Parse(TextOf(item), part)?.SequenceEqual(typed) != true) {
+				var texts = numbers.Select(box => box.Text).ToArray();
+				if (LayoutNumbers.Read(texts, part, mark.WholeNumbers) is not { } typed) {
+					// All empty: several elements that differ.
+					if (texts.Any(text => text.Length > 0)) PropertyPadRefusal.Value(string.Join(", ", texts), item.DisplayName);
+				}
+				else if (LayoutNumbers.Parse(TextOf(item), part)?.SequenceEqual(typed) != true) {
 					var text = LayoutNumbers.Format(typed, mark.WholeNumbers);
 					item.Value = item.PropertyType == typeof(string) ? text : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(text);
 				}

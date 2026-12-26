@@ -6526,6 +6526,12 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Geen passende methoden</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" is geen geldige waarde voor {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>De naam van een methode begint met een letter of _ en bevat alleen letters, cijfers en _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Gebeurtenissen zoeken</value>
   </data>

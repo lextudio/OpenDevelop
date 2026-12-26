@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Xceed.Wpf.Toolkit;
+using Xceed.Wpf.Toolkit.Core.Input;
 
 namespace ICSharpCode.SharpDevelop.Gui;
 
@@ -35,8 +36,17 @@ static class PropertyPadNumberEditor
             editor.UpdateValueOnEnterKey = true;
             editor.Spinned -= OnSpinned<T>;
             editor.Spinned += OnSpinned<T>;
+            editor.InputValidationError -= OnRefused<T>;
+            editor.InputValidationError += OnRefused<T>;
         }
         return true;
+    }
+
+    // Comes before the editor shows its last value again.
+    static void OnRefused<T>(object? sender, InputValidationErrorEventArgs e) where T : struct, IFormattable, IComparable<T>
+    {
+        var editor = (CommonNumericUpDown<T>)sender!;
+        PropertyPadRefusal.Value(editor.Text, editor);
     }
 
     // The arrows change the value at once, starting from what has been typed.

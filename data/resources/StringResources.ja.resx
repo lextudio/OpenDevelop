@@ -6537,6 +6537,12 @@
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>一致するメソッドはありません</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" は {1} の有効な値ではありません。</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>メソッド名は文字または _ で始まり、文字、数字、_ のみを含みます。</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>イベントを検索</value>
   </data>

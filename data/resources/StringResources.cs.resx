@@ -6526,6 +6526,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Žádné odpovídající metody</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>„{0}“ není platná hodnota pro {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Název metody začíná písmenem nebo znakem _ a obsahuje jen písmena, číslice a _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Hledat události</value>
   </data>

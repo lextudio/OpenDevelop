@@ -6873,6 +6873,12 @@ Every translation is marked to be checked by you.</value>
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>No matching methods</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" is not a valid value for {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>The name of a method starts with a letter or _ and contains only letters, digits and _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Search events</value>
   </data>

@@ -507,6 +507,13 @@ that, for several selected objects and for F#, the rows have no arrow.
 - WPF looks in all parts of the class of the page.
 - `od.property-pad.event-handlers` lists and chooses in the tests.
 
+### What the pad itself refuses
+
+Text that is no number never reaches a designer: the box goes back to its last value, and `PropertyPadRefusal` says why in the status bar
+(the number editors of the grid through `InputValidationError`, the boxes of the Layout and Text categories by themselves). A handler name
+that is none stays in its box with a red border, and the reason is in the tool tip and in the status bar. A value that the grid's converter
+or the designer refuses is shown as before: by the row, or under the canvas.
+
 ### Editors for several properties at once (category editors)
 
 A category of the Properties pad can have one editor for several properties, in place of the rows it stands for, as the Text

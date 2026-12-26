@@ -97,6 +97,10 @@ static class PropertyPadLook
 			box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
 			e.Handled = true;
 		}));
+		// The box keeps a name that is refused; the row says why, too.
+		events.AddHandler(Binding.SourceUpdatedEvent, new EventHandler<DataTransferEventArgs>((_, e) => {
+			if (e.OriginalSource is TextBox { DataContext: EventItem { HasError: true } }) PropertyPadRefusal.HandlerName();
+		}));
 		void Arrange()
 		{
 			const string category = nameof(EventItem.Descriptor) + "." + nameof(PropertyGridEventDescriptor.Descriptor) + "." + nameof(EventDescriptor.Category);

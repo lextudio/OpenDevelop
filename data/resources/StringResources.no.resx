@@ -6525,6 +6525,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="PropertyPad.NoEventHandlers" xml:space="preserve">
     <value>Ingen passende metoder</value>
   </data>
+  <data name="PropertyPad.InvalidValue" xml:space="preserve">
+    <value>"{0}" er ikke en gyldig verdi for {1}.</value>
+  </data>
+  <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
+    <value>Navnet på en metode begynner med en bokstav eller _ og inneholder bare bokstaver, sifre og _.</value>
+  </data>
   <data name="PropertyPad.SearchEvents" xml:space="preserve">
     <value>Søk i hendelser</value>
   </data>

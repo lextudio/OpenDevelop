@@ -6,6 +6,7 @@
                     xmlns:pg="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid;assembly=Xceed.Wpf.Toolkit"
                     xmlns:pgconv="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Converters;assembly=Xceed.Wpf.Toolkit"
                     xmlns:pged="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Editors;assembly=Xceed.Wpf.Toolkit"
+                    xmlns:core="http://icsharpcode.net/sharpdevelop/core"
                     xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui"
                     xmlns:commands="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Commands;assembly=Xceed.Wpf.Toolkit">
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
@@ -244,8 +245,8 @@
                                      Text="{Binding DisplayName}" HighlightedBrush="{DynamicResource SearchHighlight}"
                                      HighlightedText="{Binding Filter, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
             </Border>
-            <pged:PropertyGridEditorTextBox Grid.Column="1" Height="20" MinHeight="0" Padding="2,0,16,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
-                                            Text="{Binding HandlerName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Description}"
+            <pged:PropertyGridEditorTextBox x:Name="HandlerBox" Grid.Column="1" Height="20" MinHeight="0" Padding="2,0,16,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                            Text="{Binding HandlerName, Mode=TwoWay, UpdateSourceTrigger=LostFocus, NotifyOnSourceUpdated=True}" ToolTip="{Binding Description}"
                                             Foreground="{DynamicResource Foreground}" Background="{DynamicResource ControlBackground}"
                                             BorderBrush="{DynamicResource Border}" BorderThickness="1" />
             <!-- The methods of the code that fit, over the right end of the box. -->
@@ -268,6 +269,10 @@
                        Fill="{Binding IsDefaultValue, Converter={StaticResource DefaultValueToBrushConverter}}" />
         </Grid>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding HasError}" Value="True">
+                <Setter TargetName="HandlerBox" Property="BorderBrush" Value="Red" />
+                <Setter TargetName="HandlerBox" Property="ToolTip" Value="{core:Localize PropertyPad.InvalidHandlerName}" />
+            </DataTrigger>
             <Trigger SourceName="NameCell" Property="IsMouseOver" Value="True">
                 <Setter TargetName="NameCell" Property="Background" Value="{DynamicResource HoverBackground}" />
             </Trigger>
