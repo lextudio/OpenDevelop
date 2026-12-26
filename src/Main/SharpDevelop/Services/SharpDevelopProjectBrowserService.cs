@@ -361,12 +361,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 		}
 
-		/// <summary>The project whose folder the folder is in; that of the innermost one, as projects can lie in each other.</summary>
+		/// <summary>The project whose folder the folder is in; that of the innermost one, as projects can lie in each other. Null outside all of them.</summary>
 		internal static IProject? FindProjectOfFolder(string folder)
 		{
 			return SD.ProjectService.CurrentSolution?.Projects
 				.Where(project => FileUtility.IsBaseDirectory(project.Directory, folder))
-				.MaxBy(project => project.Directory.ToString().Length);
+				.OrderByDescending(project => project.Directory.ToString().Length).FirstOrDefault();
 		}
 
 		/// <summary>The tree shows the folders of the files a project has. One that lost its last file is named in the project, as Visual Studio does.</summary>
