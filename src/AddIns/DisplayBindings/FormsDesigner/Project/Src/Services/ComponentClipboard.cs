@@ -17,6 +17,9 @@ namespace ICSharpCode.FormsDesigner.Services
 
 		/// <summary>What the component has from the form's .resx file or from the project's resources.</summary>
 		public IReadOnlyList<CopiedResource>? Resources { get; init; }
+
+		/// <summary>What only its code says: the items of its collections, the components it refers to, and values that are not edited as text.</summary>
+		public CopiedCode? Code { get; init; }
 	}
 
 	/// <param name="More">For a binding: what its code says after the source and the member, such as an update mode or a format.</param>
@@ -43,7 +46,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			var items = new List<CopiedComponent>();
 			foreach (var component in sorted)
 				if (selected.Contains(component.Name) && !HasSelectedAncestor(component))
-					Add(component);
+					Add(component, false);
 			return new CopiedComponents(items);
 
 			bool HasSelectedAncestor(DesignerComponentInfo component)
@@ -55,13 +58,13 @@ namespace ICSharpCode.FormsDesigner.Services
 				return false;
 			}
 
-			void Add(DesignerComponentInfo component)
+			void Add(DesignerComponentInfo component, bool withContainer)
 			{
 				items.Add(new CopiedComponent(component.Name, component.Type, component.Parent, component.X, component.Y, component.Width, component.Height,
-					component.IsControl, component.Properties.Where(CanCopy).Select(property => new CopiedProperty(property.Name, property.Value)).ToList()));
+					component.IsControl, component.Properties.Where(property => CanCopy(property) || withContainer && IsCell(component, property)).Select(property => new CopiedProperty(property.Name, property.Value)).ToList()));
 				// A component without a name could be anybody's parent.
 				if (component.Name.Length > 0)
-					foreach (var child in children[component.Name]) Add(child);
+					foreach (var child in children[component.Name]) Add(child, true);
 			}
 		}
 
@@ -91,6 +94,37 @@ namespace ICSharpCode.FormsDesigner.Services
 				return item with { Resources = CopiedResources.Read(source, VisualBasic, item.Name, resources,
 					name => properties.FirstOrDefault(property => property.Name == name)?.TypeName, isProjectResource) };
 			}).ToList() };
+
+		/// <summary>The designer file that the components come from: only there a name means the same component.</summary>
+		public string? Source { get; init; }
+
+		/// <summary>Adds what only the designer file tells of the components, after the values that are copied otherwise.</summary>
+		/// <param name="form">The name of the form's class.</param>
+		public CopiedComponents WithCode(DesignerSessionState state, string source, string form, string fileName, IReadOnlyList<byte[]> resources)
+		{
+			var components = state.Components.ToDictionary(component => component.Name, StringComparer.Ordinal);
+			var copied = Items.Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
+			return this with { Source = fileName, Items = Items.Select(item => item with { Code = CopiedCode.Read(source, VisualBasic, item.Name, form, components.Keys,
+				// A column is neither in the tray nor in a container.
+				name => components.TryGetValue(name, out var part) && part is { IsControl: false, IsTrayComponent: false, Parent: "" },
+				name => item.Properties.Any(property => property.Name == name) || item.Settings?.Any(setting => setting.Name == name) == true || item.Resources?.Any(resource => resource.Property == name) == true,
+				copied.Contains, key => CopiedResources.EntryOf(resources, key) is { MimeType: null or "" } entry ? entry.Value : null,
+				name => CopiedResources.LocalizedValues(source, VisualBasic, name, resources)) }).ToList() };
+		}
+
+		/// <summary>Whether something is written into the code when all components are there.</summary>
+		public bool HasCode => Items.Any(item => item.Resources?.Count > 0 || item.Code is { Statements.Count: > 0 } or { Unknown.Count: > 0 });
+
+		/// <summary>Writes what <see cref="WithCode"/> took for the components that have a new name.</summary>
+		/// <param name="existing">The names of the components of the form that takes them.</param>
+		public string WriteCode(string source, bool visualBasic, string fileName, Func<string, string?> newName, IReadOnlyCollection<string> existing, ISet<string> used, ICollection<string> left)
+		{
+			var isSameForm = string.Equals(Source, fileName, StringComparison.OrdinalIgnoreCase);
+			foreach (var item in Items)
+				if (item.Code is { } code && newName(item.Name) is { } name)
+					source = code.Write(source, visualBasic, name, other => newName(other) ?? (isSameForm && existing.Contains(other) ? other : null), used, left);
+			return source;
+		}
 
 		/// <summary>Whether the copy needs a .resx file on the form that takes it.</summary>
 		public bool HasResources => Items.Any(item => item.Resources?.Any(resource => resource.Entry != null) == true);
@@ -145,7 +179,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				return JsonSerializer.Deserialize<CopiedComponents>(text) is { Items: { Count: > 0 } items } copied
 					&& items.All(item => item is { Name: not null, Type.Length: > 0, Parent: not null, Properties: not null } && !item.Type.EndsWith('.') && item.Properties.All(property => property is { Name: not null }
 						&& (property.More == null || property.Name.StartsWith(BindingRow, StringComparison.Ordinal))) && item.Settings?.Any(setting => setting?.Name == null) != true
-						&& item.Resources?.Any(resource => resource?.IsValid != true) != true) ? copied : null;
+						&& item.Resources?.Any(resource => resource?.IsValid != true) != true && item.Code?.IsValid != false) ? copied : null;
 			} catch (JsonException) {
 				return null;
 			}
@@ -172,6 +206,10 @@ namespace ICSharpCode.FormsDesigner.Services
 			}
 			return names;
 		}
+
+		/// <summary>The place in a TableLayoutPanel, which is an argument of Controls.Add and so never a property to serialize.</summary>
+		static bool IsCell(DesignerComponentInfo component, DesignerPropertyInfo property)
+			=> property is { Name: "Column" or "Row", TypeName: "System.Int32" } && component.Properties.Any(other => other.TypeName == "System.Windows.Forms.TableLayoutPanelCellPosition");
 
 		static bool CanCopy(DesignerPropertyInfo property)
 		{

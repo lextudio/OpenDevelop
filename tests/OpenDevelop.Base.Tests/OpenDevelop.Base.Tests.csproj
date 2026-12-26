@@ -53,6 +53,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectFolders.cs" Link="Project\ProjectFolders.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\DependentFiles.cs" Link="Project\DependentFiles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Controls\InPlaceNameEdit.cs" Link="Project\InPlaceNameEdit.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ReadOnlyNodeLoader.cs" Link="Project\ReadOnlyNodeLoader.cs" />
@@ -102,6 +103,8 @@
              Link="FormsDesigner\ResxValueEditor.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\CopiedResources.cs"
              Link="FormsDesigner\CopiedResources.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\CopiedCode.cs"
+             Link="FormsDesigner\CopiedCode.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResourceImageSourceBinding.cs"
              Link="FormsDesigner\ResourceImageSourceBinding.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ImageListSourceEditing.cs"

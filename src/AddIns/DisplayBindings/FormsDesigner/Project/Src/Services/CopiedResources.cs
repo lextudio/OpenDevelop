@@ -67,7 +67,7 @@ namespace ICSharpCode.FormsDesigner.Services
 						Add(new CopiedResource(property, typeOf(property) ?? FullName(entry.Type.Split(',')[0]), entry));
 			return result;
 
-			ResxEntry? EntryOf(string key) => resources.Reverse().Select(resx => ResxImageResourceEditor.EntryOf(resx, key)).FirstOrDefault(entry => entry != null);
+			ResxEntry? EntryOf(string key) => CopiedResources.EntryOf(resources, key);
 
 			void Add(CopiedResource resource)
 			{
@@ -175,6 +175,16 @@ namespace ICSharpCode.FormsDesigner.Services
 			return source.Insert(stream.Span.End, string.Concat(keys.OrderBy(key => key.Key).Select(key => NewLine(source) + indentation + target
 				+ key.Key.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", " + Literal(key.Value, visualBasic) + ")" + (visualBasic ? "" : ";"))));
 		}
+
+		/// <summary>The texts, numbers and so on that a component of a localizable form has in the .resx files.</summary>
+		public static IEnumerable<(string Property, ResxEntry Entry)> LocalizedValues(string source, bool visualBasic, string component, IReadOnlyList<byte[]> resources)
+			=> LocalizedKey(Statements(source, visualBasic), component, visualBasic) is not { } prefix ? []
+				: resources.SelectMany(ResxImageResourceEditor.Names).Where(name => name.StartsWith(prefix + ".", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)
+					.Select(name => (name[(prefix.Length + 1)..], EntryOf(resources, name)!)).Where(item => item.Item2 != null);
+
+		/// <summary>The entry that counts: a later file hides an earlier one.</summary>
+		public static ResxEntry? EntryOf(IReadOnlyList<byte[]> resources, string key)
+			=> resources.Reverse().Select(resx => ResxImageResourceEditor.EntryOf(resx, key)).FirstOrDefault(entry => entry != null);
 
 		/// <summary>What the entries of a component begin with, when the form is localizable.</summary>
 		static string? LocalizedKey(IEnumerable<SyntaxNode> statements, string component, bool visualBasic)

@@ -3111,9 +3111,14 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		CopiedComponents TakeCopy(List<DesignerComponentInfo> selected)
-			=> CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name))
+		{
+			var resources = ResourcesForHost().Select(ReadResourceBytes).ToList();
+			var form = RemoteDesignerState.Components.FirstOrDefault(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent)?.Name ?? "";
+			return CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name))
 				.WithBindings(DesignerCodeFileDocument.Text, IsVisualBasicForm, SettingBindings())
-				.WithResources(RemoteDesignerState, DesignerCodeFileDocument.Text, ResourcesForHost().Select(ReadResourceBytes).ToList(), ProjectResourceTest());
+				.WithResources(RemoteDesignerState, DesignerCodeFileDocument.Text, resources, ProjectResourceTest())
+				.WithCode(RemoteDesignerState, DesignerCodeFileDocument.Text, form, DesignerCodeFile.FileName.ToString(), resources);
+		}
 
 		/// <summary>Tells whether code reads a resource of this form's project.</summary>
 		Func<string, bool> ProjectResourceTest()
@@ -3217,7 +3222,8 @@ namespace ICSharpCode.FormsDesigner
 				=> state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
 		}
 
-		/// <summary>Part of a paste: what only the code says of the copied bindings, the project's settings, and the values in the .resx. The
+		/// <summary>Part of a paste: what only the code says of the copied bindings, the project's settings, the values in the .resx, the items of
+		/// collections and the components that others refer to. The
 		/// host has no edit for that, so it gets the documents with the changes. The flush that follows returns them, as a part of the same undo step.</summary>
 		async System.Threading.Tasks.Task<DesignerSessionState> WriteCopiedCodeAsync(FormsDesignerHostClient client, DesignerSessionState latest, CopiedComponents copied,
 			Func<string, string> newName, List<string> refused)
@@ -3229,7 +3235,7 @@ namespace ICSharpCode.FormsDesigner
 				var type = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(property => property.Name == setting.Name)?.TypeName;
 				return settings.FirstOrDefault(item => item.Name == setting.Value && item.TypeName == type);
 			});
-			if (code == designerFile.Text && copied.Items.All(item => item.Resources is not { Count: > 0 })) return latest;
+			if (code == designerFile.Text && !copied.HasCode) return latest;
 			var snapshot = CreateRemoteSnapshot(remoteDocumentVersion + 1);
 			foreach (var file in snapshot.Files)
 				if (edits.Files.FirstOrDefault(edit => edit.Kind == file.Kind && FileUtility.IsEqualFileName(edit.FileName, file.FileName)) is { } edit)
@@ -3239,6 +3245,7 @@ namespace ICSharpCode.FormsDesigner
 			var resx = resource == null ? null : Convert.FromBase64String(resource.Base64);
 			var changed = resx;
 			code = copied.WriteResources(code, IsVisualBasicForm, newName, ref changed, ProjectResourceTest(), refused);
+			code = copied.WriteCode(code, IsVisualBasicForm, DesignerCodeFile.FileName.ToString(), newName, latest.Components.Select(component => component.Name).ToHashSet(StringComparer.Ordinal), UsedRemoteNames(latest), refused);
 			if (code == designerFile.Text && ReferenceEquals(changed, resx)) return latest;
 			snapshot.Files.First(file => file.Kind == "Designer").Text = code;
 			if (!ReferenceEquals(changed, resx)) resource.Base64 = Convert.ToBase64String(changed);
