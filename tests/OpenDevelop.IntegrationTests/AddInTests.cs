@@ -2146,6 +2146,21 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
                 Assert.Contains("Click=\"" + expected + "\"", await File.ReadAllTextAsync(xamlPath));
             }
             Assert.Equal(originalCode, await File.ReadAllBytesAsync(codePath));
+
+            // Two presses on the name of an event make its handler, also where the mouse event names the text as its source.
+            await _app.InvokeAsync("od.property-pad.view-mode", "Events");
+            JsonElement pressed = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                pressed = await _app.InvokeAsync("od.property-pad.double-click-event-name", "MouseEnter");
+                return pressed.GetProperty("success").GetBoolean();
+            }, TimeSpan.FromSeconds(10)), pressed.ToString());
+            Assert.Equal("Run", pressed.GetProperty("pressed").GetString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.file.save-all");
+                return (await File.ReadAllTextAsync(xamlPath)).Contains("MouseEnter=\"PrimaryButton_MouseEnter\"", StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(15)), await File.ReadAllTextAsync(xamlPath));
         }
         finally
         {

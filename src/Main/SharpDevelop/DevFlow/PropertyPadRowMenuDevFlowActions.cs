@@ -77,6 +77,17 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = name != null, property = name == null ? null : PropertyPadViewModel.PropertyAt(name) });
 		}
 
+		[DevFlowAction("od.property-pad.double-click-event-name", Description = "Press twice on the name of a row in the Events view of the Properties pad, on the text itself, which a mouse event names as its source on Windows")]
+		public static string DoubleClickEventName(string eventName)
+		{
+			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
+			var row = PropertyPadViewModel.FindEventRowElement(grid, eventName);
+			var run = row == null ? null : All<TextBlock>(row).FirstOrDefault(text => text.Text == eventName)?.Inlines.FirstInline;
+			for (var press = 0; run != null && press < 2; press++)
+				run.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent });
+			return JsonSerializer.Serialize(new { success = run != null, pressed = run?.GetType().Name });
+		}
+
 		[DevFlowAction("od.property-pad.brush-area", Description = "Report the brush editor below the brush rows of the Properties pad. With a property it first clicks that row's brush; with a script (see edit-brush) it changes the brush as the user does in the editor")]
 		public static async Task<string> BrushEditor(string propertyName = "", string script = "")
 		{

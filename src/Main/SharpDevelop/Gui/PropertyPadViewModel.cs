@@ -164,6 +164,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     }
 
     DateTime lastEventsRowPressUtc = DateTime.MinValue;
+    string lastEventsRowPressed;
     void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (BindEventFromRow(e.OriginalSource))
@@ -175,8 +176,10 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // LibreWPF does not reliably populate ClickCount on MouseLeftButtonDown; detect the
         // double click manually by press timing (same pattern as the WinForms design surface).
         var now = DateTime.UtcNow;
-        var isDoubleClick = (now - lastEventsRowPressUtc).TotalMilliseconds < 800;
+        var pressed = EventAt(e.OriginalSource as DependencyObject)?.Descriptor.Name;
+        var isDoubleClick = pressed != null && pressed == lastEventsRowPressed && (now - lastEventsRowPressUtc).TotalMilliseconds < 800;
         lastEventsRowPressUtc = now;
+        lastEventsRowPressed = pressed;
         if (!isDoubleClick)
             return;
         if (BindEventFromRow(e.OriginalSource))
@@ -197,12 +200,27 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     /// <summary>The property of the row that contains an element; null in a text box, which has the usual menu of its own.</summary>
     internal static string PropertyAt(DependencyObject hit)
     {
-        for (; hit != null; hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit)) {
+        for (; hit != null; hit = ParentOf(hit)) {
             if (hit is TextBoxBase)
                 return null;
             // The data context of the row itself, which is what its name inherits, is not the row.
             if ((hit as Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem ?? (hit as FrameworkElement)?.DataContext as Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem) is { } item)
                 return item.PropertyDescriptor?.Name;
+        }
+        return null;
+    }
+
+    /// <summary>The parent of what a mouse event names as its source. A press on text can name a Run, which is not a Visual.</summary>
+    static DependencyObject ParentOf(DependencyObject hit) => hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit);
+
+    /// <summary>The event of the row that contains an element, or null.</summary>
+    static Xceed.Wpf.Toolkit.PropertyGrid.EventItem EventAt(DependencyObject hit)
+    {
+        for (; hit != null; hit = ParentOf(hit)) {
+            if (((hit as FrameworkElement)?.DataContext ?? (hit as FrameworkContentElement)?.DataContext) is Xceed.Wpf.Toolkit.PropertyGrid.EventItem viaDataContext)
+                return viaDataContext;
+            if ((hit as ContentPresenter)?.Content is Xceed.Wpf.Toolkit.PropertyGrid.EventItem content)
+                return content;
         }
         return null;
     }
@@ -223,29 +241,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     }
 
     bool BindEventFromRow(object originalSource)
-    {
-        var hit = originalSource as DependencyObject;
-        var chain = new System.Text.StringBuilder();
-        while (hit != null) {
-            var dc = (hit as FrameworkElement)?.DataContext;
-            var content = (hit as System.Windows.Controls.ContentPresenter)?.Content;
-            chain.Append(hit.GetType().Name)
-                .Append("(dc=").Append(dc?.GetType().Name ?? "null")
-                .Append(",content=").Append(content?.GetType().Name ?? "null")
-                .Append(") < ");
-            if (dc is Xceed.Wpf.Toolkit.PropertyGrid.EventItem viaDataContext)
-            {
-                return BindEventItem(viaDataContext);
-            }
-            if (content is Xceed.Wpf.Toolkit.PropertyGrid.EventItem eventItem)
-            {
-                return BindEventItem(eventItem);
-            }
-            hit = VisualTreeHelper.GetParent(hit);
-        }
-        ICSharpCode.Core.LoggingService.Debug("[PropertyGrid] double-click not on an EventItem; chain: " + chain);
-        return false;
-    }
+        => EventAt(originalSource as DependencyObject) is { } item && BindEventItem(item);
 
     bool BindEventItem(Xceed.Wpf.Toolkit.PropertyGrid.EventItem eventItem)
     {
