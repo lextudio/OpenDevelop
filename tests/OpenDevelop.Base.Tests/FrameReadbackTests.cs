@@ -38,6 +38,19 @@ public class FrameReadbackTests
 	}
 
 	[Fact]
+	public async Task LateReadback_ThatFails_IsNotTriedAgain()
+	{
+		var readback = new FrameReadback(Short, Long);
+		using var gate = new ManualResetEventSlim();
+		Assert.Null(readback.Read(() => { gate.Wait(TestContext.Current.CancellationToken); throw new InvalidOperationException(); }));
+		Assert.False(readback.HasFailed);
+		gate.Set();
+		for (var i = 0; i < 200 && readback.IsPending; i++)
+			await Task.Delay(25, TestContext.Current.CancellationToken);
+		Assert.True(readback.HasFailed);
+	}
+
+	[Fact]
 	public void ErrorOfTheReadback_IsThrown_AndNothingStaysPending()
 	{
 		var readback = new FrameReadback(Long, Long);

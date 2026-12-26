@@ -16,6 +16,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		readonly TimeSpan limit;
 		volatile bool warm;
 		volatile bool pending;
+		volatile bool failed;
 
 		public FrameReadback(TimeSpan firstLimit, TimeSpan limit)
 		{
@@ -25,6 +26,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		/// <summary>A late readback has not ended yet: nothing may be drawn.</summary>
 		public bool IsPending => pending;
+
+		/// <summary>A late readback ended with an error: another try would only cost the same wait again.</summary>
+		public bool HasFailed => failed;
 
 		/// <summary>The pixels, or null when they did not come in time. An error of <paramref name="read"/> is thrown.</summary>
 		public byte[]? Read(Func<byte[]> read)
@@ -39,6 +43,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			_ = readback.ContinueWith(task => {
 				if (task.Exception == null)
 					warm = true;
+				else
+					failed = true;
 				pending = false;
 			}, TaskScheduler.Default);
 			return null;

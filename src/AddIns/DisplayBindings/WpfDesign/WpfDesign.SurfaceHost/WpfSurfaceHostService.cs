@@ -137,7 +137,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		bool renderUnavailable = !portableGpuRenderingEnabled;
 		// One for the process: all documents draw with the same GPU device.
 		static readonly FrameReadback frameReadback = new(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(2));
-		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && frameReadback.IsPending);
+		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && (frameReadback.IsPending || frameReadback.HasFailed));
 		bool fallbackAnnounced;
 		#endif
 
