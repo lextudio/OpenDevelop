@@ -1,5 +1,8 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace ICSharpCode.SharpDevelop.Templates
 {
@@ -15,5 +18,35 @@ namespace ICSharpCode.SharpDevelop.Templates
         string OutputDirectory,
         IReadOnlyList<string> PrimaryOutputPaths,
         IReadOnlyList<string>? Warnings = null,
-        string? BuildAction = null);
+        string? BuildAction = null)
+    {
+        // What Visual Studio opens for a new project, by the names Microsoft's templates and ours use.
+        static readonly string[] mainFiles = { "MainWindow.xaml", "Form1", "UserControl1.xaml", "UserControl1", "Workflow1.xaml", "Program", "Class1", "Library", "CustomControl1", "Test1", "UnitTest1", "Tests" };
+
+        /// <summary>
+        /// The file that a new project opens: a source file that its template names beside the project (main.cpp), else the
+        /// main window, form or program in the project's folder, else its only source file, else the project file itself.
+        /// </summary>
+        public string FileToOpen(string projectFile, Func<string, bool> isProjectOrSolution)
+        {
+            if (PrimaryOutputPaths.FirstOrDefault(path => !isProjectOrSolution(path) && File.Exists(path)) is { } named)
+                return named;
+            string? extension = Path.GetExtension(projectFile).ToLowerInvariant() switch {
+                ".csproj" => ".cs",
+                ".vbproj" => ".vb",
+                ".fsproj" => ".fs",
+                _ => null
+            };
+            string? folder = Path.GetDirectoryName(projectFile);
+            if (extension is null || !Directory.Exists(folder))
+                return projectFile;
+            foreach (var name in mainFiles) {
+                var file = Path.Combine(folder, name.EndsWith(".xaml", StringComparison.Ordinal) ? name : name + extension);
+                if (File.Exists(file))
+                    return file;
+            }
+            var sources = Directory.GetFiles(folder, "*" + extension);
+            return sources.Length == 1 ? sources[0] : projectFile;
+        }
+    }
 }
