@@ -63,6 +63,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				OnIsActiveChanged();
 		}
 
+		/// <summary>
+		/// Set while the window is only shown: should the docking layout activate it, it does not take the keyboard.
+		/// Selecting the window ends that.
+		/// </summary>
+		internal bool LeavesKeyboard { get; set; }
+
 		void OnIsActiveChanged()
 		{
 			if (!IsActive)
@@ -79,7 +85,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				new Action(
 					delegate {
 						// The user may have gone on to a pad or another document meanwhile.
-						if (!IsActive)
+						if (!IsActive || LeavesKeyboard)
 							return;
 						IInputElement activeChild = activeChildFunc();
 						if (activeChild != null) {
@@ -364,8 +370,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void SelectWindow()
 		{
+			bool wasActive = this.IsActive;
+			bool leftKeyboard = LeavesKeyboard;
+			LeavesKeyboard = false;
 			this.IsSelected = true;
 			this.IsActive = true;
+			if (wasActive && leftKeyboard)
+				OnIsActiveChanged();
 		}
 
 		void Dispose()

@@ -565,16 +565,26 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // An already open file is only brought to the front of its pane; it stays as it is, preview or not.
         if (viewContent?.WorkbenchWindow is not ICSharpCode.SharpDevelop.Workbench.AvalonWorkbenchWindow window)
             return;
+        window.LeavesKeyboard = true;
         window.IsSelected = true;
-        // The docking layout activates whatever document its pane selects, and the activated window then takes the
-        // keyboard. Hand both back to this pad once that has happened (the window focuses its editor at Loaded
-        // priority, so Input runs after it).
+        // The docking layout activates whatever document its pane selects. Hand that back to this pad at Loaded, which goes
+        // before the keys the user pressed meanwhile: Input waits for them, and a Ctrl+X while the file was opened cut its
+        // text. The first document of a pane may be activated later still, so look again at Input.
         if ((SD.Workbench as ICSharpCode.SharpDevelop.Workbench.WpfWorkbench)?.WorkbenchLayout
             is ICSharpCode.SharpDevelop.Workbench.AvalonDockLayout layout) {
-            _ = layout.DockingManager.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() => {
-                if (!ReferenceEquals(layout.DockingManager.ActiveContent, this))
-                    layout.DockingManager.ActiveContent = this;
+            var dispatcher = layout.DockingManager.Dispatcher;
+            _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(HandBack));
+            _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() => {
+                HandBack();
+                window.LeavesKeyboard = false;
             }));
+
+            void HandBack()
+            {
+                // Not when the user has opened the file itself by now, with a double click.
+                if (window.LeavesKeyboard && !ReferenceEquals(layout.DockingManager.ActiveContent, this))
+                    layout.DockingManager.ActiveContent = this;
+            }
         }
     }
 
