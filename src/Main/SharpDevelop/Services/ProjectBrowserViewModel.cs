@@ -758,7 +758,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     }
                     if (roots != null) {
                         var selected = KeepRenamedNodes(roots) ?? SelectedNode;
+                        var shownName = SelectedNode?.Name;
                         ProjectBrowserNodeModel.RenameSolutionFolders(RootNodes, roots);
+                        // The node is still the same one, so no change of the selection tells the Properties pad.
+                        if (SelectedNode is { } current && current.Name != shownName)
+                            propertyContainer.SelectedObject = new ProjectBrowserNodeProperties(current.ToContext());
                         var known = RootNodes.ToArray();
                         var changed = KeepReadOnlyProjects(roots);
                         var view = (ProjectBrowserView)Content;
