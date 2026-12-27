@@ -1,6 +1,7 @@
 // Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -9,6 +10,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+
+using ICSharpCode.SharpDevelop.Designer.Shell;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -156,6 +159,25 @@ public sealed class BoxValueEditor : StackPanel
 		Revert();
 	}
 
+	/// <summary>The editor of a row of the Properties pad, whose value <paramref name="get"/> reads and <paramref name="set"/> writes.</summary>
+	/// <param name="instance">The object that has the property; an adapter for several.</param>
+	public static BoxValueEditor For(object? instance, PropertyDescriptor property, Func<object?> get, Action<object?> set, LayoutPart? part,
+		FrameworkElement? otherText, bool wholeNumbers = false, bool commitsWhenRemoved = true)
+	{
+		var type = property.PropertyType;
+		return new BoxValueEditor(property.Name, part, otherText, () => TextOf(get()), text => set(FromText(text)), wholeNumbers) {
+			CommitsWhenRemoved = commitsWhenRemoved,
+			Several = instance is not DesignerMultiPropertyAdapter several ? null : (
+				() => several.GetValues(property.Name).Select(TextOf).ToArray(),
+				texts => several.SetValues(property.Name, texts.Select(text => text == null ? null : FromText(text)).ToArray()))
+		};
+
+		static string? TextOf(object? value) => value is null or string ? value as string : TypeDescriptor.GetConverter(value).ConvertToInvariantString(value);
+		object? FromText(string text) => type == typeof(string) ? text : TypeDescriptor.GetConverter(type).ConvertFromInvariantString(text);
+	}
+
+	/// <summary>The texts of the selected objects when there are several, and what writes a text to each; null leaves one as it is.</summary>
+	public (Func<IReadOnlyList<string?>> Read, Action<IReadOnlyList<string?>> Write)? Several { get; init; }
 	public ToggleButton Toggle { get; }
 	/// <summary>The whole value.</summary>
 	public TextBox Text { get; } = new();
@@ -289,11 +311,30 @@ public sealed class BoxValueEditor : StackPanel
 	{
 		if (typed == null) {
 			// Empty: several elements that differ.
-			if (text.Length > 0) Refused?.Invoke(text);
+			if (text.Length > 0 && !CommitSides()) Refused?.Invoke(text);
 		}
 		else if (Parse(read())?.SequenceEqual(typed) != true)
 			commit(Format(typed));
 		Revert();
+	}
+
+	/// <summary>A number typed for several objects that differ goes to each of them, and their other numbers stay.</summary>
+	bool CommitSides()
+	{
+		if (Several is not { } several || Parse(read()) != null || boxes.All(box => box.Text.Trim().Length == 0)) return false;
+		var typed = boxes.Select(box => box.Text.Trim() is { Length: > 0 } side ? Parse(string.Join(",", Enumerable.Repeat(side, boxes.Length))) : null).ToArray();
+		if (boxes.Where((box, index) => box.Text.Trim().Length > 0 && typed[index] == null).Any()) return false;
+		var texts = several.Read().Select(text => Parse(text) is not { } own ? null
+			: own.Select((number, index) => typed[index]?[0] ?? number).ToArray() is var next && next.SequenceEqual(own) ? null : Format(next)).ToArray();
+		// A binding, for example.
+		if (texts.Length == 0 || several.Read().All(text => Parse(text) == null)) return false;
+		try {
+			if (texts.Any(text => text != null)) several.Write(texts);
+			return true;
+		} catch (Exception) {
+			// The designer refuses it.
+			return false;
+		}
 	}
 
 	void OnKeyDown(KeyEventArgs e, Action write)

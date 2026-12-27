@@ -17,6 +17,17 @@ public sealed class BrushEditModelTests
 	};
 
 	[Fact]
+	public void A_resource_shows_what_the_host_says_about_it_until_another_one_is_chosen()
+	{
+		var model = new BrushEditModel(new DesignerBrushInfo { Kind = BrushEditModel.ResourceKind, ResourceKey = "Warm",
+			Preview = new DesignerBrushInfo { Kind = BrushEditModel.SolidKind, Color = "#FFFFA500" } }, new[] { "Cold", "Warm" });
+		Assert.Equal(System.Windows.Media.Colors.Orange, Assert.IsType<System.Windows.Media.SolidColorBrush>(model.ToPreviewBrush()).Color);
+		Assert.Null(model.ToInfo().Preview);
+		Assert.True(model.SelectResource("Cold"));
+		Assert.Null(model.ToPreviewBrush());
+	}
+
+	[Fact]
 	public void SolidToGradientStartsFromTheCurrentColorAndBackKeepsTheSelectedStop()
 	{
 		var model = new BrushEditModel(new DesignerBrushInfo { Kind = BrushEditModel.SolidKind, Color = "#FF00FF00" });

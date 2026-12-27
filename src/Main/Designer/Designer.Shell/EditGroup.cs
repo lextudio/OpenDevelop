@@ -21,6 +21,9 @@ public sealed class EditGroup<TState>(Func<Func<Task<TState>>, Task<TState>> run
 {
 	List<Member>? members;
 
+	/// <summary>Whether the next edit becomes a part of a group.</summary>
+	public bool IsOpen => members != null;
+
 	/// <summary>Runs the edit, or keeps it until the open group ends. The task is that of this edit alone.</summary>
 	public Task<TState> Run(Func<Task<TState>> edit)
 	{

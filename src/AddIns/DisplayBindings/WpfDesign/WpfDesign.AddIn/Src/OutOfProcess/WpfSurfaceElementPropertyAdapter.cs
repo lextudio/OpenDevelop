@@ -12,6 +12,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.SharpDevelop.Designer.Shell;
 using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.WpfDesign.SurfaceHost;
 
@@ -39,7 +40,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
 	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
 
-	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands, IEventHandlerCandidates
+	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands, IEventHandlerCandidates, IGroupedEdits
 	{
 		readonly WpfSurfaceHostClient client;
 		readonly DesignerElementNode node;
@@ -86,6 +87,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					? edits.Queue(propertyName, value, version => client.SetPropertyAsync(version, node.Id, propertyName, value))
 					: QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
 		}
+
+		/// <summary>Opens a group of the surface's property edits.</summary>
+		internal Func<IDisposable>? EditGroup { get; init; }
+
+		IDisposable? IGroupedEdits.BeginGroup() => EditGroup?.Invoke();
 
 		/// <summary>The surface's edits of plain values, which it knows until the host has answered them.</summary>
 		internal WpfPropertyValueEdits? ValueEdits { get; init; }

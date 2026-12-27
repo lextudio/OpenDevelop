@@ -107,9 +107,7 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		FrameworkElement Numbers(LayoutPart part)
 		{
 			var (item, mark) = parts[part];
-			var editor = new BoxValueEditor(item.PropertyDescriptor.Name, part, null, () => TextOf(item), text => {
-				item.Value = item.PropertyType == typeof(string) ? text : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(text);
-			}, mark.WholeNumbers) { CommitsWhenRemoved = false };
+			var editor = BoxValueEditor.For(item.Instance, item.PropertyDescriptor, () => item.Value, value => item.Value = value, part, null, mark.WholeNumbers, commitsWhenRemoved: false);
 			editor.Refused += text => PropertyPadRefusal.Value(text, item.DisplayName);
 			// The boxes, then the text of the whole value.
 			boxes.Add(part, editor.Boxes.Append(editor.Text).ToArray());
@@ -124,6 +122,13 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 
 	/// <summary>The boxes of a part: one for a width or height, else one per number of the value.</summary>
 	public IReadOnlyList<TextBox> Boxes(LayoutPart part) => !boxes.TryGetValue(part, out var found) ? Array.Empty<TextBox>() : found.Length == 1 ? found : found[..^1];
+	internal (LayoutPart Part, int Index)? PlaceOf(TextBox box)
+	{
+		foreach (var (part, own) in boxes)
+			if (Array.IndexOf(own, box) is >= 0 and var index) return (part, index);
+		return null;
+	}
+	internal TextBox? BoxAt((LayoutPart Part, int Index) place) => boxes.TryGetValue(place.Part, out var own) ? own.ElementAtOrDefault(place.Index) : null;
 	/// <summary>The four buttons of an alignment, in the order of its choices.</summary>
 	public IReadOnlyList<ToggleButton> Alignment(LayoutPart part) => alignments.TryGetValue(part, out var found) ? found : Array.Empty<ToggleButton>();
 

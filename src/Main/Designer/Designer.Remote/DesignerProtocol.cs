@@ -993,6 +993,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary><c>Pad</c>, <c>Reflect</c> or <c>Repeat</c>.</summary>
 		public string SpreadMethod { get; set; } = "Pad";
 		public List<DesignerGradientStopInfo> Stops { get; set; } = new List<DesignerGradientStopInfo>();
+		/// <summary>How the brush that a <c>Resource</c> or <c>ColorResource</c> refers to looks, only to show it; null when the host does not tell.</summary>
+		public DesignerBrushInfo? Preview { get; set; }
 	}
 
 	public sealed class DesignerGradientStopInfo

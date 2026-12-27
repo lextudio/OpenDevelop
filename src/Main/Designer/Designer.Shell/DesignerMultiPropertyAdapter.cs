@@ -51,10 +51,20 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		return new PropertyDescriptorCollection(properties, true);
 	}
 
+	/// <summary>The value that each object has.</summary>
+	public IReadOnlyList<object?> GetValues(string propertyName) => Find(propertyName).Values;
+
+	/// <summary>Gives each object a value of its own, as one edit. Null leaves an object as it is.</summary>
+	public void SetValues(string propertyName, IReadOnlyList<object?> values) => Find(propertyName).SetValues(this, values);
+
+	MultiPropertyDescriptor Find(string propertyName)
+		=> GetProperties().Find(propertyName, false) as MultiPropertyDescriptor ?? throw new ArgumentException("Not a common property: " + propertyName);
+
 	public PropertyDescriptorCollection GetProperties(Attribute[]? attributes) => GetProperties();
 	public AttributeCollection GetAttributes() => AttributeCollection.Empty;
 	public string GetClassName() => targets.Length == 0 ? "Selection" : $"{targets.Length} selected objects";
-	public string GetComponentName() => GetClassName();
+	// The Properties pad shows it beside the class name, which says it all.
+	public string GetComponentName() => "";
 	public TypeConverter? GetConverter() => null;
 	public EventDescriptor? GetDefaultEvent() => null;
 	public PropertyDescriptor? GetDefaultProperty() => null;
@@ -108,27 +118,32 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		readonly object[] targets; readonly PropertyDescriptor[] properties;
 		public MultiPropertyDescriptor(object[] targets, PropertyDescriptor[] properties) : base(properties[0]) { this.targets = targets; this.properties = properties; }
 		public override Type ComponentType => typeof(DesignerMultiPropertyAdapter);
+		// The name can be another one, as Grid_Column of Grid.Column.
+		public override string DisplayName => properties[0].DisplayName;
+		public object?[] Values => properties.Select((property, index) => property.GetValue(targets[index])).ToArray();
 		public override Type PropertyType => properties[0].PropertyType;
 		public override bool IsReadOnly => properties.Any(property => property.IsReadOnly);
 		public override TypeConverter Converter => new FirstObjectConverter(properties[0], targets[0]) is { HasValues: true } converter ? converter : base.Converter;
 		public override bool CanResetValue(object component) => !IsReadOnly && Enumerable.Range(0, properties.Length).All(index => properties[index].CanResetValue(targets[index]));
 		public override object? GetValue(object? component)
 		{
-			var values = properties.Select((property, index) => property.GetValue(targets[index])).ToArray();
+			var values = Values;
 			// Objects with properties of their own, such as the FlatAppearance of two buttons, are shown together as well.
 			if (values.All(value => value is ICustomTypeDescriptor)) return new DesignerMultiPropertyAdapter(values!);
 			return values.All(value => Equals(value, values[0])) ? values[0] : null;
 		}
-		public override void ResetValue(object component) => ApplyAtomically(component, (property, target) => property.ResetValue(target));
-		public override void SetValue(object? component, object? value) { if (!IsReadOnly) ApplyAtomically(component, (property, target) => property.SetValue(target, value)); }
+		public override void ResetValue(object component) => ApplyAtomically(component, (property, index) => property.ResetValue(targets[index]));
+		public override void SetValue(object? component, object? value) { if (!IsReadOnly) ApplyAtomically(component, (property, index) => property.SetValue(targets[index], value)); }
+		public void SetValues(object component, IReadOnlyList<object?> values)
+			=> ApplyAtomically(component, (property, index) => { if (values[index] is { } value) property.SetValue(targets[index], value); });
 		public override bool ShouldSerializeValue(object component) => properties.Where((property, index) => property.ShouldSerializeValue(targets[index])).Any();
-		void ApplyAtomically(object? component, Action<PropertyDescriptor, object> apply)
+		void ApplyAtomically(object? component, Action<PropertyDescriptor, int> apply)
 		{
-			var oldValues = properties.Select((property, index) => property.GetValue(targets[index])).ToArray();
+			var oldValues = Values;
 			var applied = 0;
 			using var group = new DesignerMultiPropertyAdapter(targets).BeginGroup();
 			try {
-				for (; applied < targets.Length; applied++) apply(properties[applied], targets[applied]);
+				for (; applied < targets.Length; applied++) apply(properties[applied], applied);
 			} catch {
 				for (var index = applied - 1; index >= 0; index--)
 					try { properties[index].SetValue(targets[index], oldValues[index]); } catch { }

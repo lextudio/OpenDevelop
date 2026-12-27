@@ -26,6 +26,9 @@ public class SelectedObjectsTests
 		var properties = TypeDescriptor.GetProperties(shown);
 		Assert.Equal(10, properties["Width"]!.GetValue(shown));
 		Assert.Null(properties["Text"]!.GetValue(shown));
+		// The title says once how many there are, and a row has the name that one object shows.
+		Assert.Equal(("2 selected objects", ""), (TypeDescriptor.GetClassName(shown), TypeDescriptor.GetComponentName(shown)));
+		Assert.Equal("Grid.Column", properties["Width"]!.DisplayName);
 		Assert.Null(properties["Number"]); // belongs to one object only
 		Assert.Null(properties["Extra"]);  // the other one has none
 
@@ -56,7 +59,7 @@ public class SelectedObjectsTests
 	public class Item : Component
 	{
 		public string Text { get; set; } = "";
-		public int Width { get; set; }
+		[DisplayName("Grid.Column")] public int Width { get; set; }
 		[MergableProperty(false)] public int Number { get; set; }
 	}
 

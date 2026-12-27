@@ -22,9 +22,9 @@ namespace ICSharpCode.FormsDesigner.Services
 	public sealed class FormsPaddingEditor : ITypeEditor
 	{
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
-			=> new BoxValueEditor(propertyItem.PropertyName, LayoutPart.Padding, new TextBoxEditor().ResolveEditor(propertyItem), () => propertyItem.Value as string,
-				// All four, which the host reads and shows.
-				text => propertyItem.Value = text, wholeNumbers: true);
+			// All four, which the host reads and shows.
+			=> BoxValueEditor.For(propertyItem.Instance, propertyItem.PropertyDescriptor, () => propertyItem.Value, value => propertyItem.Value = value, LayoutPart.Padding,
+				new TextBoxEditor().ResolveEditor(propertyItem), wholeNumbers: true);
 	}
 
 	/// <summary>The row of a color: the shared <see cref="BrushRowEditor"/>.</summary>

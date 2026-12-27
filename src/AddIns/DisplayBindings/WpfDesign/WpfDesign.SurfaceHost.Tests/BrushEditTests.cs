@@ -121,10 +121,12 @@ public sealed class BrushEditTests
 		var referenced = Background(opened, 1);
 		Assert.Equal("Brush", referenced.EditorKind);
 		Assert.Equal(("Resource", "Accent"), (referenced.Brush!.Kind, referenced.Brush.ResourceKey));
+		// The swatch shows what the resource looks like.
+		Assert.Equal(("Solid", "#FFFFA500"), (referenced.Brush.Preview!.Kind, referenced.Brush.Preview.Color));
 
 		var set = await client.SetBrushAsync(1, opened.Tree!.Children[0].Id, "Background", new DesignerBrushInfo { Kind = "Resource", ResourceKey = "Fade" }, timeout.Token);
 		Assert.True(set.Accepted, set.Error);
-		Assert.Equal("Fade", Background(set, 0).Brush!.ResourceKey);
+		Assert.Equal(("Fade", "LinearGradient"), (Background(set, 0).Brush!.ResourceKey, Background(set, 0).Brush!.Preview?.Kind));
 		var text = Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text;
 		Assert.Contains("x:Name=\"target\" Background=\"{StaticResource Fade}\"", text, StringComparison.Ordinal);
 

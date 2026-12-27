@@ -2111,7 +2111,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), EventMethodOf) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), EventMethodOf) { EditGroup = PropertyEdits.Begin, ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -2129,7 +2129,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), EventMethodOf) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), EventMethodOf) { EditGroup = PropertyEdits.Begin, ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, EventHandlers = EventHandlers, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)
@@ -2165,6 +2165,20 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal async Task<WpfPropertyEditOutcome?> WaitForPropertyEditsAsync(long observedSequence)
 			=> propertyEditSequence == observedSequence ? null : await propertyEditTail;
 
+		// The edits of a group are one edit of the document: one turn, one undo step and one answer for the Properties pad.
+		EditGroup<DesignerSessionState?> PropertyEdits => propertyEdits ??= new(edits => EditAsync(async version => {
+			propertyEditVersion = version;
+			return await edits();
+		}, shown: () => {
+			// From here on the host's own text of the values counts.
+			foreach (var value in answeredValues) value.Dispose();
+			answeredValues.Clear();
+			SelectionChanged?.Invoke(this, EventArgs.Empty);
+		}));
+		EditGroup<DesignerSessionState?>? propertyEdits;
+		long propertyEditVersion;
+		readonly List<IDisposable> answeredValues = new();
+
 		async Task<WpfPropertyEditOutcome> RunPropertyEditAsync(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit, IDisposable? pendingValue)
 		{
 			using var sent = pendingValue;
@@ -2172,12 +2186,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			try {
 				// The edit did not change the selection. Raising the event refreshes the pad from the accepted
 				// snapshot without routing design/select back to the child.
-				var result = await EditAsync(async version => elements.Resolve(element) == element.Id ? await edit(version) : Refused(DesignChanged),
-					shown: () => {
-						// From here on the host's own text of the value counts.
-						pendingValue?.Dispose();
-						SelectionChanged?.Invoke(this, EventArgs.Empty);
-					});
+				var isInGroup = PropertyEdits.IsOpen;
+				var result = await PropertyEdits.Run(async () => {
+					var answer = elements.Resolve(element) == element.Id ? await edit(propertyEditVersion) : Refused(DesignChanged);
+					if (answer.Accepted) {
+						if (pendingValue != null) answeredValues.Add(pendingValue);
+					} else if (isInGroup)
+						// What the other elements take stays.
+						throw new InvalidOperationException(string.IsNullOrEmpty(answer.Error) ? ResourceService.GetString("WpfDesign.Status.OperationRejected") : answer.Error);
+					return answer;
+				});
 				if (result is { Accepted: true })
 					return new WpfPropertyEditOutcome(true, null, result);
 				error = result?.Error is { Length: > 0 } reason ? reason : ResourceService.GetString("WpfDesign.Status.OperationRejected");

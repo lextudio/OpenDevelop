@@ -47,6 +47,7 @@ sealed class PropertyPadKeys
 		}), handledEventsToo: true);
 		grid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(keys.OnKeyDown), handledEventsToo: true);
 		grid.PreviewMouseWheel += (_, _) => keys.place.Release();
+		grid.PreviewTouchDown += (_, _) => keys.place.Release();
 		grid.PreviewKeyDown += (_, e) => {
 			keys.worksInGrid = true;
 			// These go to another row, which is scrolled into view.
@@ -76,7 +77,7 @@ sealed class PropertyPadKeys
 		worksInGrid = worksInGrid && (grid.IsKeyboardFocusWithin
 			|| Keyboard.FocusedElement is var focused && (focused is null or Window || focused is Visual visual && visual.IsAncestorOf(grid)));
 		if (!worksInGrid) {
-			place.Release();
+			place.StartAtTop();
 			show();
 			return;
 		}
@@ -115,6 +116,7 @@ sealed class PropertyPadKeys
 	{
 		if (box.DataContext is EventItem { Name: var name }) return () => PropertyPadViewModel.FindEventRowElement(grid, name);
 		if (Ancestor<TextCategoryEditor>(box) is { } font && font.SizeBox.IsAncestorOf(box)) return () => Descendants<TextCategoryEditor>(grid).FirstOrDefault()?.SizeBox;
+		if (Ancestor<LayoutCategoryEditor>(box) is { } layout && layout.PlaceOf(box) is { } at) return () => Descendants<LayoutCategoryEditor>(grid).FirstOrDefault()?.BoxAt(at);
 		// The names of the rows that contain it, the outermost first.
 		var path = new List<string>();
 		// Which box of the row, as the one for the height of a Grid's second row.

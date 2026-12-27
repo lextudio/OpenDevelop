@@ -59,6 +59,8 @@ public sealed class BrushEditModel
 	readonly List<DesignerTransformOp> relativeTransform;
 	readonly List<Stop> stops = new();
 	Color solidColor;
+	// What the host says about the resource that the brush refers to at first.
+	readonly (string Kind, string Key, DesignerBrushInfo? Look) resource;
 
 	public BrushEditModel(DesignerBrushInfo? brush, IReadOnlyList<string>? resourceKeys = null, IReadOnlyList<string>? imageSources = null,
 		IReadOnlyList<string>? colorResourceKeys = null, IReadOnlyList<NamedBrushColor>? namedColors = null)
@@ -68,6 +70,7 @@ public sealed class BrushEditModel
 		brush ??= new DesignerBrushInfo { Kind = NullKind };
 		Kind = brush.Kind;
 		ResourceKey = brush.ResourceKey;
+		resource = (Kind, ResourceKey, brush.Preview);
 		ImageSource = brush.ImageSource;
 		Stretch = brush.Stretch;
 		transform = (brush.Transform ?? new List<DesignerTransformOp>()).Select(CopyOp).ToList();
@@ -430,6 +433,8 @@ public sealed class BrushEditModel
 	/// <summary>The WPF brush the model describes, for the dialog's previews; null for no brush.</summary>
 	public Brush? ToPreviewBrush()
 	{
+		if (resource.Look is { } look && Kind is ResourceKind or ColorResourceKind && (Kind, ResourceKey) == (resource.Kind, resource.Key))
+			return new BrushEditModel(look).ToPreviewBrush();
 		Brush? brush = Kind switch {
 			SolidKind => new SolidColorBrush(solidColor),
 			ResourceKind when NamedColor is { } named => new SolidColorBrush(named),

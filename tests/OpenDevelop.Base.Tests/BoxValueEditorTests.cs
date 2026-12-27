@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
+using ICSharpCode.SharpDevelop.Designer.Shell;
 using ICSharpCode.SharpDevelop.Gui;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xunit;
@@ -23,12 +24,44 @@ public sealed class BoxValueEditorTests
 		=> WpfTestChild.Run("-method", "*BoxValueEditorChildTests.A_margin_shows_its_whole_value_and_unfolds_around_a_diagram");
 
 	[Fact]
+	public void A_side_typed_for_several_that_differ_goes_to_each_of_them()
+		=> WpfTestChild.Run("-method", "*BoxValueEditorChildTests.A_side_typed_for_several_that_differ_goes_to_each_of_them");
+
+	[Fact]
 	public void No_value_is_cut_in_a_narrow_pad()
 		=> WpfTestChild.Run("-method", "*BoxValueEditorChildTests.No_value_is_cut_in_a_narrow_pad");
 }
 
 public sealed class BoxValueEditorChildTests
 {
+	[UIFact]
+	public void A_side_typed_for_several_that_differ_goes_to_each_of_them()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by BoxValueEditorTests in a fresh process.");
+		Button first = new() { Margin = "1,2,3,4" }, second = new() { Margin = "5" }, bound = new() { Margin = "{Binding Gap}" };
+		BoxValueEditor Editor(params Button[] buttons)
+		{
+			var adapter = new DesignerMultiPropertyAdapter(buttons);
+			var margin = adapter.GetProperties()["Margin"]!;
+			return BoxValueEditor.For(adapter, margin, () => margin.GetValue(adapter), value => margin.SetValue(adapter, value), LayoutPart.Margin, null);
+		}
+
+		var editor = Editor(first, second, bound);
+		Assert.All(editor.Boxes, box => Assert.Equal("", box.Text));
+		var refused = 0;
+		editor.Refused += _ => refused++;
+		editor.Boxes[1].Text = "30";
+		Enter(editor.Boxes[1]);
+		Assert.Equal(("1,30,3,4", "5,30,5,5", "{Binding Gap}", 0), (first.Margin, second.Margin, bound.Margin, refused));
+
+		editor = Editor(first, second);
+		editor.Refused += _ => refused++;
+		editor.Boxes[0].Text = "wide";
+		Enter(editor.Boxes[0]);
+		Assert.Equal(("1,30,3,4", "5,30,5,5", 1), (first.Margin, second.Margin, refused));
+	}
+
 	sealed class Button
 	{
 		[LayoutPart(LayoutPart.Width), LengthText] public string Width { get; set; } = "112.5";

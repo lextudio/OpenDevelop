@@ -7,8 +7,9 @@ using System.Windows.Controls;
 namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
-/// Keeps the place of a list whose rows are built anew. The new rows get their height in several steps, and until then the list is too
-/// short to be scrolled as far as before, so the place is given again whenever the layout changes, for a moment.
+/// Keeps the place of a list whose rows are built anew. The new rows get their height in several steps: until then the list is too
+/// short to be scrolled as far as before, and its panel moves the place by itself when a row above gets another height. So the place is given
+/// again for a moment, whenever the list is not there.
 /// </summary>
 public sealed class ScrollPlace
 {
@@ -18,18 +19,27 @@ public sealed class ScrollPlace
 	readonly Func<ScrollViewer?> findViewer;
 	double? place;
 	DateTime until;
-	// The viewer and the height for which the place was given last: it is not given again for the same ones.
-	(ScrollViewer? Viewer, double Height) given;
+	// The viewer and the height for which the place was given last, and how often: a panel that insists on another one gets it.
+	(ScrollViewer? Viewer, double Height, int Times) given;
 
 	/// <param name="findViewer">The viewer can be another one after the rows are built.</param>
 	public ScrollPlace(FrameworkElement list, Func<ScrollViewer?> findViewer) => (this.list, this.findViewer) = (list, findViewer);
 
 	/// <summary>Call this before the rows change. During the moment after a change, the place is still the one before that change.</summary>
-	public void Keep()
+	public void Keep() => Hold(() => findViewer()?.VerticalOffset ?? 0);
+
+	/// <summary>Call this before other rows come, which show from their top.</summary>
+	public void StartAtTop()
+	{
+		Release();
+		Hold(() => 0);
+	}
+
+	void Hold(Func<double> from)
 	{
 		if (place != null && DateTime.UtcNow > until) Release();
 		if (place == null) {
-			place = findViewer()?.VerticalOffset ?? 0;
+			place = from();
 			list.LayoutUpdated += OnLayoutUpdated;
 		}
 		until = DateTime.UtcNow + moment;
@@ -51,8 +61,10 @@ public sealed class ScrollPlace
 			Release();
 			return;
 		}
-		if (findViewer() is not { } viewer || given == (viewer, viewer.ScrollableHeight)) return;
-		given = (viewer, viewer.ScrollableHeight);
+		if (findViewer() is not { } viewer) return;
+		var isSame = given.Viewer == viewer && given.Height == viewer.ScrollableHeight;
+		if (isSame && (given.Times == 5 || Math.Abs(viewer.VerticalOffset - Math.Min(offset, viewer.ScrollableHeight)) < 1)) return;
+		given = (viewer, viewer.ScrollableHeight, isSame ? given.Times + 1 : 1);
 		viewer.ScrollToVerticalOffset(offset);
 	}
 }

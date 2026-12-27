@@ -5166,7 +5166,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						info.Kind = "Brush";
 						info.IsReadOnly = true;
 						info.EditorKind = "Brush";
-						info.Brush = new DesignerBrushInfo { Kind = "Resource", ResourceKey = brushKey };
+						info.Brush = new DesignerBrushInfo { Kind = "Resource", ResourceKey = brushKey, Preview = LookOf(property.ValueOnInstance) };
 						info.Value = "{StaticResource " + brushKey + "}";
 						return info;
 					}
@@ -5418,6 +5418,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 		}
 
+		static DesignerBrushInfo? LookOf(object? value) => value is Brush brush ? DescribeBrush(brush, ignoreTransforms: true) : null;
+
 		/// <summary>Whether <paramref name="name"/> is a public static <c>SystemColors.*BrushKey</c>.</summary>
 		static bool IsSystemBrushKey(string? name)
 			=> !string.IsNullOrEmpty(name) && name.EndsWith("BrushKey", StringComparison.Ordinal)
@@ -5534,6 +5536,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return new DesignerBrushInfo {
 				Kind = "ColorResource",
 				ResourceKey = key,
+				Preview = LookOf(brush.Component),
 				Transform = transform, RelativeTransform = relativeTransform,
 				Opacity = opacity.IsSet && double.TryParse(opacity.TextValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var o) ? o : 1
 			};
