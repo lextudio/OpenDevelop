@@ -21,7 +21,7 @@ const answers = {
     callHierarchyProvider: true, typeHierarchyProvider: true, workspaceSymbolProvider: true,
     documentOnTypeFormattingProvider: { firstTriggerCharacter: '}', moreTriggerCharacter: [';'] }, renameProvider: true } }),
   'textDocument/completion': p => ({ isIncomplete: true, items: [
-    { label: 'second', sortText: '2', kind: 3, textEdit: { range: typed(p), newText: 'second-item' } },
+    { label: 'second', sortText: '2', kind: 3, labelDetails: { detail: '(x)', description: 'mod' }, tags: [1], detail: 'whole\ntext', textEdit: { range: typed(p), newText: 'second-item' } },
     { label: 'first', sortText: '1', filterText: '$call', kind: 14, detail: 'kind ' + p.context.triggerKind, documentation: 'a*b', preselect: true,
       insertTextFormat: 2, textEdit: { range: typed(p), newText: 'first(${1:x})$0' } } ] }),
   'completionItem/resolve': p => ({ ...p, documentation: markdown('**resolved**'), additionalTextEdits: [{ range: range(0, 0, 0, 0), newText: 'import\n' }] }),

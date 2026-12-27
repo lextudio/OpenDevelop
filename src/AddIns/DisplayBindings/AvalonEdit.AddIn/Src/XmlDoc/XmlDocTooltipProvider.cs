@@ -92,6 +92,31 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 			}
 		}
 
+		/// <summary>
+		/// A completion item's description: the signature, which ends at the first line break, in the code font and coloured by its
+		/// tags, then the documentation as prose.
+		/// </summary>
+		internal static FrameworkElement CreateDescription(IReadOnlyList<QuickInfoPart> parts)
+		{
+			var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
+			var codeFont = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
+			bool code = true;
+			foreach (var part in parts) {
+				if (part.Tag == "LineBreak") {
+					block.Inlines.Add(new LineBreak());
+					code = false;
+					continue;
+				}
+				var run = new Run(part.Text);
+				if (code)
+					run.FontFamily = codeFont;
+				if (code && SemanticType(part.Tag) is { } type && LanguageServiceSemanticColorizer.GetBrush(type) is { } brush)
+					run.Foreground = brush;
+				block.Inlines.Add(run);
+			}
+			return block;
+		}
+
 		/// <summary>The semantic token type whose colour the editor gives a Roslyn text tag, or null for plain text.</summary>
 		internal static string SemanticType(string tag) => tag switch {
 			"Keyword" => "keyword",

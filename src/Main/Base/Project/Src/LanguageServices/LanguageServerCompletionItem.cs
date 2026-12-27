@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 	/// choosing it replaces the range the server named, which may be more than the word, and applies the edits that belong
 	/// to it elsewhere in the file. Documentation the server leaves out of the list is asked for when the item is selected.
 	/// </summary>
-	sealed class LanguageServerCompletionItem : ICompletionItem, IFancyCompletionItem
+	sealed class LanguageServerCompletionItem : ICompletionItem, IFancyCompletionItem, ICompletionItemDetails
 	{
 		readonly CompletionItem item;
 		readonly ILanguageServerFeatures? features;
@@ -64,6 +65,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public bool IsPreselected => item.Preselect;
 		public string Text => item.FilterText ?? item.DisplayText;
 		public object Content => item.DisplayText;
+		public string? Detail => item.LabelDetail;
+		public string? TrailingText => item.LabelDescription;
+		public bool IsDeprecated => item.IsDeprecated;
+		public Func<IReadOnlyList<QuickInfoPart>, FrameworkElement>? SignatureRenderer { get; set; }
 		public IImage? Image => image.Value;
 		public double Priority => item.Preselect ? 1 : 0;
 		string ICompletionItem.Description => item.Description ?? string.Empty;
@@ -93,12 +98,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		Task<CompletionItem> ResolveAsync()
 			=> resolving ??= !CanResolve ? Task.FromResult(item) : features!.ResolveCompletionAsync(item, CancellationToken.None);
 
-		static FrameworkElement? CreateDescription(CompletionItem item)
+		FrameworkElement? CreateDescription(CompletionItem item)
 		{
 			if (string.IsNullOrWhiteSpace(item.Description) && string.IsNullOrWhiteSpace(item.Documentation))
 				return null;
 			var panel = new StackPanel { MaxWidth = 500 };
-			if (!string.IsNullOrWhiteSpace(item.Description))
+			if (item.DescriptionParts is { Count: > 0 } parts && SignatureRenderer is { } render)
+				panel.Children.Add(render(parts));
+			else if (!string.IsNullOrWhiteSpace(item.Description))
 				panel.Children.Add(new TextBlock { Text = item.Description, TextWrapping = TextWrapping.Wrap });
 			if (!string.IsNullOrWhiteSpace(item.Documentation))
 				panel.Children.Add(CreateMarkdownView(item.Documentation));

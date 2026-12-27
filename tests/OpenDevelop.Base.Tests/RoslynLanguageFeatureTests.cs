@@ -285,7 +285,10 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
                     await Task.Delay(250, Token);
             }
             Assert.NotNull(item);
-            Assert.Contains("using System.Text;", Assert.Single((await service.ResolveCompletionAsync(item, Token)).AdditionalEdits!).NewText);
+            Assert.Equal(("StringBuilder", "System.Text"), (item.DisplayText, item.LabelDescription));
+            var whole = await service.ResolveCompletionAsync(item, Token);
+            Assert.Contains("using System.Text;", Assert.Single(whole.AdditionalEdits!).NewText);
+            Assert.Contains(whole.DescriptionParts!, part => part is { Tag: "Class", Text: "StringBuilder" });
         } finally {
             directory.Delete(true);
         }

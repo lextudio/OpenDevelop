@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 
 namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 {
@@ -50,6 +51,20 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		new object Description { get; }
 	}
 	
+	/// <summary>
+	/// What the completion window shows beside an item's name.
+	/// </summary>
+	public interface ICompletionItemDetails : ICompletionItem
+	{
+		/// <summary>Follows the name directly, such as a function's parameters; may be null.</summary>
+		string Detail { get; }
+		/// <summary>Stands at the end of the row, such as a type or a namespace; may be null.</summary>
+		string TrailingText { get; }
+		bool IsDeprecated { get; }
+		/// <summary>Set by the window: draws a classified description with the colors of the editor.</summary>
+		Func<IReadOnlyList<LanguageServices.QuickInfoPart>, System.Windows.FrameworkElement> SignatureRenderer { get; set; }
+	}
+
 	public interface ISnippetCompletionItem : ICompletionItem
 	{
 		string Keyword { get; }

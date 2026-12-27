@@ -2526,6 +2526,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 SortText = SortTextOf(item),
                 Preselect = item.Rules.MatchPriority >= MatchPriority.Preselect,
                 ResolveId = resolveId,
+                LabelDescription = LabelDescriptionOf(item),
+                IsDeprecated = IsDeprecated(item),
             };
         }
 

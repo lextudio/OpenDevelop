@@ -68,6 +68,11 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		Assert.Equal(("kind 2", true, "a\\*b"), (first.Description, first.Preselect, first.Documentation));
 		Assert.Equal("kind 1", (await service.GetCompletionsAsync(Document, 4, 'x', token)).Items[1].Description);
 
+		Assert.Equal(("(x)", "mod", true), (second.LabelDetail, second.LabelDescription, second.IsDeprecated));
+		Assert.Equal((null, "kind 2", false), (first.LabelDetail, first.LabelDescription, first.IsDeprecated));
+		var whole = await service.ResolveCompletionAsync(second, token);
+		Assert.Equal(("(x)", "mod", true), (whole.LabelDetail, whole.LabelDescription, whole.IsDeprecated));
+
 		var resolved = await service.ResolveCompletionAsync(first, token);
 		Assert.Equal("**resolved**", resolved.Documentation);
 		Assert.Equal("import\n", Assert.Single(resolved.AdditionalEdits!).NewText);

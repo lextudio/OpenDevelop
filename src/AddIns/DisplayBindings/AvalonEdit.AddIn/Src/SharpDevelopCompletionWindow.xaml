@@ -8,6 +8,18 @@
 	<Window.Resources>
 		<local:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
 		
+		<!-- A row: icon, name with the typed letters in bold and what belongs to it, and at the end the type or namespace. -->
+		<DataTemplate x:Key="CompletionRow">
+			<DockPanel>
+				<Image DockPanel.Dock="Left" Source="{Binding Image}" Width="16" Height="16" Margin="0,0,2,0" />
+				<ContentPresenter DockPanel.Dock="Left" Content="{Binding OtherContent}" />
+				<local:CompletionNameText DockPanel.Dock="Left" Item="{Binding}" VerticalAlignment="Center"
+				                          TypedText="{Binding TypedText, RelativeSource={RelativeSource AncestorType={x:Type local:SharpDevelopCompletionWindow}}}" />
+				<TextBlock Text="{Binding TrailingText}" Opacity="0.65" Margin="16,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+				           TextTrimming="CharacterEllipsis" />
+			</DockPanel>
+		</DataTemplate>
+
 		<Style TargetType="cc:CompletionListBox" BasedOn="{StaticResource {x:Type ListBox}}">
 			<Style.Triggers>
 				<DataTrigger

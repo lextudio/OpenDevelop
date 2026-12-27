@@ -105,6 +105,64 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 			this.StartOffset -= itemList.PreselectionLength;
 			this.EndOffset += itemList.PostselectionLength;
+
+			var listBox = this.CompletionList.ListBox;
+			listBox.ItemTemplate = (DataTemplate)FindResource("CompletionRow");
+			listBox.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+			FitWidth();
+			UpdateTypedText(this, EventArgs.Empty);
+			textArea.Caret.PositionChanged += UpdateTypedText;
+		}
+
+		protected override void DetachEvents()
+		{
+			this.TextArea.Caret.PositionChanged -= UpdateTypedText;
+			base.DetachEvents();
+		}
+
+		public static readonly DependencyProperty TypedTextProperty =
+			DependencyProperty.Register("TypedText", typeof(string), typeof(SharpDevelopCompletionWindow), new FrameworkPropertyMetadata(""));
+
+		/// <summary>The word in front of the caret, whose letters the rows show in bold.</summary>
+		public string TypedText {
+			get { return (string)GetValue(TypedTextProperty); }
+			set { SetValue(TypedTextProperty, value); }
+		}
+
+		void UpdateTypedText(object sender, EventArgs e)
+		{
+			int length = this.TextArea.Caret.Offset - this.StartOffset;
+			if (length >= 0 && this.StartOffset + length <= this.TextArea.Document.TextLength)
+				this.TypedText = this.TextArea.Document.GetText(this.StartOffset, length);
+		}
+
+		const double WidestWindow = 600;
+
+		/// <summary>
+		/// Makes room for the longest name and the longest text at the end of a row. Only these two are measured: a list may
+		/// have thousands of rows. Lists without such texts keep the width they always had.
+		/// </summary>
+		void FitWidth()
+		{
+			string name = "", trailing = "";
+			foreach (CodeCompletionDataAdapter row in this.CompletionList.CompletionData) {
+				string rowName = row.Name + row.Detail;
+				if (rowName.Length > name.Length)
+					name = rowName;
+				if (row.TrailingText is { } text && text.Length > trailing.Length)
+					trailing = text;
+			}
+			if (trailing.Length == 0 && !this.CompletionList.CompletionData.Cast<CodeCompletionDataAdapter>().Any(row => row.Detail != null))
+				return;
+			// The icon, the margins, the scroll bar and the wider bold letters.
+			this.Width = Math.Clamp(Measure(name) + Measure(trailing) + 80, this.Width, WidestWindow);
+		}
+
+		static double Measure(string text)
+		{
+			var block = new TextBlock { Text = text };
+			block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return block.DesiredSize.Width;
 		}
 		
 		public static readonly DependencyProperty EmptyTextProperty =
@@ -150,6 +208,58 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 	}
 	
+	/// <summary>The name in a row: the letters that match the typed ones bold, a deprecated name struck through, its detail behind it.</summary>
+	sealed class CompletionNameText : TextBlock
+	{
+		public static readonly DependencyProperty ItemProperty =
+			DependencyProperty.Register("Item", typeof(object), typeof(CompletionNameText), new FrameworkPropertyMetadata(null, Changed));
+		public static readonly DependencyProperty TypedTextProperty =
+			DependencyProperty.Register("TypedText", typeof(string), typeof(CompletionNameText), new FrameworkPropertyMetadata(null, Changed));
+
+		public object Item {
+			get { return GetValue(ItemProperty); }
+			set { SetValue(ItemProperty, value); }
+		}
+
+		public string TypedText {
+			get { return (string)GetValue(TypedTextProperty); }
+			set { SetValue(TypedTextProperty, value); }
+		}
+
+		static void Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+		{
+			((CompletionNameText)d).Fill();
+		}
+
+		void Fill()
+		{
+			Inlines.Clear();
+			var row = Item as CodeCompletionDataAdapter;
+			if (row == null || string.IsNullOrEmpty(row.Name))
+				return;
+			string name = row.Name;
+			int done = 0;
+			foreach (var (start, length) in CompletionMatch.Find(name, TypedText)) {
+				Add(name.Substring(done, start - done), row, FontWeights.Normal);
+				Add(name.Substring(start, length), row, FontWeights.Bold);
+				done = start + length;
+			}
+			Add(name.Substring(done), row, FontWeights.Normal);
+			if (!string.IsNullOrEmpty(row.Detail))
+				Inlines.Add(new System.Windows.Documents.Run(row.Detail));
+		}
+
+		void Add(string text, CodeCompletionDataAdapter row, FontWeight weight)
+		{
+			if (text.Length == 0)
+				return;
+			var run = new System.Windows.Documents.Run(text) { FontWeight = weight };
+			if (row.IsDeprecated)
+				run.TextDecorations = System.Windows.TextDecorations.Strikethrough;
+			Inlines.Add(run);
+		}
+	}
+
 	sealed class CodeCompletionDataAdapter : ICompletionData, INotifyPropertyChanged
 	{
 		readonly SharpDevelopCompletionWindow window;
@@ -165,6 +275,32 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.window = window;
 			this.item = item;
 			this.fancyCompletionItem = item as IFancyCompletionItem;
+			this.details = item as ICompletionItemDetails;
+			if (details != null)
+				details.SignatureRenderer = XmlDoc.XmlDocTooltipProvider.CreateDescription;
+		}
+
+		readonly ICompletionItemDetails details;
+
+		/// <summary>The name to show, or null for an item that brings a control of its own.</summary>
+		public string Name {
+			get { return Content as string; }
+		}
+
+		public object OtherContent {
+			get { return Content is string ? null : Content; }
+		}
+
+		public string Detail {
+			get { return details?.Detail; }
+		}
+
+		public string TrailingText {
+			get { return details?.TrailingText; }
+		}
+
+		public bool IsDeprecated {
+			get { return details?.IsDeprecated == true; }
 		}
 		
 		public ICompletionItem Item {

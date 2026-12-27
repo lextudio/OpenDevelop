@@ -502,6 +502,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string? ResolveId { get; init; }
         /// <summary>Where the caret goes in <see cref="InsertionText"/>; null for its end.</summary>
         public int? CaretOffset { get; init; }
+
+        // What the list shows beside the name.
+        /// <summary>Belongs directly behind the name, such as a function's parameters.</summary>
+        public string? LabelDetail { get; init; }
+        /// <summary>Stands apart at the end of the row: a type, or the namespace an import would add.</summary>
+        public string? LabelDescription { get; init; }
+        public bool IsDeprecated { get; init; }
+        /// <summary><see cref="Description"/> in classified runs, when the service has them (Roslyn does); otherwise null.</summary>
+        public IReadOnlyList<QuickInfoPart>? DescriptionParts { get; init; }
     }
 
     public sealed class QuickInfo

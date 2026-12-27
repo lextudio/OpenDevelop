@@ -104,6 +104,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				AdditionalEdits = others.Length == 0 ? null : others.Select(c => ConvertTextChange(text, c)).ToArray(),
 				CaretOffset = caret,
 				ResolveId = resolveId,
+				LabelDescription = LabelDescriptionOf(item),
+				IsDeprecated = IsDeprecated(item),
+				DescriptionParts = description?.TaggedParts.Select(part => new QuickInfoPart(part.Tag, part.Text)).ToArray(),
 			};
 		}
 
@@ -132,7 +135,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		}
 
 		static string DisplayTextOf(RoslynCompletionItem item)
-			=> item.DisplayTextPrefix + item.DisplayText + item.DisplayTextSuffix + (item.InlineDescription.Length > 0 ? "  " + item.InlineDescription : string.Empty);
+			=> item.DisplayTextPrefix + item.DisplayText + item.DisplayTextSuffix;
+
+		// The namespace of a type that is not imported yet, for example.
+		static string? LabelDescriptionOf(RoslynCompletionItem item) => item.InlineDescription.Length > 0 ? item.InlineDescription : null;
+
+		static bool IsDeprecated(RoslynCompletionItem item) => item.Tags.Contains("Deprecated");
 
 		// The list is ordered ordinally, and Roslyn's sort texts are meant to be compared without case.
 		static string SortTextOf(RoslynCompletionItem item) => item.SortText.ToUpperInvariant();

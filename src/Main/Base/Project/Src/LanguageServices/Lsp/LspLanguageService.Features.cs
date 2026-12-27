@@ -128,8 +128,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				AdditionalEdits = AdditionalEdits(token),
 				Documentation = Markup(token, "documentation"),
 				ResolveData = _resolvesCompletions ? token : null,
+				LabelDetail = LabelDetails(token, "detail"),
+				LabelDescription = LabelDetails(token, "description") ?? FirstLine(GetString(token, "detail")),
+				// The tag is the newer form of the property.
+				IsDeprecated = GetBool(token, "deprecated") || Items(token, "tags").Any(tag => tag.ValueKind == JsonValueKind.Number && tag.GetInt32() == 1),
 			};
 		}
+
+		static string? LabelDetails(JsonElement item, string name)
+			=> item.TryGetProperty("labelDetails", out var details) && details.ValueKind == JsonValueKind.Object && GetString(details, name) is { Length: > 0 } text ? text : null;
+
+		static string? FirstLine(string? text)
+			=> string.IsNullOrWhiteSpace(text) ? null : text.Trim().Split('\n')[0].TrimEnd();
 
 		static IReadOnlyList<TextEdit>? AdditionalEdits(JsonElement item)
 			=> Items(item, "additionalTextEdits").Select(ConvertLspTextEdit).ToArray() is { Length: > 0 } edits ? edits : null;
@@ -149,6 +159,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				IsSnippet = item.IsSnippet,
 				AdditionalEdits = AdditionalEdits(resolved) ?? item.AdditionalEdits,
 				Documentation = Markup(resolved, "documentation") ?? item.Documentation,
+				LabelDetail = item.LabelDetail,
+				LabelDescription = item.LabelDescription,
+				IsDeprecated = item.IsDeprecated,
 			};
 		}
 
