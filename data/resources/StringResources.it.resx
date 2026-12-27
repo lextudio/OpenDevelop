@@ -2891,7 +2891,7 @@ ${File}
     <value>Vero</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selezionare il tipo di file che si vuole associare a OpenDevelop:</value>
+    <value>Selezionare il tipo di file che si vuole associare a OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Associazioni File</value>

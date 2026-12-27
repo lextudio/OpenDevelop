@@ -2841,7 +2841,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Verdadero</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Seleccione las extensiones que desea asociar a OpenDevelop:</value>
+    <value>Seleccione las extensiones que desea asociar a OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tipos de Archivo</value>

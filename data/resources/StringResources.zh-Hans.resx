@@ -2792,7 +2792,7 @@
     <value>正确</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>选择想要和OpenDevelop相关的文件类型：(&amp;S)</value>
+    <value>选择想要和OpenDevelop相关的文件类型：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>文件格式关联</value>

@@ -2223,7 +2223,7 @@ foi alterado deseja recarregá-lo?</value>
     <value>Verdade</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Seleccione os tipos de ficheiro que pretende associar com o #D</value>
+    <value>Seleccione os tipos de ficheiro que pretende associar com o #D</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Associações de Tipos de Ficheiro</value>

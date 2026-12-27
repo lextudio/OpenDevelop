@@ -2599,7 +2599,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Sant</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Velg filtypene du vil assosiere med OpenDevelop:</value>
+    <value>Velg filtypene du vil assosiere med OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Filtype assosiasjoner</value>

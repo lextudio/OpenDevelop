@@ -2815,7 +2815,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Waar</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selecteer de bestandstypes die u wilt verbinden met OpenDevelop.</value>
+    <value>Selecteer de bestandstypes die u wilt verbinden met OpenDevelop.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Bestandstypes</value>

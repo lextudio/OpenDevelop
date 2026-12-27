@@ -2873,7 +2873,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Ja</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Dateiverknüpfungen für OpenDevelop festlegen:</value>
+    <value>Dateiverknüpfungen für OpenDevelop festlegen:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Dateiverknüpfungen</value>

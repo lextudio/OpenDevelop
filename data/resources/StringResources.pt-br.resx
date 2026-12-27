@@ -2603,7 +2603,7 @@ Todas as alterações serão perdidas.</value>
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selecione os tipos de arquivos que você quer associar com o OpenDevelop</value>
+    <value>Selecione os tipos de arquivos que você quer associar com o OpenDevelop</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Associações com formatos de arquivos</value>

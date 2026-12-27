@@ -2448,7 +2448,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Ano</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Vyberte si typy souborů, které chcete asociovat s aplikací OpenDevelop:</value>
+    <value>Vyberte si typy souborů, které chcete asociovat s aplikací OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Asociace typů souborů</value>

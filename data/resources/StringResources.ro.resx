@@ -1769,7 +1769,7 @@ Toate modificările se vor pierde.</value>
     <value>Adevarat</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Selecteaza tipurile de fisiere pe care le asociezi cu OpenDevelop:</value>
+    <value>Selecteaza tipurile de fisiere pe care le asociezi cu OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tipuri fisiere</value>

@@ -2179,7 +2179,7 @@ został zmieniony zewnętrznie i czy chcesz go załadować ponownie?</value>
     <value>Prawda</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>Wybierz typy plików do &amp;skojarzenia z OpenDevelop:</value>
+    <value>Wybierz typy plików do skojarzenia z OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Skojarzenia Formatu Pliku</value>

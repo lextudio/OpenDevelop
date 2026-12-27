@@ -1441,7 +1441,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Igaz</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Válassza ki a fájltípusokat, melyeket az OpenDevelop-hoz szeretne rendelni:</value>
+    <value>Válassza ki a fájltípusokat, melyeket az OpenDevelop-hoz szeretne rendelni:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Fájl Formátum Hozzárendelések</value>

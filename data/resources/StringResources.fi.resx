@@ -2266,7 +2266,7 @@ Kaikki muutokset menetetään.</value>
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>&amp;Valitse tiedostotyypit jotka haluat liittää OpenDevelop iin:</value>
+    <value>Valitse tiedostotyypit jotka haluat liittää OpenDevelop iin:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tiedostotyypit</value>

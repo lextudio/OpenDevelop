@@ -2304,7 +2304,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>참</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>OpenDevelop에 연결하려는 파일 형식을 선택하십시오(&amp;S):</value>
+    <value>OpenDevelop에 연결하려는 파일 형식을 선택하십시오:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>파일 형식 연결</value>
