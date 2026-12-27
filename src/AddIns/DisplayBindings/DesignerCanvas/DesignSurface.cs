@@ -294,9 +294,20 @@ public class DesignSurface : DesignerCanvas
 	/// evaluated in <see cref="ContextCommandCanExecute"/> and when the command runs.</summary>
 	public Vector2? ContextMenuDesignPoint { get; set; }
 
+	/// <summary>Raised with a surface-local point when the mouse opens the context menu over the design, before its commands are
+	/// enabled for the selection. They are about what is under the pointer, so that has to be selected by then.</summary>
+	public event EventHandler<Vector2>? ContextMenuPressed;
+
 	protected override void OnContextMenuOpening(ContextMenuEventArgs e)
 	{
-		ContextMenuDesignPoint = e.CursorLeft < 0 ? null : ToDesignPoint(Mouse.GetPosition(this));
+		ContextMenuDesignPoint = null;
+		if (e.CursorLeft >= 0)
+		{
+			var position = Mouse.GetPosition(this);
+			ContextMenuDesignPoint = ToDesignPoint(position);
+			if (HasRender && !textEditing && !IsOverToolbar(position) && IsDesignInteraction(e.OriginalSource, position))
+				ContextMenuPressed?.Invoke(this, new Vector2((float)position.X, (float)position.Y));
+		}
 		base.OnContextMenuOpening(e);
 	}
 
@@ -1708,9 +1719,9 @@ public class DesignSurface : DesignerCanvas
 	/// through untouched, or the scrollbars would never receive the mouse-down and their thumbs
 	/// could not be dragged.
 	/// </summary>
-	bool IsDesignInteraction(MouseButtonEventArgs e)
+	bool IsDesignInteraction(object originalSource, Point position)
 	{
-		var source = e.OriginalSource as DependencyObject;
+		var source = originalSource as DependencyObject;
 		while (source != null)
 		{
 			if (ReferenceEquals(source, viewportCanvas))
@@ -1719,7 +1730,7 @@ public class DesignSurface : DesignerCanvas
 				return false;
 			if (ReferenceEquals(source, scroller))
 			{
-				var designPoint = ToDesignPoint(e.GetPosition(this));
+				var designPoint = ToDesignPoint(position);
 				return HasRender && (HandleAt(designPoint) != null || PageResizeEnabled && FrameResizeEdgeAt(designPoint) != null);
 			}
 			source = VisualTreeHelper.GetParent(source);
@@ -2028,7 +2039,7 @@ public class DesignSurface : DesignerCanvas
 	void OnMouseDown(object sender, MouseButtonEventArgs e)
 	{
 		Focus();
-		if (textEditing || IsOverToolbar(e.GetPosition(this)) || !IsDesignInteraction(e))
+		if (textEditing || IsOverToolbar(e.GetPosition(this)) || !IsDesignInteraction(e.OriginalSource, e.GetPosition(this)))
 			return;
 		// An inset edit owns the mouse until its left-button completion/cancellation. Starting a
 		// second gesture here would make the middle-button release bypass the normal pan cleanup.
@@ -2056,7 +2067,7 @@ public class DesignSurface : DesignerCanvas
 		// page-resize gesture below during the very same routed input event.
 		CancelPageResize();
 		var position = e.GetPosition(this);
-		if (IsOverToolbar(position) || !IsDesignInteraction(e))
+		if (IsOverToolbar(position) || !IsDesignInteraction(e.OriginalSource, e.GetPosition(this)))
 			return;
 		// PreviewMouseLeftButtonDown is raised before PreviewMouseDown, and this handler marks the
 		// press handled, so PreviewMouseDown - where OnMouseDown would take focus - never runs for a

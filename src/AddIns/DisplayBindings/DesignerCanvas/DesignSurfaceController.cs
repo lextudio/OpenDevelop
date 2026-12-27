@@ -52,6 +52,7 @@ public sealed class DesignSurfaceController : IDisposable
 		Surface = surface ?? throw new ArgumentNullException(nameof(surface));
 		dispatcher = surface.Dispatcher;
 		surface.SurfacePointerPressed += OnSurfacePointerPressed;
+		surface.ContextMenuPressed += OnSurfaceContextMenuPressed;
 		// What a drag picks up: the element under the pointer, but never the design root - dragging
 		// the page itself means nothing, so a drag there draws a selection marquee instead. So does a drag on
 		// a layout container that fills the page, unless it is selected: else such a page has no room for one.
@@ -359,6 +360,16 @@ public sealed class DesignSurfaceController : IDisposable
 				ancestors.RemoveAt(ancestors.Count - 1);
 			return false;
 		}
+	}
+
+	void OnSurfaceContextMenuPressed(object? sender, Vector2 point) => SelectForContextMenu(point);
+
+	/// <summary>Selects what a right-click at this point relative to the surface is about, as a click does. A selected element keeps
+	/// the whole selection, so that the menu can apply to several elements.</summary>
+	public void SelectForContextMenu(Vector2 point)
+	{
+		if (ResolveNameAtWithPath(point).Name is not { } name || !SelectedNames.Contains(name))
+			OnSurfacePointerPressed(this, (point, false));
 	}
 
 	void OnSurfacePointerPressed(object? sender, (Vector2 Point, bool Ctrl) args)
@@ -1025,6 +1036,7 @@ public sealed class DesignSurfaceController : IDisposable
 			return;
 		disposed = true;
 		Surface.SurfacePointerPressed -= OnSurfacePointerPressed;
+		Surface.ContextMenuPressed -= OnSurfaceContextMenuPressed;
 		Surface.MarqueeSelectionCommitted -= OnMarqueeSelectionCommitted;
 		Surface.SurfaceElementDragStarted -= OnSurfaceElementDragStarted;
 		Surface.SurfaceElementDragDelta -= OnSurfaceElementDragDelta;
