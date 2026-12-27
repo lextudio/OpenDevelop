@@ -38,7 +38,13 @@ static class AddInTestSupport
 		protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
 		{
 			if (targetMethod!.Name == nameof(IResourceService.GetString) && args is { Length: 1 })
-				return Overrides.TryGetValue((string)args[0]!, out string? text) ? text : (string)args[0]!;
+			{
+				var key = (string)args[0]!;
+				if (Overrides.TryGetValue(key, out string? text))
+					return text;
+				// The service stays for the tests that run later, and those of the designers expect the English text.
+				return key.StartsWith("Designer.", StringComparison.Ordinal) ? throw new ResourceNotFoundException(key) : key;
+			}
 			Type returnType = targetMethod.ReturnType;
 			return returnType == typeof(void) || !returnType.IsValueType ? null : Activator.CreateInstance(returnType);
 		}

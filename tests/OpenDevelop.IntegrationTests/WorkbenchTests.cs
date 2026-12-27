@@ -1967,19 +1967,17 @@ public sealed class WorkbenchTests
                 Assert.Equal("Widget", findAll.GetProperty("pattern").GetString());
                 Assert.Equal("WholeSolution", findAll.GetProperty("scope").GetString());
 
+                // The matches arrive file by file, so the first answer with a match need not have them all.
                 JsonElement last = default;
                 Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 {
                     last = await _app.InvokeAsync("od.search.last-results");
                     return last.TryGetProperty("found", out var found) && found.GetBoolean()
-                        && last.TryGetProperty("count", out var count) && count.GetInt32() > 0;
-                }, TimeSpan.FromSeconds(30)), "The Search Results pad never received the dialog's Find All results.");
+                        && last.TryGetProperty("count", out var count) && count.GetInt32() > 0
+                        && HasFile(last, "Models/Widget.cs") && HasFile(last, "Services/WidgetService.cs");
+                }, TimeSpan.FromSeconds(30)), "The Search Results pad never received both files of the dialog's Find All: " + last);
 
                 Assert.Contains("Widget", last.GetProperty("text").GetString());
-                var files = last.GetProperty("matches").EnumerateArray()
-                    .Select(m => m.GetProperty("filePath").GetString()!.Replace('\\', '/')).ToList();
-                Assert.Contains(files, f => f.EndsWith("Models/Widget.cs"));
-                Assert.Contains(files, f => f.EndsWith("Services/WidgetService.cs"));
 
                 var closed = await _app.InvokeAsync("od.search.dialog-close");
                 Assert.False(closed.GetProperty("open").GetBoolean());
@@ -1989,6 +1987,9 @@ public sealed class WorkbenchTests
         {
             await _app.InvokeAsync("od.workbench.set-theme", originalTheme);
         }
+
+        static bool HasFile(JsonElement results, string end) => results.TryGetProperty("matches", out var matches)
+            && matches.EnumerateArray().Any(m => m.GetProperty("filePath").GetString()!.Replace('\\', '/').EndsWith(end));
     }
 
 
