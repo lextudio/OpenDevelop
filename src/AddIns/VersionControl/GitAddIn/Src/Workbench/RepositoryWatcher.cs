@@ -7,7 +7,7 @@ using ICSharpCode.GitAddIn.Repositories;
 
 namespace ICSharpCode.GitAddIn.Workbench;
 
-/// <summary>Tells when HEAD, the index or a branch changed, whoever changed it. One git command writes several files, so the
+/// <summary>Tells when HEAD, the index or a branch changed, whoever changed it, and after <see cref="Touch"/>. One git command writes several files, so the
 /// event comes once things are quiet, on a background thread.</summary>
 sealed class RepositoryWatcher : IDisposable
 {
@@ -51,7 +51,14 @@ sealed class RepositoryWatcher : IDisposable
 
     void OnChanged(object sender, FileSystemEventArgs e)
     {
-        if (disposed || e.Name == null || e.Name.EndsWith(".lock", StringComparison.Ordinal))
+        if (e.Name != null && !e.Name.EndsWith(".lock", StringComparison.Ordinal))
+            Touch();
+    }
+
+    /// <summary>Something changed that is not watched, like a file of the working tree.</summary>
+    public void Touch()
+    {
+        if (disposed)
             return;
         try {
             quiet.Change(400, Timeout.Infinite);

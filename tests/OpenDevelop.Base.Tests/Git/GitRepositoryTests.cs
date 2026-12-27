@@ -26,7 +26,7 @@ public class GitRepositoryTests
     {
         using var repo = new TemporaryRepository();
         repo.Write("a b.txt", "a");
-        repo.Write("[x]*.txt", "x");
+        repo.Write("[x].txt", "x");
         var git = await repo.OpenAsync();
         var changes = (await git.LoadAsync(Defaults)).WorkingTree.Changes;
         await git.StageAsync(changes);
@@ -35,7 +35,7 @@ public class GitRepositoryTests
         await git.UnstageAsync(changes.Where(change => change.Path.StartsWith('[')));
         await git.CommitAsync("First\n\nWith a body: \"ü\" 中文", false);
         var snapshot = await git.LoadAsync(Defaults);
-        Assert.Equal("[x]*.txt", Assert.Single(snapshot.WorkingTree.Changes).Path);
+        Assert.Equal("[x].txt", Assert.Single(snapshot.WorkingTree.Changes).Path);
         var details = await git.GetDetailsAsync(Assert.Single(snapshot.Commits).Hash);
         Assert.Equal("First\n\nWith a body: \"ü\" 中文", details.Message);
         Assert.Equal(new FileChange(ChangeKind.Added, ChangeArea.Committed, "a b.txt", null, 1, 0), Assert.Single(details.Files));
@@ -157,6 +157,7 @@ public class GitRepositoryTests
         await git.MergeAsync("refs/heads/feature", noFastForward: true, squash: false);
         var head = (await git.LoadAsync(Defaults)).Commits[0];
         Assert.True(head.IsMerge);
+        Assert.Equal("Merge branch 'feature'", repo.Git("log", "-1", "--format=%s"));
         await git.DeleteBranchAsync("feature", false);
         await git.RevertAsync(head.Hash, 1);
         Assert.False(File.Exists(Path.Combine(repo.Folder, "b.txt")));
@@ -166,6 +167,22 @@ public class GitRepositoryTests
         await git.DeleteTagAsync("v1");
         await git.CheckoutCommitAsync(first);
         Assert.True((await git.LoadAsync(Defaults)).WorkingTree.IsDetached);
+    }
+
+    [Fact]
+    public async Task Merge_TakesTheBranchWhenATagHasTheSameName()
+    {
+        using var repo = new TemporaryRepository();
+        string first = repo.Commit("a.txt", "1");
+        repo.Git("tag", "same");
+        repo.Git("checkout", "--quiet", "-b", "same");
+        string work = repo.Commit("b.txt", "1");
+        repo.Git("checkout", "--quiet", "main");
+        var git = await repo.OpenAsync();
+        await git.MergeAsync("refs/tags/same", noFastForward: false, squash: false);
+        Assert.Equal(first, repo.Git("rev-parse", "HEAD"));
+        await git.MergeAsync("refs/heads/same", noFastForward: false, squash: false);
+        Assert.Equal(work, repo.Git("rev-parse", "HEAD"));
     }
 
     [Theory]

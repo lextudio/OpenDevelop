@@ -20,6 +20,7 @@ using OpenDevelop.Extensibility;
 using System.Threading;
 using OpenDevelop.Extensibility.Workspaces;
 using ICSharpCode.Core;
+using ICSharpCode.GitAddIn.Workbench;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
 using System.Threading.Tasks;
@@ -49,16 +50,17 @@ namespace ICSharpCode.GitAddIn
 
 		async Task AddFileAsync(string fileName)
 		{
-			if (!AddInOptions.AutomaticallyAddFiles)
-				return;
-			await Git.AddAsync(fileName);
+			if (AddInOptions.AutomaticallyAddFiles)
+				await Git.AddAsync(fileName);
 			ClearStatusCacheAndInvalidate(fileName);
 		}
 		
 		async Task RemoveFileAsync(string fileName)
 		{
-			if (!AddInOptions.AutomaticallyDeleteFiles)
+			if (!AddInOptions.AutomaticallyDeleteFiles) {
+				RepositorySession.FilesChanged();
 				return;
+			}
 			var status = GitStatusService.GetStatus(fileName);
 			if (status == GitFileStatus.Added) {
 				await Git.RemoveAsync(fileName, true);
@@ -77,6 +79,10 @@ namespace ICSharpCode.GitAddIn
 			await RemoveFileAsync(sourceFileName);
 		}
 		
-		static void ClearStatusCacheAndInvalidate(string fileName) => OverlayIconManager.Invalidate(fileName);
+		static void ClearStatusCacheAndInvalidate(string fileName)
+		{
+			OverlayIconManager.Invalidate(fileName);
+			RepositorySession.FilesChanged();
+		}
 	}
 }

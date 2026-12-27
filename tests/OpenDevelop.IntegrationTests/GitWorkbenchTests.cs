@@ -245,7 +245,7 @@ public sealed class GitWorkbenchTests(GitWorkbenchTests.SharedIde shared) : ICla
         Assert.Contains("Cherry-Pick…", Strings(menu, "items"));
 
         await Ide.InvokeAsync("od.git-workbench.select", topic + " " + main);
-        await WaitAsync(Ide, "The comparison", state => state.GetProperty("details").GetString()!.StartsWith("Changes from ") && Strings(state, "files").Length == 1);
+        await WaitAsync(Ide, "The comparison", state => state.GetProperty("details").GetString()!.StartsWith("From: ") && Strings(state, "files").Length == 1);
 
         // The window at the side shows the same repository.
         var changes = await WaitForChangesAsync(Ide, "The changes", state => state.GetProperty("visible").GetBoolean() && Strings(state, "unstaged").Length == 1);

@@ -304,8 +304,15 @@ public sealed class GitRepository
         => ChangeAsync(["push", Checked(remote), "--delete", "refs/tags/" + Checked(name)], cancellationToken);
 
     /// <param name="revision">The full name of a branch or tag, or a hash.</param>
-    public Task MergeAsync(string revision, bool noFastForward, bool squash, CancellationToken cancellationToken = default)
-        => ChangeAsync(["merge", "--no-edit", .. squash ? (string[])["--squash"] : noFastForward ? ["--no-ff"] : [], Checked(revision)], cancellationToken);
+    public async Task MergeAsync(string revision, bool noFastForward, bool squash, CancellationToken cancellationToken = default)
+    {
+        // Git writes the name as it is given into the message and the conflict markers. This is the short one, or a longer one
+        // where a tag and a branch have the same.
+        if (revision.StartsWith("refs/", StringComparison.Ordinal)
+            && (await ReadAsync(["rev-parse", "--abbrev-ref=strict", revision], cancellationToken).ConfigureAwait(false)).Trim() is { Length: > 0 } name)
+            revision = name;
+        await ChangeAsync(["merge", "--no-edit", .. squash ? (string[])["--squash"] : noFastForward ? ["--no-ff"] : [], Checked(revision)], cancellationToken).ConfigureAwait(false);
+    }
 
     public Task RebaseAsync(string onto, bool autoStash, CancellationToken cancellationToken = default)
         => ChangeAsync(["rebase", .. autoStash ? (string[])["--autostash"] : [], Checked(onto)], cancellationToken);

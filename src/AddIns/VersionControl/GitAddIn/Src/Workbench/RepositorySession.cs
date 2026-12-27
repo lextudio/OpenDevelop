@@ -39,7 +39,7 @@ public sealed partial class RepositorySession
     CancellationTokenSource? loading, changing;
     string shownState = "";
     int starts, startsRunning;
-    bool solutionIsNew;
+    bool solutionIsNew, tagsAreDue;
 
     RepositorySession() => SD.ProjectService.CurrentSolutionChanged += (_, e) => {
         if (e.NewValue == null)
@@ -85,6 +85,9 @@ public sealed partial class RepositorySession
     public event Action? StateChanged;
 
     bool IsWatched => views.Any(view => view.IsVisible);
+
+    /// <summary>The IDE saved, created, deleted or renamed a file. Files that other programs change are not watched.</summary>
+    public static void FilesChanged() => current?.watcher?.Touch();
 
     // Views
 
@@ -229,6 +232,7 @@ public sealed partial class RepositorySession
             Repository = found;
             Snapshot = null;
             shownState = "";
+            tagsAreDue = AddInOptions.AskForTags;
             Options = new LoadOptions(AddInOptions.CommitCount, Options.ShowRemoteBranches, null);
             watcher?.Dispose();
             watcher = new RepositoryWatcher(found);
@@ -249,8 +253,6 @@ public sealed partial class RepositorySession
             ShowNotice("");
             throw;
         }
-        if (isOther && AddInOptions.AskForTags)
-            AskForTags();
     }
 
     public void Refresh() => Guard(RefreshAsync);
@@ -279,6 +281,11 @@ public sealed partial class RepositorySession
             Loaded?.Invoke();
             StateChanged?.Invoke();
             OverlayIconManager.Refresh(repository.Root);
+        }
+        // Here and not where the repository is opened: a newer refresh can take the place of the first one.
+        if (tagsAreDue) {
+            tagsAreDue = false;
+            AskForTags();
         }
         Refreshed?.Invoke();
     }
