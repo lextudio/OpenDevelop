@@ -14,6 +14,9 @@ public static class UrlReadiness
 	// A program that listens says so at once, unless its log is off.
 	static readonly TimeSpan LineFollows = TimeSpan.FromSeconds(2);
 
+	// How soon a port of this machine accepts that somebody listens at.
+	static readonly TimeSpan Immediate = TimeSpan.FromMilliseconds(250);
+
 	/// <summary>
 	/// Waits until the program listens, and answers the address to open: <paramref name="url"/>, or the page at the address the program names. The
 	/// program's own words count (<paramref name="listening"/>); without them, that the port accepts a connection. No request is sent unless
@@ -66,11 +69,13 @@ public static class UrlReadiness
 			bool debugged = limit.IsDebugged();
 			if (listening?.Find(url) is { } named)
 				return named;
+			long asked = Environment.TickCount64;
 			if (await AcceptsConnectionAsync(uri, cancellationToken).ConfigureAwait(false)) {
 				if (listening == null || !debugged)
 					return url;
-				// Before the program can have come that far, another one holds the port: then only the words of this one count.
-				isTaken |= isFirst;
+				// Before the program can have come that far, another one holds the port: then only the words of this one count. Windows goes on trying
+				// for a second at a port that nobody has, and the program may take it in that time.
+				isTaken |= isFirst && Environment.TickCount64 - asked < Immediate.TotalMilliseconds;
 				accepted ??= Environment.TickCount64;
 				if (!isTaken && Environment.TickCount64 - accepted >= LineFollows.TotalMilliseconds)
 					return url;
