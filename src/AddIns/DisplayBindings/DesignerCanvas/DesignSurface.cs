@@ -2542,14 +2542,25 @@ public class DesignSurface : DesignerCanvas
 		ShowRaster(true);
 	}
 
+	/// <summary>Escape in the Toolbox, which usually has the focus, gives the tool up while the mouse rests on the canvas.</summary>
+	void OnToolChanged(object? sender, SharedToolboxItem item)
+	{
+		if (ChosenTool?.Invoke() != null) return;
+		SharedToolbox.Instance.SelectionChanged -= OnToolChanged;
+		if (Cursor == Cursors.Cross) Cursor = Cursors.Arrow;
+	}
+
 	void UpdateCursor(Point position)
 	{
 		if (!HasRender || dragPossible || gridGuideDragActive)
 			return;
 		if (ChosenTool?.Invoke() != null)
 		{
-			if (Cursor != Cursors.Cross)
+			if (Cursor != Cursors.Cross) {
 				Cursor = Cursors.Cross;
+				SharedToolbox.Instance.SelectionChanged -= OnToolChanged;
+				SharedToolbox.Instance.SelectionChanged += OnToolChanged;
+			}
 			return;
 		}
 		var designPoint = ToDesignPoint(position);

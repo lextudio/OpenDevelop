@@ -81,6 +81,10 @@ static class DesignerControlPainter
 	[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "PaintPortableClientAndFrame")]
 	static extern void PaintClientAndFrame(Control control, Graphics graphics, Rectangle clip);
 
+	/// <summary>The part of a control inside of its border, which is the place of its children.</summary>
+	[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_PortableClientBoundsInWindow")]
+	public static extern Rectangle ClientBounds(Control control);
+
 	/// <summary>Lets a control draw itself, as in the running program, without its children. In place of one whose code fails, Windows
 	/// Forms draws a red cross from the second time on.</summary>
 	public static void PaintItself(Control control, Graphics graphics, Rectangle bounds)

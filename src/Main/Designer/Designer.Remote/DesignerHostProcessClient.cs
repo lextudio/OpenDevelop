@@ -58,7 +58,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>The host's process id; 0 before it has connected, or when the starter does not know it.</summary>
 		public int ProcessId => connection?.ProcessId ?? 0;
-		public bool IsAlive => !disposing && connection is { HasExited: false };
+		/// <summary>Whether the host runs, as far as is known. The designers ask at every selection on the UI thread, so this does not ask the
+		/// system: on Windows that is a wait in which other messages, and a whole layout with them, can run.</summary>
+		public bool IsAlive => !disposing && connection is { Exited.IsCompleted: false };
 		/// <summary>Not null when the host needs the files that a request names.</summary>
 		protected IDesignerHostFiles? HostFiles => connection as IDesignerHostFiles;
 		public string ChildLog { get { lock (childLog) return childLog.ToString(); } }
@@ -314,6 +316,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				throw;
 			} catch (ConnectionLostException) {
 				// The host ended while it worked on this call. StreamJsonRpc only knows that "the connection was lost".
+				NoticeExit();
 				var log = ChildLog;
 				throw new IOException($"The designer host ended before it completed '{method}'."
 					+ (String.IsNullOrWhiteSpace(log) ? "" : Environment.NewLine + "Child log:" + Environment.NewLine + log));
@@ -324,11 +327,15 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				// surfaces to the user as "Cannot access a disposed object. Object name: 'JsonRpc'." -
 				// true, but useless: it names the wrong thing. Normalize it to the same
 				// "host is gone" shape as every other exit path, with the child's own log attached.
+				NoticeExit();
 				var log = ChildLog;
 				throw new IOException($"The designer host process is no longer running ('{method}' could not be sent)."
 					+ (String.IsNullOrWhiteSpace(log) ? "" : Environment.NewLine + "Child log:" + Environment.NewLine + log));
 			}
 		}
+
+		/// <summary>The channel can close a moment before the end of the host is announced; asking the system announces it.</summary>
+		void NoticeExit() => _ = connection?.HasExited;
 
 		/// <summary>Kills the child process tree.</summary>
 		public void TerminateHost()

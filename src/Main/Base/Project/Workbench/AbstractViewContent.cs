@@ -552,6 +552,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 		
 		/// <summary>
+		/// Gets if this view content is in the active window. In a split window that is true for both halves, so also while
+		/// the other one is the active view content.
+		/// </summary>
+		protected bool IsInActiveWindow {
+			get { return workbenchWindow != null && SD.Workbench.ActiveWorkbenchWindow == workbenchWindow; }
+		}
+
+		/// <summary>
 		/// Is raised when the value of the IsActiveViewContent property changes.
 		/// </summary>
 		protected event EventHandler IsActiveViewContentChanged {

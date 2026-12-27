@@ -18,6 +18,10 @@ public sealed class PropertyPadRowsTests
 		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.The_mark_of_a_read_only_row_takes_its_value_away");
 
 	[Fact]
+	public void Events_are_listed_only_while_they_show()
+		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.Events_are_listed_only_while_they_show");
+
+	[Fact]
 	public void The_place_stays_while_new_rows_get_their_height()
 		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.The_place_stays_while_new_rows_get_their_height");
 }
@@ -65,6 +69,43 @@ public sealed class PropertyPadRowsChildTests
 		Assert.True(PropertyItemCommands.ResetValue.CanExecute(row, row));
 		PropertyItemCommands.ResetValue.Execute(row, row);
 		Assert.Equal(1, tracks.Resets);
+	}
+
+	sealed class First { public event EventHandler? Closed { add { } remove { } } public event EventHandler? Activated { add { } remove { } } }
+	sealed class Second { public event EventHandler? Moved { add { } remove { } } }
+
+	[UIFact]
+	public void Events_are_listed_only_while_they_show()
+	{
+		OnlyInChild();
+		var grid = new PropertyGrid();
+		PropertyPadLook.Prepare(grid);
+		var list = new ItemsControl();
+		PropertyPadLook.PrepareEvents(grid, list);
+		var changes = 0;
+		((System.Collections.Specialized.INotifyCollectionChanged)list.Items).CollectionChanged += (_, _) => changes++;
+		string[] Shown() => list.Items.OfType<EventItem>().Select(item => item.Name).ToArray();
+
+		grid.SelectedObject = new First();
+		grid.SelectedObject = new Second();
+		grid.SelectedObject = new First();
+		Assert.Equal(2, grid.Events.Count);
+		Assert.Equal(0, changes);
+		Assert.Empty(Shown());
+
+		grid.ViewMode = PropertyGridMode.Events;
+		Assert.Equal(new[] { "Activated", "Closed" }, Shown());
+		grid.SelectedObject = new Second();
+		Assert.Equal(new[] { "Moved" }, Shown());
+		grid.SelectedObject = new First();
+		grid.Filter = "clo";
+		Assert.Equal(new[] { "Closed" }, Shown());
+		grid.Filter = "";
+		grid.IsCategorized = !grid.IsCategorized;
+		Assert.Equal(new[] { "Activated", "Closed" }, Shown());
+
+		grid.ViewMode = PropertyGridMode.Properties;
+		Assert.Empty(Shown());
 	}
 
 	[UIFact]

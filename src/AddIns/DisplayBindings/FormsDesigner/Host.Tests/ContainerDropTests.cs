@@ -54,6 +54,35 @@ public sealed class ContainerDropTests
 		Assert.Contains("drawn.Size = " + (visualBasic ? "New" : "new") + " System.Drawing.Size(140, 52)", text, StringComparison.Ordinal);
 	}
 
+	/// <summary>The border of a container is not a part of the place in which its controls lie. What is drawn stays under the mouse.</summary>
+	[Theory]
+	[InlineData("FixedSingle")]
+	[InlineData("Fixed3D")]
+	public async Task Drawn_InAContainerWithABorder_StaysWhereItIs(string border)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(visualBasic: false), timeout.Token)).Accepted);
+		await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = Forms + "Panel" }, "panel", 40, 30, cancellationToken: timeout.Token);
+		Assert.True((await client.SetPropertyAsync(1, "panel", "BorderStyle", border, timeout.Token)).Accepted);
+		var state = await client.AddElementAsync(1, "panel", new DesignerToolboxItemInfo { TypeName = "Button" }, "drawn", 25, 33,
+			new DesignerDropTarget { Size = [50, 20] }, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		var (panel, drawn) = (state.Components.Single(item => item.Name == "panel"), state.Components.Single(item => item.Name == "drawn"));
+		Assert.Equal((25, 33), (drawn.SurfaceX - panel.SurfaceX, drawn.SurfaceY - panel.SurfaceY));
+		// On Windows the place of the panel is said without its border.
+		var width = panel.SurfaceX > 40 ? 0 : border == "Fixed3D" ? 2 : 1;
+		Assert.Equal((25 - width, 33 - width), (drawn.X, drawn.Y));
+
+		// Into the form and back again.
+		state = await client.MoveToContainerAsync(1, ["drawn"], "Form1", 0, 0, cancellationToken: timeout.Token);
+		Assert.Equal((drawn.SurfaceX, drawn.SurfaceY), At(state));
+		state = await client.MoveToContainerAsync(1, ["drawn"], "panel", 0, 0, cancellationToken: timeout.Token);
+		Assert.Equal((drawn.SurfaceX, drawn.SurfaceY), At(state));
+		Assert.Equal((drawn.X, drawn.Y), (state.Components.Single(item => item.Name == "drawn").X, state.Components.Single(item => item.Name == "drawn").Y));
+		static (int, int) At(DesignerSessionState state) => state.Components.Single(item => item.Name == "drawn") is var item ? (item.SurfaceX, item.SurfaceY) : default;
+	}
+
 	[Fact]
 	public void Drop_KnowsTheContainersOfAnOlderHost()
 	{

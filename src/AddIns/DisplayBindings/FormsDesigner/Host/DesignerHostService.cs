@@ -2307,6 +2307,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 				control.Size = type == typeof(NumericUpDown) ? new Size(120, 20) : new Size(75, 23);
 			if (dropTarget?.Size is [> 0 and var width, > 0 and var height])
 				control.Size = new Size((int)Math.Round(width), (int)Math.Round(height));
+			if (dropTarget != null) {
+				// The mouse is measured from the corner of the container.
+				var origin = ClientOrigin(parent);
+				(x, y) = (x - origin.X, y - origin.Y);
+			}
 			if (dropTarget?.ConstrainToContainer == true) {
 				x = Math.Clamp(x, 0, Math.Max(0, parent.ClientSize.Width - control.Width));
 				y = Math.Clamp(y, 0, Math.Max(0, parent.ClientSize.Height - control.Height));
@@ -4994,10 +4999,22 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (control is ToolStripDropDown menu) return PortableDropDown.Location(menu, SurfaceLocation);
 #endif
 		var point = control.Location;
-		for (var parent = control.Parent; parent != null && parent != root; parent = parent.Parent)
+		for (var parent = control.Parent; parent != null; parent = parent.Parent) {
+			point.Offset(ClientOrigin(parent));
+			if (parent == root) break;
 			point.Offset(parent.Location);
+		}
 		return point;
 	}
+
+	/// <summary>Where the client area of a control, and so the place 0,0 of its children, begins, from what <see cref="SurfaceLocation"/> says:
+	/// inside of the border. On Windows that already is the client area.</summary>
+	static Point ClientOrigin(Control control)
+#if MICROSOFT_WINFORMS
+		=> Point.Empty;
+#else
+		=> DesignerControlPainter.ClientBounds(control).Location;
+#endif
 
 	/// <summary>For a TabControl: each tab HEADER's own rect (TabControl.GetTabRect(i), one per
 	/// TabPages[i] in order), in the same absolute surface basis SurfaceX/Y use - see
@@ -5274,12 +5291,29 @@ sealed partial class DesignerHostService : IDesignerChildService
 				child.DrawToBitmap(picture, place);
 				graphics.DrawImage(picture, place, place, GraphicsUnit.Pixel);
 			}
+			PaintFrame(child, graphics);
 			var client = child.PointToScreen(Point.Empty);
 			var window = parent.PointToScreen(child.Location);
 			graphics.TranslateTransform(client.X - window.X, client.Y - window.Y);
 			RedrawOverlapping(child, graphics);
 			graphics.Restore(state);
 		}
+	}
+
+	/// <summary>The border of a control whose window Windows alone draws: it is outside of the client area, and DrawToBitmap leaves that of a
+	/// child out. Where it is there already, the same lines are drawn again.</summary>
+	static void PaintFrame(Control control, Graphics graphics)
+	{
+		var style = control switch {
+			Panel panel => panel.BorderStyle,
+			PictureBox picture => picture.BorderStyle,
+			UserControl user => user.BorderStyle,
+			// Its other border is a thin one that it draws itself.
+			Label { BorderStyle: BorderStyle.FixedSingle } => BorderStyle.FixedSingle,
+			_ => BorderStyle.None
+		};
+		if (style == BorderStyle.FixedSingle) graphics.DrawRectangle(SystemPens.WindowFrame, 0, 0, control.Width - 1, control.Height - 1);
+		else if (style == BorderStyle.Fixed3D) ControlPaint.DrawBorder3D(graphics, new Rectangle(Point.Empty, control.Size), Border3DStyle.Sunken);
 	}
 
 	/// <summary>The size of the root's client area, which is what the surface shows: a Form's
@@ -5427,7 +5461,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		foreach (var child in DesignerControlPainter.BackToFront(parent)) {
 			var state = graphics.Save();
-			graphics.TranslateTransform(child.Left, child.Top);
+			var origin = ClientOrigin(parent);
+			graphics.TranslateTransform(origin.X + child.Left, origin.Y + child.Top);
 			// Nothing of a control shows outside of it. The clips of its parents stay in force.
 			graphics.SetClip(new Rectangle(0, 0, child.Width, child.Height), System.Drawing.Drawing2D.CombineMode.Intersect);
 			PaintControl(child, graphics);

@@ -47,7 +47,8 @@ public class DesignerHostStarterTests
 		public TimeSpan? ProcessorTime => Worked();
 		public int ReportedProcessId { get; init; }
 		public Stream Stream { get; private set; } = Stream.Null;
-		public bool HasExited => exited.Task.IsCompleted;
+		public int Asked;
+		public bool HasExited { get { Asked++; return exited.Task.IsCompleted; } }
 		public Task<int?> Exited => exited.Task;
 		public int Kills, Disposals;
 		/// <summary>Answers "session/flush" when set.</summary>
@@ -125,6 +126,10 @@ public class DesignerHostStarterTests
 		var ended = new TaskCompletionSource();
 		client.HostExited += (_, _) => { Interlocked.Increment(ref announced); ended.TrySetResult(); };
 		await client.StartAsync();
+		// The designers ask at every selection: not a question to the system.
+		starter.Asked = 0;
+		Assert.True(client.IsAlive);
+		Assert.Equal(0, starter.Asked);
 		starter.End(9);
 		await ended.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		await Task.Delay(100, TestContext.Current.CancellationToken);

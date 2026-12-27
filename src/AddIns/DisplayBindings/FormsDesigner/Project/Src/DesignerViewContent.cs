@@ -1671,10 +1671,10 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		/// <summary>A double click or Enter in the Toolbox, which all documents share.</summary>
+		/// <summary>A double click or Enter in the Toolbox, which all documents share. The source beside the design may be the active half.</summary>
 		void ToolboxItemInvoked(object sender, SharedToolboxItem item)
 		{
-			if (!IsActiveViewContent || remoteControl == null || item.Payload is not System.Drawing.Design.ToolboxItem tool) return;
+			if (!IsInActiveWindow || remoteControl is not { IsVisible: true } || item.Payload is not System.Drawing.Design.ToolboxItem tool) return;
 			SharedToolbox.Instance.ResetSelection();
 			remoteControl.AddItem(tool);
 		}

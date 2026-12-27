@@ -54,5 +54,13 @@ public sealed class DesignerCanvasToolChildTests
 		Assert.Same(pointer, toolbox.SelectedItem);
 		Assert.False(surface.DrawTool(new(10, 10), new(50, 50)));
 		Assert.Equal(2, placed.Count);
+
+		// Escape in the Toolbox, while the mouse rests on the canvas.
+		toolbox.Select(button);
+		typeof(DesignSurface).GetProperty(nameof(DesignSurface.HasRender))!.SetValue(surface, true);
+		typeof(DesignSurface).GetMethod("UpdateCursor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(surface, [new Point(20, 20)]);
+		Assert.Same(System.Windows.Input.Cursors.Cross, surface.Cursor);
+		toolbox.ResetSelection();
+		Assert.Same(System.Windows.Input.Cursors.Arrow, surface.Cursor);
 	}
 }

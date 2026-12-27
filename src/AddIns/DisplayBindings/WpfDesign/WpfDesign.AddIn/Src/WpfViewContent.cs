@@ -686,10 +686,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return File.Exists(dll) ? dll : path;
 		}
 
-		/// <summary>A double click or Enter in the Toolbox, which all documents share.</summary>
+		/// <summary>A double click or Enter in the Toolbox, which all documents share. The source beside the design may be the active half.</summary>
 		void OnToolboxItemInvoked(object? sender, SharedToolboxItem item)
 		{
-			if (!IsActiveViewContent || surfaceControl == null || item.Payload is not DesignerToolboxItemInfo info)
+			if (!IsInActiveWindow || surfaceControl is not { IsVisible: true } || item.Payload is not DesignerToolboxItemInfo info)
 				return;
 			SharedToolbox.Instance.ResetSelection();
 			surfaceControl.AddItem(info);

@@ -83,6 +83,7 @@ sealed partial class DesignerHostService
 		}
 		var moved = new List<(Control Control, string From, TableLayoutPanelCellPosition? Cell)>();
 		var origin = SurfaceLocation(parent);
+		origin.Offset(ClientOrigin(parent));
 		var sizes = controls.ToDictionary(control => control, control => control.Size);
 		using (var transaction = host.CreateTransaction("Move into " + parentId)) {
 			foreach (var control in controls) {

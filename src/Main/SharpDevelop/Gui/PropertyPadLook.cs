@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -10,6 +11,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -106,7 +108,8 @@ public static class PropertyPadLook
 	}
 
 	/// <summary>The Events view, for the items control of a grid whose template is applied: rows and headers like those of the
-	/// properties, and by category or by name as the buttons of the grid say.</summary>
+	/// properties, and by category or by name as the buttons of the grid say. The grid gives every selected object's events to the control one by
+	/// one, also while the properties show, and each one arranges a grouped list again. So the control has them only while they show, and all at once.</summary>
 	public static void PrepareEvents(PropertyGrid grid, ItemsControl events)
 	{
 		var row = (DataTemplate)grid.FindResource("EventRow");
@@ -132,22 +135,42 @@ public static class PropertyPadLook
 		events.AddHandler(Binding.SourceUpdatedEvent, new EventHandler<DataTransferEventArgs>((_, e) => {
 			if (e.OriginalSource is TextBox { DataContext: EventItem { HasError: true } }) PropertyPadRefusal.HandlerName();
 		}));
-		void Arrange()
+		var isFilled = false;
+		void Fill()
 		{
-			const string category = nameof(EventItem.Descriptor) + "." + nameof(PropertyGridEventDescriptor.Descriptor) + "." + nameof(EventDescriptor.Category);
-			using (events.Items.DeferRefresh()) {
-				events.Items.GroupDescriptions.Clear();
-				events.Items.SortDescriptions.Clear();
-				if (grid.IsCategorized) {
-					events.Items.GroupDescriptions.Add(new PropertyGroupDescription(category));
-					events.Items.SortDescriptions.Add(new SortDescription(category, ListSortDirection.Ascending));
-				}
-				events.Items.SortDescriptions.Add(new SortDescription(nameof(EventItem.DisplayName), ListSortDirection.Ascending));
+			if (isFilled) return;
+			if (grid.ViewMode != PropertyGridMode.Events) {
+				events.ItemsSource = null;
+				return;
 			}
+			isFilled = true;
+			const string category = nameof(EventItem.Descriptor) + "." + nameof(PropertyGridEventDescriptor.Descriptor) + "." + nameof(EventDescriptor.Category);
+			var view = new ListCollectionView(grid.Events.Cast<EventItem>().ToList());
+			using (view.DeferRefresh()) {
+				if (grid.IsCategorized) {
+					view.GroupDescriptions.Add(new PropertyGroupDescription(category));
+					view.SortDescriptions.Add(new SortDescription(category, ListSortDirection.Ascending));
+				}
+				view.SortDescriptions.Add(new SortDescription(nameof(EventItem.DisplayName), ListSortDirection.Ascending));
+			}
+			events.ItemsSource = view;
 		}
-		// The grid lives as long as the pad.
-		DependencyPropertyDescriptor.FromProperty(PropertyGrid.IsCategorizedProperty, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Arrange());
-		Arrange();
+		void Refill()
+		{
+			isFilled = false;
+			Fill();
+		}
+		// The grid lives as long as the pad. What finds a row right after a change needs the new list at once.
+		foreach (var property in new[] { PropertyGrid.IsCategorizedProperty, PropertyGrid.ViewModeProperty, PropertyGrid.FilterProperty })
+			DependencyPropertyDescriptor.FromProperty(property, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Refill());
+		grid.SelectedObjectChanged += (_, _) => Refill();
+		// Any other change, when it is complete.
+		((INotifyCollectionChanged)grid.Events).CollectionChanged += (_, _) => {
+			if (!isFilled) return;
+			isFilled = false;
+			grid.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, Fill);
+		};
+		Fill();
 	}
 
 	/// <summary>Gives the boxes and buttons of an editor, whichever designer made it, one height, a border that always shows and the colors of the theme.</summary>
