@@ -46,6 +46,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			extraTail = Math.Max(0, ToOffset(document, span.End) - caretOffset - windowTail);
 		}
 
+		/// <summary>The name in an attribute of XAML or XML that the item writes with its quotes (Content="$0"), else null.</summary>
+		public string? AttributeName {
+			get {
+				int equals = item.InsertionText.IndexOf('=');
+				return equals > 0 && equals + 1 < item.InsertionText.Length && item.InsertionText[equals + 1] is '"' or '\''
+					&& item.InsertionText.AsSpan(0, equals).IndexOfAnyExcept(nameCharacters) < 0 ? item.InsertionText.Substring(0, equals) : null;
+			}
+		}
+
+		static readonly System.Buffers.SearchValues<char> nameCharacters
+			= System.Buffers.SearchValues.Create("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:");
+
 		/// <summary>Inserts only the text the list came with; see <see cref="LanguageServiceCompletionItemList.ForOtherDocument"/>.</summary>
 		public bool InsertsPlainText { get; set; }
 
@@ -124,7 +136,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			using (document.OpenUndoGroup()) {
 				start += ApplyAdditionalEdits(document, resolved, start, end);
 				end = Math.Min(document.TextLength, start + (end - before.Length));
-				context.EndOffset = Insert(context.Editor, document, item, start, end, takesCaret: true);
+				// Who types = or a space types the quotes too: only Tab, Enter and the mouse take them from the item.
+				var written = context.CompletionChar is not ('\0' or '\t' or '\r' or '\n') && AttributeName is { } name ? new CompletionItem(item.DisplayText, name) : item;
+				context.EndOffset = Insert(context.Editor, document, written, start, end, takesCaret: true);
 			}
 			// Selecting the item has usually fetched it already. A fast typist gets the plain text now and the rest a moment later.
 			if (item == this.item && item.ResolveId != null && CanResolve)

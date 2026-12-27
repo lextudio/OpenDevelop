@@ -68,6 +68,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 while (start > 0 && IsWordCharacter(document.GetCharAt(start - 1)))
                     start--;
             }
+            list.document = document;
+            list.wordStart = start;
             list.PreselectionLength = caretOffset - start;
             list.PostselectionLength = end - caretOffset;
             foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
@@ -75,6 +77,34 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             if (list.PreselectionLength > 0)
                 list.SuggestedItem = null; // the window selects the best match for the typed word
             return list;
+        }
+
+        IDocument document;
+        int wordStart;
+        string[] attributeNames;
+
+        /// <summary>
+        /// A key in the name of an attribute: the dot of Canvas.Left and the colon of x:Name belong to the name and take no
+        /// entry, and without a typed word no key but a letter does, so that the end of a tag can be typed.
+        /// </summary>
+        public override CompletionItemListKeyResult ProcessInput(char key)
+        {
+            if (document != null && !IsWordCharacter(key)) {
+                attributeNames ??= Items.OfType<LanguageServerCompletionItem>().Where(item => item.AttributeName != null).Select(item => item.Text).ToArray();
+                if (attributeNames.Length > 0) {
+                    int end = wordStart;
+                    while (end < document.TextLength && (IsWordCharacter(document.GetCharAt(end)) || document.GetCharAt(end) is '.' or ':' or '-'))
+                        end++;
+                    if (end == wordStart)
+                        return CompletionItemListKeyResult.Cancel;
+                    if (key is '.' or ':') {
+                        string longer = document.GetText(wordStart, end - wordStart) + key;
+                        return attributeNames.Any(name => name.StartsWith(longer, StringComparison.OrdinalIgnoreCase))
+                            ? CompletionItemListKeyResult.NormalKey : CompletionItemListKeyResult.Cancel;
+                    }
+                }
+            }
+            return base.ProcessInput(key);
         }
 
         static bool IsWordCharacter(char c) => char.IsLetterOrDigit(c) || c == '_';
