@@ -27,7 +27,8 @@ Keep this file concise and operational. Read the referenced technote only when t
   SDK path into another SDK environment. Mixing roots can create false `MSB4018`/`MSB4216` task-host
   and asset-cache failures.
   The one exception is a C++ project (`.vcxproj`, Windows only): it is evaluated with the targets of the C++ build
-  tools and built with their own `MSBuild.exe`, both found with `vswhere`, not with the SDK of Options.
+  tools and built with their own `MSBuild.exe`, both found with `vswhere`, not with the SDK of Options. The projects
+  that reference one, directly or through others, are built with that `MSBuild.exe` too.
 - **Never use Homebrew's .NET SDK** (`/opt/homebrew/bin/dotnet` or its Cellar root) for this
   repository, including nested submodules. Invoke the selected SDK's own absolute `dotnet` path;
   when the fixed host SDK is the selected fallback on this macOS machine, that is
