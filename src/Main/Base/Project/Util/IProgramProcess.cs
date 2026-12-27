@@ -16,6 +16,10 @@ public interface IProgramProcessStarter
 {
 	/// <summary>Starts a program. Throws what <see cref="System.Diagnostics.Process.Start()"/> throws when it cannot be started.</summary>
 	IProgramProcess Start(ProgramProcessStart start);
+
+	/// <summary>Whether it starts the program that it is given, as a process of its own. False when something in the IDE's process does the work
+	/// instead, such as the smaller git of the web version.</summary>
+	bool StartsProcesses => false;
 }
 
 /// <summary>A program that was started. The members may be called from any thread.</summary>

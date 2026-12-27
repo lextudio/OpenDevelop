@@ -96,6 +96,7 @@ if ([string]::IsNullOrWhiteSpace($sdkVersion)) { throw 'global.json does not pin
 $closureCommit = ''
 $libGhosttyVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'LibGhosttyNetVersion'
 $embeddedGitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'EmbeddedGitVersion'
+$androidGitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'AndroidGitVersion'
 # The AvalonEdit and AvalonDock forks, which used to be submodules here, publish to the same GitHub
 # Packages endpoint from their own workflows; their versions are the central pins.
 $forkPackages = @(
@@ -164,10 +165,11 @@ $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_;
     [pscustomobject]@{ Id = 'OpenAvalon.Templates'; Version = $openAvalonTemplateVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LeXtudio.EmbeddedGit'; Version = $embeddedGitVersion; Closure = '' } +
+    [pscustomobject]@{ Id = 'LeXtudio.AndroidGit'; Version = $androidGitVersion; Closure = '' } +
     @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages + $nodeSdkPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; LeXtudio.EmbeddedGit $embeddedGitVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
+Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; LeXtudio.EmbeddedGit $embeddedGitVersion; LeXtudio.AndroidGit $androidGitVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0

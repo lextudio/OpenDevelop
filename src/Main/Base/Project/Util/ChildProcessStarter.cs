@@ -19,6 +19,8 @@ public sealed class ChildProcessStarter : IProgramProcessStarter
 
 	ChildProcessStarter() { }
 
+	public bool StartsProcesses => true;
+
 	/// <summary>What starts the IDE's programs: the registered service, or <see cref="Instance"/>.</summary>
 	public static IProgramProcessStarter Current => SD.GetService<IProgramProcessStarter>() ?? Instance;
 

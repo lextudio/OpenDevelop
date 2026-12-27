@@ -33,7 +33,7 @@ build() {
 	"$dotnet" build "$@" -c Release -v:q -nologo "-clp:ErrorsOnly;NoSummary"
 }
 
-echo "The program that stands for dotnet and git"
+echo "The program that stands for dotnet"
 mkdir -p obj/native/arm64-v8a
 # 16384: devices with pages of 16 KB refuse anything smaller.
 "$clang" -O2 -s -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -o obj/native/arm64-v8a/libdotnet.so Native/dotnet.c
@@ -56,7 +56,9 @@ mkdir -p "$files/ide/$xaml"
 for library in LanguageServer Workspace Xaml; do cp "$ide_source/$xaml/WinUiXaml.$library.dll" "$files/ide/$xaml/"; done
 build Ide/OpenDevelop.Android.Ide.csproj "-p:IdeFolder=$files/ide/"
 cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
-cp Ide/bin/Release/net11.0/LeXtudio.EmbeddedGit.dll "$files/ide/"
+# git's scripts; the launcher adds links to its programs.
+rm -rf "$files/git"
+cp -R Ide/bin/Release/net11.0/git "$files/git"
 # The console of the programs that the user runs: the one of the web version, as Android's own has no colors, positions and keys.
 build "$launchers/Browser/Runtime/Console/System.Console.csproj"
 mkdir -p "$files/program"

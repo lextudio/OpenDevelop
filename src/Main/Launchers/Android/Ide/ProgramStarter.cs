@@ -12,6 +12,8 @@ namespace OpenDevelop.Launchers.Android.Ide;
 /// </summary>
 sealed class ProgramStarter(ITerminalProcessStarter terminals) : IProgramProcessStarter
 {
+	public bool StartsProcesses => true;
+
 	public IProgramProcess Start(ProgramProcessStart start)
 	{
 		if (start.Arguments is [var adapter, ..] && Path.GetFileName(adapter) == "SharpDbg.Cli.dll")

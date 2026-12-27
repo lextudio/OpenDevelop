@@ -19,7 +19,12 @@ public sealed class IdeLauncher
 		IdeFiles.ResolveFromIde();
 		foreach (string library in new[] { "libghostty-vt.so", "libmuxer-pty.so" })
 			IdeFiles.LinkToPackage("ide/AddIns/Misc/Terminal/" + library, library);
-		IdeFiles.LinkToPackage("git/git", "libdotnet.so");
+		foreach (var (name, program) in new[] {
+			("git", "libgit.so"), ("git-upload-pack", "libgit.so"), ("git-receive-pack", "libgit.so"), ("git-upload-archive", "libgit.so"),
+			("git-remote-http", "libgit-remote-http.so"), ("git-remote-https", "libgit-remote-http.so"),
+			("git-sh-i18n--envsubst", "libgit-sh-i18n--envsubst.so"), ("git-credential-opendevelop", "libdotnet.so"),
+		})
+			IdeFiles.LinkToPackage("git/" + name, program);
 		if (IdeFiles.HasSdk) {
 			IdeFiles.LinkToPackage("dotnet/dotnet", "libdotnet.so");
 			foreach (string library in new[] { "libmscordbi.so", "libmscordaccore.so" })

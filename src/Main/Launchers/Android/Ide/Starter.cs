@@ -42,7 +42,7 @@ public static class Starter
 		Environment.SetEnvironmentVariable("OD_TEST_SOCKET", TestHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_BELL", WorkerBell.Listen(files, startWorker));
 		IdeStart.Prepare(ide, launcher);
-		Environment.SetEnvironmentVariable("OD_GIT_SOCKET", GitPrograms.Listen(files, Path.Combine(files, "git")));
+		GitPrograms.Prepare(files);
 		PackageSignatures.Prepare(files);
 		DebugSession.Prepare(files);
 		ProgramScreen.Prepare(showIde, showProgram, closeProgram);

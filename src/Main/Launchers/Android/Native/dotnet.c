@@ -1,7 +1,7 @@
 // The `dotnet` program that the IDE starts on Android. An application may only run files that were installed with its package, so this
 // small program is one of them (libdotnet.so). It hands its folder, arguments and environment to the build process, or for `exec` to the
 // design host's or the tests', and copies back what that writes. The protocol is described in Shared/Ide/WorkerProtocol.cs.
-// By the name `git` this program is git, whose work the IDE's process does.
+// By the name `git-credential-opendevelop` this program is a credential helper of git, which asks the IDE for its sign-in.
 // Only the build process always runs. For another one this program asks the IDE at the socket OD_BELL to start it.
 // The tests' process first says that it takes the work. While it is busy the others wait; when it ends without having said so, they try the next one.
 // `run` is three of these: build the project, ask it for its program, and run that.
@@ -19,7 +19,7 @@
 #endif
 
 #define BUILD_SOCKET "OD_BUILD_SOCKET"
-#define GIT_SOCKET "OD_GIT_SOCKET"
+#define CREDENTIAL_SOCKET "OD_CREDENTIAL_SOCKET"
 #define TEST_SOCKET "OD_TEST_SOCKET"
 
 enum { FAILED = 134, EXIT_CODE = 3 };
@@ -94,7 +94,7 @@ static struct sockaddr_un address_of(const char *path)
 {
 	struct sockaddr_un address = { .sun_family = AF_UNIX };
 	if (!path || strlen(path) >= sizeof address.sun_path) {
-		fprintf(stderr, "dotnet: the variable with the socket's path (OD_BUILD_SOCKET, OD_DESIGN_SOCKET, OD_PROGRAM_SOCKET, OD_TEST_SOCKET, OD_GIT_SOCKET or OD_BELL) is not set\n");
+		fprintf(stderr, "dotnet: the variable with the socket's path (OD_BUILD_SOCKET, OD_DESIGN_SOCKET, OD_PROGRAM_SOCKET, OD_TEST_SOCKET, OD_CREDENTIAL_SOCKET or OD_BELL) is not set\n");
 		exit(FAILED);
 	}
 	strcpy(address.sun_path, path);
@@ -116,7 +116,7 @@ static void ring(const char *path)
 static int connect_to(const char *variable)
 {
 	struct sockaddr_un address = address_of(getenv(variable));
-	int is_test = strcmp(variable, TEST_SOCKET) == 0, runs = strcmp(variable, BUILD_SOCKET) == 0 || strcmp(variable, GIT_SOCKET) == 0;
+	int is_test = strcmp(variable, TEST_SOCKET) == 0, runs = strcmp(variable, BUILD_SOCKET) == 0 || strcmp(variable, CREDENTIAL_SOCKET) == 0;
 	for (int i = 0; i < 100; i++) { // the process may just be starting
 		int s = connect_once(&address);
 		if (s >= 0) {
@@ -241,13 +241,8 @@ static int run(int count, char **arguments)
 int main(int argc, char **argv)
 {
 	const char *slash = strrchr(argv[0], '/');
-	if (strcmp(slash ? slash + 1 : argv[0], "git") == 0) {
-		if (isatty(STDOUT_FILENO))
-			setenv("OD_TERMINAL", "1", 1);
-		else
-			unsetenv("OD_TERMINAL");
-		return work_at(GIT_SOCKET, argc - 1, argv + 1, NULL, 0);
-	}
+	if (strcmp(slash ? slash + 1 : argv[0], "git-credential-opendevelop") == 0) // git also wants to store and erase, which the IDE does itself.
+		return argc > 1 && strcmp(argv[1], "get") == 0 ? work_at(CREDENTIAL_SOCKET, argc - 1, argv + 1, NULL, 0) : 0;
 	char pid[16];
 	snprintf(pid, sizeof pid, "%d", getpid());
 	setenv("OD_DOTNET_PID", pid, 1); // the process that the IDE knows

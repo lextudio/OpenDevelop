@@ -11,7 +11,7 @@
     <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/Ide/*.cs;../../Shared/Git/*.cs" />
+    <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/Ide/*.cs" />
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
     <Reference Include="$(IdeFolder)LibreWinForms.Platform.dll" Private="false" />
@@ -20,13 +20,16 @@
     <Reference Include="$(IdeFolder)AddIns/VersionControl/GitHub/GitHubAddIn.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <!-- git. build.sh takes its assembly from here into the IDE's folder; the native library is in the package. -->
-    <PackageReference Include="LeXtudio.EmbeddedGit" ExcludeAssets="native;build;buildTransitive" GeneratePathProperty="true" />
+    <!-- git's scripts and licenses, which build.sh takes from here. Its programs are in the package. -->
+    <PackageReference Include="LeXtudio.AndroidGit" ExcludeAssets="all" GeneratePathProperty="true" />
     <!-- The Terminal add-in's copy is loaded; the tablet's native libraries are in the package. -->
     <PackageReference Include="LibGhostty.Net" ExcludeAssets="runtime;native;build;buildTransitive" />
   </ItemGroup>
   <Target Name="CopyGit" AfterTargets="Build">
-    <Copy SourceFiles="$(PkgLeXtudio_EmbeddedGit)/lib/net10.0/LeXtudio.EmbeddedGit.dll" DestinationFolder="$(OutputPath)" />
+    <ItemGroup>
+      <GitFile Include="$(PkgLeXtudio_AndroidGit)/git-core/*;$(PkgLeXtudio_AndroidGit)/licenses/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GitFile)" DestinationFolder="$(OutputPath)git/" />
   </Target>
   <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.sh." />

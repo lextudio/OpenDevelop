@@ -124,10 +124,10 @@ namespace ICSharpCode.GitAddIn
 		public static string FindGit() => GitExecutable.Find(AddInOptions.PathToGit);
 		
 		/// <summary>
-		/// Whether git is the user's own program. A host without processes can bring a smaller one, which has no tags, no stash
+		/// Whether git is a program. A host without processes can bring a smaller one, which has no tags, no stash
 		/// and not the output formats that the Git Workbench reads: enough for the commands of <see cref="GitGuiWrapper"/>.
 		/// </summary>
-		public static bool IsComplete => ChildProcessStarter.Current is ChildProcessStarter;
+		public static bool IsComplete => ChildProcessStarter.Current.StartsProcesses;
 		
 		/*
 		/// <summary>

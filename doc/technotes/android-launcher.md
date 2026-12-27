@@ -47,11 +47,11 @@ Android lets an application start only programs that were installed with its pac
   the process of `ProgramService` runs one program that was built (`dotnet Program.dll`), and that of `TestService` the tests
   of one project. Killing `dotnet` cancels the work. Only the build's process always runs. An idle one takes about 100 MB, so `dotnet` asks the IDE to start
   the others (`OD_BELL`, `Ide/WorkerBell.cs`), and they end with their work.
-- **`git`.** `files/app/git/git`, first on the PATH, is another link to `libdotnet.so`. Its work is done by a thread of the IDE's process
-  (`Ide/GitPrograms.cs`, `../Shared/Git/GitCommands.cs`) with libgit2 of the package `LeXtudio.EmbeddedGit`: <https://github.com/lextudio/embedded-git>
-  says what it can do. Commands run one after the other. It is not `Git.IsComplete`, so the Git Workbench and Git Changes only say that they need the
-  full git, and the commands of the Projects pad show git's own output, as in the web version. Commit asks for a message and takes all changes.
-  GitHub gets the token of the GitHub add-in's sign-in. Other servers are asked without one.
+- **`git`** is git itself: the package `LeXtudio.AndroidGit` (<https://github.com/lextudio/android-git>) has it as programs that Android installs, and
+  `files/app/git`, first on the PATH, has links to them beside git's scripts. `Ide/GitPrograms.cs` sets the variables that it needs, such as the file with
+  the system's certificates. Everything of the Git add-in works as on a desktop. For GitHub it gets the token of the GitHub add-in's sign-in from a credential helper
+  `git-credential-opendevelop`, one more link to `libdotnet.so`, which asks the IDE at the socket `OD_CREDENTIAL_SOCKET`. For other servers it asks in the terminal.
+  A hook runs if it is a script for a shell: a change to git gives it to the system's shell, as Android does not let the application start it.
 - **Secrets**, such as that sign-in, are files in `files/config/secrets`, encrypted with a key that Android keeps (`Secrets.cs`, `Ide/SecretStore.cs`).
   The IDE knows only `ISecretStore`, for which `SystemSecretStore` uses the stores of the other systems.
 - **Programs that were built.** Run Without Debugging shows them in the Terminal pad (`Ide/ProgramStarter.cs`); `dotnet Program.dll` in a terminal does
@@ -122,7 +122,8 @@ Android lets an application start only programs that were installed with its pac
   thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
   they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
 - A debugged WPF program that the user leaves while it is stopped, or whose main thread waits for another stopped thread, can still be ended by Android.
-- Git has no rebase, stash, tag, hooks, Git LFS and SSH. The GitHub App of the add-in may only read, so a push is refused; nothing else can sign in.
+- Git has no Git LFS, no SSH, no editor, and no hooks that are not for a shell.
+  The user has to set a name and an address in a terminal before the first commit, as git says then.
 - No F# projects, no other language servers, no other design hosts.
   `build.sh` leaves out the add-ins for them, and `hide-unsupported.ps1` the menu entries, pads, options (`hidden-entries.txt`) and templates that cannot
   work. What starts to work has to be taken out of these lists. Disassembly is hidden because its library does not exist for Android; Registers work.
@@ -140,8 +141,8 @@ programs that are built, run and debugged. Nothing has been tried on a real tabl
 
 - **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs SharpDbg 1.0.0-lextudio.52106026992.1 or later,
   which is pinned.
-- **Git.** Checked: clone with submodules, also from the GitHub add-in's window, status, diff, commit, log, blame, fetch, stopping a clone. Not tried:
-  a sign-in at GitHub, and with it private repositories and a push.
+- **Git.** Checked: `tests/device.sh` of the package's repository in the terminal, a clone from the GitHub add-in's window, and the Git Workbench and Git Changes
+  with a diff and a commit. Not tried: a sign-in at GitHub, and with it private repositories and a push.
 - **Unit tests.** Checked with xUnit.net v3 3.2.2 and MSTest 4.0.2. Not tried: NUnit, and tests that use WPF or Windows Forms.
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
