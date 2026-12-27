@@ -41,7 +41,12 @@
     <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_MapleMonoCN)/fonts/MapleMonoCN/MapleMono-CN-Regular.ttf" />
     <!-- The engine of the Terminal pad is native code, which only the page's own build can link into its runtime. -->
     <PackageReference Include="LibGhostty.Net" />
+    <!-- `git`, a program of its own for git/worker.js. -->
+    <PackageReference Include="LeXtudio.EmbeddedGit" GeneratePathProperty="true" ExcludeAssets="all" />
   </ItemGroup>
+  <Target Name="CopyGit" AfterTargets="Publish">
+    <Copy SourceFiles="$(PkgLeXtudio_EmbeddedGit)/browser/program.js;$(PkgLeXtudio_EmbeddedGit)/browser/program.wasm" DestinationFolder="$(PublishDir)wwwroot/git" />
+  </Target>
   <!-- The IDE's assemblies come later and use anything, so every assembly stays whole. -->
   <Target Name="KeepEverything" AfterTargets="_ComputeManagedAssemblyToLink">
     <ItemGroup>

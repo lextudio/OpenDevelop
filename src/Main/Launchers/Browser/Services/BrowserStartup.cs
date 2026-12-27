@@ -59,6 +59,7 @@ public static partial class BrowserStartup
 				DialogKeys.Connect();
 				session.Start();
 				TestActions.ConnectIfWanted();
+				_ = OpenRepository.Start();
 				log("workbench shown");
 			} catch (Exception e) {
 				log("start failed: " + e);
@@ -70,6 +71,7 @@ public static partial class BrowserStartup
 
 	static void Register(IServiceContainer services)
 	{
+		Dotnet.InstallGit();
 		services.AddService(typeof(IProgramProcessStarter), new ProgramStarter());
 		services.AddService(typeof(ITerminalProcessStarter), new TerminalStarter());
 		services.AddService(typeof(IExtensionProcessStarter), new ExtensionHosts());

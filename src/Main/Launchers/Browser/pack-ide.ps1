@@ -11,7 +11,7 @@ param([Parameter(Mandatory)][string]$Output, [string]$Configuration = 'Debug', [
 $designHost = 'AddIns/DisplayBindings/WpfDesign/Host'
 $leftOut = @(
     # They run other programs.
-    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/VersionControl', 'bin/Tools'
+    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'bin/Tools'
     'AddIns/BackendBindings/CSharpBinding/Interactive'
     # Their designers' hosts do not run in a page: forms open as text.
     'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/FormsDesigner'

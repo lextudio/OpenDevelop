@@ -115,6 +115,7 @@ try { $packageRoot = "$(& $dotnet nuget locals global-packages --list)".Split('g
 # The assemblies in the runtimes, those in the IDE's folder, and the fonts. The SDK has notices of its own.
 $inRuntimes, $names = [Collections.Generic.HashSet[string]]::new(), [Collections.Generic.HashSet[string]]::new()
 foreach ($file in [IO.Directory]::GetFiles($Site, '*', [IO.SearchOption]::AllDirectories)) {
+    if ($file.StartsWith([IO.Path]::Combine($Site, 'git', ''), 'Ordinal')) { continue }  # Not an assembly: git of LeXtudio.EmbeddedGit.
     $name = [IO.Path]::GetFileName($file)
     # A runtime's assembly: Name.<fingerprint>.wasm. dotnet.native.wasm is the runtime itself.
     if ($name -clike '*.wasm' -and $name -cnotlike 'dotnet.native.*') { [void]$inRuntimes.Add(($name -creplace '(\.[a-z0-9]{10})?\.wasm$', '.dll')) }

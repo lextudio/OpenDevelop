@@ -6,6 +6,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- The lextudio GitHub Packages build contains native assets for every supported Terminal RID. -->
     <LibGhosttyNetVersion>1.2.0</LibGhosttyNetVersion>
+    <EmbeddedGitVersion>0.1.0</EmbeddedGitVersion>
     <!-- lextudio's SharpDbg build: the DAP adapter and its whole dependency closure, published by
          the sharpdbg repository's own workflow (publish-opendevelop-packages.yml). The debugger add-in used
          to build that project from source on every build; it now restores this package and copies the
@@ -103,6 +104,8 @@
     <PackageVersion Include="OpenDevelop.Node.Sdk" Version="$(OpenDevelopNodeSdkVersion)" Condition="'$(OpenDevelopNodeSdkVersion)' != ''" />
     <!-- Published by the lextudio/libghostty-net fork to GitHub Packages. -->
     <PackageVersion Include="LibGhostty.Net" Version="$(LibGhosttyNetVersion)" />
+    <!-- Published by lextudio/embedded-git to GitHub Packages. -->
+    <PackageVersion Include="LeXtudio.EmbeddedGit" Version="$(EmbeddedGitVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />
     <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.22" />
     <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.5" />

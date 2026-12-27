@@ -22,6 +22,14 @@ const english = {
 	adapter: 'The browser gives OpenDevelop no graphics adapter. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver.',
 	drawing: 'This browser does not show what OpenDevelop draws. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver. If you start anyway, the page may stay empty.',
 	anyway: 'Start anyway',
+	signIn: {
+		question: name => `${name} is private, does not exist, or takes changes only from its owners. Sign in at GitHub?`, start: 'Sign in', cancel: 'Cancel',
+		waiting: 'Sign in at GitHub in the other window.', again: 'Open it again',
+	},
+	clone: {
+		title: name => `Cloning ${name}`, connecting: 'Connecting to GitHub…', cancel: 'Cancel', close: 'Close',
+		receive: 'receiving objects', resolve: 'resolving deltas', files: 'writing files', failed: name => `${name} was not cloned`,
+	},
 	deviceLost: 'The browser does not keep the graphics device with which OpenDevelop draws. Restart the browser or update the graphics driver, and try again. What was open is open again then, also text that was not saved.',
 };
 
@@ -47,6 +55,14 @@ const simplified = {
 	adapter: '浏览器没有为 OpenDevelop 提供图形适配器。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。',
 	drawing: '此浏览器无法显示 OpenDevelop 绘制的内容。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。如果仍要启动，页面可能一直是空白的。',
 	anyway: '仍要启动',
+	signIn: {
+		question: name => `${name} 是私有仓库、不存在，或者只接受所有者的更改。要登录 GitHub 吗？`, start: '登录', cancel: '取消',
+		waiting: '请在另一个窗口中登录 GitHub。', again: '重新打开',
+	},
+	clone: {
+		title: name => `正在克隆 ${name}`, connecting: '正在连接 GitHub…', cancel: '取消', close: '关闭',
+		receive: '正在接收对象', resolve: '正在处理增量', files: '正在写入文件', failed: name => `未能克隆 ${name}`,
+	},
 	deviceLost: '浏览器无法保持 OpenDevelop 绘图所用的图形设备。请重启浏览器或更新显卡驱动程序，然后重试。之前打开的内容会重新打开，包括未保存的文字。',
 };
 
@@ -72,6 +88,14 @@ const traditional = {
 	adapter: '瀏覽器沒有為 OpenDevelop 提供圖形介面卡。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。',
 	drawing: '此瀏覽器無法顯示 OpenDevelop 繪製的內容。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。如果仍要啟動，頁面可能一直是空白的。',
 	anyway: '仍要啟動',
+	signIn: {
+		question: name => `${name} 是私人存放庫、不存在，或者只接受擁有者的變更。要登入 GitHub 嗎？`, start: '登入', cancel: '取消',
+		waiting: '請在另一個視窗中登入 GitHub。', again: '重新開啟',
+	},
+	clone: {
+		title: name => `正在複製 ${name}`, connecting: '正在連線到 GitHub…', cancel: '取消', close: '關閉',
+		receive: '正在接收物件', resolve: '正在處理差異', files: '正在寫入檔案', failed: name => `無法複製 ${name}`,
+	},
 	deviceLost: '瀏覽器無法保持 OpenDevelop 繪圖所用的圖形裝置。請重新啟動瀏覽器或更新顯示卡驅動程式，然後重試。之前開啟的內容會重新開啟，包括未儲存的文字。',
 };
 

@@ -497,6 +497,11 @@ export const folders = {
 	watch(receive) {
 		reportChanges = receive;
 	},
+	/** What something else than the IDE has changed in the page: pairs of a WatcherChangeTypes and a path. */
+	report(changes) {
+		if (changes.length > 0)
+			reportChanges?.(changes.map(change => change.join('\t')).join('\n'));
+	},
 	/** The path in the page of a file on the disk, or null when it is in none of the folders. */
 	async find(handle) {
 		for (const mount of mounts) {

@@ -186,6 +186,8 @@ sealed class Terminal : ITerminalProcess
 	/// <summary>Runs `dotnet` in this terminal.</summary>
 	public Task<int> Run(params string[] arguments) => Run(new DotnetRun { Folder = Folder, Arguments = arguments });
 
+	public Task<int> RunGit(string[] arguments) => Run(new DotnetRun { IsGit = true, Folder = Folder, Arguments = arguments, IsForScreen = Redirection == null });
+
 	async Task<int> Run(DotnetRun run)
 	{
 		run.Environment = [.. run.Environment, .. Environment.Select(variable => $"{variable.Key}={variable.Value}"), $"{SizeVariable}={Columns}x{rows}"];

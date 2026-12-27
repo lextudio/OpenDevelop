@@ -46,14 +46,20 @@ static class WorkFolders
 			? solution.Projects.Select(project => (string)project.Directory).Prepend(solution.Directory).Distinct().SelectMany(Usable)
 			: [];
 
-	/// <summary>A folder of the computer or a sample as a whole, as its projects may use each other.</summary>
+	/// <summary>A folder of the computer, a sample or a repository as a whole, as its projects may use each other.</summary>
 	static string WholeFolder(string folder)
 	{
 		foreach (string top in (string[])["/folders/", Samples + "/"]) {
 			if (folder.StartsWith(top, StringComparison.Ordinal))
 				return top + folder[top.Length..].Split('/')[0];
 		}
-		return folder;
+		// The outermost repository: a project may use one of a submodule.
+		string whole = folder;
+		for (string? at = folder; at != null; at = Path.GetDirectoryName(at)) {
+			if (!shared.Contains(at) && Path.Exists(Path.Combine(at, ".git")))
+				whole = at;
+		}
+		return whole;
 	}
 
 	/// <summary>The nearest folder with a project, or the folder itself.</summary>

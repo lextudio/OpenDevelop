@@ -141,8 +141,8 @@ export async function lookForUpdate() {
 		return;
 	let latest;
 	try {
-		const response = await fetch(location.pathname, { cache: 'no-cache' });
-		latest = response.ok && (await response.text()).match(/<base href="(v-[0-9a-f]+)\/">/)?.[1];
+		const response = await fetch('/', { cache: 'no-cache' });
+		latest = response.ok && (await response.text()).match(/<base href="\/(v-[0-9a-f]+)\/">/)?.[1];
 	} catch {
 		return; // Offline.
 	}

@@ -44,6 +44,14 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 #notices > div { margin: 2px; padding: 4px 10px; background: #fff3cd; border: 1px solid #b58900; border-radius: 4px; }
 #notices button { margin-left: 8px; }
 
+/* A repository that comes from GitHub (clone.js), also above the start. */
+#clone { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 11; box-sizing: border-box; width: min(440px, 90vw); padding: 14px 18px; font: 13px system-ui, sans-serif; color: #eceaff; background: #1f1a5e; border: 1px solid #5b50e0; border-radius: 8px; box-shadow: 0 6px 24px #0008; }
+#clone p { margin: 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#clone.failed p { white-space: normal; color: #ffb9b9; }
+#clone progress { display: block; width: 100%; height: 6px; accent-color: #8d82ff; }
+#clone div { margin-top: 12px; text-align: right; }
+#clone button { margin-left: 8px; padding: 4px 14px; font: inherit; color: #fff; background: #5b50e0; border: 0; border-radius: 6px; cursor: pointer; }
+
 /* The programs that run (build.js). */
 #programs { position: fixed; right: 12px; bottom: 26px; z-index: 10; font: 12px system-ui, sans-serif; color: #222; }
 #programs > div { margin-top: 4px; padding: 4px 6px 4px 10px; background: #fff; border: 1px solid #888; border-radius: 4px; box-shadow: 0 1px 4px #0004; }

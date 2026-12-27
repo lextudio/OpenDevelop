@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>What the page has in place of a shell: a few commands for files, and `dotnet`.</summary>
+/// <summary>What the page has in place of a shell: a few commands for files, `dotnet` and, where there is one, `git`.</summary>
 sealed partial class CommandLine(Terminal terminal)
 {
 	static readonly List<string> history = [];
@@ -123,7 +123,7 @@ sealed partial class CommandLine(Terminal terminal)
 	public List<string> Complete(string word, bool isCommand)
 	{
 		if (isCommand && !word.Contains('/'))
-			return [.. FileCommands.All.Keys.Append("dotnet").Append("exit").Where(name => name.StartsWith(word)).Order().Select(name => name + " ")];
+			return [.. FileCommands.All.Keys.Concat(Dotnet.HasGit ? ["dotnet", "exit", "git"] : ["dotnet", "exit"]).Where(name => name.StartsWith(word)).Order().Select(name => name + " ")];
 		int nameStart = word.LastIndexOf('/') + 1;
 		string folder = word[..nameStart], start = word[nameStart..];
 		string place = FullPath(folder.StartsWith("~/") ? Dotnet.Home + folder[1..] : folder);
@@ -142,6 +142,8 @@ sealed partial class CommandLine(Terminal terminal)
 		string name = Path.GetFileName(program);
 		if (name is "dotnet" or "dotnet.dll")
 			return await RunDotnet(arguments);
+		if (name == "git" && Dotnet.HasGit)
+			return await terminal.RunGit(arguments);
 		if (program.Contains('/')) {
 			string file = FullPath(program);
 			// A build puts no launcher for the browser beside the program: its name alone means the assembly.

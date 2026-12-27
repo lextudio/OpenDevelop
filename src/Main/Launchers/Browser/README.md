@@ -114,6 +114,7 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 | `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, and the templates of File > New, less than 1 MB. Only templates whose programs run in a page are there |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | `Build/out/wwwroot` |
+| `git/` | `git`, from the package `LeXtudio.EmbeddedGit` |
 | `debugger/`, `forms/` | `TabDebugger`, and `WindowsForms` with OpenAvalon's Windows Forms, for the tabs of programs that need them |
 
 The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
@@ -131,6 +132,7 @@ files that the browser keeps. `index.html` says so when a script does not arrive
 
 | Address | |
 |---|---|
+| `/open/<owner>/<repository>` | clones the repository from GitHub and opens it, see Git. A branch may follow: `/open/<owner>/<repository>/tree/<branch>` |
 | `?open=/a/b.sln;/c.cs` | opens these files |
 | `?test=1` | lets scripts call the IDE's named actions, see Tests |
 
@@ -145,6 +147,25 @@ when a servicing release of .NET has fixed the hang; to see whether it has, open
 Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
 the one before, and such a page may not start. `build-site.ps1` does it.
 
+### Git
+
+`git` is a program of its own in a worker (`git.js`, `git/worker.js`), on libgit2: <https://github.com/lextudio/embedded-git> says what it can do. The Terminal pad,
+the Git commands of the IDE and the signs in the Projects pad use it. It has a file system of its own. A command gets the files of its repository that
+have changed, and what it changes comes back when it ends, so one that is stopped leaves no trace. The IDE's Commit asks for the message and commits all changed files.
+
+`/open/<owner>/<repository>` (`clone.js`) clones while the IDE loads, with its submodules, into `/home/repos/<owner>/<repository>`. `Services/OpenRepository.cs` then opens the solution, else a
+project or the README nearest to the top, after the question whether to trust the folder. A clone that is there already is opened as it is.
+
+GitHub does not answer pages of other sites, so the requests go through the site's own server: `/github/<owner>/<repository>.git/...`. `Site/server.js`, a Cloudflare Worker,
+does that for the published site, `serve.ps1` on this computer. Both take only what git asks for, and the Worker only from its own pages. What differs from the desktop:
+
+- Only repositories of github.com over HTTPS. An address for SSH is taken as one for HTTPS.
+- Private repositories and `git push` need a sign-in (`sign-in.js`), and that a GitHub App: with the permission "Contents: Read and write", the callback address
+  `https://<site>/github/signed-in` and expiring tokens. The Worker has its client ID and secret as `GITHUB_APP_ID` and `GITHUB_APP_SECRET`, and the last part of its address as `GITHUB_APP_NAME`.
+  The token is only in the page's memory, for eight hours at most. Without the app there is no sign-in, and never with `serve.ps1`.
+- A folder of the computer has no git here, as its `.git` stays out of the page.
+- Everything has to fit into the browser's memory. Cloudflare's free plan takes 100 MB for one push.
+
 ### Large files
 
 `pwsh ./split-site.ps1 Page/out/wwwroot` replaces the files of more than 25 MiB, which is Cloudflare's limit, with parts: `ide.tar`, `sdk.tar` and the two
@@ -155,7 +176,7 @@ visit takes about 7 s with parts and without them.
 ### Versions, and the end of .NET
 
 `pwsh ./stamp-site.ps1 Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
-and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep.
+and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep, and `Site/server.js`.
 A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). Files in `/ide` and in the SDK are always the site's own: the browser keeps no changes of them, only samples, projects and settings.
 
@@ -175,6 +196,7 @@ list the secrets. `deploy-site.ps1` prepares the files and checks what the serve
   it is; when the server sends every file of it right, the second one brings the new page.
 - The folders of earlier versions stay: always the one before, and those that were replaced in the last 14 days. A tab asks for a newer version when it is shown again after an hour,
   or when a file is missing, so only one that has slept for longer can need more. The files come from the server itself, whose `versions.json` has their hashes.
+- It deploys files only, without `Site/server.js`, so `/open` and Git's requests do not work there. <https://github.com/lextudio/opendevelop-web> has both.
 - The way back is one deployment with the earlier page, as all its files are still there.
 - Browsers keep files of `/v-*` for a year, and would keep the answer that one is missing, too. So the rule is written once for each version that is there.
 
@@ -332,6 +354,8 @@ IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's
 
 The folder is not one of the disk but one that the browser keeps itself (OPFS), dropped on the page: nothing can answer a headless browser's question
 whether a page may write to the disk. So this question, and the disk's own behavior, are left to a test by hand, and so is touch.
+
+`Tests/github.mjs` stands for GitHub, with the git of this computer, and `Tests/worker.mjs` runs `Site/server.js`.
 
 The browser itself plays the input method, with the events of a real one but without its window of candidates.
 

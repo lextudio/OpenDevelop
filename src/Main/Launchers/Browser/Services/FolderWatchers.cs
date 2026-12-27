@@ -4,7 +4,7 @@ using ICSharpCode.SharpDevelop;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>Reports what other programs changed in a folder of the computer. Changes that the page makes itself are not reported.</summary>
+/// <summary>Reports what other programs changed in a folder of the computer, and what git changed. Changes that the page makes itself are not reported.</summary>
 sealed class FolderWatchers : IFileWatcherSource
 {
 	static readonly List<WeakReference<Watcher>> all = [];
@@ -19,8 +19,12 @@ sealed class FolderWatchers : IFileWatcherSource
 		return watcher;
 	}
 
+	/// <summary>Gets every file, watched or not.</summary>
+	public static event Action<string>? Reported;
+
 	public static void Report(WatcherChangeTypes kind, string file)
 	{
+		Reported?.Invoke(file);
 		Watcher[] watchers;
 		lock (all)
 			watchers = all.Select(reference => reference.TryGetTarget(out var watcher) ? watcher : null).OfType<Watcher>().ToArray();

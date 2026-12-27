@@ -190,6 +190,8 @@ export const files = {
 		saveSettings = writeSettings;
 	},
 	canSave: () => canSave,
+	/** Whether the last visit has left files there. Before .NET has them, too. */
+	holds: folder => stored.some(([path, file]) => file && path.startsWith(folder + '/')),
 	/** The page is about to start again, without a question. Saves what .NET has written; false if this page keeps no files. */
 	async prepareRestart({ hasRuntimeEnded = false } = {}) {
 		if (!hasRuntimeEnded)

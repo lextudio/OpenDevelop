@@ -1,5 +1,5 @@
 # Puts the files of a site into a folder that is named after their content, all but index.html, which names the folder, and licenses/,
-# which has an address that stays. It is the last step for a site to publish, and adds Site/_headers for its server.
+# which has an address that stays. It is the last step for a site to publish, and adds Site/_headers and Site/server.js for its server.
 #
 #   stamp-site.ps1 <site>
 #
@@ -29,13 +29,13 @@ $version = 'v-' + [Convert]::ToHexStringLower($content.GetHashAndReset()).Substr
 
 $index = "$Site/index.html"
 $text = [IO.File]::ReadAllText($index)
-$first = '<link rel="stylesheet"'  # A base address counts from where it stands.
-if ($text.Split($first).Length -ne 2 -or $text.Contains('<base')) { throw "$index is stamped already, or has no place for the version" }
+$base = '<base href="/">'
+if ($text.Split($base).Length -ne 2) { throw "$index is stamped already, or has no place for the version" }
 $entries = [IO.DirectoryInfo]::new($Site).GetFileSystemInfos()
 [void][IO.Directory]::CreateDirectory("$Site/$version")
 foreach ($entry in $entries) {
     if ($entry.Name -cnotin 'index.html', 'licenses') { $entry.MoveTo("$Site/$version/$($entry.Name)") }
 }
-[IO.File]::WriteAllText($index, $text.Replace($first, "<base href=`"$version/`">`n`t$first"))
-Copy-Into "$PSScriptRoot/Site/_headers" $Site
+[IO.File]::WriteAllText($index, $text.Replace($base, "<base href=`"/$version/`">"))
+foreach ($name in '_headers', 'server.js') { Copy-Into "$PSScriptRoot/Site/$name" $Site }
 $version

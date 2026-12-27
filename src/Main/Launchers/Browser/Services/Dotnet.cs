@@ -17,12 +17,20 @@ static partial class Dotnet
 	const string DebugAdapter = "SharpDbg.Cli";
 	static readonly ConcurrentDictionary<int, DotnetRun> runs = [];
 
+	/// <summary>Nothing but a mark, where git is on other systems. Only a platform that has one also has <see cref="RunGit"/>.</summary>
+	const string GitFile = "/usr/bin/git";
+	public static bool HasGit => File.Exists(GitFile);
+	static partial void RunGit(DotnetRun run);
+	static partial void KillGit(int id);
+
 	/// <summary>Throws <see cref="Win32Exception"/> for a program that does not run here.</summary>
 	public static void Start(DotnetRun run)
 	{
-		Console.WriteLine($"[dotnet] {run.Id} {string.Join(' ', run.Arguments.Select(argument => argument.Length > 200 ? argument[..200] + "..." : argument))}");
+		Console.WriteLine($"[dotnet] {run.Id} {(run.IsGit ? "git " : "")}{string.Join(' ', run.Arguments.Select(argument => argument.Length > 200 ? argument[..200] + "..." : argument))}");
 		runs[run.Id] = run;
-		if (run.ProgramFile is { } file)
+		if (run.IsGit)
+			RunGit(run);
+		else if (run.ProgramFile is { } file)
 			StartProgram(run, Path.GetFileNameWithoutExtension(file));
 		else
 			RunCommand(run);
@@ -31,7 +39,10 @@ static partial class Dotnet
 	public static void Kill(DotnetRun run)
 	{
 		runs.TryRemove(run.Id, out _);
-		Kill(run.Id);
+		if (run.IsGit)
+			KillGit(run.Id);
+		else
+			Kill(run.Id);
 	}
 
 	/// <summary>The line or the key a program asked for; null is the end of its input.</summary>

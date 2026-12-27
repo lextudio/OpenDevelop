@@ -5,6 +5,8 @@ import { loadSdk } from './sdk.js';
 import { build } from './build.js';
 import { resourceLoader } from './parts.js';
 import { files } from './files.js';
+import { git } from './git.js';
+import { clone } from './clone.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { designer } from './designer.js';
@@ -38,6 +40,7 @@ else if (!(isRestart && sessionStorage.getItem(AnywayKey)) && !await isDrawingVi
 
 progress.step('ide');
 const kept = files.load(); // Asks for the user's folders, which can take as long as the downloads.
+kept.then(clone.begin);
 const [ide, sdkOutline] = await Promise.all([
 	download('ide.tar', { onProgress: size => progress.step('ide', megabytes(size)) }),
 	download('sdk-outline.tar'),
@@ -54,9 +57,12 @@ globalThis.shell = {
 		writeArchive(SdkFolder, sdkOutline);
 		build.prepare(folder, loadSdk);
 		files.restore();
+		git.prepare();
 	},
 	loadSdk,
 	build,
+	git,
+	clone,
 	files,
 	folders,
 	roslyn: csharpService,

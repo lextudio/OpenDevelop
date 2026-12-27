@@ -2,7 +2,8 @@
 #
 #   serve.ps1 [-Port 5320] [-Site <folder>]
 #
-# The page shares memory with its workers, for which the browser wants the two Cross-Origin headers. Port 0 is any that is free.
+# The page shares memory with its workers, for which the browser wants the two Cross-Origin headers. Port 0 is any that is free. Git's
+# requests below /github/ go on to https://github.com/, or to the server that GITHUB names; Site/server.js does that for the published site.
 param([int]$Port = 5320, [string]$Site = "$PSScriptRoot/Page/out/wwwroot")
 
 . "$PSScriptRoot/../Shared/files.ps1"
@@ -13,6 +14,36 @@ $types = @{
     '.txt' = 'text/plain'; '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.ttf' = 'font/ttf'; '.woff2' = 'font/woff2'
 }
 
+$gitHub = $env:GITHUB ? $env:GITHUB : 'https://github.com'
+$client = [Net.Http.HttpClient]::new()
+
+<# Git's requests, which GitHub does not take from a page of another site. #>
+function Send-GitHubAnswer([Net.HttpListenerContext]$context) {
+    $request, $response = $context.Request, $context.Response
+    $message = [Net.Http.HttpRequestMessage]::new($request.HttpMethod, $gitHub + $request.RawUrl.Substring('/github'.Length))
+    [void]$message.Headers.TryAddWithoutValidation('User-Agent', 'git/2.0 (OpenDevelop for the web)')
+    if ($request.HasEntityBody) {
+        $message.Content = [Net.Http.StreamContent]::new($request.InputStream)
+        [void]$message.Content.Headers.TryAddWithoutValidation('Content-Type', $request.ContentType)
+    }
+    foreach ($name in 'Accept', 'Authorization') {
+        if ($request.Headers[$name]) { [void]$message.Headers.TryAddWithoutValidation($name, $request.Headers[$name]) }
+    }
+    return @{ Task = $client.SendAsync($message, 'ResponseHeadersRead'); Request = $request; Response = $response }
+}
+
+<# Once GitHub has begun to answer. #>
+function Send-GitHubContent([hashtable]$sent) {
+    $answer, $response = $sent.Task.Result, $sent.Response
+    $response.StatusCode = [int]$answer.StatusCode
+    $response.ContentType = "$($answer.Content.Headers.ContentType)"
+    # Where a renamed repository is now: git/network.js asks there from then on, as only this first request follows to it.
+    if ($sent.Request.HttpMethod -ceq 'GET' -and $answer.RequestMessage.RequestUri.AbsolutePath -cmatch '^/([^/]+/[^/]+)\.git/info/refs$') { $response.Headers['X-Repository'] = $Matches[1] }
+    $response.SendChunked = $true
+    $stream = $answer.Content.ReadAsStream()
+    return @{ Task = $stream.CopyToAsync($response.OutputStream, 64KB); Stream = $stream; Response = $response }
+}
+
 <# Starts the answer, and gives the task that sends the file, or nothing when there is no more to send. #>
 function Send-Answer([Net.HttpListenerContext]$context) {
     $request, $response = $context.Request, $context.Response
@@ -20,6 +51,12 @@ function Send-Answer([Net.HttpListenerContext]$context) {
     $response.Headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
     $response.Headers['Cache-Control'] = 'no-cache'  # It asks whether a file has changed.
     $path = [Uri]::UnescapeDataString($request.Url.AbsolutePath)
+    if ($path.StartsWith('/github/')) {
+        if ($request.RawUrl -cmatch '^/github/[\w.-]+/[\w.-]+\.git/(info/refs\?service=)?git-(upload|receive)-pack$') { return Send-GitHubAnswer $context }
+        $response.StatusCode = 404  # There is no sign-in here.
+        return $response.Close()
+    }
+    if ($path.StartsWith('/open/')) { $path = '/' }  # The page itself reads the rest.
     if ($path.EndsWith('/')) { $path += 'index.html' }
     $file = [IO.FileInfo]::new([IO.Path]::GetFullPath($root + $path.TrimStart('/')))
     if (-not $file.Exists -or -not $file.FullName.StartsWith($root, 'Ordinal')) {
@@ -69,8 +106,14 @@ try {
         elseif ($done -gt 0) {
             $answer = $sending[$done - 1]
             $sending.RemoveAt($done - 1)
-            $answer.Stream.Dispose()
-            try { $answer.Response.Close() } catch { $answer.Response.Abort() }
+            try {
+                if ($answer.Stream) {
+                    $answer.Stream.Dispose()
+                    $answer.Response.Close()
+                }
+                else { $sending.Add((Send-GitHubContent $answer)) }
+            }
+            catch { $answer.Response.Abort() }
         }
     }
 }

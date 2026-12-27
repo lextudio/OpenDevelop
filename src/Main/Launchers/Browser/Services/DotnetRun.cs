@@ -1,6 +1,6 @@
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>One run of `dotnet` in a worker of the page: a build, the debug adapter or a program of the user.</summary>
+/// <summary>One run of `dotnet` in a worker of the page: a build, the debug adapter or a program of the user. Or one of `git`.</summary>
 sealed class DotnetRun
 {
 	static readonly TimeSpan longestWait = TimeSpan.FromSeconds(1);
@@ -10,6 +10,9 @@ sealed class DotnetRun
 	public DotnetRun() => Input = new DebugAdapterInput(this);
 
 	public int Id { get; } = ++lastId;
+	public bool IsGit { get; init; }
+	/// <summary>Somebody looks at the output of git: it gets colors and shows its progress.</summary>
+	public bool IsForScreen { get; init; }
 	public string Folder { get; init; } = "";
 	public string[] Arguments { get; init; } = [];
 	/// <summary>NAME=value</summary>
@@ -35,7 +38,7 @@ sealed class DotnetRun
 	public Task<int> Exit => exit.Task;
 
 	/// <summary>The program that runs, or null for a command such as build.</summary>
-	public string? ProgramFile => Arguments is [var file, ..] && file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? file : null;
+	public string? ProgramFile => !IsGit && Arguments is [var file, ..] && file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? file : null;
 
 	/// <summary>A caller may stop reading at the exit, so the exit waits for the reader, if there is one.</summary>
 	async Task SetExitCode(int code)

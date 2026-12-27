@@ -94,7 +94,7 @@ function Add-Links([string]$source, [string]$target) {
 }
 
 function Get-VersionOf([byte[]]$page) {
-    if ([Text.Encoding]::UTF8.GetString($page) -cmatch '<base href="(v-[0-9a-f]+)/">') { return $Matches[1] }
+    if ([Text.Encoding]::UTF8.GetString($page) -cmatch '<base href="/?(v-[0-9a-f]+)/">') { return $Matches[1] }
 }
 
 <# What the server has: versions.json, or an empty one when nobody has deployed there. #>
@@ -193,7 +193,7 @@ function New-Deployments([string]$site, [string]$work) {
 
     $files = [ordered]@{}
     foreach ($path in Get-RelativeFiles $site) {
-        if ($path -ceq '_headers') { continue }
+        if ($path -cin '_headers', 'server.js') { continue }
         $target = $path.StartsWith("$new/", 'Ordinal') ? $path : "$roots/$new/$path"
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName("$kept/$target"))
         [IO.File]::Copy("$site/$path", "$kept/$target", $true)

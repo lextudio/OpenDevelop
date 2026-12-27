@@ -128,7 +128,7 @@ function New-Site([string]$text) {
     $site = New-Folder
     $zstd = [Convert]::FromHexString('28b52ffd0401110000') + [Text.Encoding]::UTF8.GetBytes("xx$text")  # The start of a zstd file; nobody unpacks it here.
     $files = @{
-        'index.html' = "<!doctype html>`n<link rel=`"stylesheet`" href=`"page.css`">`n<p>$text"; 'page.css' = 'p {}'; 'start.js' = $text; 'parts/0123' = $zstd
+        'index.html' = "<!doctype html>`n<base href=`"/`"><link rel=`"stylesheet`" href=`"page.css`">`n<p>$text"; 'page.css' = 'p {}'; 'start.js' = $text; 'parts/0123' = $zstd
         '_framework/a b+c.wasm' = 'wasm'; 'licenses/index.html' = "<p>Licenses of $text"; 'licenses/MIT.txt' = 'MIT'
     }
     foreach ($path in $files.Keys) {

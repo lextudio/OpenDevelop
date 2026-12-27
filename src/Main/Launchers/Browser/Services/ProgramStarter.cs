@@ -5,13 +5,14 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>`dotnet` and what it built: builds, restores, the debug adapter and the user's programs. Nothing else starts.</summary>
+/// <summary>`dotnet` and what it built: builds, restores, the debug adapter and the user's programs. And `git`, where there is one. Nothing else starts.</summary>
 sealed class ProgramStarter : IProgramProcessStarter
 {
 	public IProgramProcess Start(ProgramProcessStart start)
 	{
 		var run = new DotnetRun {
-			Arguments = ArgumentsForDotnet(start),
+			IsGit = IsGit(start),
+			Arguments = IsGit(start) ? [.. start.Arguments] : ArgumentsForDotnet(start),
 			Environment = EnvironmentOf(start),
 			Folder = string.IsNullOrEmpty(start.WorkingDirectory) ? Environment.CurrentDirectory : start.WorkingDirectory,
 			RedirectsOutput = start.Output != ProgramOutput.None,
@@ -21,6 +22,8 @@ sealed class ProgramStarter : IProgramProcessStarter
 		Dotnet.Start(run);
 		return Path.GetFileName(run.ProgramFile) == "SharpDbg.Cli.dll" ? new DebugAdapter(run, start) : new Program(run, start);
 	}
+
+	static bool IsGit(ProgramProcessStart start) => Dotnet.HasGit && Path.GetFileName(start.Executable) == "git";
 
 	static string[] ArgumentsForDotnet(ProgramProcessStart start)
 	{

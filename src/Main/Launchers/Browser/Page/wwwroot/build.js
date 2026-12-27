@@ -18,17 +18,21 @@ let sdk = null, loadSdk = null;
 const baseline = new Map();
 let listen = null;
 
+/** A build reads a few files of a repository, such as HEAD. Its history can be larger than all the rest. */
+const isHistory = path => /\/\.git\/(.+\/)?objects\//.test(path);
+
 /** Sends a run with the files it needs. The copies move to the worker. */
 function postRun(worker, run, known) {
-	const isWanted = within(run.roots), files = takeChanges(known, path => baseline.has(path) || isWanted(path));
+	const isWanted = within(run.roots), files = takeChanges(known, path => baseline.has(path) || isWanted(path) && !isHistory(path));
 	worker.postMessage({ ...run, files }, files.filter(([, bytes]) => bytes).map(([, bytes]) => bytes.buffer));
 }
 
 /** Takes over what a run has changed in its folders, and tells the user what it does not keep. */
 function takeOver({ id, roots }, files, known) {
-	const isInside = within(roots.filter(root => !fs().isFile(find(root)?.mode))); // A single file, such as Directory.Build.props above the project, is only read.
+	const isInRoots = within(roots.filter(root => !fs().isFile(find(root)?.mode))); // A single file, such as Directory.Build.props above the project, is only read.
+	const isInside = path => isInRoots(path) && !path.includes('/.git/'); // Only git.js changes a repository.
 	// What the SDK notes for itself in the home folder is no loss.
-	const refused = applyChanges(files, known, isInside).filter(path => !path.startsWith('/tmp/') && !path.startsWith('/home/.'));
+	const refused = applyChanges(files, known, isInside).filter(path => !path.startsWith('/tmp/') && !path.startsWith('/home/.') && !path.includes('/.git/'));
 	if (refused.length > 0)
 		listen(id, ErrorText, `Not kept, as it is outside of the solution's folder: ${refused[0]}${refused.length > 1 ? ` and ${refused.length - 1} more` : ''}\n`);
 }

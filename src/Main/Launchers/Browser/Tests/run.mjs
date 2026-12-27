@@ -11,13 +11,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Browser, sleep, until } from './browser.mjs';
+import { app, startGitHub } from './github.mjs';
 import { Picture } from './picture.mjs';
+import { startWorker } from './worker.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = process.env.SITE ?? join(here, '../Page/out/wwwroot');
 const results = join(here, 'out');
 const project = '/ide/samples/Menu/Menu.csproj', program = '/ide/samples/Menu/Program.cs';
-let browser, address;
+let browser, address, gitHub;
 
 const tests = {
 	async 'says what the browser lacks before it downloads anything'() {
@@ -662,10 +664,10 @@ Console.WriteLine($"Seen: '{seen}'");
 	async 'takes a new version of the site as a whole, and keeps the user\'s files'() {
 		// Two versions with the same files, under two names.
 		const folder = mkdtempSync(join(tmpdir(), 'opendevelop-site-')), index = readFileSync(join(site, 'index.html'), 'utf8');
-		const current = index.match(/<base href="(.+)">/)?.[1] ?? '.';
+		const current = index.match(/<base href="\/(.*)">/)[1];
 		const publish = version => {
 			symlinkSync(join(site, current), join(folder, version), 'junction');
-			writeFileSync(join(folder, 'index.html'), index.replace(/<base.+>/, '').replace('<link', `<base href="${version}/"><link`));
+			writeFileSync(join(folder, 'index.html'), index.replace(/<base.+>/, `<base href="/${version}/">`));
 		};
 		const lookForUpdate = () => browser.evaluate(`import(document.baseURI + 'release.js').then(release => release.lookForUpdate()).then(() => document.getElementById('update-notice')?.innerText ?? null)`);
 		publish('v-000000000001');
@@ -1075,14 +1077,163 @@ return 7;
 		const { result, diagnostics } = await browser.action('od.build-solution');
 		expect(result, 'Success', JSON.stringify(diagnostics));
 	},
+
+	async 'clones the repository in the address, and keeps it'() {
+		const folder = '/home/repos/ada/Clone';
+		gitHub.commit('ada/Clone', { 'src/Clone/Clone.csproj': projectFile(), 'src/Clone/Program.cs': 'System.Console.WriteLine("cloned");\n', 'README.md': '# Clone\n' });
+		gitHub.commit('ada/Clone', { 'src/Clone/Program.cs': 'System.Console.WriteLine("branch");\n' }, 'Another text', 'a/b');
+		gitHub.renamed['ada/Old'] = 'ada/Clone';
+
+		await start({ path: 'open/ada/Clone' });
+
+		await trust();
+		await until('the project is open', async () => (await browser.action('od.solution.status')).path?.startsWith(folder + '/src/Clone/'), 60);
+		const program = folder + '/src/Clone/Program.cs';
+		expect(await readFile(program), 'System.Console.WriteLine("cloned");\n');
+
+		// What has been changed there is there again, and nothing is cloned over it.
+		await openProgram(program);
+		await browser.action('od.file.replace-text', program, 'cloned', 'mine');
+		await browser.press('Ctrl+S');
+		await overlayIs('File', 'Program.cs', 'Modified');
+		await sleep(2000); // The browser stores it a moment later.
+
+		await start({ reset: false, path: 'open/ada/Clone' });
+
+		expect(await readFile(program), 'System.Console.WriteLine("mine");\n');
+		await until('the project is open again', async () => (await browser.action('od.solution.status')).path?.startsWith(folder + '/src/Clone/'), 60);
+
+		await start({ path: 'open/ada/Old/tree/a/b' });
+		await until('the clone', () => exists('/home/repos/ada/Old/src/Clone/Program.cs'));
+		expect(await readFile('/home/repos/ada/Old/src/Clone/Program.cs'), 'System.Console.WriteLine("branch");\n');
+	},
+
+	async 'starts without a repository that is not there or not wanted'() {
+		await withPageScript(speaks('en'), async () => {
+			await start({ path: 'open/ada/Nothing' });
+			await until('the reason', () => browser.evaluate(`document.querySelector('#clone.failed')?.innerText.includes('GitHub has no public repository ada/Nothing')`));
+			await browser.evaluate(`document.querySelector('#clone button:last-child').click()`);
+			gitHub.commit('ada/Slow', { 'README.md': '# Slow\n' });
+			gitHub.silent = 'ada/Slow';
+			try {
+				await browser.open('about:blank');
+				await browser.open(`${address}open/ada/Slow?test=1`);
+				await until('the progress', () => browser.evaluate(`!!document.querySelector('#clone progress')`));
+				await browser.evaluate(`document.querySelector('#clone button').click()`);
+				await started();
+			} finally {
+				gitHub.silent = null;
+			}
+			expect(await browser.evaluate(`!!document.querySelector('#clone')`), false);
+			expect(await exists('/home/repos/ada/Slow'), false);
+		});
+	},
+
+	async 'signs in at GitHub for a private repository and for a push'() {
+		gitHub.commit('ada/Private', { 'README.md': 'private\n' });
+		gitHub.hidden.add('ada/Private');
+		const folder = '/home/repos/ada/Private', files = address, worker = await startWorker({ FILES: files, GITHUB: gitHub.address, ...app });
+		address = worker.address;
+		try {
+			await withPageScript(speaks('en'), async () => {
+				await browser.open(`${address}open/ada/Private?test=1`);
+				await until('the question', () => browser.evaluate(`document.getElementById('sign-in-notice')?.innerText.includes('ada/Private is private')`));
+				await started();
+				// Only a real click may open a window.
+				await browser.click(...await browser.evaluate(`(({ x, y, width, height }) => [x + width / 2, y + height / 2])(document.querySelector('#sign-in-notice button').getBoundingClientRect())`));
+				await until('the clone', () => exists(folder + '/README.md'));
+				await until('no question', () => browser.evaluate(`!document.getElementById('sign-in-notice') && !document.getElementById('clone')`));
+				expect(await readFile(folder + '/README.md'), 'private\n');
+				await browser.action('od.show-pad', 'TerminalPad');
+				await terminalShows('$');
+				await browser.click(500, 640);
+				for (const line of [`cd ${folder}`, 'git config user.name Ada', 'git config user.email ada@example.com', 'echo more > more.txt', 'git add .', 'git commit -m Mine', 'git push']) {
+					await browser.type(line);
+					await browser.press('Enter');
+				}
+				await until('the push', () => gitHub.git('ada/Private', 'log', '-1', '--format=%s', 'main').trim() === 'Mine');
+				expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile('${folder}/.git/config', { encoding: 'utf8' }).includes('ghu_')`), false);
+			});
+			// Not for another site.
+			for (const [path, status] of [['github/ada/Private.git/info/refs?service=git-upload-pack', 403], ['github/app', 403], ['open/ada/Private', 200]])
+				expect((await fetch(address + path)).status, status, path);
+			const own = { headers: { 'Sec-Fetch-Site': 'same-origin' } };
+			for (const [path, status] of [['github/ada/Private.git/info/refs?service=git-upload-pack', 401], ['github/ada/../x.git/info/refs?service=git-upload-pack', 404], ['github/ada/Private.git/config', 404], ['github/login/oauth', 404]])
+				expect((await fetch(address + path, own)).status, status, path);
+		} finally {
+			address = files;
+			gitHub.hidden.clear();
+			worker.stop();
+		}
+	},
+
+	async 'runs the commands of the Git menu'() {
+		const folder = '/home/repos/ada/Menu', program = folder + '/Program.cs';
+		gitHub.commit('ada/Menu', { 'Menu.csproj': projectFile(), 'Program.cs': 'int first = 1;\n' }, 'The first text');
+		await start({ path: 'open/ada/Menu' });
+		await trust();
+		await until('the project is open', async () => (await browser.action('od.solution.status')).path?.startsWith(folder), 60);
+		await browser.evaluate(`getDotnetRuntime(0).Module.FS.writeFile('/home/.gitconfig', '[user]\\n\\tname = Ada\\n\\temail = ada@example.com\\n')`);
+		await openProgram(program);
+		await browser.action('od.file.replace-text', program, 'first', 'second');
+		await browser.press('Ctrl+S');
+		await overlayIs('File', 'Program.cs', 'Modified');
+		const invoke = async command => {
+			const answer = await browser.action('od.project-browser.invoke-context-menu', 'File', 'ICSharpCode.GitAddIn.' + command, 'Program.cs');
+			expect(answer.started, true, JSON.stringify([answer, await browser.action('od.project-browser.context-menu', 'File', 'Program.cs').catch(e => e.message)]));
+		};
+		const says = text => until(`Git says "${text}"`, async () => (await browser.action('od.output-text', 'Git').catch(e => e.message))?.text?.includes(text));
+		await invoke('GitDiffCommand');
+		await says('+int second = 1;');
+		await invoke('GitLogCommand');
+		await says('The first text');
+		await invoke('GitCommitCommand');
+		await dialog('the question for a message', window => window.focus === 'TextBox');
+		await browser.type('Another name');
+		await browser.press('Enter');
+		await says('] Another name');
+		await overlayIs('File', 'Program.cs', '');
+	},
+
+	async 'has git in the terminal'() {
+		const folder = '/home/repos/ada/Shell';
+		gitHub.commit('ada/Shell', { 'README.md': 'one\n', 'part/a.txt': 'a\n' });
+		await start();
+		await browser.action('od.show-pad', 'TerminalPad');
+		await terminalShows('$');
+		await browser.click(500, 640);
+		const run = async (line, ...shows) => {
+			await browser.type(line);
+			await browser.press('Enter');
+			for (const text of shows)
+				await terminalShows(text);
+		};
+		await run('mkdir -p /home/repos/ada');
+		await run('cd /home/repos/ada');
+		await run('git clone https://github.com/ada/Shell', "Cloning into 'Shell'...");
+		await until('the files are there', () => exists(folder + '/part/a.txt'));
+		await run('cd Shell');
+		await run('git config --global user.name Ada');
+		await run('git config --global user.email ada@example.com');
+		await run('echo two > part/b.txt');
+		await run('git status -s', '?? part/b.txt');
+		await run('git add .');
+		await run('git commit -m "Two files"', '1 file changed, 1 insertion(+)');
+		await run('git push', 'GitHub takes no changes for ada/Shell without a sign-in');
+		expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile('/home/.gitconfig', { encoding: 'utf8' }).includes('ada@example.com')`), true);
+		gitHub.commit('ada/Shell', { 'README.md': 'theirs\n' }, 'Theirs');
+		await run('git pull', "Merge made by");
+		expect(await readFile(folder + '/README.md'), 'theirs\n');
+		await run('git clone https://example.com/a/b', 'https://example.com/a/b is not at https://github.com');
+	},
 };
 
-async function start({ reset = true } = {}) {
+async function start({ reset = true, path = '' } = {}) {
 	if (reset) {
 		await browser.open('about:blank'); // An open page would keep its files.
 		await browser.call('Storage.clearDataForOrigin', { origin: new URL(address).origin, storageTypes: 'indexeddb,local_storage' });
 	}
-	await browser.open(`${address}?test=1`);
+	await browser.open(`${address}${path}?test=1`);
 	await started();
 }
 
@@ -1200,6 +1351,20 @@ async function openProject(path = project) {
 		await browser.press('Enter');
 	}
 	await until('the project is open', isOpen);
+}
+
+/** Answers the question of trust. */
+async function trust() {
+	await dialog('the question of trust', window => window.title.includes('trust'));
+	await browser.press('Tab');
+	await browser.press('Enter');
+}
+
+/** The sign of Git beside a node of the Projects pad. */
+async function overlayIs(kind, name, overlay) {
+	let node;
+	await until(`${name} is ${overlay}`, async () => (node = await browser.action('od.project-browser.node', kind, name)).overlay === overlay, 20)
+		.catch(e => { throw new Error(`${e.message} ${JSON.stringify(node)}`); });
 }
 
 /** Not only its outline. */
@@ -1321,13 +1486,13 @@ const tryAgain = () => browser.evaluate(`document.querySelector('#loading button
 
 /** The patterns that block a file of the site, or the parts that split-site.ps1 made of it. */
 function addressesOf(file) {
-	const version = readFileSync(join(site, 'index.html'), 'utf8').match(/<base href="(.+)">/)?.[1] ?? '.';
+	const version = readFileSync(join(site, 'index.html'), 'utf8').match(/<base href="\/(.*)">/)[1];
 	const { parts } = JSON.parse(readFileSync(join(site, version, 'parts.js'), 'utf8').match(/^const parts = (\{[^]*?^\}|\{.*\});$/m)[1].replace(/\/\*.*\*\//, ''))[file] ?? { parts: [file] };
 	return parts.map(part => '*/' + part);
 }
 
 async function serve(folder) {
-	const server = spawn('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(here, '../serve.ps1'), '-Port', '0', '-Site', folder], { stdio: ['ignore', 'pipe', 'inherit'] });
+	const server = spawn('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(here, '../serve.ps1'), '-Port', '0', '-Site', folder], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, GITHUB: gitHub.address } });
 	const address = await new Promise((done, fail) => {
 		server.stdout.once('data', text => done(String(text).trim()));
 		server.once('error', fail);
@@ -1339,6 +1504,7 @@ async function serve(folder) {
 mkdirSync(results, { recursive: true });
 const wanted = process.argv.slice(2);
 let server;
+gitHub = await startGitHub();
 ({ server, address } = await serve(site));
 let failures = 0, hasStarted = false;
 try {
@@ -1374,5 +1540,6 @@ try {
 	}
 } finally {
 	server.kill();
+	gitHub.stop();
 }
 process.exitCode = failures;
