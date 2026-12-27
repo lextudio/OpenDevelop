@@ -38,7 +38,7 @@ public sealed class StartGitHubCommand : Command
 public sealed class OpenGitHubRepositoryCommand : Command
 {
 	public override CommandConfiguration CommandConfiguration => new("${res:GitHub.OpenRepository.Menu}") {
-		Placements = [CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertAfter: "Open")],
+		Placements = [CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "Close", insertAfter: "Open")],
 		Icon = "KnownMonikers.GitHub",
 	};
 

@@ -146,6 +146,9 @@ public sealed class GitHubAddInTests
 			Assert.False(Directory.Exists(folder));
 
 			Directory.CreateDirectory(folder);
+			// What a clone that was stopped may leave is no repository.
+			Directory.CreateDirectory(Path.Combine(folder, ".git", "objects", "pack"));
+			Assert.False(CloneRun.IsRepository(folder));
 			File.WriteAllText(Path.Combine(folder, "mine.txt"), "");
 			await Assert.ThrowsAsync<GitHubException>(() => CloneRun.RunAsync(new WithoutNetwork(), git, new RepositoryAddress("ada", "Engine"), folder, null, _ => { }, Cancellation));
 			Assert.True(File.Exists(Path.Combine(folder, "mine.txt")));

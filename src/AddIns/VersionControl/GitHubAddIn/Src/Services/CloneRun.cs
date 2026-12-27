@@ -19,8 +19,12 @@ public readonly record struct CloneProgress(string Text, double Share);
 /// <summary>Lets git copy a repository.</summary>
 public static partial class CloneRun
 {
-	/// <summary>Whether the folder is a copy of a repository.</summary>
-	public static bool IsRepository(string folder) => Path.Exists(Path.Combine(folder, ".git"));
+	/// <summary>Whether the folder is a copy of a repository, and not only what was left of a clone that did not finish.</summary>
+	public static bool IsRepository(string folder)
+	{
+		string git = Path.Combine(folder, ".git");
+		return File.Exists(git) || File.Exists(Path.Combine(git, "HEAD"));
+	}
 
 	/// <param name="git">The path of git.</param>
 	/// <param name="folder">The new folder. Its parent folders are made; it is removed again if git leaves something in it when it fails.</param>
@@ -65,7 +69,7 @@ public static partial class CloneRun
 				throw;
 			} finally {
 				if (exitCode != 0 && !wasThere)
-					Remove(folder);
+					await RemoveAsync(folder).ConfigureAwait(false);
 			}
 		}
 		if (exitCode != 0)
@@ -137,19 +141,25 @@ public static partial class CloneRun
 		return problems.Length > 0 ? string.Join("\n", problems) : said.LastOrDefault();
 	}
 
-	static void Remove(string folder)
+	static async Task RemoveAsync(string folder)
 	{
-		try {
-			if (!Directory.Exists(folder))
+		// The programs that git started may end a little later than git, and Windows deletes no file that one of them has open.
+		for (int attempt = 1; ; attempt++) {
+			try {
+				if (!Directory.Exists(folder))
+					return;
+				// git protects its objects from changes, which Windows takes as from deletion too.
+				if (OperatingSystem.IsWindows()) {
+					foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+						File.SetAttributes(file, FileAttributes.Normal);
+				}
+				Directory.Delete(folder, true);
 				return;
-			// git protects its objects from changes, which Windows takes as from deletion too.
-			if (OperatingSystem.IsWindows()) {
-				foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
-					File.SetAttributes(file, FileAttributes.Normal);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				if (attempt == 20)
+					return; // The next attempt to clone says that the folder is there.
 			}
-			Directory.Delete(folder, true);
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			// The next attempt says that the folder is there.
+			await Task.Delay(250).ConfigureAwait(false);
 		}
 	}
 
