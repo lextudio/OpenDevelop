@@ -635,13 +635,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			// Before the text changes: what the features see in the change events is the new mode.
 			bool modeChanged = LargeFileMode.Decide(document, newContent.Length);
-			if (LargeFileMode.IsLarge(newContent.Length) || LargeFileMode.IsLarge(document.TextLength)) {
-				// No character-level diff of two large texts; anchors move to the start, as for any plain replace.
-				document.Replace(0, document.TextLength, newContent);
-			} else {
-				var diff = new MyersDiffAlgorithm(new StringSequence(document.Text), new StringSequence(newContent));
-				document.Replace(0, document.TextLength, newContent, diff.GetEdits().ToOffsetChangeMap());
-			}
+			DocumentReload.ReplaceChangedPart(document, newContent,
+				moveAnchors: !LargeFileMode.IsLarge(newContent.Length) && !LargeFileMode.IsLarge(document.TextLength));
 			if (modeChanged)
 				OnLargeFileModeChanged();
 			

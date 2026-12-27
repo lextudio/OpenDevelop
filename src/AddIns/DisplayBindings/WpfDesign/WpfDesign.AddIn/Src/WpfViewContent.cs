@@ -76,9 +76,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 			SD.BuildService.BuildFinished += OnProjectChanged;
 			SD.BuildService.BuildFinished += OnBuildFinished;
 			typedSource = new TypedSource(ShowTypedSourceAsync);
+			savedText = new SavedText(file, this);
 		}
 
 		readonly TypedSource typedSource;
+		readonly SavedText savedText;
 		// The selection is shown again, but the caret belongs to the user who types in the source.
 		bool showsTypedSource;
 		// The errors of the text that the design shows, see TypedSource.WhyNotShown.
@@ -199,6 +201,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			using (var reader = new StreamReader(new UnclosableStream(_stream)))
 				sourceText = reader.ReadToEnd();
 			_stream.Position = 0;
+			savedText.Exchanged(sourceText);
 
 			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
 			// The session belongs to the design host of the runtime that the project had.
@@ -704,13 +707,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 					: throw new InvalidOperationException("The WPF designer does not have the text of the last change. " + missingTextError);
 				using var writer = new StreamWriter(stream, leaveOpen: true);
 				writer.Write(text);
+				savedText.Exchanged(text);
 			}
 			else
 			{
 				_stream!.Position = 0;
 				using var reader = new StreamReader(new UnclosableStream(_stream));
 				using var writer = new StreamWriter(stream, leaveOpen: true);
-				writer.Write(reader.ReadToEnd());
+				var text = reader.ReadToEnd();
+				writer.Write(text);
+				savedText.Exchanged(text);
 			}
 		}
 
@@ -1171,6 +1177,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			OnSelectionChanged(control, EventArgs.Empty);
 			PrimaryFile.MakeDirty();
 			SourcePane.ShowText(PrimaryFile, this, entry.Xaml);
+			savedText.SteppedTo(entry.Xaml);
 			CommandManager.InvalidateRequerySuggested();
 			if (undo)
 				entry.Companion?.Undo();
@@ -1275,6 +1282,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			SD.BuildService.BuildFinished -= OnBuildFinished;
 			outline.SelectionCommitted -= OnOutlineSelectionCommitted;
 			typedSource.Dispose();
+			savedText.Dispose();
 			CloseSession();
 
 			base.Dispose();
