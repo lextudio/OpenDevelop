@@ -111,6 +111,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var popularItems = new List<SharedToolboxItem> { pointer };
 			foreach (Type t in PopularControls)
 				popularItems.Add(CreateWpfItem(PopularControlsCategory, t));
+			popularItems.Add(CreateWpfItem(PopularControlsCategory, typeof(System.Windows.Forms.Integration.WindowsFormsHost)));
 			SharedToolbox.Instance.AddItems(popularItems);
 
 			// Registered here (not by FormsDesigner) so neither AddIn needs a compile-time
@@ -388,7 +389,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			const string presentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 			var isStockPresentationType = componentType.Namespace == "System.Windows.Controls"
 				|| componentType.Namespace == "System.Windows.Controls.Primitives"
-				|| componentType.Namespace == "System.Windows";
+				|| componentType.Namespace == "System.Windows"
+				|| componentType == typeof(System.Windows.Forms.Integration.WindowsFormsHost);
 			var xamlNamespace = isStockPresentationType
 				? presentationNamespace
 				: $"clr-namespace:{componentType.Namespace};assembly={componentType.Assembly.GetName().Name}";
@@ -419,24 +421,19 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static void ClearSelectedWinFormsTool() => SetSelectedWinFormsTool(null);
 
-		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes, projectScopes.Prepend(WinFormsScope).Prepend(WpfScope));
+		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes, projectScopes.Prepend(WpfScope));
 
 		// For the Windows Forms designer, which cannot place WPF controls.
 		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters)
 		{
 			shownFor.SetTarget(null);
+			// Does nothing while the Forms designer has not registered IToolboxService yet, so it is tried each time.
+			AddWinFormsControls();
 			return GetToolboxControl(consumerFilters, Array.Empty<string>(), new[] { WinFormsScope });
 		}
 
 		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes, IEnumerable<string> scopes)
 		{
-			// AddWinFormsControls() no-ops if IToolboxService isn't registered in SD.Services
-			// yet - construction order between WpfToolbox and FormsDesigner's static ctor
-			// (which registers it) isn't guaranteed, since both are lazily-constructed
-			// singletons touched on first use. Retry here (idempotent) so the Windows Forms
-			// category still shows up if a .xaml file (which constructs WpfToolbox) happened
-			// to be opened before the first WinForms designer file in this session.
-			AddWinFormsControls();
 			SharedToolbox.Instance.SetActiveScopes(null, true, GroupOrder(projectScopes), consumerFilters, scopes.ToArray());
 			return SharedToolbox.Instance.ToolboxControl;
 		}

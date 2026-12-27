@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.WpfDesign.AddIn;
 using Xunit;
@@ -67,6 +68,10 @@ public sealed class WpfToolboxChildTests
 
 			toolbox.ShowFor(firstPage, firstScopes);
 			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");
+			// A page takes no Windows Forms controls, only what can hold them.
+			Assert.DoesNotContain(SharedToolbox.Instance.VisibleItems, item => item.Scope == "winforms");
+			var host = Assert.IsType<DesignerToolboxItemInfo>(SharedToolbox.Instance.FindVisibleItem("WindowsFormsHost").Payload);
+			Assert.Equal("http://schemas.microsoft.com/winfx/2006/xaml/presentation", host.XamlNamespace);
 		}
 		finally
 		{

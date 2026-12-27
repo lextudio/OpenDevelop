@@ -7596,6 +7596,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>upuszczenie zostało odrzucone.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>projekt nie używa Windows Forms. Aby użyć kontrolki WindowsFormsHost, ustaw właściwość UseWindowsForms na true w pliku projektu i skompiluj projekt.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Brak pędzla</value>
   </data>

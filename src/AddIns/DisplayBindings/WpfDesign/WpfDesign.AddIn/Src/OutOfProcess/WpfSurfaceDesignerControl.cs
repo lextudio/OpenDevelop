@@ -9,7 +9,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using Rectangle = System.Windows.Shapes.Rectangle;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -190,8 +189,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>The hotspot's design-space anchor (just past the container's last child).</summary>
 		Point menuTypeHereHotspotDesignPoint;
 
-		readonly List<Rectangle> imageOutlines = new();
-		static readonly Brush imageOutlineBrush = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xCC));
+		readonly List<Border> outlines = new();
+		static readonly Brush outlineBrush = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xCC));
 
 		readonly WpfSuggestedActions suggestedActions;
 		internal WpfSuggestedActions SuggestedActions => suggestedActions;
@@ -200,6 +199,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			this.client = client ?? throw new ArgumentNullException(nameof(client));
 			BackendName = backendName;
+			showsWindowsForms = backendName != WpfSurfaceHostClient.GetBackendName(WpfSurfaceHostBackend.MicrosoftWpf);
 			// A WPF Page/UserControl/Window has no Background of its own unless the design sets
 			// one; without an opaque page the canvas pattern shows through its transparent parts.
 			FrameBackground = Brushes.White;
@@ -766,7 +766,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			UpdateMenuTypeHereHotspot();
 			suggestedActions.Update(controller.SelectedNames.Count == 1 && SelectedNode is { } node && node.Id != RootElementId ? node : null);
 			PlaceSuggestedActions();
-			PlaceImageOutlines();
+			PlaceOutlines();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
 		}
@@ -779,48 +779,62 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (menuTypeHereHotspot.Visibility == Visibility.Visible)
 				PlaceMenuTypeHereHotspot();
 			PlaceSuggestedActions();
-			PlaceImageOutlines();
+			PlaceOutlines();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
 		}
 
 		/// <summary>An Image without a source draws nothing, so one could neither see nor find it: it has a thin gray outline, as in
-		/// the designer's earlier in-process surface.</summary>
-		void PlaceImageOutlines()
+		/// the designer's earlier in-process surface. So has a WindowsFormsHost that draws nothing, with the name of its control.</summary>
+		void PlaceOutlines()
 		{
 			var images = new List<DesignerElementNode>();
 			if (state?.Tree is { } root)
-				CollectImagesWithoutSource(root, images);
-			while (imageOutlines.Count > images.Count)
+				CollectUndrawn(root, images, showsWindowsForms);
+			while (outlines.Count > images.Count)
 			{
-				ExtensionLayer.Children.Remove(imageOutlines[^1]);
-				imageOutlines.RemoveAt(imageOutlines.Count - 1);
+				ExtensionLayer.Children.Remove(outlines[^1]);
+				outlines.RemoveAt(outlines.Count - 1);
 			}
-			while (imageOutlines.Count < images.Count)
+			while (outlines.Count < images.Count)
 			{
-				var outline = new Rectangle { Stroke = imageOutlineBrush, StrokeThickness = 1, IsHitTestVisible = false };
-				imageOutlines.Add(outline);
+				var outline = new Border { BorderBrush = outlineBrush, BorderThickness = new Thickness(1), IsHitTestVisible = false, ClipToBounds = true };
+				outlines.Add(outline);
 				ExtensionLayer.Children.Insert(0, outline);
 			}
 			for (var i = 0; i < images.Count; i++)
 			{
 				var start = DesignToContentPoint(images[i].X, images[i].Y);
 				var end = DesignToContentPoint(images[i].X + images[i].Width, images[i].Y + images[i].Height);
-				imageOutlines[i].Width = end.X - start.X;
-				imageOutlines[i].Height = end.Y - start.Y;
-				Canvas.SetLeft(imageOutlines[i], start.X);
-				Canvas.SetTop(imageOutlines[i], start.Y);
+				var name = images[i].Type == nameof(Image) ? null : images[i].Children.FirstOrDefault()?.Type ?? images[i].Type;
+				if ((outlines[i].Child as TextBlock)?.Text != name)
+					outlines[i].Child = name == null ? null : new TextBlock {
+						Text = name, Foreground = Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+					};
+				outlines[i].Width = end.X - start.X;
+				outlines[i].Height = end.Y - start.Y;
+				Canvas.SetLeft(outlines[i], start.X);
+				Canvas.SetTop(outlines[i], start.Y);
 			}
 		}
 
-		internal static void CollectImagesWithoutSource(DesignerElementNode node, List<DesignerElementNode> images)
+		/// <summary>The Images and WindowsFormsHosts that the host does not draw. Only OpenAvalon draws a Windows Forms control: Microsoft's
+		/// is a window of its own, which a page that is not in a window does not have.</summary>
+		internal static void CollectUndrawn(DesignerElementNode node, List<DesignerElementNode> undrawn, bool showsWindowsForms)
 		{
-			if (node.Type == nameof(Image) && node.IsVisible && node.IsDesignTimeHidden != true && node.Width > 0 && node.Height > 0
-				&& node.Properties.FirstOrDefault(property => property.Name == nameof(Image.Source)) is { IsNull: true })
-				images.Add(node);
+			if (node.IsVisible && node.IsDesignTimeHidden != true && node.Width > 0 && node.Height > 0
+				&& (node.Type == nameof(Image) && node.Properties.FirstOrDefault(property => property.Name == nameof(Image.Source)) is { IsNull: true }
+					|| node.Type == WindowsFormsHost && !(showsWindowsForms && node.Children.Count > 0)))
+				undrawn.Add(node);
 			foreach (var child in node.Children)
-				CollectImagesWithoutSource(child, images);
+				CollectUndrawn(child, undrawn, showsWindowsForms);
 		}
+
+		const string WindowsFormsHost = "WindowsFormsHost";
+		readonly bool showsWindowsForms;
+
+		/// <summary>Says whether the project uses Windows Forms, without which it has no WindowsFormsHost.</summary>
+		internal Func<bool>? UsesWindowsForms;
 
 		/// <summary>Beside the top right corner of the element, but not outside the design, where it could not be reached.</summary>
 		void PlaceSuggestedActions()
@@ -2519,6 +2533,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		async Task<DesignerSessionState?> AddAtPointAsync(long version, DesignerToolboxItemInfo item, double designX, double designY)
 		{
+			if (item.TypeName == WindowsFormsHost && UsesWindowsForms?.Invoke() == false)
+				return Refused(ResourceService.GetString("WpfDesign.Status.NeedsWindowsForms"));
 			var hit = controller.FindNodeAtDesignPoint(designX, designY);
 			var initialParentId = String.IsNullOrEmpty(hit?.Path) ? OutlineRoot?.Id ?? "" : hit.Path;
 			// The visual hit is commonly a leaf (TextBlock inside a Button), not the panel the user

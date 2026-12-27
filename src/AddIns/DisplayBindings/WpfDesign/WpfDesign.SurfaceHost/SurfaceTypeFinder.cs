@@ -37,6 +37,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			this.projectAssemblyPath = projectAssemblyPath;
 			this.referencedAssemblyPaths = referencedAssemblyPaths;
 			ImportFrom(CreateWpfTypeFinder());
+			if (RuntimeHasWindowsFormsHost)
+				RegisterAssembly(Assembly.Load("WindowsFormsIntegration"));
 
 			foreach (var path in referencedAssemblyPaths)
 			{
@@ -44,7 +46,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					continue;
 				try
 				{
-					RegisterAssembly(LoadReference(path));
+					var reference = LoadReference(path);
+					RegisterAssembly(reference);
+					StartWindowsForms(reference);
 				}
 				catch (Exception)
 				{
@@ -69,6 +73,29 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 			}
 		}
+
+		static readonly HashSet<Assembly> startedWindowsForms = new HashSet<Assembly>();
+
+		/// <summary>The controls of OpenAvalon's Windows Forms can be created only after its platform is registered, which a program does
+		/// when it starts. This process does it for the copy that the project brings, so that a page can show a WindowsFormsHost.</summary>
+		static void StartWindowsForms(Assembly assembly)
+		{
+			if (assembly.GetName().Name != "OpenAvalon.WinForms" || !startedWindowsForms.Add(assembly))
+				return;
+			try
+			{
+				assembly.GetType("LibreWinForms.ProGPU.ProGpuPlatform", throwOnError: true)!.GetMethod("Register", Type.EmptyTypes)!.Invoke(null, null);
+			}
+			catch (Exception e)
+			{
+				// Only the Windows Forms controls of the page are missing then.
+				Console.Error.WriteLine("design-host: Windows Forms cannot be shown: " + e.GetBaseException().Message);
+			}
+		}
+
+		/// <summary>Microsoft's WindowsFormsHost is in the runtime, but no reference names it.</summary>
+		static readonly bool RuntimeHasWindowsFormsHost = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string files
+			&& files.Split(Path.PathSeparator).Any(file => Path.GetFileName(file).Equals("WindowsFormsIntegration.dll", StringComparison.OrdinalIgnoreCase));
 
 		public override Assembly? LoadAssembly(string name)
 		{

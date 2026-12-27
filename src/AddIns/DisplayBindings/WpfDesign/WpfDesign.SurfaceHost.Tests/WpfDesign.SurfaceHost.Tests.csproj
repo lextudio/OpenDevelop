@@ -29,6 +29,7 @@
     <!-- Build-only: proves type resolution happens in the child, never in this test process
          (Phase 1 slice, see wpf-designer.md). Never add a using/typeof for this assembly here. -->
     <ProjectReference Include="Fixtures\CustomControlFixture\CustomControlFixture.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="Fixtures\WindowsFormsFixture\WindowsFormsFixture.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <!-- Unlike CustomControlFixture above, this one IS referenced normally (not build-only):
          the test needs typeof(WpfThemeFixture.FixtureMarker).Assembly.Location to pass this
          fixture's own compiled path as ProjectAssemblyPath, proving embedded themes/*.xaml

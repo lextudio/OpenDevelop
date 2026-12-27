@@ -7602,6 +7602,9 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>pudotus hylättiin.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>projekti ei käytä Windows Formsia. Jos haluat käyttää WindowsFormsHost-ohjausobjektia, määritä projektitiedostossa UseWindowsForms-arvoksi true ja koosta projekti.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ei sivellintä</value>
   </data>

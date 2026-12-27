@@ -7598,6 +7598,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>bırakma reddedildi.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>proje Windows Forms kullanmıyor. WindowsFormsHost kullanmak için proje dosyasında UseWindowsForms değerini true olarak ayarlayın ve projeyi derleyin.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Fırça yok</value>
   </data>

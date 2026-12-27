@@ -7598,6 +7598,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>se rechazó la colocación.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>el proyecto no usa Windows Forms. Para usar WindowsFormsHost, establezca UseWindowsForms en true en el archivo del proyecto y compile el proyecto.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Sin pincel</value>
   </data>

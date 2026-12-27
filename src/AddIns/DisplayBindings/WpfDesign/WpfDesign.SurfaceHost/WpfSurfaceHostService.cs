@@ -6215,10 +6215,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		/// <summary>The place of an element in its own coordinates. An Image without a source has no size in the layout, whatever its
 		/// Width and Height are, and lies in the middle of its place (or at the edge it is aligned to): then this is the place that a
-		/// picture would have.</summary>
+		/// picture would have. The same holds for a WindowsFormsHost without a control.</summary>
 		static Rect LayoutBox(FrameworkElement element)
 		{
-			if (element is not Image { Source: null } || element.RenderSize != default || element.LayoutTransform.Value != Matrix.Identity)
+			if (element is not Image { Source: null } && element.GetType().FullName != "System.Windows.Forms.Integration.WindowsFormsHost" || element.RenderSize != default || element.LayoutTransform.Value != Matrix.Identity)
 				return new Rect(element.RenderSize);
 			var slot = LayoutInformation.GetLayoutSlot(element);
 			var (x, width) = Extent(slot.Width - element.Margin.Left - element.Margin.Right, element.Width, element.MinWidth, element.MaxWidth,

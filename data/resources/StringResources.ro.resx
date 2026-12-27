@@ -7823,6 +7823,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>plasarea a fost respinsă.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>proiectul nu folosește Windows Forms. Pentru a folosi WindowsFormsHost, setați UseWindowsForms la true în fișierul de proiect și compilați proiectul.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Fără pensulă</value>
   </data>

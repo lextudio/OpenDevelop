@@ -422,6 +422,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.RenamedInCode += OnRenamedInCode;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
+					surfaceControl.UsesWindowsForms = ProjectUsesWindowsForms;
 					surfaceControl.ResourceNavigation = FindResourceNavigation;
 					surfaceControl.EventHandlers = WpfCodeBehindHandlers.FindsMethods(PrimaryFile.FileName) ? FindEventHandlers : null;
 					InitWpfToolbox();
@@ -591,6 +592,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return project == null ? Array.Empty<string>()
 				: ProjectImagePaths.RelativeTo(PrimaryFile.FileName.ToString(),
 					project.Items.OfType<FileProjectItem>().Select(item => item.FileName.ToString()));
+		}
+
+		bool ProjectUsesWindowsForms()
+		{
+			// UseWinForms is OpenAvalon's other name for it. Without a project nothing is known.
+			return SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName) is not MSBuildBasedProject project
+				|| new[] { "UseWindowsForms", "UseWinForms" }.Any(name => string.Equals(project.GetEvaluatedProperty(name)?.Trim(), "true", StringComparison.OrdinalIgnoreCase));
 		}
 
 		static bool UsesImplicitXamlNamespaces(IProject project)

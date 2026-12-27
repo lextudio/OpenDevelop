@@ -27,7 +27,22 @@ public sealed class WpfImageOutlineTests
 			Element("media", "MediaElement"), hidden, designTimeHidden, panel]);
 
 		var images = new List<DesignerElementNode>();
-		WpfSurfaceDesignerControl.CollectImagesWithoutSource(root, images);
+		WpfSurfaceDesignerControl.CollectUndrawn(root, images, showsWindowsForms: true);
 		Assert.Equal(["empty", "nested"], images.Select(image => image.Id));
+	}
+
+	[Theory]
+	[InlineData(true, "empty")]
+	[InlineData(false, "empty filled")]
+	public void AWindowsFormsHostThatDrawsNothing_HasAnOutline(bool showsWindowsForms, string outlined)
+	{
+		var root = new DesignerElementNode { Type = "Grid", Width = 100, Height = 100 };
+		var filled = Element("filled", "WindowsFormsHost");
+		filled.Children.Add(Element("control", "TreeView", width: 0));
+		root.Children.AddRange([Element("empty", "WindowsFormsHost"), filled]);
+
+		var undrawn = new List<DesignerElementNode>();
+		WpfSurfaceDesignerControl.CollectUndrawn(root, undrawn, showsWindowsForms);
+		Assert.Equal(outlined, string.Join(" ", undrawn.Select(node => node.Id)));
 	}
 }

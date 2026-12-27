@@ -7594,6 +7594,9 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>a largada foi rejeitada.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>o projeto não utiliza o Windows Forms. Para utilizar WindowsFormsHost, defina UseWindowsForms como true no ficheiro de projeto e compile o projeto.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Sem pincel</value>
   </data>

@@ -1,0 +1,10 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!-- A WPF project that uses Windows Forms: its output has the Windows Forms assemblies that the design host loads for it. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

@@ -7594,6 +7594,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>het neerzetten is geweigerd.</value>
   </data>
+  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
+    <value>het project gebruikt geen Windows Forms. Als u WindowsFormsHost wilt gebruiken, stelt u UseWindowsForms in het projectbestand in op true en bouwt u het project.</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Geen penseel</value>
   </data>
