@@ -7,4 +7,13 @@
     <TargetPlatformMoniker>Windows,Version=$(TargetPlatformVersion)</TargetPlatformMoniker>
     <TargetPlatformDisplayName>Windows $(TargetPlatformVersion)</TargetPlatformDisplayName>
   </PropertyGroup>
+
+  <!-- xUnit.net v3 refuses a project without a program file of its own, which its tests do not need when `dotnet` runs them. So it sees the wanted
+       value at its check only; the build then goes on without one. -->
+  <Target Name="_InProcessBeforeXunitCheck" BeforeTargets="_XunitValidateBuild">
+    <PropertyGroup><UseAppHost>true</UseAppHost></PropertyGroup>
+  </Target>
+  <Target Name="_InProcessAfterXunitCheck" AfterTargets="_XunitValidateBuild">
+    <PropertyGroup><UseAppHost>false</UseAppHost></PropertyGroup>
+  </Target>
 </Project>

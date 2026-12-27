@@ -20,7 +20,7 @@ reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` unde
 
 | Part | Contents |
 |---|---|
-| the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the two activities, the three services; `libdotnet.so` |
+| the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the two activities, the four services; `libdotnet.so` |
 | `files/app/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it has the IDE's assemblies only in the archive |
 | `files/app/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `files/app/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
@@ -44,7 +44,8 @@ Android lets an application start only programs that were installed with its pac
 - **`dotnet`.** The IDE starts `files/app/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
   environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host;
-  the process of `ProgramService` runs one program that was built (`dotnet Program.dll`). Killing `dotnet` cancels the work.
+  the process of `ProgramService` runs one program that was built (`dotnet Program.dll`), and that of `TestService` the tests
+  of one project. Killing `dotnet` cancels the work.
 - **Programs that were built.** Run Without Debugging shows them in the Terminal pad (`Ide/ProgramStarter.cs`); `dotnet Program.dll` in a terminal does
   the same. `Ide/ProgramHost.cs` loads the program into its process with the framework and the WPF of the package.
   - A console program reads straight from the terminal of the `dotnet` that waits for it, which the process finds through the socket
@@ -77,6 +78,10 @@ Android lets an application start only programs that were installed with its pac
     program's screen is gone, but not those of the program's dispatcher. Otherwise the main thread runs meanwhile (`ThreadBesideEvaluation`).
   - OpenAvalon lets the program handle messages inside of Android's calls such as `onResume`. A stop there would leave Android with a wrong state of the
     screen, which then stays blank, so a debugged program gets that part after the call (`ProgramActivity.Change`).
+- **Unit tests.** The Unit Tests pad starts `dotnet exec Tests.dll --server ...` to find or run the tests of a project, and talks to it through a TCP port.
+  `Ide/TestHost.cs` runs that in a process of its own, so a program of the user can run meanwhile. An idle one would take about 200 MB, so `dotnet` asks the
+  IDE to start it (`OD_TEST_BELL`), and it ends with the tests. The tests of several projects wait for each other. Debugging a test uses the program's process.
+  xUnit.net v3 refuses to build without a program file of its own; `../Shared/Sdk/InProcess.targets` gives it the value it wants during its check only.
 - **Signatures of packages.** NuGet uses the root certificates of the SDK (`trustedroots`) on Linux and macOS only, and .NET on Android reports a chain
   with an expired certificate as one without a root. `Ide/PackageSignatures.cs` gives NuGet these certificates, in the IDE's process and the build's, and
   builds such a chain again for the time before the certificate expired. It uses internal types of NuGet; when they change, a line in the log tells it, and
@@ -109,7 +114,7 @@ Android lets an application start only programs that were installed with its pac
   thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
   they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
 - A debugged WPF program that the user leaves while it is stopped, or whose main thread waits for another stopped thread, can still be ended by Android.
-- No Git, no unit tests (xUnit.net v3 insists on a program file of its own), no F# projects, no other language servers, no other design hosts.
+- No Git, no F# projects, no other language servers, no other design hosts.
   `build.sh` leaves out the add-ins for them, and `hide-unsupported.ps1` the menu entries, pads, options (`hidden-entries.txt`) and templates that cannot
   work. What starts to work has to be taken out of these lists. Disassembly is hidden because its library does not exist for Android; Registers work.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
@@ -125,7 +130,8 @@ start, an unpacking that is stopped half way, an update that keeps the user's fi
 programs that are built, run and debugged. Nothing has been tried on a real tablet, and no package has been published.
 
 - **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs SharpDbg 1.0.0-lextudio.52106026992.1 or later,
-  which is pinned; the package of the tablet has not been built with it yet.
+  which is pinned.
+- **Unit tests.** Checked with xUnit.net v3 3.2.2 and MSTest 4.0.2. Not tried: NUnit, and tests that use WPF or Windows Forms.
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
   folder of the link's target for the file's own.

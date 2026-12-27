@@ -18,8 +18,5 @@
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode ICSharpCode.AspNetCore.AddIn.AspNetCoreScaffoldCommand
 /SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.Translations.UpdateTranslationsCommand
 
-# Only the unit tests are in it, which need a program of their own
-/SharpDevelop/Workbench/MainMenu Analysis
-
 # The choice of a shell; the tablet has one
 /SharpDevelop/Dialogs/OptionsDialog/UIOptions/OpenDevelop.Terminal.TerminalOptionsProvider defaultShell

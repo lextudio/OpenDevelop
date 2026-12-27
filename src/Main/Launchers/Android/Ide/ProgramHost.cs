@@ -16,7 +16,7 @@ public static class ProgramHost
 	static readonly TaskCompletionSource<int> applicationEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	static readonly string[] formsLibraries = ["System.Windows.Forms", "System.Drawing", "System.Private.Windows", "LibreWinForms.", "OpenAvalon.", "Microsoft.VisualBasic", "WindowsFormsIntegration"];
 	static WorkerProtocol? running;
-	static string ide = "", dotnet = "";
+	static string ide = "";
 	static Action leaveScreen = () => { };
 
 	/// <summary>Android's log, also when the program has the console.</summary>
@@ -33,7 +33,7 @@ public static class ProgramHost
 	public static void Run(string files, Action<string> stayAwake, Action<bool> openScreen, Action leaveScreen, Action closeScreen)
 	{
 		ProgramHost.leaveScreen = leaveScreen;
-		(ide, dotnet) = (Path.Combine(files, "ide"), Path.Combine(files, "dotnet"));
+		ide = Path.Combine(files, "ide");
 		using var listener = WorkerProtocol.Listen(SocketPath(files));
 		var client = listener.Accept();
 		int processId = ProgramConsole.ProcessOf(client);
@@ -54,7 +54,7 @@ public static class ProgramHost
 			Process.GetCurrentProcess().Kill();
 		};
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => program.SendExitCode(Environment.ExitCode); // Environment.Exit
-		int code = Start(program, processId, Path.Combine(files, "program", "System.Console.dll"), stayAwake, openScreen);
+		int code = Start(program, processId, files, stayAwake, openScreen);
 		Log($"{string.Join(' ', program.Arguments)}: exit {code}");
 		program.SendExitCode(code);
 		closeScreen();
@@ -77,30 +77,21 @@ public static class ProgramHost
 		}
 	}
 
-	static int Start(WorkerProtocol program, int processId, string consoleFile, Action<string> stayAwake, Action<bool> openScreen)
+	static int Start(WorkerProtocol program, int processId, string files, Action<string> stayAwake, Action<bool> openScreen)
 	{
 		string file = Path.GetFullPath(program.Arguments[0], program.Folder);
 		if (!File.Exists(file)) {
 			program.Error.WriteLine(file + " does not exist.");
 			return 1;
 		}
-		foreach (var (name, value) in program.Environment)
-			Environment.SetEnvironmentVariable(name, value);
-		Directory.SetCurrentDirectory(program.Folder);
-		string folder = Path.GetDirectoryName(file)!;
-		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", folder + "/");
+		BuiltProgram.TakeEnvironment(program, file);
 		DebugChannel.WaitForDebugger(program.Environment);
 		if (BuiltProgram.HasWindows(file)) {
 			openScreen(DebugChannel.IsInUse);
 			return applicationEnd.Task.Result;
 		}
 		stayAwake(Path.GetFileNameWithoutExtension(file));
-		string aspNetCore = Path.Combine(dotnet, "shared/Microsoft.AspNetCore.App");
-		var context = new BuiltProgram.ConsoleContext([folder, .. Directory.Exists(aspNetCore) ? Directory.GetDirectories(aspNetCore) : []], consoleFile);
-		new ProgramConsole(program, processId).Connect(context.LoadFromAssemblyPath(consoleFile));
-		Assembly assembly = context.LoadFromAssemblyPath(file);
-		BuiltProgram.SetEntry(assembly, file, program.Arguments[1..]);
-		return BuiltProgram.Call(assembly, program.Arguments[1..]);
+		return BuiltProgram.CallInConsole(file, program.Arguments[1..], new ProgramConsole(program, processId), files);
 	}
 
 	/// <summary>The application of the program with windows, on the thread of its screen.</summary>

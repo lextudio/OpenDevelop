@@ -27,8 +27,8 @@ public sealed class IdeLauncher
 			DesignerService.Start(global::Android.App.Application.Context);
 			ProgramService.Start(global::Android.App.Application.Context);
 		}
-		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Application>>("Android.Ide.Starter", "Create")(
-			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram);
+		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Action, Application>>("Android.Ide.Starter", "Create")(
+			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram, TestService.Start);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// Android may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();

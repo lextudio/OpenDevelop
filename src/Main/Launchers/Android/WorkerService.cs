@@ -28,10 +28,11 @@ public abstract class WorkerService : Service
 	public override IBinder OnBind(Intent? intent) => new Binder();
 
 	/// <summary>Starts the service's process, and again whenever it has ended: Android does so itself, but later each time.</summary>
-	protected static void Start(Context context, Type service)
-		=> context.BindService(new Intent(context, service), new Connection(context, service), Bind.AutoCreate | Bind.Important);
+	/// <param name="ended">Called instead of starting it again.</param>
+	protected static void Start(Context context, Type service, Action? ended = null)
+		=> context.BindService(new Intent(context, service), new Connection(context, service, ended), Bind.AutoCreate | Bind.Important);
 
-	sealed class Connection(Context context, Type service) : Java.Lang.Object, IServiceConnection
+	sealed class Connection(Context context, Type service, Action? ended) : Java.Lang.Object, IServiceConnection
 	{
 		public void OnServiceConnected(ComponentName? name, IBinder? binder)
 		{
@@ -40,7 +41,10 @@ public abstract class WorkerService : Service
 		public void OnServiceDisconnected(ComponentName? name)
 		{
 			context.UnbindService(this);
-			Start(context, service);
+			if (ended != null)
+				ended();
+			else
+				Start(context, service);
 		}
 	}
 }

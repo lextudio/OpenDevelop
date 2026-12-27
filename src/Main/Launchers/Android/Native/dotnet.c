@@ -1,6 +1,8 @@
 // The `dotnet` program that the IDE starts on Android. An application may only run files that were installed with its package, so this
 // small program is one of them (libdotnet.so). It hands its folder, arguments and environment to the build process, or for `exec` to the
-// design host's, and copies back what that writes. The protocol is described in Shared/Ide/WorkerProtocol.cs.
+// design host's or the tests', and copies back what that writes. The protocol is described in Shared/Ide/WorkerProtocol.cs.
+// The tests' process runs only when there is work: a connection to OD_TEST_BELL makes the IDE start it. It first says that it takes the work. While it is
+// busy the others wait; when it ends without having said so, they try the next one.
 // `run` is three of these: build the project, ask it for its program, and run that.
 #include <errno.h>
 #include <stdint.h>
@@ -14,6 +16,8 @@
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0 // macOS, where only the tests run
 #endif
+
+#define TEST_SOCKET "OD_TEST_SOCKET"
 
 enum { FAILED = 134, EXIT_CODE = 3 };
 
@@ -74,38 +78,63 @@ static void write_all(int descriptor, const char *data, size_t size)
 	}
 }
 
-static int connect_to(const char *path)
+static int connect_once(const struct sockaddr_un *address)
+{
+	int s = socket(AF_UNIX, SOCK_STREAM, 0);
+	if (connect(s, (const struct sockaddr *)address, sizeof *address) == 0)
+		return s;
+	close(s);
+	return -1;
+}
+
+static struct sockaddr_un address_of(const char *path)
 {
 	struct sockaddr_un address = { .sun_family = AF_UNIX };
 	if (!path || strlen(path) >= sizeof address.sun_path) {
-		fprintf(stderr, "dotnet: the variable with the socket's path (OD_BUILD_SOCKET, OD_DESIGN_SOCKET or OD_PROGRAM_SOCKET) is not set\n");
+		fprintf(stderr, "dotnet: the variable with the socket's path (OD_BUILD_SOCKET, OD_DESIGN_SOCKET, OD_PROGRAM_SOCKET, OD_TEST_SOCKET or OD_TEST_BELL) is not set\n");
 		exit(FAILED);
 	}
 	strcpy(address.sun_path, path);
+	return address;
+}
+
+static int connect_to(const char *variable)
+{
+	struct sockaddr_un address = address_of(getenv(variable)), bell;
+	int is_test = strcmp(variable, TEST_SOCKET) == 0;
+	if (is_test)
+		bell = address_of(getenv("OD_TEST_BELL"));
 	for (int i = 0; i < 100; i++) { // the process may just be starting
-		int s = socket(AF_UNIX, SOCK_STREAM, 0);
-		if (connect(s, (struct sockaddr *)&address, sizeof address) == 0)
-			return s;
-		close(s);
+		int s = connect_once(&address);
+		if (s >= 0) {
+			uint32_t taken;
+			if (!is_test || recv(s, &taken, sizeof taken, MSG_WAITALL) == sizeof taken)
+				return s;
+			close(s);
+			i = 0;
+		}
+		if (is_test && (s = connect_once(&bell)) >= 0)
+			close(s);
 		usleep(100000);
 	}
 	fprintf(stderr, "dotnet: no process to do the work: %s\n", strerror(errno));
 	exit(FAILED);
 }
 
-// Which process does the work.
-static const char *socket_variable(const char *argument)
+// Which process does the work. The IDE's unit tests are `exec Tests.dll --server ...`.
+static const char *socket_variable(int count, char **arguments)
 {
+	const char *argument = count > 0 ? arguments[0] : "";
 	size_t length = strlen(argument);
 	if (strcmp(argument, "exec") == 0)
-		return "OD_DESIGN_SOCKET";
+		return count > 2 && strcmp(arguments[2], "--server") == 0 ? TEST_SOCKET : "OD_DESIGN_SOCKET";
 	return length > 4 && strcmp(argument + length - 4, ".dll") == 0 ? "OD_PROGRAM_SOCKET" : "OD_BUILD_SOCKET";
 }
 
 // Lets a process do the work of `dotnet <arguments>` and returns the exit code. Output goes to `text` if there is one, with room for `size` characters.
 static int work(int count, char **arguments, char *text, size_t size)
 {
-	int s = connect_to(getenv(socket_variable(count > 0 ? arguments[0] : "")));
+	int s = connect_to(socket_variable(count, arguments));
 	char folder[4096];
 	send_text(s, getcwd(folder, sizeof folder) ? folder : "/");
 	send_int(s, count);

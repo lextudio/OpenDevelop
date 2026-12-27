@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Runtime.Loader;
+using OpenDevelop.Launchers.Ide;
 
 namespace OpenDevelop.Launchers.Android.Ide;
 
@@ -25,6 +26,27 @@ static class BuiltProgram
 		using var image = new PEReader(File.OpenRead(file));
 		var metadata = image.GetMetadataReader();
 		return metadata.AssemblyReferences.Any(reference => names.Contains(metadata.GetString(metadata.GetAssemblyReference(reference).Name)));
+	}
+
+	/// <summary>Gives this process the environment and folder of the `dotnet` that waits for the program.</summary>
+	public static void TakeEnvironment(WorkerProtocol program, string file)
+	{
+		foreach (var (name, value) in program.Environment)
+			Environment.SetEnvironmentVariable(name, value);
+		Directory.SetCurrentDirectory(program.Folder);
+		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", Path.GetDirectoryName(file) + "/");
+	}
+
+	/// <summary>Runs a program without windows and returns its exit code.</summary>
+	/// <param name="files">The folder of the unpacked files.</param>
+	public static int CallInConsole(string file, string[] arguments, ProgramConsole console, string files)
+	{
+		string consoleFile = Path.Combine(files, "program", "System.Console.dll"), aspNetCore = Path.Combine(files, "dotnet/shared/Microsoft.AspNetCore.App");
+		var context = new ConsoleContext([Path.GetDirectoryName(file)!, .. Directory.Exists(aspNetCore) ? Directory.GetDirectories(aspNetCore) : []], consoleFile);
+		console.Connect(context.LoadFromAssemblyPath(consoleFile));
+		Assembly program = context.LoadFromAssemblyPath(file);
+		SetEntry(program, file, arguments);
+		return Call(program, arguments);
 	}
 
 	/// <summary>Makes an assembly the process's program, whose path and arguments the framework gives to whoever asks.</summary>
