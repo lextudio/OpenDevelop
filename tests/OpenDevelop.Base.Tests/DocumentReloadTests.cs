@@ -50,6 +50,23 @@ public class DocumentReloadTests
 		}
 	}
 
+	/// <summary>A new button of a form: lines in InitializeComponent and a field at the end of the class.</summary>
+	[Fact]
+	public void LinesBetweenTwoChanges_AreNotTouched()
+	{
+		const string code = "init {\r\n}\r\n\r\nother {\r\n}\r\n\r\nTextBox text;\r\n}\r\n";
+		var text = code.Replace("init {\r\n", "init {\r\n  button = new Button();\r\n").Replace("text;\r\n", "text;\r\nButton button;\r\n");
+		var document = new TextDocument(code);
+		var tracker = new Tracker();
+		document.LineTrackers.Add(tracker);
+		DocumentReload.ReplaceChangedPart(document, text, moveAnchors: true);
+		Assert.Equal(text, document.Text);
+		// The numbers while the text changes, from its end: the field came before the line of the button did.
+		Assert.Subset(new HashSet<int> { 2, 3, 8, 9 }, tracker.Lines);
+		document.UndoStack.Undo();
+		Assert.Equal(code, document.Text);
+	}
+
 	[Fact]
 	public void AnAnchorBetweenTwoChanges_StaysAtItsText()
 	{
