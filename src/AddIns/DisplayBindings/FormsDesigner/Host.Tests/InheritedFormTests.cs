@@ -11,7 +11,7 @@ public sealed class InheritedFormTests
 
 	/// <summary>Form1 derived from <paramref name="baseName"/>, which only the primary file names. It has the button okButton and what
 	/// <paramref name="statements"/> say.</summary>
-	static DesignerDocumentSnapshot Snapshot(bool vb, string baseName, string head = "", string fields = "", params string[] statements)
+	internal static DesignerDocumentSnapshot Snapshot(bool vb, string baseName, string head = "", string fields = "", params string[] statements)
 	{
 		var (me, end, create) = vb ? ("Me", "", "New") : ("this", ";", "new");
 		var body = string.Join("\n", statements.Append("okButton.Location = " + create + " System.Drawing.Point(20, 200)")

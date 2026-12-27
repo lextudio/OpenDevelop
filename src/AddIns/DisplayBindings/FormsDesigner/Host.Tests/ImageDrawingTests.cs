@@ -458,6 +458,19 @@ public sealed class ImageDrawingTests
 	}
 #endif
 
+	/// <summary>The mark has a frame of 12 pixels with a dark line at its top, at the corner of the control. That of a button is covered by nothing.</summary>
+	[Fact]
+	public async Task AControlOfTheBaseForm_HasItsMark()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var state = await client.OpenAsync(InheritedFormTests.Snapshot(false, "FormsDesigner.CustomControlFixture.MiddleForm"), timeout.Token);
+		var frame = await FrameAsync(client, state, 1, timeout.Token);
+
+		Assert.All(new[] { "button1", "panel1", "nameLabel" }, name => Assert.True(frame.DarkInCorner(name) > 15, $"{name}: {frame.DarkInCorner(name)}"));
+		Assert.InRange(frame.DarkInCorner("okButton"), 0, 15);
+	}
+
 	[Fact]
 	public async Task ACheckedListBox_ShowsTheMarksOfItsItems()
 	{
@@ -515,6 +528,11 @@ public sealed class ImageDrawingTests
 					"<root><data name=\"box.Image\" type=\"System.Drawing.Bitmap, System.Drawing\" mimetype=\"application/x-microsoft.net.object.bytearray.base64\"><value>" + Png + "</value></data>" + resources + "</root>")) }
 			}
 		}, token);
+		return await FrameAsync(client, state, version, token);
+	}
+
+	static async Task<Frame> FrameAsync(FormsDesignerHostClient client, DesignerSessionState state, long version, CancellationToken token)
+	{
 		Assert.True(state.Accepted, state.Error);
 		// The first frame of a slow machine comes without a picture of the controls.
 		for (var attempt = 0; String.IsNullOrEmpty(state.Render?.PngBase64) && attempt < 10; attempt++) {
@@ -552,6 +570,16 @@ public sealed class ImageDrawingTests
 					(x, y, right, bottom, count) = (Math.Min(x, column), Math.Min(y, row), Math.Max(right, column + 1), Math.Max(bottom, row + 1), count + 1);
 				}
 			return (x, y, right, bottom, count);
+		}
+
+		/// <summary>The black pixels in the 16 x 14 pixels at the corner of a control.</summary>
+		public int DarkInCorner(string name)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			return Enumerable.Range(0, 16 * 14).Count(at => {
+				var pixel = (((int)box.SurfaceY + at / 16) * Width + (int)box.SurfaceX + at % 16) * 4;
+				return Pixels[pixel] < 90 && Pixels[pixel + 1] < 90 && Pixels[pixel + 2] < 90;
+			});
 		}
 
 		/// <summary>The black pixels of a control.</summary>

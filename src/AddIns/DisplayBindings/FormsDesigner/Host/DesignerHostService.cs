@@ -5405,6 +5405,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// Keep the designer host consumable from the local package feed by using the same stable
 		// fallback renderer as ordinary controls.
 		PaintStandardControl(control, graphics, bounds);
+		DesignerImagePainter.PaintInheritedMark(control, graphics);
 		PaintChildren(control, graphics);
 #endif
 	}

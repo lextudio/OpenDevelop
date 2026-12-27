@@ -42,6 +42,21 @@ static class DesignerImagePainter
 		(alignment & AnyTop) != 0 ? area.Y : (alignment & AnyBottom) != 0 ? area.Bottom - size.Height : area.Y + (area.Height - size.Height) / 2,
 		size.Width, size.Height);
 
+	static Bitmap? inheritedMark;
+
+	/// <summary>The mark of a control that comes from the base form, at its corner as ControlDesigner.OnPaintAdornments draws it.</summary>
+	public static void PaintInheritedMark(Control control, Graphics graphics)
+	{
+		if (!InheritedForm.IsInherited(control)) return;
+		if (inheritedMark == null) {
+			using var stream = typeof(System.Windows.Forms.Design.ControlDesigner).Assembly.GetManifestResourceStream("System.Windows.Forms.Design.InheritedGlyph");
+			if (stream == null) return;
+			using var icon = new Icon(stream);
+			inheritedMark = icon.ToBitmap();
+		}
+		graphics.DrawImage(inheritedMark, new Rectangle(0, 0, inheritedMark.Width, inheritedMark.Height));
+	}
+
 	public static void PaintBackground(Image? image, ImageLayout layout, Graphics graphics, Rectangle bounds)
 	{
 		if (!HasPixels(image) || bounds.Width <= 0 || bounds.Height <= 0) return;
