@@ -133,7 +133,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 					_ = isolated.Closed.ContinueWith(_ => StopAsync(), TaskScheduler.Default);
 					return isolated;
 				} catch {
-					IsolatedBrowserSession.DeleteProfile(profileDirectory);
+					await IsolatedBrowserSession.DeleteProfileAsync(profileDirectory).ConfigureAwait(false);
 					throw;
 				}
 			}).ConfigureAwait(false);

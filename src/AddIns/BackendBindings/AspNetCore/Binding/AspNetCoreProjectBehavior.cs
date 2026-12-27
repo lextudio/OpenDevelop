@@ -319,7 +319,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 							throw;
 						}
 					} catch {
-						IsolatedBrowserSession.DeleteProfile(profileDirectory);
+						await IsolatedBrowserSession.DeleteProfileAsync(profileDirectory).ConfigureAwait(false);
 						throw;
 					}
 				}).ConfigureAwait(false);

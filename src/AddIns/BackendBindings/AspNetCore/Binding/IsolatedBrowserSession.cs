@@ -1,6 +1,6 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.AspNetCore.AddIn;
 
@@ -31,12 +31,12 @@ internal sealed class IsolatedBrowserSession : IAsyncDisposable
 			if (Debugger is { } debugger)
 				try { await debugger.DisposeAsync().ConfigureAwait(false); } catch { }
 			await runtime.DisposeAsync().ConfigureAwait(false);
-		} finally { DeleteProfile(profileDirectory); }
+		} finally { await DeleteProfileAsync(profileDirectory).ConfigureAwait(false); }
 	}
 
-	public static void DeleteProfile(string directory)
+	public static async Task DeleteProfileAsync(string directory)
 	{
-		if (!string.IsNullOrWhiteSpace(directory))
-			try { Directory.Delete(directory, recursive: true); } catch { }
+		if (!await BrowserProfileDirectory.DeleteAsync(directory).ConfigureAwait(false))
+			LoggingService.Warn("The profile of the debug browser could not be deleted: " + directory);
 	}
 }

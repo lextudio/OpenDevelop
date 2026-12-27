@@ -32,12 +32,23 @@ sealed class NodeTarget(NodeInspectorProcess process) : IDebugTarget
 	public ValueTask DisposeAsync() => process.DisposeAsync();
 }
 
-sealed class BrowserTarget(BlazorBrowserDebugRuntime runtime) : IDebugTarget
+sealed class BrowserTarget(BlazorBrowserDebugRuntime runtime, string profile) : IDebugTarget
 {
 	public Task Exited => runtime.Closed;
 	public string ExitText => "Browser closed.";
-	public void Kill() => _ = runtime.DisposeAsync().AsTask();
-	public ValueTask DisposeAsync() => runtime.DisposeAsync();
+	public void Kill() => _ = DisposeAsync().AsTask();
+
+	public async ValueTask DisposeAsync()
+	{
+		try { await runtime.DisposeAsync().ConfigureAwait(false); }
+		finally { await DeleteProfileAsync(profile).ConfigureAwait(false); }
+	}
+
+	public static async Task DeleteProfileAsync(string profile)
+	{
+		if (!await BrowserProfileDirectory.DeleteAsync(profile).ConfigureAwait(false))
+			LoggingService.Warn("The profile of the debug browser could not be deleted: " + profile);
+	}
 }
 
 /// <summary>
@@ -140,13 +151,20 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 			throw new InvalidOperationException("Could not start the browser.");
 		TaskService.BuildMessageViewCategory.AppendLine("> " + configuration.Name + " (debugging " + url + ")");
 		string webRoot = string.IsNullOrEmpty(configuration.WebRoot) ? workspaceRoot : Path.GetFullPath(configuration.WebRoot, workspaceRoot);
-		var runtime = await BlazorBrowserDebugRuntime.StartPageAsync(startInfo, new Uri("http://127.0.0.1:" + port), TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+		BlazorBrowserDebugRuntime runtime;
+		try {
+			runtime = await BlazorBrowserDebugRuntime.StartPageAsync(startInfo, new Uri("http://127.0.0.1:" + port), TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+		} catch {
+			await BrowserTarget.DeleteProfileAsync(profile).ConfigureAwait(false);
+			throw;
+		}
+		var target = new BrowserTarget(runtime, profile);
 		BlazorDebugClient client = null;
 		ScriptDebugSession session = null;
 		try {
 			client = await BlazorDebugClient.AttachAsync(runtime.Session).ConfigureAwait(false);
 			client.UrlPatternFactory = file => file.Contains("://") ? BlazorDebugClient.ExactUrlPattern(file) : BlazorDebugClient.WebSourceUrlPattern(file, webRoot);
-			session = new ScriptDebugSession(new BrowserTarget(runtime), false, runtime.Session, client, workspaceRoot, epoch, webRoot);
+			session = new ScriptDebugSession(target, false, runtime.Session, client, workspaceRoot, epoch, webRoot);
 			client.UrlToFile = session.ScriptFile;
 			session.Hook();
 			client.ScriptAboutToRun += session.OnScriptAboutToRun;
@@ -162,7 +180,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 				await session.EndAsync().ConfigureAwait(false);
 			else {
 				if (client != null) await client.DisposeAsync().ConfigureAwait(false);
-				await runtime.DisposeAsync().ConfigureAwait(false);
+				await target.DisposeAsync().ConfigureAwait(false);
 			}
 			throw;
 		}

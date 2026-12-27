@@ -22,6 +22,26 @@ public sealed class BlazorBrowserDebugLauncherTests
 			Assert.Contains("--user-data-dir=" + Path.GetFullPath(profile), start.ArgumentList);
 			Assert.Contains("https://localhost:5001", start.ArgumentList);
 			Assert.True(Directory.Exists(profile));
+			Assert.DoesNotContain("--guest", start.ArgumentList);
+		} finally {
+			Directory.Delete(root, recursive: true);
+		}
+	}
+
+	[Theory]
+	[InlineData("msedge.exe")]
+	[InlineData("Microsoft Edge")]
+	[InlineData("microsoft-edge")]
+	public void EdgeStartsWithoutTheAccountOfTheUser(string name)
+	{
+		var root = Directory.CreateTempSubdirectory("OpenDevelop-browser-").FullName;
+		var browser = Path.Combine(root, name);
+		File.WriteAllText(browser, string.Empty);
+		try {
+			Assert.True(BlazorBrowserDebugLauncher.TryCreate(browser, "about:blank", Path.Combine(root, "profile"), 9222, out var start));
+			Assert.Contains("--guest", start.ArgumentList);
+			Assert.Contains("--disable-sync", start.ArgumentList);
+			Assert.Equal("about:blank", start.ArgumentList[^1]);
 		} finally {
 			Directory.Delete(root, recursive: true);
 		}
