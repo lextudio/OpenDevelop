@@ -35,7 +35,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			var nestingProviders = GetNestingProviders(projectFile);
 			var items = project.Items.CreateSnapshot()
 				.OfType<FileProjectItem>()
-				.Where(item => !IsReferenceItemName(item.ItemType.ItemName))
+				// The rule files of property pages (cl.xml, link.xml) belong to the build tools: a C++ project imports some 35.
+				.Where(item => !IsReferenceItemName(item.ItemType.ItemName) && item.ItemType.ItemName != "PropertyPageSchema")
 				.Where(item => !IsHidden(item.GetEvaluatedMetadata("Visible")))
 				// A shared project is nothing but its file list, images and other content included.
 				.Where(item => project is SharedProject || IsShown(projectFile, item.FileName.ToString(), item.IsLink, nestingProviders))

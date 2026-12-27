@@ -1840,16 +1840,46 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// Whether the .NET SDK builds this project. A project that answers false overrides <see cref="BuildAsync"/>, and stays
-		/// out of the shared build of a solution's projects.
+		/// Whether the .NET SDK builds this project. A project that answers false overrides <see cref="BuildProjectAsync"/>, and stays
+		/// out of the shared build of a solution's projects, as do the projects that refer to it.
 		/// </summary>
 		public virtual bool IsBuiltByDotNet {
 			get { return true; }
 		}
 
+		/// <summary>
+		/// The project whose tools build this one: this one, or one it refers to directly or through others, when the .NET SDK does not
+		/// build it, because a build evaluates the projects it refers to as well. Null when the .NET SDK builds this project.
+		/// </summary>
+		public MSBuildBasedProject ToolsetProject {
+			get {
+				if (!IsBuiltByDotNet)
+					return this;
+				if (ParentSolution is not { } solution || solution.Projects.OfType<MSBuildBasedProject>().All(p => p.IsBuiltByDotNet))
+					return null;
+				var seen = new HashSet<IProject> { this };
+				var open = new Queue<IProject>(seen);
+				while (open.TryDequeue(out var project)) {
+					if (project is MSBuildBasedProject { IsBuiltByDotNet: false } other)
+						return other;
+					foreach (var reference in project.GetItemsOfType(ItemType.ProjectReference).OfType<ProjectReferenceProjectItem>()) {
+						if (reference.ReferencedProject is { } referenced && seen.Add(referenced))
+							open.Enqueue(referenced);
+					}
+				}
+				return null;
+			}
+		}
+
 		public override Task<bool> BuildAsync(ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, IProgressMonitor progressMonitor)
 		{
-			return SD.MSBuildEngine.BuildAsync(this, options, feedbackSink, progressMonitor.CancellationToken);
+			return (ToolsetProject ?? this).BuildProjectAsync(this, options, feedbackSink, progressMonitor);
+		}
+
+		/// <summary>Builds <paramref name="project"/>, whose <see cref="ToolsetProject"/> this is, with the tools of this project.</summary>
+		protected internal virtual Task<bool> BuildProjectAsync(MSBuildBasedProject project, ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, IProgressMonitor progressMonitor)
+		{
+			return SD.MSBuildEngine.BuildAsync(project, options, feedbackSink, progressMonitor.CancellationToken);
 		}
 		
 		public override ProjectBuildOptions CreateProjectBuildOptions(BuildOptions options, bool isRootBuildable)

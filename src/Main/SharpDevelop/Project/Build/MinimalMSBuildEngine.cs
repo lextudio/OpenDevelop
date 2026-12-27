@@ -323,7 +323,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			var results = new List<ReferenceProjectItem>();
 			if (additionalReferences != null)
 				results.AddRange(additionalReferences);
-			if (resolveOnlyAdditionalReferences || baseProject == null)
+			// The .NET SDK's MSBuild cannot run the targets of a project that another one builds.
+			if (resolveOnlyAdditionalReferences || baseProject is not { IsBuiltByDotNet: true })
 				return results;
 
 			try {
@@ -375,6 +376,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public IReadOnlyDictionary<MSBuildBasedProject, IReadOnlyList<string>> ResolveAssemblyReferencePaths(IReadOnlyList<MSBuildBasedProject> projects)
 		{
+			projects = projects?.Where(project => project.IsBuiltByDotNet).ToList();
 			if (projects == null || projects.Count == 0 || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
 				return new Dictionary<MSBuildBasedProject, IReadOnlyList<string>>();
 			// MSBuild's NuGet SDK resolver reads the msbuild-sdks pins of the global.json above the
@@ -424,6 +426,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (ResolvedAnalyzerPaths.Enabled)
 					command.Arguments.Add("-getItem:ODAnalyzerPath");
 				MakeEphemeral(command);
+				AddToolsetProperties(command);
 				using var process = command.Start();
 				int timeout = Math.Min(600_000, ResolveReferencesTimeoutMilliseconds + 2_000 * projects.Count);
 				if (!process.TryReadToEnd(timeout, out string stdout, out string stderr)) {
@@ -524,7 +527,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>One slice of a multi-targeted project: ResolveReferences pinned to that TFM.</summary>
 		public IReadOnlyList<string> ResolveReferences(MSBuildBasedProject project, string targetFramework)
 		{
-			if (project == null || string.IsNullOrEmpty(targetFramework))
+			if (project is not { IsBuiltByDotNet: true } || string.IsNullOrEmpty(targetFramework))
 				return Array.Empty<string>();
 			var file = project.FileName.ToString();
 			try {
@@ -593,6 +596,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				command.Arguments.Add("-getProperty:" + string.Join(",", WorkloadEvaluation.PropertyNames));
 			}
 			MakeEphemeral(command);
+			AddToolsetProperties(command);
 
 			// Blocking here is safe even on the UI thread (no continuation is posted back to the dispatcher), but slow: callers on the
 			// UI thread are a bug in their own right (doc/technotes/msbuild.md).
@@ -669,9 +673,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				command.Arguments.Add(solutionOrProject);
 				command.Arguments.Add("--nologo");
 				AddGlobalProperties(command.Arguments, options);
-				// A solution's restore evaluates every project in it, also those another MSBuild builds.
-				foreach (var property in SD.ProjectService.CurrentSolution?.Projects.OfType<MSBuildBasedProject>().SelectMany(p => p.ToolsetProperties) ?? [])
-					command.Environment[property.Key] = property.Value;
+				AddToolsetProperties(command);
 				using var process = command.Start();
 				// IBuildFeedbackSink is explicitly thread-safe. Report each line when the child
 				// emits it so the Restore output channel is useful while a slow NuGet restore is
@@ -686,6 +688,15 @@ namespace ICSharpCode.SharpDevelop.Project
 				LoggingService.Warn("Up-front restore of " + solutionOrProject + " failed to run: " + ex.Message);
 				return false;
 			}
+		}
+
+		/// <summary>
+		/// For what evaluates also the projects another MSBuild builds: a solution's restore, or a project that refers to such a one.
+		/// </summary>
+		static void AddToolsetProperties(DotnetCommand command)
+		{
+			foreach (var property in SD.ProjectService.CurrentSolution?.Projects.OfType<MSBuildBasedProject>().SelectMany(p => p.ToolsetProperties) ?? [])
+				command.Environment[property.Key] = property.Value;
 		}
 
 		static void AddGlobalProperties(List<string> arguments, ProjectBuildOptions options)

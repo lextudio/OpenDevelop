@@ -476,7 +476,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 Host?.RefreshSolutionTree();
                 if (generatedProjectFiles.Count > 0)
                 {
-                    Host?.OpenFileInWorkbench(generatedProjectFiles[0]);
+                    Host?.OpenFileInWorkbench(FileToOpen(result, generatedProjectFiles[0]));
                 }
             }
             else
@@ -512,7 +512,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 TrustCreatedSolution(solutionFileName);
                 projectService.OpenSolution(newSolution);
                 Host?.RefreshSolutionTree();
-                Host?.OpenFileInWorkbench(generatedProjectFiles[0]);
+                Host?.OpenFileInWorkbench(FileToOpen(result, generatedProjectFiles[0]));
             }
         }
         catch (Exception ex)
@@ -577,6 +577,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    /// <summary>What a new project opens: for C++ the source file its template names beside the project (main.cpp), else the project file.</summary>
+    static string FileToOpen(TemplateInstantiationResult result, string projectFile) =>
+        projectFile.EndsWith(".vcxproj", StringComparison.OrdinalIgnoreCase)
+            ? result.PrimaryOutputPaths.FirstOrDefault(path => !IsProjectFilePath(path) && !IsSolutionFilePath(path) && File.Exists(path)) ?? projectFile
+            : projectFile;
 
     // .NET projects, and those of the languages add-ins declare (a Python template's .pyproj).
     static bool IsProjectFilePath(string path) =>

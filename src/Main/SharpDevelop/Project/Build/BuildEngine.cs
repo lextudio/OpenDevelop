@@ -183,7 +183,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			var work = nodeDict.Values
 				.Where(n => n.options != null && n.options.Target == BuildTarget.Build)
 				.Select(n => (Options: n.options, Project: BuildModifiedProjectsOnlyService.ProjectOf(n.project)))
-				.Where(w => w.Project is MSBuildBasedProject { IsBuiltByDotNet: true })
+				.Where(w => w.Project is MSBuildBasedProject { ToolsetProject: null })
 				.ToList();
 			return Task.Run(() => Parallel.ForEach(work, new ParallelOptions { MaxDegreeOfParallelism = 4 },
 				w => FastUpToDateCheck.IsUpToDate(w.Project, w.Options, out _)));
@@ -207,7 +207,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			var candidates = nodeDict.Values
 				.Where(n => n.options != null && n.options.Target == BuildTarget.Build)
 				.Select(n => (Node: n, Project: BuildModifiedProjectsOnlyService.ProjectOf(n.project)))
-				.Where(c => c.Project is MSBuildBasedProject { IsBuiltByDotNet: true } && !FastUpToDateCheck.IsUpToDate(c.Project, c.Node.options, out _))
+				.Where(c => c.Project is MSBuildBasedProject { ToolsetProject: null } && !FastUpToDateCheck.IsUpToDate(c.Project, c.Node.options, out _))
 				.ToList();
 			if (candidates.Count == 0)
 				return;
@@ -221,7 +221,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				foreach (var node in nodeDict.Values) {
 					if (stale.Contains(node) || node.options == null || node.options.Target != BuildTarget.Build || node.dependencies == null)
 						continue;
-					if (node.dependencies.Any(stale.Contains) && BuildModifiedProjectsOnlyService.ProjectOf(node.project) is MSBuildBasedProject { IsBuiltByDotNet: true } project) {
+					if (node.dependencies.Any(stale.Contains) && BuildModifiedProjectsOnlyService.ProjectOf(node.project) is MSBuildBasedProject { ToolsetProject: null } project) {
 						stale.Add(node);
 						candidates.Add((node, project));
 						added = true;
