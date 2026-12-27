@@ -11,7 +11,7 @@ namespace OpenDevelop.Base.Tests;
 /// <summary>Which controls of a project get into the Toolbox of the WPF designer.</summary>
 public sealed class WpfProjectControlFinderTests
 {
-	static void Compile(string path, string source, params string[] references)
+	internal static void Compile(string path, string source, params string[] references)
 	{
 		var compilation = CSharpCompilation.Create(Path.GetFileNameWithoutExtension(path), [CSharpSyntaxTree.ParseText(source)],
 			((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)

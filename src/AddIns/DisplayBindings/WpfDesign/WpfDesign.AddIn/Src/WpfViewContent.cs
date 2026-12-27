@@ -1106,8 +1106,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			try {
 				var project = SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName);
-				if (project != null)
-					await WpfToolbox.Instance.AddProjectControlsAsync(GetManagedAssemblyPath(project), project.FileName.ToString(), ReferenceOutputs(project));
+				if (project != null) {
+					toolboxScopes = await WpfToolbox.Instance.AddProjectControlsAsync(GetManagedAssemblyPath(project), project.FileName.ToString(), ReferenceOutputs(project));
+					WpfToolbox.Instance.Update(this, toolboxScopes);
+				}
 			} catch (Exception exception) {
 				AddInLog.Log.Error("WPF designer: finding the controls of the project for the Toolbox failed", exception);
 			}
@@ -1164,7 +1166,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		#endregion
 
-		public object ToolsContent => WpfToolbox.Instance.ToolboxControl;
+		string[] toolboxScopes = Array.Empty<string>();
+
+		public object ToolsContent => WpfToolbox.Instance.ShowFor(this, toolboxScopes);
 
 		public override void Dispose()
 		{

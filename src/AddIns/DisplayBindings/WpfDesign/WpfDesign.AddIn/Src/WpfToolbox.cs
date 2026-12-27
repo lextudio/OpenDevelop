@@ -121,7 +121,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <summary>The icon of an element in the Document Outline. For a control of the project only the Toolbox knows that it is a
 		/// user control: the element has just the name of its class, and there is no icon of that name.</summary>
 		internal static System.Windows.Media.ImageSource GetIcon(ICSharpCode.SharpDevelop.Designer.Remote.DesignerElementNode node)
-			=> SharedToolbox.Instance.Items(WpfScope).FirstOrDefault(item => item.Payload != null && item.DisplayName == node.Type)?.Icon ?? DesignerTypeIcons.GetIcon(node);
+			=> new[] { WpfScope }.Concat(projectScopes).SelectMany(SharedToolbox.Instance.Items).FirstOrDefault(item => item.Payload != null && item.DisplayName == node.Type)?.Icon ?? DesignerTypeIcons.GetIcon(node);
 
 		SharedToolboxItem CreateWpfItem(string categoryName, Type componentType)
 		{
@@ -331,20 +331,54 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static readonly WpfProjectControlFinder projectControls = new WpfProjectControlFinder();
 
+		// The page that the Toolbox was last shown for, and the scopes with the controls that its project can use.
+		static readonly WeakReference<object> shownFor = new(null);
+		static string[] projectScopes = Array.Empty<string>();
+
+		static string ScopeOf(string assemblyName) => WpfScope + ":" + assemblyName.ToLowerInvariant();
+
 		/// <summary>Adds the controls of a project and of its references, one group for each assembly. Only metadata is read, and not on
-		/// this thread: the types are loaded by the design host when a control is dropped.</summary>
-		internal async System.Threading.Tasks.Task AddProjectControlsAsync(string projectAssemblyPath, string projectFileName, IEnumerable<string> references)
+		/// this thread: the types are loaded by the design host when a control is dropped. Returns the scopes of these groups, for
+		/// <see cref="ShowFor"/>: the Toolbox has the controls of all projects whose pages were opened.</summary>
+		internal async System.Threading.Tasks.Task<string[]> AddProjectControlsAsync(string projectAssemblyPath, string projectFileName, IEnumerable<string> references)
 		{
-			var controls = await System.Threading.Tasks.Task.Run(() => projectControls.FindNew(projectAssemblyPath,
-				ICSharpCode.SharpDevelop.Designer.Remote.DesignerReferencePaths.Find(projectAssemblyPath, projectFileName, references)));
+			var (controls, scopes) = await System.Threading.Tasks.Task.Run(() => {
+				var files = ICSharpCode.SharpDevelop.Designer.Remote.DesignerReferencePaths.Find(projectAssemblyPath, projectFileName, references).ToList();
+				return (projectControls.FindNew(projectAssemblyPath, files),
+					files.Append(projectAssemblyPath).Select(System.IO.Path.GetFileNameWithoutExtension).Select(ScopeOf).Distinct().ToArray());
+			});
 			if (controls.Count > 0)
 				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(control.AssemblyName, control)).ToList());
+			return scopes;
+		}
+
+		/// <summary>The Toolbox with the controls that the project of <paramref name="page"/> can use.</summary>
+		internal object ShowFor(object page, string[] scopes)
+		{
+			shownFor.SetTarget(page);
+			projectScopes = scopes;
+			return ToolboxControl;
+		}
+
+		/// <summary>Shows the controls found by now if the Toolbox still is that of <paramref name="page"/>.</summary>
+		internal void Update(object page, string[] scopes)
+		{
+			if (shownFor.TryGetTarget(out var shown) && shown == page)
+				ShowFor(page, scopes);
+		}
+
+		// The groups of the projects come behind the others and by their names, not in the order in which the pages were opened.
+		static Dictionary<string, int> GroupOrder(IEnumerable<string> projectScopes)
+		{
+			var own = new[] { WpfScope, WinFormsScope }.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct();
+			var projects = projectScopes.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct().OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
+			return own.Concat(projects).Distinct().Select((name, index) => (name, index)).ToDictionary(group => group.name, group => group.index);
 		}
 
 		SharedToolboxItem CreateWpfItem(string categoryName, ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
 		{
 			var item = BuildToolboxItemInfo(componentType);
-			return new SharedToolboxItem(categoryName, componentType.Name, WpfScope,
+			return new SharedToolboxItem(categoryName, componentType.Name, ScopeOf(componentType.AssemblyName),
 				icon: DesignerTypeIcons.GetIcon(componentType.Name,
 					componentType.IsUserControl ? "UserControl" : DesignerTypeIcons.FallbackIconName),
 				payload: item,
@@ -395,9 +429,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static void ClearSelectedWinFormsTool() => SetSelectedWinFormsTool(null);
 
-		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf);
+		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes);
 
+		// For the Windows Forms designer, which cannot place the controls of a WPF project.
 		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters)
+		{
+			shownFor.SetTarget(null);
+			return GetToolboxControl(consumerFilters, Array.Empty<string>());
+		}
+
+		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes)
 		{
 			// AddWinFormsControls() no-ops if IToolboxService isn't registered in SD.Services
 			// yet - construction order between WpfToolbox and FormsDesigner's static ctor
@@ -406,7 +447,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// category still shows up if a .xaml file (which constructs WpfToolbox) happened
 			// to be opened before the first WinForms designer file in this session.
 			AddWinFormsControls();
-			SharedToolbox.Instance.SetActiveScopes(null, true, null, consumerFilters, WpfScope, WinFormsScope);
+			SharedToolbox.Instance.SetActiveScopes(null, true, GroupOrder(projectScopes), consumerFilters, projectScopes.Prepend(WinFormsScope).Prepend(WpfScope).ToArray());
 			return SharedToolbox.Instance.ToolboxControl;
 		}
 	}
