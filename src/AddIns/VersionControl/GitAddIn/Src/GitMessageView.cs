@@ -17,11 +17,11 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Shell;
 using OpenDevelop.Extensibility.Views;
@@ -47,16 +47,12 @@ namespace ICSharpCode.GitAddIn
 		/// </summary>
 		public static async Task<int> RunAsync(string workingDirectory, string program, string[] arguments)
 		{
-			var info = new ProcessStartInfo(program) {
+			using var process = new ProcessRunner {
 				WorkingDirectory = workingDirectory,
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
-				UseShellExecute = false,
-				CreateNoWindow = true,
 			};
-			foreach (string argument in arguments)
-				info.ArgumentList.Add(argument);
-			using Process process = Process.Start(info);
+			process.Start(program, arguments);
 			await WriteLineAsync(workingDirectory + "> " + program + " " + string.Join(" ", arguments.Select(Quote)));
 			await Task.WhenAll(PumpAsync(process.StandardOutput), PumpAsync(process.StandardError));
 			await process.WaitForExitAsync();
@@ -66,8 +62,9 @@ namespace ICSharpCode.GitAddIn
 
 		static string Quote(string argument) => argument.Length == 0 || argument.Any(char.IsWhiteSpace) ? "\"" + argument + "\"" : argument;
 
-		static async Task PumpAsync(StreamReader reader)
+		static async Task PumpAsync(Stream stream)
 		{
+			using var reader = new StreamReader(stream); // git writes UTF-8.
 			string line;
 			while ((line = await reader.ReadLineAsync()) != null)
 				await WriteLineAsync(line);

@@ -29,6 +29,8 @@ namespace ICSharpCode.GitAddIn
 
 		static ItemBadgeRegistration registration;
 
+		static OverlayIconManager() => GitStatusService.StatusChanged += () => registration?.Invalidate(null);
+
 		/// <summary>Set once at startup by <see cref="StartGitCommand"/>.</summary>
 		public static ItemBadgeRegistration Registration {
 			set => registration = value;

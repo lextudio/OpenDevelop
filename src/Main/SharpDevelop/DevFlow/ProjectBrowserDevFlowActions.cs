@@ -112,6 +112,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					kind = node.Kind.ToString(),
 					name = node.Name,
 					isUnavailable = node.IsUnavailable,
+					overlay = node.OverlayStatusKey,
 					unavailableReason = node.UnavailableReason, toolTip = node.ToolTip, isReadOnly = node.IsReadOnly,
 					isExpanded = node.IsExpanded, isSelected = node.IsSelected, isMarked = node.IsMarked,
 					children = node.Children.Count,

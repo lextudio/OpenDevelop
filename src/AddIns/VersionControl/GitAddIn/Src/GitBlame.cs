@@ -19,10 +19,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 using Microsoft.VisualStudio.Threading;
 
 namespace ICSharpCode.GitAddIn
@@ -157,28 +157,18 @@ namespace ICSharpCode.GitAddIn
 			string git = Git.FindGit();
 			if (git == null)
 				return null;
-			var startInfo = new ProcessStartInfo(git) {
-				WorkingDirectory = wcRoot,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				UseShellExecute = false,
-				CreateNoWindow = true,
-			};
-			// core.fsmonitor in a cloned repository's config names a command git runs; force it off.
-			startInfo.ArgumentList.Add("-c");
-			startInfo.ArgumentList.Add("core.fsmonitor=false");
-			startInfo.ArgumentList.Add("blame");
-			startInfo.ArgumentList.Add("--porcelain");
-			startInfo.ArgumentList.Add("--");
-			startInfo.ArgumentList.Add(Git.AdaptFileName(wcRoot, fileName));
-
 			try {
-				using var process = Process.Start(startInfo);
-				if (process == null)
-					return null;
+				using var process = new ProcessRunner {
+					WorkingDirectory = wcRoot,
+					RedirectStandardOutput = true,
+					RedirectStandardError = true,
+				};
+				// core.fsmonitor in a cloned repository's config names a command git runs; force it off.
+				process.Start(git, "-c", "core.fsmonitor=false", "blame", "--porcelain", "--", Git.AdaptFileName(wcRoot, fileName));
 				// Read both streams: a full stderr pipe would stop git before it finishes stdout.
-				Task<string> error = process.StandardError.ReadToEndAsync();
-				string output = await process.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
+				Task error = process.StandardError.CopyToAsync(Stream.Null);
+				using var reader = new StreamReader(process.StandardOutput); // git writes UTF-8.
+				string output = await reader.ReadToEndAsync().ConfigureAwait(false);
 				await error.ConfigureAwait(false);
 				await process.WaitForExitAsync().ConfigureAwait(false);
 				if (process.ExitCode != 0)

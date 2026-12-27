@@ -67,6 +67,19 @@ public static class GitStatusService
     private static readonly Dictionary<string, Dictionary<string, GitFileStatus>> _statusesByRepoRoot =
         new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Set by a host whose main thread cannot wait for a program: gives the output of git in a folder, and does not throw for a failed one.
+    /// A repository then has its last known status until the new one is there, which <see cref="StatusChanged"/> tells.
+    /// </summary>
+    public static Func<string, string[], Task<string>>? RunGitAsync { get; set; }
+
+    /// <summary>Raised on the main thread, only with <see cref="RunGitAsync"/>.</summary>
+    public static event Action? StatusChanged;
+
+    private static readonly Dictionary<string, Dictionary<string, GitFileStatus>> _lastStatusesByRepoRoot = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The repositories whose status is being read, and whether something has changed meanwhile.</summary>
+    private static readonly Dictionary<string, bool> _reading = new(StringComparer.OrdinalIgnoreCase);
+
     private static string? _gitExecutable;
     private static bool _gitSearched;
 
@@ -90,13 +103,20 @@ public static class GitStatusService
             return;
         }
 
+        if (RunGitAsync is not null)
+        {
+            _statusesByRepoRoot[repoRoot] = _lastStatusesByRepoRoot.GetValueOrDefault(repoRoot) ?? [];
+            _ = ReadStatusAsync(repoRoot);
+            return;
+        }
+
         var git = FindGit();
         var statuses = new Dictionary<string, GitFileStatus>(StringComparer.OrdinalIgnoreCase);
         if (git is not null)
         {
             try
             {
-                var output = RunGit(git, repoRoot, "status --porcelain=v1 --untracked-files=all --ignored=no");
+                var output = RunGit(git, repoRoot, StatusArguments);
                 ParsePorcelainStatus(output, repoRoot, statuses);
             }
             catch
@@ -106,6 +126,36 @@ public static class GitStatusService
         }
 
         _statusesByRepoRoot[repoRoot] = statuses;
+    }
+
+    private const string StatusArguments = "status --porcelain=v1 --untracked-files=all --ignored=no";
+
+    private static async Task ReadStatusAsync(string repoRoot)
+    {
+        if (_reading.ContainsKey(repoRoot))
+        {
+            _reading[repoRoot] = true;
+            return;
+        }
+
+        try
+        {
+            do
+            {
+                _reading[repoRoot] = false;
+                var statuses = new Dictionary<string, GitFileStatus>(StringComparer.OrdinalIgnoreCase);
+                ParsePorcelainStatus(await RunGitAsync!(repoRoot, StatusArguments.Split(' ')), repoRoot, statuses);
+                var last = _lastStatusesByRepoRoot.GetValueOrDefault(repoRoot);
+                _lastStatusesByRepoRoot[repoRoot] = _statusesByRepoRoot[repoRoot] = statuses;
+                if (last is null ? statuses.Count > 0 : last.Count != statuses.Count || last.Except(statuses).Any())
+                    StatusChanged?.Invoke();
+            }
+            while (_reading[repoRoot]);
+        }
+        finally
+        {
+            _reading.Remove(repoRoot);
+        }
     }
 
     /// <summary>Clears every cached repo's status - call once at the start of a full tree rebuild.</summary>
