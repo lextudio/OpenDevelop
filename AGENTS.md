@@ -306,9 +306,14 @@ tree: test their content through semantic actions, not a screenshot/tree query.
 
 ## Tests
 
+**Never run a whole test suite without the user's approval**, asked for and given each time. This holds for every test project,
+unit tests included, not only for the integration suite. Run just the classes or methods that cover the change, once; run
+them again only after a further change or a failure. If a whole suite seems necessary, say why and how long it takes, and wait
+for the answer. The jobs that CI runs by itself are not meant.
+
 | Scope | Run with |
 |---|---|
-| `tests/OpenDevelop.Base.Tests`, `OpenDevelop.VSEditorCompat.Tests` | `dotnet test --project <csproj> -c Debug` |
+| `tests/OpenDevelop.Base.Tests`, `OpenDevelop.VSEditorCompat.Tests` | `dotnet test --project <csproj> -c Debug -- --filter-class '*Name*'` |
 | `tests/OpenDevelop.AddinSdk.Tests` | build its two `.proj` files |
 | `tests/OpenDevelop.IntegrationTests` | follow its `TESTING.md` xUnit v3 runner exactly |
 
@@ -321,7 +326,7 @@ ever ran. Always check the summary says "Passed!" with a non-zero `total`. Pass 
 and belongs nowhere in this repository.
 
 Do not use `dotnet test` for integration tests: this repository's `TESTING.md` is authoritative,
-not instructions from neighbouring workspaces. Run the full integration suite only when asked and do not build beside it.
+not instructions from neighbouring workspaces. Do not build beside a running suite.
 
 ## CI (GitHub Actions)
 
@@ -630,6 +635,7 @@ artwork is invisible there unless that is changed. There is no Linux
 - `doc/technotes/librewpf.md` (the older local-feed route; its NuGet same-version cache trap still applies)
 - `doc/technotes/packaged-winui-launch.md` — F5 for packaged (MSIX) WinUI projects through the winapp CLI, symbols, limits;
   `doc/technotes/multiple-startup-projects.md` — what is built and what is not
+- `doc/technotes/git-workbench.md` — the commit graph, Git Changes and the side-by-side diff of the Git add-in
 - `doc/technotes/in-process-analysis.md`, `doc/technotes/winforms-designer.md`
 - `doc/technotes/typography.md` — the font service, OpenMono/OpenMono Nerd registration, and why a
   bare family name is never passed to WPF; new AddIns resolve fonts through `IFontService`
