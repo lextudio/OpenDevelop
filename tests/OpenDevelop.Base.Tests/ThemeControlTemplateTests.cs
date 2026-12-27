@@ -49,6 +49,10 @@ public sealed class ThemeControlTemplateTests
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.LinksAndGridHeaders_Child", ("LIBREWPF_THEME", theme));
 
 	[Fact]
+	public void ACheckedToggleButtonIsReadableInTheDarkTheme()
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToggleButton_Child", ("LIBREWPF_THEME", "Dark"));
+
+	[Fact]
 	public void EveryLightKeyHasADarkCounterpart()
 	{
 		// Light is the framework's own look plus the shell's chrome; Dark may add overrides of its own (the property
@@ -214,6 +218,32 @@ public sealed class ThemeControlTemplateChildTests
 
 		Assert.Contains(style.Setters.OfType<Setter>(), s => s.Property == Control.ForegroundProperty);
 		Assert.Contains(style.Setters.OfType<Setter>(), s => s.Property == Control.BackgroundProperty);
+	}
+
+	[UIFact]
+	public void ToggleButton_Child()
+	{
+		ResourceDictionary theme = Load(ChildTheme());
+		var toggle = new System.Windows.Controls.Primitives.ToggleButton {
+			Style = StyleFor(theme, typeof(System.Windows.Controls.Primitives.ToggleButton)), IsChecked = true
+		};
+		toggle.Resources.MergedDictionaries.Add(theme);
+		// The designers' bar sets this one; what the user sees is the brush of the template.
+		toggle.Background = null;
+		Assert.True(toggle.ApplyTemplate());
+		var border = Assert.IsType<Border>(toggle.Template.FindName("Bd", toggle));
+		Assert.Same(theme["ToolBarCheckedBackground"], border.Background);
+		Assert.Same(theme["ToolBarCheckedBorder"], border.BorderBrush);
+		double text = Luminance(toggle.Foreground), fill = Luminance(border.Background);
+		Assert.True((Math.Max(text, fill) + 0.05) / (Math.Min(text, fill) + 0.05) >= 4.5, "The contrast is too low.");
+
+		// The relative luminance of WCAG.
+		static double Luminance(System.Windows.Media.Brush brush)
+		{
+			var color = Assert.IsType<System.Windows.Media.SolidColorBrush>(brush).Color;
+			static double Part(byte value) => value / 255.0 is var part && part <= 0.03928 ? part / 12.92 : Math.Pow((part + 0.055) / 1.055, 2.4);
+			return 0.2126 * Part(color.R) + 0.7152 * Part(color.G) + 0.0722 * Part(color.B);
+		}
 	}
 
 	[UIFact]

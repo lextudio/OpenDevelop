@@ -1100,6 +1100,18 @@
         </Setter>
     </Style>
 
+    <!-- Toggle buttons outside a ToolBar, as in the bar of the designers. The framework fills a checked one with a very light blue,
+         on which the icons and the text of this theme cannot be seen; the light theme keeps that look. -->
+    <Style TargetType="{x:Type ToggleButton}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template" Value="{StaticResource SharpDevelopToolBarToggleButtonTemplate}" />
+    </Style>
+
     <Style x:Key="{x:Static core:GlobalStyles.ButtonStyleKey}"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource {x:Type Button}}">
