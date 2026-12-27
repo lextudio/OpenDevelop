@@ -66,6 +66,31 @@ public sealed class BoundsInContainerTests
 		}
 	}
 
+	/// <summary>A size that is set stays, with the margins of one side: the window can be smaller when the program runs, and margins on both
+	/// sides would leave no room. Without a size the element stays stretched.</summary>
+	[Theory]
+	[InlineData("Width=\"80\" Height=\"24\" Margin=\"5\" HorizontalAlignment=\"Left\"", 1, 0, 0, "Width=\"80\" Height=\"24\" Margin=\"6,188,0,0\" HorizontalAlignment=\"Left\" VerticalAlignment=\"Top\"")]
+	[InlineData("Width=\"80\" Height=\"24\" VerticalAlignment=\"Top\"", 0, 5, 0, "Width=\"80\" Height=\"24\" Margin=\"260,5,0,0\" VerticalAlignment=\"Top\" HorizontalAlignment=\"Left\"")]
+	[InlineData("Width=\"80\" Height=\"24\"", 2, 2, 10, "Width=\"90\" Height=\"34\" Margin=\"262,190,0,0\" HorizontalAlignment=\"Left\" VerticalAlignment=\"Top\"")]
+	[InlineData("Margin=\"5\"", 1, 2, 0, "Margin=\"6,7,4,3\"")]
+	public async Task AMoveInAGrid_KeepsTheSizeThatIsSet(string attributes, double dx, double dy, double wider, string written)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var state = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, Xaml($"<Button x:Name=\"a\" {attributes}/>")), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		var (x, y) = (Node(state, "a").X, Node(state, "a").Y);
+
+		var edit = Moved(state, "a", dx, dy);
+		(edit.Width, edit.Height) = (edit.Width + wider, edit.Height + wider);
+		state = await Move(client, timeout.Token, edit);
+
+		At(state, "a", x + dx, y + dy);
+		string[] Attributes(string text) => System.Text.RegularExpressions.Regex.Matches(text, "[A-Z]\\w+=\"[^\"]*\"").Select(match => match.Value).Order().ToArray();
+		var text = Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text;
+		Assert.Equal(Attributes(written), Attributes(text[text.IndexOf("<Button", StringComparison.Ordinal)..].Replace("x:Name=\"a\"", "")));
+	}
+
 	[Fact]
 	public async Task AMove_FollowsTransformsAndMovedContainers()
 	{

@@ -1892,11 +1892,8 @@ public sealed class WpfSurfaceHostRpcTests
 
 		// Assert the resulting GEOMETRY, not the specific attribute used to express it. Since
 		// design/set-bounds routes through the designer's own PlacementOperation, the container
-		// decides how to encode the new bounds - a Grid child with the default Stretch alignment
-		// gets a Margin (and GridPlacementSupport deliberately Resets Width/Height), while a
-		// Canvas child would get Canvas.Left/Top. Asserting Width="150" in the XAML, as this test
-		// originally did, was really asserting the old Width/Height-only implementation that
-		// silently ignored x/y and could never move anything.
+		// decides how to encode the new bounds - a Grid child gets an alignment and a Margin, while a
+		// Canvas child would get Canvas.Left/Top.
 		var after = FindByName(resized.Tree!, "go")!;
 		Assert.Equal(0, after.X, 1);
 		Assert.Equal(0, after.Y, 1);
@@ -1905,7 +1902,8 @@ public sealed class WpfSurfaceHostRpcTests
 
 		// ...and it still round-trips into the saved document.
 		var flushed = await client.FlushAsync(1, timeout.Token);
-		Assert.Contains("Margin=", flushed.Files.Single().Text, StringComparison.Ordinal);
+		Assert.Contains("Width=\"150\"", flushed.Files.Single().Text, StringComparison.Ordinal);
+		Assert.Contains("Height=\"40\"", flushed.Files.Single().Text, StringComparison.Ordinal);
 	}
 
 	[Fact]
