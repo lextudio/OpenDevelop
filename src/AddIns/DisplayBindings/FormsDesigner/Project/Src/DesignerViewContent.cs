@@ -1017,7 +1017,7 @@ namespace ICSharpCode.FormsDesigner
 				if (this.IsRemoteDesignerLoaded) {
 					using var content = new MemoryStream();
 					stream.CopyTo(content);
-					if (!this.resourceStore.WouldRestoreChange(file, content.ToArray()))
+					if (this.resourceStore.IsUnchanged(file, content.ToArray()))
 						return;
 					stream = new MemoryStream(content.ToArray());
 				}

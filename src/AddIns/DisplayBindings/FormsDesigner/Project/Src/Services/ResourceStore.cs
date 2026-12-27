@@ -199,6 +199,12 @@ namespace ICSharpCode.FormsDesigner.Services
 			return resourceByFile.TryGetValue(file, out var storage) && storage.WouldChange(bytes);
 		}
 
+		/// <summary>Whether a file that becomes active in the designer has nothing new, so that it need not be loaded.</summary>
+		public bool IsUnchanged(OpenedFile file, byte[] bytes)
+		{
+			return resourceByFile.TryGetValue(file, out var storage) && storage.IsUnchanged(bytes);
+		}
+
 		public bool Contains(OpenedFile file)
 		{
 			return resourceByFile.ContainsKey(file);
@@ -363,6 +369,15 @@ namespace ICSharpCode.FormsDesigner.Services
 					current = stream.ToArray();
 				}
 				return !BytesEqual(current, bytes);
+			}
+
+			public bool IsUnchanged(byte[] bytes)
+			{
+				// A new file is not on disk yet, and OpenedFile has given up its data at this point: it cannot be read again.
+				if (buffer == null && IsNewFile && !File.Exists(OpenedFile.FileName) ? stream != null || bytes.Length != 0 : WouldChange(bytes))
+					return false;
+				buffer ??= bytes;
+				return true;
 			}
 
 			byte[] ReadDiskBytes()
