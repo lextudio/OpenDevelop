@@ -250,6 +250,31 @@ namespace ICSharpCode.SharpDevelop.Services
 			SaveChanges([project]);
 		}
 
+		internal static void SetBuildAction(FileProjectItem item, ItemType buildAction)
+		{
+			var project = item.Project;
+			CheckCanWrite(project);
+			if (project is MSBuildBasedProject msbuildProject)
+				msbuildProject.SetItemType(item, buildAction);
+			else
+				item.ItemType = buildAction;
+			SaveChanges([project]);
+		}
+
+		/// <summary>Sets metadata of a file; the project file does not name a value that the file has anyway.</summary>
+		internal static void SetMetadata(FileProjectItem item, string name, string? value, string defaultValue)
+		{
+			var project = item.Project;
+			CheckCanWrite(project);
+			if (project is MSBuildBasedProject msbuildProject)
+				msbuildProject.SetItemMetadata(item, name, value, defaultValue);
+			else if (string.IsNullOrEmpty(value) || value == defaultValue)
+				item.RemoveMetadata(name);
+			else
+				item.SetEvaluatedMetadata(name, value);
+			SaveChanges([project]);
+		}
+
 		private static bool IsAt(FileProjectItem item, string path, bool isDirectory)
 			=> isDirectory ? FileUtility.IsBaseDirectory(path, item.FileName) : FileUtility.IsEqualFileName(item.FileName, path);
 
@@ -289,8 +314,11 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (!paths.Any(path => text.Contains(Path.GetFileNameWithoutExtension(path), StringComparison.OrdinalIgnoreCase)))
 					return; // its wildcards find the files
 			}
-			SharingViolationRetry.Run(() => new FileStream(project.FileName, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose());
+			CheckCanWrite(project);
 		}
+
+		private static void CheckCanWrite(IProject project)
+			=> SharingViolationRetry.Run(() => new FileStream(project.FileName, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete).Dispose());
 
 		/// <summary>Before the first of several files is deleted: a form without its resources is of no use, so all of them go or none.</summary>
 		private static void CheckCanDelete(IEnumerable<string> paths)

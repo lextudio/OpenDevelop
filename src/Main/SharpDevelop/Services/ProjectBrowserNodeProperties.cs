@@ -3,7 +3,9 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Services;
@@ -11,13 +13,51 @@ namespace ICSharpCode.SharpDevelop.Services;
 // Browsable property bag shown in the Properties pad for a selected Solution
 // Explorer node. Kept separate from ProjectBrowserNodeContext so the grid
 // shows only meaningful, user-facing fields (not IconUri/State/etc.).
-internal sealed class ProjectBrowserNodeProperties
+internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 {
     private readonly ProjectBrowserNodeContext _node;
 
     private ProjectItem? ProjectItem => ResolveProjectItem();
 
-    public ProjectBrowserNodeProperties(ProjectBrowserNodeContext node) => _node = node;
+    public ProjectBrowserNodeProperties(ProjectBrowserNodeContext node) : this(node, null)
+    {
+    }
+
+    /// <param name="project">The project of the node, when it is not to be found through the open solution.</param>
+    internal ProjectBrowserNodeProperties(ProjectBrowserNodeContext node, IProject? project)
+        : base(TypeDescriptor.GetProvider(typeof(ProjectBrowserNodeProperties)).GetTypeDescriptor(typeof(ProjectBrowserNodeProperties)))
+    {
+        _node = node;
+        _project = project;
+    }
+
+    private readonly IProject? _project;
+
+    public override object GetPropertyOwner(PropertyDescriptor? pd) => this;
+
+    public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes) => GetProperties();
+
+    /// <summary>The rows a file of a project has are shown for such a file only.</summary>
+    public override PropertyDescriptorCollection GetProperties()
+    {
+        var file = EditableFile;
+        bool IsShown(string name) => name switch
+        {
+            nameof(ItemType) => file is null,
+            nameof(BuildAction) or nameof(CopyToOutputDirectory) or nameof(CustomTool) => file is not null,
+            nameof(CustomToolNamespace) => !string.IsNullOrEmpty(file?.CustomTool),
+            _ => true,
+        };
+        return new PropertyDescriptorCollection(TypeDescriptor.GetProperties(typeof(ProjectBrowserNodeProperties)).Cast<PropertyDescriptor>()
+            .Where(property => property.ComponentType == typeof(ProjectBrowserNodeProperties) && IsShown(property.Name))
+            .Select(property => property.Attributes[typeof(LocalizedPropertyAttribute)] is null ? property : new LocalizedPropertyDescriptor(property))
+            .ToArray());
+    }
+
+    /// <summary>The file whose build action and the like can be changed here. Not one of a C++ project, whose items follow rules of their own.</summary>
+    private FileProjectItem? EditableFile =>
+        _node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile
+            && ProjectItem is FileProjectItem { Project: not MSBuildBasedProject { IsBuiltByDotNet: false } } file ? file : null;
 
     [Category("General")]
     [DisplayName("Name")]
@@ -107,6 +147,96 @@ internal sealed class ProjectBrowserNodeProperties
     [Description("The MSBuild item type.")]
     public string ItemType => ProjectItem?.ItemType.ItemName ?? string.Empty;
 
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description}", Category = "Project Item")]
+    [TypeConverter(typeof(ValuesConverter))]
+    public string BuildAction
+    {
+        get => ItemType;
+        set
+        {
+            if (!string.IsNullOrEmpty(value) && value != BuildAction)
+                Change(file => SharpDevelopProjectBrowserService.SetBuildAction(file, new ItemType(value)));
+        }
+    }
+
+    // As text: the project file may have a value that is newer than the three of old.
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory.Description}", Category = "Project Item")]
+    [TypeConverter(typeof(ValuesConverter))]
+    public string CopyToOutputDirectory
+    {
+        get => ProjectItem?.GetEvaluatedMetadata("CopyToOutputDirectory") is { Length: > 0 } value ? value : NeverCopy;
+        set
+        {
+            if (!string.IsNullOrEmpty(value) && value != CopyToOutputDirectory)
+                Change(file => SharpDevelopProjectBrowserService.SetMetadata(file, "CopyToOutputDirectory", value, NeverCopy));
+        }
+    }
+
+    private const string NeverCopy = nameof(Project.CopyToOutputDirectory.Never);
+
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool.Description}", Category = "Project Item")]
+    [RefreshProperties(RefreshProperties.All)]
+    public string CustomTool
+    {
+        get => ProjectItem?.GetEvaluatedMetadata("Generator") ?? string.Empty;
+        set
+        {
+            if ((value ?? string.Empty) != CustomTool)
+                Change(file => SharpDevelopProjectBrowserService.SetMetadata(file, "Generator", value, string.Empty));
+        }
+    }
+
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description}", Category = "Project Item")]
+    public string CustomToolNamespace
+    {
+        get => ProjectItem?.GetEvaluatedMetadata("CustomToolNamespace") ?? string.Empty;
+        set
+        {
+            if ((value ?? string.Empty) == CustomToolNamespace)
+                return;
+            Change(file => SharpDevelopProjectBrowserService.SetMetadata(file, "CustomToolNamespace", value, string.Empty));
+            if (EditableFile is { } changed && CustomToolNamespace == (value ?? string.Empty))
+                CustomToolsService.RunCustomTool(changed, false);
+        }
+    }
+
+    private void Change(Action<FileProjectItem> change)
+    {
+        if (EditableFile is not { } file)
+            return;
+        try
+        {
+            change(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowHandledException(ex, "Failed to change the project file.");
+        }
+    }
+
+    /// <summary>The build actions of the project, or the ways of copying, with the value of the file when it is none of them.</summary>
+    private sealed class ValuesConverter : StringConverter
+    {
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
+
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => true;
+
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context)
+        {
+            var node = context?.Instance as ProjectBrowserNodeProperties;
+            bool isCopying = context?.PropertyDescriptor?.Name == nameof(CopyToOutputDirectory);
+            var values = isCopying
+                ? Enum.GetNames<Project.CopyToOutputDirectory>()
+                : (node?.EditableFile?.Project.AvailableFileItemTypes ?? Project.ItemType.DefaultFileItems).Select(type => type.ItemName);
+            var current = isCopying ? node?.CopyToOutputDirectory : node?.BuildAction;
+            return new StandardValuesCollection((string.IsNullOrEmpty(current) ? values : values.Union([current])).ToArray());
+        }
+    }
+
     [Category("Project Item")]
     [DisplayName("Include")]
     [Description("The evaluated MSBuild Include value.")]
@@ -179,6 +309,11 @@ internal sealed class ProjectBrowserNodeProperties
 
     private IProject? ResolveProject()
     {
+        if (_project is not null)
+        {
+            return _project;
+        }
+
         if (_node.BoundItem is IProject directProject)
         {
             return directProject;
