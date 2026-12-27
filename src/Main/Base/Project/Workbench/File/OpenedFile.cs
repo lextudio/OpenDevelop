@@ -252,25 +252,34 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			LoggingService.Debug("Save " + FileName);
 			bool safeSaving = SD.FileService.SaveUsingTemporaryFile && File.Exists(FileName);
 			string saveAs = safeSaving ? FileName + ".bak" : FileName;
-			using (FileStream fs = new FileStream(saveAs, FileMode.Create, FileAccess.Write)) {
-			    if (safeSaving && OperatingSystem.IsWindows()) {
-					// Copy creation time from source file
-					// Because setting the time requires opening the file for write access,
-					// we can't use System.IO.File.SetCreationTimeUtc for this, as it would open the file twice,
-					// which causes problems when another process is monitoring the directory
-					// and reading our new file as soon as we're done writing.
-					// Windows-only: NativeMethods.SetFileCreationTime P/Invokes kernel32.dll, which
-					// doesn't exist on macOS/Linux - skip there rather than throwing
-					// EntryPointNotFoundException on every safe-save (creation time preservation is
-					// a Windows Explorer nicety, not required for a correct save).
-					NativeMethods.SetFileCreationTime(fs.SafeFileHandle, File.GetCreationTimeUtc(FileName));
+			IViewContent savingView = SelectSavingView();
+			// No view edits the file and nothing is kept in memory: writing would empty the file.
+			if (savingView == null && fileData == null)
+				throw new IOException("There is no content to save for " + FileName + ". The file on disk is unchanged.");
+			try {
+				using (FileStream fs = new FileStream(saveAs, FileMode.Create, FileAccess.Write)) {
+				    if (safeSaving && OperatingSystem.IsWindows()) {
+						// Copy creation time from source file
+						// Because setting the time requires opening the file for write access,
+						// we can't use System.IO.File.SetCreationTimeUtc for this, as it would open the file twice,
+						// which causes problems when another process is monitoring the directory
+						// and reading our new file as soon as we're done writing.
+						// Windows-only: NativeMethods.SetFileCreationTime P/Invokes kernel32.dll, which
+						// doesn't exist on macOS/Linux - skip there rather than throwing
+						// EntryPointNotFoundException on every safe-save (creation time preservation is
+						// a Windows Explorer nicety, not required for a correct save).
+						NativeMethods.SetFileCreationTime(fs.SafeFileHandle, File.GetCreationTimeUtc(FileName));
+					}
+					if (savingView != null) {
+						SaveViewToStream(savingView, fs);
+					} else {
+						fs.Write(fileData, 0, fileData.Length);
+					}
 				}
-				IViewContent savingView = SelectSavingView();
-				if (savingView != null) {
-					SaveViewToStream(savingView, fs);
-				} else {
-					fs.Write(fileData, 0, fileData.Length);
-				}
+			} catch when (safeSaving) {
+				// The original is untouched, what was written so far is of no use.
+				File.Delete(saveAs);
+				throw;
 			}
 			if (safeSaving) {
 				// TODO: we should probably use Win32 MoveFileEx to atomically move while replacing the old file

@@ -86,6 +86,20 @@ public sealed class FileChangeWatcherTests : IDisposable
 		}
 	}
 
+	[UIFact]
+	public void AFileWithoutContentInMemoryIsNotEmptiedBySaving()
+	{
+		StartIdeWithAnActiveWindow();
+		SD.Services.AddService(typeof(IFileService), Answering<IFileService>.Create((name, _) => name == "get_SaveUsingTemporaryFile" ? true : null));
+		var file = new TestFile(Path.Combine(folder, "Form1.Designer.cs"));
+
+		Assert.Throws<IOException>(file.SaveToDisk);
+
+		Assert.True(file.IsDirty);
+		Assert.Equal("original", File.ReadAllText(file.FileName));
+		Assert.False(File.Exists(file.FileName + ".bak"));
+	}
+
 	internal static void StartIdeWithAnActiveWindow()
 	{
 		var mainWindow = new System.Windows.Window();
