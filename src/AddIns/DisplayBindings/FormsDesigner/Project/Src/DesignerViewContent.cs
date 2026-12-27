@@ -3327,13 +3327,19 @@ namespace ICSharpCode.FormsDesigner
 			var selectedNames = new HashSet<string>(components.Select(item => item.Name), StringComparer.Ordinal);
 			var roots = components.Where(item => !selectedNames.Contains(item.Parent)).Select(item => item.Name).ToArray();
 			if (roots.Length == 0) return;
-			await RunRemoteEditAsync(() => {
-				EnsureRemoteDesignerLoaded();
-				// The edit before this one may have deleted them already (Delete pressed twice).
-				var present = roots.Where(name => RemoteDesignerState.Components.Any(item => item.Name == name)).ToArray();
-				return present.Length == 0 ? System.Threading.Tasks.Task.FromResult(RemoteDesignerState)
-					: ApplyRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, present, System.Threading.CancellationToken.None));
-			});
+			try {
+				await RunRemoteEditAsync(() => {
+					EnsureRemoteDesignerLoaded();
+					// The edit before this one may have deleted them already (Delete pressed twice).
+					var present = roots.Where(name => RemoteDesignerState.Components.Any(item => item.Name == name)).ToArray();
+					return present.Length == 0 ? System.Threading.Tasks.Task.FromResult(RemoteDesignerState)
+						: ApplyRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, present, System.Threading.CancellationToken.None));
+				});
+			} catch (StreamJsonRpc.RemoteInvocationException exception) when (!DesignerHostRpcErrors.IsStaleVersion(exception)) {
+				// The host refuses it, as for a control of the base form, and says why. That is no fault of the designer.
+				AddInLog.Log.Warn("WinForms designer refused to delete: " + exception.Message);
+				statusNote.Show(exception.Message);
+			}
 		}
 
 		public void SelectAll()
