@@ -2177,6 +2177,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				if (FormsDropContainer.Find(state.Components, hitName) is { } target)
 					ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name,
 						(int)designX - target.SurfaceX, (int)designY - target.SurfaceY));
+				// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
+				Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
 			} catch (Exception exception) {
 				AddInLog.Log.Warn("RemoteFormsDesignerControl.OnDrop: " + exception.Message);
 			}

@@ -38,6 +38,29 @@ public sealed class SharedToolboxTests : IClassFixture<SharedToolboxThreadFixtur
 		});
 	}
 
+	[Fact]
+	public void ANameTypedInFull_ComesFirst()
+	{
+		toolboxThread.Invoke(() => {
+		var toolbox = SharedToolbox.Instance;
+		const string scope = "base-test-typed-name";
+		toolbox.AddItems(new[] {
+			new SharedToolboxItem("Common", "FlowLayoutPanel", scope),
+			new SharedToolboxItem("Containers", "FlowLayoutPanel", scope),
+			new SharedToolboxItem("Containers", "Panel", scope)
+		});
+		toolbox.SetActiveScopes(owner: new object(), selectFirst: false, scopes: new[] { scope });
+		string[] Shown() => toolbox.VisibleItems.Select(item => item.CategoryName + " " + item.DisplayName).ToArray();
+		try {
+			toolbox.Filter("panel");
+			Assert.Equal(new[] { "Containers Panel", "Containers FlowLayoutPanel", "Common FlowLayoutPanel" }, Shown());
+		} finally {
+			toolbox.Filter("");
+		}
+		Assert.Equal(new[] { "Common FlowLayoutPanel", "Containers FlowLayoutPanel", "Containers Panel" }, Shown());
+		});
+	}
+
 	static DesignerToolboxFilterInfo Rule(string text, string type) => new() { FilterString = text, FilterType = type };
 
 	static string[] VisibleNames(SharedToolbox toolbox, string scope, params DesignerToolboxFilterInfo[] consumerFilters)

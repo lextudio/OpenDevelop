@@ -2524,6 +2524,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			e.Handled = true;
 			var design = ToDesignPoint(e.GetPosition(this));
 			CommitDrop(item, design.X, design.Y);
+			// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
+			Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
 		}
 
 		/// <summary>Drops onto whatever element is under the pointer, falling back through its

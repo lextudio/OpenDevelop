@@ -891,7 +891,7 @@ namespace ICSharpCode.FormsDesigner
 				remoteHistory = new(RemoteDocumentsUnchanged, (last, current) => RemoteDocumentsUnchanged(WithoutCode(last), WithoutCode(current)), WithTypedCode);
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
 				projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
-				SD.BuildService.BuildFinished += OnProjectChanged;
+				SD.BuildService.BuildFinished += OnBuildFinished;
 				// The commands only start their operation: one asked for while another runs waits for it in the queue. An edit
 				// under way counts for Undo and Redo, since it will have changed the history by then.
 				commands.RegisterStandard(() => IsRemoteDesignerLoaded && (remoteHistory.CanUndo || remoteOperations.PendingEdits > 0), () => Start(UndoRemoteAsync()),
@@ -1291,6 +1291,21 @@ namespace ICSharpCode.FormsDesigner
 			projectChangedSinceLoad = true;
 			ReloadForOtherBackend();
 		});
+
+		// The design can use what the build has brought, such as a package that was added. A design that is not on the screen does it when
+		// it is shown again.
+		void OnBuildFinished(object sender, EventArgs e)
+		{
+			OnProjectChanged(sender, e);
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (disposing || !IsRemoteDesignerLoaded || !remoteControl.IsVisible || GetProjectForFile() == null) return;
+				try {
+					LoadRemoteDesigner();
+				} catch (Exception exception) {
+					AddInLog.Log.Error("Forms designer: showing the design with the new build failed", exception);
+				}
+			});
+		}
 
 		/// <summary>Loads the design again when the project uses another Windows Forms than at the last load. Every edit is in the
 		/// documents already, so none is lost.</summary>
@@ -2514,7 +2529,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			CustomToolboxCatalog.SelectionsChanged -= CustomToolboxSelectionsChanged;
 			projectReloaded.Dispose();
-			SD.BuildService.BuildFinished -= OnProjectChanged;
+			SD.BuildService.BuildFinished -= OnBuildFinished;
 			disposing = true;
 			try {
 				// base.Dispose() is called first because it may trigger a call

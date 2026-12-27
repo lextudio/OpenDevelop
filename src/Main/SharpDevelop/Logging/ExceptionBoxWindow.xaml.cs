@@ -39,6 +39,8 @@ namespace ICSharpCode.SharpDevelop.Logging
 			detailsTextBox.Text = details;
 			continueButton.Visibility = allowContinue ? Visibility.Visible : Visibility.Collapsed;
 			if (dismissOnly) {
+				// Sentences, and no stack whose lines must stay whole.
+				detailsTextBox.TextWrapping = TextWrapping.Wrap;
 				exitButton.Content = GetText("Global.Close", "Close");
 				exitButton.IsDefault = true;
 			}

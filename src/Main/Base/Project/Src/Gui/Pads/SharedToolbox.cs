@@ -421,11 +421,16 @@ namespace ICSharpCode.SharpDevelop.Gui
 			if (ReferenceEquals(left, right)) return 0;
 			if (left == null) return -1;
 			if (right == null) return 1;
+			// What was typed in full comes before the names that contain it, and its groups first.
+			var isTyped = IsTyped(right).CompareTo(IsTyped(left));
+			if (isTyped != 0) return isTyped;
 			var leftPriority = CategoryPriority(left.CategoryName);
 			var rightPriority = CategoryPriority(right.CategoryName);
 			var priority = leftPriority.CompareTo(rightPriority);
 			return priority != 0 ? priority : left.InsertionOrder.CompareTo(right.InsertionOrder);
 		}
+
+		bool IsTyped(SharedToolboxItem item) => filterText.Length > 0 && string.Equals(item.DisplayName, filterText, StringComparison.OrdinalIgnoreCase);
 
 		int CategoryPriority(string category) => activeCategoryPriorities != null
 			&& activeCategoryPriorities.TryGetValue(category, out var priority) ? priority : int.MaxValue;
