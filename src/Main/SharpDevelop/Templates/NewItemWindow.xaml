@@ -70,7 +70,7 @@
 
     <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="AddButton"
-              Content="Add"
+              Content="{core:Localize Global.AddButtonText}"
               IsEnabled="False"
               Click="OnAddClick"
               Margin="0,0,8,0"

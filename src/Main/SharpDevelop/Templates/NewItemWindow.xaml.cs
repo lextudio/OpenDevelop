@@ -74,13 +74,11 @@ namespace ICSharpCode.SharpDevelop.Templates
                 dialog.RestoreLastSelection();
                 dialog.ApplyFilter();
 
-                dialog.StatusText.Text = itemTemplates.Length == 0
-                    ? "No item templates found."
-                    : $"{itemTemplates.Length} template(s) available.";
+                dialog.StatusText.Text = string.Format(ResourceService.GetString("NewProject.Status.TemplatesAvailable"), itemTemplates.Length);
             }
             catch (Exception ex)
             {
-                dialog.StatusText.Text = $"Failed to load templates: {ex.Message}";
+                dialog.StatusText.Text = string.Format(ResourceService.GetString("NewProject.Status.LoadFailed"), ex.Message);
             }
 
             dialog.ShowDialog();
@@ -98,9 +96,8 @@ namespace ICSharpCode.SharpDevelop.Templates
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             UpdateAddButton();
-            CreatePathText.Text = string.IsNullOrWhiteSpace(ItemName)
-                ? "Create in: " + _targetDirectory
-                : "Create in: " + Path.Combine(_targetDirectory, ItemName);
+            CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn")
+                + (string.IsNullOrWhiteSpace(ItemName) ? _targetDirectory : Path.Combine(_targetDirectory, ItemName));
         }
 
         void OnSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyFilter();
