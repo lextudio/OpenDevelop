@@ -1264,8 +1264,13 @@ Application.Run(form);
 			await withPageScript(speaks('en'), async () => {
 				await start();
 				expect((await account()).login, null);
-				// The button in the corner says first what a sign-in is good for.
-				await browser.click(1250, 10);
+				// The button in the corner says first what a sign-in is good for. The add-in adds it shortly after the workbench is shown: until then
+				// a click reaches only the row's border. The first click that reaches the button has to work.
+				await until('the button', async () => {
+					await browser.action('od.pointer-events', true);
+					await browser.click(1250, 10);
+					return (await browser.action('od.pointer-events', false)).events.some(hit => !hit.endsWith(' Border'));
+				});
 				await dialog('the comparison', window => window.title === 'Sign in to GitHub');
 				await browser.press('Escape');
 				await browser.action('od.github.open-dialog');
