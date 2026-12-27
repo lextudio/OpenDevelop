@@ -39,7 +39,7 @@ public class ProjectFileEditsTests
 			root.FullPath = Path.Combine(directory, "App.csproj");
 			var project = new Microsoft.Build.Evaluation.Project(root, null, null, new Microsoft.Build.Evaluation.ProjectCollection());
 
-			MSBuildBasedProject.SetItemType(root, project.GetItems("Page").Single(item => item.EvaluatedInclude == "Flow.xaml"), "EmbeddedResource");
+			MSBuildBasedProject.SetItemType(root, project.GetItems("Page").Single(item => item.EvaluatedInclude == "Flow.xaml"), "EmbeddedResource", () => Evaluated(project));
 			project.ReevaluateIfNecessary();
 
 			Assert.Equal(expected, string.Join(" ", root.Items.Select(item => item.ItemType + (item.Remove.Length > 0 ? " Remove=" + item.Remove : " Include=" + item.Include))));
@@ -49,6 +49,101 @@ public class ProjectFileEditsTests
 			Directory.Delete(directory, recursive: true);
 		}
 	}
+
+	/// <summary>The rows of the Properties pad write what Visual Studio writes, and going back leaves the project file as it was.</summary>
+	[Fact]
+	public void BuildActionAndCopyingGoBackToTheirDefaults()
+	{
+		var (file, project) = Open("<ItemGroup><None Include=\"**/*.txt\" /></ItemGroup>", "a.txt", "b.txt");
+		using var directory = new TemporaryFolder(Path.GetDirectoryName(file)!);
+		string before = Saved(project, file);
+
+		SetType(project, "a.txt", "EmbeddedResource");
+		Assert.Equal("None Include=**/*.txt EmbeddedResource Include=a.txt None Remove=a.txt", Items(project));
+		SetCopying(project, "a.txt", "PreserveNewest");
+		SetType(project, "a.txt", "Content");
+		Assert.Equal(("Content", "PreserveNewest"), Item(project, "a.txt"));
+
+		SetType(project, "a.txt", "None");
+		Assert.Equal("None Include=**/*.txt None Update=a.txt CopyToOutputDirectory=PreserveNewest", Items(project));
+		Assert.Equal(("None", "PreserveNewest"), Item(project, "a.txt"));
+		SetType(project, "a.txt", "Content");
+		Assert.Equal("None Include=**/*.txt Content Include=a.txt CopyToOutputDirectory=PreserveNewest None Remove=a.txt", Items(project));
+		SetType(project, "a.txt", "None");
+
+		SetCopying(project, "a.txt", "Never");
+		Assert.Equal(("None", ""), Item(project, "a.txt"));
+		Assert.Equal(before, Saved(project, file));
+	}
+
+	[Fact]
+	public void AFileThatNoWildcardBringsStaysIncluded()
+	{
+		var (file, project) = Open("<ItemGroup><Compile Remove=\"x/a.txt;b.txt\" /><None Include=\"b.txt\" /></ItemGroup>", "b.txt");
+		using var directory = new TemporaryFolder(Path.GetDirectoryName(file)!);
+		SetType(project, "b.txt", "Compile");
+		Assert.Equal("Compile Remove=x/a.txt Compile Include=b.txt", Items(project));
+		Assert.Equal(("Compile", ""), Item(project, "b.txt"));
+	}
+
+	/// <summary>A value that the item has from a wildcard is written only if it changes, "do not copy" too.</summary>
+	[Fact]
+	public void TheValueOfAWildcardIsTheDefault()
+	{
+		var (file, project) = Open("<ItemGroup><Content Include=\"*.json\" CopyToOutputDirectory=\"PreserveNewest\" /></ItemGroup>", "a.json");
+		using var directory = new TemporaryFolder(Path.GetDirectoryName(file)!);
+		string before = Saved(project, file);
+		SetCopying(project, "a.json", "Never");
+		Assert.Equal(("Content", "Never"), Item(project, "a.json"));
+		SetCopying(project, "a.json", "Always");
+		Assert.Equal(("Content", "Always"), Item(project, "a.json"));
+		SetCopying(project, "a.json", "PreserveNewest");
+		Assert.Equal(before, Saved(project, file));
+	}
+
+	sealed class TemporaryFolder(string path) : System.IDisposable
+	{
+		public void Dispose() => Directory.Delete(path, recursive: true);
+	}
+
+	static (string File, Microsoft.Build.Evaluation.Project Project) Open(string items, params string[] files)
+	{
+		string directory = Directory.CreateTempSubdirectory("opendevelop-item-type-").FullName;
+		foreach (string name in files)
+			File.WriteAllText(Path.Combine(directory, name), "");
+		string file = Path.Combine(directory, "App.csproj");
+		File.WriteAllText(file, "<Project>\n\n  <PropertyGroup>\n    <A>1</A>\n  </PropertyGroup>\n\n  " + items + "\n\n</Project>\n");
+		var collection = new Microsoft.Build.Evaluation.ProjectCollection();
+		return (file, new Microsoft.Build.Evaluation.Project(ProjectRootElement.Open(file, collection, preserveFormatting: true), null, null, collection));
+	}
+
+	static string Saved(Microsoft.Build.Evaluation.Project project, string file)
+	{
+		MSBuildBasedProject.SaveFile(project.Xml, file);
+		return File.ReadAllText(file);
+	}
+
+	static Microsoft.Build.Evaluation.Project Evaluated(Microsoft.Build.Evaluation.Project project)
+	{
+		project.ReevaluateIfNecessary();
+		return project;
+	}
+
+	static Microsoft.Build.Evaluation.ProjectItem Find(Microsoft.Build.Evaluation.Project project, string name)
+		=> Evaluated(project).AllEvaluatedItems.Single(item => item.EvaluatedInclude == name);
+
+	static (string Type, string Copying) Item(Microsoft.Build.Evaluation.Project project, string name)
+		=> (Find(project, name).ItemType, Find(project, name).GetMetadataValue("CopyToOutputDirectory"));
+
+	static void SetType(Microsoft.Build.Evaluation.Project project, string name, string itemType)
+		=> MSBuildBasedProject.SetItemType(project.Xml, Find(project, name), itemType, () => Evaluated(project));
+
+	static void SetCopying(Microsoft.Build.Evaluation.Project project, string name, string value)
+		=> MSBuildBasedProject.SetItemMetadata(project.Xml, Find(project, name), "CopyToOutputDirectory", value, "Never");
+
+	static string Items(Microsoft.Build.Evaluation.Project project)
+		=> string.Join(" ", project.Xml.Items.Select(item => item.ItemType + (item.Remove.Length > 0 ? " Remove=" + item.Remove : item.Update.Length > 0 ? " Update=" + item.Update : " Include=" + item.Include)
+			+ string.Concat(item.Metadata.Select(m => " " + m.Name + "=" + m.Value))));
 
 	[Theory]
 	[InlineData("\n", "utf-8")]

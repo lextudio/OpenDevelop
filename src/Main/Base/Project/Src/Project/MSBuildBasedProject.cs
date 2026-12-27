@@ -1582,28 +1582,90 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		#region Item metadata and shared projects
 		/// <summary>
-		/// Gives a file another build action. One that a wildcard or an imported file brings is taken out of its item type with a
-		/// <c>Remove</c> element and included anew. The list of items is created again.
+		/// Gives a file another build action, as Visual Studio writes it: a file that a wildcard or an imported file brings is taken
+		/// out of its item type with a <c>Remove</c> element and included anew; going back takes these lines out again. What the
+		/// project file says about the file goes with it. The list of items is created again.
 		/// </summary>
 		public void SetItemType(ProjectItem item, ItemType itemType)
 		{
-			PerformUpdateOnProjectFile(() => SetItemType(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, itemType.ItemName));
+			PerformUpdateOnProjectFile(() => {
+				SetItemType(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, itemType.ItemName, () => {
+					UnloadCurrentlyOpenProject();
+					using (var c = OpenCurrentConfiguration())
+						return c.Project;
+				});
+				UnloadCurrentlyOpenProject();
+			});
 		}
 
-		internal static void SetItemType(ProjectRootElement root, MSBuild.ProjectItem item, string itemType)
+		internal static void SetItemType(ProjectRootElement root, MSBuild.ProjectItem item, string itemType, Func<MSBuild.Project> evaluate)
 		{
 			if (item.ItemType == itemType)
 				return;
-			if (item.Xml.ContainingProject == root && item.Xml.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0) {
-				item.Xml.ItemType = itemType;
+			string oldType = item.ItemType, include = item.EvaluatedInclude;
+			var sources = GetSources(root, item);
+			var exclusions = root.Items.Where(i => i.ItemType == itemType && IsUnconditional(i) && i.Remove.Split(';').Any(path => IsSamePath(path.Trim(), include))).ToArray();
+			bool isIncluded = sources.Contains(item.Xml);
+			if (isIncluded && (exclusions.Length == 0 || !IsUnconditional(item.Xml))) {
+				foreach (var source in sources)
+					source.ItemType = itemType;
 				return;
 			}
-			string include = MSBuildInternals.Escape(item.EvaluatedInclude);
+			var metadata = sources.SelectMany(source => source.Metadata).Select(m => (m.Name, m.Value, m.Condition)).ToArray();
+			foreach (var source in sources)
+				RemoveWithEmptyGroup(source);
+			foreach (var exclusion in exclusions) {
+				string others = string.Join(";", exclusion.Remove.Split(';').Where(path => !IsSamePath(path.Trim(), include)));
+				if (string.IsNullOrWhiteSpace(others))
+					RemoveWithEmptyGroup(exclusion);
+				else
+					exclusion.Remove = others;
+			}
+
+			var project = evaluate();
+			bool IsThere(string type) => project.GetItems(type).Any(i => IsSamePath(MSBuildInternals.Escape(i.EvaluatedInclude), include));
+			bool isExcluded = IsThere(oldType), comesBack = IsThere(itemType);
+			if (!isExcluded && comesBack && metadata.Length == 0)
+				return;
 			var group = root.AddItemGroup();
-			var exclusion = root.CreateItemElement(item.ItemType);
-			exclusion.Remove = include;
-			group.AppendChild(exclusion);
-			group.AddItem(itemType, include);
+			if (isExcluded) {
+				var exclusion = root.CreateItemElement(oldType);
+				exclusion.Remove = MSBuildInternals.Escape(include);
+				group.AppendChild(exclusion);
+			}
+			ProjectItemElement element = null;
+			if (!comesBack) {
+				element = group.AddItem(itemType, MSBuildInternals.Escape(include));
+			} else if (metadata.Length > 0) {
+				element = root.CreateItemElement(itemType);
+				element.Update = MSBuildInternals.Escape(include);
+				group.AppendChild(element);
+			}
+			foreach (var (name, value, condition) in metadata)
+				element.AddMetadata(name, value).Condition = condition;
+		}
+
+		static bool IsUnconditional(ProjectItemElement item) => string.IsNullOrEmpty(item.Condition) && string.IsNullOrEmpty(item.Parent.Condition);
+
+		static bool IsSamePath(string escapedPath, string include)
+			=> string.Equals(MSBuild.ProjectCollection.Unescape(escapedPath).Replace('\\', '/'), include.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
+
+		static void RemoveWithEmptyGroup(ProjectItemElement item)
+		{
+			var group = item.Parent;
+			group.RemoveChild(item);
+			if (group.Count == 0)
+				group.Parent.RemoveChild(group);
+		}
+
+		/// <summary>The elements of the project file that are about this file alone: the one that includes it, and those that update it.</summary>
+		static List<ProjectItemElement> GetSources(ProjectRootElement root, MSBuild.ProjectItem item)
+		{
+			var sources = new List<ProjectItemElement>();
+			if (item.Xml.ContainingProject == root && item.Xml.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
+				sources.Add(item.Xml);
+			sources.AddRange(root.Items.Where(i => i.ItemType == item.ItemType && IsUnconditional(i) && !string.IsNullOrEmpty(i.Update) && IsSamePath(i.Update, item.EvaluatedInclude)));
+			return sources;
 		}
 
 		/// <summary>
@@ -1615,16 +1677,30 @@ namespace ICSharpCode.SharpDevelop.Project
 			PerformUpdateOnProjectFile(() => SetItemMetadata(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, name, value));
 		}
 
+		/// <summary>
+		/// Sets metadata of an item as <see cref="SetItemMetadata(ProjectItem, string, string)"/> does, but the project file says
+		/// nothing about a value that the item has without it. An item without the metadata has <paramref name="defaultValue"/>.
+		/// </summary>
+		public void SetItemMetadata(ProjectItem item, string name, string value, string defaultValue)
+		{
+			PerformUpdateOnProjectFile(() => SetItemMetadata(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, name, value, defaultValue));
+		}
+
+		internal static void SetItemMetadata(ProjectRootElement root, MSBuild.ProjectItem item, string name, string value, string defaultValue)
+		{
+			var sources = GetSources(root, item);
+			var inherited = item.GetMetadata(name);
+			while (inherited != null && inherited.Xml.Parent is ProjectItemElement source && sources.Contains(source))
+				inherited = inherited.Predecessor;
+			string OrDefault(string text) => string.IsNullOrEmpty(text) ? defaultValue : text;
+			bool isInherited = string.Equals(OrDefault(inherited?.EvaluatedValue), OrDefault(value), StringComparison.OrdinalIgnoreCase);
+			SetItemMetadata(root, item, name, isInherited ? null : value ?? "");
+		}
+
 		static void SetItemMetadata(ProjectRootElement root, MSBuild.ProjectItem item, string name, string value)
 		{
-			string include = item.EvaluatedInclude;
-			static string Normalize(string path) => path.Replace('\\', '/');
-			var sources = new List<ProjectItemElement>();
-			if (item.Xml.ContainingProject == root && item.Xml.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
-				sources.Add(item.Xml);
-			sources.AddRange(root.Items.Where(i => i.ItemType == item.ItemType && string.IsNullOrEmpty(i.Condition) && string.IsNullOrEmpty(i.Parent.Condition)
-				&& !string.IsNullOrEmpty(i.Update) && string.Equals(Normalize(MSBuild.ProjectCollection.Unescape(i.Update)), Normalize(include), StringComparison.OrdinalIgnoreCase)));
-			foreach (var source in sources.ToArray()) {
+			var sources = GetSources(root, item);
+			foreach (var source in sources) {
 				foreach (var metadata in source.Metadata.Where(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, name)).ToArray())
 					source.RemoveChild(metadata);
 			}
@@ -1632,18 +1708,14 @@ namespace ICSharpCode.SharpDevelop.Project
 				// The last one wins.
 				if (sources.Count == 0) {
 					var update = root.CreateItemElement(item.ItemType);
-					update.Update = MSBuildInternals.Escape(include);
+					update.Update = MSBuildInternals.Escape(item.EvaluatedInclude);
 					root.AddItemGroup().AppendChild(update);
 					sources.Add(update);
 				}
 				sources[^1].AddMetadata(name, MSBuildInternals.Escape(value));
 			} else {
-				foreach (var empty in sources.Where(s => !string.IsNullOrEmpty(s.Update) && s.Metadata.Count == 0)) {
-					var group = empty.Parent;
-					group.RemoveChild(empty);
-					if (group.Count == 0)
-						group.Parent.RemoveChild(group);
-				}
+				foreach (var empty in sources.Where(s => !string.IsNullOrEmpty(s.Update) && s.Metadata.Count == 0))
+					RemoveWithEmptyGroup(empty);
 			}
 		}
 
