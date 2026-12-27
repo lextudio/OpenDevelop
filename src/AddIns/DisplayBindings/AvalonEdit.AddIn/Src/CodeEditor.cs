@@ -145,7 +145,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public FileName FileName {
 			get { return fileName; }
 			set {
-				if (fileName != value) {
+				// FileName ignores case, but a name that differs in case only is a new one.
+				if (!string.Equals(fileName, value, StringComparison.Ordinal)) {
 					fileName = value;
 					this.document.FileName = fileName;
 					EditorConfiguration = fileName != null ? editorConfigResolver.Resolve(fileName.ToString()) : null;

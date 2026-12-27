@@ -91,7 +91,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public FileName FileName {
 			get { return fileName; }
 			set {
-				if (fileName != value) {
+				// FileName ignores case, but a name that differs in case only is a new one to show.
+				if (!string.Equals(fileName, value, StringComparison.Ordinal)) {
 					ChangeFileName(value);
 				}
 			}

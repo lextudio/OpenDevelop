@@ -49,6 +49,20 @@ public class OpenedFileSaveCopyTests
 	}
 
 	[Fact]
+	public void ANameThatDiffersInCaseOnly_IsANewOne()
+	{
+		var file = new SimpleOpenedFile(Path.Combine(Path.GetTempPath(), "Same.cs"));
+		int changes = 0;
+		file.FileNameChanged += (_, _) => changes++;
+
+		file.FileName = FileName.Create(Path.Combine(Path.GetTempPath(), "same.cs"));
+		file.FileName = FileName.Create(Path.Combine(Path.GetTempPath(), "same.cs"));
+
+		Assert.Equal("same.cs", Path.GetFileName((string)file.FileName));
+		Assert.Equal(1, changes);
+	}
+
+	[Fact]
 	public void SaveCopyToDisk_WritesTheContent_AndKeepsTheFilesNameAndDirtyState()
 	{
 		string folder = Path.Combine(Path.GetTempPath(), "od-save-copy-" + Guid.NewGuid().ToString("N"));

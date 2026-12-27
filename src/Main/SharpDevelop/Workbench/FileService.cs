@@ -280,8 +280,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			
 			if (openedFileDict[oldName] != file)
 				throw new ArgumentException("file must be registered as oldName");
-			if (openedFileDict.ContainsKey(newName)) {
-				OpenedFile oldFile = openedFileDict[newName];
+			// Under a name that differs in case only it finds itself.
+			if (openedFileDict.TryGetValue(newName, out OpenedFile oldFile) && oldFile != file) {
 				if (oldFile.CurrentView != null) {
 					if (oldFile.CurrentView.WorkbenchWindow != null)
 						oldFile.CurrentView.WorkbenchWindow.CloseWindow(true);
