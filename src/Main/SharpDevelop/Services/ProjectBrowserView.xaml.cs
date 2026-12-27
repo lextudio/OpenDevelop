@@ -199,10 +199,15 @@ internal partial class ProjectBrowserView : UserControl
             e.Handled = true;
     }
 
+    // The release of the second click must not show the file as a plain click does: that gives the keyboard back to the pad.
+    private bool _openedByDoubleClick;
+
     private void TreeViewOnMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0 && !Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject))
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0 && !Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject)) {
+            _openedByDoubleClick = true;
             ViewModel.OpenSelected();
+        }
     }
 
     // A plain click on a file's row previews it. Selection by keyboard or by code does not: only a click says the
@@ -217,7 +222,7 @@ internal partial class ProjectBrowserView : UserControl
         if (FindAncestor<TreeViewItem>(source)?.DataContext is not ProjectBrowserNodeModel node)
             return;
         ReleaseRow(node);
-        if (ReferenceEquals(node, ViewModel.SelectedNode))
+        if (!_openedByDoubleClick && ReferenceEquals(node, ViewModel.SelectedNode))
             ViewModel.PreviewSelected();
     }
 
@@ -247,6 +252,7 @@ internal partial class ProjectBrowserView : UserControl
     private void TreeViewOnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _dragCandidate = null;
+        _openedByDoubleClick = false;
         if (_isDragging || e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
