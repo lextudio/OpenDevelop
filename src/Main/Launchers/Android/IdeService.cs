@@ -4,12 +4,12 @@ using Android.OS;
 
 namespace OpenDevelop.Launchers.Android;
 
-/// <summary>Does nothing in the IDE's process. While a WPF program is bound to it, Android does not freeze the IDE that the program covers, whose
-/// debugger must answer the program.</summary>
+/// <summary>Does nothing in the IDE's process. While a program is bound to it, Android does not freeze the IDE that the program or a browser covers:
+/// its debugger must answer the program, and its terminal reads what that writes.</summary>
 [Service(Name = "com.lextudio.opendevelop.IdeService", Exported = false)]
 internal sealed class IdeService : Service
 {
-	/// <summary>Whether a WPF program runs.</summary>
+	/// <summary>Whether a program runs.</summary>
 	internal static bool IsInUse { get; private set; }
 
 	public override void OnCreate()

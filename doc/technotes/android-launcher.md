@@ -56,6 +56,11 @@ Android lets an application start only programs that were installed with its pac
     program's `Main` on the main thread, inside a WPF application of its own; the loop of `Application.Run` handles Android's messages like
     a dialog's. `ProgramActivity.StartForms` registers Android's fonts and moves the forms below the status bar, where their input is. Back
     presses the close button of the form in front. The program uses the IDE's Windows Forms, not the one in its folder.
+  - **ASP.NET Core** is packed with its SDKs and its framework (`pack-sdk.ps1 -Web`). A web server is a console program that finds the framework in
+    `dotnet/shared`. The IDE starts it with `dotnet run`, which `Native/dotnet.c` makes of three steps: build, ask MSBuild for `TargetPath`, run that.
+  - Android freezes an application about a minute after another one, such as the browser with the server's page, has covered it. So while a program
+    without a screen runs, `ProgramService` is a foreground service with a notification, and is bound to the IDE's process. Android 13 and later show the
+    notification only if the user allows it, which nothing asks for; the service works without.
 - **Debugger.** SharpDbg's adapter runs in the IDE's process (`Ide/DebugSession.cs`, which the IDE starts as `dotnet SharpDbg.Cli.dll`) and attaches to
   the program's process, one of the same application.
   - `OD_DEBUG_SOCKET` tells the program to wait before it is loaded. It sends its process id and the address of its runtime (`Ide/DebugChannel.cs`),

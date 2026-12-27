@@ -1,6 +1,7 @@
 // The `dotnet` program that the IDE starts on Android. An application may only run files that were installed with its package, so this
 // small program is one of them (libdotnet.so). It hands its folder, arguments and environment to the build process, or for `exec` to the
 // design host's, and copies back what that writes. The protocol is described in Shared/Ide/WorkerProtocol.cs.
+// `run` is three of these: build the project, ask it for its program, and run that.
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -101,23 +102,20 @@ static const char *socket_variable(const char *argument)
 	return length > 4 && strcmp(argument + length - 4, ".dll") == 0 ? "OD_PROGRAM_SOCKET" : "OD_BUILD_SOCKET";
 }
 
-int main(int argc, char **argv)
+// Lets a process do the work of `dotnet <arguments>` and returns the exit code. Output goes to `text` if there is one, with room for `size` characters.
+static int work(int count, char **arguments, char *text, size_t size)
 {
-	char pid[16];
-	snprintf(pid, sizeof pid, "%d", getpid());
-	setenv("OD_DOTNET_PID", pid, 1); // the process that the IDE knows
-	int s = connect_to(getenv(socket_variable(argc > 1 ? argv[1] : "")));
-
+	int s = connect_to(getenv(socket_variable(count > 0 ? arguments[0] : "")));
 	char folder[4096];
 	send_text(s, getcwd(folder, sizeof folder) ? folder : "/");
-	send_int(s, argc - 1);
-	for (int i = 1; i < argc; i++)
-		send_text(s, argv[i]);
-	int count = 0;
-	while (environ[count])
-		count++;
 	send_int(s, count);
 	for (int i = 0; i < count; i++)
+		send_text(s, arguments[i]);
+	int variables = 0;
+	while (environ[variables])
+		variables++;
+	send_int(s, variables);
+	for (int i = 0; i < variables; i++)
 		send_text(s, environ[i]);
 
 	// This program being killed closes the socket, which cancels the work.
@@ -125,13 +123,78 @@ int main(int argc, char **argv)
 		static char data[65536];
 		uint32_t head[2]; // the descriptor to write to and the size, or EXIT_CODE and the code
 		receive(s, head, sizeof head);
-		if (head[0] == EXIT_CODE)
+		if (head[0] == EXIT_CODE) {
+			close(s);
 			return head[1];
+		}
 		for (uint32_t left = head[1]; left > 0;) {
-			uint32_t size = left < sizeof data ? left : sizeof data;
-			receive(s, data, size);
-			write_all(head[0], data, size);
-			left -= size;
+			uint32_t part = left < sizeof data ? left : sizeof data;
+			receive(s, data, part);
+			if (text && head[0] == STDOUT_FILENO) {
+				size_t length = strlen(text), room = size - 1 - length, taken = part < room ? part : room;
+				memcpy(text + length, data, taken);
+				text[length + taken] = 0;
+			} else
+				write_all(head[0], data, part);
+			left -= part;
 		}
 	}
+}
+
+// dotnet run [--no-build] [--project <file>] [-c <configuration>] [-f <framework>] [--] [arguments of the program]
+static int run(int count, char **arguments)
+{
+	char *project = ".", *configuration = "Debug", *framework = "";
+	int build = 1, i = 1;
+	for (; i < count; i++) {
+		char *name = arguments[i], **value = NULL;
+		if (strcmp(name, "--no-build") == 0) {
+			build = 0;
+			continue;
+		}
+		if (strcmp(name, "--project") == 0 || strcmp(name, "-p") == 0)
+			value = &project;
+		else if (strcmp(name, "-c") == 0 || strcmp(name, "--configuration") == 0)
+			value = &configuration;
+		else if (strcmp(name, "-f") == 0 || strcmp(name, "--framework") == 0)
+			value = &framework;
+		if (!value) {
+			i += strcmp(name, "--") == 0;
+			break;
+		}
+		if (++i == count) {
+			fprintf(stderr, "dotnet run: %s needs a value\n", name);
+			return 1;
+		}
+		*value = arguments[i];
+	}
+
+	char for_configuration[256], for_framework[256], output[4096] = "";
+	int length = snprintf(for_configuration, sizeof for_configuration, "-p:Configuration=%s", configuration);
+	int other = snprintf(for_framework, sizeof for_framework, "-p:TargetFramework=%s", framework);
+	if (length >= (int)sizeof for_configuration || other >= (int)sizeof for_framework) {
+		fprintf(stderr, "dotnet run: the configuration or framework is too long\n");
+		return 1;
+	}
+	int last = *framework ? 6 : 5;
+	int code = build ? work(last, (char *[]) { "build", project, "-v:q", "-nologo", for_configuration, for_framework }, NULL, 0) : 0;
+	if (code != 0)
+		return code;
+	code = work(last, (char *[]) { "msbuild", project, "-nologo", "-getProperty:TargetPath", for_configuration, for_framework }, output, sizeof output);
+	output[strcspn(output, "\r\n")] = 0;
+	size_t size = strlen(output);
+	if (code != 0 || size < 4 || strcmp(output + size - 4, ".dll") != 0) {
+		fprintf(stderr, "%s\ndotnet run: %s has no single program; one with several frameworks needs --framework\n", output, project);
+		return code ? code : 1;
+	}
+	arguments[i - 1] = output; // in the place of an option, or of "run"
+	return work(count - i + 1, arguments + i - 1, NULL, 0);
+}
+
+int main(int argc, char **argv)
+{
+	char pid[16];
+	snprintf(pid, sizeof pid, "%d", getpid());
+	setenv("OD_DOTNET_PID", pid, 1); // the process that the IDE knows
+	return argc > 1 && strcmp(argv[1], "run") == 0 ? run(argc - 1, argv + 1) : work(argc - 1, argv + 1, NULL, 0);
 }

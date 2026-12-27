@@ -67,7 +67,7 @@ if $with_sdk; then
 	version=$("$dotnet" --version)
 	sdks=$("$dotnet" --list-sdks | sed -n "s/^$version \[\(.*\)\]\$/\1/p")
 	openavalon=$(sed -n 's/.*"OpenAvalon.Sdk": "\([^"]*\)".*/\1/p' "$repository/global.json")
-	pwsh -NoProfile -NonInteractive "$launchers/Shared/Sdk/pack-sdk.ps1" "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$launchers/Shared/Sdk/obj/project.assets.json" "$openavalon"
+	pwsh -NoProfile -NonInteractive "$launchers/Shared/Sdk/pack-sdk.ps1" "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$launchers/Shared/Sdk/obj/project.assets.json" "$openavalon" -Web
 
 	echo "The WPF design host"
 	design=$ide_source/AddIns/DisplayBindings/WpfDesign/Host

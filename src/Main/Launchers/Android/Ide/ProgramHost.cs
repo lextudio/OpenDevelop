@@ -16,7 +16,7 @@ public static class ProgramHost
 	static readonly TaskCompletionSource<int> applicationEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	static readonly string[] formsLibraries = ["System.Windows.Forms", "System.Drawing", "System.Private.Windows", "LibreWinForms.", "OpenAvalon.", "Microsoft.VisualBasic", "WindowsFormsIntegration"];
 	static WorkerProtocol? running;
-	static string ide = "";
+	static string ide = "", dotnet = "";
 	static Action leaveScreen = () => { };
 
 	/// <summary>Android's log, also when the program has the console.</summary>
@@ -26,13 +26,14 @@ public static class ProgramHost
 
 	internal static string SocketPath(string files) => Path.Combine(WorkerProtocol.SocketFolder(files), "program");
 
+	/// <param name="stayAwake">Lets a program without a screen go on while the user is in another application; gets its name.</param>
 	/// <param name="openScreen">Shows the screen of a WPF program, which then calls <see cref="CreateApplication"/>, and is told whether it is debugged.</param>
 	/// <param name="leaveScreen">What <see cref="LeaveScreen"/> does.</param>
 	/// <param name="closeScreen">Takes it away.</param>
-	public static void Run(string files, Action<bool> openScreen, Action leaveScreen, Action closeScreen)
+	public static void Run(string files, Action<string> stayAwake, Action<bool> openScreen, Action leaveScreen, Action closeScreen)
 	{
 		ProgramHost.leaveScreen = leaveScreen;
-		ide = Path.Combine(files, "ide");
+		(ide, dotnet) = (Path.Combine(files, "ide"), Path.Combine(files, "dotnet"));
 		using var listener = WorkerProtocol.Listen(SocketPath(files));
 		var client = listener.Accept();
 		int processId = ProgramConsole.ProcessOf(client);
@@ -53,7 +54,7 @@ public static class ProgramHost
 			Process.GetCurrentProcess().Kill();
 		};
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => program.SendExitCode(Environment.ExitCode); // Environment.Exit
-		int code = Start(program, processId, Path.Combine(files, "program", "System.Console.dll"), openScreen);
+		int code = Start(program, processId, Path.Combine(files, "program", "System.Console.dll"), stayAwake, openScreen);
 		Log($"{string.Join(' ', program.Arguments)}: exit {code}");
 		program.SendExitCode(code);
 		closeScreen();
@@ -76,7 +77,7 @@ public static class ProgramHost
 		}
 	}
 
-	static int Start(WorkerProtocol program, int processId, string consoleFile, Action<bool> openScreen)
+	static int Start(WorkerProtocol program, int processId, string consoleFile, Action<string> stayAwake, Action<bool> openScreen)
 	{
 		string file = Path.GetFullPath(program.Arguments[0], program.Folder);
 		if (!File.Exists(file)) {
@@ -93,7 +94,9 @@ public static class ProgramHost
 			openScreen(DebugChannel.IsInUse);
 			return applicationEnd.Task.Result;
 		}
-		var context = new BuiltProgram.ConsoleContext(folder, consoleFile);
+		stayAwake(Path.GetFileNameWithoutExtension(file));
+		string aspNetCore = Path.Combine(dotnet, "shared/Microsoft.AspNetCore.App");
+		var context = new BuiltProgram.ConsoleContext([folder, .. Directory.Exists(aspNetCore) ? Directory.GetDirectories(aspNetCore) : []], consoleFile);
 		new ProgramConsole(program, processId).Connect(context.LoadFromAssemblyPath(consoleFile));
 		Assembly assembly = context.LoadFromAssemblyPath(file);
 		BuiltProgram.SetEntry(assembly, file, program.Arguments[1..]);

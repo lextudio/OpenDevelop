@@ -5,7 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 files=$(cd ../../../../../artifacts/android/files && pwd)
 dotnet=${DOTNET:-dotnet}
-work=$(mktemp -d)
+# The name without symbolic links: IdeFiles.cs gives the IDE such a one too.
+work=$(cd "$(mktemp -d)" && pwd -P)
 server=
 trap 'if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; fi; rm -rf "$work"' EXIT
 
@@ -69,8 +70,28 @@ echo 'namespace Wpf { partial class App { } public partial class Main : System.W
 program build Wpf.csproj
 check "a WPF project is built from the packed packages alone" 0 "$code"
 
-program run Lib.csproj
+program publish Wpf.csproj
 check "another verb is refused" 1 "$code"
+
+# The build process gets the program too, which it refuses with a message that shows what it got.
+mkdir "$work/app"
+cd "$work/app"
+echo '<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>' >App.csproj
+echo 'WebApplication.Create(args).Run();' >App.cs
+mkdir Pages
+printf '@page\n<p>Hello</p>\n' >Pages/Index.cshtml
+export OD_PROGRAM_SOCKET="$OD_BUILD_SOCKET"
+program run one "two words"
+check "a web project is built and its program gets the arguments" "dotnet $work/app/bin/Debug/net11.0/App.dll one two words: not available on this device" "$(cat "$work/out")"
+check "with its Razor page" 1 "$(LC_ALL=C grep -ac Pages_Index bin/Debug/net11.0/App.dll | sed 's/[1-9][0-9]*/1/')"
+touch -t 202001010000 bin/Debug/net11.0/App.dll
+cd "$work"
+program run --no-build --project "$work/app/App.csproj" -- --urls http://localhost:5080
+check "a program runs without a build" 1 "$(grep -c '/bin/Debug/net11.0/App.dll --urls http://localhost:5080: not' "$work/out")"
+check "which stays as it was" 0 "$(find app/bin -name App.dll -newermt 2021-01-01 | wc -l | tr -d ' ')"
+echo 'Nothing' >app/App.cs
+program run --project app/App.csproj
+check "a mistake keeps the program from running" "1 0" "$code $(grep -c 'not available' "$work/out")"
 
 if [ "$failures" != 0 ]; then
 	echo "The build process:"; cat "$work/server.txt"

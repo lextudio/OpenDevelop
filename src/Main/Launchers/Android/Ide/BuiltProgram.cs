@@ -91,7 +91,8 @@ static class BuiltProgram
 	}
 
 	/// <summary>A console program and its libraries. The platform's own console refuses colors, positions and keys, so the program gets another one.</summary>
-	public sealed class ConsoleContext(string folder, string consoleFile) : AssemblyLoadContext("program", isCollectible: false)
+	/// <param name="folders">Where its libraries are: its own folder, then those of frameworks that the package does not have.</param>
+	public sealed class ConsoleContext(string[] folders, string consoleFile) : AssemblyLoadContext("program", isCollectible: false)
 	{
 		protected override Assembly? Load(AssemblyName name)
 		{
@@ -101,8 +102,8 @@ static class BuiltProgram
 			try {
 				return Default.LoadFromAssemblyName(name);
 			} catch (IOException) {
-				string file = Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll");
-				return File.Exists(file) ? LoadFromAssemblyPath(file) : null;
+				string? file = folders.Select(folder => Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll")).FirstOrDefault(File.Exists);
+				return file == null ? null : LoadFromAssemblyPath(file);
 			}
 		}
 	}

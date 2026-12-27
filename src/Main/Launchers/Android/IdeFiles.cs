@@ -11,10 +11,21 @@ namespace OpenDevelop.Launchers.Android;
 static class IdeFiles
 {
 	/// <summary>The application's folder on the device, with the settings and the files of the user.</summary>
-	public static string Data { get; } = global::Android.App.Application.Context.FilesDir!.AbsolutePath;
+	public static string Data { get; } = FindData();
 
 	/// <summary>The unpacked files.</summary>
 	public static string Folder { get; } = Path.Combine(Data, "app");
+
+	/// <summary>Android names the folder /data/user/0/..., but the working folder of a process there is /data/data/.... MSBuild compares the two: with
+	/// the first name Pages/Index.cshtml becomes Index.cshtml, which is no page.</summary>
+	static string FindData()
+	{
+		string before = Directory.GetCurrentDirectory();
+		Directory.SetCurrentDirectory(global::Android.App.Application.Context.FilesDir!.AbsolutePath);
+		string data = Directory.GetCurrentDirectory();
+		Directory.SetCurrentDirectory(before);
+		return data;
+	}
 
 	/// <summary>Whether the packed .NET SDK is there; without it the IDE runs, but does not build.</summary>
 	public static bool HasSdk => Directory.Exists(Path.Combine(Folder, "dotnet"));
