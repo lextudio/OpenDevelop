@@ -421,8 +421,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			DockPanel.SetDock(statusBar, Dock.Bottom);
 			dockPanel.Children.Insert(dockPanel.Children.Count - 2, statusBar);
 			
-			// Core.WinForms.MenuService.ExecuteCommand/CanExecuteCommand hooks removed - those routed
-			// commands through WinForms-hosted menu items, which no longer exist in this MVP build.
+			Core.WinForms.MenuService.ExecuteCommand = ExecuteCommand;
+			Core.WinForms.MenuService.CanExecuteCommand = CanExecuteCommand;
 			UpdateMenu();
 			
 			AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(OnRequestNavigate));
