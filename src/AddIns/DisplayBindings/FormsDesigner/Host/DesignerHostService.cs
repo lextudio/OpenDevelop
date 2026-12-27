@@ -227,6 +227,29 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// clicking around), and does not create an undo step either - it is pure view state, the same
 	/// reasoning design/set-selection already follows for the selection itself. No transaction, no
 	/// RewriteProperty; just moves the live property so the next render shows the right page.</summary>
+#if !MICROSOFT_WINFORMS
+	// What the IDE asked for (design/render).
+	int renderScale = 1;
+#endif
+
+	/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after it too.
+	/// The answer has only the pictures. The one without any is that of Microsoft's Windows Forms: its controls draw themselves in
+	/// pixels of the screen.</summary>
+	[JsonRpcMethod("design/render")]
+	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale)
+	{
+		EnsureCurrentVersion(sessionId, documentId, baseVersion, "draw");
+		var state = Accepted(baseVersion);
+#if !MICROSOFT_WINFORMS
+		renderScale = scale;
+		if (GetHost().RootComponent is Control root) {
+			state.Render = Render(root, rootDesignSize);
+			state.Popups = CapturePopupFrames(root);
+		}
+#endif
+		return state;
+	}
+
 	[JsonRpcMethod("design/select-tab")]
 	public DesignerSessionState SelectTab(string sessionId, string documentId, long baseVersion, string elementId, int tabIndex)
 	{
@@ -4993,12 +5016,13 @@ sealed partial class DesignerHostService : IDesignerChildService
 				var places = PortableDropDown.Arrange(menu);
 				var corner = SurfaceLocation(menu);
 				var type = places.TypeHere;
+				var scale = DesignerRenderScale.ForSize(renderScale, places.Size.Width, places.Size.Height);
 				frames.Add(new DesignerPopupFrame {
 					OwnerElementId = ownerId, X = corner.X, Y = corner.Y,
 					TypeHereBounds = new DesignerRectangle { X = type.X, Y = type.Y, Width = type.Width, Height = type.Height },
 					Render = new DesignerRenderFrame {
-						Sequence = Interlocked.Increment(ref frameSequence), Width = places.Size.Width, Height = places.Size.Height, Dpi = 1,
-						PngBase64 = EncodeMenu(menu, places),
+						Sequence = Interlocked.Increment(ref frameSequence), Width = places.Size.Width * scale, Height = places.Size.Height * scale, Dpi = scale,
+						PngBase64 = EncodeMenu(menu, places, scale),
 						IsTemporary = portableGpuReadbackUnavailable && !portableGpuReadbackFailed
 					}
 				});
@@ -5052,10 +5076,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	/// <summary>The picture of a menu, or nothing while pictures cannot be read back from the GPU (see <see cref="Render"/>).
 	/// The menu's items and its "Type Here" work without it.</summary>
-	static string EncodeMenu(ToolStripDropDown menu, PortableDropDown.Places places)
+	static string EncodeMenu(ToolStripDropDown menu, PortableDropDown.Places places, int scale)
 	{
 		if (portableGpuReadbackUnavailable) return "";
-		var picture = ReadBack(PortableDropDown.Paint(menu, places), portableMenuReadbackWarm, () => portableMenuReadbackWarm = true);
+		var picture = ReadBack(PortableDropDown.Paint(menu, places, scale), portableMenuReadbackWarm, () => portableMenuReadbackWarm = true);
 		return picture ?? "";
 	}
 
@@ -5254,7 +5278,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return FallbackFrame(root, renderSize);
 #endif
 		Trace("Render creating bitmap");
-		var bitmap = new Bitmap(Math.Max(1, renderSize.Width), Math.Max(1, renderSize.Height));
+#if MICROSOFT_WINFORMS
+		const int scale = 1;
+#else
+		var scale = DesignerRenderScale.ForSize(renderScale, renderSize.Width, renderSize.Height);
+#endif
+		var bitmap = new Bitmap(Math.Max(1, renderSize.Width) * scale, Math.Max(1, renderSize.Height) * scale);
 		Trace("Render creating graphics");
 		using (var graphics = Graphics.FromImage(bitmap)) {
 #if MICROSOFT_WINFORMS
@@ -5281,6 +5310,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			}
 #else
 			Trace("Render painting portable frame");
+			if (scale > 1) graphics.ScaleTransform(scale, scale);
 			if (designSize.HasValue) {
 				// The client area only: the IDE draws the window frame (DescribeWindowChrome).
 				PaintStandardControl(root, graphics, new Rectangle(Point.Empty, renderSize));
@@ -5313,7 +5343,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return FallbackFrame(root, renderSize);
 		Trace("Render encoded PNG");
 		return new DesignerRenderFrame {
-			Sequence = Interlocked.Increment(ref frameSequence), Width = renderSize.Width, Height = renderSize.Height, Dpi = 1,
+			Sequence = Interlocked.Increment(ref frameSequence), Width = renderSize.Width * scale, Height = renderSize.Height * scale, Dpi = scale,
 			PngBase64 = picture
 		};
 #endif

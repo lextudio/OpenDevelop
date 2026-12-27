@@ -1431,6 +1431,8 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl.IsVisibleChanged += (_, _) => statusNote.Clear();
 				remoteControl.SelectionChanged += RemoteSelectionChanged;
 				remoteControl.StateShown += RemoteStateShown;
+				var shownControl = remoteControl;
+				_ = new SharpZoom(shownControl, scale => RedrawAsync(shownControl, scale));
 				remoteControl.RestartRequested += RemoteRestartRequested;
 				remoteControl.SmartTagRequested += RemoteSmartTagRequested;
 				remoteControl.ContextMenuRequested += RemoteContextMenuRequested;
@@ -2383,6 +2385,17 @@ namespace ICSharpCode.FormsDesigner
 				AddInLog.Log.Warn("Forms designer: could not mirror selection into the child: " + exception.Message);
 			}
 		}
+
+		/// <summary>See <see cref="SharpZoom"/>.</summary>
+		System.Threading.Tasks.Task<DesignerRenderFrame> RedrawAsync(RemoteFormsDesignerControl control, int scale)
+			=> remoteOperations.Run(async () => {
+				var client = remoteClient;
+				if (!IsRemoteDesignerLoaded || !IsStillShown(client, control)) return null;
+				var state = await client.RenderAsync(remoteDocumentVersion, scale, System.Threading.CancellationToken.None);
+				if (!state.Accepted || !IsStillShown(client, control)) return null;
+				control.ShowRedrawn(state);
+				return state.Render ?? new DesignerRenderFrame();
+			});
 
 		const int MaximumRealFrameTries = 6;
 		int realFrameTries;

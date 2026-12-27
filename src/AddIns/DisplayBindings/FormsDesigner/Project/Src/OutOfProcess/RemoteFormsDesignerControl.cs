@@ -1117,6 +1117,19 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			waitingSelectionFrame = state;
 		}
 
+		/// <summary>Shows the pictures of the shown state that the host has drawn again at another scale.</summary>
+		internal void ShowRedrawn(DesignerSessionState redrawn)
+		{
+			if (state == null || redrawn.Render is not { IsTemporary: false } frame) return;
+			state.Render = frame;
+			lastFrameSequence = Math.Max(lastFrameSequence, frame.Sequence);
+			SetRender(frame);
+			if (redrawn.Popups is { Count: > 0 } popups && popups.All(popup => !popup.Render.IsTemporary)) {
+				state.Popups = popups;
+				UpdatePopupOverlays(state);
+			}
+		}
+
 		internal void DropSelectionFrame()
 		{
 			if (waitingSelectionFrame == null) return;

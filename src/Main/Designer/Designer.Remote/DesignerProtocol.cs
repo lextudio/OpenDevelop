@@ -645,6 +645,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public long Sequence { get; set; }
 		public int Width { get; set; }
 		public int Height { get; set; }
+		/// <summary>The pixels for each unit of the design. The WPF and Windows Forms hosts draw with the scale that the last optional
+		/// design/render(scale) asked for, as far as the size of the design allows (<see cref="DesignerRenderScale"/>).</summary>
 		public double Dpi { get; set; } = 1;
 		public string PngBase64 { get; set; } = "";
 		/// <summary>Deflate-compressed BGRA base64 (WinUI/Uno shape).</summary>

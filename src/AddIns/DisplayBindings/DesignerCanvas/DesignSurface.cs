@@ -687,6 +687,9 @@ public class DesignSurface : DesignerCanvas
 	/// <summary>The last rendered design frame, for tools that sample it (the brush eyedropper).</summary>
 	public BitmapSource? CurrentFrame { get; private set; }
 
+	/// <summary>The pixels that the shown frame has for each unit of the design.</summary>
+	public double FrameScale { get; private set; } = 1;
+
 	public void SetRender(RenderResult render)
 	{
 		if (render == null)
@@ -707,6 +710,7 @@ public class DesignSurface : DesignerCanvas
 			}
 			png.Freeze();
 			CurrentFrame = png;
+			FrameScale = dpi;
 			framePresenter.SetSource(png);
 			pixelWidth = (int)Math.Round(render.Width / dpi);
 			pixelHeight = (int)Math.Round(render.Height / dpi);
@@ -723,6 +727,7 @@ public class DesignSurface : DesignerCanvas
 		var frame = BitmapSource.Create(render.Width, render.Height, 96 * dpi, 96 * dpi, PixelFormats.Pbgra32, null, bytes, render.Width * 4);
 		frame.Freeze();
 		CurrentFrame = frame;
+		FrameScale = dpi;
 		framePresenter.SetSource(frame);
 		pixelWidth = (int)Math.Round(render.Width / dpi);
 		pixelHeight = (int)Math.Round(render.Height / dpi);

@@ -249,6 +249,75 @@ public sealed class ImageDrawingTests
 		Assert.True(picture.Count > 80 && picture.Right <= 28, picture.ToString());
 	}
 
+#if MICROSOFT_FORMS_DESIGNER_HOST
+	[Fact]
+	public async Task AZoomedForm_StaysAsItIs()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		await OpenAsync(client, Control("Button", "button", 200, 20, 100, 30, "Text = \"Sharp\""), "", timeout.Token);
+		var drawn = await client.RenderAsync(1, 2, timeout.Token);
+		Assert.True(drawn.Accepted, drawn.Error);
+		Assert.Null(drawn.Render);
+	}
+#else
+	[Fact]
+	public async Task AZoomedForm_IsDrawnWithMorePixels_AlsoAfterAnEdit()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var plain = await OpenAsync(client, Control("Panel", "red", 40, 20, 100, 60, "BackColor = System.Drawing.Color.Red") + Control("Button", "button", 200, 20, 100, 30, "Text = \"Sharp\"")
+			+ Control("CheckBox", "check", 200, 60, 100, 24, "Text = \"Check\"") + Control("Label", "label", 200, 100, 150, 24, "Text = \"Some text\"")
+			+ Component("MenuStrip", "menuStrip") + Component("ToolStripMenuItem", "file") + Component("ToolStripMenuItem", "open")
+			+ "        this.file.Text = \"&File\";\n        this.open.Text = \"&Open\";\n        this.menuStrip.Dock = System.Windows.Forms.DockStyle.Bottom;\n        this.menuStrip.Items.Add(this.file);\n        this.file.DropDownItems.Add(this.open);\n        this.Controls.Add(this.menuStrip);\n",
+			"", timeout.Token);
+		Assert.Equal((400, 300, 1d), (plain.Width, plain.Height, plain.State.Render!.Dpi));
+		// Inside of the line that the designer draws around a panel.
+		Assert.Equal((41, 21, 139, 79), plain.Area(new System.Drawing.Rectangle(0, 0, 400, 300), true) is var small ? (small.X, small.Y, small.Right, small.Bottom) : default);
+		await client.SetSelectionAsync(1, ["open"], timeout.Token);
+
+		foreach (var scale in new[] { 1, 2, 4 }) {
+			await client.RenderAsync(1, scale, timeout.Token);
+			var clock = System.Diagnostics.Stopwatch.StartNew();
+			var drawn = await client.RenderAsync(1, scale, timeout.Token);
+			TestContext.Current.TestOutputHelper?.WriteLine($"at {scale}: {clock.ElapsedMilliseconds} ms, {drawn.Render!.PngBase64.Length / 1024} KB sent, {drawn.Render.Width * drawn.Render.Height * 4 / 1024 / 1024.0:0.0} MB");
+			Assert.Equal((400 * scale, 300 * scale, (double)scale), (drawn.Render.Width, drawn.Render.Height, drawn.Render.Dpi));
+			var png = Convert.FromBase64String(drawn.Render.PngBase64);
+			if (Environment.GetEnvironmentVariable("OD_SCALE_PICTURES") is { Length: > 0 } folder)
+				File.WriteAllBytes(Path.Combine(folder, $"forms-{scale}.png"), png);
+			var (width, height, pixels) = Decode(png);
+			Assert.Equal((drawn.Render.Width, drawn.Render.Height), (width, height));
+			var red = new Frame(plain.State, width, height, pixels).Area(new System.Drawing.Rectangle(0, 0, width, height), true);
+			// With more pixels the middle of that line is at the edge of the panel.
+			Assert.True(red.X >= 40 * scale && red.X <= 41 * scale && red.Y >= 20 * scale && red.Y <= 21 * scale && red.Right >= 139 * scale && red.Right <= 140 * scale
+				&& red.Bottom >= 79 * scale && red.Bottom <= 80 * scale, red.ToString());
+			if (scale > 1)
+				Assert.True(HasFinerPixels(pixels, width, height, scale));
+			var popup = drawn.Popups.First();
+			Assert.Equal((double)scale, popup.Render.Dpi);
+			var menu = Decode(Convert.FromBase64String(popup.Render.PngBase64));
+			Assert.Equal((popup.Render.Width, popup.Render.Height), (menu.Item1, menu.Item2));
+		}
+
+		await client.RenderAsync(1, 2, timeout.Token);
+		var edited = await client.SetPropertyAsync(1, "button", "Text", "Edited", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		Assert.Equal((800, 2d), (edited.Render!.Width, edited.Render.Dpi));
+		// The places of the controls stay in units of the design.
+		Assert.Equal(200, edited.Components.Single(component => component.Name == "button").SurfaceX);
+	}
+
+	/// <summary>Whether the picture is more than an enlarged one: not every square of pixels has one colour.</summary>
+	static bool HasFinerPixels(byte[] pixels, int width, int height, int scale)
+	{
+		int At(int x, int y) => BitConverter.ToInt32(pixels, (y * width + x) * 4);
+		for (var y = 0; y < height; y++)
+			for (var x = 0; x < width; x++)
+				if (At(x, y) != At(x / scale * scale, y / scale * scale)) return true;
+		return false;
+	}
+#endif
+
 	[Fact]
 	public async Task Controls_StandInTheirOrder_AndInsideTheirParents()
 	{

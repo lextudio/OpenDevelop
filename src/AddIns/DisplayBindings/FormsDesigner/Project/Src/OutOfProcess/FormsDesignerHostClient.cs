@@ -181,6 +181,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			=> connection.InvokeAsync<DesignerSessionState>("design/set-selection",
 				new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementIds = elementIds ?? [] }, cancellationToken);
 
+		/// <summary>Draws the design as it is, with <paramref name="scale"/> pixels for each of its units. The answer has only the
+		/// pictures, or none from a host that cannot do that.</summary>
+		public Task<DesignerSessionState> RenderAsync(long baseVersion, int scale, CancellationToken cancellationToken)
+			=> connection.InvokeAsync<DesignerSessionState>("design/render",
+				new { sessionId = SessionId, documentId = DocumentId, baseVersion, scale }, cancellationToken);
+
 		/// <summary>Switches a TabControl's real SelectedIndex - pure view state, like
 		/// SetSelectionAsync above: no undo step, no designer-source line (real VS's own
 		/// tab-header click does not persist which tab was active either).</summary>

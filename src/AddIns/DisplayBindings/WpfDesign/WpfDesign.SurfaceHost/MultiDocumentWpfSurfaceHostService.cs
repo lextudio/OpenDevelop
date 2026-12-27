@@ -73,6 +73,8 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 	public DesignerEditSet Flush(string sessionId, string documentId, long baseVersion) => Checked(sessionId, documentId).Flush(sessionId, documentId, baseVersion);
 	[JsonRpcMethod("session/close")]
 	public void Close(string sessionId, string documentId) => documents.Remove(sessionId, documentId, service => service.Close());
+	[JsonRpcMethod("design/render")]
+	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale) => Checked(sessionId, documentId).RenderAtScale(baseVersion, scale);
 	[JsonRpcMethod("design/hit-test")]
 	public DesignerHitTestResult HitTest(string sessionId, string documentId, long baseVersion, double x, double y) => Checked(sessionId, documentId).HitTest(sessionId, documentId, baseVersion, x, y);
 	[JsonRpcMethod("design/set-property")]

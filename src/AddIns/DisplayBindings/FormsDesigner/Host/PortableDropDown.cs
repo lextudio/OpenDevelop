@@ -84,10 +84,11 @@ static class PortableDropDown
 			: new Point(corner.X + bounds.Left, corner.Y + bounds.Bottom);
 	}
 
-	public static Bitmap Paint(ToolStripDropDown dropDown, Places places)
+	public static Bitmap Paint(ToolStripDropDown dropDown, Places places, int scale)
 	{
-		var bitmap = new Bitmap(places.Size.Width, places.Size.Height);
+		var bitmap = new Bitmap(places.Size.Width * scale, places.Size.Height * scale);
 		using var graphics = Graphics.FromImage(bitmap);
+		if (scale > 1) graphics.ScaleTransform(scale, scale);
 		using var background = new SolidBrush(dropDown.BackColor.IsEmpty ? SystemColors.Menu : dropDown.BackColor);
 		using var foreground = new SolidBrush(dropDown.ForeColor.IsEmpty ? SystemColors.MenuText : dropDown.ForeColor);
 		using var border = new Pen(SystemColors.ControlDark, 1);

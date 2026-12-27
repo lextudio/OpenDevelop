@@ -998,6 +998,11 @@ RenderFrame {
   and applies backpressure; one slow client must not queue unbounded frames.
 - The viewport is host-owned; the child measures/arranges at that viewport and returns the
   frame plus a fresh element tree.
+- `Dpi` is the number of pixels for each unit of the design. The WPF and the portable Windows Forms host take it from the
+  last optional `design/render(scale)`, a whole number from 1 to 4, and use less for a design of more than 16 million
+  pixels or 8192 on a side (`DesignerRenderScale`); all places stay in units of the design. `SharpZoom` of the canvas asks
+  for it 250 ms after the last step of a zoom, and again when a restarted host has forgotten it. Microsoft's Windows Forms
+  host answers without a picture, which ends the asking: its controls draw themselves in pixels of the screen.
 - A future shared-memory BGRA transport is an optimization behind the same `RenderFrame`
   shape (the `Data` field becomes a handle); the contract does not require it.
 - The host's canvas presenter only knows `RenderFrame` + `ElementNode`. Any native presenter
@@ -1201,6 +1206,10 @@ Host                              Child
   |  session/update {v1} --------->|
   |<---------- SessionState --------|  (last good surface retained on parse failure)
 ```
+
+The WPF designer does this 500 ms after the last key while the source is the active half of a split document
+(`TypedSource`). Text that is no XML is not sent. When the host refuses a text, or finds an error that the shown design did
+not have, the last good text is sent again, because the host keeps only one document.
 
 ### Visual edit → source
 

@@ -124,6 +124,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// applying the new selection's own overrides, so leftover state from the previous selection
 		/// never lingers past one round trip.</summary>
 		readonly Dictionary<DesignItem, bool> forcedExpansions = new();
+		// What the IDE asked for (design/render), and the tree of the last frame, whose places a replacement frame is drawn from.
+		int renderScale = 1;
+		DesignerElementNode? lastTree;
 		double lastWidth = 800;
 		double lastHeight = 600;
 		#if MICROSOFT_WPF
@@ -2302,6 +2305,20 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				else if (gpuFrameIsDue && !ShowsFallbackFrame)
 					RebuildTreeAndRender(state);
 				#endif
+				state.Accepted = true;
+				return state;
+			});
+
+		/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after it too.
+		/// The answer has only the picture.</summary>
+		[JsonRpcMethod("design/render")]
+		public DesignerSessionState RenderAtScale(long baseVersion, int scale)
+			=> dispatcher.Dispatch(() => {
+				if (RejectIfStale(baseVersion) is { } stale)
+					return stale;
+				renderScale = scale;
+				var state = NewState(baseVersion);
+				state.Render = Render(current!.RootItem?.View as FrameworkElement, lastTree);
 				state.Accepted = true;
 				return state;
 			});
@@ -6056,6 +6073,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			state.Tree = BuildNode(current.RootItem, current.RootItem, "", DesignerLayoutMode.Unknown);
 			state.TrayComponents = BuildTrayComponents(state.Tree);
 			Trace("element tree built");
+			lastTree = state.Tree;
 			state.Render = Render(current.RootItem.View as FrameworkElement, state.Tree);
 			Trace("picture drawn");
 			state.WindowChrome = DescribeWindowChrome(current.RootItem);
@@ -6381,7 +6399,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			var width = (int)Math.Ceiling(element.ActualWidth);
 			var height = (int)Math.Ceiling(element.ActualHeight);
 			try {
-				var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+				var scale = DesignerRenderScale.ForSize(renderScale, width, height);
+				(width, height) = (width * scale, height * scale);
+				var bitmap = new RenderTargetBitmap(width, height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
 				bitmap.Render(element);
 				var pixels = new byte[width * height * 4];
 				bitmap.CopyPixels(pixels, width * 4, 0);
@@ -6405,7 +6425,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var data = DesignerFrameCodec.EncodeDeflateBase64(pixels);
 				stopwatch.Stop();
 				return new DesignerRenderFrame {
-					Sequence = ++frameSequence, Width = width, Height = height, Dpi = 1,
+					Sequence = ++frameSequence, Width = width, Height = height, Dpi = scale,
 					Data = data, RenderMs = stopwatch.Elapsed.TotalMilliseconds
 				};
 			} catch (NativeWpfRenderFailure) {
@@ -6445,7 +6465,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			// For tests: the renderer fails, which no page can cause.
 			if (Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_FAIL_NATIVE_RENDER") == "1")
 				throw new InvalidOperationException("OPENDEVELOP_WPF_FAIL_NATIVE_RENDER is set.");
-			var pixels = NativePixels(element, width, height);
+			var scale = DesignerRenderScale.ForSize(renderScale, width, height);
+			var pixels = NativePixels(element, width * scale, height * scale, scale);
 			// A renderer that does not work gives opaque black everywhere. So does a page that is black: a white square tells them apart.
 			if (IsOpaqueBlack(pixels))
 			{
@@ -6458,13 +6479,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			var data = DesignerFrameCodec.EncodeDeflateBase64(pixels);
 			stopwatch.Stop();
 			return new DesignerRenderFrame {
-				Sequence = ++frameSequence, Width = width, Height = height, Dpi = 1, Data = data, RenderMs = stopwatch.Elapsed.TotalMilliseconds
+				Sequence = ++frameSequence, Width = width * scale, Height = height * scale, Dpi = scale, Data = data, RenderMs = stopwatch.Elapsed.TotalMilliseconds
 			};
 		}
 
-		static byte[] NativePixels(Visual visual, int width, int height)
+		static byte[] NativePixels(Visual visual, int width, int height, int scale = 1)
 		{
-			var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+			var bitmap = new RenderTargetBitmap(width, height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
 			bitmap.Render(visual);
 			var pixels = new byte[checked(width * height * 4)];
 			bitmap.CopyPixels(pixels, width * 4, 0);
@@ -6495,6 +6516,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			if (ShowsFallbackFrame)
 				return LateFrame();
 			byte[] rgbaPixels;
+			var scale = DesignerRenderScale.ForSize(renderScale, (int)width, (int)height);
+			var (pixelWidth, pixelHeight) = (width * (uint)scale, height * (uint)scale);
 			try
 			{
 				// Written BEFORE the compositor calls. Composition runs synchronously on this
@@ -6502,22 +6525,26 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// line is the diagnostic that survives a hang: if it is the LAST line in
 				// OpenDevelop's Output pad, GPU composition is what stalled - restart with
 				// OPENDEVELOP_WPF_GPU_RENDER=0 to use the bounded software fallback instead.
-				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({width}x{height}); if this is the last Output-pad line, composition is blocking.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({pixelWidth}x{pixelHeight}); if this is the last Output-pad line, composition is blocking.");
 				if (CreateRenderTarget != null)
 					renderTarget ??= CreateRenderTarget();
 				else
 					renderTarget = gpu.TargetFor(renderTarget);
-				renderTarget.ReplayVisualSubtree(element, width, height);
+				if (scale == 1)
+					renderTarget.ReplayVisualSubtree(element, width, height);
+				else
+					// As for a screen of that scale: also what an effect draws in between has all pixels.
+					renderTarget.ReplayVisualSubtree(element, pixelWidth, pixelHeight, scale, default, replayAll: true);
 				if (DrawFrame != null)
 				{
-					rgbaPixels = DrawFrame(renderTarget, (int)width, (int)height);
+					rgbaPixels = DrawFrame(renderTarget, (int)pixelWidth, (int)pixelHeight);
 				}
 				else
 				{
-					var texture = new GpuTexture(renderTarget.Context, width, height,
+					var texture = new GpuTexture(renderTarget.Context, pixelWidth, pixelHeight,
 						TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc,
 						"WpfDesign.SurfaceHost render target");
-					renderTarget.Render(width, height, width, height, 1f, texture.ViewPtr);
+					renderTarget.Render(pixelWidth, pixelHeight, pixelWidth, pixelHeight, 1f, texture.ViewPtr);
 					Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback.");
 					// ProGPU's readback may poll an unavailable device for 30 seconds, so the wait has a limit. After a late
 					// readback the frames come from the GPU again.
@@ -6534,7 +6561,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					rgbaPixels = pixels;
 				}
 				gpuFrameIsDue = false;
-				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {width}x{height} in {stopwatch.ElapsedMilliseconds} ms.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {pixelWidth}x{pixelHeight} in {stopwatch.ElapsedMilliseconds} ms.");
 			}
 			catch (Exception e) when (CreateRenderTarget == null && gpu.CanReplaceDevice)
 			{
@@ -6560,9 +6587,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			stopwatch.Stop();
 			return new DesignerRenderFrame {
 				Sequence = ++frameSequence,
-				Width = (int)width,
-				Height = (int)height,
-				Dpi = 1,
+				Width = (int)pixelWidth,
+				Height = (int)pixelHeight,
+				Dpi = scale,
 				Data = data,
 				RenderMs = stopwatch.Elapsed.TotalMilliseconds
 			};

@@ -257,6 +257,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			richTextEditor.LostKeyboardFocus += OnRichTextEditorLostFocus;
 			ExtensionLayer.Children.Add(richTextOverlay);
 			ViewportChanged += (_, _) => LayoutExtensions();
+			sharpZoom = new SharpZoom(this, RedrawAsync);
 
 			// Two toolbar entries stay hidden because they are other backends' concepts: design
 			// size presets (a WPF Window/UserControl carries its own size in the XAML) and visual
@@ -429,7 +430,30 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		}
 
 		/// <summary>The view has been closed: no late answer may reach this surface any more.</summary>
-		internal void Close() => closed = true;
+		internal void Close()
+		{
+			closed = true;
+			sharpZoom.Dispose();
+		}
+
+		readonly SharpZoom sharpZoom;
+
+		/// <summary>See <see cref="SharpZoom"/>.</summary>
+		Task<DesignerRenderFrame?> RedrawAsync(int scale) => RunInTurnAsync(async () => {
+			if (state == null || !client.IsAlive || client.IsRecovering)
+				return null;
+			var answer = await client.RenderAsync(Version, scale);
+			EnsureOpen();
+			if (!answer.Accepted)
+				return null;
+			var frame = answer.Render ?? new DesignerRenderFrame();
+			// A drag that has begun meanwhile goes on: only the picture is another one.
+			if (!frame.IsTemporary && frame.Data.Length > 0) {
+				state.Render = frame;
+				SetRender(frame);
+			}
+			return frame;
+		});
 
 		internal bool IsClosed => closed;
 
@@ -683,7 +707,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal void ShowFrameStatus()
 		{
 			if (state?.Render is { Width: > 0, Height: > 0 } render)
-				StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width, render.Height);
+				StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width / Math.Max(1, render.Dpi), render.Height / Math.Max(1, render.Dpi));
 		}
 
 		/// <summary>Says why the picture stays behind the text that is being typed in the source.</summary>
