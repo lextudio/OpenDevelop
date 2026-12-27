@@ -110,6 +110,27 @@ namespace ICSharpCode.FormsDesigner
 		}
 		
 		/// <summary>
+		/// Puts the text of an edit into the document of the file and marks the file as changed. A design view beside the code is shown
+		/// before it was ever active, and no view owns Form1.Designer.cs then: the file itself has to keep the text, or activating the
+		/// view reads the old one from disk.
+		/// </summary>
+		public void Edit(OpenedFile file, string text)
+		{
+			if (file == null)
+				throw new ArgumentNullException("file");
+
+			FileContent content = this.fileContents[file];
+			content.Document.Text = text;
+			if (file.CurrentView == null) {
+				using (var stream = new MemoryStream()) {
+					content.SaveTo(stream);
+					file.SetData(stream.ToArray());
+				}
+			}
+			file.MakeDirty();
+		}
+
+		/// <summary>
 		/// Adds a file with an empty document.
 		/// </summary>
 		public void AddFile(OpenedFile file)

@@ -989,7 +989,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			IViewContent content = ActiveViewContent;
 			if (content != null) {
 				string newTitle = DecompiledDocument.Find(content.PrimaryFileName) != null ? DecompiledDocument.Title(content.PrimaryFileName) : content.TitleName;
-				if (content.IsDirty)
+				// Of any view: the design beside the code changes other files than the active code does.
+				if (this.IsDirty)
 					newTitle += "*";
 				if (newTitle != Title) {
 					Title = newTitle;

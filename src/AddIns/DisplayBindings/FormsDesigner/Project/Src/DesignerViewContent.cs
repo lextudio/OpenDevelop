@@ -820,10 +820,8 @@ namespace ICSharpCode.FormsDesigner
 			// save after undo kept the undone text on disk unless something else happened to dirty it.
 			foreach (var source in SourceFiles)
 				if (documents.SourceTexts.TryGetValue(source.Key.FileName.ToString(), out var text)
-					&& !String.Equals(source.Value.Text, text, StringComparison.Ordinal)) {
-					source.Value.Text = text;
-					source.Key.MakeDirty();
-				}
+					&& !String.Equals(source.Value.Text, text, StringComparison.Ordinal))
+					sourceCodeStorage.Edit(source.Key, text);
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
 				if (documents.ResourceBytes.TryGetValue(resource.FileName.ToString(), out var bytes)) {
 					var changed = !resourceStore.Contains(resource) || resourceStore.WouldRestoreChange(resource, bytes);
@@ -1014,6 +1012,16 @@ namespace ICSharpCode.FormsDesigner
 				
 				// Loading a resource file
 				
+				// A design view beside the code meets its resource file here when it becomes active for the first time. Nothing
+				// is new then, and loading the design again would drop an edit that the host is still working on.
+				if (this.IsRemoteDesignerLoaded) {
+					using var content = new MemoryStream();
+					stream.CopyTo(content);
+					if (!this.resourceStore.WouldRestoreChange(file, content.ToArray()))
+						return;
+					stream = new MemoryStream(content.ToArray());
+				}
+
 				bool mustReload;
 				if (this.IsRemoteDesignerLoaded) {
 					AddInLog.Log.Debug("Forms designer: Reloading designer because of LoadInternal on resource file");
@@ -2455,7 +2463,10 @@ namespace ICSharpCode.FormsDesigner
 				if (source.Key == null)
 					throw new InvalidOperationException("The WinForms designer host returned an edit for an unknown file: " + edit.FileName);
 				if (!String.Equals(source.Value.Text, edit.Text, StringComparison.Ordinal)) {
-					source.Value.Text = edit.Text;
+					// Marks each affected OpenedFile dirty: a host edit can modify both Form1.Designer.cs and the
+					// primary Form1.cs (for example when an Events-row double-click creates its handler), and
+					// Ctrl+S / Save All must persist every changed source file, not only the designer document.
+					sourceCodeStorage.Edit(source.Key, edit.Text);
 					// The Forms designer keeps its own source storage while the primary
 					// code tab owns a separate AvalonEdit document. Keep the live editor in
 					// sync too; otherwise saving Form1.cs after an event-handler generation
@@ -2463,11 +2474,6 @@ namespace ICSharpCode.FormsDesigner
 					var editor = LiveEditor(source.Key);
 					if (editor != null && !String.Equals(editor.Document.Text, edit.Text, StringComparison.Ordinal))
 						editor.Document.Text = edit.Text;
-					// A host edit can modify both Form1.Designer.cs and the primary
-					// Form1.cs (for example when an Events-row double-click creates its
-					// handler).  Mark each affected OpenedFile dirty so Ctrl+S / Save All
-					// persists every changed source file, not only the designer document.
-					source.Key.MakeDirty();
 				}
 			}
 		}

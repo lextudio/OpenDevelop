@@ -99,6 +99,8 @@
     <!-- The resource payload rewriter is deliberately framework-independent. Link its source so
          the maintained Base test suite can exercise the exact implementation without loading the
          Forms designer add-in or a design host. -->
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\DesignerSourceCodeStorage.cs"
+             Link="FormsDesigner\DesignerSourceCodeStorage.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResxImageResourceEditor.cs"
              Link="FormsDesigner\ResxImageResourceEditor.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ResxValueEditor.cs"
