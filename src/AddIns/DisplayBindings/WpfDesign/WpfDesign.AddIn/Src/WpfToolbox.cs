@@ -419,16 +419,16 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static void ClearSelectedWinFormsTool() => SetSelectedWinFormsTool(null);
 
-		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes);
+		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes, projectScopes.Prepend(WinFormsScope).Prepend(WpfScope));
 
-		// For the Windows Forms designer, which cannot place the controls of a WPF project.
+		// For the Windows Forms designer, which cannot place WPF controls.
 		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters)
 		{
 			shownFor.SetTarget(null);
-			return GetToolboxControl(consumerFilters, Array.Empty<string>());
+			return GetToolboxControl(consumerFilters, Array.Empty<string>(), new[] { WinFormsScope });
 		}
 
-		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes)
+		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes, IEnumerable<string> scopes)
 		{
 			// AddWinFormsControls() no-ops if IToolboxService isn't registered in SD.Services
 			// yet - construction order between WpfToolbox and FormsDesigner's static ctor
@@ -437,7 +437,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// category still shows up if a .xaml file (which constructs WpfToolbox) happened
 			// to be opened before the first WinForms designer file in this session.
 			AddWinFormsControls();
-			SharedToolbox.Instance.SetActiveScopes(null, true, GroupOrder(projectScopes), consumerFilters, projectScopes.Prepend(WinFormsScope).Prepend(WpfScope).ToArray());
+			SharedToolbox.Instance.SetActiveScopes(null, true, GroupOrder(projectScopes), consumerFilters, scopes.ToArray());
 			return SharedToolbox.Instance.ToolboxControl;
 		}
 	}

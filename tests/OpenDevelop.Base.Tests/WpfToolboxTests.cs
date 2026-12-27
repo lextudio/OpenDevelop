@@ -57,8 +57,16 @@ public sealed class WpfToolboxChildTests
 
 			toolbox.ShowFor(firstPage, firstScopes);
 			Assert.Equal(["ToolboxPageA", "ToolboxPageZ"], Groups());
+			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");
+
+			// A form takes no WPF controls.
+			SharedToolbox.Instance.AddItems([new SharedToolboxItem("Windows Forms", "ToolboxGauge", "winforms")]);
 			toolbox.GetToolboxControl([]);
-			Assert.Empty(Groups());
+			Assert.Equal(["Windows Forms"], Groups());
+			Assert.All(SharedToolbox.Instance.VisibleItems, item => Assert.Equal("winforms", item.Scope));
+
+			toolbox.ShowFor(firstPage, firstScopes);
+			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");
 		}
 		finally
 		{
