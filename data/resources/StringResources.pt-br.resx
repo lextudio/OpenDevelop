@@ -6932,6 +6932,9 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>O renderizador WPF do próprio Windows falhou: esta imagem ({0}, {1}×{2}) pode ser diferente do programa em execução.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>O design mostra o último texto completo. O código-fonte tem um erro: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>a soltura foi rejeitada.</value>
   </data>

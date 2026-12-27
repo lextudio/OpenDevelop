@@ -6942,6 +6942,9 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>A Windows saját WPF-megjelenítője hibát jelzett: ez a kép ({0}, {1}×{2}) eltérhet a futó programtól.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>A tervező az utolsó teljes szöveget mutatja. A forráskód hibát tartalmaz: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>az ejtés elutasítva.</value>
   </data>

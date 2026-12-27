@@ -75,8 +75,14 @@ namespace ICSharpCode.WpfDesign.AddIn
 			projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
 			SD.BuildService.BuildFinished += OnProjectChanged;
 			SD.BuildService.BuildFinished += OnBuildFinished;
+			typedSource = new TypedSource(ShowTypedSourceAsync);
 		}
 
+		readonly TypedSource typedSource;
+		// The selection is shown again, but the caret belongs to the user who types in the source.
+		bool showsTypedSource;
+		// The errors of the text that the design shows, see TypedSource.WhyNotShown.
+		int shownErrors;
 		readonly IDisposable projectReloaded;
 		// What the project said at the last load.
 		XamlRuntimeKind shownRuntime;
@@ -454,6 +460,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (!state.Accepted)
 						throw new WpfDesignerLoadException(state.Error);
 					hasLoadedOnce = true;
+					shownErrors = TypedSource.ErrorsOf(state);
 					UpdateTasks(state.Diagnostics);
 					UpdateOutline(state);
 					// A Source/Design focus change can finish this asynchronous load after the user has
@@ -480,9 +487,97 @@ namespace ICSharpCode.WpfDesign.AddIn
 				// Only this attempt's own record: a superseded attempt finishing must not release the
 				// newer one that replaced it.
 				if (generation == loadGeneration)
+				{
 					inFlightSourceText = null;
+					// Also after a failure: the text can be repaired in the source beside it.
+					if (!IsDisposed)
+						typedSource.Watch(FindSourceEditor()?.Document);
+				}
 			}
 		}
+
+		/// <summary>In a split document, shows the design of the text that is being typed in the source. The source stays the active
+		/// view. Text that is not finished leaves the design as it is. Returns false when it has to be tried again later.</summary>
+		async System.Threading.Tasks.Task<bool> ShowTypedSourceAsync()
+		{
+			if (!IsSourceTyped() || surfaceControl is not { } control || client == null)
+				return true;
+			// A design that is not on the screen loads the text when it is activated.
+			if ((Control as UIElement)?.IsVisible != true)
+				return true;
+			if (inFlightSourceText != null || client.IsRecovering || control.IsMouseCaptureWithin)
+				return false;
+			return await control.RunInTurnAsync(async () => {
+				if (IsDisposed || control != surfaceControl || !IsSourceTyped() || FindSourceEditor()?.Document.Text is not { } text)
+					return true;
+				if (inFlightSourceText != null)
+					return false;
+				if (string.Equals(text, wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText, StringComparison.Ordinal)) {
+					// Back to what the design shows.
+					if (UserContent == control)
+						control.ShowFrameStatus();
+					return true;
+				}
+				if (TypedSource.WhyNotXml(text) is { } reason) {
+					control.ShowSourceIsUnfinished(reason);
+					return true;
+				}
+				var generation = loadGeneration;
+				var snapshot = CreateSnapshot(++documentVersion);
+				SetPrimaryText(snapshot, text);
+				var state = hasLoadedOnce ? await control.UpdateAsync(snapshot) : await control.OpenAsync(snapshot);
+				if (generation != loadGeneration || IsDisposed)
+					return true;
+				var unfinished = TypedSource.WhyNotShown(state, lastLoadedSourceText == null ? int.MaxValue : shownErrors);
+				// The design has become the active view meanwhile, and its text is the one it showed before: otherwise a load would have begun.
+				if (unfinished != null || !IsSourceTyped()) {
+					// The host has no document now, or that of the unfinished text.
+					if (lastLoadedSourceText == null || missingTextError != null || lastKnownGoodXaml == null)
+						return true;
+					snapshot = CreateSnapshot(++documentVersion);
+					SetPrimaryText(snapshot, lastKnownGoodXaml);
+					state = await control.UpdateAsync(snapshot);
+					if (generation != loadGeneration || IsDisposed)
+						return true;
+					control.Show(state);
+					if (unfinished != null)
+						control.ShowSourceIsUnfinished(unfinished);
+					return true;
+				}
+				var baseline = await FlushCurrentXamlAsync(client!);
+				if (generation != loadGeneration || IsDisposed)
+					return true;
+				// From here on this is the text that was loaded last, as after a change to the design and back.
+				_stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text));
+				lastLoadedSourceText = text;
+				lastKnownGoodXaml = baseline;
+				missingTextError = null;
+				wasChangedInDesigner = false;
+				undoStack.Clear();
+				redoStack.Clear();
+				hasLoadedOnce = true;
+				shownErrors = TypedSource.ErrorsOf(state);
+				showsTypedSource = true;
+				try {
+					control.Show(state, idsMoved: true);
+					UpdateTasks(state.Diagnostics, showPad: false);
+					UpdateOutline(state);
+					OnSelectionChanged(control, EventArgs.Empty);
+					if (UserContent != control)
+						UserContent = control;
+				} finally {
+					showsTypedSource = false;
+				}
+				CommandManager.InvalidateRequerySuggested();
+				return true;
+			});
+		}
+
+		/// <summary>Whether another view, the source, has the text that counts.</summary>
+		bool IsSourceTyped() => !IsDisposed && PrimaryFile.CurrentView is { } active && active != this;
+
+		static void SetPrimaryText(DesignerDocumentSnapshot snapshot, string text)
+			=> snapshot.Files.First(file => file.FileName == snapshot.PrimaryFileName).Text = text;
 
 		/// <summary>The project's image files (any build action), relative to this XAML file, for
 		/// the Properties pad's image-source picker; read when a row is shown, so a newly added
@@ -627,7 +722,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		public static List<SDTask> DllLoadErrors = new List<SDTask>();
 		List<SDTask> tasks = new List<SDTask>();
 
-		void UpdateTasks(List<DesignerDiagnostic> diagnostics)
+		void UpdateTasks(List<DesignerDiagnostic> diagnostics, bool showPad = true)
 		{
 			foreach (var task in tasks)
 				TaskService.Remove(task);
@@ -649,7 +744,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 			TaskService.AddRange(DllLoadErrors);
 
-			if (diagnostics.Count != 0)
+			if (diagnostics.Count != 0 && showPad)
 				SD.Workbench.GetPad("ICSharpCode.SharpDevelop.Gui.ErrorListPad").BringPadToFront();
 		}
 
@@ -668,7 +763,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// the selected XAML element without activating it: the side-by-side workbench then
 			// shows designer, Outline and source as one selection rather than making a canvas
 			// click throw the user out of Design view.
-			NavigateSelectionToSource();
+			if (!showsTypedSource)
+				NavigateSelectionToSource();
 			CommandManager.InvalidateRequerySuggested();
 		}
 
@@ -1142,13 +1238,14 @@ namespace ICSharpCode.WpfDesign.AddIn
 						return false;
 					var generation = loadGeneration;
 					documentVersion++;
-					snapshot.Files.First(file => file.FileName == snapshot.PrimaryFileName).Text = lastKnownGoodXaml;
+					SetPrimaryText(snapshot, lastKnownGoodXaml);
 					var state = await control.UpdateAsync(snapshot);
 					if (generation != loadGeneration || IsDisposed)
 						return false;
 					control.Show(state);
 					if (!state.Accepted)
 						return false;
+					shownErrors = TypedSource.ErrorsOf(state);
 					UpdateTasks(state.Diagnostics);
 					UpdateOutline(state);
 					// The Properties pad reads a snapshot, and a control can have new properties.
@@ -1177,6 +1274,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			SD.BuildService.BuildFinished -= OnProjectChanged;
 			SD.BuildService.BuildFinished -= OnBuildFinished;
 			outline.SelectionCommitted -= OnOutlineSelectionCommitted;
+			typedSource.Dispose();
 			CloseSession();
 
 			base.Dispose();

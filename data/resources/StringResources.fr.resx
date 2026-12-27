@@ -6942,6 +6942,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Le moteur de rendu WPF de Windows a échoué : cette image ({0}, {1}×{2}) peut différer du programme en cours d'exécution.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Le concepteur affiche le dernier texte complet. Le code source contient une erreur : {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>le glisser-déposer a été rejeté.</value>
   </data>

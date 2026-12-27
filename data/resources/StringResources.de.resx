@@ -6956,6 +6956,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Die WPF-eigene Darstellung von Windows ist fehlgeschlagen: Dieses Bild ({0}, {1}×{2}) kann vom laufenden Programm abweichen.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Der Entwurf zeigt den letzten vollständigen Text. Der Quelltext hat einen Fehler: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>Das Ablegen wurde abgelehnt.</value>
   </data>

@@ -6951,6 +6951,9 @@
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows の WPF 標準レンダラーが失敗しました。この画像 ({0}、{1}×{2}) は実行中のプログラムと異なる場合があります。</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>デザインには最後の完全なテキストが表示されています。ソースにエラーがあります: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>ドロップは拒否されました。</value>
   </data>

@@ -7305,6 +7305,9 @@ Every translation is marked to be checked by you.</value>
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows' own WPF renderer failed: this picture ({0}, {1}×{2}) may differ from the running program.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>The design shows the last complete text. The source has an error: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>the drop was rejected.</value>
   </data>

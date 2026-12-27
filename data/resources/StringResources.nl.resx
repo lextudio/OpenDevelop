@@ -6940,6 +6940,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>De eigen WPF-weergave van Windows is mislukt: deze afbeelding ({0}, {1}×{2}) kan afwijken van het actieve programma.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Het ontwerp toont de laatste volledige tekst. De broncode bevat een fout: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>het neerzetten is geweigerd.</value>
   </data>

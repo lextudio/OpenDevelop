@@ -6944,6 +6944,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows'un kendi WPF işleyicisi başarısız oldu: bu resim ({0}, {1}×{2}) çalışan programdan farklı olabilir.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Tasarım son eksiksiz metni gösteriyor. Kaynakta bir hata var: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>bırakma reddedildi.</value>
   </data>

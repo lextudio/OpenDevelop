@@ -6731,6 +6731,9 @@
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows 內建的 WPF 轉譯失敗：此畫面（{0}，{1}×{2}）可能與執行中的程式不同。</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>設計顯示的是最後一份完整的內容。原始碼有錯誤：{0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>該拖放被拒絕。</value>
   </data>

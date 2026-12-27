@@ -6946,6 +6946,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows의 WPF 자체 렌더러가 실패했습니다. 이 그림({0}, {1}×{2})은 실행 중인 프로그램과 다를 수 있습니다.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>디자인은 마지막으로 완전했던 텍스트를 표시합니다. 소스에 오류가 있습니다: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>놓기가 거부되었습니다.</value>
   </data>

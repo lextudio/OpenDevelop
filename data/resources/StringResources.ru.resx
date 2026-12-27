@@ -6944,6 +6944,9 @@
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Собственный модуль отрисовки WPF в Windows не сработал: это изображение ({0}, {1}×{2}) может отличаться от работающей программы.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Конструктор показывает последний полный текст. В исходном коде ошибка: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>перетаскивание отклонено.</value>
   </data>

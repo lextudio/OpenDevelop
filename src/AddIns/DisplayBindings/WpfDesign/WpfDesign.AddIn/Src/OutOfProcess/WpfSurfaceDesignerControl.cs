@@ -665,7 +665,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				SetGridGuideOverlay(null, default, Array.Empty<double>(), Array.Empty<double>());
 				return;
 			}
-			StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width, render.Height);
+			ShowFrameStatus();
 			// A reload shows the loading overlay on this surface (WpfViewContent.LoadInternal); a
 			// frame is what ends it. Left up, it dims the design and swallows every press.
 			SetLoading(false);
@@ -678,6 +678,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			controller.RestoreSelection();
 			UpdateSelectionChrome();
 		}
+
+		/// <summary>The status line of the shown picture.</summary>
+		internal void ShowFrameStatus()
+		{
+			if (state?.Render is { Width: > 0, Height: > 0 } render)
+				StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width, render.Height);
+		}
+
+		/// <summary>Says why the picture stays behind the text that is being typed in the source.</summary>
+		internal void ShowSourceIsUnfinished(string reason)
+			=> StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), reason);
 
 		/// <summary>Whether the tab-order badge overlay is currently shown.</summary>
 		public bool ShowTabOrder => controller.ShowTabOrder;

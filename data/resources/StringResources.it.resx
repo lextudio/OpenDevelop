@@ -6951,6 +6951,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Il renderer WPF di Windows non ha funzionato: questa immagine ({0}, {1}×{2}) può differire dal programma in esecuzione.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>La progettazione mostra l'ultimo testo completo. Il sorgente contiene un errore: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>il rilascio è stato rifiutato.</value>
   </data>

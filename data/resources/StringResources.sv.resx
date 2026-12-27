@@ -6946,6 +6946,9 @@ Vill du sluta felsöka?</value>
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Windows egen WPF-rendering misslyckades: den här bilden ({0}, {1}×{2}) kan skilja sig från programmet som körs.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Designen visar den senaste fullständiga texten. Källkoden har ett fel: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>släppet avvisades.</value>
   </data>

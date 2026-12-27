@@ -6940,6 +6940,9 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
     <value>Vlastní vykreslování WPF ve Windows selhalo: tento obrázek ({0}, {1}×{2}) se může lišit od spuštěného programu.</value>
   </data>
+  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
+    <value>Návrh zobrazuje poslední úplný text. Zdrojový kód obsahuje chybu: {0}</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>přetažení bylo odmítnuto.</value>
   </data>
