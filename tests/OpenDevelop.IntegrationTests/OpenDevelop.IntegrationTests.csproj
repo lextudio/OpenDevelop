@@ -269,11 +269,13 @@
   </ItemGroup>
   <!-- Restored in its own MSBuild invocation before Build: unlike the addin projects above these
        are standalone (deliberately outside the solution, since the IDE under test opens them as
-       user projects), so nothing has ever restored them and Build alone fails with NETSDK1004. -->
+       user projects), so nothing has ever restored them and Build alone fails with NETSDK1004.
+       The property of its own keeps MSBuild from using the evaluation of Restore for Build: on a fresh checkout that one has
+       no nuget.g.targets yet, and SampleTestProject failed with CS5001 without xunit's generated entry point. -->
   <Target Name="BuildFixturesForIntegrationTests" BeforeTargets="Build"
           Condition="'$(BuildIntegrationFixtures)' == 'true'">
     <MSBuild Projects="@(_FixtureProject)" Targets="Restore" BuildInParallel="true"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
     <MSBuild Projects="@(_FixtureProject)" Targets="Build" BuildInParallel="true"
              Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true" />
   </Target>
