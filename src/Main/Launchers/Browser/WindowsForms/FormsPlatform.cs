@@ -26,8 +26,7 @@ public static class FormsPlatform
 		FieldInfo registered = typeof(LibrePlatform).GetField("s_current", BindingFlags.Static | BindingFlags.NonPublic)
 			?? throw new MissingFieldException(nameof(LibrePlatform), "s_current");
 		registered.SetValue(null, null);
-		// PictureBox: the browser checks certificates itself and refuses to be told how, and it has no WebRequest.
-		AppContext.SetSwitch("System.Windows.Forms.ServicePointManagerCheckCrl", false);
+		// PictureBox: the browser has no WebRequest.
 		AppContext.SetSwitch("System.Windows.Forms.PictureBox.UseWebRequest", false);
 
 		RegisterFonts();
@@ -36,9 +35,11 @@ public static class FormsPlatform
 		var desktop = new Desktop(target, render, scale, handles);
 		var painting = new PaintService(desktop, handles);
 		var text = new ProGpuTextRendererService();
+		var timers = new TimerService();
+		var clipboard = new ProGpuClipboardService();
 		LibrePlatform.Register(new LibrePlatformServices(
 			dispatcher,
-			new TimerService(),
+			timers,
 			handles,
 			desktop,
 			desktop,
@@ -50,14 +51,14 @@ public static class FormsPlatform
 			DefaultLibreSystemSettingsService.Instance,
 			text,
 			DefaultLibrePowerStatusService.Instance,
-			new ManagedLibreMessageBoxService(dispatcher, handles, desktop, desktop, painting, text),
+			new ProGpuMessageBoxService(dispatcher, handles, desktop, desktop, painting, clipboard, DefaultLibreSystemSettingsService.Instance, timers),
 			new ManagedLibreColorDialogService(dispatcher, handles, desktop, desktop, painting, text),
 			new ManagedLibreFontDialogService(dispatcher, handles, desktop, desktop, painting, text, new ProGpuFontCatalog()),
 			new FileDialogService(),
 			new DefaultLibreInputLanguageService(CultureInfo.CurrentCulture),
 			new DragDropService(dispatcher, desktop),
 			new ProGpuPopupSurfaceService(dispatcher, desktop, painting),
-			new ProGpuClipboardService()));
+			clipboard));
 	}
 
 	/// <summary>A browser has no fonts of a system. These are the page's, also under the names that programs for Windows ask for.</summary>
