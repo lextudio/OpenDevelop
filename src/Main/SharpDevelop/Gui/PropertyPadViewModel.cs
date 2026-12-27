@@ -10,6 +10,7 @@ using System.Windows.Threading;
 
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.SharpDevelop.Designer.Shell;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.SharpDevelop.Workbench;
@@ -337,7 +338,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         if (activeContainer != container)
             return;
         if (container.SelectedObjects != null)
-            propertyGrid.SelectedObject = container.SelectedObjects;
+            propertyGrid.SelectedObject = DesignerMultiPropertyAdapter.ForSelection(container.SelectedObjects);
         else
             propertyGrid.SelectedObject = container.SelectedObject;
     }

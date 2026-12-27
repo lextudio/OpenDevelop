@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.ComponentModel.Design;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Shell;
@@ -9,8 +10,30 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 	readonly object[] targets;
 	public DesignerMultiPropertyAdapter(IEnumerable<object> targets) => this.targets = targets?.Where(target => target != null).ToArray() ?? Array.Empty<object>();
 	public IReadOnlyList<object> Targets => targets;
-	/// <summary>The selected objects belong to one designer.</summary>
-	public IDisposable? BeginGroup() => targets.OfType<IGroupedEdits>().FirstOrDefault()?.BeginGroup();
+
+	/// <summary>What the Properties pad shows for these objects: nothing, the only one, or what several have in common.</summary>
+	public static object? ForSelection(object[]? objects)
+		=> objects?.Where(item => item != null).ToArray() switch {
+			null or [] => null,
+			[var single] => single,
+			var several => new DesignerMultiPropertyAdapter(several)
+		};
+
+	/// <summary>The selected objects belong to one designer. One that runs in the IDE itself, as that of the reports, makes one undo step
+	/// of a transaction.</summary>
+	public IDisposable? BeginGroup()
+	{
+		if (targets.OfType<IGroupedEdits>().FirstOrDefault() is { } designer) return designer.BeginGroup();
+		var host = targets.OfType<IComponent>().FirstOrDefault()?.Site?.GetService(typeof(IDesignerHost)) as IDesignerHost;
+		return host?.CreateTransaction(GetClassName()) is { } transaction ? new TransactionGroup(transaction) : null;
+	}
+
+	/// <summary>An edit that fails has put the old values back by itself, so the transaction is always committed.</summary>
+	sealed class TransactionGroup(DesignerTransaction transaction) : IDisposable
+	{
+		public void Dispose() => transaction.Commit();
+	}
+
 	public bool IsMixed(string propertyName)
 	{
 		var property = GetProperties().Find(propertyName, false);
@@ -22,7 +45,8 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 	{
 		if (targets.Length == 0) return PropertyDescriptorCollection.Empty;
 		var maps = targets.Select(target => TypeDescriptor.GetProperties(target).Cast<PropertyDescriptor>().ToDictionary(property => property.Name, StringComparer.Ordinal)).ToArray();
-		var properties = maps[0].Values.Where(first => maps.Skip(1).All(map => map.TryGetValue(first.Name, out var other) && other.PropertyType == first.PropertyType))
+		// A name, for example, belongs to one object only.
+		var properties = maps[0].Values.Where(first => !first.Attributes.Contains(MergablePropertyAttribute.No) && maps.Skip(1).All(map => map.TryGetValue(first.Name, out var other) && other.PropertyType == first.PropertyType))
 			.Select(first => (PropertyDescriptor)new MultiPropertyDescriptor(targets, maps.Select(map => map[first.Name]).ToArray())).ToArray();
 		return new PropertyDescriptorCollection(properties, true);
 	}
