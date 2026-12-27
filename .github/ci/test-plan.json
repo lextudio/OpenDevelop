@@ -199,6 +199,7 @@
       "project": "tests/OpenDevelop.Base.Tests/OpenDevelop.Base.Tests.csproj",
       "target": "tests/OpenDevelop.Base.Tests/bin/Debug/net11.0-windows/OpenDevelop.Base.Tests.dll",
       "measuredSeconds": 64,
+      "timeoutMinutes": 20,
       "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required", "linux-x64": "observe", "linux-arm64": "observe" },
       "note": "499 tests (9 skipped) when measured on macOS arm64. On the Windows runner one WinUI Hot Reload case (x86 probe) intermittently reports hr=0x80070490 because the probe can run before the live application applies the change; x64 and ARM64 pass. Windows ARM64 and macOS ARM64 (formerly the separate base-tests-arm entry, merged so each suite is one entry with every platform): macOS ARM64: 490 passed, 9 platform-specific skips. Windows ARM64: the two Hot Reload end-to-end cases failed until 1966db2a72 (the WinUI ARM64 fixture is built on x64 and the WPF fixture runs through dotnet there); 499 tests passed in runs 40662664664 and 40671568295. Linux starts as observe."
     },
