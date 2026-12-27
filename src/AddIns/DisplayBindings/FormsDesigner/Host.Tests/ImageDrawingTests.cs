@@ -430,6 +430,27 @@ public sealed class ImageDrawingTests
 		}
 	}
 
+	[Fact]
+	public async Task Borders_AreDrawnOnce()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		const string single = "BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle";
+		var frame = await OpenAsync(client, Control("TextBox", "text", 10, 10, 80, 24, "Multiline = true", single)
+			+ Control("Label", "label", 110, 10, 80, 24, single) + Control("Panel", "panel", 210, 10, 80, 24, single)
+			+ Control("TreeView", "tree", 10, 50, 80, 24, single) + Control("PictureBox", "picture", 110, 50, 80, 24, single)
+			+ Control("NumericUpDown", "number", 210, 50, 80, 24, single) + Control("Panel", "bare", 10, 90, 80, 24)
+			+ Control("TabControl", "tabs", 110, 90, 180, 100) + Component("TabPage", "page") + "        this.tabs.Controls.Add(this.page);\n", "", timeout.Token);
+		// The border of a TextBox comes from LibreWinForms alone. A second line over another one would make it lighter.
+		var line = frame.Light("text", 0, 12);
+		Assert.All(new[] { "label", "panel", "tree", "picture" }, name => Assert.Equal((name, line), (name, frame.Light(name, 0, 12))));
+		// What has no border of its own here is still seen on the form.
+		var form = frame.Light("bare", -2, 12);
+		Assert.All(new[] { "bare", "number" }, name => Assert.InRange(frame.Light(name, 0, 12), line + 1, form - 40));
+		// A page has no frame inside of that of the TabControl.
+		Assert.Equal(frame.Light("page", 60, 40), frame.Light("page", 0, 40));
+	}
+
 	[Theory, InlineData("ListBox"), InlineData("CheckedListBox")]
 	public async Task AListWithColumns_KeepsItsBorder(string type)
 	{
@@ -547,6 +568,13 @@ public sealed class ImageDrawingTests
 			Assert.True(arrow.Zip(arrow.Skip(1)).All(pair => pair.First.Length < pair.Second.Length), shape);
 			// The button is 16 pixels wide.
 			Assert.All(arrow, line => Assert.True(Math.Abs((line[0] + line[^1]) / 2.0 - (right - 8.5)) <= 1.5, shape));
+		}
+
+		/// <summary>How light a pixel of a control is.</summary>
+		public int Light(string name, int x, int y)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			return Enumerable.Range(0, 3).Max(part => Pixels[(((int)box.SurfaceY + y) * Width + (int)box.SurfaceX + x) * 4 + part]);
 		}
 
 		/// <summary>The pixels in which two controls of one size are clearly different.</summary>

@@ -5413,7 +5413,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	}
 #endif
 
-	/// <summary>Controls draw themselves, as in the running program. What they cannot draw here is drawn by hand: tabs, links and the open list
+	/// <summary>Controls draw themselves, as in the running program. What they cannot draw here is drawn by hand: links and the open list
 	/// of a combo box show nothing or something else, and the strips of the form would show the items with which Windows Forms' own designer adds others.</summary>
 	static void PaintStandardControl(Control control, Graphics graphics, Rectangle bounds)
 	{
@@ -5429,23 +5429,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (control is Form) {
 			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
 			// here as body text.
-		} else if (control is TabControl tabs) {
-			graphics.FillRectangle(Brushes.White, 1, 22, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 23));
-			graphics.DrawRectangle(border, 0, 21, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 22));
-			var left = 2;
-			foreach (TabPage page in tabs.TabPages) {
-				var pageImage = DesignerImagePainter.ImageOf(tabs.ImageList, page.ImageKey, page.ImageIndex);
-				var imageWidth = pageImage == null ? 0 : tabs.ImageList!.ImageSize.Width + 3;
-				var width = Math.Max(45, (int)graphics.MeasureString(page.Text ?? "", font).Width + 14 + imageWidth);
-				graphics.FillRectangle(page == tabs.SelectedTab ? Brushes.White : background, left, 1, width, 21);
-				graphics.DrawRectangle(border, left, 1, width, 21);
-				if (pageImage != null) {
-					var place = new Rectangle(left + 5, 2, tabs.ImageList!.ImageSize.Width, Math.Min(19, tabs.ImageList.ImageSize.Height));
-					graphics.DrawImage(pageImage, place);
-				}
-				graphics.DrawString(page.Text ?? "", font, foreground, new PointF(left + 7 + imageWidth, 4));
-				left += width + 1;
-			}
 		} else if (control is ToolStrip && control.Site is { } site && site.Component != control) {
 			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that. The words for an
 			// empty strip would stand beside the items of the menu.
@@ -5470,7 +5453,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			DesignerControlPainter.PaintLink(link, graphics, font, border, bounds);
 		} else {
 			DesignerControlPainter.PaintItself(control, graphics, bounds);
-			if (DesignerControlPainter.LacksBorder(control)) graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
+			DesignerControlPainter.PaintOutline(control, graphics, border, bounds);
 			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
 		}
 	}

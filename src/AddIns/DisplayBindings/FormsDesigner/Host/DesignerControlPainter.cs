@@ -101,13 +101,13 @@ static class DesignerControlPainter
 		}
 	}
 
-	/// <summary>The controls whose border LibreWinForms does not draw, and those that have none but would not be seen on the form.</summary>
-	public static bool LacksBorder(Control control) => control switch {
-		Label label => label.BorderStyle != BorderStyle.None,
-		UpDownBase box => box.BorderStyle != BorderStyle.None,
-		TreeView tree => tree.BorderStyle != BorderStyle.None,
-		_ => control is Panel or PictureBox or ProgressBar or MonthCalendar
-	};
+	/// <summary>Draws the border that LibreWinForms leaves out, and a line around what has no border and would not be seen on the form.</summary>
+	public static void PaintOutline(Control control, Graphics graphics, Pen border, Rectangle bounds)
+	{
+		// A page is seen by the frame of its TabControl.
+		if (control is UpDownBase { BorderStyle: not BorderStyle.None } or PictureBox { BorderStyle: BorderStyle.None } or Panel { BorderStyle: BorderStyle.None } and not TabPage)
+			Frame(graphics, border, bounds);
+	}
 
 	static void Frame(Graphics graphics, Pen border, Rectangle bounds)
 		=> graphics.DrawRectangle(border, bounds.X, bounds.Y, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
