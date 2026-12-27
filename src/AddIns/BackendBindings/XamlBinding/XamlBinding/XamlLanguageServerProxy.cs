@@ -79,14 +79,18 @@ namespace ICSharpCode.XamlBinding
 		/// <param name="log">Receives one line per backend started or lost.</param>
 		/// <param name="unavailable">Why a file that no server serves is an error, or null when it is not one.</param>
 		/// <param name="watch">Gets an action to call, on any thread, whenever <paramref name="resolve"/> may know more files; the result ends the calls.</param>
+		/// <param name="watchProjects">Gets an action to call, on any thread, with the project files whose references or properties have changed: the servers
+		/// read those projects again and check their open documents anew. The result ends the calls.</param>
 		public static Task RunAsync(Stream input, Stream output, Func<string, XamlServerLaunch?> resolve,
 			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log, CancellationToken cancellationToken,
-			Func<string, string?>? unavailable = null, Func<Action, IDisposable>? watch = null)
-			=> new XamlLanguageServerProxy(input, output, resolve, start, log, unavailable).RunAsync(watch, cancellationToken);
+			Func<string, string?>? unavailable = null, Func<Action, IDisposable>? watch = null,
+			Func<Action<IReadOnlyCollection<string>>, IDisposable>? watchProjects = null)
+			=> new XamlLanguageServerProxy(input, output, resolve, start, log, unavailable).RunAsync(watch, watchProjects, cancellationToken);
 
-		async Task RunAsync(Func<Action, IDisposable>? watch, CancellationToken cancellationToken)
+		async Task RunAsync(Func<Action, IDisposable>? watch, Func<Action<IReadOnlyCollection<string>>, IDisposable>? watchProjects, CancellationToken cancellationToken)
 		{
 			using IDisposable? watching = watch?.Invoke(OpenUnserved);
+			using IDisposable? watchingProjects = watchProjects?.Invoke(ProjectsChanged);
 			try {
 				while (await client.ReadAsync(cancellationToken).ConfigureAwait(false) is { } message) {
 					if (await HandleClientMessageAsync(message, cancellationToken).ConfigureAwait(false))
@@ -220,6 +224,23 @@ namespace ICSharpCode.XamlBinding
 			lock (gate)
 				documents[uri] = document;
 			Serve(uri, document);
+		}
+
+		/// <summary>Tells every server that project files have changed. A server that knows none of them does nothing.</summary>
+		void ProjectsChanged(IReadOnlyCollection<string> projectFiles)
+		{
+			const int changed = 2; // FileChangeType.Changed
+			var message = new JsonObject {
+				["jsonrpc"] = "2.0",
+				["method"] = "workspace/didChangeWatchedFiles",
+				["params"] = new JsonObject {
+					["changes"] = new JsonArray(projectFiles.Select(file => (JsonNode?)new JsonObject { ["uri"] = new Uri(file).AbsoluteUri, ["type"] = changed }).ToArray()),
+				},
+			};
+			lock (gate) {
+				foreach (Backend backend in backends.Values)
+					backend.Send(message.DeepClone().AsObject());
+			}
 		}
 
 		/// <summary>Looks again for the servers of the open documents that have none.</summary>

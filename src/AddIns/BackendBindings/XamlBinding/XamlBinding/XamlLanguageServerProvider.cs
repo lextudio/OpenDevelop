@@ -1,10 +1,13 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO.Pipelines;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.ILSpy.Util;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Project;
@@ -35,7 +38,7 @@ namespace ICSharpCode.XamlBinding
 		{
 			var (client, server) = FullDuplexStream.CreatePair();
 			_ = XamlLanguageServerProxy.RunAsync(server, server, Resolve, Start, message => AddInLog.Log.Info(message), CancellationToken.None,
-				UnavailableMessage, Watch);
+				UnavailableMessage, Watch, WatchProjects);
 			return Task.FromResult<IDuplexPipe?>(client.UsePipe());
 		}
 
@@ -52,6 +55,49 @@ namespace ICSharpCode.XamlBinding
 				opened.Dispose();
 				XamlLanguageServers.Registered -= Changed;
 				SD.ProjectService.ProjectItemAdded -= added;
+			});
+		}
+
+		/// <summary>
+		/// The servers read a project once, and reading it again takes seconds, so they are told only of a project whose files differ:
+		/// after the IDE saved it, after it was read again (a change from outside, a restore) and after a build.
+		/// </summary>
+		static IDisposable WatchProjects(Action<IReadOnlyCollection<string>> changed)
+		{
+			var inputs = new XamlProjectInputs();
+			void Look()
+			{
+				var projects = SD.ProjectService.CurrentSolution?.Projects.ToArray();
+				if (projects == null || projects.Length == 0)
+					return;
+				// Not on the UI thread: it reads the time of several files of each project, and evaluates projects.
+				Task.Run(() => {
+					try {
+						var files = inputs.Changed(projects.Where(project => project.FileName != null)
+							.Select(project => (project.FileName.ToString(), project.OutputAssemblyFullPath?.ToString())));
+						if (files.Count > 0)
+							changed(files);
+					} catch (Exception ex) {
+						AddInLog.Log.Warn("Cannot tell the XAML language servers which projects have changed: " + ex.Message);
+					}
+				});
+			}
+			EventHandler<BuildEventArgs> built = (_, _) => Look();
+			// A project can be saved on any thread.
+			EventHandler<FileNameEventArgs> saved = (_, e) => {
+				if (e.FileName.GetExtension().EndsWith("proj", StringComparison.OrdinalIgnoreCase))
+					SD.MainThread.InvokeAsyncAndForget(Look);
+			};
+			SD.BuildService.BuildFinished += built;
+			FileUtility.FileSaved += saved;
+			var reloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe((_, _) => Look());
+			var opened = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe((_, _) => Look());
+			SD.MainThread.InvokeAsyncAndForget(Look);
+			return new Subscription(() => {
+				opened.Dispose();
+				reloaded.Dispose();
+				FileUtility.FileSaved -= saved;
+				SD.BuildService.BuildFinished -= built;
 			});
 		}
 

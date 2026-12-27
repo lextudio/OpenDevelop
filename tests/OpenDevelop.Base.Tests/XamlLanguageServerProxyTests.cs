@@ -96,6 +96,8 @@ public class XamlLanguageServerProxyTests
 		readonly Task proxy;
 		/// <summary>Tells the proxy that more files may have a server.</summary>
 		public Action Changed = () => { };
+		/// <summary>Tells the proxy that project files have changed.</summary>
+		public Action<IReadOnlyCollection<string>> ProjectsChanged = _ => { };
 
 		public Harness(Func<string, XamlServerLaunch?> resolve, Func<string, string?>? unavailable = null)
 		{
@@ -109,6 +111,9 @@ public class XamlLanguageServerProxyTests
 				return new XamlServerConnection(proxySide, proxySide, proxySide);
 			}, _ => { }, CancellationToken.None, unavailable, retry => {
 				Changed = retry;
+				return new SemaphoreSlim(0);
+			}, changed => {
+				ProjectsChanged = changed;
 				return new SemaphoreSlim(0);
 			});
 		}
@@ -229,6 +234,47 @@ public class XamlLanguageServerProxyTests
 		await harness.OpenAsync(second, "<Window/>");
 		Assert.Equal(second, (string?)(await server.Server.ReadAsync("textDocument/didOpen"))["params"]!["textDocument"]!["uri"]);
 		Assert.Empty(harness.Started);
+	}
+
+	/// <summary>The server reads a project once: without this it keeps the references of the moment the file was opened.</summary>
+	[Fact]
+	public async Task AProjectChangedByARestoreOrABuild_IsReadAgain_AndAnUnchangedOneIsNot()
+	{
+		string folder = Directory.CreateTempSubdirectory("xaml-inputs").FullName;
+		try {
+			string project = Path.Combine(folder, "App.csproj"), output = Path.Combine(folder, "App.dll");
+			string assets = Path.Combine(Directory.CreateDirectory(Path.Combine(folder, "obj")).FullName, "project.assets.json");
+			var time = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			void Write(string file)
+			{
+				File.WriteAllText(file, "");
+				File.SetLastWriteTimeUtc(file, time = time.AddMinutes(1));
+			}
+			var inputs = new XamlProjectInputs();
+			IReadOnlyCollection<string> Look() => inputs.Changed(new[] { (project, (string?)output) });
+			Write(project);
+			Assert.Empty(Look());
+			Assert.Empty(Look());
+			Write(project);
+			Assert.Equal(new[] { project }, Look());
+			Write(assets);
+			Assert.Equal(new[] { project }, Look());
+			Write(output);
+			Assert.Equal(new[] { project }, Look());
+			Write(output);
+			Assert.Empty(Look());
+
+			await using var harness = new Harness(ByName);
+			await harness.InitializeAsync("type");
+			await harness.OpenAsync(Uri("wpf-window.xaml"), "<Window/>");
+			var server = await harness.NextServerAsync("type");
+			harness.ProjectsChanged(new[] { project });
+			JsonNode change = (await server.Server.ReadAsync("workspace/didChangeWatchedFiles"))["params"]!["changes"]!.AsArray().Single()!;
+			Assert.Equal(new Uri(project).AbsoluteUri, (string?)change["uri"]);
+			Assert.Equal(2, (int?)change["type"]);
+		} finally {
+			Directory.Delete(folder, true);
+		}
 	}
 
 	[Fact]
