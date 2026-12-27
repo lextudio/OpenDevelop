@@ -22,6 +22,11 @@ public sealed class TemporaryRepository : IDisposable
         AppDomain.CurrentDomain.ProcessExit += (_, _) => File.Delete(config);
     }
 
+    static readonly AsyncLocal<GitRunner?> runner = new();
+
+    /// <summary>What the test that is running reads and changes repositories with. <see cref="Git"/> is always the installed one.</summary>
+    public static GitRunner Runner { get => runner.Value ?? new(); set => runner.Value = value; }
+
     public string Folder { get; } = Path.Combine(Path.GetTempPath(), "git-workbench-" + Guid.NewGuid().ToString("N"));
 
     public TemporaryRepository(string? cloneOf = null, bool bare = false)
@@ -67,7 +72,7 @@ public sealed class TemporaryRepository : IDisposable
         return Git("rev-parse", "HEAD");
     }
 
-    public async Task<GitRepository> OpenAsync() => (await GitRepository.FindAsync(new GitRunner(), Folder))!;
+    public async Task<GitRepository> OpenAsync() => (await GitRepository.FindAsync(Runner, Folder))!;
 
     public void Dispose()
     {

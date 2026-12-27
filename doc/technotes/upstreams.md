@@ -21,7 +21,7 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 | Tree control | icsharpcode/ILSpy `ILSpy/Controls/TreeView` | a copy in `src/Libraries/SharpTreeView` | b72999543^, 2026-05-23, the last WPF state | not followed, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 17 / 0 | `LibGhostty.Net` 1.2.0 |
-| Git of the iPad version | libgit2/libgit2 releases | none: a submodule of lextudio/embedded-git `master` | 22ebbe6b0, v1.9.8 | newest | `LeXtudio.EmbeddedGit` 0.2.1 |
+| Git of the iPad version | libgit2/libgit2 releases | none: a submodule of lextudio/embedded-git `master` | 22ebbe6b0, v1.9.8 | newest | `LeXtudio.EmbeddedGit` 0.3.0 |
 | Git of the Android version | git/git releases, with curl and Mbed TLS 4.1 | none: `sources.json` of lextudio/android-git `master` | 2.98.0, curl 8.24.0, Mbed TLS 4.1.2 | a patch / newest | `LeXtudio.AndroidGit` 2.98.0 |
 | Git of the web version | git/git releases | none: `sources.json` of lextudio/web-git `master` | 2.98.0, with zlib 1.4 | a patch / newest | `LeXtudio.WebGit` 2.98.0 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |

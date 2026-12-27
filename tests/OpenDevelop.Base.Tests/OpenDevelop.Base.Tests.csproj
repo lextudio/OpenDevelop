@@ -39,6 +39,8 @@
     <EmbeddedResource Include="Resources\RemoteDictionary.xml" />
     <!-- The ImageStream of two forms, as in their .resx (ImageListPicturesTests). -->
     <EmbeddedResource Include="Resources\ImageStream*.txt" />
+    <!-- The git of the iPad version, which has to give the views the same answers (EmbeddedGitTests). -->
+    <PackageReference Include="LeXtudio.EmbeddedGit" />
     <!-- The highlighting a [Contribution] FileType of AddInManifestGeneratorTests names. -->
     <PackageReference Include="Markdig.Signed" />
     <PackageReference Include="xunit.v3" />

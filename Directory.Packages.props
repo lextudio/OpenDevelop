@@ -6,7 +6,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- The lextudio GitHub Packages build contains native assets for every supported Terminal RID. -->
     <LibGhosttyNetVersion>1.2.0</LibGhosttyNetVersion>
-    <EmbeddedGitVersion>0.2.1</EmbeddedGitVersion>
+    <EmbeddedGitVersion>0.3.0</EmbeddedGitVersion>
     <AndroidGitVersion>2.98.0</AndroidGitVersion>
     <WebGitVersion>2.98.0</WebGitVersion>
     <!-- lextudio's SharpDbg build: the DAP adapter and its whole dependency closure, published by

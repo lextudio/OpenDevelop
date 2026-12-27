@@ -7,6 +7,8 @@ namespace OpenDevelop.Base.Tests;
 
 public class ConflictTests
 {
+    protected virtual bool HasRebase => true;
+
     const string Marked = "top\n<<<<<<< main\nleft\n=======\nright 1\nright 2\n>>>>>>> other\nend\n";
 
     [Theory]
@@ -110,6 +112,7 @@ public class ConflictTests
     [Fact]
     public async Task Names_OfARebase_TellWhichSideIsWhich()
     {
+        Assert.SkipUnless(HasRebase, "This git has no rebase");
         using var repo = new TemporaryRepository();
         repo.Commit("a.txt", "base\n");
         repo.Git("checkout", "--quiet", "-b", "mine");
