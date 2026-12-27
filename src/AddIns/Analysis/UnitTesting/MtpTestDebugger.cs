@@ -50,8 +50,12 @@ namespace ICSharpCode.UnitTesting
 			await base.RunAsync(confirmed, progress, output, cancellationToken);
 		}
 
-		protected override ProcessStartInfo GetProcessStartInfo(IEnumerable<ITest> selectedTests) =>
-			testProject.CreateTestHostStartInfo(selectedTests);
+		protected override ProcessStartInfo GetProcessStartInfo(IEnumerable<ITest> selectedTests)
+		{
+			var startInfo = testProject.CreateTestHostStartInfo(selectedTests);
+			startInfo.RedirectStandardOutput = true; // OnDebugStopped finds the result in the debug messages, not in a terminal.
+			return startInfo;
+		}
 
 		protected override void OnBeforeDebugStart(IEnumerable<ITest> selectedTests)
 		{

@@ -507,7 +507,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					// SharpDbg then starts the program with no debugger at all. The suspended-process
 					// shape always sends "attach", which has no noDebug, so a managed program ran under
 					// a full debugger and an unhandled exception raised the debugger's exception prompt.
-					if (!noDebug && !nativeHost && !target.IsOwned && DebuggingOptions.Instance.RunConsoleProgramsInTerminal && IsConsoleProgram(targetPath))
+					// A caller that redirects the output reads it from the debug messages, as the unit tests do for their results.
+					if (!noDebug && !nativeHost && !target.IsOwned && !processStartInfo.RedirectStandardOutput && DebuggingOptions.Instance.RunConsoleProgramsInTerminal && IsConsoleProgram(targetPath))
 						session.TerminalLauncher = TerminalLauncherFor(target.Name);
 					await session.StartAsync(targetPath, processStartInfo.WorkingDirectory, breakAtBeginning, arguments,
 						GetLaunchMode(nativeHost, noDebug), default, hotReloadEnvironment, noDebug,
