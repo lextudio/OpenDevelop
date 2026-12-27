@@ -254,6 +254,9 @@ namespace ICSharpCode.FormsDesigner.Services
 		{
 			foreach (ResourceStorage rs in resourceByFile.Values) {
 				if (rs.HasPendingChanges && rs.OpenedFile != null) {
+					// Without a view of its own the file saves what it was given.
+					if (rs.OpenedFile.CurrentView == null)
+						rs.OpenedFile.SetData(rs.GetBytes());
 					rs.OpenedFile.MakeDirty();
 				}
 			}
@@ -361,16 +364,27 @@ namespace ICSharpCode.FormsDesigner.Services
 				return !BytesEqual(buffer ?? ReadFile(), bytes);
 			}
 
-			// Every reader of the store gets the corrected types, and the file has them as soon as something else makes it be saved.
 			byte[] ReadFile()
 			{
 				using var stream = OpenFileContentAsMemoryStream(OpenedFile);
-				return ResxImageResourceEditor.CorrectImageTypes(stream.ToArray());
+				return Corrected(stream.ToArray());
+			}
+
+			// Every reader of the store gets the corrected types. They are a change that waits for the first edit of the form: opening it
+			// does not make the file dirty.
+			byte[] Corrected(byte[] bytes)
+			{
+				var corrected = ResxImageResourceEditor.CorrectImageTypes(bytes);
+				if (!ReferenceEquals(corrected, bytes)) {
+					buffer ??= corrected;
+					hasLocalChanges = true;
+				}
+				return corrected;
 			}
 
 			public bool IsUnchanged(byte[] bytes)
 			{
-				bytes = ResxImageResourceEditor.CorrectImageTypes(bytes);
+				bytes = Corrected(bytes);
 				// A new file is not on disk yet, and OpenedFile has given up its data at this point: it cannot be read again.
 				if (buffer == null && IsNewFile && !File.Exists(OpenedFile.FileName) ? stream != null || bytes.Length != 0 : WouldChange(bytes))
 					return false;
@@ -404,8 +418,8 @@ namespace ICSharpCode.FormsDesigner.Services
 				int pos = 0;
 				while (pos < buffer.Length)
 					pos += stream.Read(buffer, pos, buffer.Length - pos);
-				buffer = ResxImageResourceEditor.CorrectImageTypes(buffer);
 				hasLocalChanges = false;
+				buffer = Corrected(buffer);
 			}
 			
 			/// <summary>

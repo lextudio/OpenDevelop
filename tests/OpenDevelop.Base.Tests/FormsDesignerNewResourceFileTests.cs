@@ -48,6 +48,16 @@ namespace OpenDevelop.Base.Tests
 	/// <summary>A picture pasted into a form without a .resx file: the designer makes one while the design is shown.</summary>
 	public sealed class FormsDesignerNewResourceFileTests
 	{
+		/// <summary>As the file of the running IDE, which has no current view after that was closed.</summary>
+		sealed class TestFile(string fileName) : SimpleOpenedFile(fileName)
+		{
+			public override void UnregisterView(IViewContent view)
+			{
+				base.UnregisterView(view);
+				if (currentView == view) currentView = null;
+			}
+		}
+
 		static void InFolder(Action<string, ICSharpCode.FormsDesigner.FormsDesignerViewContent> test)
 		{
 			AddInTestSupport.InitializeServices();
@@ -55,7 +65,7 @@ namespace OpenDevelop.Base.Tests
 			SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null));
 			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((name, arguments) =>
 				name != nameof(IFileService.GetOrCreateOpenedFile) ? null
-					: files.TryGetValue(arguments[0]!.ToString()!, out var file) ? file : files[arguments[0]!.ToString()!] = new SimpleOpenedFile(arguments[0]!.ToString()!)));
+					: files.TryGetValue(arguments[0]!.ToString()!, out var file) ? file : files[arguments[0]!.ToString()!] = new TestFile(arguments[0]!.ToString()!)));
 			var folder = Directory.CreateTempSubdirectory("od-new-resx-").FullName;
 			try {
 				var view = new ICSharpCode.FormsDesigner.FormsDesignerViewContent(FileName.Create(Path.Combine(folder, "Form1.cs")));
@@ -99,6 +109,42 @@ namespace OpenDevelop.Base.Tests
 			var file = view.Resources.GetOrCreateNeutralResource();
 			Assert.True(view.Resources.IsUnchanged(file, File.ReadAllBytes(path)));
 			Assert.False(view.Resources.IsUnchanged(file, "<root>new</root>"u8.ToArray()));
+		});
+
+		const string WrongType = "<root><data name=\"box.Image\" type=\"System.Drawing.Image, System.Drawing.Common\" mimetype=\"application/x-microsoft.net.object.bytearray.base64\"><value>"
+			+ "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==</value></data></root>";
+
+		/// <summary>The program cannot read a picture that an older version stored as an Image. The designer calls MarkResourceFilesAsDirty after
+		/// each edit of the form.</summary>
+		[Theory]
+		[InlineData(true)]
+		[InlineData(false)]
+		public void AWrongPictureType_IsCorrectedWithTheFirstEdit_NotByOpening(bool isActive) => InFolder((path, view) => {
+			File.WriteAllText(path, WrongType);
+			view.Resources.RegisterExistingNeutralResource();
+			var file = view.Added[0];
+			if (!isActive) file.UnregisterView(view);
+			Assert.Equal(isActive, file.CurrentView == view);
+			Assert.True(view.Resources.TryGetBytes(file, out var shown));
+			Assert.True(view.Resources.IsUnchanged(file, File.ReadAllBytes(path)));
+			Assert.Contains("System.Drawing.Bitmap,", System.Text.Encoding.UTF8.GetString(shown));
+			Assert.False(file.IsDirty);
+			Assert.Equal(WrongType, File.ReadAllText(path));
+
+			view.Resources.MarkResourceFilesAsDirty();
+			Assert.True(file.IsDirty);
+			var copy = path + ".copy";
+			file.SaveCopyToDisk(FileName.Create(copy));
+			Assert.Equal(WrongType.Replace("System.Drawing.Image,", "System.Drawing.Bitmap,"), File.ReadAllText(copy));
+		});
+
+		[Fact]
+		public void ARightPictureType_IsNoChange() => InFolder((path, view) => {
+			File.WriteAllText(path, WrongType.Replace("System.Drawing.Image,", "System.Drawing.Bitmap,"));
+			view.Resources.RegisterExistingNeutralResource();
+			Assert.True(view.Resources.TryGetBytes(view.Added[0], out _));
+			view.Resources.MarkResourceFilesAsDirty();
+			Assert.False(view.Added[0].IsDirty);
 		});
 	}
 }
