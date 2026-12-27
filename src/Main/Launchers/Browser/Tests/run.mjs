@@ -803,7 +803,7 @@ Console.WriteLine($"Seen: '{seen}'");
 	async 'stops a WPF program at a breakpoint in the handler of a button'() {
 		await start();
 		await dropFolder('Shows', {
-			'Shows.csproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF></PropertyGroup></Project>',
+			'Shows.csproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.227"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF></PropertyGroup></Project>',
 			'App.xaml': '<Application x:Class="Shows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" />',
 			'App.xaml.cs': 'namespace Shows;\npublic partial class App : System.Windows.Application { }\n',
 			'MainWindow.xaml': '<Window x:Class="Shows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Shows"><Button x:Name="button" FontSize="40" Content="Click" Click="OnClick" /></Window>',
@@ -836,7 +836,7 @@ Console.WriteLine($"Seen: '{seen}'");
 	async 'runs a WPF program in a tab'() {
 		await start();
 		await dropFolder('Shows', {
-			'Shows.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225">
+			'Shows.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.227">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -876,7 +876,7 @@ public partial class MainWindow : System.Windows.Window {
 	async 'stops an F# WPF program at a breakpoint in the handler of a button'() {
 		await start();
 		await dropFolder('Sharp', {
-			'Sharp.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="MainWindow.fs" /><Compile Include="Program.fs" /></ItemGroup></Project>',
+			'Sharp.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.227"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="MainWindow.fs" /><Compile Include="Program.fs" /></ItemGroup></Project>',
 			'MainWindow.xaml': '<Window x:Class="Sharp.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sharp"><Button x:Name="button" FontSize="40" Content="Click" Click="OnClick" /></Window>',
 			'MainWindow.fs': 'namespace Sharp\n\nopen System.Windows\n\ntype MainWindowCode() =\n    inherit MainWindow()\n    let mutable clicks = 6\n    member this.OnClick(sender: obj, e: RoutedEventArgs) =\n        let next = clicks + 1\n        clicks <- next\n        this.button.Content <- $"Clicked {clicks}"\n',
 			'Program.fs': 'module Sharp.Program\n\nopen System\nopen System.Windows\n\n[<STAThread; EntryPoint>]\nlet main _ =\n    let app = Application()\n    app.Run(MainWindowCode())\n',
@@ -951,29 +951,84 @@ return 7;
 		await browser.press('Ctrl+F5');
 		const tab = await programTab();
 		const [, ...places] = await terminalMatches(/at (\d+,\d+) (\d+,\d+) (\d+,\d+) (\d+,\d+)\./);
-		const [text, ask, close, menu] = places.map(place => place.split(',').map(Number));
+		// The program counts in pixels of the screen, the tab in those of CSS.
+		const [text, ask, close, menu] = places.map(place => place.split(',').map(Number)), click = await clicker(tab);
 		// The form and its controls are seen where they get their input. A screen may show other shades of a color.
-		const scale = await tab.evaluate('devicePixelRatio');
-		const isColor = (picture, x, y, main) => picture.color(x * scale, y * scale).every((part, i) => i === main ? part > 180 : part < 150);
+		const isColor = (picture, x, y, main) => picture.color(x, y).every((part, i) => i === main ? part > 180 : part < 150);
 		await until('the form and its button are drawn in their places', async () => {
 			const picture = new Picture(Buffer.from((await tab.call('Page.captureScreenshot', { format: 'png' }, 30)).data, 'base64'));
 			return isColor(picture, ask[0] - 42, ask[1] + 12, 1) && isColor(picture, ask[0] - 58, ask[1], 2) && isColor(picture, close[0] + 200, close[1] + 100, 2);
 		}, 10);
-		await tab.click(...text);
+		await click(text);
 		await tab.type('abc');
 		await terminalShows('text abc');
-		await tab.click(...menu);
+		await click(menu);
 		await sleep(700);
-		await tab.click(menu[0] + 10, menu[1] + 26);
+		await click(menu, 10, 26);
 		await terminalShows('said');
-		await tab.click(...ask);
+		await click(ask);
 		await sleep(1500);
 		await tab.press('Enter');
 		await terminalShows('answer OK');
-		await tab.click(...close);
+		await click(close);
 		await terminalShows('run ends');
 		await programEnds();
 		await terminalShows('exited with code 7');
+	},
+
+	async 'runs a Windows Forms program with tabs, a property grid, pixels read from a bitmap and a failing button'() {
+		await start();
+		await dropFolder('Controls', {
+			'Controls.csproj': formsProject,
+			'Program.cs': `using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+ApplicationConfiguration.Initialize();
+// The second exception finds no handler, so Windows Forms shows its dialog.
+void Catch(object sender, System.Threading.ThreadExceptionEventArgs e) { Console.WriteLine("caught " + e.Exception.Message); Application.ThreadException -= Catch; }
+Application.ThreadException += Catch;
+var bitmap = new Bitmap(20, 20);
+using (Graphics graphics = Graphics.FromImage(bitmap))
+	graphics.Clear(Color.Red);
+var fails = new Button { Text = "Fail", Dock = DockStyle.Fill };
+fails.Click += (_, _) => throw new InvalidOperationException("on purpose");
+var tabs = new TabControl { Dock = DockStyle.Fill };
+TabPage first = new TabPage("First"), second = new TabPage("Second");
+first.Controls.Add(new PropertyGrid { Dock = DockStyle.Fill, SelectedObject = new Button() });
+second.Controls.Add(fails);
+tabs.TabPages.AddRange([first, second]);
+tabs.SelectedIndexChanged += (_, _) => Console.WriteLine("tab " + tabs.SelectedTab.Text);
+var form = new Form { Text = "Controls", ClientSize = new Size(500, 400), StartPosition = FormStartPosition.Manual, Location = new Point(50, 50) };
+form.Controls.Add(tabs);
+var dialogs = new Timer { Interval = 300, Enabled = true };
+dialogs.Tick += (_, _) => { if (Application.OpenForms.Count > 1) { dialogs.Stop(); Console.WriteLine("shows " + Application.OpenForms[1].GetType().Name); } };
+var timer = new Timer { Interval = 500, Enabled = true };
+timer.Tick += (_, _) => {
+	timer.Stop();
+	Color color = bitmap.GetPixel(10, 10);
+	Rectangle header = tabs.GetTabRect(1);
+	Point tab = tabs.PointToScreen(new Point(header.X + header.Width / 2, header.Y + header.Height / 2)), middle = tabs.PointToScreen(new Point(250, 200));
+	Console.WriteLine($"{typeof(Form).Assembly.Location} pixel {color.R},{color.G},{color.B} at {tab.X},{tab.Y} {middle.X},{middle.Y}.");
+};
+Application.Run(form);
+`,
+		});
+		await openProject('/folders/Controls/Controls.csproj');
+		await browser.press('Ctrl+F5');
+		const tab = await programTab();
+		const [, forms, color, ...places] = await terminalMatches(/(\S+) pixel (\d+,\d+,\d+) at (\d+,\d+) (\d+,\d+)\./);
+		expect(forms, '/forms/System.Windows.Forms.dll');
+		expect(color, '255,0,0');
+		const [second, middle] = places.map(place => place.split(',').map(Number)), click = await clicker(tab);
+		await click(second);
+		await terminalShows('tab Second');
+		await click(middle);
+		await terminalShows('caught on purpose');
+		await click(middle);
+		await terminalShows('shows ThreadExceptionDialog');
+		await tab.call('Page.close');
+		await programEnds();
 	},
 
 	async 'stops a Windows Forms program at a breakpoint in the handler of a button'() {
@@ -1008,7 +1063,7 @@ return 7;
 		expect(result, 'Success', JSON.stringify(diagnostics));
 
 		await dropFolder('Wrong', {
-			'Wrong.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>',
+			'Wrong.fsproj': '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.227"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWPF>true</UseWPF><UseOpenAvalonXamlSourceGenerator>true</UseOpenAvalonXamlSourceGenerator></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>',
 			'MainWindow.xaml': '<Window x:Class="Wrong.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">\n\t<Button>\n</Window>',
 			'Program.fs': 'module Wrong.Program\n\n[<System.STAThread; EntryPoint>]\nlet main _ = System.Windows.Application().Run(MainWindow())\n',
 		});
@@ -1062,6 +1117,25 @@ return 7;
 		await openFile('/ide/ICSharpCode.AvalonEdit.dll');
 		await until('the types are decompiled', async () => (await browser.action('od.assembly-project.status')).assemblies
 			.some(assembly => assembly.name.startsWith('ICSharpCode.AvalonEdit') && assembly.completed && assembly.done > 0), 60);
+	},
+
+	async 'downloads the decompiled source of an assembly'() {
+		await start();
+		await openFile('/ide/Fizzler.dll');
+		await until('the assembly is open', async () => (await browser.action('od.assembly-project.status')).assemblies.some(assembly => assembly.name.startsWith('Fizzler')), 60);
+		await browser.evaluate(`HTMLAnchorElement.prototype.click = function () { globalThis.saved = { name: this.download, blob: fetch(this.href).then(answer => answer.arrayBuffer()) }; }; 0`);
+		// At once: what is not decompiled yet has to be waited for.
+		const answer = await browser.action('od.project-browser.invoke-context-menu', 'ReadOnlySource', 'OpenDevelop.AssemblyProjects.DownloadSourceCommand');
+		expect(answer.started, true, JSON.stringify(answer));
+		await until('the download', () => browser.evaluate('!!globalThis.saved'), 60);
+		expect(/^Fizzler\.[\d.]+\.zip$/.test(await browser.evaluate('saved.name')), true, await browser.evaluate('saved.name'));
+		const file = join(mkdtempSync(join(tmpdir(), 'source-')), 'source.zip');
+		writeFileSync(file, Buffer.from(await browser.evaluate('saved.blob.then(bytes => new Uint8Array(bytes).toBase64())'), 'base64'));
+		const names = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).trim().split('\n');
+		const { files } = (await browser.action('od.assembly-project.status')).assemblies.find(assembly => assembly.name.startsWith('Fizzler'));
+		expect(names.length, files, names.join(' '));
+		expect(names.every(name => name.startsWith('Fizzler/') && name.endsWith('.cs')), true, names.join(' '));
+		expect(/namespace Fizzler/.test(execFileSync('unzip', ['-p', file, names.find(name => name.endsWith('/Parser.cs'))], { encoding: 'utf8' })), true);
 	},
 
 	/** From nuget.org. */
@@ -1142,12 +1216,13 @@ return 7;
 	async 'signs in at GitHub for a private repository and for a push'() {
 		gitHub.commit('ada/Private', { 'README.md': 'private\n' });
 		gitHub.hidden.add('ada/Private');
+		gitHub.commit('ada/Public', { 'README.md': 'public\n' });
 		const folder = '/home/repos/ada/Private', files = address, worker = await startWorker({ FILES: files, GITHUB: gitHub.address, ...app });
 		address = worker.address;
 		try {
 			await withPageScript(speaks('en'), async () => {
 				await browser.open(`${address}open/ada/Private?test=1`);
-				await until('the question', () => browser.evaluate(`document.getElementById('sign-in-notice')?.innerText.includes('ada/Private is private')`));
+				await until('the question', () => browser.evaluate(`document.getElementById('sign-in-notice')?.innerText.includes('sign in at GitHub for ada/Private')`));
 				await started();
 				// Only a real click may open a window.
 				await browser.click(...await browser.evaluate(`(({ x, y, width, height }) => [x + width / 2, y + height / 2])(document.querySelector('#sign-in-notice button').getBoundingClientRect())`));
@@ -1168,7 +1243,7 @@ return 7;
 			for (const [path, status] of [['github/ada/Private.git/info/refs?service=git-upload-pack', 403], ['github/app', 403], ['open/ada/Private', 200]])
 				expect((await fetch(address + path)).status, status, path);
 			const own = { headers: { 'Sec-Fetch-Site': 'same-origin' } };
-			for (const [path, status] of [['github/ada/Private.git/info/refs?service=git-upload-pack', 401], ['github/ada/../x.git/info/refs?service=git-upload-pack', 404], ['github/ada/Private.git/config', 404], ['github/login/oauth', 404]])
+			for (const [path, status] of [['github/ada/Private.git/info/refs?service=git-upload-pack', 401], ['github/ada/Public.git/info/refs?service=git-upload-pack', 401], ['github/ada/../x.git/info/refs?service=git-upload-pack', 404], ['github/ada/Private.git/config', 404], ['github/login/oauth', 404]])
 				expect((await fetch(address + path, own)).status, status, path);
 		} finally {
 			address = files;
@@ -1279,6 +1354,12 @@ async function runTemplate(name, project) {
 	await tab.call('Page.close');
 	await programEnds();
 	await terminalShows('exited with code 0');
+}
+
+/** Clicks where a Windows Forms program says that something is; it counts in pixels of the screen. The rest is added in pixels of CSS. */
+async function clicker(tab) {
+	const scale = await tab.evaluate('devicePixelRatio');
+	return ([x, y], right = 0, down = 0) => tab.click(x / scale + right, y / scale + down);
 }
 
 /** The tab of a WPF program that Ctrl+F5 has started, once its window is drawn. */
@@ -1402,7 +1483,7 @@ const projectFile = (items = '') => `<Project Sdk="Microsoft.NET.Sdk">
 </Project>
 `;
 
-const formsProject = '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>';
+const formsProject = '<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.227"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>';
 
 /**
  * Makes a folder and drops it on the page. It is one of the browser's own (OPFS), as nothing can answer a headless browser's question

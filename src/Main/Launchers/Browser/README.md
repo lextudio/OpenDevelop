@@ -84,6 +84,7 @@ assemblies of the last desktop build: `dotnet build Services/Services.csproj -c 
 | `ITerminalProcessStarter` | a small command line (`help` lists its commands) and the terminals of programs |
 | `IDesignerHostStarter` | the C# service and the WPF design host, in workers. The Windows Forms designer's host does not run in a page, so forms open as text |
 | `ISystemOpener` | links in a new tab. Nothing outside the page can show its files and folders: a sentence says so |
+| `IFileDownload` | the browser's download, for the decompiled source of an assembly (Source > Download Source) |
 | `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
 | `IFileWatcherSource` | changes in folders of the computer that the user opened, reported by the page |
 
@@ -157,12 +158,12 @@ have changed, and what it changes comes back when it ends, so one that is stoppe
 project or the README nearest to the top, after the question whether to trust the folder. A clone that is there already is opened as it is.
 
 GitHub does not answer pages of other sites, so the requests go through the site's own server: `/github/<owner>/<repository>.git/...`. `Site/server.js`, a Cloudflare Worker,
-does that for the published site, `serve.ps1` on this computer. Both take only what git asks for, and the Worker only from its own pages. What differs from the desktop:
+does that for the published site, `serve.ps1` on this computer. Both take only what git asks for, and the Worker only from its own pages and for users who have signed in. What differs from the desktop:
 
 - Only repositories of github.com over HTTPS. An address for SSH is taken as one for HTTPS.
-- Private repositories and `git push` need a sign-in (`sign-in.js`), and that a GitHub App: with the permission "Contents: Read and write", the callback address
+- The published site needs a sign-in for everything that goes to GitHub, also to clone a public repository (`sign-in.js`). That needs a GitHub App with the permission "Contents: Read and write", the redirect URI
   `https://<site>/github/signed-in` and expiring tokens. The Worker has its client ID and secret as `GITHUB_APP_ID` and `GITHUB_APP_SECRET`, and the last part of its address as `GITHUB_APP_NAME`.
-  The token is only in the page's memory, for eight hours at most. Without the app there is no sign-in, and never with `serve.ps1`.
+  The token is only in the page's memory, for eight hours at most. Without the app, and with `serve.ps1`, there is no sign-in, and public repositories can be read.
 - A folder of the computer has no git here, as its `.git` stays out of the page.
 - Everything has to fit into the browser's memory. Cloudflare's free plan takes 100 MB for one push.
 
@@ -266,8 +267,6 @@ move, resize, maximize and minimize it (`DesktopWindow`). The tab uses the Windo
 - Nothing can be dragged into the program from outside, or out of it. Within it, drag and drop works.
 - A form cannot be moved out of the tab. `Screen` has one screen, the tab, and no taskbar; copying from the screen does not work.
 - In a program with windows of both kinds, the forms are on a layer that covers the WPF windows while one is open. `WindowsFormsHost` was not tried.
-- Reading pixels back from the GPU never ends, and the program fails after 30 seconds: `Bitmap.GetPixel`, `Save` or `Clone` after drawing into the bitmap, also the
-  icons of `PropertyGrid`. The page's one thread waits in OpenAvalon's `ReadPixels` for a result that only comes when it does not run.
 - Forms open as text: the forms designer does not run in the page.
 
 ### The debugger

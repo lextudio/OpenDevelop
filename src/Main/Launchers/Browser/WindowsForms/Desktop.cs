@@ -280,8 +280,13 @@ sealed class Desktop : FrameworkElement, ILibreWindowService, ILibreMonitorServi
 
 	public void Send(DesktopWindow window, in LibreInputEvent input, bool evenIfDisabled = false)
 	{
-		if (window.Enabled || evenIfDisabled)
+		if (!window.Enabled && !evenIfDisabled)
+			return;
+		try {
 			window.Events.Input(input);
+		} catch (Exception e) {
+			ProgramExceptions.Handle(e);
+		}
 	}
 
 	static LibreInputModifiers Modifiers

@@ -23,7 +23,7 @@ const english = {
 	drawing: 'This browser does not show what OpenDevelop draws. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver. If you start anyway, the page may stay empty.',
 	anyway: 'Start anyway',
 	signIn: {
-		question: name => `${name} is private, does not exist, or takes changes only from its owners. Sign in at GitHub?`, start: 'Sign in', cancel: 'Cancel',
+		question: name => `Git needs you to sign in at GitHub for ${name}.`, start: 'Sign in', cancel: 'Cancel',
 		waiting: 'Sign in at GitHub in the other window.', again: 'Open it again',
 	},
 	clone: {
@@ -56,7 +56,7 @@ const simplified = {
 	drawing: '此浏览器无法显示 OpenDevelop 绘制的内容。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。如果仍要启动，页面可能一直是空白的。',
 	anyway: '仍要启动',
 	signIn: {
-		question: name => `${name} 是私有仓库、不存在，或者只接受所有者的更改。要登录 GitHub 吗？`, start: '登录', cancel: '取消',
+		question: name => `对 ${name} 使用 Git 需要登录 GitHub。`, start: '登录', cancel: '取消',
 		waiting: '请在另一个窗口中登录 GitHub。', again: '重新打开',
 	},
 	clone: {
@@ -89,7 +89,7 @@ const traditional = {
 	drawing: '此瀏覽器無法顯示 OpenDevelop 繪製的內容。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。如果仍要啟動，頁面可能一直是空白的。',
 	anyway: '仍要啟動',
 	signIn: {
-		question: name => `${name} 是私人存放庫、不存在，或者只接受擁有者的變更。要登入 GitHub 嗎？`, start: '登入', cancel: '取消',
+		question: name => `對 ${name} 使用 Git 需要登入 GitHub。`, start: '登入', cancel: '取消',
 		waiting: '請在另一個視窗中登入 GitHub。', again: '重新開啟',
 	},
 	clone: {

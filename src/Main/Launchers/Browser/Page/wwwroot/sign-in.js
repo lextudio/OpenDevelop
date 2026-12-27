@@ -66,7 +66,8 @@ async function signIn(repository) {
 }
 
 /**
- * Answers git/network.js on this port. It says { repository, refused }, refused is a token that did not do, and gets { token, install, error }.
+ * Answers git/network.js on this port. It says { repository, refused }, refused is a token that did not do, and gets
+ * { token, install, hasSignIn, error }.
  * There is a token at once if the user has signed in.
  */
 export function answerOn(port) {
@@ -75,7 +76,7 @@ export function answerOn(port) {
 			if (token === refused || Date.now() > ends)
 				token = null;
 			const { install } = await findApp() ?? {};
-			port.postMessage({ token: app && (token ?? await signIn(repository)), install });
+			port.postMessage({ token: app && (token ?? await signIn(repository)), install, hasSignIn: !!app });
 		} catch (e) {
 			port.postMessage({ token: null, error: e.message });
 		}

@@ -124,10 +124,10 @@ static partial class ProgramLauncher
 		Directory.SetCurrentDirectory(folder);
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", home + "/");
 		bool isForms = Directory.Exists(FormsFolder);
+		// Now, as the runtime looks beside the program first, where its own copy for a desktop is.
+		foreach (string library in isForms ? Directory.GetFiles(FormsFolder, "*.dll") : [])
+			AssemblyLoadContext.Default.LoadFromAssemblyPath(library);
 		AssemblyLoadContext.Default.Resolving += (_, name) => {
-			// Before the program's own copy, which is for a desktop.
-			if (isForms && File.Exists(FormsFolder + name.Name + ".dll"))
-				return AssemblyLoadContext.Default.LoadFromAssemblyPath(FormsFolder + name.Name + ".dll");
 			string library = Path.Combine(home, name.CultureName ?? "", name.Name + ".dll");
 			return File.Exists(library) ? load(library) : null;
 		};

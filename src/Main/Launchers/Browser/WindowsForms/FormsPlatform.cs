@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Threading;
 using LibreWinForms.Platform;
@@ -25,6 +26,9 @@ public static class FormsPlatform
 		FieldInfo registered = typeof(LibrePlatform).GetField("s_current", BindingFlags.Static | BindingFlags.NonPublic)
 			?? throw new MissingFieldException(nameof(LibrePlatform), "s_current");
 		registered.SetValue(null, null);
+		// PictureBox: the browser checks certificates itself and refuses to be told how, and it has no WebRequest.
+		AppContext.SetSwitch("System.Windows.Forms.ServicePointManagerCheckCrl", false);
+		AppContext.SetSwitch("System.Windows.Forms.PictureBox.UseWebRequest", false);
 
 		RegisterFonts();
 		var dispatcher = new PageDispatcher(loop, canLoop);
@@ -117,6 +121,23 @@ sealed class PageDispatcher(Action<Func<bool>> loop, Func<bool> canLoop) : ILibr
 	}
 }
 
+/// <summary>For exceptions of the program's event handlers, which would go to the browser, where nobody sees them.</summary>
+static class ProgramExceptions
+{
+	/// <summary>True after Application.SetUnhandledExceptionMode(ThrowException).</summary>
+	static readonly PropertyInfo? endsProgram = typeof(System.Windows.Forms.NativeWindow).GetProperty("WndProcShouldBeDebuggable", BindingFlags.Static | BindingFlags.NonPublic);
+
+	/// <summary>Application.ThreadException, or the dialog of Windows Forms if the program does not handle that.</summary>
+	public static void Handle(Exception exception)
+	{
+		if (endsProgram?.GetValue(null) is true) {
+			var thrown = ExceptionDispatchInfo.Capture(exception);
+			Dispatcher.CurrentDispatcher.BeginInvoke(thrown.Throw); // To ProgramLauncher.
+		} else
+			System.Windows.Forms.Application.OnThreadException(exception);
+	}
+}
+
 sealed class TimerService : ILibreTimerService
 {
 	public IDisposable Start(TimeSpan interval, bool repeating, Action callback) => new Registration(interval, repeating, callback);
@@ -131,7 +152,11 @@ sealed class TimerService : ILibreTimerService
 			timer.Tick += (_, _) => {
 				if (!repeating)
 					timer.Stop();
-				callback();
+				try {
+					callback();
+				} catch (Exception e) {
+					ProgramExceptions.Handle(e);
+				}
 			};
 			timer.Start();
 		}

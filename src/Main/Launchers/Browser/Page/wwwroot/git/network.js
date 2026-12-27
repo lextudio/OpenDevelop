@@ -52,7 +52,7 @@ async function answer({ method, address, body, state, buffer }, signal) {
 /** The token that did last. */
 let token = null;
 
-/** Private repositories and changes need a sign-in, which GitHub says with 401. */
+/** 401 asks for a sign-in: from the site's server for everything if it has one, from GitHub for private repositories and changes. */
 async function requestWithSignIn(method, path, body, signal) {
 	let response = await request(method, path, body, signal), signedIn = { token };
 	if (response.status === 401) {
@@ -75,11 +75,13 @@ function request(method, path, body, signal) {
 		: { signal, headers: own, cache: 'no-store' });
 }
 
-function reasonOf({ status }, path, { token, install, error }) {
+function reasonOf({ status }, path, { token, install, hasSignIn, error }) {
 	const name = path.slice(0, path.indexOf('.git/'));
 	const changes = path.includes('receive-pack');
 	if (token && (status === 403 || status === 404))
 		return (changes ? `you may not change ${name}` : `GitHub shows you no repository ${name}`) + (install ? `. If it is yours, OpenDevelop has to be installed for it: ${install}` : '');
+	if (status === 401 && hasSignIn && !error)
+		return `Git needs a sign-in at GitHub for ${name}`;
 	if (status === 401 || status === 403 || status === 404)
 		return (error ?? (changes ? `GitHub takes no changes for ${name} without a sign-in` : `GitHub has no public repository ${name}`));
 	return status === 429 ? 'GitHub gets too many requests at the moment. Try again later' : `GitHub answered with status ${status}`;

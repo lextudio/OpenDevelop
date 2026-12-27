@@ -1,8 +1,8 @@
 // The Cloudflare Worker of the published site, for what static files cannot do: Git's requests, which GitHub does not take from a page of
 // another site, the sign-in, and the address /open/<owner>/<repository>, which is the page itself. It keeps nothing and logs nothing.
 //
-// Without the variables GITHUB_APP_ID (the "Client ID" of a GitHub App) and GITHUB_APP_SECRET there is no sign-in, and only public repositories
-// can be read. GITHUB_APP_NAME, the last part of the app's address at GitHub, lets the page say where to install it. GITHUB is another server, for tests.
+// With the variables GITHUB_APP_ID (the "Client ID" of a GitHub App) and GITHUB_APP_SECRET it works only for users who have signed in, also for public
+// repositories. Without them there is no sign-in, and everybody can read public ones. GITHUB_APP_NAME, the last part of the app's address at GitHub, lets the page say where to install it. GITHUB is another server, for tests.
 const git = /^\/github\/((?!\.{1,2}\/)[\w.-]+\/(?!\.{1,2}\.git\/)[\w.-]+)\.git\/(info\/refs\?service=git-(upload|receive)-pack|git-(upload|receive)-pack)$/;
 const isolated = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
@@ -44,6 +44,9 @@ export default {
 		const [, name, rest] = (pathname + search).match(git) ?? [];
 		if (!name || request.method !== (rest.startsWith('info/') ? 'GET' : 'POST'))
 			return new Response('Not a request of Git', { status: 404, headers: isolated });
+		// GitHub itself refuses a token that is not good, also for a public repository.
+		if (hasApp && !request.headers.has('Authorization'))
+			return new Response('Needs a sign-in', { status: 401, headers: { ...isolated, 'Cache-Control': 'no-store' } });
 		return pass(request, gitHub, name, rest);
 	},
 };
