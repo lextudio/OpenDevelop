@@ -112,6 +112,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var listBox = this.CompletionList.ListBox;
 			listBox.ItemTemplate = (DataTemplate)FindResource("CompletionRow");
 			listBox.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+			// A row is as wide as the window and shortens its texts, so that the one at the end stays in sight.
+			ScrollViewer.SetHorizontalScrollBarVisibility(listBox, ScrollBarVisibility.Disabled);
 			FitWidth();
 			UpdateTypedText(this, EventArgs.Empty);
 			if (hidesNotImported)
@@ -417,8 +419,33 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		public object Description {
 			get {
-				return (fancyCompletionItem != null) ? fancyCompletionItem.Description : item.Description;
+				object description = (fancyCompletionItem != null) ? fancyCompletionItem.Description : item.Description;
+				if (description is string text)
+					description = text.Length > 0 ? new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 500 } : null;
+				return description is UIElement element ? InThemeColors(element) : description;
 			}
+		}
+
+		/// <summary>The window's tool tip takes the colors of the system; the description needs those of the theme, as the editor's
+		/// own tool tips have, because the colors of the code are made for them.</summary>
+		static UIElement InThemeColors(UIElement description)
+		{
+			// An item that keeps its description, as a snippet does, gets the frame it is in already.
+			if ((description as FrameworkElement)?.Parent is Border earlier)
+				return earlier;
+			Brush background = ICSharpCode.Core.Presentation.ThemeBrush.Get(SystemColors.InfoBrushKey), foreground = ICSharpCode.Core.Presentation.ThemeBrush.Get(SystemColors.InfoTextBrushKey);
+			var frame = new Border { Child = description, Background = background };
+			System.Windows.Documents.TextElement.SetForeground(frame, foreground);
+			var viewerStyle = new Style(typeof(FlowDocumentScrollViewer));
+			viewerStyle.Setters.Add(new Setter(Control.ForegroundProperty, foreground));
+			frame.Resources.Add(typeof(FlowDocumentScrollViewer), viewerStyle);
+			frame.Loaded += delegate {
+				if (frame.Parent is ToolTip toolTip) {
+					toolTip.Background = background;
+					toolTip.Foreground = foreground;
+				}
+			};
+			return frame;
 		}
 		
 		public ImageSource Image {
