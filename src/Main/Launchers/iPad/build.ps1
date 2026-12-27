@@ -109,7 +109,8 @@ function Remove-Templates([string]$package, [string[]]$patterns) {
     $archive = [IO.Compression.ZipFile]::Open($package, 'Update')
     try {
         foreach ($entry in @($archive.Entries)) {
-            if (Test-Pattern $entry.FullName $patterns.ForEach({ "content/$_/*" })) { $entry.Delete() }
+            # The packages for the web have the templates at their root.
+            if (Test-Pattern ($entry.FullName -creplace '^content/') $patterns.ForEach({ "$_/*" })) { $entry.Delete() }
         }
     }
     finally { $archive.Dispose() }
@@ -197,7 +198,7 @@ else {
     & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon -Web
     foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Into "$sdks/../$file" "$files/dotnet" }
     # F#, the tools for Playwright and gRPC are programs, and Blazor for the browser needs a workload.
-    foreach ($package in [IO.Directory]::GetFiles("$files/dotnet/templates", '*.projecttemplates.*.nupkg', [IO.SearchOption]::AllDirectories)) {
+    foreach ($package in [IO.Directory]::GetFiles("$files/dotnet/templates", '*.nupkg', [IO.SearchOption]::AllDirectories)) {
         Remove-Templates $package '*-FSharp*', 'Playwright-*', 'GrpcService-*', 'BlazorWasm*', 'BlazorWebWorker-*', 'ComponentsWebAssembly-*'
     }
 
