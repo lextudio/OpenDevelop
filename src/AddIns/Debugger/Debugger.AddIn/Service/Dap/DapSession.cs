@@ -887,7 +887,11 @@ namespace Debugger.AddIn.Service.Dap
 		void End(bool terminate)
 		{
 			Interlocked.Exchange(ref remoteConnected, 0);
-			cancellationTokenSource?.Cancel();
+			try {
+				cancellationTokenSource?.Cancel();
+			} catch (ObjectDisposedException) {
+				// The connection was lost at the same moment, and CleanupSession runs on another thread.
+			}
 			try {
 				client?.SendRequestAsync("disconnect", new JsonObject { ["terminateDebuggee"] = remoteAdapter == null && terminate }).Wait(1000);
 			} catch {
