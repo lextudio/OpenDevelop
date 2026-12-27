@@ -93,6 +93,12 @@ public sealed class EventHandlerTests
 
 		var lines = (await TextsAsync(client, timeout.Token)).Designer.Split('\n').Select(line => line.Trim().Replace("this.", "").Replace("Me.", "")).ToList();
 		int Line(string text) => lines.FindIndex(line => line.Contains(text, StringComparison.Ordinal));
+		if (vb) {
+			// These stand in the user's code.
+			Assert.DoesNotContain("AddHandler", (await TextsAsync(client, timeout.Token)).Designer);
+			Assert.Contains("e As System.EventArgs) Handles button1.Click, button2.Click, MyBase.Load, button1.Enter\n", (await TextsAsync(client, timeout.Token)).Code);
+			return;
+		}
 		var order = new[] { "button1.Size", "button1.Click", "button1.Enter", "Controls.Add(button1", "button2 = ", "button2.Size", "button2.Click", "Controls.Add(button2", "Load", "button2.ResumeLayout" }.Select(Line).ToList();
 		Assert.True(order[0] >= 0 && order.SequenceEqual(order.Distinct().Order()), String.Join(", ", order) + "\n" + String.Join("\n", lines));
 	}
@@ -125,6 +131,42 @@ public sealed class EventHandlerTests
 		Assert.Contains("Private Sub Other(sender As Object, e As System.EventArgs)" + Environment.NewLine, texts.Code.ReplaceLineEndings());
 	}
 
+	/// <summary>As in Visual Studio. The SDK refuses AddHandler in InitializeComponent (WFO3012).</summary>
+	[Fact]
+	public async Task ANewHandler_OfVisualBasic_HasAHandlesClauseAndCompiles()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(true, hookup: "Me.Stop = New System.Windows.Forms.Button()\nMe.split = New System.Windows.Forms.SplitContainer()\nMe.Controls.Add(Me.Stop)\nMe.Controls.Add(Me.split)\nMe.plain = New System.Windows.Forms.Button()\nMe.Controls.Add(Me.plain)");
+		snapshot.Files[1].Text = snapshot.Files[1].Text.Replace("End Class", "Friend WithEvents [Stop] As System.Windows.Forms.Button\nFriend WithEvents split As System.Windows.Forms.SplitContainer\nFriend plain As System.Windows.Forms.Button\nEnd Class");
+		var before = snapshot.Files[1].Text;
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		foreach (var element in new[] { "button1", "Form1", "Stop", "split.Panel1" })
+			Assert.True((await client.ActivateDefaultEventAsync(1, element, timeout.Token)).Accepted);
+		var state = await client.SetEventAsync(1, "button2", "Click", "button1_Click", timeout.Token);
+		Assert.Equal(("button1_Click", "Form1_Load", "Stop_Click"), (Handler(state, "button2", "Click"), Handler(state, "Form1", "Load"), Handler(state, "Stop", "Click")));
+		var texts = await TextsAsync(client, timeout.Token);
+		Assert.Contains("Handles button1.Click, button2.Click", texts.Code);
+		Assert.Contains("Handles MyBase.Load", texts.Code);
+		Assert.Contains("Handles [Stop].Click", texts.Code);
+		Assert.Contains("Handles split.Panel1.", texts.Code);
+		Assert.Equal(before, texts.Designer);
+
+		// A field that can stand in no such clause.
+		await client.ActivateDefaultEventAsync(1, "plain", timeout.Token);
+		texts = await TextsAsync(client, timeout.Token);
+		Assert.Equal(1, Count(texts.Designer, "AddHandler"));
+		Assert.Contains("Sub plain_Click(", texts.Code);
+
+		var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+			.Append(Path.Combine(Path.GetDirectoryName(FormsDesignerHostClientTests.HostDll())!, "System.Windows.Forms.dll"))
+			.Where(File.Exists).DistinctBy(Path.GetFileName).Select(file => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(file));
+		var errors = Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilation.Create("Handlers", new[] { texts.Code, texts.Designer }
+				.Select(text => Microsoft.CodeAnalysis.VisualBasic.VisualBasicSyntaxTree.ParseText(text)), references,
+				new(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary))
+			.GetDiagnostics().Where(item => item.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).ToArray();
+		Assert.True(errors.Length == 0, string.Join("\n", errors.Take(10)) + "\n" + texts.Code + texts.Designer);
+	}
+
 	[Fact]
 	public async Task ADeletedControl_LeavesTheHandlesClauses()
 	{
@@ -146,7 +188,7 @@ public sealed class EventHandlerTests
 		await client.ActivateDefaultEventAsync(1, "button1", timeout.Token);
 		var text = (await TextsAsync(client, timeout.Token)).Designer;
 		Assert.Equal(1, Count(text, vb ? "Sub button1_Click(" : "void button1_Click("));
-		Assert.Equal(1, Count(text, vb ? "AddHandler" : ".Click +="));
+		Assert.Equal(1, Count(text, vb ? "Handles button1.Click" : ".Click +="));
 		Assert.Contains(constructor, text);
 	}
 

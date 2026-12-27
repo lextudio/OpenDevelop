@@ -4636,15 +4636,13 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains(eventBound.Components.Single(item => item.Name == "button1").Events,
 			item => item.Name == "Click" && item.Handler == "button1_Click");
 		var eventFiles = await client.FlushAsync(7, timeout.Token);
-		Assert.Contains("AddHandler button1.Click, AddressOf button1_Click",
-			DesignerText(eventFiles), StringComparison.Ordinal);
-		Assert.Contains("Private Sub button1_Click(sender As Object, e As System.EventArgs)",
+		Assert.DoesNotContain("AddHandler", DesignerText(eventFiles), StringComparison.Ordinal);
+		Assert.Contains("Private Sub button1_Click(sender As Object, e As System.EventArgs) Handles button1.Click",
 			eventFiles.Files.Single(item => item.Kind == "Source").Text, StringComparison.Ordinal);
 		var eventCleared = await client.SetEventAsync(7, "button1", "Click", "", timeout.Token);
 		Assert.Contains(eventCleared.Components.Single(item => item.Name == "button1").Events,
 			item => item.Name == "Click" && item.Handler == "");
-		Assert.DoesNotContain("AddHandler button1.Click",
-			DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
+		Assert.DoesNotContain((await client.FlushAsync(7, timeout.Token)).Files, file => file.Text.Contains("button1.Click", StringComparison.Ordinal));
 
 		var added = await client.AddElementAsync(7, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.Label" }, "label1", 30, 70, cancellationToken: timeout.Token);
 		Assert.Contains(added.Components, component => component.Name == "label1"

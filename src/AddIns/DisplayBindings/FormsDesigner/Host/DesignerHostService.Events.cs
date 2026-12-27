@@ -12,7 +12,8 @@ namespace ICSharpCode.FormsDesigner.Host;
 
 /// <summary>
 /// The handlers of events in the form's source: "+=" and AddHandler in InitializeComponent, also in the forms of older Visual Studio
-/// versions, and the Handles clauses of Visual Basic, which are in the code that the user writes.
+/// versions, and the Handles clauses of Visual Basic, which are in the code that the user writes. A new handler of Visual Basic gets such a
+/// clause, as in Visual Studio: the SDK refuses AddHandler in InitializeComponent (WFO3012).
 /// </summary>
 sealed partial class DesignerHostService
 {
@@ -161,6 +162,30 @@ sealed partial class DesignerHostService
 		return null;
 	}
 
+	/// <summary>The entry of an event in a Handles clause, or null when it can have none: only fields with WithEvents can.</summary>
+	string? HandlesEntry(string elementId, EventDescriptor descriptor, bool isRootComponent)
+	{
+		if (isRootComponent) return "MyBase." + descriptor.Name;
+		// "SplitContainer1.Panel1.Paint" is the longest that the language has.
+		var names = elementId.Split('.');
+		if (names.Length > 2) return null;
+		var field = CodeFiles().SelectMany(file => FormClassesVisualBasic(file.Text)).SelectMany(type => type.Members).OfType<VbSyntax.FieldDeclarationSyntax>()
+			.FirstOrDefault(item => item.Declarators.SelectMany(declarator => declarator.Names).Any(name => name.Identifier.ValueText.Equals(names[0], NameComparison)));
+		if (field == null ? !IsInheritedWithEvents(names[0]) : !field.Modifiers.Any(modifier => modifier.IsKind(Vb.SyntaxKind.WithEventsKeyword))) return null;
+		if (Vb.SyntaxFacts.GetKeywordKind(names[0]) != Vb.SyntaxKind.None) names[0] = "[" + names[0] + "]";
+		return String.Join(".", names) + "." + descriptor.Name;
+	}
+
+	/// <summary>Whether a base form, in Visual Basic too, has the field: the compiler makes a property of it, and names that at the field behind.</summary>
+	bool IsInheritedWithEvents(string name)
+	{
+		for (var type = GetHost().RootComponent.GetType(); type != null && type.Assembly != typeof(System.Windows.Forms.Form).Assembly; type = type.BaseType)
+			if (type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Any(field => name.Equals(
+				field.GetCustomAttribute<System.Runtime.CompilerServices.AccessedThroughPropertyAttribute>()?.PropertyName, NameComparison)))
+				return true;
+		return false;
+	}
+
 	/// <returns>The entry for the Handles clause of a method that must be made for the event, or null.</returns>
 	string? RewriteEventVisualBasic(string elementId, EventDescriptor descriptor, string handlerName)
 	{
@@ -177,7 +202,8 @@ sealed partial class DesignerHostService
 			if (handled.Method.Identifier.ValueText.Equals(handlerName, NameComparison)) return null;
 			RemoveHandledEvent(handled);
 			if (String.IsNullOrEmpty(handlerName)) return null;
-			var entry = handled.Item.ToString();
+		}
+		if (existing == null && !String.IsNullOrEmpty(handlerName) && (handled?.Item.ToString() ?? HandlesEntry(elementId, descriptor, isRootComponent)) is { } entry) {
 			if (FindMethodVisualBasic(handlerName) is var (file, method)) {
 				file.Text = file.Text.Insert(method.Span.End, (method.HandlesClause == null ? " Handles " : ", ") + entry);
 				return null;
