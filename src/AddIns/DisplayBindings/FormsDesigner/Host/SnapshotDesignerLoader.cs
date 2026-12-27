@@ -222,6 +222,11 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				&& AddToTableLayout(ResolveCollection(memberAdd.Expression),
 					invocationAdd.ArgumentList.Arguments.Select(argument => Evaluate(argument.Expression)).ToArray()))
 				return;
+			if (memberAdd.Name.Identifier.ValueText == "Add" && invocationAdd.ArgumentList.Arguments is [var item, var check]
+				&& ResolveCollection(memberAdd.Expression) is CheckedListBox.ObjectCollection items) {
+				AddChecked(items, Evaluate(item.Expression), Evaluate(check.Expression));
+				return;
+			}
 			var added = memberAdd.Name.Identifier.ValueText == "AddRange" ? ComponentNames.AddRangeElements(invocationAdd) : [invocationAdd.ArgumentList.Arguments[0].Expression];
 			AddToCollection(ResolveCollection(memberAdd.Expression), added.Select(element => Evaluate((ExpressionSyntax)element)));
 		}
@@ -299,6 +304,11 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				&& AddToTableLayout(ResolveCollectionVisualBasic(member.Expression),
 					Enumerable.Range(0, 3).Select(index => EvaluateVisualBasic(VbArgument(invocation, index))).ToArray()))
 				return;
+			if (member.Name.Identifier.ValueText == "Add" && invocation.ArgumentList?.Arguments.Count == 2
+				&& ResolveCollectionVisualBasic(member.Expression) is CheckedListBox.ObjectCollection items) {
+				AddChecked(items, EvaluateVisualBasic(VbArgument(invocation, 0)), EvaluateVisualBasic(VbArgument(invocation, 1)));
+				return;
+			}
 			if (member.Name.Identifier.ValueText == "Add" || member.Name.Identifier.ValueText == "AddRange") {
 				var added = member.Name.Identifier.ValueText == "AddRange" ? ComponentNames.AddRangeElements(invocation) : [VbArgument(invocation, 0)];
 				AddToCollection(ResolveCollectionVisualBasic(member.Expression), added.Select(element => EvaluateVisualBasic((VbSyntax.ExpressionSyntax)element)));
@@ -317,6 +327,13 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	static readonly HashSet<string> TableLayoutPlacementMethods = new(StringComparer.Ordinal) {
 		"SetColumn", "SetRow", "SetCellPosition", "SetColumnSpan", "SetRowSpan"
 	};
+
+	/// <summary><c>checkedListBox.Items.Add(item, true)</c>, also with a CheckState.</summary>
+	static void AddChecked(CheckedListBox.ObjectCollection items, object? item, object? check)
+	{
+		if (item != null)
+			items.Add(item, check switch { CheckState state => state, true => CheckState.Checked, _ => CheckState.Unchecked });
+	}
 
 	/// <summary><c>table.Controls.Add(control, column, row)</c>: the TableLayoutPanel overload the
 	/// WinForms code generator writes for a placed child. Adding through the single-argument Add
