@@ -10,7 +10,7 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 
 | Part | Upstream | Our fork, branch | Based on | Ahead / behind | Used by OpenDevelop as |
 |---|---|---|---|---|---|
-| Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 71 / 0 | `LeXtudio.SharpDbg.*` packages |
+| Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 73 / 0 | `LeXtudio.SharpDbg.*` packages |
 | Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 52 / 0 | `ICSharpCode.AvalonEdit*.OpenAvalon` 6.3.1.136 |
 | Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | 77f7bd551, 2026-12-12 | 9 / 0 | `Dirkster.AvalonDock*` 5.2.0-opendevelop.1 |
 | WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 27ac08073, 2026-12-25 (dotnet/wpf: not measured since) | 438 / 0 | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
