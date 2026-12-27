@@ -1709,6 +1709,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				return;
 			}
 			try {
+				string program = processStartInfo.FileName;
 				var start = CreateStartWithoutDebuggingInfo(processStartInfo);
 				if (!start.UseShellExecute && SD.GetService<IProgramProcessStarter>() is { } starter) {
 					StartupRun.Track(starter.Start(CreateProgramStart(start)));
@@ -1718,6 +1719,9 @@ namespace ICSharpCode.SharpDevelop.Services
 					opener.OpenLink(start.FileName);
 					return;
 				}
+				// A test has nobody to press the key.
+				if (OperatingSystem.IsWindows() && !TestMode.IsActive && !start.UseShellExecute && !start.CreateNoWindow && IsConsoleProgram(program))
+					start = KeepConsoleOpen(start);
 				LastProcessStartedWithoutDebugging = Process.Start(start);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
@@ -1731,6 +1735,31 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// Null when a registered <see cref="IProgramProcessStarter"/> started it.
 		/// </summary>
 		public Process LastProcessStartedWithoutDebugging { get; private set; }
+
+		/// <summary>
+		/// The same start in the Windows command prompt, which waits for a key before its window closes, as in Visual Studio.
+		/// Program and arguments come from variables that are expanded only after the command line was read, so that
+		/// characters such as &amp; and % in them mean nothing to the command prompt.
+		/// </summary>
+		public static ProcessStartInfo KeepConsoleOpen(ProcessStartInfo start)
+		{
+			// The command prompt cannot stay in a network folder: the program would run in another one.
+			string folder = string.IsNullOrEmpty(start.WorkingDirectory) ? Environment.CurrentDirectory : start.WorkingDirectory;
+			if (folder.StartsWith(@"\\", StringComparison.Ordinal))
+				return start;
+			string arguments = start.ArgumentList.Count > 0 ? ProcessRunner.ArgumentArrayToCommandLine(start.ArgumentList.ToArray()) : start.Arguments;
+			var result = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe")) {
+				Arguments = "/d /v:on /s /c \"\"!OD_PROGRAM!\"" + (string.IsNullOrEmpty(arguments) ? "" : " !OD_ARGUMENTS!") + " & echo. & pause\"",
+				WorkingDirectory = start.WorkingDirectory,
+				UseShellExecute = false
+			};
+			result.Environment.Clear();
+			foreach (var pair in start.Environment)
+				result.Environment[pair.Key] = pair.Value;
+			result.Environment["OD_PROGRAM"] = start.FileName;
+			result.Environment["OD_ARGUMENTS"] = arguments;
+			return result;
+		}
 
 		/// <summary>The same start for a registered <see cref="IProgramProcessStarter"/>; nothing is redirected, the program's output is its own.</summary>
 		public static ProgramProcessStart CreateProgramStart(ProcessStartInfo start)

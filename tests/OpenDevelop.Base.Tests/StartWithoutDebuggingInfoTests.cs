@@ -116,6 +116,22 @@ public sealed class StartWithoutDebuggingInfoTests : IDisposable
 		Assert.True(result.UseShellExecute, "a URL opens in the browser through the shell");
 	}
 
+	[Fact]
+	public void ConsoleWindow_WaitsForAKey_AndTheProgramGetsItsOwnStart()
+	{
+		var psi = new ProcessStartInfo(Path.Combine(_directory, "A & 100%.exe")) { WorkingDirectory = _directory, ArgumentList = { "a b", "x&y" } };
+		psi.Environment["OD_PROFILE"] = "value";
+		var start = WindowsDebugger.KeepConsoleOpen(psi);
+		Assert.EndsWith("cmd.exe", start.FileName);
+		Assert.Equal("/d /v:on /s /c \"\"!OD_PROGRAM!\" !OD_ARGUMENTS! & echo. & pause\"", start.Arguments);
+		Assert.Equal((psi.FileName, "\"a b\" x&y", "value", _directory),
+			(start.Environment["OD_PROGRAM"], start.Environment["OD_ARGUMENTS"], start.Environment["OD_PROFILE"], start.WorkingDirectory));
+		Assert.EndsWith("\"\"!OD_PROGRAM!\" & echo. & pause\"", WindowsDebugger.KeepConsoleOpen(new ProcessStartInfo(psi.FileName)).Arguments);
+
+		var network = new ProcessStartInfo(psi.FileName) { WorkingDirectory = @"\\server\share" };
+		Assert.Same(network, WindowsDebugger.KeepConsoleOpen(network));
+	}
+
 	/// <summary>Where the IDE starts no processes, a registered starter gets the same program, arguments and environment.</summary>
 	[Fact]
 	public void AStarter_GetsTheSameStart()
