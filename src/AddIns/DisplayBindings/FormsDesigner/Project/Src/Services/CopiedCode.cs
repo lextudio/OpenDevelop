@@ -21,6 +21,30 @@ namespace ICSharpCode.FormsDesigner.Services
 			var shortType = type[(type.LastIndexOf('.') + 1)..];
 			return (visualBasic ? char.ToUpperInvariant(shortType[0]) : char.ToLowerInvariant(shortType[0])) + shortType[1..];
 		}
+
+		/// <summary>The name of a menu or tool bar item after its text, as in Visual Studio: "&amp;Save As..." is saveAsToolStripMenuItem. A
+		/// number follows only when the name is in use. Without a letter in the text, as for the separator "-", it is null.</summary>
+		internal static string? FromText(string text, string type, bool visualBasic, ISet<string> used)
+		{
+			var stem = "";
+			var startsWord = false;
+			foreach (var character in text) {
+				if (char.IsWhiteSpace(character)) startsWord = true;
+				else {
+					// No name starts with a digit.
+					if (char.IsLetter(character) || char.IsDigit(character) && stem.Length > 0)
+						stem += stem.Length == 0 && !visualBasic ? char.ToLowerInvariant(character)
+							: stem.Length == 0 || startsWord ? char.ToUpperInvariant(character) : character;
+					startsWord = false;
+				}
+			}
+			if (stem.Length == 0) return null;
+			var baseName = stem + type[(type.LastIndexOf('.') + 1)..];
+			var name = baseName;
+			for (var index = 1; used.Contains(name); index++)
+				name = baseName + index;
+			return name;
+		}
 	}
 
 	/// <summary>An expression of the designer file in no particular language: what designers write, and nothing else.</summary>

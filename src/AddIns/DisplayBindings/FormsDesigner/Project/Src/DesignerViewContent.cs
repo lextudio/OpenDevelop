@@ -2378,7 +2378,8 @@ namespace ICSharpCode.FormsDesigner
 		void RemoteToolStripTypeHereCommitted(object sender, RemoteToolStripTypeHereEventArgs e)
 			=> ReportRemoteErrors(ExecuteRemoteEditAsync(async () => {
 				var client = remoteClient;
-				var newItemId = NextRemoteComponentName(e.ItemTypeName);
+				var newItemId = NewComponentName.FromText(e.Text ?? "", e.ItemTypeName, IsVisualBasicForm, UsedRemoteNames(RemoteDesignerState))
+					?? NextRemoteComponentName(e.ItemTypeName);
 				await client.AddToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.ItemTypeName, e.ParentItemId,
 					newItemId, System.Threading.CancellationToken.None);
 				return await client.SetPropertyAsync(remoteDocumentVersion, newItemId, "Text", e.Text,
