@@ -85,8 +85,33 @@ public sealed class CopiedComponentsTests
 	public void NewNamesAreFree()
 	{
 		var copied = CopiedComponents.Take(state, ["box", "other"]);
-		var names = copied.NewNames(["button1", "panel1"]);
-		Assert.Equal(["button2", "panel2", "label1", "button3"], copied.Items.Select(item => names[item.Name]));
+		var own = copied.Items.Select(item => item.Name).ToList();
+		var names = copied.NewNames(["button1", "panel1", .. own]);
+		Assert.Equal(["button2", "panel2", "label1", "button3"], own.Select(name => names[name]));
+	}
+
+	[Fact]
+	public void AFreeNameIsKept()
+	{
+		// In the order of z the last control of a form is the first. No new name takes that of another copied component.
+		var form = new DesignerSessionState {
+			Components = [Component("button3", "Button", "Form1"), Component("button2", "Button", "Form1"), Component("openItem", "ToolStripMenuItem", "Form1"),
+				Component("button1", "Button", "Form1"), Component("Class", "Button", "Form1")],
+			Tree = Node("Form1", Node("button3"), Node("button2"), Node("openItem"), Node("button1"), Node("Class"))
+		};
+		var copied = CopiedComponents.Take(form, form.Components.Select(component => component.Name));
+		Assert.Equal(["button3", "button2", "openItem", "button1", "button4"], Names("Form2"));
+		Assert.Equal(["button4", "button2", "openItem", "button1", "button5"], Names("Form2", "button3"));
+
+		string[] Names(params string[] taken) => copied.Items.Select(item => copied.NewNames(taken)[item.Name]).ToArray();
+	}
+
+	[Fact]
+	public void InVisualBasic_ANameWithOtherCaseIsTaken()
+	{
+		var copied = CopiedComponents.Take(new() { Components = [Component("saveButton", "Button", "Form1")] }, ["saveButton"]);
+		Assert.Equal("button1", copied.NewNames(new System.Collections.Generic.HashSet<string>(["SaveButton"], System.StringComparer.OrdinalIgnoreCase))["saveButton"]);
+		Assert.Equal("saveButton", copied.NewNames(["SaveButton"])["saveButton"]);
 	}
 
 	[Fact]
@@ -97,7 +122,9 @@ public sealed class CopiedComponentsTests
 			Tree = Node("Form1", Node("split", Node("split.Panel1", Node("inner"))))
 		};
 		var copied = CopiedComponents.Take(split, ["split"]);
-		var names = copied.NewNames(["splitContainer1"]);
-		Assert.Equal(["splitContainer2", "splitContainer2.Panel1", "button1"], copied.Items.Select(item => names[item.Name]));
+		var names = copied.NewNames(["splitContainer1", "split"]);
+		Assert.Equal(["splitContainer2", "splitContainer2.Panel1", "inner"], copied.Items.Select(item => names[item.Name]));
+		names = copied.NewNames([]);
+		Assert.Equal(["split", "split.Panel1", "inner"], copied.Items.Select(item => names[item.Name]));
 	}
 }

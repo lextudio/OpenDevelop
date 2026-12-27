@@ -93,4 +93,16 @@ public sealed class PastePlaceTests
 		Assert.Equal((-440, -40), PastePlace.Offset(state, [button with { X = 450, Y = 50 }, button with { X = 500, Y = 100 }], "group1"));
 		Assert.Equal((-20, -30), PastePlace.Offset(state, [button with { Width = 300, Height = 300 }], "group1"));
 	}
+
+	[Fact]
+	public void ATabIndexIsKeptWhenItIsFree_ElseTheNextOnesFollow()
+	{
+		static DesignerPropertyInfo[] Index(int index) => [new() { Name = "TabIndex", TypeName = "System.Int32", Value = index.ToString(), ShouldSerialize = true }];
+		static DesignerComponentInfo Button(string name, int index) => new() { Name = name, Type = "System.Windows.Forms.Button", Parent = "Form1", IsControl = true, Properties = [.. Index(index)] };
+		// The container has given the copies numbers of its own, which do not count.
+		var form = new DesignerSessionState { Components = [Button("a", 0), Button("b", 1), Button("copyB", 2), Button("copyA", 3), Button("copyC", 7)] };
+		static (CopiedComponent, string) Copy(string name, int index) => (new CopiedComponent(name, "System.Windows.Forms.Button", "Form1", 0, 0, 10, 10, true, [new CopiedProperty("TabIndex", index.ToString())]), name);
+
+		Assert.Equal([("copyA", "2"), ("copyB", "3"), ("copyC", "9")], PastePlace.TabIndexes(form, [Copy("copyB", 1), Copy("copyA", 0), Copy("copyC", 9)]));
+	}
 }

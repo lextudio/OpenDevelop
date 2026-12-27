@@ -3231,10 +3231,12 @@ namespace ICSharpCode.FormsDesigner
 					if (item.Properties.All(property => property.Name != "Text") && latest.Components.First(component => component.Name == name)
 						.Properties.Any(property => property.Name == "Text" && property.Value == name))
 						latest = Accepted(await client.ResetPropertyAsync(remoteDocumentVersion, name, "Text", System.Threading.CancellationToken.None));
-					foreach (var property in item.Properties.Where(property => CopiedComponents.DataOrder(property.Name) == null))
+					foreach (var property in item.Properties.Where(property => CopiedComponents.DataOrder(property.Name) == null && !(isTop && property.Name == "TabIndex")))
 						await SetAsync(name, property.Name, property.Value);
 				}
 				if (added.Count == 0) throw firstError ?? new FormsDesignerLoadException("There is nothing to paste.");
+				foreach (var (name, tabIndex) in PastePlace.TabIndexes(latest, copied.Items.Where(item => added.Contains(item.Name) && !copies.Contains(item.Parent)).Select(item => (item, names[item.Name])).ToList()))
+					await SetAsync(name, "TabIndex", tabIndex);
 				// In front of the originals, the first one last, so that the copies keep their order, those in a copied container too.
 				foreach (var item in copied.Items.Where(item => added.Contains(item.Name) && PastePlace.ComesInFront(latest, names[item.Name])).Reverse().ToList())
 					latest = Accepted(await client.SetZOrderAsync(remoteDocumentVersion, names[item.Name], true, System.Threading.CancellationToken.None));

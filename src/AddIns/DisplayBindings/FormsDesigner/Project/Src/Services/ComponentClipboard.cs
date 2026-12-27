@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Microsoft.CodeAnalysis.CSharp;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
@@ -185,13 +186,18 @@ namespace ICSharpCode.FormsDesigner.Services
 			}
 		}
 
-		/// <summary>A new name for each copied component, by its type as the Toolbox does it.</summary>
+		/// <summary>The name of each copied component on the form that takes it: its own when that is free there, so that code written for it
+		/// still fits, else a new one by its type as the Toolbox does it.</summary>
 		public IReadOnlyDictionary<string, string> NewNames(IEnumerable<string> taken)
 		{
 			// Names that differ only in case are the same in Visual Basic; its set of names says so.
 			var used = new HashSet<string>(taken, (taken as HashSet<string>)?.Comparer ?? StringComparer.Ordinal);
 			var names = new Dictionary<string, string>(StringComparer.Ordinal);
+			// Before any new name is made, which could be that of a component further on.
+			foreach (var item in Items)
+				if (IsName(item.Name) && used.Add(item.Name)) names[item.Name] = item.Name;
 			foreach (var item in Items) {
+				if (names.ContainsKey(item.Name)) continue;
 				// The panel of a SplitContainer keeps its name in the container, which came before it.
 				var dot = item.Name.LastIndexOf('.');
 				if (dot > 0 && names.TryGetValue(item.Name[..dot], out var owner)) {
@@ -205,6 +211,11 @@ namespace ICSharpCode.FormsDesigner.Services
 				names[item.Name] = prefix + suffix;
 			}
 			return names;
+
+			// The text on the clipboard can come from anywhere, and the form may be of the other language.
+			static bool IsName(string name) => SyntaxFacts.IsValidIdentifier(name) && SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None
+				&& Microsoft.CodeAnalysis.VisualBasic.SyntaxFacts.IsValidIdentifier(name)
+				&& Microsoft.CodeAnalysis.VisualBasic.SyntaxFacts.GetKeywordKind(name) == Microsoft.CodeAnalysis.VisualBasic.SyntaxKind.None;
 		}
 
 		/// <summary>The place in a TableLayoutPanel, which is an argument of Controls.Add and so never a property to serialize.</summary>

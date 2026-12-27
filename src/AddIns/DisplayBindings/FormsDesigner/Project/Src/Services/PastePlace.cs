@@ -50,6 +50,29 @@ namespace ICSharpCode.FormsDesigner.Services
 				&& state.Components.FirstOrDefault(component => component.Name == parent)?.Type
 					is not (null or "System.Windows.Forms.FlowLayoutPanel" or "System.Windows.Forms.TableLayoutPanel" or "System.Windows.Forms.TabControl");
 
+		/// <summary>The place in the tab order of the components pasted beside others: their own one when it is free in their container, else
+		/// the next, in the order that they had.</summary>
+		/// <param name="pasted">The copies with the names that they have in <paramref name="state"/>.</param>
+		public static IReadOnlyList<(string Name, string TabIndex)> TabIndexes(DesignerSessionState state, IReadOnlyList<(CopiedComponent Item, string Name)> pasted)
+		{
+			var names = pasted.Select(one => one.Name).ToHashSet(StringComparer.Ordinal);
+			var taken = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+			var result = new List<(string, string)>();
+			foreach (var (name, index) in pasted.Select(one => (one.Name, Index: Number(one.Item.Properties.FirstOrDefault(property => property.Name == "TabIndex")?.Value)))
+				.Where(one => one.Index >= 0).OrderBy(one => one.Index)) {
+				if (state.Components.FirstOrDefault(component => component.Name == name) is not { } component) continue;
+				if (!taken.TryGetValue(component.Parent, out var used))
+					taken[component.Parent] = used = state.Components.Where(other => other.Parent == component.Parent && !names.Contains(other.Name))
+						.Select(other => Number(other.Properties.FirstOrDefault(property => property.Name == "TabIndex")?.Value)).Where(number => number >= 0).ToHashSet();
+				var place = used.Contains(index) ? used.Max() + 1 : index;
+				used.Add(place);
+				result.Add((name, place.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+			}
+			return result;
+
+			static int Number(string? value) => int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) && number < int.MaxValue ? number : -1;
+		}
+
 		/// <summary>How far the copied controls move together: into the room of the container, and a little further while another control
 		/// has the same place.</summary>
 		public static (int X, int Y) Offset(DesignerSessionState state, IReadOnlyList<CopiedComponent> controls, string container)
