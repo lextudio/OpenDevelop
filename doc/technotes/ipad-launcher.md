@@ -166,12 +166,11 @@ A small WPF program shows its window about one second after its start, and draws
 
 - Only console programs, web servers and programs with WPF or Windows Forms run. The window of a program has no input method, so there is no Chinese or Japanese text
   to type, and no soft keyboard. There is no designer, no test run, and no language server but the one for XAML.
-- Git has no rebase, stash, tag, hooks, Git LFS and SSH.
+- Git has no rebase, hooks, Git LFS and SSH.
 - An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.
 - All forms of a program are in its one window of iPadOS. A form that is larger than the window is cut off, and has to be moved or maximized. The file
-  dialogs of Windows Forms answer Cancel at once. A `MessageBox` of Windows Forms is not in the middle of its form but at the lower right: OpenAvalon
-  12.0.0-preview.230 takes the form's device pixels for units of 96 DPI.
+  dialogs of Windows Forms answer Cancel at once.
 - The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.
