@@ -36,6 +36,9 @@
     <!-- The terminal's. Its assembly is the Terminal add-in's. -->
     <PackageReference Include="LibGhostty.Net" ExcludeAssets="all" GeneratePathProperty="true" />
     <AndroidNativeLibrary Include="$(PkgLibGhostty_Net)/runtimes/android-arm64/native/*.so" Abi="arm64-v8a" />
+    <!-- git's. Its assembly is a file beside the IDE's. -->
+    <PackageReference Include="LeXtudio.EmbeddedGit" ExcludeAssets="all" GeneratePathProperty="true" />
+    <AndroidNativeLibrary Include="$(PkgLeXtudio_EmbeddedGit)/runtimes/android-arm64/native/*.so" Abi="arm64-v8a" />
     <AndroidResource Include="StartTheme.xml" LogicalName="values/start_theme.xml" />
     <!-- The start's picture and the icon, made by make-start-logo.ps1. -->
     <AndroidResource Include="obj/start-logo/**/*.xml" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />

@@ -19,14 +19,15 @@ public sealed class IdeLauncher
 		IdeFiles.ResolveFromIde();
 		foreach (string library in new[] { "libghostty-vt.so", "libmuxer-pty.so" })
 			IdeFiles.LinkToPackage("ide/AddIns/Misc/Terminal/" + library, library);
+		IdeFiles.LinkToPackage("git/git", "libdotnet.so");
 		if (IdeFiles.HasSdk) {
 			IdeFiles.LinkToPackage("dotnet/dotnet", "libdotnet.so");
 			foreach (string library in new[] { "libmscordbi.so", "libmscordaccore.so" })
 				IdeFiles.LinkToPackage("ide/AddIns/Debugger/" + library, library);
 			WorkerService.Start(typeof(BuildService), again: true); // It keeps what MSBuild has loaded.
 		}
-		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Action<string>, Application>>("Android.Ide.Starter", "Create")(
-			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram, StartWorker);
+		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Action<string>, Func<byte[], bool, byte[]?>, Application>>("Android.Ide.Starter", "Create")(
+			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram, StartWorker, Secrets.Convert);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// Android may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();

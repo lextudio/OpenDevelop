@@ -47,6 +47,13 @@ Android lets an application start only programs that were installed with its pac
   the process of `ProgramService` runs one program that was built (`dotnet Program.dll`), and that of `TestService` the tests
   of one project. Killing `dotnet` cancels the work. Only the build's process always runs. An idle one takes about 100 MB, so `dotnet` asks the IDE to start
   the others (`OD_BELL`, `Ide/WorkerBell.cs`), and they end with their work.
+- **`git`.** `files/app/git/git`, first on the PATH, is another link to `libdotnet.so`. Its work is done by a thread of the IDE's process
+  (`Ide/GitPrograms.cs`, `../Shared/Git/GitCommands.cs`) with libgit2 of the package `LeXtudio.EmbeddedGit`: <https://github.com/lextudio/embedded-git>
+  says what it can do. Commands run one after the other. It is not `Git.IsComplete`, so the Git Workbench and Git Changes only say that they need the
+  full git, and the commands of the Projects pad show git's own output, as in the web version. Commit asks for a message and takes all changes.
+  GitHub gets the token of the GitHub add-in's sign-in. Other servers are asked without one.
+- **Secrets**, such as that sign-in, are files in `files/config/secrets`, encrypted with a key that Android keeps (`Secrets.cs`, `Ide/SecretStore.cs`).
+  The IDE knows only `ISecretStore`, for which `SystemSecretStore` uses the stores of the other systems.
 - **Programs that were built.** Run Without Debugging shows them in the Terminal pad (`Ide/ProgramStarter.cs`); `dotnet Program.dll` in a terminal does
   the same. `Ide/ProgramHost.cs` loads the program into its process with the framework and the WPF of the package.
   - A console program reads straight from the terminal of the `dotnet` that waits for it, which the process finds through the socket
@@ -115,7 +122,8 @@ Android lets an application start only programs that were installed with its pac
   thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
   they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
 - A debugged WPF program that the user leaves while it is stopped, or whose main thread waits for another stopped thread, can still be ended by Android.
-- No Git, no F# projects, no other language servers, no other design hosts.
+- Git has no rebase, stash, tag, hooks, Git LFS and SSH. The GitHub App of the add-in may only read, so a push is refused; nothing else can sign in.
+- No F# projects, no other language servers, no other design hosts.
   `build.sh` leaves out the add-ins for them, and `hide-unsupported.ps1` the menu entries, pads, options (`hidden-entries.txt`) and templates that cannot
   work. What starts to work has to be taken out of these lists. Disassembly is hidden because its library does not exist for Android; Registers work.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
@@ -132,6 +140,8 @@ programs that are built, run and debugged. Nothing has been tried on a real tabl
 
 - **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs SharpDbg 1.0.0-lextudio.52106026992.1 or later,
   which is pinned.
+- **Git.** Checked: clone with submodules, also from the GitHub add-in's window, status, diff, commit, log, blame, fetch, stopping a clone. Not tried:
+  a sign-in at GitHub, and with it private repositories and a push.
 - **Unit tests.** Checked with xUnit.net v3 3.2.2 and MSTest 4.0.2. Not tried: NUnit, and tests that use WPF or Windows Forms.
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the

@@ -19,7 +19,8 @@ public static class Starter
 	/// <param name="showIde">Puts the IDE in front of a program's screen, if there is one.</param>
 	/// <param name="systemPicker">OpenAvalon's file dialogs: Android's picker, which gives a copy of a single document.</param>
 	/// <param name="startWorker">Starts the process with this name for its socket, unless it runs.</param>
-	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker, Func<bool> showIde, Action showProgram, Action closeProgram, Action<string> startWorker)
+	/// <param name="convertSecret">Encrypts (true) or decrypts with a key that Android keeps.</param>
+	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker, Func<bool> showIde, Action showProgram, Action closeProgram, Action<string> startWorker, Func<byte[], bool, byte[]?> convertSecret)
 	{
 		IdeStart.Log("starting");
 		string data = Path.GetDirectoryName(files)!, ide = Path.Combine(files, "ide"), home = Path.Combine(data, "home");
@@ -41,6 +42,7 @@ public static class Starter
 		Environment.SetEnvironmentVariable("OD_TEST_SOCKET", TestHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_BELL", WorkerBell.Listen(files, startWorker));
 		IdeStart.Prepare(ide, launcher);
+		Environment.SetEnvironmentVariable("OD_GIT_SOCKET", GitPrograms.Listen(files, Path.Combine(files, "git")));
 		PackageSignatures.Prepare(files);
 		DebugSession.Prepare(files);
 		ProgramScreen.Prepare(showIde, showProgram, closeProgram);
@@ -52,6 +54,7 @@ public static class Starter
 			var terminals = new TerminalStarter(Path.Combine(ide, "AddIns/Misc/Terminal"));
 			services.AddService(typeof(ITerminalProcessStarter), terminals);
 			services.AddService(typeof(IProgramProcessStarter), new ProgramStarter(terminals));
+			services.AddService(typeof(ISecretStore), new SecretStore(Path.Combine(data, "config", "secrets"), convertSecret));
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android"));
 		}, workbenchShown: () => {
 			ShowProgramsInTerminal();

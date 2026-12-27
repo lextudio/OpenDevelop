@@ -21,7 +21,7 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 | Tree control | icsharpcode/ILSpy `ILSpy/Controls/TreeView` | a copy in `src/Libraries/SharpTreeView` | b72999543^, 2026-05-23, the last WPF state | not followed, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 17 / 0 | `LibGhostty.Net` 1.2.0 |
-| Git of the web version | libgit2/libgit2 releases | none: a submodule of lextudio/embedded-git `master` | 22ebbe6b0, v1.9.8 | newest | `LeXtudio.EmbeddedGit` 0.1.0 |
+| Git of the web and Android versions | libgit2/libgit2 releases | none: a submodule of lextudio/embedded-git `master` | 22ebbe6b0, v1.9.8 | newest | `LeXtudio.EmbeddedGit` 0.1.0 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
 | Razor language server | dotnet/roslyn | lextudio/roslyn | 5.13.0 | not measured | `LeXtudio.Roslyn.LanguageServer.<rid>` 5.13.0-opendevelop.8 |
 | Visual Studio editor API | microsoft/vs-editor-api `main`, no commit since 2022 | lextudio/vs-editor-api `main` | 0209a13c5, 2022-08-31 | 11 / 0 | `Microsoft.VisualStudio.Text.*` 17.3.198.5 |

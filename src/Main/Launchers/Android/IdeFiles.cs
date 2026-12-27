@@ -40,6 +40,7 @@ static class IdeFiles
 	public static void LinkToPackage(string path, string library)
 	{
 		string link = Path.Combine(Folder, path);
+		Directory.CreateDirectory(Path.GetDirectoryName(link)!);
 		// Every installation has another folder for them.
 		File.Delete(link);
 		File.CreateSymbolicLink(link, Path.Combine(global::Android.App.Application.Context.ApplicationInfo!.NativeLibraryDir!, library));

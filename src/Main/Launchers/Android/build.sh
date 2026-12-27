@@ -33,17 +33,17 @@ build() {
 	"$dotnet" build "$@" -c Release -v:q -nologo "-clp:ErrorsOnly;NoSummary"
 }
 
-echo "The program that stands for dotnet"
+echo "The program that stands for dotnet and git"
 mkdir -p obj/native/arm64-v8a
 # 16384: devices with pages of 16 KB refuse anything smaller.
 "$clang" -O2 -s -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -o obj/native/arm64-v8a/libdotnet.so Native/dotnet.c
 
 echo "The IDE's files"
 # Chat and the Start Page are extensions with a process of their own, which the tablet cannot start. Chat, the managers of SDKs and devices,
-# Blueprint, C# Interactive, Git and GitHub run other programs, and the forms designer has a host that does not run here.
+# Blueprint and C# Interactive run other programs, and the forms designer has a host that does not run here.
 misc=AddIns/Misc/Chat,AddIns/Misc/StartPage,AddIns/Misc/AndroidSdkManager,AddIns/Misc/DeviceManager
 bindings=AddIns/BackendBindings/BlueprintBinding,AddIns/BackendBindings/CSharpBinding/Interactive
-others=AddIns/VersionControl,AddIns/DisplayBindings/FormsDesigner
+others=AddIns/DisplayBindings/FormsDesigner
 pwsh -NoProfile -NonInteractive "$launchers/Shared/stage-ide.ps1" "$ide_source" "$files/ide" -Without "$misc,$bindings,$others"
 built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
@@ -56,6 +56,7 @@ mkdir -p "$files/ide/$xaml"
 for library in LanguageServer Workspace Xaml; do cp "$ide_source/$xaml/WinUiXaml.$library.dll" "$files/ide/$xaml/"; done
 build Ide/OpenDevelop.Android.Ide.csproj "-p:IdeFolder=$files/ide/"
 cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
+cp Ide/bin/Release/net11.0/LeXtudio.EmbeddedGit.dll "$files/ide/"
 # The console of the programs that the user runs: the one of the web version, as Android's own has no colors, positions and keys.
 build "$launchers/Browser/Runtime/Console/System.Console.csproj"
 mkdir -p "$files/program"
