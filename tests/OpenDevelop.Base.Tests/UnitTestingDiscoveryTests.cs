@@ -45,6 +45,21 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Same(discovered, method.Node);
     }
 
+    [Fact]
+    public void ATheoryRunBeforeItsDiscovery_HasTheResultsOfItsRows()
+    {
+        static MtpTestNode Result(string type, string? method, string displayName) => MtpTestNode.FromJson(JsonSerializer.SerializeToElement(
+            new Dictionary<string, object?> { ["uid"] = "u", ["display-name"] = displayName, ["node-type"] = "action", ["execution-state"] = "passed",
+                ["location.type"] = method == null ? null : type, ["location.method"] = method }));
+        var approximate = CreateNode(string.Empty, "Tests.Outer.Sample");
+
+        Assert.True(MtpTestRunner.HasReportedCase(approximate, [Result("Tests.Outer+Sample", "Works(System.Int32)", "Tests.Outer+Sample.Works(x: 1)")]));
+        Assert.True(MtpTestRunner.HasReportedCase(approximate, [Result("", null, "Works(1.5)")]));
+        Assert.False(MtpTestRunner.HasReportedCase(approximate, [Result("Tests.Other", "Works", "Tests.Other.Works")]));
+        Assert.False(MtpTestRunner.HasReportedCase(approximate, []));
+        Assert.False(MtpTestRunner.HasReportedCase(CreateNode("real"), [Result("Tests.Sample", "Works", "other name")]));
+    }
+
     // The editor knows a method as "Type.Method()" in a file; the test host reports it with its namespace.
     [Fact]
     public void TestLens_FindsTheTestOfAMethod_InANamespace_AndByFile()

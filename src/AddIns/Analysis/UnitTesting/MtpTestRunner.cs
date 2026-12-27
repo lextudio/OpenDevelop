@@ -128,7 +128,7 @@ namespace ICSharpCode.UnitTesting
 				ReportTestNodeResult(targetFramework, node, output);
 			}
 
-			foreach (var method in testMethods.Where(method => !reportedNames.Contains(method.DisplayName))) {
+			foreach (var method in testMethods.Where(method => !reportedNames.Contains(method.DisplayName) && !HasReportedCase(method.Node, results))) {
 				const string message = "The MTP test host did not report a result for this selected test.";
 				output.WriteLine("{0} {1}", method.DisplayName, TestResultType.Failure);
 				output.WriteLine(message);
@@ -137,6 +137,17 @@ namespace ICSharpCode.UnitTesting
 					ResultType = TestResultType.Failure
 				}));
 			}
+		}
+
+		/// <summary>Whether a test that was selected before the discovery had finished has results. It is known by its method in the
+		/// source only, and the host reports each row of a [Theory], or a name of its own, instead of the method.</summary>
+		internal static bool HasReportedCase(MtpTestNode selected, IEnumerable<MtpTestNode> results)
+		{
+			if (!string.IsNullOrEmpty(selected.Uid) || selected.LocationMethodName is not string method)
+				return false;
+			return results.Where(IsFinalTestResultNode).Any(node => node.LocationType != null
+				? node.LocationMethodName == method && node.LocationType.Replace('+', '.') == selected.LocationType?.Replace('+', '.')
+				: node.DisplayName.Split('(')[0].Split('.')[^1] == method); // NUnit reports no location
 		}
 
 		static int CountAllMethodsForTargetFramework(IEnumerable<ITest> tests, string targetFramework)
