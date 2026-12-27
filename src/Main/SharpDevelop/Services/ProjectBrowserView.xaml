@@ -51,9 +51,10 @@
                                 <Setter.Value><DataTemplate><controls:InPlaceNameEditor /></DataTemplate></Setter.Value>
                             </Setter>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Edit}" Value="{x:Null}">
+                                <!-- Not a binding to Edit: the DataContext of a ContentPresenter is its content. -->
+                                <Trigger Property="Content" Value="{x:Null}">
                                     <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
+                                </Trigger>
                             </Style.Triggers>
                         </Style>
                     </ContentPresenter.Style>
