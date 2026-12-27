@@ -416,8 +416,10 @@ public sealed class ImageDrawingTests
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
 		var frame = await OpenAsync(client, Control("NumericUpDown", "number", 10, 10, 120, 24, "ForeColor = System.Drawing.Color.Red")
 			+ Control("DomainUpDown", "words", 10, 50, 120, 24, "ForeColor = System.Drawing.Color.Red"), "", timeout.Token);
-		foreach (var name in new[] { "number", "words" })
-			Assert.True(frame.Dark(name) >= 16, $"{name}: {frame.Dark(name)}");
+		foreach (var name in new[] { "number", "words" }) {
+			frame.AssertArrow(name, up: true);
+			frame.AssertArrow(name, up: false);
+		}
 	}
 
 	[Theory, InlineData("ListBox"), InlineData("CheckedListBox")]
@@ -515,6 +517,28 @@ public sealed class ImageDrawingTests
 					if (Pixels[at] < 90 && Pixels[at + 1] < 90 && Pixels[at + 2] < 90) count++;
 				}
 			return count;
+		}
+
+		/// <summary>An arrow, darker than the face around it, is in the middle of the upper or the lower button at the right of a
+		/// NumericUpDown or DomainUpDown: its lines get wider from the tip on.</summary>
+		public void AssertArrow(string name, bool up)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			var (right, half) = ((int)(box.SurfaceX + box.Width), (int)box.Height / 2);
+			var top = (int)box.SurfaceY + (up ? 0 : half);
+			// Without the edges of the button.
+			var columns = Enumerable.Range(right - 14, 11).ToArray();
+			int Light(int x, int y) => Enumerable.Range(0, 3).Max(part => Pixels[(y * Width + x) * 4 + part]);
+			var face = Light(columns[0], top + half / 2);
+			var lines = Enumerable.Range(top + 2, half - 5).Select(y => columns.Where(x => Light(x, y) < face * 3 / 4).ToArray()).ToArray();
+			var shape = $"{name}, {(up ? "up" : "down")}, face {face}: {string.Join(" | ", lines.Select(line => string.Join(" ", line.Select(x => x - right))))}";
+			var arrow = lines.SkipWhile(line => line.Length == 0).TakeWhile(line => line.Length > 0).ToArray();
+			Assert.True(arrow.Length >= 3 && arrow.Length == lines.Count(line => line.Length > 0), shape);
+			if (!up)
+				Array.Reverse(arrow);
+			Assert.True(arrow.Zip(arrow.Skip(1)).All(pair => pair.First.Length < pair.Second.Length), shape);
+			// The button is 16 pixels wide.
+			Assert.All(arrow, line => Assert.True(Math.Abs((line[0] + line[^1]) / 2.0 - (right - 8.5)) <= 1.5, shape));
 		}
 
 		/// <summary>The pixels in which two controls of one size are clearly different.</summary>
