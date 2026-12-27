@@ -453,7 +453,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			Assert.True(source.Contains("button1.Text = \"Save\";", StringComparison.Ordinal), source);
 			Assert.Matches(@"button1\.Font = new System\.Drawing\.Font\(""Arial"", 12F, .*(Bold|1)", source);
 			// The one that is on top stays on top.
-			Assert.InRange(source.IndexOf("panel1.Controls.Add(textBox1)", StringComparison.Ordinal), 0, source.IndexOf("panel1.Controls.Add(button1)", StringComparison.Ordinal));
+			Assert.Matches(@"(?s)panel1\.Controls\.Add\((this\.)?textBox1\).*panel1\.Controls\.Add\((this\.)?button1\)", source);
 		}
 
 		await app.InvokeAsync("od.forms-designer.select", "box");
