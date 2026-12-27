@@ -11,6 +11,8 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- Leaves the culture data out, which only a runtime that is linked again can do. -->
     <InvariantGlobalization Condition="'$(RunAOTCompilation)' == 'true'">true</InvariantGlobalization>
+    <!-- Roslyn asks for en-US, which then has the invariant culture's data. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <!-- Interpreted unless it is published with RunAOTCompilation, which needs trimming. -->
     <PublishTrimmed>$(RunAOTCompilation)</PublishTrimmed>
