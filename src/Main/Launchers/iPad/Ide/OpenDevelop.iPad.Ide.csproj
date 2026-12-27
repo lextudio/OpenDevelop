@@ -19,6 +19,9 @@
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll;$(IdeFolder)log4net.dll" Private="false" />
     <Reference Include="$(IdeFolder)AddIns/Debugger/SharpDbg.*.dll;$(IdeFolder)AddIns/Debugger/ICorDebugSharp.dll" Private="false" />
+    <!-- git; the application has the library itself. -->
+    <PackageReference Include="LeXtudio.EmbeddedGit" ExcludeAssets="runtime;native;build;buildTransitive" />
+    <Reference Include="$(IdeFolder)AddIns/VersionControl/GitHub/GitHubAddIn.dll" Private="false" />
   </ItemGroup>
   <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.ps1." />

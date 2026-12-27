@@ -120,7 +120,7 @@ Write-Host "The IDE's files"
 [void][IO.Directory]::CreateDirectory($files)
 $leftOut = @(
     # They start other programs, which the iPad does not do; Chat and the Start Page have a process of their own.
-    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/Misc/StartPage', 'AddIns/VersionControl'
+    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/Misc/StartPage'
     'AddIns/Analysis/UnitTesting', 'AddIns/BackendBindings/CSharpBinding/Interactive', 'bin/Tools'
     # The designers have a host process; forms and XAML open as text.
     'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/DesignerCanvas', 'AddIns/DisplayBindings/FormsDesigner', 'AddIns/DisplayBindings/WpfDesign'
@@ -264,6 +264,8 @@ foreach ($library in $windowLibraries.Where({ $_ -cne 'Microsoft.VisualBasic.dll
 if ([IO.Directory]::Exists("$files/licenses")) { [IO.Directory]::Delete("$files/licenses", $true) }
 Copy-Folder "$repository/legal" "$files/licenses"
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md') { Copy-Into "$repository/$file" "$files/licenses" }
+$gitVersion = "$(& $dotnet msbuild $project -getProperty:EmbeddedGitVersion "-p:TargetFramework=$framework")".Trim()
+Copy-Folder "$env:NUGET_PACKAGES/lextudio.embeddedgit/$gitVersion/THIRD-PARTY-NOTICES" "$files/licenses/git"
 Copy-Folder "$pack/" "$files/licenses/dotnet" { param($path) $path -cnotlike '*.TXT' }
 
 # iPadOS refuses an application that holds programs or libraries of macOS.

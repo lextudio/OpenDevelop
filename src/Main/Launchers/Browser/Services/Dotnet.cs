@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Text.Json.Nodes;
+using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -10,18 +11,45 @@ namespace OpenDevelop.Launchers.Browser;
 
 /// <summary>
 /// `dotnet` for an IDE that starts no other programs. The platform's part has <c>Here</c>, <c>Home</c>, <c>RunCommand</c>, <c>RunProgram</c>, <c>SendInput</c>,
-/// <c>SendDebugMessage</c> and <c>Kill</c>, and calls <see cref="Receive"/>.
+/// <c>SendDebugMessage</c> and <c>Kill</c>, and calls <see cref="Receive"/>. For git it has <c>GitFile</c>, an empty file that only shows the IDE that there is one.
 /// </summary>
 static partial class Dotnet
 {
 	const string DebugAdapter = "SharpDbg.Cli";
 	static readonly ConcurrentDictionary<int, DotnetRun> runs = [];
 
-	/// <summary>Nothing but a mark, where git is on other systems. Only a platform that has one also has <see cref="RunGit"/>.</summary>
-	const string GitFile = "/usr/bin/git";
 	public static bool HasGit => File.Exists(GitFile);
-	static partial void RunGit(DotnetRun run);
+	static partial void RunGit(DotnetRun run, string[] arguments);
 	static partial void KillGit(int id);
+
+	static void StartGit(DotnetRun run)
+	{
+		if (!run.IsForScreen && run.Arguments is [.., "commit"])
+			Application.Current.Dispatcher.BeginInvoke(() => AskForMessage(run));
+		else
+			RunGit(run, run.Arguments);
+	}
+
+	/// <summary>The command of the Projects pad, for which git opens an editor on other systems.</summary>
+	static void AskForMessage(DotnetRun run)
+	{
+		string? message = SD.MessageService.ShowInputBox("git commit --all", "The message for a commit of all changes in this repository:", "");
+		if (!string.IsNullOrWhiteSpace(message)) {
+			RunGit(run, [.. run.Arguments, "--all", "-m", message]);
+			return;
+		}
+		Receive(run.Id, RunMessage.Error, "Aborting commit due to empty commit message.\n");
+		Receive(run.Id, RunMessage.Exit, "1");
+	}
+
+	/// <summary>For the signs in the Projects pad.</summary>
+	static async Task<string> ReadGit(string folder, string[] arguments)
+	{
+		var run = new DotnetRun { IsGit = true, Folder = folder, Arguments = arguments, RedirectsOutput = true };
+		Start(run);
+		using var reader = new StreamReader(run.Output);
+		return await reader.ReadToEndAsync();
+	}
 
 	/// <summary>Throws <see cref="Win32Exception"/> for a program that does not run here.</summary>
 	public static void Start(DotnetRun run)
@@ -29,7 +57,7 @@ static partial class Dotnet
 		Console.WriteLine($"[dotnet] {run.Id} {(run.IsGit ? "git " : "")}{string.Join(' ', run.Arguments.Select(argument => argument.Length > 200 ? argument[..200] + "..." : argument))}");
 		runs[run.Id] = run;
 		if (run.IsGit)
-			RunGit(run);
+			StartGit(run);
 		else if (run.ProgramFile is { } file)
 			StartProgram(run, Path.GetFileNameWithoutExtension(file));
 		else

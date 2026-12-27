@@ -129,6 +129,13 @@ interpreted.
   run, and what it listens to is closed when it ends (`ProcessMembers.Listen`), because the port would stay in use.
 - **The terminal** has the web version's command line (`../Browser/Services`), as no shell can be started: `dotnet`, and commands for files. Its engine is
   LibGhostty, linked into the application as a static library by the package `LibGhostty.Net`.
+- **`git`** is libgit2 in the IDE's process, from the package `LeXtudio.EmbeddedGit`, linked like the terminal's engine: <https://github.com/lextudio/embedded-git> says
+  what it can do. `Ide/DeviceGit.cs` runs each command on a thread of its own, one after the other, for the terminal and for the add-ins; the part that the
+  web version has too is in `../Browser/Services/Dotnet.cs`. `Library/git/git`, first on the PATH, is an empty file that only shows the IDE that there is one.
+  It is not `Git.IsComplete`, so the Git Workbench and Git Changes only say that they need the full git, and the commands of the Projects pad show git's own
+  output. Commit asks for a message and takes all changes. The settings of a user are in `Documents/.gitconfig`.
+- **GitHub** gets the token of the GitHub add-in's sign-in, which the keychain keeps. On a tablet that is the sign-in of the GitHub App "OpenDevelop Mobile", which may
+  write to the repositories that the user has chosen for it; the app of a desktop only reads. Other servers are asked without a sign-in.
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
 - **Add-ins and entries that cannot work** are not in the bundle. `build.ps1` names the add-ins that are left out, with the reason; the menu entries, pads and
   settings of the others are in `../Shared/hidden-entries.txt`, which the web version uses too, and `iPad/hidden-entries.txt`. An entry that no longer
@@ -145,8 +152,8 @@ Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.230:
 | compiled ahead (`Frameworks`), the second runtime's code included (188) | 531 |
 | the libraries of the second runtime (`runtime`) | 66 |
 | the same assemblies as IL | 58 |
-| `ide` | 338 |
-| `dotnet` | 351 |
+| `ide` | 341 |
+| `dotnet` | 348 |
 
 The workbench is there 2.0 seconds after the launcher's first line, 2.6 at the first start after an installation. The first completion list takes 1 second,
 the next ones 0.3, a first build of a small console project 3 seconds. In XAML the first list needs about 10 seconds, because the server reads the
@@ -158,7 +165,8 @@ A small WPF program shows its window about one second after its start, and draws
 ## Limits
 
 - Only console programs, web servers and programs with WPF or Windows Forms run. The window of a program has no input method, so there is no Chinese or Japanese text
-  to type, and no soft keyboard. There is no Git, no designer, no test run, and no language server but the one for XAML.
+  to type, and no soft keyboard. There is no designer, no test run, and no language server but the one for XAML.
+- Git has no rebase, stash, tag, hooks, Git LFS and SSH.
 - An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.

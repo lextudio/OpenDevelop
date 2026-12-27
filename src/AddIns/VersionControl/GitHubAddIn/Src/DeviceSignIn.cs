@@ -9,22 +9,31 @@ using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.GitHubAddIn;
 
-/// <summary>The sign-in of a desktop: the user enters a code at GitHub, in the browser.</summary>
+/// <summary>The sign-in of a desktop and a tablet: the user enters a code at GitHub, in the browser.</summary>
 sealed class DeviceSignIn : IGitHubSignIn
 {
 	/// <summary>Of the GitHub App "OpenDevelop Desktop", which only reads: Git signs in by itself to push. Not a secret.</summary>
 	const string ClientId = "Iv23li6ipkEQTr3QhlMd";
+
+	/// <summary>Of the GitHub App "OpenDevelop Mobile", which may also write: a tablet's Git has no other sign-in.</summary>
+	const string MobileClientId = "Iv23lisk8V3NvmTpQxYp";
+
+	static readonly bool isMobile = OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
 
 	readonly DeviceFlow flow;
 	readonly TokenKeeper keeper;
 
 	public DeviceSignIn(HttpClient client)
 	{
-		flow = new DeviceFlow(client, ClientId, new Uri("https://github.com/"));
+		flow = new DeviceFlow(client, isMobile ? MobileClientId : ClientId, new Uri("https://github.com/"));
 		keeper = new TokenKeeper(SystemSecretStore.Current, flow);
 	}
 
 	public event EventHandler? Changed;
+
+	public bool ServesGit => isMobile;
+
+	public string AccessAddress => $"https://github.com/apps/{(isMobile ? "opendevelop-mobile" : "opendevelop-desktop")}/installations/new";
 
 	public Task<string?> GetTokenAsync(CancellationToken cancellationToken) => keeper.GetTokenAsync(cancellationToken);
 

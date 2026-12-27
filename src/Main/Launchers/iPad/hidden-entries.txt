@@ -14,6 +14,9 @@
 /SharpDevelop/Workbench/MainMenu/Debug AndroidDebugDevice
 /SharpDevelop/Workbench/MainMenu/Debug IosSimulator
 
+# git is a part of the application
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.GitAddIn.Settings ICSharpCode.Git.PathToGit
+
 # They run a tool of their own: dotnet-aspnet-codegenerator, a coding agent
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode ICSharpCode.AspNetCore.AddIn.AspNetCoreScaffoldCommand
 /SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.Translations.UpdateTranslationsCommand

@@ -26,9 +26,9 @@ sealed class ComparisonView : StackPanel
 
 	const string Yes = "Compare.Yes", No = "Compare.No", IfGitCan = "Compare.GitSignIn";
 
-	/// <summary>Where the host gives the sign-in to Git, Git has no other one, and the host may refuse everything at GitHub without it.</summary>
+	/// <summary>Where the host gives the sign-in to Git, Git has no other one, and the site of the web version refuses everything at GitHub without it.</summary>
 	static IEnumerable<(string Key, string Without, string With)> Rows => GitHubAccount.Current.SignInService.ServesGit
-		? [("Compare.Projects", Yes, Yes), ("Compare.Public", No, Yes), ("Compare.List", No, Yes), ("Compare.Private", No, Yes), ("Compare.Push", No, Yes)]
+		? [("Compare.Projects", Yes, Yes), ("Compare.Public", GitHubAccount.Current.SignInService is DeviceSignIn ? Yes : No, Yes), ("Compare.List", No, Yes), ("Compare.Private", No, Yes), ("Compare.Push", No, Yes)]
 		: [("Compare.Projects", Yes, Yes), ("Compare.Public", Yes, Yes), ("Compare.List", No, Yes), ("Compare.Private", IfGitCan, Yes), ("Compare.Push", IfGitCan, IfGitCan)];
 
 	static void AddRow(Grid table, bool isHeader, params FrameworkElement[] cells)

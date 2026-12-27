@@ -69,6 +69,8 @@ public static class Starter
 			Environment.SetEnvironmentVariable("MSBUILDSINGLELOADCONTEXT", "1");
 		}
 		IdeStart.Prepare(ide, launcher);
+		if (hasSdk)
+			Dotnet.InstallGit(); // Without the SDK there is no terminal, and nothing that would start it.
 		ConnectInMemory();
 		DebugSession.Prepare(ide);
 		MovedFolders.Update(config, data, movedFolders);
