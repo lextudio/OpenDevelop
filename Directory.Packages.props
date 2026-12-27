@@ -26,7 +26,7 @@
          the published version (for example 5.13.0-opendevelop.6) and run sync-openavalon-feed.ps1 to turn them on.
          Use the version in NuGet's normalized form (lower-case, no leading zeros): the Razor payload staging in
          AspNetCore.csproj locates the restored package folder from this exact string. -->
-    <RoslynLanguageServerVersion>5.13.0-opendevelop.7</RoslynLanguageServerVersion>
+    <RoslynLanguageServerVersion>5.13.0-opendevelop.8</RoslynLanguageServerVersion>
     <!-- lextudio's fsautocomplete (the F# language server), published from the opendevelop branch of the
          lextudio/FsAutoComplete fork by its publish-opendevelop-package.yml. The fork adds what the F# Binding needs and
          upstream lacks: inactive #if code reported as unnecessary (offered upstream as ionide/FsAutoComplete#1576). The

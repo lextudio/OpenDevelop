@@ -23,7 +23,7 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 17 / 0 | `LibGhostty.Net` 1.2.0 |
 | Git of the web version | libgit2/libgit2 releases | none: a submodule of lextudio/embedded-git `master` | 22ebbe6b0, v1.9.8 | newest | `LeXtudio.EmbeddedGit` 0.1.0 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
-| Razor language server | dotnet/roslyn | lextudio/roslyn | 5.13.0 | not measured | `LeXtudio.Roslyn.LanguageServer.<rid>` 5.13.0-opendevelop.7 |
+| Razor language server | dotnet/roslyn | lextudio/roslyn | 5.13.0 | not measured | `LeXtudio.Roslyn.LanguageServer.<rid>` 5.13.0-opendevelop.8 |
 | Visual Studio editor API | microsoft/vs-editor-api `main`, no commit since 2022 | lextudio/vs-editor-api `main` | 0209a13c5, 2022-08-31 | 11 / 0 | `Microsoft.VisualStudio.Text.*` 17.3.198.5 |
 | Toolkit for WPF | xceedsoftware/wpftoolkit `master` | lextudio/wpftoolkit `openwpf` | 1e0b826e1, 2019-11-26 | 13 / 79, on purpose | `LeXtudio.Wpf.Toolkit` 3.7.4 |
 | WPF designer | icsharpcode/WpfDesigner `master`, no commit since 2024 | lextudio/WpfDesigner `vscode` | 88127f79f, 2024-10-15 | 7 / 0 | submodule `externals/WpfDesigner` |
