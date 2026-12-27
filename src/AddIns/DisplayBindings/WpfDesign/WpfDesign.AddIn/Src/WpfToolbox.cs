@@ -458,7 +458,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// The groups of the projects come before the others, as in Visual Studio, and by their names, not in the order in which the pages were opened.
 		static Dictionary<string, int> GroupOrder(IEnumerable<string> projectScopes)
 		{
-			// The Forms designer adds the controls of a project to the scope that all forms share.
+			// The scope that all forms share also has the controls that the user chose from other assemblies.
 			var own = SharedToolbox.Instance.Items(WpfScope).Select(item => item.CategoryName).Distinct()
 				.Concat(WinFormsGroups.Select(group => WinFormsGroupName(group.Key, group.Name))).ToList();
 			var projects = projectScopes.Append(WinFormsScope).SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct()
@@ -521,18 +521,18 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static void ClearSelectedWinFormsTool() => SetSelectedWinFormsTool(null);
 
-		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes, projectScopes.Prepend(WpfScope));
+		public object ToolboxControl => Show(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf, projectScopes, projectScopes.Prepend(WpfScope));
 
 		// For the Windows Forms designer, which cannot place WPF controls.
-		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters)
+		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, params string[] projectScopes)
 		{
 			shownFor.SetTarget(null);
 			// Does nothing while the Forms designer has not registered IToolboxService yet, so it is tried each time.
 			AddWinFormsControls();
-			return GetToolboxControl(consumerFilters, Array.Empty<string>(), new[] { WinFormsScope });
+			return Show(consumerFilters, projectScopes, projectScopes.Prepend(WinFormsScope));
 		}
 
-		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes, IEnumerable<string> scopes)
+		static object Show(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, string[] projectScopes, IEnumerable<string> scopes)
 		{
 			SharedToolbox.Instance.SetActiveScopes(null, true, GroupOrder(projectScopes), consumerFilters, scopes.ToArray());
 			return SharedToolbox.Instance.ToolboxControl;

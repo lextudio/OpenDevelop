@@ -45,6 +45,8 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.FormsDesigner.OutOfProcess;
 using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Workspaces;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner
 {
@@ -536,9 +538,23 @@ namespace ICSharpCode.FormsDesigner
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
-			return ExecuteRemoteEditAsync(() => remoteClient.AddElementAsync(remoteDocumentVersion, parentName,
-				new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y, null,
-				System.Threading.CancellationToken.None));
+			return ExecuteRemoteEditAsync(async () => {
+				await AddMissingReferenceAsync(controlType);
+				return await remoteClient.AddElementAsync(remoteDocumentVersion, parentName,
+					new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y, null,
+					System.Threading.CancellationToken.None);
+			});
+		}
+
+		/// <summary>Part of an edit that adds a control: if the control is of a project that this one does not refer to yet, it does from now on, as
+		/// in Visual Studio, and the host gets the assembly.</summary>
+		async System.Threading.Tasks.Task AddMissingReferenceAsync(string controlType)
+		{
+			var project = GetProjectForFile();
+			if (FormsToolboxScopes.MissingReference(project, controlType) is not { } other) return;
+			await new SDExtensibilityHost().UpdateWorkspaceAsync(
+				[new ProjectChange(ProjectChangeKind.AddProjectReference, project.FileName.ToString(), other.FileName.ToString(), null)], System.Threading.CancellationToken.None);
+			await UpdateRemoteCodeAsync();
 		}
 
 		internal System.Threading.Tasks.Task SetRemoteBoundsAsync(string componentName, int x, int y, int width, int height)
@@ -1559,6 +1575,8 @@ namespace ICSharpCode.FormsDesigner
 			// metadata was inspected in the workbench, but their code and dependencies load solely
 			// into the disposable child along with the normal copy-local project references.
 			snapshot.ToolboxAssemblyPaths.AddRange(CustomToolboxCatalog.ReferencedAssemblyPaths());
+			// A project reference that was added since the last build, such as by a control from the Toolbox.
+			snapshot.ToolboxAssemblyPaths.AddRange(FormsToolboxScopes.FilesToCome(project, snapshot.ReferencedAssemblyPaths.Append(snapshot.ProjectAssemblyPath)));
 			foreach (var source in SourceFiles) {
 				snapshot.Files.Add(new DesignerSourceFileSnapshot {
 					FileName = source.Key.FileName.ToString(),
@@ -1662,7 +1680,8 @@ namespace ICSharpCode.FormsDesigner
 			if (RemoteDesignerState?.Components.Any(component => String.IsNullOrEmpty(component.Parent)) != true)
 				return;
 			string name = null;
-			await ExecuteRemoteEditAsync(() => {
+			await ExecuteRemoteEditAsync(async () => {
+				await AddMissingReferenceAsync(e.ControlType);
 				// The name is chosen when the edit's turn comes: the one before it may have added a component.
 				var state = RemoteDesignerState;
 				var root = state.Components.First(component => String.IsNullOrEmpty(component.Parent));
@@ -1672,7 +1691,7 @@ namespace ICSharpCode.FormsDesigner
 				var used = UsedRemoteNames(state);
 				while (used.Contains(prefix + suffix)) suffix++;
 				name = prefix + suffix;
-				return remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
+				return await remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
 					new DesignerToolboxItemInfo { TypeName = e.ControlType }, name, e.X, e.Y,
 					new DesignerDropTarget { ConstrainToContainer = true }, System.Threading.CancellationToken.None);
 			});
@@ -3428,7 +3447,7 @@ namespace ICSharpCode.FormsDesigner
 				// SharedToolbox.Instance (which asserts dispatcher affinity) out of this type's
 				// static initializer, because legacy/background consumers may construct a view first.
 				CustomToolboxCatalog.EnsureRegistered();
-				return SharedToolboxAccess.ToolboxControl;
+				return SharedToolboxAccess.ShowFor(PrimaryFileName is { } file ? SD.ProjectService.FindProjectContainingFile(file) : null);
 			}
 		}
 

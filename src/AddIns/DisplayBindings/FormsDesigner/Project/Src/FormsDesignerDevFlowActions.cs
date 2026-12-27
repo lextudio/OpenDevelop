@@ -159,7 +159,6 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		public static string FilterToolbox(string text)
 		{
 			_ = SharedToolboxAccess.ToolboxControl;
-			SharedToolbox.Instance.SetActiveScopes("winforms");
 			SharedToolbox.Instance.Filter(text);
 			return DesignerDevFlowResults.ToolboxFilter(true, SharedToolbox.Instance.FilterText, SharedToolbox.Instance.VisibleItemCount);
 		}
@@ -575,10 +574,9 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			// "winforms" scope needs seeding, which SharedToolboxAccess does (touching
 			// WpfDesign.AddIn's WpfToolbox facade via reflection, since a pure WinForms session
 			// never loads that assembly - no compile-time reference to it either way).
-			var host = SharedToolboxAccess.Host;
-			if (!(host?.ToolboxControl is System.Windows.Controls.ListBox list))
+			if (!(SharedToolboxAccess.ToolboxControl is System.Windows.Controls.ListBox list))
 				return Failure("Shared toolbox is not available");
-			var item = SharedToolbox.Instance.FindItem("winforms", typeName);
+			var item = SharedToolbox.Instance.FindItem("winforms", typeName) ?? SharedToolbox.Instance.FindVisibleItem(typeName);
 			if (item == null)
 				return Failure("Toolbox item not found: " + typeName);
 

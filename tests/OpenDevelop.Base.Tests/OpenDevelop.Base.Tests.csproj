@@ -134,6 +134,8 @@
              Link="FormsDesigner\FormsColors.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\HandlerDeclaration.cs"
              Link="FormsDesigner\HandlerDeclaration.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\FormsToolboxScopes.cs"
+             Link="FormsDesigner\FormsToolboxScopes.cs" />
     <!-- Pure package-source-mapping rules (no IDE services); linked because the add-in's types are internal. -->
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\PackageSourceMappingRules.cs"
              Link="PackageManagement\PackageSourceMappingRules.cs" />

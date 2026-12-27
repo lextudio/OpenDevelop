@@ -127,7 +127,7 @@ namespace ICSharpCode.FormsDesigner
 			var items = Discover(ReferencedAssemblyPaths()).Select(found => CreateItem(found.Selection, found.Control)).ToArray();
 			currentItems.AddRange(items);
 			toolbox.AddItems(items);
-			SharedToolboxAccess.UpdateGroupOrder();
+			SharedToolboxAccess.Update();
 		}
 
 		static SharedToolboxItem CreateItem(Selection selection, ToolboxMetadataDiscovery.ControlInfo control)

@@ -70,7 +70,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		object ToolboxControl { get; }
 
 		/// <summary>Like <see cref="ToolboxControl"/>, but shows the rows for the calling designer: third-party
-		/// controls carrying <c>ToolboxItemFilterAttribute</c> rules are matched against its filters.</summary>
-		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters);
+		/// controls carrying <c>ToolboxItemFilterAttribute</c> rules are matched against its filters.
+		/// <paramref name="projectScopes"/> are those of the controls that the project can use, besides the ones for every project.</summary>
+		object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters, params string[] projectScopes);
 	}
 }

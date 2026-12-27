@@ -7,10 +7,13 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.Loader;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.FormsDesigner
 {
@@ -55,10 +58,21 @@ namespace ICSharpCode.FormsDesigner
 
 		/// <summary>Seeds the shared toolbox (constructing the facade if needed) and returns its
 		/// control - the same object the Tools pad mounts.</summary>
-		public static object ToolboxControl => Host?.GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.WinForms);
+		public static object ToolboxControl => Host?.GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.WinForms,
+			FormsToolboxScopes.For(SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(project => project.FileName == shownFor)));
 
-		/// <summary>Puts the groups in order after controls of a project were added, if a form's Toolbox is the one that is shown.</summary>
-		internal static void UpdateGroupOrder()
+		// The project of the form that the Toolbox was last shown for. Its file, as the project is another object after it was loaded again.
+		static FileName shownFor;
+
+		/// <summary>The Toolbox with the controls that a form of <paramref name="project"/> can use.</summary>
+		internal static object ShowFor(IProject project)
+		{
+			shownFor = project?.FileName;
+			return ToolboxControl;
+		}
+
+		/// <summary>Shows the controls found by now, with their groups in order, if a form's Toolbox is the one that is shown.</summary>
+		internal static void Update()
 		{
 			if (ICSharpCode.SharpDevelop.Gui.SharedToolbox.Instance.IsScopeActive("winforms"))
 				_ = ToolboxControl;

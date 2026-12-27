@@ -642,7 +642,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case ProjectChangeKind.AddProjectReference:
 						IProject referenced = FindProject(change.FilePath) ?? throw Invalid("The project to reference is not in the open solution: " + change.FilePath);
-						if (referenced == project || References(referenced, project, new HashSet<IProject>()))
+						if (ProjectReferences.ClosesCircle(project, referenced))
 							throw Invalid("A project cannot reference itself, directly or through others: " + change.FilePath);
 						break;
 					case ProjectChangeKind.RemoveProjectReference:
@@ -836,11 +836,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			static string RenamedPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(change.FilePath).TrimEnd('/', '\\')), change.Value);
 
 			static string RenamedProjectPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(change.ProjectPath), change.Value + Path.GetExtension(change.ProjectPath));
-
-			static bool References(IProject from, IProject to, HashSet<IProject> seen)
-			{
-				return seen.Add(from) && from.Items.OfType<ProjectReferenceProjectItem>().Select(r => r.ReferencedProject).Any(p => p != null && (p == to || References(p, to, seen)));
-			}
 
 			bool HasConfiguration(string name) => solution.ConfigurationNames.Contains(name, ConfigurationAndPlatform.ConfigurationNameComparer);
 
