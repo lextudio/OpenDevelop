@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
@@ -126,7 +127,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			} else {
 				Files.Add(file);
 			}
-			content.RootChanged += delegate { Attach(); };
+			content.RootChanged += delegate {
+				Attach();
+				SD.MainThread.InvokeAsyncAndForget(PublishContext);
+			};
 			if (content.Root != null)
 				Attach();
 		}
@@ -161,6 +165,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (FileUtility.IsEqualFileName(e.FileName, readFile.FileName) || FileUtility.IsBaseDirectory(e.FileName, readFile.FileName))
 				WorkbenchWindow?.CloseWindow(true);
+		}
+
+		/// <summary>
+		/// The content is created after the view was made active, and the Properties and Toolbox pads only ask a document for theirs when
+		/// it becomes active. So they are told again once the content is there.
+		/// </summary>
+		void PublishContext()
+		{
+			var workbench = SD.Workbench;
+			if (workbench?.ActiveViewContent != this)
+				return;
+			MessageBus.Send(workbench, new WorkbenchContextChangedEventArgs(workbench.ActiveWorkbenchWindow, this, workbench.ActiveContent,
+				workbench.ActiveDockContent, WorkbenchContextChangeReason.ViewActivation, 0));
 		}
 
 		/// <summary>The renderer of the editor's content.</summary>
