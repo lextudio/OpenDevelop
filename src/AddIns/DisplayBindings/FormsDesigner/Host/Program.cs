@@ -20,8 +20,8 @@ static class Program
 		// control (TextBox, MaskedTextBox, the box of a NumericUpDown) draws nothing for DrawToBitmap then.
 		System.Windows.Forms.Application.EnableVisualStyles();
 #else
-		// As ApplicationConfiguration.Initialize does in the program that is designed: it says where in a control its text stands. That method
-		// enables visual styles as well, but those of LibreWinForms draw no check marks yet.
+		// As ApplicationConfiguration.Initialize does in the program that is designed: the look of the controls, and where their text stands.
+		System.Windows.Forms.Application.EnableVisualStyles();
 		System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
 #endif
 		// Microsoft WinForms designers need a pumping STA thread, which the DDP wait loop's own

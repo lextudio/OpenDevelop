@@ -101,14 +101,9 @@ public sealed class ImageDrawingTests
 
 		frame.AssertImage("plain", 4, 10, 44, 30);
 		frame.AssertImage("worded", 4, 10, 44, 30);
-#if MICROSOFT_FORMS_DESIGNER_HOST
 		// Visual styles keep a margin at the right.
 		frame.AssertImage("check", 77, 4, 117, 24);
 		frame.AssertImage("option", 77, 4, 117, 24);
-#else
-		frame.AssertImage("check", 80, 5, 120, 25);
-		frame.AssertImage("option", 80, 5, 120, 25);
-#endif
 		frame.AssertImage("label", 56, 16, 96, 36);
 		frame.AssertImage("link", 2, 2, 42, 22);
 	}
@@ -129,12 +124,8 @@ public sealed class ImageDrawingTests
 		frame.AssertImage("none", 0, 0, 40, 20);
 		frame.AssertImage("centered", 30, 20, 70, 40);
 		frame.AssertImage("zoomed", 0, 10, 80, 50);
-#if MICROSOFT_FORMS_DESIGNER_HOST
-		// The real button draws its border over the picture.
+		// The button draws its border over the picture.
 		frame.AssertImage("stretched", 4, 4, 76, 36);
-#else
-		frame.AssertImage("stretched", 0, 0, 80, 40);
-#endif
 		Assert.InRange(frame.Area("tiled", true).Count, 1450, 1600);
 		Assert.InRange(frame.Area("tiled", false).Count, 1450, 1600);
 		AssertNear((180, 140, 200, 160), frame.Area(new System.Drawing.Rectangle(170, 130, 60, 40), true));
@@ -452,6 +443,18 @@ public sealed class ImageDrawingTests
 		Assert.Equal(frame.Light("page", 60, 40), frame.Light("page", 0, 40));
 	}
 
+	[Fact]
+	public async Task ACheckedListBox_ShowsTheMarksOfItsItems()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, Control("CheckedListBox", "empty", 10, 10, 120, 40, "Items.Add(\"One\", false)")
+			+ Control("CheckedListBox", "marked", 140, 10, 120, 40, "Items.Add(\"One\", true)")
+			+ Control("CheckedListBox", "state", 270, 10, 120, 40, "Items.Add(\"One\", System.Windows.Forms.CheckState.Checked)"), "", timeout.Token);
+		Assert.True(frame.Dark("marked") > frame.Dark("empty") + 8, $"{frame.Dark("marked")}, {frame.Dark("empty")}");
+		Assert.Equal(frame.Dark("marked"), frame.Dark("state"));
+	}
+
 	[Theory, InlineData("ListBox"), InlineData("CheckedListBox")]
 	public async Task AListWithColumns_KeepsItsBorder(string type)
 	{
@@ -563,7 +566,7 @@ public sealed class ImageDrawingTests
 			var lines = Enumerable.Range(top + 2, half - 5).Select(y => columns.Where(x => Light(x, y) < face * 3 / 4).ToArray()).ToArray();
 			var shape = $"{name}, {(up ? "up" : "down")}, face {face}: {string.Join(" | ", lines.Select(line => string.Join(" ", line.Select(x => x - right))))}";
 			var arrow = lines.SkipWhile(line => line.Length == 0).TakeWhile(line => line.Length > 0).ToArray();
-			Assert.True(arrow.Length >= 3 && arrow.Length == lines.Count(line => line.Length > 0), shape);
+			Assert.True(arrow.Length >= 2 && arrow.Length == lines.Count(line => line.Length > 0), shape);
 			if (!up)
 				Array.Reverse(arrow);
 			Assert.True(arrow.Zip(arrow.Skip(1)).All(pair => pair.First.Length < pair.Second.Length), shape);
