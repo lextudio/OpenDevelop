@@ -38,6 +38,12 @@ namespace ICSharpCode.AddInManager2
 			// The manager works on the IDE's own add-in tree.
 			RequiresInProcessHosting = true,
 		};
+
+#pragma warning disable OD0001 // Not an editor: the package opens in the AddIn Manager.
+		[Contribution]
+		public static HostContribution AddInPackages { get; } = HostContribution.DisplayBinding(typeof(AddInInstallBinding),
+			@"\.odaddin$", secondary: false, "Install with AddIn manager", insertBefore: "Text", id: "AddInManager");
+#pragma warning restore OD0001
 	}
 
 	/// <summary>Tools &gt; AddIn Manager.</summary>
@@ -64,6 +70,7 @@ namespace ICSharpCode.AddInManager2
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
+			AddInInstallBinding.SetExtensibility(Extensibility);
 			if (!AddInManagerServices.Settings.AutoSearchForUpdates)
 				return Task.CompletedTask;
 			// The lookup is an optional convenience that starts on its own during every startup; it reads the

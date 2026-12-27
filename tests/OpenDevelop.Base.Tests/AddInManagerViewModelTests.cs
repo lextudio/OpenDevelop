@@ -38,6 +38,28 @@ public class AddInManagerViewModelTests : IDisposable
 		return (h, new TestServices(h));
 	}
 
+	// ---- Opening a package --------------------------------------------------------------------------------
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void OpeningAPackage_AsksBeforeTheInstallation(bool answer)
+	{
+		var h = NewHarness();
+		var services = new TestServices(h);
+		string package = Package(directory, "Sample.odaddin", ("Vendor.Sample.addin", Manifest()), ("Sample.dll", "dll"));
+		messages.Answer = answer;
+
+		Assert.Equal(answer, ICSharpCode.AddInManager2.AddInInstallBinding.ConfirmInstallation(services, package));
+		Assert.Contains("Sample 1.2.3", Assert.Single(messages.Calls));
+		Assert.Empty(h.Management.AddedToTree);
+
+		string broken = Package(directory, "Broken.odaddin", ("Sample.dll", "dll"));
+		messages.Answer = true;
+		Assert.False(ICSharpCode.AddInManager2.AddInInstallBinding.ConfirmInstallation(services, broken));
+		Assert.Contains("InvalidPackage", messages.Calls[^1]);
+	}
+
 	// ---- Available ----------------------------------------------------------------------------------------
 
 	[Fact]

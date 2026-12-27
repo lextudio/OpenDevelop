@@ -238,6 +238,8 @@ static class AddInTestSupport
 			Calls.Add(targetMethod!.Name + ":" + string.Join("|", args ?? Array.Empty<object?>()));
 			if (targetMethod.Name == "AskQuestion")
 				return Answer;
+			if (targetMethod.Name == "ShowCustomDialog")
+				return Answer ? args![2] : args![3]; // the accept and the cancel button
 			Type returnType = targetMethod.ReturnType;
 			return returnType == typeof(void) || !returnType.IsValueType ? null : Activator.CreateInstance(returnType);
 		}

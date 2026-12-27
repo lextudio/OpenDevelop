@@ -19,7 +19,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using ICSharpCode.AddInManager2.ViewModel;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
@@ -37,16 +39,33 @@ namespace ICSharpCode.AddInManager2.View
 
 		public AddInManagerViewModel ViewModel => DataContext as AddInManagerViewModel;
 
-		/// <summary>Tools &gt; AddIn Manager: the manager as a modal dialog; <paramref name="showUpdates"/> opens it on the Updates list.</summary>
-		public static async Task ShowAsync(OpenDevelopExtensibility extensibility, bool showUpdates, CancellationToken cancellationToken)
+		/// <summary>Tools &gt; AddIn Manager: the manager as a modal dialog; <paramref name="showUpdates"/> opens it on the Updates list,
+		/// <paramref name="installFile"/> installs that package, which the user has agreed to, once the manager is shown.</summary>
+		public static async Task ShowAsync(OpenDevelopExtensibility extensibility, bool showUpdates, CancellationToken cancellationToken, string installFile = null)
 		{
 			using var content = await WpfControlWrapper.CreateAsync(() => {
 				var view = new AddInManagerView();
 				if (showUpdates && view.ViewModel != null)
 					view.ViewModel.UpdatedAddInsViewModel.IsExpandedInView = true;
+				if (installFile != null)
+					view.InstallWhenShown(installFile);
 				return view;
 			}, cancellationToken);
 			await extensibility.Shell().ShowDialogAsync(content, "%AddInManager.Title%", DialogOption.Close, cancellationToken);
+		}
+
+		/// <summary>After the manager is on the screen, as it shows the errors of the installation.</summary>
+		void InstallWhenShown(string fileName)
+		{
+			RoutedEventHandler install = null;
+			install = delegate {
+				Loaded -= install;
+				Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
+					AddInManagerServices.Events.OnOperationStarted();
+					AddInManagerServices.Setup.InstallAddIn(fileName);
+				}));
+			};
+			Loaded += install;
 		}
 
 		public void Dispose()
