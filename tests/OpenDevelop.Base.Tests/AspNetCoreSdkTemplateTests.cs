@@ -100,6 +100,39 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // A new class had the namespace of the template, Company.ClassLibrary1; `dotnet new` takes that of the project.
+    [Theory]
+    [InlineData("DotNet.Common.Class.CSharp", "My.App", "namespace My.App;")]
+    [InlineData("DotNet.Common.Class.CSharp", "My-App", "namespace My_App;")]  // what the SDK gives for My-App.csproj
+    [InlineData("DotNet.Common.Class.CSharp", null, "namespace _3D_Viewer;")]
+    [InlineData("DotNet.Common.Class.VisualBasic", "My.App", "Public Class Item")]  // the compiler adds the root namespace
+    public async Task NewItem_HasTheRootNamespaceOfTheProject(string identity, string? rootNamespace, string expected)
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            var project = new ProjectBindSource(name => name == "RootNamespace" ? rootNamespace : null) { RootNamespaceFallback = "3D Viewer" };
+            using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(TemplateDiscoveryService.ProductPackages), project: project));
+            var cancellationToken = TestContext.Current.CancellationToken;
+
+            var template = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), summary => summary.Identity == identity);
+            var result = await service.InstantiateAsync(template, "Item", directory, null, cancellationToken);
+
+            Assert.True(result.Success, result.ErrorMessage);
+            string code = File.ReadAllText(Assert.Single(Directory.GetFiles(directory)));
+            Assert.Contains(expected, code);
+            Assert.Equal(expected.StartsWith("namespace"), code.Contains("namespace", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+            string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine", id);
+            if (Directory.Exists(engine))
+                Directory.Delete(engine, recursive: true);
+        }
+    }
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

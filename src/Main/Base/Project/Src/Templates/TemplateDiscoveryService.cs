@@ -11,6 +11,7 @@ using Microsoft.TemplateEngine.Abstractions.Installer;
 using Microsoft.TemplateEngine.Edge.Settings;
 using Microsoft.TemplateEngine.Edge.Template;
 using Microsoft.TemplateEngine.IDE;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace ICSharpCode.SharpDevelop.Templates
@@ -38,7 +39,14 @@ namespace ICSharpCode.SharpDevelop.Templates
         // "opendevelop": purely informational (identifies the calling host to
         // Microsoft.TemplateEngine, e.g. in its own logs).
         public TemplateDiscoveryService()
-            : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages)))
+            : this((IProject?)null)
+        {
+        }
+
+        /// <param name="project">The project that gets the new files: item templates take its root namespace. Null if there is none.</param>
+        public TemplateDiscoveryService(IProject? project)
+            : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages),
+                project: project is null ? null : new ProjectBindSource(project)))
         {
         }
 
@@ -230,7 +238,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// flag registers the *components* that can read template packages, not any packages. <c>dotnet new</c> scans the SDK's
         /// own <c>templates/&lt;version&gt;</c> folder too, and a host that does not sees only what the user has installed.
         /// </summary>
-        static IEnumerable<string> ProductPackages() =>
+        internal static IEnumerable<string> ProductPackages() =>
             EnumerateSdkTemplatePackages().Concat(BundledTemplateFolders()).Concat(ExtensionTemplateFolders());
 
         /// <summary>

@@ -327,7 +327,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         try
         {
-            using var service = new TemplateDiscoveryService();
+            using var service = new TemplateDiscoveryService(FindProjectOfDirectory(targetDirectory));
             var dialog = await ShowNewItemDialogAsync(service, targetDirectory);
             if (dialog is null)
                 return;
@@ -385,6 +385,13 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 .ShowException(ex, "Failed to add new item.");
         }
     }
+
+    /// <summary>The project a new file in <paramref name="directory"/> belongs to: the innermost whose folder it is in.</summary>
+    static IProject? FindProjectOfDirectory(string directory) =>
+        ServiceSingleton.GetRequiredService<IProjectService>().CurrentSolution?.Projects
+            .Where(project => FileUtility.IsBaseDirectory(project.Directory.ToString(), directory))
+            .OrderByDescending(project => project.Directory.ToString().Length)
+            .FirstOrDefault();
 
     public async void AddNewProject(ProjectBrowserNodeContext? node = null)
     {
