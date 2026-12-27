@@ -379,7 +379,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	static void SetExtenderProperty(IExtenderProvider provider, MethodInfo setter, object? component, object? value)
 	{
-		// A value the loader cannot read (a text from the resources) leaves the property as it is.
+		// A value the loader cannot read leaves the property as it is.
 		if (component == null || value == null) return;
 		try {
 			setter.Invoke(provider, [component, ConvertValue(value, setter.GetParameters()[1].ParameterType)]);
@@ -594,6 +594,9 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		InvocationExpressionSyntax invocation when invocation.Expression is MemberAccessExpressionSyntax member
 			&& member.Name.Identifier.ValueText == "GetObject" && invocation.ArgumentList.Arguments.Count == 1
 			=> Evaluate(invocation.ArgumentList.Arguments[0].Expression) is string key && resources.TryGetValue(key, out var resource) ? resource.Value : null,
+		// Visual Studio puts a long text, or one with line breaks, into the .resx of any form.
+		InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetString" }, ArgumentList.Arguments: [var name] }
+			=> Evaluate(name.Expression) is string key ? ResourceText(key) : null,
 		// Color.FromArgb(a, r, g, b) / (r, g, b) - how the designer writes a non-named colour.
 		InvocationExpressionSyntax invocation when invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FromArgb" } fromArgb
 			&& IsColorType(fromArgb.Expression.ToString())
@@ -625,6 +628,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		VbSyntax.InvocationExpressionSyntax invocation when invocation.Expression is VbSyntax.MemberAccessExpressionSyntax member
 			&& member.Name.Identifier.ValueText == "GetObject" && invocation.ArgumentList.Arguments.Count == 1
 			=> EvaluateVisualBasic(VbArgument(invocation, 0)) is string key && resources.TryGetValue(key, out var resource) ? resource.Value : null,
+		VbSyntax.InvocationExpressionSyntax { Expression: VbSyntax.MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetString" }, ArgumentList.Arguments: [VbSyntax.SimpleArgumentSyntax name] }
+			=> EvaluateVisualBasic(name.Expression) is string key ? ResourceText(key) : null,
 		VbSyntax.InvocationExpressionSyntax invocation when invocation.Expression is VbSyntax.MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FromArgb" } fromArgb
 			&& fromArgb.Expression != null && IsColorType(fromArgb.Expression.ToString()) && invocation.ArgumentList != null
 			&& invocation.ArgumentList.Arguments.All(argument => argument is VbSyntax.SimpleArgumentSyntax { NameColonEquals: null })

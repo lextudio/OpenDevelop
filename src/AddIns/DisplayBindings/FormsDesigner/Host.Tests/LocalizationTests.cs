@@ -235,4 +235,76 @@ public sealed class LocalizationTests
 		Assert.Equal(NeutralText, TextOf(saved, Neutral));
 		Assert.Contains("Form1.resx", (await Assert.ThrowsAnyAsync<Exception>(() => client.ResetPropertyAsync(1, "button1", "Text", timeout.Token))).Message, StringComparison.Ordinal);
 	}
+
+	// A .resx as Visual Studio writes it. A form that is not localizable has its long texts and those with line breaks there, too.
+	const string VisualStudioText = """
+		<?xml version="1.0" encoding="utf-8"?>
+		<root>
+		  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		    <xsd:element name="root" msdata:IsDataSet="true" />
+		  </xsd:schema>
+		  <resheader name="resmimetype">
+		    <value>text/microsoft-resx</value>
+		  </resheader>
+		  <resheader name="version">
+		    <value>2.0</value>
+		  </resheader>
+		  <resheader name="reader">
+		    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+		  </resheader>
+		  <resheader name="writer">
+		    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+		  </resheader>
+		  <data name="$this.Text" xml:space="preserve">
+		    <value>From resx</value>
+		  </data>
+		  <data name="button1.Text" xml:space="preserve">
+		    <value>First line
+		Second line</value>
+		  </data>
+		  <data name="comboBox1.Items" xml:space="preserve">
+		    <value>One</value>
+		  </data>
+		  <data name="button1.ToolTip" xml:space="preserve">
+		    <value>A tip</value>
+		  </data>
+		</root>
+		""";
+
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task TextsFromGetString_AreShown_AndAnEditOfAnotherPropertyKeepsThem(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var me = vb ? "Me" : "this";
+		string New(string type) => (vb ? "New " : "new ") + type;
+		string[] fromResources = ["@button1.Text = resources.GetString(\"button1.Text\")", "@Text = resources.GetString(\"$this.Text\")",
+			$"@toolTip1.SetToolTip({me}.button1, resources.GetString(\"button1.ToolTip\"))",
+			vb ? "@comboBox1.Items.AddRange(New Object() {resources.GetString(\"comboBox1.Items\"), \"Two\"})"
+				: "@comboBox1.Items.AddRange(new object[] {resources.GetString(\"comboBox1.Items\"), \"Two\"})"];
+		var code = Code(vb, [vb ? "Dim resources As New System.ComponentModel.ComponentResourceManager(GetType(Form1))"
+				: "System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1))",
+			$"@toolTip1 = {New("System.Windows.Forms.ToolTip()")}", $"@comboBox1 = {New("System.Windows.Forms.ComboBox()")}", $"@Controls.Add({me}.comboBox1)", .. fromResources]);
+
+		var opened = await client.OpenAsync(Snapshot(vb, code, (Neutral, VisualStudioText)), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Equal("From resx", Component(opened, "Form1").Text);
+		Assert.Equal("From resx", ValueOf(opened, "Form1", "Text"));
+		Assert.Equal("First line\nSecond line", ValueOf(opened, "button1", "Text").ReplaceLineEndings("\n"));
+		Assert.Contains(Component(opened, "button1").Properties, property => property.Value == "A tip");
+
+		Assert.True((await client.SetPropertyAsync(1, "button1", "Enabled", "False", timeout.Token)).Accepted);
+		Assert.True((await client.SetPropertyAsync(1, "Form1", "MaximizeBox", "False", timeout.Token)).Accepted);
+		var edits = await client.FlushAsync(1, timeout.Token);
+		Assert.All(fromResources, line => Assert.Contains(line.Replace("@", me + "."), CodeOf(edits)));
+		Assert.Equal(VisualStudioText, TextOf(edits, Neutral));
+
+		// A new text goes into the code, as before; the others stay where they are.
+		var changed = await client.SetPropertyAsync(1, "Form1", "Text", "Typed", timeout.Token);
+		Assert.Equal("Typed", ValueOf(changed, "Form1", "Text"));
+		edits = await client.FlushAsync(1, timeout.Token);
+		Assert.Contains($"{me}.Text = \"Typed\"", CodeOf(edits));
+		Assert.Contains("GetString(\"button1.Text\")", CodeOf(edits));
+		Assert.Equal(VisualStudioText, TextOf(edits, Neutral));
+	}
 }
