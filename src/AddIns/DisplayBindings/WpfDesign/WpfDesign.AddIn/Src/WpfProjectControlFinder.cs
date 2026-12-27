@@ -57,14 +57,15 @@ namespace ICSharpCode.WpfDesign.AddIn
 						var stamp = File.GetLastWriteTimeUtc(assembly);
 						if (scanned.TryGetValue(assembly, out var previous) && previous == stamp)
 							continue;
+						// Vendors hide what their package lists, so that it is not found a second time.
+						var groups = packages.GetValueOrDefault(Path.GetFileNameWithoutExtension(assembly));
 						var controls = ToolboxMetadataDiscovery.Discover(assembly, references)
-							.Where(control => control.HasPublicDefaultConstructor && !control.IsHiddenFromToolbox).ToList();
+							.Where(control => control.HasPublicDefaultConstructor && (groups?.ContainsKey(control.FullName) == true || !control.IsHiddenFromToolbox)).ToList();
 						if (controls.Count > 0)
 						{
 							var notPlaceable = basesThatCannotBePlaced.SelectMany(name => ToolboxMetadataDiscovery.Discover(assembly, references, name))
 								.Select(control => control.FullName).ToHashSet(StringComparer.Ordinal);
-							result.AddRange(PackageToolboxManifests.Select(controls.Where(control => !notPlaceable.Contains(control.FullName)).ToList(),
-									packages.GetValueOrDefault(Path.GetFileNameWithoutExtension(assembly)))
+							result.AddRange(PackageToolboxManifests.Select(controls.Where(control => !notPlaceable.Contains(control.FullName)).ToList(), groups)
 								.Where(control => returned.Add(control.AssemblyName + "|" + control.FullName)));
 						}
 						scanned[assembly] = stamp;

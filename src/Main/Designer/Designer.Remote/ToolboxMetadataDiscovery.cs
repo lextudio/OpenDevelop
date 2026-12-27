@@ -286,6 +286,17 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		static (AssemblyImage Owner, TypeDefinition Definition, string FullName)? Resolve(AssemblyImage image, EntityHandle handle,
 			IReadOnlyDictionary<string, string> paths, Dictionary<string, AssemblyImage> images)
 		{
+			// An interface, for one, has no base. The nil handle says that it is a type definition, and reading that goes beyond the table.
+			if (handle.IsNil)
+				return null;
+			// A constructed type such as ViewBase<Model>: the generic type is what has the base and the attributes.
+			if (handle.Kind == HandleKind.TypeSpecification) {
+				var signature = image.Metadata.GetBlobReader(image.Metadata.GetTypeSpecification((TypeSpecificationHandle)handle).Signature);
+				if (signature.ReadSignatureTypeCode() != SignatureTypeCode.GenericTypeInstance)
+					return null;
+				signature.ReadCompressedInteger(); // class or value type
+				handle = signature.ReadTypeHandle();
+			}
 			if (handle.Kind == HandleKind.TypeDefinition) {
 				var definition = image.Metadata.GetTypeDefinition((TypeDefinitionHandle)handle);
 				return (image, definition, FullName(image.Metadata, definition.Namespace, definition.Name));

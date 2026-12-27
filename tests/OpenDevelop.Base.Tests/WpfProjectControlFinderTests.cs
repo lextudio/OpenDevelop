@@ -23,6 +23,70 @@ public sealed class WpfProjectControlFinderTests
 		Assert.True(result.Success, string.Join("\n", result.Diagnostics));
 	}
 
+	/// <summary>The view of a model often derives from a generic class of a library.</summary>
+	[Fact]
+	public void AControlWithAGenericBaseClass_IsFound()
+	{
+		var folder = Directory.CreateTempSubdirectory("wpf-toolbox").FullName;
+		try
+		{
+			var library = Path.Combine(folder, "Library.dll");
+			var project = Path.Combine(folder, "App.dll");
+			Compile(library, """
+				namespace Library {
+					public class ViewBase<T> : System.Windows.Controls.UserControl { }
+					[System.ComponentModel.ToolboxItem(false)] public class HiddenBase<T> : System.Windows.Controls.UserControl { }
+				}
+				""");
+			Compile(project, """
+				namespace App {
+					public class Model { }
+					public class OwnBase<T> : Library.ViewBase<T> { }
+					public class ModelView : Library.ViewBase<Model> { }
+					public class OwnView : OwnBase<Model[]> { }
+					public class HiddenView : Library.HiddenBase<Model> { }
+					public class Models : System.Collections.Generic.List<Model> { }
+				}
+				""", library);
+
+			var found = new WpfProjectControlFinder().FindNew(project, [library]);
+
+			Assert.Equal(["App.ModelView", "App.OwnView"], found.Select(control => control.FullName).Order(StringComparer.Ordinal));
+			Assert.All(found, control => Assert.True(control.IsUserControl));
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	/// <summary>Components are looked for by their interfaces too, and an interface has no base. Whether reading beyond the table of types
+	/// fails depends on the content of the assembly, here on nothing being before it.</summary>
+	[Fact]
+	public void AClassWithInterfaces_IsNoErrorForTheComponents()
+	{
+		var folder = Directory.CreateTempSubdirectory("wpf-toolbox").FullName;
+		try
+		{
+			var project = Path.Combine(folder, "App.dll");
+			Compile(project, """
+				namespace App {
+					public interface IPart { }
+					public class Part : IPart { }
+					public class Tool : System.ComponentModel.Component, IPart { }
+				}
+				""");
+			var found = ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.Discover(project,
+				[typeof(System.ComponentModel.Component).Assembly.Location, typeof(object).Assembly.Location],
+				ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ComponentBase, "", ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ComponentInterface);
+			Assert.Equal(["App.Tool"], found.Select(control => control.FullName));
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
 	/// <summary>As Visual Studio: a package with a manifest shows the controls that it lists, in the groups that it names. Its assembly may be
 	/// named like one of the framework.</summary>
 	[Fact]
@@ -58,7 +122,7 @@ public sealed class WpfProjectControlFinderTests
 				return path;
 			}
 			string[] references = [
-				Library("Microsoft.Gauges.v1.2", "namespace Gauges { public class Round : Control; public class Small : Control; public class Part : Control; }"),
+				Library("Microsoft.Gauges.v1.2", "namespace Gauges { public class Round : Control; [System.ComponentModel.ToolboxItem(false)] public class Small : Control; public class Part : Control; }"),
 				Library("Microsoft.Unlisted", "namespace Unlisted { public class One : Control; }"),
 				Library("Plain", "namespace Plain { public class One : Control; public class Two : Control; }"),
 				Library("Old", "namespace Old { public class New : Control; }")];

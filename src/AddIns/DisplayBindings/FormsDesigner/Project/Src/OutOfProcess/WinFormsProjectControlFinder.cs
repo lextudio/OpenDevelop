@@ -71,14 +71,16 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					var category = Path.GetFileNameWithoutExtension(assembly);
 					var forms = new HashSet<string>(ToolboxMetadataDiscovery.Discover(assembly, references, FormBase, FormBase)
 						.Select(control => control.FullName), StringComparer.Ordinal);
-					// The controls, then the components.
+					var groups = packages.GetValueOrDefault(category);
+					// The controls, then the components. Vendors hide what their package lists, so that it is not found a second time.
 					var found = ToolboxMetadataDiscovery.Discover(assembly, references,
 							ToolboxMetadataDiscovery.WinFormsControlBase, ToolboxMetadataDiscovery.WinFormsUserControlBase)
 						.Concat(ToolboxMetadataDiscovery.Discover(assembly, references,
 							ToolboxMetadataDiscovery.ComponentBase, ToolboxMetadataDiscovery.WinFormsUserControlBase, ToolboxMetadataDiscovery.ComponentInterface))
-						.Where(control => control.HasPublicDefaultConstructor && !control.IsHiddenFromToolbox && control.IsDesignTimeVisible && !forms.Contains(control.FullName))
+						.Where(control => control.HasPublicDefaultConstructor && !forms.Contains(control.FullName)
+							&& (groups?.ContainsKey(control.FullName) == true || !control.IsHiddenFromToolbox && control.IsDesignTimeVisible))
 						.DistinctBy(control => control.FullName).ToList();
-					foreach (var control in PackageToolboxManifests.Select(found, packages.GetValueOrDefault(category)))
+					foreach (var control in PackageToolboxManifests.Select(found, groups))
 						if (returned.Add(category + "|" + control.FullName))
 							result.Add((category, control));
 				} catch (Exception exception) when (exception is IOException or BadImageFormatException or UnauthorizedAccessException) {
