@@ -444,9 +444,9 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			await app.InvokeAsync("od.file.save-all");
 			return await File.ReadAllTextAsync(Path.Combine(directory, form + ".Designer.cs"));
 		}
-		static void AssertPasted(string source)
+		static void AssertPasted(string source, int place)
 		{
-			Assert.True(source.Contains("panel1.Location = new System.Drawing.Point(30, 30);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains($"panel1.Location = new System.Drawing.Point({place}, {place});", StringComparison.Ordinal), source);
 			Assert.True(source.Contains("panel1.Size = new System.Drawing.Size(180, 110);", StringComparison.Ordinal), source);
 			Assert.True(source.Contains("button1.Location = new System.Drawing.Point(12, 14);", StringComparison.Ordinal), source);
 			Assert.True(source.Contains("button1.Size = new System.Drawing.Size(130, 44);", StringComparison.Ordinal), source);
@@ -459,7 +459,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.forms-designer.select", "box");
 		await RunAsync("copy");
 		await RunAsync("paste");
-		AssertPasted(await SavedAsync("Form1"));
+		// Beside the original, which has the same place.
+		AssertPasted(await SavedAsync("Form1"), 30);
 		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
 		Assert.DoesNotContain("panel1", await SavedAsync("Form1"));
 
@@ -474,7 +475,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			return status.GetProperty("designerLoaded").GetBoolean();
 		}, TimeSpan.FromSeconds(120)), status.ToString());
 		await RunAsync("paste");
-		AssertPasted(await SavedAsync("Form2"));
+		// Nothing is in the way on the empty form.
+		AssertPasted(await SavedAsync("Form2"), 20);
 
 		// What is copied later in another program takes the place of the components. Linux has no program for it that is always there.
 		if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) {
