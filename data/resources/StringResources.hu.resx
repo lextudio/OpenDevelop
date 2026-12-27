@@ -7599,6 +7599,15 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>a projekt nem használja a Windows Formst. A WindowsFormsHost használatához állítsa a UseWindowsForms értékét true-ra a projektfájlban, és fordítsa le a projektet.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Gyakori WPF-vezérlőelemek</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Minden WPF-vezérlőelem</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0} vezérlőelemei</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Nincs ecset</value>
   </data>

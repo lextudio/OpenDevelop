@@ -7608,6 +7608,15 @@
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>プロジェクトは Windows フォームを使用していません。WindowsFormsHost を使用するには、プロジェクト ファイルで UseWindowsForms を true に設定し、プロジェクトをビルドしてください。</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>コモン WPF コントロール</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>すべての WPF コントロール</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0} コントロール</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>ブラシなし</value>
   </data>

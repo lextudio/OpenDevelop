@@ -46,7 +46,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// </summary>
 	public class WpfToolbox : ISharedToolboxHost
 	{
-		const string PopularControlsCategory = "Windows Presentation Foundation";
 		const string WinFormsControlsCategory = "Windows Forms";
 		const string WpfScope = "wpf";
 		const string WinFormsScope = "winforms";
@@ -60,64 +59,92 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 		}
 
-		// The stock controls of the default toolbox group, in the order the WPF designer engine
-		// registers them as "popular" (BasicMetadata.Register in externals/WpfDesigner). The engine
-		// itself lives only in the surface host, so the list is repeated here instead of read from it.
-		static readonly Type[] PopularControls = {
-			typeof(System.Windows.Controls.Button),
+		// The groups of Visual Studio, both in alphabetical order. All also has the few that only this Toolbox offers.
+		static readonly Type[] CommonControls = {
 			typeof(System.Windows.Controls.Border),
-			typeof(System.Windows.Controls.Canvas),
+			typeof(System.Windows.Controls.Button),
 			typeof(System.Windows.Controls.CheckBox),
 			typeof(System.Windows.Controls.ComboBox),
 			typeof(System.Windows.Controls.DataGrid),
-			typeof(System.Windows.Controls.DockPanel),
-			typeof(System.Windows.Controls.Expander),
 			typeof(System.Windows.Controls.Grid),
+			typeof(System.Windows.Controls.Image),
+			typeof(System.Windows.Controls.Label),
+			typeof(System.Windows.Controls.ListBox),
+			typeof(System.Windows.Controls.RadioButton),
+			typeof(System.Windows.Shapes.Rectangle),
+			typeof(System.Windows.Controls.StackPanel),
+			typeof(System.Windows.Controls.TabControl),
+			typeof(System.Windows.Controls.TextBlock),
+			typeof(System.Windows.Controls.TextBox),
+		};
+
+		static readonly Type[] AllControls = {
+			typeof(System.Windows.Controls.Border),
+			typeof(System.Windows.Controls.Button),
+			typeof(System.Windows.Controls.Calendar),
+			typeof(System.Windows.Controls.Canvas),
+			typeof(System.Windows.Controls.CheckBox),
+			typeof(System.Windows.Controls.ComboBox),
+			typeof(System.Windows.Controls.ContentControl),
+			typeof(System.Windows.Controls.DataGrid),
+			typeof(System.Windows.Controls.DatePicker),
+			typeof(System.Windows.Controls.DockPanel),
+			typeof(System.Windows.Controls.DocumentViewer),
+			typeof(System.Windows.Shapes.Ellipse),
+			typeof(System.Windows.Controls.Expander),
+			typeof(System.Windows.Controls.Frame),
+			typeof(System.Windows.Controls.Grid),
+			typeof(System.Windows.Controls.GridSplitter),
 			typeof(System.Windows.Controls.GroupBox),
 			typeof(System.Windows.Controls.Image),
 			typeof(System.Windows.Controls.InkCanvas),
 			typeof(System.Windows.Controls.Label),
+			typeof(System.Windows.Shapes.Line),
 			typeof(System.Windows.Controls.ListBox),
 			typeof(System.Windows.Controls.ListView),
 			typeof(System.Windows.Controls.MediaElement),
 			typeof(System.Windows.Controls.Menu),
 			typeof(System.Windows.Controls.PasswordBox),
+			typeof(System.Windows.Shapes.Path),
+			typeof(System.Windows.Shapes.Polyline),
 			typeof(System.Windows.Controls.ProgressBar),
 			typeof(System.Windows.Controls.RadioButton),
+			typeof(System.Windows.Shapes.Rectangle),
 			typeof(System.Windows.Controls.RichTextBox),
-			typeof(System.Windows.Controls.StackPanel),
+			typeof(System.Windows.Controls.Primitives.ScrollBar),
 			typeof(System.Windows.Controls.ScrollViewer),
+			typeof(System.Windows.Controls.Separator),
 			typeof(System.Windows.Controls.Slider),
+			typeof(System.Windows.Controls.StackPanel),
+			typeof(System.Windows.Controls.Primitives.StatusBar),
 			typeof(System.Windows.Controls.TabControl),
 			typeof(System.Windows.Controls.TextBlock),
 			typeof(System.Windows.Controls.TextBox),
-			typeof(System.Windows.Controls.TreeView),
 			typeof(System.Windows.Controls.ToolBar),
+			typeof(System.Windows.Controls.Primitives.ToolBarPanel),
+			typeof(System.Windows.Controls.ToolBarTray),
+			typeof(System.Windows.Controls.TreeView),
 			typeof(System.Windows.Controls.Viewbox),
 			typeof(System.Windows.Controls.Viewport3D),
+			typeof(System.Windows.Controls.WebBrowser),
+			typeof(System.Windows.Forms.Integration.WindowsFormsHost),
 			typeof(System.Windows.Controls.WrapPanel),
-			typeof(System.Windows.Shapes.Line),
-			typeof(System.Windows.Shapes.Polyline),
-			typeof(System.Windows.Shapes.Ellipse),
-			typeof(System.Windows.Shapes.Rectangle),
-			typeof(System.Windows.Shapes.Path),
 		};
 
 		public WpfToolbox()
 		{
-			var pointer = new SharedToolboxItem(PopularControlsCategory, "Pointer", WpfScope,
-				icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
-				onActivated: ClearSelectedWinFormsTool);
-			var popularItems = new List<SharedToolboxItem> { pointer };
-			foreach (Type t in PopularControls)
-				popularItems.Add(CreateWpfItem(PopularControlsCategory, t));
-			popularItems.Add(CreateWpfItem(PopularControlsCategory, typeof(System.Windows.Forms.Integration.WindowsFormsHost)));
-			SharedToolbox.Instance.AddItems(popularItems);
+			AddGroup(DesignerText.Get("WpfDesign.Toolbox.CommonControls", "Common WPF Controls"), CommonControls);
+			AddGroup(DesignerText.Get("WpfDesign.Toolbox.AllControls", "All WPF Controls"), AllControls);
 
 			// Registered here (not by FormsDesigner) so neither AddIn needs a compile-time
 			// reference to the other - see ISharedToolboxHost's own doc comment.
 			SD.Services.AddService(typeof(ISharedToolboxHost), this);
 		}
+
+		void AddGroup(string name, Type[] controls)
+			=> SharedToolbox.Instance.AddItems(controls.Select(type => CreateWpfItem(name, type)).Prepend(new SharedToolboxItem(name, "Pointer", WpfScope,
+				icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
+				onActivated: ClearSelectedWinFormsTool)).ToList());
 
 		/// <summary>The icon of an element in the Document Outline. For a control of the project only the Toolbox knows that it is a
 		/// user control: the element has just the name of its class, and there is no icon of that name.</summary>
@@ -339,7 +366,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 					files.Append(projectAssemblyPath).Select(System.IO.Path.GetFileNameWithoutExtension).Select(ScopeOf).Distinct().ToArray());
 			});
 			if (controls.Count > 0)
-				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(control.AssemblyName, control)).ToList());
+				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(
+					string.Format(DesignerText.Get("WpfDesign.Toolbox.ProjectControls", "{0} Controls"), control.AssemblyName), control)).ToList());
 			return scopes;
 		}
 
@@ -358,12 +386,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 				ShowFor(page, scopes);
 		}
 
-		// The groups of the projects come behind the others and by their names, not in the order in which the pages were opened.
+		// The groups of the projects come before the others, as in Visual Studio, and by their names, not in the order in which the pages were opened.
 		static Dictionary<string, int> GroupOrder(IEnumerable<string> projectScopes)
 		{
 			var own = new[] { WpfScope, WinFormsScope }.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct();
 			var projects = projectScopes.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct().OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
-			return own.Concat(projects).Distinct().Select((name, index) => (name, index)).ToDictionary(group => group.name, group => group.index);
+			return projects.Concat(own).Distinct().Select((name, index) => (name, index)).ToDictionary(group => group.name, group => group.index);
 		}
 
 		SharedToolboxItem CreateWpfItem(string categoryName, ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)

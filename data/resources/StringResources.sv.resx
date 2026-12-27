@@ -7603,6 +7603,15 @@ Vill du sluta felsöka?</value>
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>projektet använder inte Windows Forms. Om du vill använda WindowsFormsHost anger du UseWindowsForms till true i projektfilen och bygger projektet.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Vanliga WPF-kontroller</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Alla WPF-kontroller</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Kontroller i {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ingen pensel</value>
   </data>

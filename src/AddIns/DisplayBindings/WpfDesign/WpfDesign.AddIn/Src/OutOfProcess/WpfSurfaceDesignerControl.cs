@@ -785,7 +785,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		}
 
 		/// <summary>An Image without a source draws nothing, so one could neither see nor find it: it has a thin gray outline, as in
-		/// the designer's earlier in-process surface. So has a WindowsFormsHost that draws nothing, with the name of its control.</summary>
+		/// the designer's earlier in-process surface. So have a MediaElement and a WindowsFormsHost that draws nothing, with their names or that of the control.</summary>
 		void PlaceOutlines()
 		{
 			var images = new List<DesignerElementNode>();
@@ -818,12 +818,13 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			}
 		}
 
-		/// <summary>The Images and WindowsFormsHosts that the host does not draw. Only OpenAvalon draws a Windows Forms control: Microsoft's
+		/// <summary>The Images, MediaElements and WindowsFormsHosts that the host does not draw. Only OpenAvalon draws a Windows Forms control: Microsoft's
 		/// is a window of its own, which a page that is not in a window does not have.</summary>
 		internal static void CollectUndrawn(DesignerElementNode node, List<DesignerElementNode> undrawn, bool showsWindowsForms)
 		{
 			if (node.IsVisible && node.IsDesignTimeHidden != true && node.Width > 0 && node.Height > 0
 				&& (node.Type == nameof(Image) && node.Properties.FirstOrDefault(property => property.Name == nameof(Image.Source)) is { IsNull: true }
+					|| node.Type == nameof(MediaElement)
 					|| node.Type == WindowsFormsHost && !(showsWindowsForms && node.Children.Count > 0)))
 				undrawn.Add(node);
 			foreach (var child in node.Children)

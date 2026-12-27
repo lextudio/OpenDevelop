@@ -2453,6 +2453,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var isEmpty = Is(typeof(UserControl));
 				return (new Size(width > 0 ? width : 120, height > 0 ? height : isEmpty ? 100 : 20), isEmpty && width <= 0, isEmpty && height <= 0);
 			}
+			// As wide as the theme makes it.
+			if (Is(typeof(System.Windows.Controls.Primitives.ScrollBar)))
+				return (new Size(SystemParameters.VerticalScrollBarWidth, 100), false, true);
 			var size = Is(typeof(Image)) ? new Size(100, 100)
 				: Is(typeof(Separator)) || Is(typeof(System.Windows.Controls.Primitives.StatusBar)) ? new Size(120, 20)
 				: Is(typeof(GridSplitter)) ? new Size(5, 100)
@@ -6215,10 +6218,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		/// <summary>The place of an element in its own coordinates. An Image without a source has no size in the layout, whatever its
 		/// Width and Height are, and lies in the middle of its place (or at the edge it is aligned to): then this is the place that a
-		/// picture would have. The same holds for a WindowsFormsHost without a control.</summary>
+		/// picture would have. The same holds for a MediaElement and for a WindowsFormsHost without a control.</summary>
 		static Rect LayoutBox(FrameworkElement element)
 		{
-			if (element is not Image { Source: null } && element.GetType().FullName != "System.Windows.Forms.Integration.WindowsFormsHost" || element.RenderSize != default || element.LayoutTransform.Value != Matrix.Identity)
+			if (element is not (Image { Source: null } or MediaElement) && element.GetType().FullName != "System.Windows.Forms.Integration.WindowsFormsHost" || element.RenderSize != default || element.LayoutTransform.Value != Matrix.Identity)
 				return new Rect(element.RenderSize);
 			var slot = LayoutInformation.GetLayoutSlot(element);
 			var (x, width) = Extent(slot.Width - element.Margin.Left - element.Margin.Right, element.Width, element.MinWidth, element.MaxWidth,

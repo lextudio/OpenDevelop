@@ -7603,6 +7603,15 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>프로젝트에서 Windows Forms를 사용하지 않습니다. WindowsFormsHost를 사용하려면 프로젝트 파일에서 UseWindowsForms를 true로 설정하고 프로젝트를 빌드하세요.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>공용 WPF 컨트롤</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>모든 WPF 컨트롤</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0} 컨트롤</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>브러시 없음</value>
   </data>

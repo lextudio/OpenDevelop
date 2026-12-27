@@ -85,6 +85,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 			{ "Polyline", "Shape" },
 			{ "Polygon", "Shape" },
 			{ "MediaElement", "Media" },
+			{ "Frame", "FrameContainer" },
+			{ "StatusBar", "StatusStrip" },
+			{ "WindowsFormsHost", "WindowsForm" },
 
 			// WinForms types with no WPF counterpart by the same name.
 			{ "CheckedListBox", "ListBox" },

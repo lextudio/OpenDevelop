@@ -7962,6 +7962,15 @@ Every translation is marked to be checked by you.</value>
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>the project does not use Windows Forms. To use WindowsFormsHost, set UseWindowsForms to true in the project file and build the project.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Common WPF Controls</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>All WPF Controls</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0} Controls</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>No brush</value>
   </data>

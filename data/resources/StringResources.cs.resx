@@ -7597,6 +7597,15 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>projekt nepoužívá Windows Forms. Pokud chcete použít WindowsFormsHost, nastavte v souboru projektu UseWindowsForms na true a sestavte projekt.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Běžné ovládací prvky WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Všechny ovládací prvky WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Ovládací prvky {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Žádný štětec</value>
   </data>

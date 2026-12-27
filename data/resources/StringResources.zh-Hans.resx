@@ -7472,6 +7472,15 @@
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>项目未使用 Windows 窗体。要使用 WindowsFormsHost，请在项目文件中将 UseWindowsForms 设置为 true，然后生成项目。</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>常用 WPF 控件</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>所有 WPF 控件</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0} 控件</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>无画笔</value>
   </data>

@@ -7601,6 +7601,15 @@
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>проект не использует Windows Forms. Чтобы использовать WindowsFormsHost, задайте для UseWindowsForms значение true в файле проекта и выполните сборку проекта.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Стандартные элементы управления WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Все элементы управления WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Элементы управления {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Без кисти</value>
   </data>

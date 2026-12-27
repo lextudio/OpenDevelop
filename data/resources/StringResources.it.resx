@@ -7608,6 +7608,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>il progetto non usa Windows Forms. Per usare WindowsFormsHost, impostare UseWindowsForms su true nel file di progetto e compilare il progetto.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Controlli WPF comuni</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Tutti i controlli WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Controlli {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Nessun pennello</value>
   </data>

@@ -7605,6 +7605,15 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>projekti ei käytä Windows Formsia. Jos haluat käyttää WindowsFormsHost-ohjausobjektia, määritä projektitiedostossa UseWindowsForms-arvoksi true ja koosta projekti.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Yleiset WPF-ohjausobjektit</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Kaikki WPF-ohjausobjektit</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Ohjausobjektit: {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ei sivellintä</value>
   </data>

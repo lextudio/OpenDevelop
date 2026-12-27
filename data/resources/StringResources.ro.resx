@@ -7826,6 +7826,15 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>proiectul nu folosește Windows Forms. Pentru a folosi WindowsFormsHost, setați UseWindowsForms la true în fișierul de proiect și compilați proiectul.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Controale WPF comune</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Toate controalele WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Controale {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Fără pensulă</value>
   </data>

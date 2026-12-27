@@ -28,6 +28,8 @@ public sealed class WpfToolboxChildTests
 		if (Application.Current == null)
 			_ = new Application();
 		AddInTestSupport.InitializeServices();
+		foreach (var (key, text) in new[] { ("CommonControls", "Common WPF Controls"), ("AllControls", "All WPF Controls"), ("ProjectControls", "{0} Controls") })
+			AddInTestSupport.KeyEchoingResourceService.Overrides["WpfDesign.Toolbox." + key] = text;
 		var folder = Directory.CreateTempSubdirectory("wpf-toolbox-pages").FullName;
 		try
 		{
@@ -45,8 +47,19 @@ public sealed class WpfToolboxChildTests
 			toolbox.ShowFor(firstPage, []);
 			var firstScopes = await toolbox.AddProjectControlsAsync(first, "", [library]);
 			toolbox.Update(firstPage, firstScopes);
-			Assert.Equal(["ToolboxPageA", "ToolboxPageZ"], Groups());
-			Assert.Equal("Pointer", SharedToolbox.Instance.VisibleItems.First().DisplayName);
+			Assert.Equal(["ToolboxPageA Controls", "ToolboxPageZ Controls"], Groups());
+			// As in Visual Studio: the controls of the project, a few common ones, and all.
+			var groups = SharedToolbox.Instance.VisibleItems.GroupBy(item => item.CategoryName).ToList();
+			Assert.Equal(["ToolboxPageA Controls", "ToolboxPageZ Controls", "Common WPF Controls", "All WPF Controls"], groups.Select(group => group.Key));
+			foreach (var group in groups.Skip(2))
+			{
+				var names = group.Select(item => item.DisplayName).ToList();
+				Assert.Equal("Pointer", names[0]);
+				Assert.Equal(names.Skip(1).OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names.Skip(1));
+			}
+			Assert.Equal(15, groups[2].Count() - 1);
+			Assert.Empty(groups[2].Select(item => item.DisplayName).Except(groups[3].Select(item => item.DisplayName)));
+			Assert.Equal("Pointer", SharedToolbox.Instance.SelectedItem.DisplayName);
 
 			toolbox.ShowFor(secondPage, []);
 			Assert.Empty(Groups());
@@ -54,10 +67,10 @@ public sealed class WpfToolboxChildTests
 			toolbox.Update(firstPage, firstScopes);
 			Assert.Empty(Groups());
 			toolbox.Update(secondPage, await toolbox.AddProjectControlsAsync(second, "", []));
-			Assert.Equal(["ToolboxPageY"], Groups());
+			Assert.Equal(["ToolboxPageY Controls"], Groups());
 
 			toolbox.ShowFor(firstPage, firstScopes);
-			Assert.Equal(["ToolboxPageA", "ToolboxPageZ"], Groups());
+			Assert.Equal(["ToolboxPageA Controls", "ToolboxPageZ Controls"], Groups());
 			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");
 
 			// A form takes no WPF controls.

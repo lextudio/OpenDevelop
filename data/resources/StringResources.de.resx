@@ -7613,6 +7613,15 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>Das Projekt verwendet Windows Forms nicht. Um WindowsFormsHost zu verwenden, legen Sie UseWindowsForms in der Projektdatei auf true fest, und erstellen Sie das Projekt.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Allgemeine WPF-Steuerelemente</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Alle WPF-Steuerelemente</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>{0}-Steuerelemente</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Kein Pinsel</value>
   </data>

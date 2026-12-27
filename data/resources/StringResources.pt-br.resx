@@ -7589,6 +7589,15 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>o projeto não usa o Windows Forms. Para usar WindowsFormsHost, defina UseWindowsForms como true no arquivo de projeto e compile o projeto.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Controles WPF comuns</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Todos os controles WPF</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Controles de {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Sem pincel</value>
   </data>

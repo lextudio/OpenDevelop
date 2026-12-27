@@ -14,7 +14,7 @@ public sealed class WpfImageOutlineTests
 	};
 
 	[Fact]
-	public void OnlyAVisibleImageWithoutASource_HasAnOutline()
+	public void AVisibleElementThatDrawsNothing_HasAnOutline()
 	{
 		var root = new DesignerElementNode { Type = "Grid", Width = 100, Height = 100 };
 		var panel = Element("panel", "StackPanel");
@@ -28,7 +28,7 @@ public sealed class WpfImageOutlineTests
 
 		var images = new List<DesignerElementNode>();
 		WpfSurfaceDesignerControl.CollectUndrawn(root, images, showsWindowsForms: true);
-		Assert.Equal(["empty", "nested"], images.Select(image => image.Id));
+		Assert.Equal(["empty", "media", "nested"], images.Select(image => image.Id));
 	}
 
 	[Theory]

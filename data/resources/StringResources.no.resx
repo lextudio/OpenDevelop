@@ -7596,6 +7596,15 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
     <value>prosjektet bruker ikke Windows Forms. Hvis du vil bruke WindowsFormsHost, setter du UseWindowsForms til true i prosjektfilen og bygger prosjektet.</value>
   </data>
+  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
+    <value>Vanlige WPF-kontroller</value>
+  </data>
+  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
+    <value>Alle WPF-kontroller</value>
+  </data>
+  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
+    <value>Kontroller i {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ingen pensel</value>
   </data>

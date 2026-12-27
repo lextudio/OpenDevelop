@@ -64,6 +64,27 @@ public sealed class ToolboxDropTests
 		}
 	}
 
+	/// <summary>Everything in the Toolbox's group of all WPF controls; <see cref="WindowsFormsHostTests"/> has the one that is missing.</summary>
+	[Fact]
+	public async Task EachControl_CanBeDropped()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(110));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var version = 0;
+		var failed = new System.Collections.Generic.List<string>();
+		foreach (var name in "Border Button Calendar Canvas CheckBox ComboBox ContentControl DataGrid DatePicker DockPanel DocumentViewer Ellipse Expander Frame Grid GridSplitter GroupBox Image InkCanvas Label Line ListBox ListView MediaElement Menu PasswordBox Path Polyline ProgressBar RadioButton Rectangle RichTextBox ScrollBar ScrollViewer Separator Slider StackPanel StatusBar TabControl TextBlock TextBox ToolBar ToolBarPanel ToolBarTray TreeView Viewbox Viewport3D WebBrowser WrapPanel".Split(' '))
+		{
+			var opened = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(++version, $"<Canvas {Names} Width=\"300\" Height=\"200\" />"), timeout.Token);
+			var item = name is "Ellipse" or "Line" or "Path" or "Polyline" or "Rectangle" ? Item(name, "clr-namespace:System.Windows.Shapes;assembly=PresentationFramework") : Item(name);
+			var added = await client.AddElementAsync(version, opened.Tree!.Id, item, "", 10, 20, cancellationToken: timeout.Token);
+			var node = added.Tree?.Children.SingleOrDefault();
+			TestContext.Current.TestOutputHelper?.WriteLine($"{name}: {added.Accepted} {added.Error} {node?.Type} {node?.X},{node?.Y} {node?.Width}x{node?.Height} " + string.Join("; ", added.Diagnostics.Select(diagnostic => diagnostic.Message)));
+			if (!added.Accepted || node?.Type != name || !(node.Width > 0 && node.Height > 0) || added.Diagnostics.Any(diagnostic => diagnostic.Severity == "Error"))
+				failed.Add(name);
+		}
+		Assert.Empty(failed);
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData(" xmlns:local=\"clr-namespace:CustomControlFixture\"")]
