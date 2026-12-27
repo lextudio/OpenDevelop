@@ -7166,6 +7166,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Randat de gazda de design {0} ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Randarea WPF proprie Windows a eșuat: această imagine ({0}, {1}×{2}) poate diferi de programul în execuție.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>plasarea a fost respinsă.</value>
   </data>

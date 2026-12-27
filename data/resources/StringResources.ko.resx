@@ -6943,6 +6943,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>{0} 디자인 호스트가 렌더링함({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windows의 WPF 자체 렌더러가 실패했습니다. 이 그림({0}, {1}×{2})은 실행 중인 프로그램과 다를 수 있습니다.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>놓기가 거부되었습니다.</value>
   </data>

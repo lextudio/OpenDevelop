@@ -653,6 +653,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public double RenderMs { get; set; }
 		/// <summary>A replacement, because the real frame is not read back yet: another request brings it later (WPF).</summary>
 		public bool IsTemporary { get; set; }
+		/// <summary>Drawn by another renderer than the one that the running program uses, because that one failed (WPF on Windows). Optional.</summary>
+		public bool MayDifferFromProgram { get; set; }
 	}
 
 	/// <summary>One floating design-time surface the real designer is holding open (an expanded

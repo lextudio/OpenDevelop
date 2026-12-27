@@ -6939,6 +6939,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Wyrenderowano przez host projektanta {0} ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Własny mechanizm renderowania WPF w systemie Windows zawiódł: ten obraz ({0}, {1}×{2}) może różnić się od działającego programu.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>upuszczenie zostało odrzucone.</value>
   </data>

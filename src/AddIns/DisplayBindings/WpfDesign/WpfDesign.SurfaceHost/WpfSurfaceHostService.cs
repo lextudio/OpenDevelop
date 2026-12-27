@@ -166,7 +166,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static int firstReadbackDelay = int.TryParse(Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS"), out var delay) ? delay : 0;
 		// The last frame was the replacement for one that is still being read back.
 		bool gpuFrameIsDue;
-		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && (gpu.Readback.IsPending || GpuHasFailed));
+		/// <summary>On Windows a program draws with WPF's own renderer unless it asks for the managed one, and the picture here has to be the
+		/// program's. The IDE starts this host with the variable that the program's start reads, so both make the same choice.</summary>
+		static readonly bool programDrawsNatively = OperatingSystem.IsWindows()
+			&& Environment.GetEnvironmentVariable("OPENAVALON_WINDOWS_MANAGED_RENDERER") != "1";
+		// WPF's renderer does not work in this process: the frames come from the GPU path, which may look different.
+		static bool nativeDrawingFailed;
+		bool DrawsNatively => programDrawsNatively && !nativeDrawingFailed && CreateRenderTarget == null;
+		bool ShowsFallbackFrame => !DrawsNatively && (renderUnavailable || (DrawFrame == null && (gpu.Readback.IsPending || GpuHasFailed)));
 		// The device may have been lost during a late readback: the next frame then gets a new one.
 		bool GpuHasFailed => gpu.Readback.HasFailed && (CreateRenderTarget != null || !gpu.CanReplaceDevice);
 		bool fallbackAnnounced;
@@ -6365,7 +6372,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// pixel at (0,0) as the background) revealed. If the underlying WebGPU backend itself is
 		/// genuinely unavailable, this fails the same way RenderTargetBitmap did - caught below
 		/// and rendering is skipped rather than failing session/open, exactly as before.</summary>
-		unsafe DesignerRenderFrame? Render(FrameworkElement? element, DesignerElementNode? tree)
+		DesignerRenderFrame? Render(FrameworkElement? element, DesignerElementNode? tree)
 		{
 #if MICROSOFT_WPF
 			if (element == null || element.ActualWidth <= 0 || element.ActualHeight <= 0)
@@ -6413,6 +6420,67 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			var stopwatch = Stopwatch.StartNew();
 			var width = (uint)Math.Ceiling(element.ActualWidth);
 			var height = (uint)Math.Ceiling(element.ActualHeight);
+			if (DrawsNatively)
+			{
+				try
+				{
+					return DrawNatively(element, (int)width, (int)height, stopwatch);
+				}
+				catch (Exception e)
+				{
+					nativeDrawingFailed = true;
+					Console.Error.WriteLine("WpfDesign.SurfaceHost: WPF's own renderer failed; the pages are drawn by ProGPU and may look different from the running program: " + e);
+				}
+			}
+			var frame = DrawOnGpu(element, tree, width, height, stopwatch);
+			frame.MayDifferFromProgram = programDrawsNatively && CreateRenderTarget == null;
+			return frame;
+#endif
+		}
+
+#if !MICROSOFT_WPF
+		/// <summary>Draws with WPF's own renderer, as the Microsoft host does.</summary>
+		DesignerRenderFrame DrawNatively(FrameworkElement element, int width, int height, Stopwatch stopwatch)
+		{
+			// For tests: the renderer fails, which no page can cause.
+			if (Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_FAIL_NATIVE_RENDER") == "1")
+				throw new InvalidOperationException("OPENDEVELOP_WPF_FAIL_NATIVE_RENDER is set.");
+			var pixels = NativePixels(element, width, height);
+			// A renderer that does not work gives opaque black everywhere. So does a page that is black: a white square tells them apart.
+			if (IsOpaqueBlack(pixels))
+			{
+				var probe = new DrawingVisual();
+				using (var context = probe.RenderOpen())
+					context.DrawRectangle(Brushes.White, null, new Rect(0, 0, 4, 4));
+				if (NativePixels(probe, 4, 4)[0] != 255)
+					throw new InvalidOperationException("RenderTargetBitmap returned a black picture.");
+			}
+			var data = DesignerFrameCodec.EncodeDeflateBase64(pixels);
+			stopwatch.Stop();
+			return new DesignerRenderFrame {
+				Sequence = ++frameSequence, Width = width, Height = height, Dpi = 1, Data = data, RenderMs = stopwatch.Elapsed.TotalMilliseconds
+			};
+		}
+
+		static byte[] NativePixels(Visual visual, int width, int height)
+		{
+			var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+			bitmap.Render(visual);
+			var pixels = new byte[checked(width * height * 4)];
+			bitmap.CopyPixels(pixels, width * 4, 0);
+			return pixels;
+		}
+
+		static bool IsOpaqueBlack(byte[] pixels)
+		{
+			for (var i = 0; i < pixels.Length; i += 4)
+				if (pixels[i] != 0 || pixels[i + 1] != 0 || pixels[i + 2] != 0 || pixels[i + 3] != 255)
+					return false;
+			return true;
+		}
+
+		unsafe DesignerRenderFrame DrawOnGpu(FrameworkElement element, DesignerElementNode? tree, uint width, uint height, Stopwatch stopwatch)
+		{
 			if (renderUnavailable)
 			{
 				if (!fallbackAnnounced)
@@ -6472,7 +6540,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			{
 				Console.Error.WriteLine("WpfDesign.SurfaceHost: the GPU device was lost while drawing: " + e.Message);
 				// Not again for the same frame: the new device can be replaced only after it has drawn one.
-				return Render(element, tree);
+				return DrawOnGpu(element, tree, width, height, stopwatch);
 			}
 			catch (Exception e)
 			{
@@ -6506,8 +6574,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				frame.IsTemporary = gpuFrameIsDue;
 				return frame;
 			}
-#endif
 		}
+#endif
 
 #if MICROSOFT_WPF
 		sealed class NativeWpfRenderFailure : Exception

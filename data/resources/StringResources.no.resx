@@ -6936,6 +6936,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Gjengitt av {0}-designverten ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windows' egen WPF-gjengivelse mislyktes: dette bildet ({0}, {1}×{2}) kan avvike fra programmet som kjører.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>slippet ble avvist.</value>
   </data>

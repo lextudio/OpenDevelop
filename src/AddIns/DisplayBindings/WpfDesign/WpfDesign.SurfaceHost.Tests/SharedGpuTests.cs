@@ -12,7 +12,8 @@ using Xunit;
 namespace WpfDesign.SurfaceHost.Tests;
 
 /// <summary>All pages of the OpenAvalon host are drawn with one GPU device: a page that closes, is slow, or finds the device lost must
-/// not take the others along. The tests end early where there is no GPU, and with the Microsoft host.</summary>
+/// not take the others along. The tests end early where there is no GPU, and with the Microsoft host. On Windows only the managed renderer
+/// uses the GPU this way.</summary>
 public sealed class SharedGpuTests
 {
 	/// <summary>A host process of its own, with its output. The pool of the clients has one host for each time limit.</summary>
@@ -29,7 +30,7 @@ public sealed class SharedGpuTests
 
 		public async Task<WpfSurfaceHostClient> PageAsync()
 		{
-			var page = await WpfSurfaceHostClient.AcquireSharedAsync(WpfSurfaceHostRpcTests.HostDll(), Token, limit);
+			var page = await WpfSurfaceHostClient.AcquireSharedAsync(WpfSurfaceHostRpcTests.HostDll(), Token, limit, managedRenderer: true);
 			pages.Add(page);
 			return page;
 		}
@@ -116,7 +117,8 @@ public sealed class SharedGpuTests
 		do {
 			await Task.Delay(500, host.Token);
 			answer = await second.SelectAsync(1, null, host.Token);
-		} while (answer.Render == null);
+			// On a slow GPU the first real frame can be late once more; the IDE then asks again, too.
+		} while (answer.Render is not { IsTemporary: false });
 		AssertDrawn(answer, 0x60, 0x50, 0x40);
 		Assert.DoesNotContain(host.Output, line => line.Contains("was not disposed", StringComparison.Ordinal));
 	}

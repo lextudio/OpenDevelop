@@ -6941,6 +6941,9 @@
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Отображено хостом конструктора {0} ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Собственный модуль отрисовки WPF в Windows не сработал: это изображение ({0}, {1}×{2}) может отличаться от работающей программы.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>перетаскивание отклонено.</value>
   </data>

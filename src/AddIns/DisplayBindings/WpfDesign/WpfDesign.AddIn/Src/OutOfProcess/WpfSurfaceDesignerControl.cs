@@ -665,7 +665,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				SetGridGuideOverlay(null, default, Array.Empty<double>(), Array.Empty<double>());
 				return;
 			}
-			StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.RenderedByHost"), BackendName, render.Width, render.Height);
+			StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width, render.Height);
 			// A reload shows the loading overlay on this surface (WpfViewContent.LoadInternal); a
 			// frame is what ends it. Left up, it dims the design and swallows every press.
 			SetLoading(false);

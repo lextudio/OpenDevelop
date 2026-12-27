@@ -6812,6 +6812,9 @@
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>由 {0} 设计宿主渲染（{1}×{2}）。</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windows 自带的 WPF 渲染失败：此画面（{0}，{1}×{2}）可能与运行中的程序不同。</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>该拖放被拒绝。</value>
   </data>

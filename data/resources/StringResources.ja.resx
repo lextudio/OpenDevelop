@@ -6948,6 +6948,9 @@
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>{0} デザイン ホストによって描画されました ({1}×{2})。</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windows の WPF 標準レンダラーが失敗しました。この画像 ({0}、{1}×{2}) は実行中のプログラムと異なる場合があります。</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>ドロップは拒否されました。</value>
   </data>

@@ -80,6 +80,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		readonly IDisposable projectReloaded;
 		// What the project said at the last load.
 		XamlRuntimeKind shownRuntime;
+		bool shownManagedRenderer;
 		WpfSurfaceHostClient? client;
 		WpfSurfaceHostBackend backend;
 		WpfSurfaceDesignerControl? surfaceControl;
@@ -193,9 +194,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
 			// The session belongs to the design host of the runtime that the project had.
-			if (framework.Runtime != XamlRuntimeKind.Unknown && framework.Runtime != shownRuntime) {
+			var managedRenderer = UsesManagedRenderer(framework.Runtime);
+			if (framework.Runtime != XamlRuntimeKind.Unknown && (framework.Runtime != shownRuntime || managedRenderer != shownManagedRenderer)) {
 				EndSession();
 				shownRuntime = framework.Runtime;
+				shownManagedRenderer = managedRenderer;
 			}
 
 			if (surfaceControl != null && hasLoadedOnce
@@ -267,7 +270,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (IsDisposed || _stream == null)
 				return;
 			var runtime = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString()).Runtime;
-			if (runtime == shownRuntime || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
+			if (runtime == shownRuntime && UsesManagedRenderer(runtime) == shownManagedRenderer || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
 				return;
 			try {
 				using var text = new MemoryStream();
@@ -287,6 +290,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 				AddInLog.Log.Error("WPF designer: loading the design again for the changed project failed", exception);
 			}
 		}
+
+		/// <summary>Whether the running program draws with OpenAvalon's managed renderer on Windows; the design host then does, too.</summary>
+		bool UsesManagedRenderer(XamlRuntimeKind runtime)
+			=> runtime == XamlRuntimeKind.LibreWpf && OperatingSystem.IsWindows() && WpfSurfaceHostClient.UsesManagedRenderer(
+				(SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName) as MSBuildBasedProject)?.GetEvaluatedProperty("OpenAvalonWindowsManagedRenderer"));
 
 		/// <summary>Leaves the design host and the surface that shows its document.</summary>
 		void EndSession()
@@ -382,7 +390,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 							$"Could not locate the {WpfSurfaceHostClient.GetBackendName(selectedBackend)} design host under this assembly's " +
 							$"{(selectedBackend == WpfSurfaceHostBackend.MicrosoftWpf ? "MicrosoftHost" : "Host")} subfolder. " +
 							"It must be built and deployed there before this backend can be used.");
-					var acquiredClient = await WpfSurfaceHostClient.AcquireSharedAsync(hostDllPath, CancellationToken.None);
+					var acquiredClient = await WpfSurfaceHostClient.AcquireSharedAsync(hostDllPath, CancellationToken.None, managedRenderer: shownManagedRenderer);
 					AddInLog.Log.Info($"WPF designer: acquired surface host pid={acquiredClient.ProcessId}");
 					if (generation != loadGeneration || IsDisposed) { acquiredClient.Dispose(); return; }
 					client = acquiredClient;

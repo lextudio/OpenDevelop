@@ -3141,10 +3141,13 @@ public sealed class WpfSurfaceHostRpcTests
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		WpfSurfaceHostClient client;
 		Environment.SetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS", "15000");
+		var renderer = Environment.GetEnvironmentVariable("OPENAVALON_WINDOWS_MANAGED_RENDERER");
+		Environment.SetEnvironmentVariable("OPENAVALON_WINDOWS_MANAGED_RENDERER", "1");
 		try {
 			client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
 		} finally {
 			Environment.SetEnvironmentVariable("OPENDEVELOP_WPF_READBACK_DELAY_MS", null);
+			Environment.SetEnvironmentVariable("OPENAVALON_WINDOWS_MANAGED_RENDERER", renderer);
 		}
 		using (client) {
 			var opened = await client.OpenAsync(Snapshot(1, Xaml), timeout.Token);

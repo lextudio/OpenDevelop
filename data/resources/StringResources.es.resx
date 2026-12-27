@@ -6948,6 +6948,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Representado por el host de diseño de {0} ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Falló el representador de WPF propio de Windows: esta imagen ({0}, {1}×{2}) puede diferir del programa en ejecución.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>se rechazó la colocación.</value>
   </data>

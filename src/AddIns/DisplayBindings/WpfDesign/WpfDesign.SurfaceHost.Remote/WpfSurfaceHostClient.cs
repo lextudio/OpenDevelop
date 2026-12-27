@@ -26,7 +26,7 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	static readonly SharedDesignerHostPool<CompatibilityKey, Connection> sharedPool = new(
 		(_, connection) => connection.IsAlive,
 		async (key, token) => {
-			var connection = new Connection(key.HostDllPath, key.OperationTimeout);
+			var connection = new Connection(key.HostDllPath, key.OperationTimeout, key.ManagedRenderer);
 			RouteOutput(connection);
 			// AcquireSharedAsync is also called synchronously by WpfViewContent.LoadInternal on the
 			// dispatcher. Never capture that SynchronizationContext here or the handshake continuation
@@ -151,12 +151,26 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 		return new WpfSurfaceHostClient(connection, null);
 	}
 
+	/// <summary>The variable that an OpenAvalon program reads at its start, 1 or 0. It wins over the project's property.</summary>
+	const string ManagedRendererVariable = "OPENAVALON_WINDOWS_MANAGED_RENDERER";
+
+	/// <summary>Whether a program with this value of the project property OpenAvalonWindowsManagedRenderer draws with the managed renderer
+	/// on Windows, by the same rule as OpenAvalon's start code. Other systems have no other renderer.</summary>
+	public static bool UsesManagedRenderer(string? projectValue)
+		=> OperatingSystem.IsWindows() && UsesManagedRenderer(projectValue, Environment.GetEnvironmentVariable(ManagedRendererVariable));
+
+	/// <summary>The rule itself; <paramref name="variable"/> is null when it is not set.</summary>
+	public static bool UsesManagedRenderer(string? projectValue, string? variable)
+		=> variable switch { "1" => true, "0" => false, _ => bool.TryParse(projectValue, out var managed) && managed };
+
 	/// <summary>Requires an explicit, already-resolved host path - see the <see cref="StartAsync"/> remarks.</summary>
-	public static async Task<WpfSurfaceHostClient> AcquireSharedAsync(string hostDllPath, CancellationToken cancellationToken, TimeSpan? operationTimeout = null)
+	/// <param name="managedRenderer">See <see cref="UsesManagedRenderer(string?)"/>. The choice is made once for a process, so projects
+	/// that differ in it get different hosts.</param>
+	public static async Task<WpfSurfaceHostClient> AcquireSharedAsync(string hostDllPath, CancellationToken cancellationToken, TimeSpan? operationTimeout = null, bool managedRenderer = false)
 	{
 		if (string.IsNullOrEmpty(hostDllPath))
 			throw new ArgumentException("A resolved host DLL path is required.", nameof(hostDllPath));
-		var key = new CompatibilityKey(Path.GetFullPath(hostDllPath), operationTimeout ?? TimeSpan.FromSeconds(30), RuntimeInformation.ProcessArchitecture, DesignerProtocol.Version);
+		var key = new CompatibilityKey(Path.GetFullPath(hostDllPath), operationTimeout ?? TimeSpan.FromSeconds(30), RuntimeInformation.ProcessArchitecture, DesignerProtocol.Version, managedRenderer);
 		return new WpfSurfaceHostClient(await sharedPool.AcquireAsync(key, cancellationToken).ConfigureAwait(false), key);
 	}
 
@@ -562,17 +576,23 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 
 	// The protocol belongs in the pool partition: an already-running v27 child may otherwise be
 	// reused after an IDE update and serialize a tree that lacks a newly required node field.
-	sealed record CompatibilityKey(string HostDllPath, TimeSpan OperationTimeout, Architecture Architecture, int ProtocolVersion);
+	sealed record CompatibilityKey(string HostDllPath, TimeSpan OperationTimeout, Architecture Architecture, int ProtocolVersion, bool ManagedRenderer);
 	sealed class Connection : DesignerHostProcessClient
 	{
 		readonly string hostDllPath;
+		readonly bool? managedRenderer;
 		/// <summary>The first document of a host loads the framework and the project's assemblies and brings up the GPU. That
 		/// took up to 28 s on a machine with two processors, so the limit of an ordinary operation ended hosts that worked.</summary>
 		public override TimeSpan OpenTimeout => TimeSpan.FromMinutes(2);
 		/// <summary>A host that is still computing on a slow machine is waited for beyond those limits, as in the Forms designer.</summary>
 		protected override TimeSpan BusyLimit => TimeSpan.FromMinutes(5);
 
-		public Connection(string hostDllPath, TimeSpan? operationTimeout) : base(operationTimeout) => this.hostDllPath = hostDllPath;
+		/// <param name="managedRenderer">Null: as the environment says.</param>
+		public Connection(string hostDllPath, TimeSpan? operationTimeout, bool? managedRenderer = null) : base(operationTimeout)
+		{
+			this.hostDllPath = hostDllPath;
+			this.managedRenderer = managedRenderer;
+		}
 		public Task StartConnectionAsync(CancellationToken token) => StartAsync(token);
 		protected override string GetChildDllPath() => hostDllPath;
 		protected override string BuildCommandLine(string childDll, int port, string token)
@@ -589,6 +609,8 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 			start.Environment["OPENDEVELOP_WPF_HOST_RUNTIME"] = hostDllPath.Contains(
 				Path.DirectorySeparatorChar + "MicrosoftHost" + Path.DirectorySeparatorChar,
 				StringComparison.OrdinalIgnoreCase) ? "microsoft" : "librewpf";
+			if (managedRenderer is { } managed && OperatingSystem.IsWindows())
+				start.Environment[ManagedRendererVariable] = managed ? "1" : "0";
 		}
 		protected override TimeSpan HandshakeTimeout => TimeSpan.FromSeconds(60);
 	}

@@ -6943,6 +6943,9 @@ Vill du sluta felsöka?</value>
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Renderad av designervärden {0} ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windows egen WPF-rendering misslyckades: den här bilden ({0}, {1}×{2}) kan skilja sig från programmet som körs.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>släppet avvisades.</value>
   </data>

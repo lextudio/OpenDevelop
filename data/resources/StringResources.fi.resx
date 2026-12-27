@@ -6945,6 +6945,9 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
     <value>Renderöinyt {0}-suunnitteluisäntä ({1}×{2}).</value>
   </data>
+  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
+    <value>Windowsin oma WPF-piirto epäonnistui: tämä kuva ({0}, {1}×{2}) voi poiketa käynnissä olevasta ohjelmasta.</value>
+  </data>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>pudotus hylättiin.</value>
   </data>
