@@ -51,6 +51,22 @@ Android lets an application start only programs that were installed with its pac
     (`Ide/ProgramConsole.cs`). So editing a line, the echo and Ctrl+C are the terminal's.
   - A WPF program gets a screen of its own (`ProgramActivity`). Back closes it as it closes the program's window. The application object is made from
     the class of App.xaml, because Android's loop runs it, not `Main`.
+- **Debugger.** SharpDbg's adapter runs in the IDE's process (`Ide/DebugSession.cs`, which the IDE starts as `dotnet SharpDbg.Cli.dll`) and attaches to
+  the program's process, one of the same application.
+  - `OD_DEBUG_SOCKET` tells the program to wait before it is loaded. It sends its process id and the address of its runtime (`Ide/DebugChannel.cs`),
+    with which `Ide/ProgramDebugger.cs` creates the debugging interface of `libmscordbi.so`. That library and `libmscordaccore.so` are in the
+    package. They reach the runtime through its pipes in the cache folder, whose names contain the time at which the process started. Android hides
+    that time from the application's other processes, unless a process allows it with `PR_SET_DUMPABLE`.
+  - The framework comes from the package and not from files, so SharpDbg reads it from the program's memory.
+  - An unhandled exception stops the debugger where it is thrown, because nothing around `Main` catches it, and `Main` is not called by reflection.
+  - A WPF program and the IDE cover each other. `Ide/ProgramScreen.cs` shows the IDE at a stop, and the program when it has run for a moment. While the
+    program is bound to `IdeService`, Android does not freeze the covered IDE, and the launcher's part of the activity (`Activity.cs`) handles WPF's
+    messages, which OpenAvalon does only for a visible window.
+  - Android ends a process that does not answer the events of its window for 5 seconds, and a stopped program answers nothing. So at a stop the
+    debugger evaluates `ProgramHost.LeaveScreen()` on the stopped thread. If that is the main thread, Android's messages are handled there until the
+    program's screen is gone, but not those of the program's dispatcher. Otherwise the main thread runs meanwhile (`ThreadBesideEvaluation`).
+  - OpenAvalon lets the program handle messages inside of Android's calls such as `onResume`. A stop there would leave Android with a wrong state of the
+    screen, which then stays blank, so a debugged program gets that part after the call (`ProgramActivity.Change`).
 - **Signatures of packages.** NuGet uses the root certificates of the SDK (`trustedroots`) on Linux and macOS only, and .NET on Android reports a chain
   with an expired certificate as one without a root. `Ide/PackageSignatures.cs` gives NuGet these certificates, in the IDE's process and the build's, and
   builds such a chain again for the time before the certificate expired. It uses internal types of NuGet; when they change, a line in the log tells it, and
@@ -81,8 +97,7 @@ Android lets an application start only programs that were installed with its pac
   session. It happened once, while a solution was loading. Opening a solution's files again and creating the first editor and designer block the
   thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
   they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
-- Nothing can be debugged. Android lets no other process attach to the program's, so a debugger would have to work inside it, as the agent
-  of `../sharpdbg` for Android applications does. Nothing of that has been tried.
+- A debugged WPF program that the user leaves while it is stopped, or whose main thread waits for another stopped thread, can still be ended by Android.
 - No Git, no other language servers, no other design hosts.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
@@ -92,10 +107,12 @@ Android lets an application start only programs that were installed with its pac
 
 ## State and open steps
 
-Work stopped on 2026-12-25; the next version may take it up again. Checked on an Android 16 emulator without `adb root`: installation, the first
+Checked on an Android 16 emulator without `adb root`: installation, the first
 start, an unpacking that is stopped half way, an update that keeps the user's files, too little storage, the terminal, and console and WPF
-programs that are built and run. Nothing has been tried on a real tablet, and no package has been published.
+programs that are built, run and debugged. Nothing has been tried on a real tablet, and no package has been published.
 
+- **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs a SharpDbg with the commit "Debug a program in
+  another process of an Android application" (after version 1.0.0-lextudio.52042740306.1).
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
   folder of the link's target for the file's own.

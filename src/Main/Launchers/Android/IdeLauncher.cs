@@ -21,12 +21,14 @@ public sealed class IdeLauncher
 			IdeFiles.LinkToPackage("ide/AddIns/Misc/Terminal/" + library, library);
 		if (IdeFiles.HasSdk) {
 			IdeFiles.LinkToPackage("dotnet/dotnet", "libdotnet.so");
+			foreach (string library in new[] { "libmscordbi.so", "libmscordaccore.so" })
+				IdeFiles.LinkToPackage("ide/AddIns/Debugger/" + library, library);
 			BuildService.Start(global::Android.App.Application.Context);
 			DesignerService.Start(global::Android.App.Application.Context);
 			ProgramService.Start(global::Android.App.Application.Context);
 		}
-		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Application>>("Android.Ide.Starter", "Create")(
-			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker);
+		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Application>>("Android.Ide.Starter", "Create")(
+			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// Android may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();

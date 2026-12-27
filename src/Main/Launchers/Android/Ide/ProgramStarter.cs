@@ -14,6 +14,8 @@ sealed class ProgramStarter(ITerminalProcessStarter terminals) : IProgramProcess
 {
 	public IProgramProcess Start(ProgramProcessStart start)
 	{
+		if (start.Arguments is [var adapter, ..] && Path.GetFileName(adapter) == "SharpDbg.Cli.dll")
+			return new DebugSession(start, terminals);
 		if (start.RedirectInput || start.Output != ProgramOutput.None || start.Arguments is not [var file, ..] || !file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
 			|| SD.GetService<ITerminalHost>() is not { } host)
 			return ChildProcessStarter.Instance.Start(start);

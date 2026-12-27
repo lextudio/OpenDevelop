@@ -7,7 +7,7 @@ namespace OpenDevelop.Launchers.Android;
 [Service(Name = "com.lextudio.opendevelop.ProgramService", Process = ":program", Exported = false)]
 public sealed class ProgramService : WorkerService
 {
-	protected override void Work() => IdeFiles.Method<Action<string, Action, Action>>("Android.Ide.ProgramHost", "Run")(IdeFiles.Folder, ProgramActivity.Open, ProgramActivity.Close);
+	protected override void Work() => IdeFiles.Method<Action<string, Action<bool>, Action, Action>>("Android.Ide.ProgramHost", "Run")(IdeFiles.Folder, ProgramActivity.Open, ProgramActivity.Leave, ProgramActivity.Close);
 
 	internal static void Start(Context context) => Start(context, typeof(ProgramService));
 }

@@ -29,24 +29,39 @@ static class BuiltProgram
 		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
 	}
 
-	/// <summary>Calls Main and waits for its end.</summary>
-	public static int Call(Assembly program, string[] arguments, TextWriter error)
+	/// <summary>Calls Main on a thread of its own and waits for its end. Nothing catches an exception, which goes to the handler of the process, and
+	/// Main is not called by reflection: so a debugger stops where the exception is thrown.</summary>
+	public static int Call(Assembly program, string[] arguments)
 	{
 		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{program.Location} has no entry point.");
-		try {
-			object? result = main.Invoke(null, BindingFlags.DoNotWrapExceptions, null, main.GetParameters().Length == 0 ? [] : [arguments], null);
-			return result as int? ?? Environment.ExitCode;
-		} catch (Exception ex) {
-			Report(ex, error);
-			return Aborted;
-		}
+		int code = 0;
+		var thread = new Thread(() => {
+			switch (main.ReturnType == typeof(int), main.GetParameters().Length == 0) {
+				case (true, true):
+					code = main.CreateDelegate<Func<int>>()();
+					return;
+				case (true, false):
+					code = main.CreateDelegate<Func<string[], int>>()(arguments);
+					return;
+				case (false, true):
+					main.CreateDelegate<Action>()();
+					break;
+				default:
+					main.CreateDelegate<Action<string[]>>()(arguments);
+					break;
+			}
+			code = Environment.ExitCode;
+		}, 16 << 20); // As much as a desktop gives the main thread, and more.
+		thread.Start();
+		thread.Join();
+		return code;
 	}
 
 	/// <summary>Writes what .NET writes about an exception that nobody handles, without the lines of <see cref="Call"/>.</summary>
 	public static void Report(object exception, TextWriter error)
 	{
 		error.WriteLine("Unhandled exception. " + string.Join('\n', exception.ToString()!.Split('\n')
-			.TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains($" {typeof(BuiltProgram).FullName}."))));
+			.TakeWhile(line => !line.Contains($" {typeof(BuiltProgram).FullName}."))));
 		error.Flush();
 	}
 

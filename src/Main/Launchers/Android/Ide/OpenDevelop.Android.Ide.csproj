@@ -5,6 +5,7 @@
     <RootNamespace>OpenDevelop.Launchers.Android.Ide</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
     <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../artifacts/android/ide/</IdeFolder>
     <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
@@ -14,6 +15,7 @@
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll" Private="false" />
+    <Reference Include="$(IdeFolder)AddIns/Debugger/SharpDbg.*.dll;$(IdeFolder)AddIns/Debugger/ICorDebugSharp.dll;$(IdeFolder)AddIns/Debugger/Debugger.AddIn.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Terminal add-in's copy is loaded; the tablet's native libraries are in the package. -->

@@ -18,6 +18,8 @@
     <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
     <!-- The IDE's files need parts of the libraries that no compiler can see here. -->
     <AndroidLinkMode>None</AndroidLinkMode>
+    <!-- Keeps OpenAvalon.Sdk from setting RunAOTCompilation, which the Android SDK refuses for CoreCLR (XA1044). -->
+    <AotAssemblies>false</AotAssemblies>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;DesignHost/**;Native/**;Tests/**</DefaultItemExcludes>
@@ -43,6 +45,14 @@
   </ItemGroup>
   <Target Name="CheckDotNetProgram" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(DotNetProgram)') or !Exists('$(PackedFiles)files.tgz')" Text="$(DotNetProgram) or $(PackedFiles)files.tgz is missing. Build the launcher with build.sh." />
+  </Target>
+  <!-- The debugger in the IDE's process loads these for the runtime of a program. The Android SDK leaves them out of a package. -->
+  <Target Name="AddDebuggingLibraries" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <DebuggingLibrary Include="@(ResolvedRuntimePack->'%(PackageDirectory)/runtimes/android-arm64/native/libmscordbi.so');@(ResolvedRuntimePack->'%(PackageDirectory)/runtimes/android-arm64/native/libmscordaccore.so')" Condition="'%(FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <AndroidNativeLibrary Include="@(DebuggingLibrary)" Condition="Exists('%(FullPath)')" Abi="arm64-v8a" />
+    </ItemGroup>
+    <Error Condition="'@(DebuggingLibrary)' == ''" Text="The runtime pack has no debugging libraries." />
   </Target>
   <Import Project="Precompile.targets" />
 </Project>

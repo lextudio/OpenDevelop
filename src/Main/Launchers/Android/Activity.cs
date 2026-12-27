@@ -11,6 +11,7 @@ partial class LibreWpfActivity
 {
 	static bool drawn;
 	View? cover;
+	bool isCovered, isWorking;
 
 	internal static LibreWpfActivity? Current { get; private set; }
 
@@ -29,6 +30,37 @@ partial class LibreWpfActivity
 		Current = this;
 		Cover();
 		base.OnResume();
+	}
+
+	protected override void OnStart()
+	{
+		isCovered = false;
+		base.OnStart();
+	}
+
+	protected override void OnStop()
+	{
+		base.OnStop();
+		isCovered = true;
+		WorkWhileCovered();
+	}
+
+	/// <summary>OpenAvalon handles no messages of WPF while its window is not visible, but the debugger needs the IDE when a program covers it.</summary>
+	internal void WorkWhileCovered()
+	{
+		if (!isCovered || isWorking || !IdeService.IsInUse)
+			return;
+		isWorking = true;
+		var handler = new Handler(Looper.MainLooper!);
+		void Work()
+		{
+			isWorking = isCovered && IdeService.IsInUse;
+			if (!isWorking)
+				return;
+			LibreWpfSurfaceHost.PumpDispatcher();
+			handler.PostDelayed(Work, 30);
+		}
+		handler.Post(Work);
 	}
 
 	void Cover()

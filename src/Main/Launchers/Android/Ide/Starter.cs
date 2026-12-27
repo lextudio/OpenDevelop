@@ -16,8 +16,9 @@ public static class Starter
 	/// <param name="files">The folder of the unpacked files. The user's are beside it.</param>
 	/// <param name="launcher">The assembly of the package.</param>
 	/// <param name="openLink">Opens a web address in the browser.</param>
+	/// <param name="showIde">Puts the IDE in front of a program's screen, if there is one.</param>
 	/// <param name="systemPicker">OpenAvalon's file dialogs: Android's picker, which gives a copy of a single document.</param>
-	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker)
+	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker, Func<bool> showIde, Action showProgram, Action closeProgram)
 	{
 		IdeStart.Log("starting");
 		string data = Path.GetDirectoryName(files)!, ide = Path.Combine(files, "ide"), home = Path.Combine(data, "home");
@@ -38,6 +39,8 @@ public static class Starter
 		Environment.SetEnvironmentVariable("OD_PROGRAM_SOCKET", ProgramHost.SocketPath(files));
 		IdeStart.Prepare(ide, launcher);
 		PackageSignatures.Prepare(files);
+		DebugSession.Prepare(files);
+		ProgramScreen.Prepare(showIde, showProgram, closeProgram);
 		// Android gives no path to a folder outside the application, and of a solution only its file.
 		var otherFiles = new FileDialogs.Outside(
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
@@ -47,8 +50,20 @@ public static class Starter
 			services.AddService(typeof(ITerminalProcessStarter), terminals);
 			services.AddService(typeof(IProgramProcessStarter), new ProgramStarter(terminals));
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android"));
+		}, workbenchShown: () => {
+			ShowProgramsInTerminal();
+			ProgramScreen.Follow();
 		});
 	}
+
+	/// <summary>There is no console window.</summary>
+	static void ShowProgramsInTerminal()
+	{
+		const string setting = "Debugger.RunConsoleProgramsInTerminal";
+		if (!SD.PropertyService.Contains(setting))
+			SD.PropertyService.Set(setting, true);
+	}
+
 	/// <summary>Environment variables for a test run, such as OD_TEST_MODE=1, separated by spaces: a property that only `adb shell setprop` can set.</summary>
 	static string[] TestSettings()
 	{

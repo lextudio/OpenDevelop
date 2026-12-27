@@ -14,15 +14,21 @@ public static class ProgramHost
 {
 	static readonly TaskCompletionSource<int> applicationEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	static WorkerProtocol? running;
+	static Action leaveScreen = () => { };
 
-	static void Log(string text) => Console.WriteLine("[program] " + text);
+	/// <summary>Android's log, also when the program has the console.</summary>
+	static readonly TextWriter log = Console.Out;
+
+	static void Log(string text) => log.WriteLine("[program] " + text);
 
 	internal static string SocketPath(string files) => Path.Combine(WorkerProtocol.SocketFolder(files), "program");
 
-	/// <param name="openScreen">Shows the screen of a WPF program, which then calls <see cref="CreateApplication"/>.</param>
+	/// <param name="openScreen">Shows the screen of a WPF program, which then calls <see cref="CreateApplication"/>, and is told whether it is debugged.</param>
+	/// <param name="leaveScreen">What <see cref="LeaveScreen"/> does.</param>
 	/// <param name="closeScreen">Takes it away.</param>
-	public static void Run(string files, Action openScreen, Action closeScreen)
+	public static void Run(string files, Action<bool> openScreen, Action leaveScreen, Action closeScreen)
 	{
+		ProgramHost.leaveScreen = leaveScreen;
 		using var listener = WorkerProtocol.Listen(SocketPath(files));
 		var client = listener.Accept();
 		int processId = ProgramConsole.ProcessOf(client);
@@ -36,6 +42,8 @@ public static class ProgramHost
 		AppDomain.CurrentDomain.UnhandledException += (_, e) => {
 			// At once, before Android reports that the application has a defect.
 			BuiltProgram.Report(e.ExceptionObject, program.Error);
+			if (DebugChannel.IsInUse)
+				return; // The runtime tells the debugger next, and then ends the process. `dotnet` gives the same exit code for that.
 			program.SendExitCode(BuiltProgram.Aborted);
 			closeScreen();
 			Process.GetCurrentProcess().Kill();
@@ -45,7 +53,11 @@ public static class ProgramHost
 		Log($"{string.Join(' ', program.Arguments)}: exit {code}");
 		program.SendExitCode(code);
 		closeScreen();
+		DebugChannel.WaitForDetach();
 	}
+
+	/// <summary>For the debugger, which evaluates it when the program has stopped: lets Android put the IDE in front of the program's screen.</summary>
+	public static void LeaveScreen() => leaveScreen();
 
 	static void RefuseOthers(Socket listener)
 	{
@@ -60,7 +72,7 @@ public static class ProgramHost
 		}
 	}
 
-	static int Start(WorkerProtocol program, int processId, string consoleFile, Action openScreen)
+	static int Start(WorkerProtocol program, int processId, string consoleFile, Action<bool> openScreen)
 	{
 		string file = Path.GetFullPath(program.Arguments[0], program.Folder);
 		if (!File.Exists(file)) {
@@ -72,15 +84,16 @@ public static class ProgramHost
 		Directory.SetCurrentDirectory(program.Folder);
 		string folder = Path.GetDirectoryName(file)!;
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", folder + "/");
+		DebugChannel.WaitForDebugger(program.Environment);
 		if (BuiltProgram.UsesWpf(file)) {
-			openScreen();
+			openScreen(DebugChannel.IsInUse);
 			return applicationEnd.Task.Result;
 		}
 		var context = new BuiltProgram.ConsoleContext(folder, consoleFile);
 		new ProgramConsole(program, processId).Connect(context.LoadFromAssemblyPath(consoleFile));
 		Assembly assembly = context.LoadFromAssemblyPath(file);
 		BuiltProgram.SetEntry(assembly, file, program.Arguments[1..]);
-		return BuiltProgram.Call(assembly, program.Arguments[1..], program.Error);
+		return BuiltProgram.Call(assembly, program.Arguments[1..]);
 	}
 
 	/// <summary>The WPF program's application, on the thread of its screen.</summary>
