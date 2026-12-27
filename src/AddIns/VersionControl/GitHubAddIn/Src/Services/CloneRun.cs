@@ -37,12 +37,16 @@ public static partial class CloneRun
 		if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any() || File.Exists(folder))
 			throw new GitHubException($"The folder {folder} exists already and is not empty.");
 		string parent = Path.GetDirectoryName(folder) ?? throw new GitHubException($"{folder} cannot be a new folder.");
-		bool wasThere = Directory.Exists(folder);
+		string[] arguments = ArgumentsFor(address, Path.GetFileName(folder));
+		// Windows runs such a file with cmd, which takes these characters as its own.
+		if (Path.GetExtension(git).ToLowerInvariant() is ".cmd" or ".bat" && arguments.Any(argument => argument.AsSpan().ContainsAny("\"&|<>^%!\r\n")))
+			throw new GitHubException($"{git} cannot take this name: {address.Branch ?? folder}");
+		bool wasThere = Directory.Exists(folder), parentWasThere = Directory.Exists(parent);
 		IProgramProcess process;
 		try {
 			Directory.CreateDirectory(parent);
 			process = starter.Start(new ProgramProcessStart {
-				Executable = git, Arguments = ArgumentsFor(address, Path.GetFileName(folder)), WorkingDirectory = parent,
+				Executable = git, Arguments = arguments, WorkingDirectory = parent,
 				Environment = EnvironmentWith(token), RedirectInput = true, Output = ProgramOutput.Separate,
 			});
 		} catch (Exception ex) when (ex is Win32Exception or IOException or UnauthorizedAccessException) {
@@ -69,7 +73,7 @@ public static partial class CloneRun
 				throw;
 			} finally {
 				if (exitCode != 0 && !wasThere)
-					await RemoveAsync(folder).ConfigureAwait(false);
+					await RemoveAsync(folder, parentWasThere ? null : parent).ConfigureAwait(false);
 			}
 		}
 		if (exitCode != 0)
@@ -141,25 +145,35 @@ public static partial class CloneRun
 		return problems.Length > 0 ? string.Join("\n", problems) : said.LastOrDefault();
 	}
 
-	static async Task RemoveAsync(string folder)
+	/// <param name="parent">Removed too when nothing else is in it. Null when it was there before.</param>
+	static async Task RemoveAsync(string folder, string? parent)
 	{
+		// Without the folder of git, the files are of another program that was faster, and git refused the folder.
+		if (Directory.Exists(folder) && !Directory.Exists(Path.Combine(folder, ".git")) && Directory.EnumerateFileSystemEntries(folder).Any())
+			return;
 		// The programs that git started may end a little later than git, and Windows deletes no file that one of them has open.
 		for (int attempt = 1; ; attempt++) {
 			try {
 				if (!Directory.Exists(folder))
-					return;
+					break;
 				// git protects its objects from changes, which Windows takes as from deletion too.
 				if (OperatingSystem.IsWindows()) {
 					foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
 						File.SetAttributes(file, FileAttributes.Normal);
 				}
 				Directory.Delete(folder, true);
-				return;
+				break;
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 				if (attempt == 20)
 					return; // The next attempt to clone says that the folder is there.
 			}
 			await Task.Delay(250).ConfigureAwait(false);
+		}
+		try {
+			if (parent != null)
+				Directory.Delete(parent);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			// Something else is in it.
 		}
 	}
 

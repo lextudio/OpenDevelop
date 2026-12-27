@@ -14,7 +14,11 @@ public sealed record DeviceCode([property: JsonPropertyName("device_code")] stri
 
 /// <summary>What is kept of a sign-in.</summary>
 /// <param name="Refresh">For the next token. Works once.</param>
-public sealed record Tokens(string Access, DateTimeOffset? Ends, string? Refresh);
+public sealed record Tokens(string Access, DateTimeOffset? Ends, string? Refresh)
+{
+	/// <summary>Without the tokens, so that no log or message shows them.</summary>
+	public override string ToString() => nameof(Tokens);
+}
 
 /// <summary>The sign-in of a program without a secret: GitHub shows a page where the user enters a code.</summary>
 public sealed class DeviceFlow(HttpClient client, string clientId, Uri address, TimeProvider? time = null)
@@ -64,7 +68,12 @@ public sealed class DeviceFlow(HttpClient client, string clientId, Uri address, 
 		var answer = Read<Answer>(await PostAsync("login/oauth/access_token", new() {
 			["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken,
 		}, cancellationToken).ConfigureAwait(false));
-		return answer.Error == "bad_refresh_token" ? null : answer.Error != null ? throw FailureOf(answer) : TokensOf(answer);
+		return answer.Error switch {
+			null => TokensOf(answer),
+			// These answers stay the same however often the token is sent.
+			"bad_refresh_token" or "incorrect_client_credentials" or "invalid_client" or "invalid_grant" or "unauthorized_client" or "unsupported_grant_type" => null,
+			_ => throw FailureOf(answer),
+		};
 	}
 
 	Tokens TokensOf(Answer answer) => answer.AccessToken is { } access

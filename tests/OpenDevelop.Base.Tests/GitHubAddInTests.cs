@@ -94,12 +94,14 @@ public sealed class GitHubAddInTests
 		Assert.Null(await keeper.GetTokenAsync(Cancellation));
 	}
 
-	[Fact]
-	public async Task EndedSignInIsForgotten()
+	[Theory]
+	[InlineData("bad_refresh_token")]
+	[InlineData("incorrect_client_credentials")]
+	public async Task EndedSignInIsForgotten(string error)
 	{
 		var time = new QuickTime();
 		var store = new Store();
-		var keeper = new TokenKeeper(store, FlowOf(new Server("""{"error":"bad_refresh_token"}"""), time), time);
+		var keeper = new TokenKeeper(store, FlowOf(new Server($$"""{"error":"{{error}}"}"""), time), time);
 		await keeper.KeepAsync(new Tokens("old", time.GetUtcNow(), "r1"));
 		Assert.Null(await keeper.GetTokenAsync(Cancellation));
 		Assert.Empty(store.Values);
@@ -143,7 +145,7 @@ public sealed class GitHubAddInTests
 			var problem = await Assert.ThrowsAsync<GitHubException>(() => CloneRun.RunAsync(new WithoutNetwork(), git, new RepositoryAddress("ada", "Engine"), folder, "secret", _ => { }, Cancellation));
 			Assert.Contains("github.com", problem.Message);
 			Assert.DoesNotContain("secret", problem.Message);
-			Assert.False(Directory.Exists(folder));
+			Assert.False(Directory.Exists(Path.GetDirectoryName(folder)));
 
 			Directory.CreateDirectory(folder);
 			// What a clone that was stopped may leave is no repository.
