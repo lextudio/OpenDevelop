@@ -234,6 +234,11 @@ public sealed class BrushEditModel
 	/// <summary>The whole brush in one text; equal brushes have equal texts.</summary>
 	public string Text => Serialize(ToInfo());
 
+	/// <summary>The texts under which this brush is the same as another one: its own, and for a named color also that of a brush of its
+	/// color, as a framework may give a color of the user's own its name.</summary>
+	public IReadOnlyList<string> Texts => NamedColor is { } named
+		? new[] { Text, Serialize(new DesignerBrushInfo { Kind = SolidKind, Color = FormatColor(named) }) } : new[] { Text };
+
 	/// <summary>The color the color editor shows and edits: the solid color, or the selected
 	/// gradient stop's color. Setting it on "no brush" turns the brush solid, as picking a color does
 	/// in Visual Studio.</summary>

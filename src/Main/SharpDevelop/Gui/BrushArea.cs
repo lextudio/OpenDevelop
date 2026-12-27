@@ -102,21 +102,22 @@ public sealed class BrushArea : Border
 	{
 		var index = open == null ? -1 : rows.ToList().FindIndex(row => PathOf(row) == open);
 		if (index < 0 || TargetOf(rows[index]) is not { } target) return null;
-		if (current?.property == open && current.theme == IdeThemeService.CurrentTheme && current.elements == target.ElementNames && current.StaysFor(target.CreateModel().Text))
+		if (current?.property == open && current.theme == IdeThemeService.CurrentTheme && current.elements == target.ElementNames && current.StaysFor(target.CreateModel()))
 			current.target = target;
 		else
 			current = new BrushArea(open!, target);
 		return (current, rows[index]);
 	}
 
-	bool StaysFor(string text)
+	bool StaysFor(BrushEditModel shown)
 	{
-		if (sent.Contains(text)) {
-			while (sent.Dequeue() != text) { }
+		var texts = shown.Texts;
+		if (sent.Any(texts.Contains)) {
+			while (!texts.Contains(sent.Dequeue())) { }
 			return true;
 		}
 		sent.Clear();
-		return text == Editor.Model.Text || Mouse.Captured is DependencyObject captured && IsAncestorOf(captured);
+		return texts.Contains(Editor.Model.Text) || Mouse.Captured is DependencyObject captured && IsAncestorOf(captured);
 	}
 
 	static BrushTarget? TargetOf(PropertyItem row) => BrushTarget.Of(row.Instance, row.PropertyDescriptor);

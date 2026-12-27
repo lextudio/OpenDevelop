@@ -60,6 +60,8 @@ public sealed class BrushEditorPanel : StackPanel
 	readonly ComboBox viewboxUnits = new() { ItemsSource = BrushEditModel.MappingModeValues };
 	bool showImage;
 	bool showResources;
+	// The page of the solid color is open for a named color or none, and nothing is chosen on it yet.
+	bool showSolid;
 	readonly ToggleButton linear = Choice(DesignerText.Get("Designer.Brush.Linear", "Linear")), radial = Choice(DesignerText.Get("Designer.Brush.Radial", "Radial"));
 	readonly Border gradientBar = new() { Height = SliderHeight, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1), Margin = new Thickness(6, 0, 6, 0) };
 	readonly Canvas stopLayer = new() { Height = PointerHeight, Background = Brushes.Transparent, Margin = new Thickness(6, 0, 6, 0) };
@@ -139,18 +141,25 @@ public sealed class BrushEditorPanel : StackPanel
 		TileText(viewport, "Viewport"); TileText(viewbox, "Viewbox");
 		imageSource.ItemsSource = model.ImageSources;
 		imageStretch.ItemsSource = BrushEditModel.StretchValues;
-		Click(imageTab, () => { showImage = true; showResources = false; Refresh(); });
+		Click(imageTab, () => { showImage = true; showResources = false; showSolid = false; Refresh(); });
 		imageSource.SelectionChanged += (_, _) => { if (!syncing && imageSource.SelectedItem is string picked) Change(() => model.SetImage(picked)); };
 		imageSource.LostKeyboardFocus += (_, _) => { if (!syncing && !string.IsNullOrWhiteSpace(imageSource.Text) && imageSource.Text != model.ImageSource) Change(() => model.SetImage(imageSource.Text)); };
 		imageStretch.SelectionChanged += (_, _) => { if (!syncing && imageStretch.SelectedItem is string stretch) Change(() => model.SetStretch(stretch)); };
 		showImage = model.Kind == BrushEditModel.ImageKind || model.IsContentTileBrush;
-		Click(resourcesTab, () => { showResources = true; showImage = false; Refresh(); });
+		Click(resourcesTab, () => { showResources = true; showImage = false; showSolid = false; Refresh(); });
 		if (model.NamedColors.Count > 0) resources.ItemTemplate = NamedColorTemplate(model.NamedColors);
 		resources.ItemsSource = model.ResourceEntries;
 		resources.SelectionChanged += (_, _) => { if (!syncing && resources.SelectedItem is string entry) Change(() => model.SelectResourceEntry(entry)); };
-		Click(noBrushTab, () => { showResources = false; showImage = false; Change(() => model.SetKind(BrushEditModel.NullKind)); });
-		Click(solidTab, () => { showResources = false; showImage = false; Change(() => model.SetKind(BrushEditModel.SolidKind)); });
-		Click(gradientTab, () => { showResources = false; showImage = false; Change(() => model.SetKind(model.Kind == BrushEditModel.RadialKind ? BrushEditModel.RadialKind : BrushEditModel.LinearKind)); });
+		Click(noBrushTab, () => { showResources = false; showImage = false; showSolid = false; Change(() => model.SetKind(BrushEditModel.NullKind)); });
+		Click(solidTab, () => {
+			showResources = false;
+			showImage = false;
+			// Where colors have names, the present color as one of the user's own would only be another name for it.
+			showSolid = model.NamedColors.Count > 0 && model.Kind is BrushEditModel.NullKind or BrushEditModel.ResourceKind;
+			if (showSolid) Refresh();
+			else Change(() => model.SetKind(BrushEditModel.SolidKind));
+		});
+		Click(gradientTab, () => { showResources = false; showImage = false; showSolid = false; Change(() => model.SetKind(model.Kind == BrushEditModel.RadialKind ? BrushEditModel.RadialKind : BrushEditModel.LinearKind)); });
 		showResources = model.Kind is BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ColorResourceKind;
 
 		gradientPanel = BuildGradientPanel();
@@ -169,7 +178,7 @@ public sealed class BrushEditorPanel : StackPanel
 				return;
 			var point = e.GetPosition(eyedropperFrame);
 			if (BrushEyedropper.Sample(DesignFrame, point.X / eyedropperFrame.ActualWidth, point.Y / eyedropperFrame.ActualHeight) is { } picked)
-				Change(() => model.SelectedColor = picked);
+				Change(() => SetColor(picked, true));
 			e.Handled = true;
 		};
 		foreach (var (label, open, which) in new[] { (DesignerText.Get("Designer.Brush.Transform", "Transform"), transform, "Transform"), (DesignerText.Get("Designer.Brush.RelativeTransform", "Relative transform"), relativeTransform, "RelativeTransform") }) {
@@ -322,7 +331,7 @@ public sealed class BrushEditorPanel : StackPanel
 			var a = model.SelectedColor.A;
 			var saturation = Math.Max(0, Math.Min(1, point.X / Math.Max(1, picker.ActualWidth)));
 			var value = Math.Max(0, Math.Min(1, 1 - point.Y / FieldHeight));
-			model.SelectedColor = FromHsv(currentHue, saturation, value, a);
+			SetColor(FromHsv(currentHue, saturation, value, a), true);
 		});
 		picker.MouseLeftButtonDown += (_, e) => { picker.CaptureMouse(); PickSv(e.GetPosition(picker)); };
 		picker.MouseMove += (_, e) => { if (picker.IsMouseCaptured) PickSv(e.GetPosition(picker)); };
@@ -342,15 +351,15 @@ public sealed class BrushEditorPanel : StackPanel
 		void PickHue(double y) => Drag(() => {
 			var (_, saturation, value) = ToHsv(model.SelectedColor);
 			currentHue = Math.Max(0, Math.Min(1, 1 - y / FieldHeight)) * 360;
-			model.SelectedColor = FromHsv(currentHue, saturation, value, model.SelectedColor.A);
+			SetColor(FromHsv(currentHue, saturation, value, model.SelectedColor.A), false);
 		});
 		hue.MouseLeftButtonDown += (_, e) => { hue.CaptureMouse(); PickHue(e.GetPosition(hue).Y); };
 		hue.MouseMove += (_, e) => { if (hue.IsMouseCaptured) PickHue(e.GetPosition(hue).Y); };
 		hue.MouseLeftButtonUp += (_, _) => { hue.ReleaseMouseCapture(); Settle(); };
 
 		foreach (var box in new[] { red, green, blue, alpha, hex }) {
-			box.LostFocus += (_, _) => CommitColorText(box);
-			box.KeyDown += (_, e) => { if (e.Key == Key.Enter) CommitColorText(box); };
+			box.LostFocus += (_, _) => CommitColorText(box, false);
+			box.KeyDown += (_, e) => { if (e.Key == Key.Enter) CommitColorText(box, true); };
 		}
 		var channels = new StackPanel { Width = 54, Margin = new Thickness(4, 0, 0, 0) };
 		foreach (var (label, box) in new[] { ("R", red), ("G", green), ("B", blue), ("A", alpha) }) {
@@ -379,7 +388,7 @@ public sealed class BrushEditorPanel : StackPanel
 		currentChip.ToolTip = DesignerText.Get("Designer.Brush.CurrentColor", "Current color");
 		initialChip.Background = new SolidColorBrush(initialColor);
 		initialChip.ToolTip = DesignerText.Get("Designer.Brush.InitialColor", "Restore the initial color");
-		initialChip.MouseLeftButtonDown += (_, _) => Change(() => model.SelectedColor = initialColor);
+		initialChip.MouseLeftButtonDown += (_, _) => Change(() => SetColor(initialColor, false));
 
 		var top = new DockPanel();
 		DockPanel.SetDock(channels, Dock.Right);
@@ -504,7 +513,15 @@ public sealed class BrushEditorPanel : StackPanel
 			Refresh();
 	}
 
-	void CommitColorText(TextBox box)
+	/// <summary>A named color, or none, stays what it is as long as the user leaves its color alone.</summary>
+	/// <param name="chosen">The user points at this very color, which chooses it where there was none.</param>
+	void SetColor(Color color, bool chosen)
+	{
+		if (color != model.SelectedColor || chosen && model.Kind == BrushEditModel.NullKind)
+			model.SelectedColor = color;
+	}
+
+	void CommitColorText(TextBox box, bool chosen)
 	{
 		if (syncing)
 			return;
@@ -521,7 +538,7 @@ public sealed class BrushEditorPanel : StackPanel
 		var hsv = ToHsv(color);
 		if (hsv.Saturation > 0)
 			currentHue = hsv.Hue;
-		Change(() => model.SelectedColor = color);
+		Change(() => SetColor(color, chosen));
 	}
 
 	void CommitHsbText()
@@ -532,7 +549,7 @@ public sealed class BrushEditorPanel : StackPanel
 			|| !TryParseHsb(hueBox.Text, saturationBox.Text, brightnessBox.Text, out var h, out var s, out var b))
 			return;
 		currentHue = h;
-		Change(() => model.SelectedColor = FromHsv(h, s, b, model.SelectedColor.A));
+		Change(() => SetColor(FromHsv(h, s, b, model.SelectedColor.A), false));
 	}
 
 	/// <summary>Whether the HSB boxes differ from what the editor last displayed.</summary>
@@ -597,8 +614,8 @@ public sealed class BrushEditorPanel : StackPanel
 	{
 		syncing = true;
 		try {
-			noBrushTab.IsChecked = !showResources && !showImage && model.Kind == BrushEditModel.NullKind;
-			solidTab.IsChecked = !showResources && !showImage && model.Kind == BrushEditModel.SolidKind;
+			noBrushTab.IsChecked = !showResources && !showImage && !showSolid && model.Kind == BrushEditModel.NullKind;
+			solidTab.IsChecked = !showResources && !showImage && (showSolid || model.Kind == BrushEditModel.SolidKind);
 			gradientTab.IsChecked = !showResources && !showImage && model.IsGradient;
 			resourcesTab.IsChecked = showResources;
 			imageTab.IsChecked = showImage;
@@ -618,7 +635,7 @@ public sealed class BrushEditorPanel : StackPanel
 			resources.Visibility = showResources ? Visibility.Visible : Visibility.Collapsed;
 			resources.SelectedItem = model.SelectedResourceEntry;
 			gradientPanel.Visibility = !showResources && !showImage && model.IsGradient ? Visibility.Visible : Visibility.Collapsed;
-			colorPanel.Visibility = showResources || showImage || model.Kind is BrushEditModel.NullKind or BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ImageKind or BrushEditModel.ColorResourceKind or BrushEditModel.DrawingKind or BrushEditModel.VisualKind ? Visibility.Collapsed : Visibility.Visible;
+			colorPanel.Visibility = showResources || showImage || !showSolid && model.Kind is BrushEditModel.NullKind or BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ImageKind or BrushEditModel.ColorResourceKind or BrushEditModel.DrawingKind or BrushEditModel.VisualKind ? Visibility.Collapsed : Visibility.Visible;
 			// The eyedropper sets the color the color editor shows, so it lives and hides with it.
 			eyedropperToggle.Visibility = designFrame != null && colorPanel.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
 			eyedropperFrame.Visibility = eyedropperToggle.Visibility == Visibility.Visible && eyedropperToggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
