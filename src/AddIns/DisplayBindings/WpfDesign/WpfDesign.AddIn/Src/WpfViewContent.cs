@@ -81,6 +81,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// What the project said at the last load.
 		XamlRuntimeKind shownRuntime;
 		bool shownManagedRenderer;
+		// The files of the project and its references that the design host was last given.
+		string shownBuild = "";
 		WpfSurfaceHostClient? client;
 		WpfSurfaceHostBackend backend;
 		WpfSurfaceDesignerControl? surfaceControl;
@@ -272,6 +274,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var runtime = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString()).Runtime;
 			if (runtime == shownRuntime && UsesManagedRenderer(runtime) == shownManagedRenderer || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
 				return;
+			LoadAgain();
+		}
+
+		/// <summary>Loads the present text, saved or not.</summary>
+		void LoadAgain()
+		{
 			try {
 				using var text = new MemoryStream();
 				if (PrimaryFile.CurrentView == this) {
@@ -287,7 +295,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				Load(PrimaryFile, text);
 			} catch (Exception exception) {
 				// The design stays as it is, with the edits that it has.
-				AddInLog.Log.Error("WPF designer: loading the design again for the changed project failed", exception);
+				AddInLog.Log.Error("WPF designer: loading the design again failed", exception);
 			}
 		}
 
@@ -513,6 +521,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// without loading a project assembly in the IDE.
 			snapshot.ReferencedAssemblyPaths.AddRange(DesignerReferencePaths.Find(snapshot.ProjectAssemblyPath, snapshot.ProjectFileName, ReferenceOutputs(project)));
 
+			shownBuild = BuildOf(snapshot);
+
 			_stream!.Position = 0;
 			using (var reader = new StreamReader(new UnclosableStream(_stream)))
 			{
@@ -544,6 +554,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 			return snapshot;
 		}
+
+		/// <summary>Changes when a build writes one of the assemblies that the design uses.</summary>
+		static string BuildOf(DesignerDocumentSnapshot snapshot)
+			=> string.Join('\n', snapshot.ReferencedAssemblyPaths.Append(snapshot.ProjectAssemblyPath).Where(File.Exists)
+				.Select(path => new FileInfo(path)).Select(file => file.FullName + "|" + file.LastWriteTimeUtc.Ticks + "|" + file.Length));
 
 		/// <summary>The files of the project's references, where the project itself says which they are.</summary>
 		static IEnumerable<string> ReferenceOutputs(IProject? project)
@@ -1100,9 +1115,52 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		// A new control of the project is there after a build.
 		void OnBuildFinished(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(() => {
-			if (!IsDisposed && surfaceControl != null)
-				AddProjectControls();
+			if (IsDisposed || surfaceControl is not { } control)
+				return;
+			AddProjectControls();
+			control.RunAfterDrag(() => RefreshForNewBuild(control));
 		});
+
+		/// <summary>Shows the design with the assemblies of the last build. The text, the undo history and the selection stay.</summary>
+		async void RefreshForNewBuild(WpfSurfaceDesignerControl control)
+		{
+			try {
+				var failedBefore = await control.RunInTurnAsync(async () => {
+					// A load that has begun takes the new files itself, or its turn has ended with them.
+					if (IsDisposed || control != surfaceControl || inFlightSourceText != null)
+						return false;
+					var before = shownBuild;
+					var snapshot = CreateSnapshot(documentVersion + 1);
+					if (shownBuild == before)
+						return false;
+					// Perhaps the build has just brought what the page did not load without.
+					if (lastLoadedSourceText == null)
+						return true;
+					if (missingTextError != null || lastKnownGoodXaml == null)
+						return false;
+					var generation = loadGeneration;
+					documentVersion++;
+					snapshot.Files.First(file => file.FileName == snapshot.PrimaryFileName).Text = lastKnownGoodXaml;
+					var state = await control.UpdateAsync(snapshot);
+					if (generation != loadGeneration || IsDisposed)
+						return false;
+					control.Show(state);
+					if (!state.Accepted)
+						return false;
+					UpdateTasks(state.Diagnostics);
+					UpdateOutline(state);
+					// The Properties pad reads a snapshot, and a control can have new properties.
+					OnSelectionChanged(control, EventArgs.Empty);
+					return false;
+				});
+				if (failedBefore && !IsDisposed && control == surfaceControl)
+					LoadAgain();
+			} catch (Exception exception) {
+				// The design stays as it is.
+				if (!IsDisposed && exception is not OperationCanceledException)
+					AddInLog.Log.Error("WPF designer: showing the design with the new build failed", exception);
+			}
+		}
 
 		#endregion
 

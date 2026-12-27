@@ -579,7 +579,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		/// <summary>Runs <paramref name="action"/> now, or when the mouse is released: a new frame would move the outline that
 		/// the user is dragging.</summary>
-		void RunAfterDrag(Action action)
+		internal void RunAfterDrag(Action action)
 		{
 			if (!IsMouseCaptured) {
 				action();
