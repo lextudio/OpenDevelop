@@ -517,6 +517,15 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         }
     }
 
+    /// <summary>Ends the edit of a name in a row and keeps the old name; false when there is none.</summary>
+    internal bool CancelEdit()
+    {
+        if (editedNode?.Edit is not { } edit)
+            return false;
+        edit.Cancel();
+        return true;
+    }
+
     /// <summary>Whether a refresh has to wait for the end of an edit in a row, which it would disturb. That of another solution ends the edit.</summary>
     private bool WaitsForEdit(bool keepNodes)
     {

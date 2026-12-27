@@ -40,6 +40,8 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Tree.PreviewKeyDown += (_, e) => extendsSelection = Keyboard.Modifiers == ModifierKeys.Shift;
         // After the tree moved its selection for the key.
         treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
+        // The box in a row ends its edit itself. Should it not have the keyboard, the row must not stay without its name.
+        treeView.Tree.KeyDown += (_, e) => e.Handled = e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.CancelEdit();
         BindKeys();
         treeView.AllowDrop = true;
         treeView.DragEnter += TreeViewOnDragOver;
