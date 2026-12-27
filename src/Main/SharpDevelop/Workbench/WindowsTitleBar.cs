@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Platform;
+using System.Windows.Platform.MacOS;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
@@ -13,6 +14,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// only its own light and dark title bar, and its first versions not even that: they refuse the call and stay as they are.
 	/// On Linux, OpenAvalon draws the title bar in these colors where the desktop does not draw it (GNOME); an X11 desktop learns
 	/// whether they are dark, and KDE keeps its own.
+	/// On macOS, dialogs are light or dark with the theme; they followed the system. The main window sees to itself.
 	/// The empty window that Windows shows until WPF has drawn the first picture gets the background of the window; it was white.
 	/// A window without an icon gets that of the main window, or it would show the one of dotnet.exe, which runs the IDE.
 	/// A dialog has no Minimize, as in Visual Studio: it would be gone, with the main window still waiting for it.
@@ -34,8 +36,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>From now on every window has them, dialogs and those of add-ins included.</summary>
 		public static void Connect()
 		{
-			if (OperatingSystem.IsLinux()) {
-				ConnectLinux();
+			if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) {
+				ConnectPortable();
 				return;
 			}
 			if (!OperatingSystem.IsWindows())
@@ -56,20 +58,25 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			};
 		}
 
-		static void ConnectLinux()
+		static void ConnectPortable()
 		{
 			EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((sender, _) => {
 				if (sender is Window window && known.TryAdd(window, window.GetType()))
-					ApplyLinux(window);
+					ApplyPortable(window);
 			}));
 			IdeThemeService.ThemeChanged += (_, _) => {
 				foreach (Window window in Application.Current.Windows)
-					ApplyLinux(window);
+					ApplyPortable(window);
 			};
 		}
 
-		static void ApplyLinux(Window window)
+		static void ApplyPortable(Window window)
 		{
+			if (OperatingSystem.IsMacOS()) {
+				if (window is WpfWorkbench)
+					return;
+				MacWindow.SetAppearance(window, IdeThemeService.CurrentTheme == IdeThemeService.Dark ? MacAppearance.Dark : MacAppearance.Light);
+			}
 			WindowTitleBar.SetBackground(window, Find("WindowBackground"));
 			WindowTitleBar.SetForeground(window, Find("Foreground"));
 
