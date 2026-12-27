@@ -54,6 +54,30 @@ public sealed class GridTrackSnapshotTests
 	}
 
 	[Fact]
+	public async Task ASplitWritesShortShares_AndTheRowsCanBeTakenAway()
+	{
+		const string xaml = """
+			<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="root" Width="240" Height="150">
+			  <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
+			</Grid>
+			""";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, xaml), timeout.Token);
+
+		var split = await client.SplitGridTrackAsync(1, opened.Tree!.Id, isRow: true, position: 70, timeout.Token);
+		Assert.True(split.Accepted, split.Error);
+		var text = Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text;
+		Assert.Contains("Height=\"0.4667*\"", text, StringComparison.Ordinal);
+		Assert.Contains("Height=\"0.5333*\"", text, StringComparison.Ordinal);
+
+		// What a click on the mark of a set value does.
+		var reset = await client.ResetPropertyAsync(1, opened.Tree.Id, "RowDefinitions", timeout.Token);
+		Assert.True(reset.Accepted, reset.Error);
+		Assert.DoesNotContain("RowDefinition ", Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text, StringComparison.Ordinal);
+	}
+
+	[Fact]
 	public async Task ChildHost_SplitGridTrackExtendsOnlyAChildWhichVisiblyCrossesTheNewDivider()
 	{
 		const string xaml = """

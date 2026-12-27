@@ -3908,8 +3908,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					var oldLength = isRow ? ((RowDefinition)oldDefinition).Height : ((ColumnDefinition)oldDefinition).Width;
 					var ratio = (position - offset) / actual;
 					if (oldLength.IsAuto) oldLength = new GridLength(actual, GridUnitType.Pixel);
-					var first = new GridLength(oldLength.Value * ratio, oldLength.GridUnitType);
-					var second = new GridLength(oldLength.Value - first.Value, oldLength.GridUnitType);
+					// Not 0.45999999999999996* in the file.
+					var first = new GridLength(Math.Round(oldLength.Value * ratio, 4), oldLength.GridUnitType);
+					var second = new GridLength(Math.Round(oldLength.Value - first.Value, 4), oldLength.GridUnitType);
 					var inserted = item.Services.Component.RegisterComponentForDesigner(isRow ? new RowDefinition() : new ColumnDefinition());
 					collection.CollectionElements.Insert(splitIndex + 1, inserted);
 					collection.CollectionElements[splitIndex].Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty].SetValue(first);

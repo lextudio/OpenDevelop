@@ -145,8 +145,8 @@ public sealed class GridTracksEditor : DockPanel
 		var measured = source >= 0 && source < sizes.Count ? sizes[source] : double.NaN;
 		var number = new LengthBox($"{propertyName} {index + 1}", RulesOf(length?.Unit)) { Value = length?.ValueText ?? "", MinWidth = 40, IsEnabled = length?.Unit != GridTrackLength.Auto, VerticalAlignment = VerticalAlignment.Center };
 		number.Box.ToolTip = "Size";
-		var unit = new ComboBox { ItemsSource = GridTrackLength.Units, SelectedItem = length?.Unit, ToolTip = "Pixels, a share of the rest (*) or as large as the content (Auto)", MinWidth = 56, Margin = new Thickness(2, 0, 2, 0) };
-		var size = new TextBlock { Text = double.IsNaN(measured) ? "" : measured.ToString("0.#", CultureInfo.InvariantCulture), ToolTip = "Size now", MinWidth = 32, Opacity = 0.6,
+		var unit = new ComboBox { ItemsSource = GridTrackLength.Units, SelectedItem = length?.Unit, ToolTip = "Pixels, a share of the rest (*) or as large as the content (Auto)", MinWidth = 48, Margin = new Thickness(2, 0, 2, 0) };
+		var size = new TextBlock { Text = double.IsNaN(measured) ? "" : measured.ToString("0.#", CultureInfo.InvariantCulture), ToolTip = "Size now", MinWidth = 24, Opacity = 0.6,
 			TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
 		var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
 		Line line = null!;
@@ -157,6 +157,13 @@ public sealed class GridTracksEditor : DockPanel
 			row.Children.Add(control);
 		}
 		row.Children.Add(number);
+		// Beside a narrow name column there is room only for what says something.
+		void ShowNeeded()
+		{
+			number.Visibility = unit.SelectedItem is GridTrackLength.Auto ? Visibility.Collapsed : Visibility.Visible;
+			size.Visibility = unit.SelectedItem is GridTrackLength.Pixels ? Visibility.Collapsed : Visibility.Visible;
+		}
+		ShowNeeded();
 		unit.SelectionChanged += (_, _) => {
 			// A number means something else in the other unit: pixels start at the size the track has now, a share at 1.
 			number.IsEnabled = unit.SelectedItem is not GridTrackLength.Auto;
@@ -167,6 +174,7 @@ public sealed class GridTracksEditor : DockPanel
 				_ => ""
 			};
 			number.Revert();
+			ShowNeeded();
 			if (!unit.IsDropDownOpen && !unit.IsKeyboardFocusWithin) Commit();
 		};
 		unit.DropDownClosed += (_, _) => Commit();
@@ -175,7 +183,7 @@ public sealed class GridTracksEditor : DockPanel
 
 	Button Button(string text, string toolTip, Action click)
 	{
-		var button = new Button { Content = text, ToolTip = toolTip, MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), Margin = new Thickness(1, 0, 0, 0) };
+		var button = new Button { Content = text, ToolTip = toolTip, MinWidth = 18, Padding = new Thickness(2, 0, 2, 0), Margin = new Thickness(1, 0, 0, 0) };
 		button.Click += (_, _) => click();
 		return button;
 	}

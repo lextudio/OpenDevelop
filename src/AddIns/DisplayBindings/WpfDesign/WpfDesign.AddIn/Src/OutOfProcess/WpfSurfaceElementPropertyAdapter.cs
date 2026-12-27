@@ -572,7 +572,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 		public override Type PropertyType => propertyType;
 		// These have no text to type, but their editors set them, and what is set can be taken away.
 		public override bool CanResetValue(object component)
-			=> property.ShouldSerialize && (!IsReadOnly || property.EditorKind is "Brush" or "Transform" or "ResourceReference");
+			=> property.ShouldSerialize && (!IsReadOnly || property.EditorKind is "Brush" or "Transform" or "ResourceReference" or "GridTracks");
 		public override void ResetValue(object component)
 		{
 			if (CanResetValue(component))
