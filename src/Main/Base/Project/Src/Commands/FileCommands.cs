@@ -238,8 +238,12 @@ namespace ICSharpCode.SharpDevelop.Commands
 			
 			var fdiag = new SaveFileDialog {
 				OverwritePrompt = true,
-				AddExtension    = true
+				AddExtension    = true,
+				FileName        = Path.GetFileName(file.FileName)
 			};
+			// Without it the dialog opens in the folder of whatever was saved last, such as an exported PDF file.
+			if (!file.IsUntitled)
+				fdiag.InitialDirectory = Path.GetDirectoryName(file.FileName);
 			
 #pragma warning disable OD0001 // The file dialogs' filters have no counterpart for extensions.
 			var fileFilters = ProjectService.GetFileFilters();
