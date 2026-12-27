@@ -67,6 +67,12 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			}
 			if (startColumn < 1)
 				startColumn = 1;
+			if (endColumn < 1) {
+				// A native frame has a line only: mark its text without the indentation
+				endColumn = int.MaxValue;
+				if (startColumn == 1)
+					startColumn = FirstTextColumn(document.GetText(document.GetLineByNumber(startLine)));
+			}
 			
 			instance = new CurrentLineBookmark();
 			instance.Location = new TextLocation(startLine, startColumn);
@@ -74,6 +80,12 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			SD.BookmarkManager.AddMark(instance);
 		}
 		
+		public static int FirstTextColumn(string line)
+		{
+			int indentation = line.Length - line.TrimStart().Length;
+			return indentation == line.Length ? 1 : indentation + 1;
+		}
+
 		public static void Remove()
 		{
 			if (instance != null) {
@@ -108,7 +120,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			IDocumentLine sLine = this.Document.GetLineByNumber(startLine);
 			IDocumentLine eLine = this.Document.GetLineByNumber(endLine);
 			int sOffset = Math.Min(sLine.Offset + startColumn - 1, sLine.EndOffset);
-			int eOffset = Math.Min(eLine.Offset + endColumn - 1, eLine.EndOffset);
+			int eOffset = eLine.Offset + Math.Min(endColumn - 1, eLine.Length);
 			ITextMarker marker = markerService.Create(sOffset, Math.Max(eOffset - sOffset, 1));
 			IHighlighter highlighter = this.Document.GetService(typeof(IHighlighter)) as IHighlighter;
 			marker.BackgroundColor = BookmarkBase.CurrentLineDefaultBackground;

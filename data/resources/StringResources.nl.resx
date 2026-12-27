@@ -1526,6 +1526,12 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Opdrachtregel argumenten:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Ook native code debuggen (C++, op Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Onderbrekingspunten, de aanroepstack en variabelen werken ook in de C++-code van het programma. Hot Reload is uit en het programma eindigt wanneer u het debuggen stopt.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Start actie</value>
   </data>

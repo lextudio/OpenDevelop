@@ -1569,6 +1569,12 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Ko&amp;mmandozeilen-Argumente:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Auch nativen Code debuggen (C++, unter Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Haltepunkte, Aufrufliste und Variablen funktionieren auch im C++-Code des Programms. Hot Reload ist aus, und das Programm endet, wenn Sie das Debuggen beenden.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Startaktion</value>
   </data>

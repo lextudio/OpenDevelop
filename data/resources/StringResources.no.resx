@@ -1316,6 +1316,12 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Kommandolinje argumenter:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Feilsøk også maskinkode (C++, på Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Stoppunkter, kallstakken og variabler virker også i programmets C++-kode. Hot Reload er av, og programmet avsluttes når du stopper feilsøkingen.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Starthandling</value>
   </data>

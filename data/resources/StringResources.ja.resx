@@ -3674,6 +3674,12 @@
   <data name="Dialog.ProjectOptions.DebugOptions" xml:space="preserve">
     <value>デバッグ</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>ネイティブ コードもデバッグする (C++、Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>プログラムの C++ コードでも、ブレークポイント、呼び出し履歴、変数を使えます。ホット リロードは無効になり、デバッグを停止するとプログラムは終了します。</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>開始動作</value>
   </data>

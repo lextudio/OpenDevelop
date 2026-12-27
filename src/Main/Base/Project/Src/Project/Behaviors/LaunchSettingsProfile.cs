@@ -57,6 +57,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public string CompatibleTargetFramework { get; private set; }
 		public IReadOnlyList<KeyValuePair<string, string>> EnvironmentVariables { get; private set; }
+		/// <summary>Whether the debugger is for the program's native (C++) code too (<c>nativeDebugging</c>).</summary>
+		public bool NativeDebugging { get; private set; }
 
 		public static string GetPath(string projectDirectory)
 		{
@@ -172,7 +174,8 @@ namespace ICSharpCode.SharpDevelop.Project
 						WorkingDirectory = ReadString(profile.Value, "workingDirectory"),
 						ApplicationUrl = ReadString(profile.Value, "applicationUrl"),
 						CompatibleTargetFramework = ReadString(profile.Value, "compatibleTargetFramework"),
-						EnvironmentVariables = variables
+						EnvironmentVariables = variables,
+						NativeDebugging = profile.Value.TryGetProperty("nativeDebugging", out var native) && native.ValueKind == JsonValueKind.True
 					});
 				}
 			}
@@ -223,6 +226,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!string.IsNullOrWhiteSpace(ApplicationUrl) && !HasProfileVariable("ASPNETCORE_URLS"))
 				psi.Environment["ASPNETCORE_URLS"] = ApplicationUrl;
 			psi.Environment["DOTNET_LAUNCH_PROFILE"] = Name;
+			if (NativeDebugging)
+				psi.Environment[DotNetStartBehavior.NativeDebuggingVariable] = "1";
 			if (!argumentsConfigured && !string.IsNullOrWhiteSpace(CommandLineArgs))
 				psi.Arguments = Environment.ExpandEnvironmentVariables(CommandLineArgs);
 			if (!workingDirectoryConfigured && !string.IsNullOrWhiteSpace(WorkingDirectory)) {

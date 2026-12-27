@@ -1419,6 +1419,12 @@
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>命令列參數(&amp;M):</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>同時偵錯機器碼（C++，僅 Windows x64）</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>中斷點、呼叫堆疊和變數在程式的 C++ 程式碼中同樣可用。此時無法使用熱重新載入，停止偵錯時程式也會結束。</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>開始動作</value>
   </data>

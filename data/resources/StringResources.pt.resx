@@ -1058,6 +1058,12 @@ Exemplos:"120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Argumentos de linha de co&amp;mando:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Depurar também o código nativo (C++, no Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Os pontos de interrupção, a pilha de chamadas e as variáveis funcionam também no código C++ do programa. O Hot Reload fica desativado e o programa termina quando parar a depuração.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Acção Inicial</value>
   </data>

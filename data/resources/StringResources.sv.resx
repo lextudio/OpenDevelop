@@ -1313,6 +1313,12 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Ko&amp;mmandoradsargument:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Felsök även maskinkod (C++, på Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Brytpunkter, anropsstacken och variabler fungerar även i programmets C++-kod. Hot Reload är av och programmet avslutas när du stoppar felsökningen.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Starta kommando</value>
   </data>

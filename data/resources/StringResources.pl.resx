@@ -1020,6 +1020,12 @@ Czy chcesz dodać nowy plik do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Argumenty wiersza pole&amp;ceń:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Debuguj także kod natywny (C++, w systemie Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Punkty przerwania, stos wywołań i zmienne działają także w kodzie C++ programu. Hot Reload jest wyłączone, a program kończy się po zatrzymaniu debugowania.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Akcja startowa</value>
   </data>

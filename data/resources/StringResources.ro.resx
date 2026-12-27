@@ -810,6 +810,12 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Argumente linie de co&amp;mandă:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Depanează și codul nativ (C++, pe Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Punctele de întrerupere, stiva de apeluri și variabilele funcționează și în codul C++ al programului. Hot Reload este dezactivat, iar programul se încheie când opriți depanarea.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Acţiuni start</value>
   </data>

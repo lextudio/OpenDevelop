@@ -1583,6 +1583,12 @@ Voulez-vous ajouter le nouveau fichier au projet ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Arguments ligne de co&amp;mmande:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Déboguer aussi le code natif (C++, sous Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Les points d'arrêt, la pile des appels et les variables fonctionnent aussi dans le code C++ du programme. Hot Reload est désactivé et le programme se termine quand vous arrêtez le débogage.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Démarrer action</value>
   </data>

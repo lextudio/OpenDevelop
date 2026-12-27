@@ -1572,6 +1572,12 @@
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Аргументы командной строки:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Отлаживать и машинный код (C++, в Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Точки останова, стек вызовов и переменные работают и в коде C++ программы. Hot Reload отключена, а программа завершается при остановке отладки.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Действие при запуске</value>
   </data>

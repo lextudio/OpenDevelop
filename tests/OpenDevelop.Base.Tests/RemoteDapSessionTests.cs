@@ -170,6 +170,14 @@ public class RemoteDapSessionTests
 		Assert.True(disabled["stopAtEntry"]!.GetValue<bool>());
 	}
 
+	[Theory]
+	[InlineData("    for (int i = 0;", 5)]
+	[InlineData("\t\treturn sum;", 3)]
+	[InlineData("}", 1)]
+	[InlineData("   ", 1)]
+	public void ALineWithoutAColumn_IsMarkedFromItsText(string line, int column) =>
+		Assert.Equal(column, ICSharpCode.SharpDevelop.Debugging.CurrentLineBookmark.FirstTextColumn(line));
+
 	[Fact]
 	public void EditAndContinueGate_IsPerLaunchAndRequiresTheWpfPipe()
 	{
@@ -179,6 +187,8 @@ public class RemoteDapSessionTests
 
 		Assert.True((bool)gate.Invoke(null, new object[] { hotReload })!);
 		Assert.False((bool)gate.Invoke(null, new object[] { plain })!);
+		hotReload.Environment[ICSharpCode.SharpDevelop.Project.DotNetStartBehavior.NativeDebuggingVariable] = "1";
+		Assert.False((bool)gate.Invoke(null, new object[] { hotReload })!, "code cannot be changed while native code is debugged");
 	}
 
 	[Fact]

@@ -1583,6 +1583,12 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Komut Satırı argümanları:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Yerel kodda da hata ayıkla (C++, Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Kesme noktaları, çağrı yığını ve değişkenler programın C++ kodunda da çalışır. Hot Reload kapalıdır ve hata ayıklamayı durdurduğunuzda program sona erer.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Eyleme Başla</value>
   </data>

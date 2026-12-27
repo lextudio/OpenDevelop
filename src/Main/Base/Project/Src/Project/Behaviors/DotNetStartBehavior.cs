@@ -105,9 +105,9 @@ namespace ICSharpCode.SharpDevelop.Project
 					LaunchTargetService.GetProjectLaunchProfile(Project)?.ApplyTo(psi, Project.Directory,
 						argumentsConfigured: StartArguments.Length > 0,
 						workingDirectoryConfigured: StartWorkingDirectory.Length > 0);
-					return psi;
+					return WithNativeDebugging(psi);
 				case StartAction.Program:
-					return CreateStartInfo(StartProgram, Project.Directory, StartWorkingDirectory, StartArguments);
+					return WithNativeDebugging(CreateStartInfo(StartProgram, Project.Directory, StartWorkingDirectory, StartArguments));
 				case StartAction.StartURL:
 					string url = StartUrl;
 					if (!FileUtility.IsUrl(url))
@@ -152,6 +152,31 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw new ProjectStartException("Working directory " + psi.WorkingDirectory + " does not exist; the process cannot be started. You can specify the working directory in the project options.");
 			}
 			RemoveHostBuildEnvironment(psi);
+			return psi;
+		}
+
+		/// <summary>Set in the start info of a program whose native code is debugged too: tells the debugger.</summary>
+		public const string NativeDebuggingVariable = "OD_NATIVE_DEBUGGING";
+
+		static bool HasNativeDebuggingProperty(IProject project) => project is MSBuildBasedProject msbuildProject
+			&& string.Equals(msbuildProject.GetEvaluatedProperty("EnableUnmanagedDebugging"), "true", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>Whether the debugger can debug native code on this machine: on Windows x64 only.</summary>
+		public static bool CanDebugNativeCode => OperatingSystem.IsWindows()
+			&& System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.X64;
+
+		/// <summary>
+		/// Whether the debugger is for the native code of <paramref name="project"/> too, by its option or its launch profile, on a system
+		/// where it can: the runtime takes no code changes then.
+		/// </summary>
+		internal static bool DebugsNativeCode(IProject project) =>
+			CanDebugNativeCode && (HasNativeDebuggingProperty(project) || LaunchTargetService.GetProjectLaunchProfile(project)?.NativeDebugging == true);
+
+		ProcessStartInfo WithNativeDebugging(ProcessStartInfo psi)
+		{
+			// The property that Visual Studio keeps the same option in
+			if (HasNativeDebuggingProperty(Project))
+				psi.Environment[NativeDebuggingVariable] = "1";
 			return psi;
 		}
 

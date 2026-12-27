@@ -77,6 +77,11 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			get { return GetProperty("StartWorkingDirectory", "", TextBoxEditMode.EditRawProperty, PropertyStorageLocations.ConfigurationSpecific);}
 		}
 
+		public ProjectProperty<bool> EnableUnmanagedDebugging
+		{
+			get { return GetProperty("EnableUnmanagedDebugging", false, PropertyStorageLocations.ConfigurationSpecific);}
+		}
+
 		void ExternalProgramButton_Click(object sender, System.Windows.RoutedEventArgs e)
 		{
 			string fileFilter =  "${res:SharpDevelop.FileFilter.ExecutableFiles}|*.exe;*.com;*.pif;*.bat;*.cmd";

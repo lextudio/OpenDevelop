@@ -1479,6 +1479,12 @@
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>命令行参数(&amp;M):</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>同时调试本机代码（C++，仅 Windows x64）</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>断点、调用堆栈和变量在程序的 C++ 代码中同样可用。此时不能使用热重载，停止调试时程序也会结束。</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>开始动作</value>
   </data>

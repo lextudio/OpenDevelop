@@ -114,6 +114,12 @@ namespace Debugger.AddIn.Service.Dap
 		public bool SuppressJitOptimization { get; set; }
 
 		/// <summary>
+		/// The project's option to debug its native (C++) code too: sent as <c>nativeDebugging</c> with launch and attach. The adapter does so
+		/// on Windows x64 only, and the program then ends with the session.
+		/// </summary>
+		public bool NativeDebugging { get; set; }
+
+		/// <summary>
 		/// Whether a step keeps the program's other threads suspended (DAP "singleThread"), so they do not run on and hit
 		/// breakpoints while one thread is stepped. Sent only to an adapter that supports single-thread execution.
 		/// </summary>
@@ -560,6 +566,8 @@ namespace Debugger.AddIn.Service.Dap
 		JsonObject WithJitOptimization(JsonObject arguments)
 		{
 			arguments["suppressJitOptimization"] = SuppressJitOptimization;
+			if (NativeDebugging)
+				arguments["nativeDebugging"] = true;
 			return arguments;
 		}
 

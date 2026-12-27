@@ -32,6 +32,17 @@ public sealed class LaunchSettingsProfileTests : IDisposable
 
 	void WriteSettings(string json) => File.WriteAllText(LaunchSettingsProfile.GetPath(_directory), json);
 
+	[Theory]
+	[InlineData("true", true)]
+	[InlineData("false", false)]
+	public void NativeDebugging_ReachesTheStartInfo(string value, bool expected)
+	{
+		WriteSettings($$"""{ "profiles": { "P": { "commandName": "Project", "nativeDebugging": {{value}} } } }""");
+		var start = new System.Diagnostics.ProcessStartInfo("app");
+		LaunchSettingsProfile.Load(_directory)!.ApplyTo(start, _directory, argumentsConfigured: false, workingDirectoryConfigured: false);
+		Assert.Equal(expected, start.Environment.ContainsKey(DotNetStartBehavior.NativeDebuggingVariable));
+	}
+
 	[Fact]
 	public void NoLaunchSettings_NoProfile()
 	{

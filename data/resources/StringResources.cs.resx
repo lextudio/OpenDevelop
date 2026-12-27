@@ -1235,6 +1235,12 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Para&amp;metry příkazové řádky:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Ladit i nativní kód (C++, ve Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Zarážky, zásobník volání a proměnné fungují i v kódu C++ programu. Hot Reload je vypnutý a program se ukončí, když ladění zastavíte.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Akce při spuštění</value>
   </data>

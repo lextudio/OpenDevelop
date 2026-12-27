@@ -18,6 +18,7 @@
 			<Grid.RowDefinitions>
 				<RowDefinition Height="160"></RowDefinition>
 				<RowDefinition Height="100"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
 				<!--<RowDefinition></RowDefinition>-->
 			</Grid.RowDefinitions>
 			<GroupBox Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3"
@@ -135,6 +136,14 @@
 						Content="..."></Button>
 				</Grid>
 			</GroupBox>
+
+			<StackPanel Grid.Row="2" Orientation="Horizontal" Margin="6,5,0,5">
+				<optionpanels:StorageLocationPicker Location="{Binding EnableUnmanagedDebugging.Location}" VerticalAlignment="Center" />
+				<CheckBox VerticalAlignment="Center" Margin="4,0,0,0"
+					IsChecked="{Binding EnableUnmanagedDebugging.Value}"
+					Content="{core:Localize Dialog.ProjectOptions.DebugOptions.NativeDebugging}"
+					ToolTip="{core:Localize Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip}" />
+			</StackPanel>
 		</Grid>
 </ScrollViewer>
 </optionpanels:ProjectOptionPanel>

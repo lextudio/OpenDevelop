@@ -114,6 +114,11 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 				return null;
 			}
 
+			if (withDebugger && DotNetStartBehavior.DebugsNativeCode(project)) {
+				diagnostic = "The project's native code is debugged too.";
+				return null;
+			}
+
 			var context = new HotReloadLaunchContext(project, withDebugger);
 			string lastDiagnostic = null;
 			foreach (var adapter in Adapters) {

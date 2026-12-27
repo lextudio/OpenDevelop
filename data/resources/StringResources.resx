@@ -1789,6 +1789,12 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Co&amp;mmand line arguments:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Debug native code too (C++, on Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Breakpoints, the call stack and variables also work in the C++ code of the program. Hot Reload is off, and the program ends when you stop debugging.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Start Action</value>
   </data>

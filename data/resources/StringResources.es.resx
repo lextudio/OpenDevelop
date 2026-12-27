@@ -1541,6 +1541,12 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Argu&amp;mentos de línea de comandos:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Depurar también el código nativo (C++, en Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Los puntos de interrupción, la pila de llamadas y las variables funcionan también en el código C++ del programa. Hot Reload está desactivado y el programa finaliza al detener la depuración.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Acción de Inicio</value>
   </data>

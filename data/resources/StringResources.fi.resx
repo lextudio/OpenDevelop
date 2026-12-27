@@ -1151,6 +1151,12 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Komentoargumentit:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>Tee virheenkorjaus myös natiivikoodille (C++, Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>Keskeytyskohdat, kutsupino ja muuttujat toimivat myös ohjelman C++-koodissa. Hot Reload on poissa käytöstä, ja ohjelma päättyy, kun lopetat virheenkorjauksen.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Aloita komento</value>
   </data>

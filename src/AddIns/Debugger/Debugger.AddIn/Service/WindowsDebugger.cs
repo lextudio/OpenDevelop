@@ -372,8 +372,10 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		internal static bool ShouldEnableEditAndContinue(ProcessStartInfo processStartInfo) =>
-			processStartInfo.Environment.ContainsKey("WPF_HOTRELOAD_PIPE")
-			|| processStartInfo.Environment.ContainsKey("OD_HOTRELOAD_ENC");
+			(processStartInfo.Environment.ContainsKey("WPF_HOTRELOAD_PIPE")
+			|| processStartInfo.Environment.ContainsKey("OD_HOTRELOAD_ENC"))
+			// The runtime cannot change code while its native code is debugged
+			&& !processStartInfo.Environment.ContainsKey(DotNetStartBehavior.NativeDebuggingVariable);
 
 		static DapSession CreateSession()
 		{
@@ -450,9 +452,14 @@ namespace ICSharpCode.SharpDevelop.Services
 				PrintDebugMessage("> Starting debug adapter...\n");
 
 				var session = CreateSession();
+				if (!DotNetStartBehavior.CanDebugNativeCode)
+					processStartInfo.Environment.Remove(DotNetStartBehavior.NativeDebuggingVariable);
 				// The WPF Hot Reload adapter marks its configured launch with this private pipe endpoint.
 				// Only that explicit path needs SharpDbg's opt-in EnC module flags; normal debugging does not.
 				session.EnableEditAndContinue = ShouldEnableEditAndContinue(processStartInfo);
+				session.NativeDebugging = processStartInfo.Environment.ContainsKey(DotNetStartBehavior.NativeDebuggingVariable);
+				if (session.NativeDebugging && HotReloadService.IsEnabled && !noDebug)
+					PrintDebugMessage("> No Hot Reload: the program's native code is debugged too.\n");
 				target = AddTarget(session, Path.GetFileNameWithoutExtension(ResolveManagedAssemblyPath(processStartInfo.FileName ?? string.Empty)), noDebug);
 				created?.Invoke(target);
 
@@ -2438,7 +2445,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			RemoveCurrentLineMarker();
 			JumpToCurrentLine(CurrentStackFrame.FilePath, CurrentStackFrame.Line, CurrentStackFrame.Column,
 				CurrentStackFrame.EndLine > 0 ? CurrentStackFrame.EndLine : CurrentStackFrame.Line,
-				CurrentStackFrame.EndColumn > 0 ? CurrentStackFrame.EndColumn : CurrentStackFrame.Column);
+				CurrentStackFrame.EndColumn);
 		}
 
 		public override void HandleToolTipRequest(ToolTipRequestEventArgs e)

@@ -1086,6 +1086,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>명령줄 인수(&amp;M):</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>네이티브 코드도 디버그(C++, Windows x64)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>프로그램의 C++ 코드에서도 중단점, 호출 스택, 변수를 사용할 수 있습니다. Hot Reload는 꺼지며, 디버깅을 중지하면 프로그램이 종료됩니다.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>시작 행동</value>
   </data>

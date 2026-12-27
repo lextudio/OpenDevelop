@@ -986,6 +986,12 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>Parancs&amp;sori paraméterek:</value>
   </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
+    <value>A natív kód hibakeresése is (C++, Windows x64 rendszeren)</value>
+  </data>
+  <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging.ToolTip" xml:space="preserve">
+    <value>A töréspontok, a hívási verem és a változók a program C++-kódjában is működnek. A Hot Reload ki van kapcsolva, és a program leáll, amikor leállítja a hibakeresést.</value>
+  </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>Indítási Akció</value>
   </data>
