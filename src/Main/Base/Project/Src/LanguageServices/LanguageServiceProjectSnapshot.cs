@@ -25,6 +25,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         {
             if (projects is null)
                 throw new ArgumentNullException(nameof(projects));
+            projects = Analysed(projects).ToArray();
 
             // Most of the time per project is MSBuild's ResolveReferences in a child dotnet
             // process (ReferenceResolutionCache misses, and every project whose resolution fails).
@@ -46,6 +47,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             {
                 batchedReferencePaths.Value = null;
             }
+        }
+
+        /// <summary>
+        /// The projects the Roslyn host gets: not a C++ project. It would be an empty C# project with the name of its built assembly,
+        /// which hides that assembly from the projects that refer to it (CS1704).
+        /// </summary>
+        internal static IEnumerable<IProject> Analysed(IEnumerable<IProject> projects)
+            => projects.Where(project => project is not MSBuildBasedProject { IsBuiltByDotNet: false });
+
+        /// <summary>The project references without those to projects the host does not get; their built assemblies stay among the references.</summary>
+        internal static string[] AnalysedReferences(ISolution? solution, string[] projectReferences)
+        {
+            if (projectReferences.Length == 0 || solution is null)
+                return projectReferences;
+            var others = solution.Projects.Except(Analysed(solution.Projects)).Select(project => project.FileName.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return others.Count == 0 ? projectReferences : projectReferences.Where(path => !others.Contains(path)).ToArray();
         }
 
         /// <summary>
@@ -90,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public static ISet<string> CurrentSnapshotKeys(ISolution solution)
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var project in solution.Projects)
+            foreach (var project in Analysed(solution.Projects))
             {
                 var targetFrameworks = GetTargetFrameworks(project);
                 if (targetFrameworks.Count <= 1)
@@ -282,7 +299,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            (references, projectReferences) = ReferSourceProjects(projectFileName, references, projectReferences, SolutionOutputs(project));
+            (references, projectReferences) = ReferSourceProjects(projectFileName, references, AnalysedReferences(project.ParentSolution, projectReferences), SolutionOutputs(project));
             var winUI = msbuildProject is not null && (IsTrue(msbuildProject.GetEvaluatedProperty("UseWinUI"))
                 || Xaml.XamlFrameworkDetector.DetectProjectFile(projectFileName).Kind == Xaml.XamlFrameworkKind.WinUI);
 
@@ -539,7 +556,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
-                (references, projectReferences) = ReferSourceProjects(projectFileName, references, projectReferences, SolutionOutputs(project));
+                (references, projectReferences) = ReferSourceProjects(projectFileName, references, AnalysedReferences(project.ParentSolution, projectReferences), SolutionOutputs(project));
 
                 // A slice whose resolution failed (an unrestored project, typically) is not cached.
                 var sliceResolved = resolvedReferences.Count > 0;

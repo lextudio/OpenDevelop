@@ -152,6 +152,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			int solutionProjects = solution.Projects.Count();
 			if (building.Count < 2 || building.Count * 2 < solutionProjects)
 				return;
+			// One restore of the solution gives a C++/CLI project no platform, so for the .NET projects that refer to it it ends in an
+			// error (NETSDK1145). They restore themselves with the right one.
+			if (building.Any(n => BuildModifiedProjectsOnlyService.ProjectOf(n.project) is MSBuildBasedProject { IsBuiltByDotNet: true, ToolsetProject: not null }))
+				return;
 			// The properties most projects build with are the ones worth restoring with.
 			var template = building
 				.GroupBy(n => MinimalMSBuildEngine.GlobalPropertiesKey(n.options))

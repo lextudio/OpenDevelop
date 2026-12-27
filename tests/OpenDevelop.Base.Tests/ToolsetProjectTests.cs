@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Dom;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
@@ -96,6 +97,20 @@ public sealed class ToolsetProjectTests : IDisposable
 		Assert.Same(cpp, direct.ToolsetProject);
 		Assert.Same(cpp, indirect.ToolsetProject);
 		Assert.Null(other.ToolsetProject);
+	}
+
+	[Fact]
+	public void TheRoslynHost_GetsAllButTheCppProject_WhoseReferenceIsItsAssembly()
+	{
+		var library = Add<PlainProject>("Library");
+		var app = Add<PlainProject>("App", library);
+		string[] references = [library.FileName.ToString()];
+		Assert.Equal([library, app], LanguageServiceProjectSnapshotFactory.Analysed(solution.Projects));
+		Assert.Same(references, LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, references));
+
+		var cpp = Add<CppProject>("Cpp");
+		Assert.Equal([library, app], LanguageServiceProjectSnapshotFactory.Analysed(solution.Projects));
+		Assert.Equal(references, LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, [cpp.FileName.ToString(), references[0]]));
 	}
 
 	[Fact]

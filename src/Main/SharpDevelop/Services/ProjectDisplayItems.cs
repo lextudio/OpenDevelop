@@ -33,10 +33,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			var projectDirectory = Path.GetDirectoryName(project.FileName?.ToString());
 			var projectFile = project.FileName.ToString();
 			var nestingProviders = GetNestingProviders(projectFile);
+			var buildTools = project is MSBuildBasedProject { IsBuiltByDotNet: false } other ? other.GetEvaluatedProperty("VsInstallRoot") : null;
 			var items = project.Items.CreateSnapshot()
 				.OfType<FileProjectItem>()
 				// The rule files of property pages (cl.xml, link.xml) belong to the build tools: a C++ project imports some 35.
 				.Where(item => !IsReferenceItemName(item.ItemType.ItemName) && item.ItemType.ItemName != "PropertyPageSchema")
+				.Where(item => !IsOfBuildTools(item.FileName.ToString(), buildTools))
 				.Where(item => !IsHidden(item.GetEvaluatedMetadata("Visible")))
 				// A shared project is nothing but its file list, images and other content included.
 				.Where(item => project is SharedProject || IsShown(projectFile, item.FileName.ToString(), item.IsLink, nestingProviders))
@@ -66,6 +68,10 @@ namespace ICSharpCode.SharpDevelop.Services
 				.ToArray();
 			return ApplyFileNesting(items, projectFile, nestingProviders);
 		}
+
+		/// <summary>Whether a file is one of the C++ build tools' own, such as debugger_general.xml; <paramref name="buildTools"/> is their folder, empty for a .NET project.</summary>
+		private static bool IsOfBuildTools(string path, string? buildTools)
+			=> !string.IsNullOrEmpty(buildTools) && ICSharpCode.Core.FileUtility.IsBaseDirectory(buildTools, path);
 
 		/// <summary>What an item's Visible says: a project, or an SDK for its own files, hides an item from the tree with "false".</summary>
 		private static bool IsHidden(string? visible) => string.Equals(visible?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
