@@ -2286,12 +2286,18 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return refused;
 		}
 		var type = ResolveControlType(item?.TypeName);
+		// The designer of a selected ContextMenuStrip shows it in a bar at the top of the form, which is no part of the form.
+		if (designSurface.GetService(typeof(ISelectionService)) is ISelectionService { PrimarySelection: ToolStripDropDown or ToolStripItem } selection) {
+			selection.SetSelectedComponents(new[] { parent }, SelectionTypes.Replace);
+			Application.DoEvents();
+			(host.RootComponent as Control)?.PerformLayout();
+		}
 		var table = parent as TableLayoutPanel;
 		var cell = table == null ? null : FreeCell(table, x, y);
 		if (table is { GrowStyle: TableLayoutPanelGrowStyle.FixedSize } && cell == null)
 			throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 		Control control;
-		bool fills;
+		bool fills, isMainMenu;
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
 			control = (Control)CreateComponent(host, type, elementId);
 			if (ShowsItsText(control) && control.Text.Length == 0) control.Text = elementId;
@@ -2310,12 +2316,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// Only what is dropped has a target: a copy brings the Dock of its original.
 			fills = dropTarget != null && FillsItsContainer(parent, control);
 			if (fills) control.Dock = DockStyle.Fill;
+			// As Visual Studio does it with the first menu bar of a form.
+			isMainMenu = dropTarget != null && control is MenuStrip && parent is Form { MainMenuStrip: null } && parent == host.RootComponent;
+			if (isMainMenu) ((Form)parent).MainMenuStrip = (MenuStrip)control;
 			transaction.Commit();
 		}
-		if (fills || parent is TableLayoutPanel or FlowLayoutPanel)
+		if (control.Dock != DockStyle.None || parent is TableLayoutPanel or FlowLayoutPanel)
 			(x, y) = (control.Left, control.Top); // the container has put it into its place
 		RewriteAddedControl(parentId, type, elementId, x, y, control.Width, control.Height, cell);
 		if (fills) RewriteProperty(elementId, "Dock", DockStyle.Fill);
+		if (isMainMenu) RewriteProperty(parentId, "MainMenuStrip", control, isRootComponent: true);
 		if (ShowsItsText(control) && control.Text == elementId) RewriteProperty(elementId, "Text", elementId);
 		return CurrentState(baseVersion);
 	}
@@ -5430,14 +5440,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
 			// here as body text.
 		} else if (control is ToolStrip && control.Site is { } site && site.Component != control) {
-			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that. The words for an
-			// empty strip would stand beside the items of the menu.
+			// Where the designers offer the next item: a strip of their own with the site of the real one, inside of that.
 		} else if (control is ToolStrip && control.Site != null) {
 			graphics.FillRectangle(new SolidBrush(SystemColors.Menu), bounds);
 			DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);
 			graphics.DrawLine(border, 0, Math.Max(0, bounds.Height - 1), bounds.Width, Math.Max(0, bounds.Height - 1));
-			if (!DesignerImagePainter.PaintItems((ToolStrip)control, graphics, border, foreground))
-				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
+			DesignerImagePainter.PaintItems((ToolStrip)control, graphics, border, foreground);
 		} else if (control is ComboBox { DropDownStyle: ComboBoxStyle.Simple } open) {
 			DesignerControlPainter.PaintOpenList(open, graphics, font, background, foreground, border, bounds);
 		} else if (control is ListBox { DrawMode: not DrawMode.Normal } listBox && listBox.GetType().Assembly == typeof(ListBox).Assembly) {
@@ -5455,6 +5463,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			DesignerControlPainter.PaintItself(control, graphics, bounds);
 			DesignerControlPainter.PaintOutline(control, graphics, border, bounds);
 			if (control is TableLayoutPanel table) DesignerControlPainter.PaintCells(table, graphics);
+			if (control is SplitterPanel { Controls.Count: 0, Parent: SplitContainer split })
+				DesignerControlPainter.Text(graphics, control == split.Panel1 ? "Panel1" : "Panel2", font, foreground, bounds, ContentAlignment.MiddleCenter);
 		}
 	}
 

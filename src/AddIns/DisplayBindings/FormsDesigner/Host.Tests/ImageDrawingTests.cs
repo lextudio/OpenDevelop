@@ -443,6 +443,21 @@ public sealed class ImageDrawingTests
 		Assert.Equal(frame.Light("page", 60, 40), frame.Light("page", 0, 40));
 	}
 
+#if !MICROSOFT_FORMS_DESIGNER_HOST
+	/// <summary>As in the running program an empty bar is empty. The empty panels of a SplitContainer have their names, as in Visual Studio.</summary>
+	[Fact]
+	public async Task EmptyBars_AreEmpty_AndEmptyPanelsHaveTheirNames()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var frame = await OpenAsync(client, String.Concat(new[] { "MenuStrip", "ToolStrip", "StatusStrip" }.Select(type => Component(type, "a" + type) + $"        this.Controls.Add(this.a{type});\n"))
+			+ Control("SplitContainer", "split", 10, 60, 200, 100), "", timeout.Token);
+
+		Assert.All(new[] { "aMenuStrip", "aToolStrip", "aStatusStrip" }, name => Assert.Equal(0, frame.Dark(name)));
+		Assert.True(frame.Dark("split") > 40, $"{frame.Dark("split")}");
+	}
+#endif
+
 	[Fact]
 	public async Task ACheckedListBox_ShowsTheMarksOfItsItems()
 	{

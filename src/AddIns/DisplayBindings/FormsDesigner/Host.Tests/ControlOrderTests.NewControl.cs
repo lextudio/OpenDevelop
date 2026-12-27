@@ -61,6 +61,44 @@ partial class ControlOrderTests
 		await AssertLoadsAsync(client, snapshot, state, "Form1", timeout.Token);
 	}
 
+	/// <summary>The first menu bar of a form is its MainMenuStrip, and what docks is written with the place it has.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ADroppedMenuBar_BecomesTheMenuOfTheForm(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var snapshot = Snapshot(vb, "");
+		using var client = await OpenAsync(snapshot, timeout.Token);
+		Task<DesignerSessionState> DropAsync(string type, string name) => client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms." + type },
+			name, 20, 90, new DesignerDropTarget { ConstrainToContainer = true }, timeout.Token);
+
+		await DropAsync("MenuStrip", "menu1");
+		var state = await DropAsync("MenuStrip", "menu2");
+		Assert.True(state.Accepted, state.Error);
+		var lines = Bare(await TextAsync(client, 1, timeout.Token));
+		var point = (vb ? "New" : "new") + " System.Drawing.Point(0, ";
+		Assert.Equal(["MainMenuStrip = menu1"], lines.Where(line => line.Contains("MainMenuStrip")));
+		Assert.Contains($"menu1.Location = {point}0)", lines);
+		await AssertLoadsAsync(client, snapshot, state, "Form1", timeout.Token);
+
+		await client.DeleteElementsAsync(2, ["menu1"], timeout.Token);
+		Assert.DoesNotContain("MainMenuStrip", await TextAsync(client, 2, timeout.Token));
+	}
+
+	/// <summary>The designer shows a new context menu at the top of the form; that takes no place from the controls.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AContextMenu_TakesNoPlaceFromANewControl(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await OpenAsync(Snapshot(vb, ""), timeout.Token);
+		foreach (var (type, name) in new[] { ("ContextMenuStrip", "menu1"), ("SplitContainer", "split1") }) {
+			var state = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms." + type }, name, 20, 90,
+				new DesignerDropTarget { ConstrainToContainer = true }, timeout.Token);
+			Assert.True(state.Accepted, state.Error);
+			await client.SetSelectionAsync(1, [name], timeout.Token);
+		}
+		Assert.Contains($"split1.Location = {(vb ? "New" : "new")} System.Drawing.Point(0, 0)", Bare(await TextAsync(client, 1, timeout.Token)));
+	}
+
 	/// <summary>As FlowPanelDesigner does it: a panel that arranges its controls takes a new one at the end.</summary>
 	[Theory, InlineData(false, "FlowLayoutPanel"), InlineData(true, "FlowLayoutPanel"), InlineData(false, "TableLayoutPanel"), InlineData(true, "TableLayoutPanel")]
 	public async Task InAPanelThatArranges_ANewControlComesLast(bool vb, string type)
