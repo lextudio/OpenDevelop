@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Dom;
@@ -13,13 +14,33 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>Whose tools build a project: a C++ project's also build every project that refers to it.</summary>
-public sealed class ToolsetProjectTests
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class ToolsetProjectTests : IDisposable
 {
 	readonly ISolution solution = DispatchProxy.Create<ISolution, RestorePackagesCommandTests.Stub>();
 	readonly SimpleModelCollection<IProject> projects = new();
 
 	public ToolsetProjectTests()
-		=> ((RestorePackagesCommandTests.Stub)(object)solution).Values["get_Projects"] = projects;
+	{
+		((RestorePackagesCommandTests.Stub)(object)solution).Values["get_Projects"] = projects;
+		SD.InitializeForUnitTests();
+		SD.Services.AddService(typeof(IMSBuildEngine), DispatchProxy.Create<IMSBuildEngine, Engine>());
+	}
+
+	public void Dispose() => SD.TearDownForUnitTests();
+
+	/// <summary>The engine of the .NET SDK, which only notes what it is asked to build.</summary>
+	public class Engine : DispatchProxy
+	{
+		public List<object?[]> Builds { get; } = new();
+
+		protected override object? Invoke(MethodInfo? method, object?[]? args)
+		{
+			Assert.Equal(nameof(IMSBuildEngine.BuildAsync), method!.Name);
+			Builds.Add(args!);
+			return Task.FromResult(true);
+		}
+	}
 
 	class PlainProject : MSBuildBasedProject
 	{
@@ -30,7 +51,14 @@ public sealed class ToolsetProjectTests
 
 	sealed class CppProject : PlainProject
 	{
+		public List<IProject> Built = null!;
 		public override bool IsBuiltByDotNet => false;
+
+		protected internal override Task<bool> BuildProjectAsync(MSBuildBasedProject project, ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, IProgressMonitor progressMonitor)
+		{
+			(Built ??= new()).Add(project);
+			return Task.FromResult(true);
+		}
 	}
 
 	// No MSBuild evaluation: only what the search reads is set.
@@ -68,5 +96,30 @@ public sealed class ToolsetProjectTests
 		Assert.Same(cpp, direct.ToolsetProject);
 		Assert.Same(cpp, indirect.ToolsetProject);
 		Assert.Null(other.ToolsetProject);
+	}
+
+	[Fact]
+	public async Task TheEngineOfTheSdk_GetsOnlyWhatHasNoCppProject_WithItsOwnOptions()
+	{
+		var plain = Add<PlainProject>("Plain");
+		var app = Add<PlainProject>("App", plain);
+		var options = new ProjectBuildOptions(BuildTarget.Build) { Configuration = "Debug", Platform = "AnyCPU" };
+		var engine = (Engine)(object)SD.MSBuildEngine;
+		using var progress = new DummyProgressMonitor();
+
+		await plain.BuildAsync(options, null!, progress);
+		await app.BuildAsync(options, null!, progress);
+		var cpp = Add<CppProject>("Cpp");
+		var dependent = Add<PlainProject>("Dependent", cpp);
+		await cpp.BuildAsync(options, null!, progress);
+		await dependent.BuildAsync(options, null!, progress);
+		await app.BuildAsync(options, null!, progress);
+
+		Assert.Equal([plain, app, app], engine.Builds.Select(build => build[0]));
+		Assert.All(engine.Builds, build => Assert.Same(options, build[1]));
+		Assert.Empty(options.Properties);
+		Assert.Equal([cpp, dependent], cpp.Built);
+		// What a restore and the resolution of references set in the environment.
+		Assert.Empty(plain.ToolsetProperties);
 	}
 }
