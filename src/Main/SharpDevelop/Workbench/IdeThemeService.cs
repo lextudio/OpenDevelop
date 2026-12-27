@@ -113,6 +113,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			RegisterXceedPropertyGridIcons();
 		}
 
+		/// <summary>Gives a window that is shown before <see cref="Attach"/> the theme for itself.</summary>
+		internal static void AddMissingTheme(ResourceDictionary resources)
+		{
+			if (currentSemanticTheme != null)
+				return;
+			bool dark = SD.GetService<ICSharpCode.Core.IPropertyService>() != null && CurrentTheme == Dark;
+			resources.MergedDictionaries.Add(new ResourceDictionary { Source = dark ? DarkSemanticThemeUri : LightSemanticThemeUri });
+		}
+
 		// "Blue" maps to the Light semantic dictionary for now - the doc only asks for Light/Dark
 		// coverage in this first slice; Blue keeps its existing AvalonDock-only look otherwise.
 		static void ApplySemanticTheme(Uri themeUri)

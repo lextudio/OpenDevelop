@@ -33,6 +33,7 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Workbench
@@ -1077,11 +1078,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
 					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
 				} else {
-					dr = MessageBox.Show(
+					dr = ((WpfMessageService)SD.MessageService).ShowBox(
 						ResourceService.GetString("MainWindow.SaveChangesMessage"),
 						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + (Title.EndsWith('*') ? Title[..^1] : Title) + " ?",
-						MessageBoxButton.YesNoCancel, MessageBoxImage.Question,
-						MessageBoxResult.Yes);
+						MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
 				}
 				switch (dr) {
 					case MessageBoxResult.Yes:

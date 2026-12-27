@@ -87,15 +87,17 @@ sealed class WpfMessageService : IMessageService
 			TestDialogAnswers.RecordSuppressed(StringParser.Parse(message));
 			return result;
 		}
-		return Invoke(() => GetDialogOwner() is Window owner
-			? MessageBox.Show(owner, StringParser.Parse(message), StringParser.Parse(caption), buttons, image)
-			: MessageBox.Show(StringParser.Parse(message), StringParser.Parse(caption), buttons, image));
+		return ShowBox(StringParser.Parse(message), StringParser.Parse(caption), buttons, image);
 	}
+
+	/// <summary>Shows the message box without a look at the test mode.</summary>
+	internal MessageBoxResult ShowBox(string text, string caption, MessageBoxButton buttons, MessageBoxImage image) =>
+		Invoke(() => MessageBoxWindow.Show(GetDialogOwner(), text, caption, buttons, image));
 
 	Window GetDialogOwner()
 	{
 		Window owner = DialogOwner;
-		if (Application.Current != null) {
+		if (Application.Current != null && Application.Current.Dispatcher.CheckAccess()) {
 			foreach (Window window in Application.Current.Windows) {
 				if (window.IsActive) {
 					owner = window;
@@ -107,9 +109,9 @@ sealed class WpfMessageService : IMessageService
 	}
 
 	// Errors are the messages users actually need to copy (to search for, or paste into a bug
-	// report), so they get the same selectable/copyable dialog as exceptions rather than a bare
-	// MessageBox.Show, whose text is an unselectable label. Warnings and informational messages
-	// below deliberately stay on MessageBox: they are short and transient, and the bigger dialog
+	// report), so they get the same selectable/copyable dialog as exceptions rather than the
+	// message box, whose text cannot be selected. Warnings and informational messages below
+	// deliberately stay with the message box: they are short and transient, and the bigger dialog
 	// would overstate them.
 	public void ShowError(string message)
 	{
@@ -120,15 +122,15 @@ sealed class WpfMessageService : IMessageService
 		}
 		Invoke(() => {
 			string text = StringParser.Parse(message);
-			// The copyable dialog is a real WPF window, so it can only be used once the workbench
-			// owns the app's lifetime. Errors reported before the main window exists (add-in tree
-			// load failures) or while it is tearing down would otherwise be the only window
-			// around: dismissing one would shut the app down under WPF's default
-			// OnLastWindowClose mode, and showing it modally would block startup outright.
+			// The copyable dialog can only be used once the workbench owns the app's lifetime.
+			// Errors reported before the main window exists (add-in tree load failures) or while
+			// it is tearing down would otherwise be the only window around: dismissing one would
+			// shut the app down under WPF's default OnLastWindowClose mode. The message box
+			// takes care of that itself.
 			if (GetDialogOwner() is Window owner)
 				ExceptionBox.ShowCopyableError(StringParser.Parse("${res:MessageService.ErrorOccurred}"), text, owner);
 			else
-				MessageBox.Show(text, ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+				MessageBoxWindow.Show(null, text, ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
 		});
 	}
 
