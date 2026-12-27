@@ -352,7 +352,7 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
-		static int Threads => Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+		internal static int Threads => Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
 
 		static async Task LoadAsync(Entry entry)
 		{

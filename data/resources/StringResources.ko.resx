@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>${Name} 디컴파일 중</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>소스 다운로드(.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>파일 ${Count}개를 디컴파일할 수 없어 다운로드에 포함되지 않았습니다.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path}에서 .NET 어셈블리를 찾을 수 없습니다.</value>
   </data>

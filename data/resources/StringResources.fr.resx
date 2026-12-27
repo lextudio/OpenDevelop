@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>Décompilation de ${Name}</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>Télécharger le code source (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>${Count} fichiers n'ont pas pu être décompilés et ne sont pas dans le téléchargement.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Aucun assembly .NET n’a été trouvé dans ${Path}.</value>
   </data>

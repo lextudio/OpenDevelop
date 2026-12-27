@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>Dekompilerar ${Name}</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>Ladda ned källkod (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>${Count} filer kunde inte dekompileras och finns inte med i nedladdningen.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Ingen .NET-sammansättning hittades i ${Path}.</value>
   </data>

@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>${Name} decompileren</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>Broncode downloaden (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>${Count} bestanden konden niet worden gedecompileerd en zitten niet in de download.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Er is geen .NET-assembly gevonden in ${Path}.</value>
   </data>

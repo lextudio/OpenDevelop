@@ -77,6 +77,7 @@ internal sealed record ProjectBrowserNodeContext(
             if (controller.CanRunCustomTool(this)) yield return "custom-tool";
             if (controller.CanMoveInOrder(this)) yield return "move-in-order";
             if (IsFileLike && System.IO.Path.GetExtension(FullPath).ToLowerInvariant() is ".htm" or ".html") yield return "browse";
+            if (Kind == ProjectBrowserNodeKind.ReadOnlySource && SD.GetService<IFileDownload>() != null) yield return "download";
         }
     }
 
@@ -220,6 +221,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.WorkspaceFile => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode",
             ProjectBrowserNodeKind.ReadOnlyProject => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyProjectNode",
             ProjectBrowserNodeKind.ReadOnlyFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyFolderNode",
+            ProjectBrowserNodeKind.ReadOnlySource => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlySourceNode",
             _ => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownNode"
         };
 

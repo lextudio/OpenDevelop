@@ -8,6 +8,7 @@ import { files } from './files.js';
 import { git } from './git.js';
 import { clone } from './clone.js';
 import { folders } from './folders.js';
+import { saveFile } from './save-file.js';
 import { csharpService } from './csharp-service.js';
 import { designer } from './designer.js';
 import { testActions } from './test-actions.js';
@@ -65,6 +66,7 @@ globalThis.shell = {
 	clone,
 	files,
 	folders,
+	saveFile,
 	roslyn: csharpService,
 	designer,
 	testActions,

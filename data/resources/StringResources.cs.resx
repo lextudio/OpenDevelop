@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>Dekompilace: ${Name}</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>Stáhnout zdrojový kód (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>Počet souborů, které se nepodařilo dekompilovat a nejsou ve stažení: ${Count}.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>V souboru ${Path} nebylo nalezeno žádné sestavení .NET.</value>
   </data>

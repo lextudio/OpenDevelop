@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>${Name} を逆コンパイルしています</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>ソースをダウンロード (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>${Count} 個のファイルを逆コンパイルできませんでした。ダウンロードには含まれていません。</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path} に .NET アセンブリが見つかりませんでした。</value>
   </data>

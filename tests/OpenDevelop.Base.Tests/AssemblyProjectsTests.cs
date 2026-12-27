@@ -55,6 +55,22 @@ namespace OpenDevelop.Base.Tests
 			return runningTotalOfTheTest;
 		}
 
+		[Fact]
+		public async Task TheDownload_HasAllFilesAlsoThoseNotDecompiledYet()
+		{
+			using var assembly = new DecompiledAssembly(Sample, new DecompiledCache(root));
+			await assembly.EnsureFileAsync(assembly.Files[0], TestContext.Current.CancellationToken);
+
+			var (content, failures) = await SourceArchive.CreateAsync(assembly, 2, null, TestContext.Current.CancellationToken);
+
+			Assert.Empty(failures);
+			using var archive = new System.IO.Compression.ZipArchive(new MemoryStream(content));
+			Assert.Equal(assembly.Files.Select(file => assembly.Name + "/" + file.RelativePath.Replace('\\', '/')), archive.Entries.Select(entry => entry.FullName));
+			using var reader = new StreamReader(archive.Entries[^1].Open());
+			Assert.Equal(File.ReadAllText(assembly.FullPath(assembly.Files[^1])), reader.ReadToEnd());
+			Assert.Equal(assembly.Name + "." + assembly.DisplayVersion + ".zip", SourceArchive.FileNameFor(assembly));
+		}
+
 		[Theory]
 		[InlineData("native.dll", true)]
 		[InlineData("damaged.exe", false)]

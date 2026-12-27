@@ -123,6 +123,12 @@
   <data name="AssemblyProjects.Decompiling" xml:space="preserve">
     <value>Takaisinkäännetään: ${Name}</value>
   </data>
+  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
+    <value>Lataa lähdekoodi (.zip)</value>
+  </data>
+  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
+    <value>${Count} tiedostoa ei voitu kääntää takaisin, eivätkä ne ole latauksessa.</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Tiedostosta ${Path} ei löytynyt .NET-kokoonpanoa.</value>
   </data>
