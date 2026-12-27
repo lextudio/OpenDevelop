@@ -277,11 +277,29 @@ namespace ICSharpCode.FormsDesigner.Services
 			error = ""; return true;
 		}
 
+		// A new statement, which has no parent, gets a line of its own with the indentation of the others.
 		static string Rebuild(CompilationUnitSyntax root, MethodDeclarationSyntax method, IEnumerable<StatementSyntax> statements)
-			=> root.ReplaceNode(method, method.WithBody(method.Body!.WithStatements(SyntaxFactory.List(statements)))).ToFullString();
+		{
+			var (indentation, newline) = LineOf(root, method.Body!.Statements.FirstOrDefault());
+			return root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements.Select(statement => statement.Parent != null ? statement
+				: statement.WithLeadingTrivia(SyntaxFactory.Whitespace(indentation)).WithTrailingTrivia(SyntaxFactory.EndOfLine(newline))))))).ToFullString();
+		}
 
 		static string Rebuild(VbSyntax.CompilationUnitSyntax root, VbSyntax.MethodBlockSyntax method, IEnumerable<VbSyntax.StatementSyntax> statements)
-			=> root.ReplaceNode(method, method.WithStatements(Vb.SyntaxFactory.List(statements))).ToFullString();
+		{
+			var (indentation, newline) = LineOf(root, method.Statements.FirstOrDefault());
+			return root.ReplaceNode(method, method.WithStatements(Vb.SyntaxFactory.List(statements.Select(statement => statement.Parent != null ? statement
+				: statement.WithLeadingTrivia(Vb.SyntaxFactory.Whitespace(indentation)).WithTrailingTrivia(Vb.SyntaxFactory.EndOfLine(newline)))))).ToFullString();
+		}
+
+		static (string Indentation, string Newline) LineOf(SyntaxNode root, SyntaxNode? statement)
+		{
+			var text = root.ToFullString();
+			var start = statement?.SpanStart ?? 0;
+			var line = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
+			var indentation = text.Substring(line, start - line);
+			return (String.IsNullOrWhiteSpace(indentation) ? indentation : "", text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
+		}
 
 		/// <summary>The name of the form's own <c>ComponentResourceManager</c> local (Visual Studio's <c>resources</c>), or null.</summary>
 		static string? FindResourcesLocal(BlockSyntax body) => body.Statements.OfType<LocalDeclarationStatementSyntax>()

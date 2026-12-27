@@ -154,4 +154,44 @@ public sealed class ImageListSourceEditingTests
 		Assert.Contains("Me.imageList1.ColorDepth = System.Windows.Forms.ColorDepth.Depth16Bit", text, System.StringComparison.Ordinal);
 		Assert.False(ImageListSourceEditing.TryRewriteVisualBasicSettings(VbWithStream, "imageList1", 0, 16, null, out _, out _));
 	}
+
+	[Theory]
+	[InlineData("\n")]
+	[InlineData("\r\n")]
+	public void NewStatements_HaveLinesAsTheOthers(string newline)
+	{
+		string Source(string text) => text.Replace("\r\n", "\n", System.StringComparison.Ordinal).Replace("\n", newline, System.StringComparison.Ordinal);
+		Assert.True(ImageListSourceEditing.TryRewriteCSharp(Source(CSharpWithoutStream), "imageList1", "imageList1.ImageStream", new[] { "a.png" }, out var text, out var error), error);
+		Assert.True(ImageListSourceEditing.TryRewriteCSharpSettings(text, "imageList1", 24, 20, null, out text, out error), error);
+		Assert.Equal(Source("""
+			partial class Form1
+			{
+			    private void InitializeComponent()
+			    {
+			        var resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
+			        this.imageList1 = new System.Windows.Forms.ImageList();
+			        this.imageList1.ImageSize = new System.Drawing.Size(24, 20);
+			        this.imageList1.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imageList1.ImageStream")));
+			        this.imageList1.Images.SetKeyName(0, "a.png");
+			        this.button1 = new System.Windows.Forms.Button();
+			        this.button1.Name = "button1";
+			    }
+			}
+			"""), text);
+
+		Assert.True(ImageListSourceEditing.TryRewriteVisualBasic(Source(VbWithoutStream), "imageList1", "imageList1.ImageStream", new[] { "a.png" }, out text, out error), error);
+		Assert.True(ImageListSourceEditing.TryRewriteVisualBasicSettings(text, "imageList1", 24, 20, null, out text, out error), error);
+		Assert.Equal(Source("""
+			Partial Class Form1
+			    Private Sub InitializeComponent()
+			        Dim resources As New System.ComponentModel.ComponentResourceManager(GetType(Form1))
+			        Me.imageList1 = New System.Windows.Forms.ImageList()
+			        Me.imageList1.ImageSize = New System.Drawing.Size(24, 20)
+			        Me.imageList1.ImageStream = CType(resources.GetObject("imageList1.ImageStream"), System.Windows.Forms.ImageListStreamer)
+			        Me.imageList1.Images.SetKeyName(0, "a.png")
+			        Me.button1 = New System.Windows.Forms.Button()
+			    End Sub
+			End Class
+			"""), text);
+	}
 }

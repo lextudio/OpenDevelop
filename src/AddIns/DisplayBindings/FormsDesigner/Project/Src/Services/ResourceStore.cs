@@ -317,10 +317,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			public byte[] GetBytes()
 			{
 				WriteResourcesToBuffer();
-				if (buffer != null)
-					return (byte[])buffer.Clone();
-				using var stream = OpenFileContentAsMemoryStream(OpenedFile);
-				return stream.ToArray();
+				return buffer != null ? (byte[])buffer.Clone() : ReadFile();
 			}
 
 			public void ReplaceBytes(byte[] bytes)
@@ -361,18 +358,19 @@ namespace ICSharpCode.FormsDesigner.Services
 			{
 				if (stream != null)
 					return true;
-				byte[] current;
-				if (buffer != null) {
-					current = buffer;
-				} else {
-					using var stream = OpenFileContentAsMemoryStream(OpenedFile);
-					current = stream.ToArray();
-				}
-				return !BytesEqual(current, bytes);
+				return !BytesEqual(buffer ?? ReadFile(), bytes);
+			}
+
+			// Every reader of the store gets the corrected types, and the file has them as soon as something else makes it be saved.
+			byte[] ReadFile()
+			{
+				using var stream = OpenFileContentAsMemoryStream(OpenedFile);
+				return ResxImageResourceEditor.CorrectImageTypes(stream.ToArray());
 			}
 
 			public bool IsUnchanged(byte[] bytes)
 			{
+				bytes = ResxImageResourceEditor.CorrectImageTypes(bytes);
 				// A new file is not on disk yet, and OpenedFile has given up its data at this point: it cannot be read again.
 				if (buffer == null && IsNewFile && !File.Exists(OpenedFile.FileName) ? stream != null || bytes.Length != 0 : WouldChange(bytes))
 					return false;
@@ -406,6 +404,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				int pos = 0;
 				while (pos < buffer.Length)
 					pos += stream.Read(buffer, pos, buffer.Length - pos);
+				buffer = ResxImageResourceEditor.CorrectImageTypes(buffer);
 				hasLocalChanges = false;
 			}
 			

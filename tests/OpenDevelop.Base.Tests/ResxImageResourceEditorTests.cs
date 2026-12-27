@@ -1,3 +1,4 @@
+using System.Resources.Extensions;
 using System.Text;
 using ICSharpCode.FormsDesigner.Services;
 using Xunit;
@@ -183,5 +184,49 @@ public sealed class ResxImageResourceEditorTests
 		Assert.Same(original, ResxImageResourceEditor.RemoveBinaryObject(original, "missing"));
 		var plain = Encoding.UTF8.GetBytes("<root><data name=\"a.ImageStream\"><value>text</value></data></root>");
 		Assert.Throws<NotSupportedException>(() => ResxImageResourceEditor.RemoveBinaryObject(plain, "a.ImageStream"));
+	}
+
+	const string Picture = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+	/// <summary>A chosen picture made the program end at its start: "Expected 'System.Drawing.Image' but read 'System.Drawing.Bitmap'".</summary>
+	[Theory]
+	[InlineData("System.Drawing.Image")]
+	[InlineData("System.Drawing.Bitmap")]
+	public void AChosenPicture_IsReadByTheProgram(string propertyType)
+	{
+		var empty = Encoding.UTF8.GetBytes("<root>\n</root>");
+		var resx = ResxImageResourceEditor.AddImage(empty, "box.Image", propertyType + ", System.Drawing.Common", Convert.FromBase64String(Picture));
+
+		Assert.IsType<System.Drawing.Bitmap>(ReadAsTheProgramDoes(resx, "box.Image"));
+		Assert.IsType<System.Drawing.Bitmap>(ReadAsTheProgramDoes(ResxImageResourceEditor.ReplaceExistingImage(resx, "box.Image", Convert.FromBase64String(Picture)), "box.Image"));
+	}
+
+	[Fact]
+	public void ThePicturesOfAnOlderVersion_AreCorrected()
+	{
+		const string other = "<data name=\"note\" xml:space=\"preserve\"><value>System.Drawing.Image, or not</value></data>";
+		var old = "<root>\n  " + other + "\n  <data name=\"box.Image\" type=\"System.Drawing.Image, System.Drawing.Common\" mimetype=\"" + MimeType + "\"><value>" + Picture + "</value></data>\n"
+			+ "  <data name=\"unknown\" type=\"System.Drawing.Image, System.Drawing.Common\" mimetype=\"" + MimeType + "\"><value>AQID</value></data>\n</root>";
+		var broken = Encoding.UTF8.GetBytes(old);
+		Assert.Throws<BadImageFormatException>(() => ReadAsTheProgramDoes(broken, "box.Image"));
+
+		var corrected = ResxImageResourceEditor.CorrectImageTypes(broken);
+
+		Assert.IsType<System.Drawing.Bitmap>(ReadAsTheProgramDoes(corrected, "box.Image"));
+		Assert.Equal(old.Replace("box.Image\" type=\"System.Drawing.Image,", "box.Image\" type=\"System.Drawing.Bitmap,"), Encoding.UTF8.GetString(corrected));
+		Assert.Same(corrected, ResxImageResourceEditor.CorrectImageTypes(corrected));
+	}
+
+	/// <summary>What the build makes of the entry, with the reader that the program has for it.</summary>
+	static object? ReadAsTheProgramDoes(byte[] resx, string key)
+	{
+		var entry = ResxImageResourceEditor.EntryOf(resx, key)!;
+		using var resources = new MemoryStream();
+		using (var writer = new PreserializedResourceWriter(resources)) {
+			writer.AddTypeConverterResource(key, Convert.FromBase64String(entry.Value), entry.Type);
+			writer.Generate();
+			using var reader = new DeserializingResourceReader(new MemoryStream(resources.ToArray()));
+			return reader.Cast<System.Collections.DictionaryEntry>().Single().Value;
+		}
 	}
 }

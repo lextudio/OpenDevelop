@@ -51,7 +51,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				throw new InvalidDataException("The resource key '" + resourceKey + "' has no value.");
 			var payload = Convert.ToBase64String(imageBytes);
 			var updated = text.Substring(0, valueStart) + payload + text.Substring(valueEnd);
-			return Encode(updated, encoding, preamble);
+			return CorrectImageTypes(Encode(updated, encoding, preamble));
 		}
 
 		/// <summary>
@@ -81,7 +81,51 @@ namespace ICSharpCode.FormsDesigner.Services
 				+ "\" mimetype=\"" + ByteArrayMimeType + "\"><value>" + Convert.ToBase64String(imageBytes) + "</value></data>";
 			var prefix = rootEnd > 0 && !Char.IsWhiteSpace(text[rootEnd - 1]) ? newline : "";
 			var updated = text.Insert(rootEnd, prefix + entry + newline);
-			return Encode(updated, encoding, preamble);
+			return CorrectImageTypes(Encode(updated, encoding, preamble));
+		}
+
+		/// <summary>
+		/// Names the real type of pictures that are stored as <c>System.Drawing.Image</c>. The program reads an entry only when the value
+		/// has exactly the type that the entry names, and a picture in one of the formats supported here is a Bitmap. Versions up to
+		/// 6.0.0-rc12 wrote the type of the property. Returns <paramref name="resourceBytes"/> itself when there is nothing to correct.
+		/// </summary>
+		public static byte[] CorrectImageTypes(byte[] resourceBytes)
+		{
+			const string wrong = "System.Drawing.Image,", right = "System.Drawing.Bitmap,";
+			if (resourceBytes == null || resourceBytes.AsSpan().IndexOf("System.Drawing.Image,"u8) < 0
+				&& resourceBytes.AsSpan().IndexOf(Encoding.Unicode.GetBytes(wrong)) < 0 && resourceBytes.AsSpan().IndexOf(Encoding.BigEndianUnicode.GetBytes(wrong)) < 0)
+				return resourceBytes;
+			string text;
+			Encoding encoding;
+			byte[] preamble;
+			try {
+				(text, encoding, preamble) = Decode(resourceBytes);
+			} catch (InvalidDataException) {
+				return resourceBytes; // whoever reads it reports that
+			}
+			var result = new StringBuilder();
+			var copied = 0;
+			for (var offset = 0; TryReadTag(text, ref offset, out var tag);) {
+				if (tag.IsClosing || tag.IsSelfClosing || tag.Name != "data" || !AttributeValue(tag.Attributes, "type").StartsWith(wrong, StringComparison.Ordinal)
+					|| !String.Equals(AttributeValue(tag.Attributes, "mimetype"), ByteArrayMimeType, StringComparison.OrdinalIgnoreCase)
+					|| !TryReadTag(text, ref offset, out var value) || value.IsClosing || value.IsSelfClosing || value.Name != "value")
+					continue;
+				var end = text.IndexOf('<', value.End);
+				var type = text.IndexOf(wrong, tag.Start, tag.End - tag.Start, StringComparison.Ordinal);
+				if (end < 0 || type < 0 || !IsBitmapPicture(text.AsSpan(value.End, end - value.End))) continue;
+				result.Append(text, copied, type - copied).Append(right);
+				copied = type + wrong.Length;
+			}
+			return copied == 0 ? resourceBytes : Encode(result.Append(text, copied, text.Length - copied).ToString(), encoding, preamble);
+
+			static bool IsBitmapPicture(ReadOnlySpan<char> base64)
+			{
+				try {
+					return HasSupportedImageHeader("System.Drawing.Bitmap,", Convert.FromBase64String(base64.ToString()));
+				} catch (FormatException) {
+					return false;
+				}
+			}
 		}
 
 		/// <summary>The mime type of a binary-formatted object entry, such as an ImageList's <c>ImageStream</c>.</summary>

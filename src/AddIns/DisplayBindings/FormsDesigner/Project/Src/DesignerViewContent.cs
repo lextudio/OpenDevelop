@@ -326,9 +326,10 @@ namespace ICSharpCode.FormsDesigner
 				var control = remoteControl;
 				var change = await prepare();
 				EnsureStillShown(client, control);
-				var before = CaptureRemoteDocuments();
 				var target = CaptureRemoteDocuments();
 				change(target);
+				// Only the target has changed so far. The change can have made the form's .resx file, though, and Undo has to know what was in it before.
+				var before = CaptureRemoteDocuments();
 				var state = await RestoreRemoteDocumentsAsync(target);
 				remoteHistory.Add(before, lastLoadedDocuments);
 				// The child has already accepted a complete document snapshot. Use the same post-commit

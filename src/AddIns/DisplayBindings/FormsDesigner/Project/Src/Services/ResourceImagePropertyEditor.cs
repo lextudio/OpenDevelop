@@ -166,7 +166,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				var fileName = TestFileNameSelector?.Invoke();
 				if (String.IsNullOrEmpty(fileName)) {
 					var dialog = new OpenFileDialog {
-						Title = "Replace resource image",
+						Title = propertyItem.PropertyDescriptor is IResourceImageProperty { ResourceFileName: { Length: > 0 } } ? "Replace resource image" : "",
 						Filter = FileFilterFor(propertyItem),
 						CheckFileExists = true,
 						Multiselect = false
