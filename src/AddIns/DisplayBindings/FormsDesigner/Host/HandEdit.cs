@@ -47,6 +47,17 @@ static class HandEdit
 			or VbSyntax.LambdaExpressionSyntax or AnonymousMethodExpressionSyntax => node.GetFirstToken().Text,
 		LocalFunctionStatementSyntax function => function.Identifier.Text + "()",
 		LambdaExpressionSyntax => "=>",
+		InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Items" } },
+			ArgumentList.Arguments: [_, var check] } when IsCheck(check.Expression.ToString(), StringComparison.Ordinal) => "Items.Add",
+		VbSyntax.InvocationExpressionSyntax { Expression: VbSyntax.MemberAccessExpressionSyntax { Name: var add, Expression: VbSyntax.MemberAccessExpressionSyntax { Name: var items } },
+			ArgumentList.Arguments: [_, var check] } when IsBasic(add, "Add") && IsBasic(items, "Items") && IsCheck(check.GetExpression()?.ToString(), StringComparison.OrdinalIgnoreCase) => "Items.Add",
 		_ => null
 	};
+
+	static bool IsBasic(VbSyntax.SimpleNameSyntax name, string expected) => name.Identifier.ValueText.Equals(expected, StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>The state of an item of a CheckedListBox. The designer has no place for it, and loses it when it writes the items.</summary>
+	static bool IsCheck(string? value, StringComparison comparison)
+		=> value != null && (value.Equals("true", comparison) || value.Equals("false", comparison)
+			|| value.StartsWith("CheckState.", comparison) || value.Contains(".CheckState.", comparison));
 }
