@@ -36,7 +36,7 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | the application | WPF (OpenAvalon) and Roslyn, compiled ahead; `IdeLauncher.cs`, `IdeFiles.cs` |
 | `OpenDevelop.iPad.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The application's project does not refer to them |
 | `ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
-| `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
+| `dotnet` | the managed part of the .NET SDK and the packages of a project with WPF or Windows Forms, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
 | `licenses` | our licence and the notices, which **Help > Web** opens |
 | `runtime` | the framework of a second .NET runtime for these programs, and in `runtime/wpf` OpenAvalon and what shows its windows (`Windows/`) |
@@ -60,7 +60,7 @@ interpreted.
 - **`dotnet`.** `Ide/DotnetInProcess.cs` gives the IDE `build`, `restore`, `clean` and `msbuild` through a stream to `../Shared/Ide/BuildHost.cs`, which
   runs the packed SDK's MSBuild in the IDE's process. MSBuild takes the console while it runs, so
   the IDE's log goes to the console of the start (`Starter.SeparateLog`).
-- **Programs that were built** run in the IDE's process too, if they are console or WPF programs; anything else fails with "cannot start". The code is the web
+- **Programs that were built** run in the IDE's process too, if they are console programs or have windows of WPF or Windows Forms; anything else fails with "cannot start". The code is the web
   version's (`../Browser/Services`, `../Browser/Build/ProgramRun.cs`), which has a process for each program. What the iPad has in its place:
   - `Ide/ProgramRuntime.cs` starts a second .NET runtime in the process with the first program, because a debugger stops every thread of a runtime. It is
     a copy of `libcoreclr` with another name: the system loads a library once. The libraries that .NET itself calls (`libSystem.*`) are there once
@@ -81,7 +81,7 @@ interpreted.
     outside of .NET, ends both; unsaved text comes back.
   - The environment belongs to the runtime, but the current folder to the process. So one program runs at a time, starting another one ends it, and a
     build waits for its end and says so (`BuildHost.TakeTurn`).
-- **A WPF program** has its own window of iPadOS beside the IDE, which the user can move and size like any other. `ProgramWindow.cs` opens it and sends the
+- **A program with WPF or Windows Forms** has its own window of iPadOS beside the IDE, which the user can move and size like any other. `ProgramWindow.cs` opens it and sends the
   mouse and the keyboard as messages; `Windows/Surface.cs` draws in it from the second runtime, on the thread of the program.
   - OpenAvalon is loaded once for all programs, in the default load context, because only there its compiled code is used. A program so gets the
     OpenAvalon of the IDE, whatever version its project names. What WPF keeps of a program is taken away before the next one
@@ -89,6 +89,15 @@ interpreted.
   - The next message goes out when the program has taken the one before. A program that the debugger has stopped takes none, and the pipe would
     fill up and hold the IDE.
   - When a window beside the IDE closes, iPadOS may show the home screen and pause the IDE. `ProgramWindow.Close` has the order that prevents it.
+- **Windows Forms** asks a platform for everything that an operating system does. OpenAvalon has one for desktops only, so programs get the web version's
+  (`../Browser/WindowsForms`): the window of iPadOS is their screen, and each form has a title bar of its own on it, to move, resize, maximize and minimize it.
+  `Surface.StartForms` puts it in the place of the desktop's, which the start code of the program registers. It also
+  - gives ProGPU the fonts of iPadOS, whose folder it does not know (`FontApi.GetSystemFontDirectories`),
+  - sets `Application.StartupPath` and `ExecutablePath` to the program's, because Windows Forms would take the IDE's,
+  - handles `Application.ThreadException` with the usual dialog, whose Quit would otherwise end the IDE's process. `Surface.Turn` brings the errors of input there, which does not come as
+    messages of a window. In the debugger neither happens, so that it stops at the error.
+
+  `Surface.ForgetForms` takes away what Windows Forms keeps of a program, also through private fields.
 - **The debugger** is SharpDbg, as on a desktop, and not the web version's. The IDE starts `dotnet SharpDbg.Cli.dll`, and `Ide/DebugSession.cs` answers with
   SharpDbg's adapter in the IDE's runtime. It debugs the second runtime through the .NET debugging libraries, which are frameworks too
   (`ProgramRuntime.CreateCorDebug`); instead of starting a process it orders a run (`IInProcessProgram` of SharpDbg). What differs:
@@ -129,15 +138,15 @@ interpreted.
 
 ## Sizes
 
-Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.220, and preview.225 for the second runtime:
+Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.226:
 
 | Part | MB |
 |---|---|
-| compiled ahead (`Frameworks`), the second runtime's code included (171) | 534 |
-| the libraries of the second runtime (`runtime`) | 52 |
-| the same assemblies as IL | 85 |
-| `ide` | 355 |
-| `dotnet` | 260 |
+| compiled ahead (`Frameworks`), the second runtime's code included (195) | 532 |
+| the libraries of the second runtime (`runtime`) | 65 |
+| the same assemblies as IL | 58 |
+| `ide` | 337 |
+| `dotnet` | 351 |
 
 The workbench is there 2.0 seconds after the launcher's first line, 2.6 at the first start after an installation. The first completion list takes 1 second,
 the next ones 0.3, a first build of a small console project 3 seconds. In XAML the first list needs about 10 seconds, because the server reads the
@@ -148,10 +157,12 @@ A small WPF program shows its window about one second after its start, and draws
 
 ## Limits
 
-- Only console programs, web servers and WPF programs run. The window of a WPF program has no input method, so there is no Chinese or Japanese text
+- Only console programs, web servers and programs with WPF or Windows Forms run. The window of a program has no input method, so there is no Chinese or Japanese text
   to type, and no soft keyboard. There is no Git, no designer, no test run, and no language server but the one for XAML.
 - An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.
+- All forms of a program are in its one window of iPadOS. A form that is larger than the window is cut off, and has to be moved or maximized. OpenAvalon
+  12.0.0-preview.226 does not draw a `TabControl`, nor the border of a `Label` with `FixedSingle`. The file dialogs of Windows Forms answer Cancel at once.
 - The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

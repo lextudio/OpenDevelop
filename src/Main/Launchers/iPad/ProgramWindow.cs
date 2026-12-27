@@ -12,7 +12,7 @@ using UIKit;
 namespace OpenDevelop.Launchers.iPad;
 
 /// <summary>
-/// A window of iPadOS for a WPF program of the user, beside the IDE's. The program draws in it from the second runtime (Windows/Surface.cs), and
+/// A window of iPadOS for a program of the user with WPF or Windows Forms, beside the IDE's. The program draws in it from the second runtime (Windows/Surface.cs), and
 /// gets the mouse and the keyboard as messages. A finger is a mouse too. A WPF window of the IDE opens and closes it, as OpenAvalon has that already; nobody sees that one.
 /// </summary>
 static class ProgramWindow

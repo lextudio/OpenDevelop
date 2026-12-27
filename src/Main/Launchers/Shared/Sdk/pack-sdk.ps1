@@ -1,4 +1,4 @@
-# Packs the managed part of the .NET SDK for a tablet: the layout of a dotnet folder, and packages/ with what a WPF project needs.
+# Packs the managed part of the .NET SDK for a tablet: the layout of a dotnet folder, and packages/ with what a project with WPF or Windows Forms needs.
 #
 #   pack-sdk.ps1 <output folder> <dotnet folder> <SDK version> <InProcessCsc.dll> <project.assets.json of WpfPackages.csproj> <OpenAvalon.Sdk version> [-Web]
 #

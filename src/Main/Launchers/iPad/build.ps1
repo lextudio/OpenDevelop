@@ -241,22 +241,23 @@ foreach ($folder in "$files/runtime", $interpreted) {
     [void][IO.Directory]::CreateDirectory($folder)
 }
 foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/lib/net11.0", '*.dll')) { Copy-Interpreted $library $interpreted }
-# OpenAvalon, as a WPF project gets it, and what shows its windows. They have a folder of their own: only a WPF program is to use them.
+# OpenAvalon, as a project with WPF or Windows Forms gets it, and what shows its windows. They have a folder of their own: only a program with windows is to use them.
 Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
 $packages = ([IO.File]::ReadAllText("$shared/Sdk/obj/project.assets.json") | ConvertFrom-Json -AsHashtable).targets.Values | Select-Object -First 1
-$windowLibraries = foreach ($package in $packages.GetEnumerator()) {
+$windowLibraries = @(foreach ($package in $packages.GetEnumerator()) {
     foreach ($library in @($package.Value['runtime']?.Keys).Where({ $_ -clike '*.dll' })) {
         Copy-Into "$env:NUGET_PACKAGES/$($package.Key.ToLowerInvariant())/$library" $interpreted
         [IO.Path]::GetFileName($library)
     }
-}
+}) | Select-Object -Unique  # two packages have Microsoft.Win32.SystemEvents.dll
 $heads = "$env:NUGET_PACKAGES/openavalon.sdk/$(([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk')/targets/heads/"
 Build-Project "$PSScriptRoot/Windows/OpenDevelop.iPad.Windows.csproj" "-p:LibrariesFolder=$interpreted/", "-p:HeadsFolder=$heads"
 Copy-Into "$PSScriptRoot/Windows/bin/Release/net11.0/OpenDevelop.iPad.Windows.dll" $interpreted
 Write-Host 'The code of the second runtime'
 Invoke-Crossgen $interpreted "$files/runtime" 'ProgramCode' $programCode
 [void][IO.Directory]::CreateDirectory("$files/runtime/wpf")
-foreach ($library in @($windowLibraries) + 'OpenDevelop.iPad.Windows.dll') { [IO.File]::Move("$files/runtime/$library", "$files/runtime/wpf/$library") }
+# Microsoft.VisualBasic.dll has more than .NET's, so it takes its place for all programs.
+foreach ($library in $windowLibraries.Where({ $_ -cne 'Microsoft.VisualBasic.dll' }) + 'OpenDevelop.iPad.Windows.dll') { [IO.File]::Move("$files/runtime/$library", "$files/runtime/wpf/$library") }
 
 # The Help menu opens the notices from here; the texts of the fonts are beside them in the IDE's folder.
 if ([IO.Directory]::Exists("$files/licenses")) { [IO.Directory]::Delete("$files/licenses", $true) }

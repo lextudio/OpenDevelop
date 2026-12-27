@@ -31,7 +31,7 @@ public static class Program
 	/// <summary>A line, or a key, that the program asked for. Null is the end of its input.</summary>
 	public static void Input(string? text) => ProgramRun.Answer(text);
 
-	/// <summary>For the window of a WPF program, see ../Windows/Surface.cs.</summary>
+	/// <summary>For the window of a program, see ../Windows/Surface.cs.</summary>
 	public static void SendToWindow(string messages) => ProgramRun.WindowMessages.Add(messages);
 
 	/// <summary>Comes before <see cref="Fail"/>, on the thread of the exception.</summary>

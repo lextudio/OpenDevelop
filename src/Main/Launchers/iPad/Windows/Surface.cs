@@ -7,16 +7,20 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
+using LibreWinForms.Platform;
 using LibreWPF.Hosting;
+using OpenDevelop.Launchers.Browser.WindowsForms;
 using ProGPU.Backend;
 using ProGPU.Backend.Dawn;
+using ProGPU.Text;
 using ProGPU.Wpf.Interop;
 using Silk.NET.WebGPU;
+using Forms = System.Windows.Forms;
 
 namespace OpenDevelop.Launchers.iPad.Windows;
 
 /// <summary>
-/// Draws the windows of a WPF program on a layer in the IDE's half of the process, and gives them the input that ../ProgramWindow.cs sends. Everything
+/// Draws the windows of a program with WPF or Windows Forms on a layer in the IDE's half of the process, and gives them the input that ../ProgramWindow.cs sends. Everything
 /// happens on the thread of the program, when WPF has nothing else to do there. OpenAvalon is loaded once for all programs, because only then its code is
 /// that which was compiled ahead; so what it keeps of a program is taken away before the next one.
 /// </summary>
@@ -41,19 +45,22 @@ public static unsafe class Surface
 	static DawnGpuContext? dawn;
 	static uint width, height;
 	static double scale;
-	static bool isVisible;
+	static bool isVisible, hasForms;
+	/// <summary>Whether the errors in handlers of Windows Forms are to leave the program, by its own choice or because it is debugged.</summary>
+	static Func<bool> goToDebugger = null!;
 	static long lastPicture;
 
 	/// <summary>Returns when the IDE has opened its window.</summary>
 	/// <param name="messages">Lines with tabs between their fields, the kind first.</param>
 	/// <param name="checkEnd">Throws when the program has been ended.</param>
 	/// <param name="send">Sends "next" when a message was taken.</param>
-	public static void Start(BlockingCollection<string> messages, Action checkEnd, Action<string> send)
+	/// <param name="formsProgram">The file of a program with Windows Forms.</param>
+	public static void Start(BlockingCollection<string> messages, Action checkEnd, Action<string> send, string? formsProgram)
 	{
 		if (!turn.Wait(longestEnd))
 			throw new InvalidOperationException("The program before has not closed its window yet.");
 		hasTurn = true;
-		(Surface.messages, Surface.checkEnd, Surface.send) = (messages, checkEnd, send);
+		(Surface.messages, Surface.checkEnd, Surface.send, hasForms) = (messages, checkEnd, send, formsProgram != null);
 		taken.Clear();
 		string[] first;
 		do {
@@ -84,6 +91,8 @@ public static unsafe class Surface
 		LibreWpfWindowRouter.SetKeyHost(host);
 		host.SetActive(true);
 		isVisible = true;
+		if (formsProgram != null)
+			StartForms(formsProgram);
 	}
 
 	/// <summary>On the thread of <see cref="Start"/>, also after an error in it. The program has ended.</summary>
@@ -91,23 +100,76 @@ public static unsafe class Surface
 	{
 		if (!hasTurn)
 			return;
-		try {
-			host?.Dispose();
-			dawn?.Dispose();
-			Dispatcher.CurrentDispatcher.InvokeShutdown();
-		} catch (Exception e) {
-			// Of a handler of the program, for example, which has ended.
-			Debug.WriteLine(e);
-		} finally {
-			(host, dawn) = (null, null);
-			turn.Release();
+		foreach (Action end in (Action[])[() => { if (hasForms) ForgetForms(); }, () => host?.Dispose(), () => dawn?.Dispose(), Dispatcher.CurrentDispatcher.InvokeShutdown]) {
+			try {
+				end();
+			} catch (Exception e) {
+				// Of a handler of the program, for example, which has ended.
+				Debug.WriteLine(e);
+			}
 		}
+		(host, dawn) = (null, null);
+		turn.Release();
+	}
+
+	static FieldInfo Get(Type type, string field) => type.GetField(field, Hidden) ?? throw new MissingFieldException(type.FullName, field);
+
+	/// <summary>Windows Forms asks a platform for everything that an operating system does. It gets the web version's, which has its windows on one surface.</summary>
+	static void StartForms(string program)
+	{
+		// The start code of the program has registered the one for desktops. It holds more services, which the next program registers again.
+		if (LibrePlatform.IsRegistered)
+			LibrePlatform.Current.Dispose();
+		// ProGPU knows the folders of desktops only. The runtime keeps this for the next programs.
+		FieldInfo fonts = Get(typeof(FontApi), "s_cachedSystemFonts");
+		if (fonts.GetValue(null) is not List<FontInfo> { Count: > 0 }) {
+			fonts.SetValue(null, new DirectoryInfo("/System/Library/Fonts").EnumerateFiles("*", SearchOption.AllDirectories)
+				.Where(file => file.Extension.ToLowerInvariant() is ".ttf" or ".ttc" or ".otf").SelectMany(file => FontApi.ParseFontInfos(file.FullName)).ToList());
+		}
+		LibreWpfSurfaceHost host = Surface.host!;
+		FormsPlatform.Start(host.Target, host.InvalidateRender, condition => LibreWpfSurfaceHost.NestedLoop!(condition), () => true, () => host.PopupDeviceScale);
+
+		// Otherwise those of the IDE.
+		Get(typeof(Forms.Application), "s_executablePath").SetValue(null, program);
+		Get(typeof(Forms.Application), "s_startupPath").SetValue(null, Path.GetDirectoryName(program) + "/");
+		goToDebugger = typeof(Forms.NativeWindow).GetProperty("WndProcShouldBeDebuggable", Hidden)!.GetMethod!.CreateDelegate<Func<bool>>();
+		// A handler would keep the errors from the debugger.
+		if (Debugger.IsAttached)
+			return;
+		// What Windows Forms does itself, but its Quit ends the process, and that is the IDE's. A handler of the program takes the place of this one.
+		Forms.Application.ThreadException += (_, e) => {
+			checkEnd();
+			using var dialog = new Forms.ThreadExceptionDialog(e.Exception);
+			if (dialog.ShowDialog() == Forms.DialogResult.Abort)
+				Forms.Application.Exit();
+		};
+	}
+
+	/// <summary>The next program has windows with the same handles.</summary>
+	static void ForgetForms()
+	{
+		static void Clear(Type type, params ReadOnlySpan<string> fields)
+		{
+			foreach (string name in fields) {
+				FieldInfo field = Get(type, name);
+				if (field.GetValue(null) is IDictionary items)
+					items.Clear();
+				else
+					field.SetValue(null, null); // Zero for a number, false for a condition.
+			}
+		}
+		Clear(typeof(Forms.NativeWindow), "s_windowHandles", "s_windowIds", "s_anyHandleCreatedInApp", "s_userSetProcFlagsForApp");
+		Clear(typeof(Forms.Application).GetNestedType("ThreadContext", Hidden)!, "s_contextHash", "s_totalMessageLoopCount", "s_baseLoopReason");
+		Clear(typeof(Forms.Application), "s_eventHandlers", "s_forms", "s_exiting", "s_parkingWindowCreated", "s_useWaitCursor", "s_colorMode", "s_defaultFont", "s_defaultFontScaled",
+			"s_executablePath", "s_startupPath", "s_appFileVersion", "s_mainType", "s_companyName", "s_productName", "s_productVersion", "s_safeTopLevelCaptionSuffix");
+		if (LibrePlatform.IsRegistered)
+			LibrePlatform.Current.Dispose();
+		Clear(typeof(LibrePlatform), "s_current");
 	}
 
 	/// <summary>WPF allows one application in a process, and knows its resources by their address, which the next program has too.</summary>
 	static void ForgetProgram()
 	{
-		static FieldInfo Get(Type type, string field) => type.GetField(field, Hidden) ?? throw new MissingFieldException(type.FullName, field);
 		static Type Find(Type neighbour, string name) => neighbour.Assembly.GetType(name, throwOnError: true)!;
 
 		Get(typeof(Application), "_appCreatedInThisAppDomain").SetValue(null, false);
@@ -162,8 +224,15 @@ public static unsafe class Surface
 		if (taken.Count == 0)
 			Take(Stopwatch.GetElapsedTime(lastPicture).TotalMilliseconds < BusyTime ? BusyMilliseconds : IdleMilliseconds);
 		// A handler can open a dialog, whose loop goes on with the next one.
-		while (taken.TryDequeue(out string? message))
-			Handle(message.Split('\t'));
+		while (taken.TryDequeue(out string? message)) {
+			try {
+				Handle(message.Split('\t'));
+			} catch (Exception e) when (hasForms && !goToDebugger()) {
+				// Windows Forms does this for the messages of a window, but the input comes without them.
+				checkEnd();
+				Forms.Application.OnThreadException(e);
+			}
+		}
 		LibreWpfSurfaceHost.PumpDispatcher();
 		if (isVisible && host!.NeedsRender)
 			Draw();
@@ -201,6 +270,8 @@ public static unsafe class Surface
 				host!.KeyUp(message[1], Modifiers(2));
 				break;
 			case "close":
+				if (hasForms)
+					Forms.Application.Exit();
 				host!.CloseAll();
 				break;
 		}

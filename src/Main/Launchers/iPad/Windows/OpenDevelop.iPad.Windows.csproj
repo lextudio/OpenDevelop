@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Shows the windows of a WPF program of the user, in the second runtime of the IDE's process. Built by build.ps1 only, which names the folders. -->
+  <!-- Shows the windows of a WPF or Windows Forms program of the user, in the second runtime of the IDE's process. Built by build.ps1 only, which names the folders. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>OpenDevelop.Launchers.iPad.Windows</RootNamespace>
@@ -7,13 +7,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- .NET's own reference assemblies have a facade of WindowsBase, with an older version than OpenAvalon's. -->
-    <NoWarn>$(NoWarn);MSB3277;MSB3243;CS1701;CS1702;CS0108</NoWarn>
+    <NoWarn>$(NoWarn);MSB3277;MSB3243;CS1701;CS1702;CS0108;CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- OpenAvalon's host for phones, which works on any layer. -->
     <Compile Include="$(HeadsFolder)LibreWPF.Sdk.SurfaceHost.cs" />
+    <!-- The web version's platform for Windows Forms, which works on any surface. -->
+    <Compile Include="../../Browser/WindowsForms/*.cs" />
     <WindowLibrary Include="$(LibrariesFolder)*.dll" Exclude="$(LibrariesFolder)System.*.dll;$(LibrariesFolder)Microsoft.*.dll;$(LibrariesFolder)mscorlib.dll;$(LibrariesFolder)netstandard.dll;$(LibrariesFolder)OpenDevelop.*.dll" />
-    <WindowLibrary Include="$(LibrariesFolder)System.Xaml.dll;$(LibrariesFolder)System.Windows.*.dll;$(LibrariesFolder)System.IO.Packaging.dll;$(LibrariesFolder)System.Printing.dll" />
+    <WindowLibrary Include="$(LibrariesFolder)System.Xaml.dll;$(LibrariesFolder)System.Windows.*.dll;$(LibrariesFolder)System.IO.Packaging.dll;$(LibrariesFolder)System.Printing.dll;$(LibrariesFolder)System.Drawing.Common.dll;$(LibrariesFolder)System.Private.Windows.*.dll" />
     <Reference Include="@(WindowLibrary)" Private="false" />
   </ItemGroup>
 </Project>

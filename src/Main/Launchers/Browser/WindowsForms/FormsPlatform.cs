@@ -59,6 +59,8 @@ public static class FormsPlatform
 	/// <summary>A browser has no fonts of a system. These are the page's, also under the names that programs for Windows ask for.</summary>
 	static void RegisterFonts()
 	{
+		if (!Directory.Exists("/fonts")) // The iPad has a system's.
+			return;
 		const int LoadedAtOnce = 5_000_000; // bytes
 		Dictionary<string, string[]> otherNames = new() { ["Roboto"] = ["Segoe UI", "Microsoft Sans Serif"], ["OpenMono"] = ["Consolas", "Courier New"] };
 		foreach (FileInfo file in new DirectoryInfo("/fonts").GetFiles("*.ttf")) {

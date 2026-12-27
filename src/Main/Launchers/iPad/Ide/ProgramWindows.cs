@@ -2,7 +2,7 @@ using ICSharpCode.SharpDevelop;
 
 namespace OpenDevelop.Launchers.iPad.Ide;
 
-/// <summary>Opens and closes ../ProgramWindow.cs for the WPF programs in the <see cref="ProgramRuntime"/>, and gives them its input.</summary>
+/// <summary>Opens and closes ../ProgramWindow.cs for the programs with windows in the <see cref="ProgramRuntime"/>, and gives them its input.</summary>
 public static class ProgramWindows
 {
 	/// <summary>Opens a window with a title, and gives back what closes it.</summary>

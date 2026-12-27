@@ -1,9 +1,10 @@
 <Project Sdk="OpenAvalon.Sdk">
-  <!-- Never built: the build of a launcher restores it to learn which packages a WPF project needs, and packs them with the SDK for the tablet. -->
+  <!-- Never built: the build of a launcher restores it to learn which packages a project with WPF or Windows Forms needs, and packs them with the SDK for the tablet. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <!-- The versions that a project of the user gets, not those of this repository. -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
