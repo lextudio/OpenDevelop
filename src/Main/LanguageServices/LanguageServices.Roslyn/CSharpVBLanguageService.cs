@@ -2207,14 +2207,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                         && IsOutlineMemberKind(m)
                         && m.Locations.Any(location => location.SourceTree == syntaxTree))
                     .Select(m => new DocumentOutlineNode(
-                        FormatMemberName(m), m.Kind.ToString(), ToOutlineSpan(m), Array.Empty<DocumentOutlineNode>(),
+                        FormatMemberName(m), m.Kind.ToString(), ToOutlineSpan(m, syntaxTree), Array.Empty<DocumentOutlineNode>(),
                         ToOutlineExtentSpan(m, syntaxTree), ToOutlineAccessibility(m.DeclaredAccessibility),
                         ToMemberOverridability(m)))
                     .OrderBy(node => node.Name, StringComparer.OrdinalIgnoreCase)
                     .ToArray();
 
                 results.Add(new DocumentOutlineNode(
-                    type.Name, type.TypeKind.ToString(), ToOutlineSpan(type), members,
+                    type.Name, type.TypeKind.ToString(), ToOutlineSpan(type, syntaxTree), members,
                     ToOutlineExtentSpan(type, syntaxTree), ToOutlineAccessibility(type.DeclaredAccessibility),
                     type.TypeKind == TypeKind.Interface ? SymbolOverridability.Implementable : SymbolOverridability.None));
 
@@ -2272,9 +2272,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return string.Join(", ", method.Parameters.Select(parameter => parameter.Type.Name));
         }
 
-        static TextSpan ToOutlineSpan(ISymbol symbol)
+        /// <summary>The name in this file: a partial type, such as a form with its designer file, has one in each of its files.</summary>
+        static TextSpan ToOutlineSpan(ISymbol symbol, SyntaxTree syntaxTree)
         {
-            var location = symbol.Locations.FirstOrDefault(l => l.IsInSource) ?? symbol.Locations[0];
+            var location = symbol.Locations.First(l => l.SourceTree == syntaxTree);
             return ConvertLineSpan(location.GetLineSpan());
         }
 
@@ -2287,7 +2288,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         {
             var syntaxReference = symbol.DeclaringSyntaxReferences.FirstOrDefault(r => r.SyntaxTree == syntaxTree);
             if (syntaxReference is null)
-                return ToOutlineSpan(symbol);
+                return ToOutlineSpan(symbol, syntaxTree);
 
             return ConvertLineSpan(syntaxTree.GetLineSpan(syntaxReference.Span));
         }

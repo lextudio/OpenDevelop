@@ -31,4 +31,28 @@ public class RoslynDocumentOutlineTests
         var program = Assert.Single(outline, node => node.Name == "Program");
         Assert.Contains(program.Children, member => member.Name.StartsWith("Main", StringComparison.Ordinal));
     }
+
+    /// <summary>A form and its designer file: the designer's part comes first, and its line 2 is another statement in the form's file.</summary>
+    [Theory]
+    [InlineData(".vb", "' Designer\nPartial Class F\n    Inherits System.Exception\nEnd Class\n",
+        "Public Class F\n    Inherits System.Exception\n    Dim other As F\nEnd Class\n")]
+    [InlineData(".cs", "// Designer\npartial class F : System.Exception {\n}\n",
+        "public partial class F\n    : System.Exception {\n    F other;\n}\n")]
+    public async Task APartialTypeIsAtItsNameInTheFileThatIsShown(string extension, string designer, string code)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var service = new CSharpVBLanguageService();
+        var name = Path.Combine(Path.GetTempPath(), "RoslynOutline-" + Guid.NewGuid().ToString("N"));
+        var (designerId, id) = (new DocumentId(name + ".Designer" + extension), new DocumentId(name + extension));
+        await service.UpsertDocumentAsync(designerId, designer, token);
+        await service.UpsertDocumentAsync(id, code, token);
+
+        foreach (var (document, line) in new[] { (id, 1), (designerId, 2) })
+        {
+            var type = Assert.Single(await service.GetDocumentOutlineAsync(document, token));
+            Assert.Equal(line, type.Span.Start.Line);
+            var lens = Assert.Single((await service.GetLensDocumentAsync(document, token)).Anchors, anchor => anchor.DisplayName == "F");
+            Assert.Equal((line, 1), (lens.Range.Start.Line, lens.ReferenceCount));
+        }
+    }
 }
