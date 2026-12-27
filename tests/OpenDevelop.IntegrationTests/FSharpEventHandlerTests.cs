@@ -70,6 +70,9 @@ public sealed class FSharpEventHandlerTests(OpenDevelopAppFixture app)
 		await File.WriteAllTextAsync(codePath, Program);
 		var bound = await app.InvokeAsync("od.wpf-designer.properties-pad.bind-event", "Click");
 		Assert.True(bound.GetProperty("success").GetBoolean(), bound.ToString());
+		// The method is an unsaved change, like the attribute in the XAML.
+		Assert.DoesNotContain("okButton_Click", await File.ReadAllTextAsync(codePath));
+		Assert.True((await app.InvokeAsync("od.file.save", codePath)).GetProperty("success").GetBoolean());
 		Assert.Contains("""
 			type Main() =
 			    inherit MainWindow()

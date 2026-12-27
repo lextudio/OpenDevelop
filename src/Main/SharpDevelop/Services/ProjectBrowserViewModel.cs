@@ -489,8 +489,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private void EditName(ProjectBrowserNodeModel node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
     {
         editedNode?.Edit?.Leave();
+        // The name that a test has queued: there is no box, and the command has renamed when it returns.
+        var answered = false;
         var edit = new InPlaceNameEdit(name, selectionLength, check, Finished);
         if (TestDialogAnswers.TryDequeue(TestDialogAnswers.Input, out var queued) && queued.Length > 0) {
+            answered = true;
             edit.Text = queued[0];
             edit.Leave();
             return;
@@ -508,7 +511,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             if (edit.Error != null)
                 SD.StatusBar.SetMessage(edit.Error);
             // Not while the keyboard focus moves: a message may come.
-            if (edit.NewName != null)
+            if (edit.NewName != null && answered)
+                rename(edit.NewName);
+            else if (edit.NewName != null)
                 SD.MainThread.InvokeAsyncAndForget(() => rename(edit.NewName));
             if (refreshAfterEdit is { } keepNodes) {
                 refreshAfterEdit = null;

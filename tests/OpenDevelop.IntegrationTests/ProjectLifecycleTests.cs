@@ -208,11 +208,17 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         var clicked = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "MissingFile", entry, "Gone.cs");
         Assert.True(clicked.GetProperty("started").GetBoolean(), clicked.ToString());
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(
-                () => Task.FromResult(!File.ReadAllText(project).Contains("\"Gone.cs\"")), TimeSpan.FromSeconds(10)),
+                () => Task.FromResult(IsGone()), TimeSpan.FromSeconds(10)),
             entry + " left the file in the project: " + File.ReadAllText(project) + "\nmenu: " + string.Join(", ", ids));
         Assert.Contains("AlsoGone.cs", File.ReadAllText(project));
         Assert.DoesNotContain("Rename", ids);
         Assert.DoesNotContain("Delete", ids);
+
+        bool IsGone()
+        {
+            try { return !File.ReadAllText(project).Contains("\"Gone.cs\""); }
+            catch (IOException) { return false; } // On Windows, while the IDE writes the file.
+        }
     }
 
     static IEnumerable<JsonElement> Flatten(JsonElement items)
