@@ -215,6 +215,8 @@ const tests = {
 		await browser.type('dotnet --version');
 		await browser.press('Enter');
 		await terminalShows('dotnet --version\n11.', 90);
+		const { runs } = await browser.action('od.terminal.font-runs'); // Of A中B.
+		expect(runs.join(), '/fonts/OpenMonoNerd-Regular.ttf,/fonts/MapleMono-CN-Regular.ttf,/fonts/OpenMonoNerd-Regular.ttf');
 	},
 
 	async 'reports a build error, and builds again without it'() {

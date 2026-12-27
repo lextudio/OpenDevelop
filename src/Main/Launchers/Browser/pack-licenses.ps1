@@ -27,10 +27,11 @@ $fontTexts = [ordered]@{
     'LibreWPF.FluentSymbols' = ('NOTICE.md', 'FluentSystemIcons-MIT.txt', 'Uno.Fonts-APACHE-2.0.txt', 'WPF-Samples-MIT.txt').ForEach({ "legal/LibreWPF.FluentSymbols/$_" })
     'MapleMono-CN' = ('LICENSE.txt', 'ResourceHanRounded-LICENSE.md', 'SourceHanSans-LICENSE.txt').ForEach({ "data/fonts/MapleMonoCN/$_" })
     'OpenMono-' = @('data/fonts/OpenMono/OFL.txt')
+    'OpenMonoNerd-' = @('data/fonts/OpenMonoNerd/OFL.txt') + [IO.Directory]::GetFiles("$repository/data/fonts/OpenMonoNerd/licenses").ForEach({ "data/fonts/OpenMonoNerd/licenses/$([IO.Path]::GetFileName($_))" })
     'Roboto-' = @('Uno.Fonts.Roboto:OFL.txt')
 }
 # Their fonts are listed with their texts under Fonts.
-$fontPackages = 'LeXtudio.Fonts.OpenMono', 'LeXtudio.Fonts.MapleMonoCN'
+$fontPackages = 'LeXtudio.Fonts.OpenMono', 'LeXtudio.Fonts.OpenMonoNerd', 'LeXtudio.Fonts.MapleMonoCN'
 $noticeFile = [regex]::new('^(licen[cs]e|copying|copyright|(third-?party-?)?notices?|ofl)([._-].*)?$', 'IgnoreCase')
 
 $problems = [Collections.Generic.List[string]]::new()
@@ -193,7 +194,7 @@ foreach ($font in $fonts) {
         }
         else {
             $file = "$repository/$text"
-            $package = [IO.Path]::GetFileName([IO.Path]::GetDirectoryName($text))
+            $package = ($text -creplace '^(data/fonts|legal)/', '').Split('/')[0]
         }
         $link = Add-Text $file "fonts/$package/$([IO.Path]::GetFileName($file))"
         if ($link -and -not $links.Contains($link)) { $links.Add($link) }

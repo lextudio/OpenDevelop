@@ -27,15 +27,17 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- A browser gives a page no fonts of the system. WPF takes Roboto for Segoe UI; Maple Mono is for
-         text that no other font has. -->
+         text that no other font has, OpenMono Nerd for the Terminal pad, with its icons. -->
     <PackageVersion Include="Uno.Fonts.Roboto" Version="2.10.1" />
     <PackageReference Include="Uno.Fonts.Roboto" GeneratePathProperty="true" ExcludeAssets="all" />
     <PackageReference Include="LeXtudio.Fonts.OpenMono" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="LeXtudio.Fonts.OpenMonoNerd" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="LeXtudio.Fonts.MapleMonoCN" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
     <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Regular.ttf" />
     <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Bold.ttf" />
     <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Italic.ttf" />
     <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_OpenMono)/fonts/OpenMono/OpenMono-Regular.ttf" />
+    <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_OpenMonoNerd)/fonts/OpenMonoNerd/OpenMonoNerd-Regular.ttf" />
     <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_MapleMonoCN)/fonts/MapleMonoCN/MapleMono-CN-Regular.ttf" />
     <!-- The engine of the Terminal pad is native code, which only the page's own build can link into its runtime. -->
     <PackageReference Include="LibGhostty.Net" />
