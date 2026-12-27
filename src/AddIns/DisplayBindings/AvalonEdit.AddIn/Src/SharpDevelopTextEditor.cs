@@ -68,6 +68,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			
 			options = ICSharpCode.AvalonEdit.AddIn.Options.CodeEditorOptions.Instance;
 			options.BindToTextEditor(this);
+
+			// They are windows of their own. A change to another tab, such as the design of the same file, takes the text away without
+			// taking the keyboard from it, which is what they close for otherwise.
+			IsVisibleChanged += (_, e) => {
+				if (e.NewValue is false) {
+					CloseExistingCompletionWindow();
+					CloseExistingInsightWindow();
+				}
+			};
 		}
 		
 		protected virtual ICSharpCode.Core.FileName FileName {
