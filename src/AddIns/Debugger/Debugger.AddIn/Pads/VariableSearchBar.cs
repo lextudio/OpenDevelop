@@ -8,6 +8,7 @@ using System.Windows.Input;
 
 using Debugger.AddIn.Pads.Controls;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.ILSpy.Controls.TreeView;
 using ICSharpCode.ILSpyX.TreeView;
 using OpenDevelop.Extensibility;
@@ -67,7 +68,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 	/// <summary>
 	/// The search box over the Locals, Autos and Watch windows, as in Visual Studio: it finds the rows whose name, value or type
-	/// contains the text, expanding rows down to the search depth, and selects the next or previous one.
+	/// contains the text, expanding rows down to the search depth, and selects the next or previous one. It takes no place until
+	/// Ctrl+F, or Find in the context menu beside the rows, asks for it; Escape closes it.
 	/// </summary>
 	public sealed class VariableSearchBar : DockPanel
 	{
@@ -84,6 +86,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			DockPanel.SetDock(bar, Dock.Top);
 			panel.Children.Add(bar);
 			panel.Children.Add(tree);
+
+			var searchBar = bar;
+			// Before the cells see the key, which are text editors.
+			panel.PreviewKeyDown += (_, e) => {
+				if (e.Key == Key.F && Keyboard.Modifiers is ModifierKeys.Control or ModifierKeys.Windows) {
+					searchBar.Open();
+					e.Handled = true;
+				}
+			};
+			var find = new MenuItem { Header = MenuService.ConvertLabel(StringParser.Parse("${res:XML.MainMenu.SearchMenu.Find}")), InputGestureText = "Ctrl+F" };
+			find.Click += (_, _) => searchBar.Open();
+			// The rows have menus of their own.
+			panel.ContextMenu = new ContextMenu { Items = { find } };
+			// Beside the rows is nothing to click otherwise.
+			panel.Background = System.Windows.Media.Brushes.Transparent;
 			return panel;
 		}
 
@@ -92,6 +109,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			this.tree = tree;
 			Margin = new Thickness(2);
 			LastChildFill = true;
+			Visibility = Visibility.Collapsed;
 
 			result = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) };
 			depth = new ComboBox {
@@ -109,16 +127,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				Content = "\u25BC", Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(2, 0, 0, 0),
 				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.Next}"),
 			};
+			var close = new Button {
+				Content = "\u2715", Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(4, 0, 0, 0),
+				ToolTip = "Esc",
+			};
 			box = new TextBox { ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.ToolTip}") };
 
 			previous.Click += (_, _) => FindAsync(false).FireAndForget();
 			next.Click += (_, _) => FindAsync(true).FireAndForget();
+			close.Click += (_, _) => Close();
 			box.KeyDown += (_, e) => {
 				if (e.Key == Key.Enter) {
 					FindAsync((Keyboard.Modifiers & ModifierKeys.Shift) == 0).FireAndForget();
 					e.Handled = true;
 				} else if (e.Key == Key.Escape) {
-					box.Clear();
+					Close();
 					e.Handled = true;
 				}
 			};
@@ -127,11 +150,27 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				result.Text = string.Empty;
 			};
 
-			foreach (var element in new FrameworkElement[] { result, depth, next, previous }) {
+			foreach (var element in new FrameworkElement[] { close, result, depth, next, previous }) {
 				DockPanel.SetDock(element, Dock.Right);
 				Children.Add(element);
 			}
 			Children.Add(box);
+		}
+
+		/// <summary>Shows the bar, with the keyboard in its box.</summary>
+		internal void Open()
+		{
+			Visibility = Visibility.Visible;
+			box.Focus();
+			box.SelectAll();
+		}
+
+		/// <summary>Hides the bar and gives the keyboard back to the rows.</summary>
+		internal void Close()
+		{
+			box.Clear();
+			Visibility = Visibility.Collapsed;
+			tree.Focus();
 		}
 
 		/// <summary>What the box holds; for tests.</summary>

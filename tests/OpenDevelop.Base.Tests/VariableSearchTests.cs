@@ -1,6 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using ICSharpCode.ILSpy.Controls.TreeView;
 using ICSharpCode.SharpDevelop.Gui.Pads;
 using Xunit;
 
@@ -60,4 +65,39 @@ public class VariableSearchTests
     [InlineData(3, 1, true, 2)]
     public void Next_GoesRoundAtEitherEnd(int count, int current, bool forward, int expected)
         => Assert.Equal(expected, VariableSearch.Next(count, current, forward));
+
+    [Fact]
+    public void The_search_bar_is_there_only_while_it_is_used()
+        => WpfTestChild.Run("-method", "*VariableSearchChildTests.The_search_bar_is_there_only_while_it_is_used");
+}
+
+public sealed class VariableSearchChildTests
+{
+    [UIFact]
+    public void The_search_bar_is_there_only_while_it_is_used()
+    {
+        if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+            Assert.Skip("Run only by VariableSearchTests in a fresh process.");
+        var tree = new SharpTreeView();
+        var panel = VariableSearchBar.Wrap(tree, out var bar);
+        void Layout()
+        {
+            panel.Measure(new Size(300, 200));
+            panel.Arrange(new Rect(0, 0, 300, 200));
+            panel.UpdateLayout();
+        }
+
+        Layout();
+        Assert.Equal(200, tree.ActualHeight);
+
+        Assert.IsType<MenuItem>(Assert.Single(panel.ContextMenu.Items)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Layout();
+        Assert.InRange(tree.ActualHeight, 100, 190);
+        bar.Children.OfType<TextBox>().Single().Text = "name";
+
+        bar.Children.OfType<Button>().First().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Layout();
+        Assert.Equal(200, tree.ActualHeight);
+        Assert.Equal("", bar.Children.OfType<TextBox>().Single().Text);
+    }
 }

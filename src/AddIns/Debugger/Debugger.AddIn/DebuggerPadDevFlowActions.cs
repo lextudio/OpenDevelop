@@ -152,7 +152,7 @@ namespace Debugger.AddIn
 			});
 		}
 
-		[DevFlowAction("od.debug.variable-search", Description = "The search box of a variable window (pad: locals, autos or watch): types text, sets the search depth when depth > 0, and presses Enter (forward) or Shift+Enter, as the user does; returns the selected row's name, value and path, and what the bar then says")]
+		[DevFlowAction("od.debug.variable-search", Description = "The search box of a variable window (pad: locals, autos or watch): opens it, types text, sets the search depth when depth > 0, and presses Enter (forward) or Shift+Enter, as the user does; returns the selected row's name, value and path, and what the bar then says")]
 		public static async Task<string> VariableSearchAsync(string pad, string text, bool forward = true, int depth = 0)
 		{
 			VariableSearchBar bar = pad switch {
@@ -165,6 +165,7 @@ namespace Debugger.AddIn
 				return JsonSerializer.Serialize(new { success = false, error = "No variable window " + pad });
 			// The rows come in after a stop; give them a moment, as the user would.
 			await Task.Delay(300);
+			bar.Open();
 			if (depth > 0)
 				bar.Depth = depth;
 			bar.Text = text;
