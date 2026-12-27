@@ -77,7 +77,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					return;
 				MacWindow.SetAppearance(window, IdeThemeService.CurrentTheme == IdeThemeService.Dark ? MacAppearance.Dark : MacAppearance.Light);
 			}
-			WindowTitleBar.SetBackground(window, Find("WindowBackground"));
+			WindowTitleBar.SetBackground(window, BackgroundOf(window) is SolidColorBrush { Color: { A: 255 } own } ? own : Find("WindowBackground"));
 			WindowTitleBar.SetForeground(window, Find("Foreground"));
 
 			static Color? Find(string key)
@@ -110,10 +110,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// Under high contrast the colors are the user's.
 			bool themed = !SystemParameters.HighContrast;
 			Set(handle, UseImmersiveDarkMode, themed && IdeThemeService.CurrentTheme == IdeThemeService.Dark ? 1u : 0u);
-			Set(handle, CaptionColor, themed ? ColorOf("WindowBackground") : DefaultColor);
+			uint background = ColorOf(BackgroundOf(window));
+			Set(handle, CaptionColor, !themed ? DefaultColor : background != DefaultColor ? background : ColorOf("WindowBackground"));
 			Set(handle, TextColor, themed ? ColorOf("Foreground") : DefaultColor);
 			return true;
 		}
+
+		/// <summary>The title bar goes on in the color of the dialog below it. Below that of the main window is the menu, which has the
+		/// color of the theme's windows.</summary>
+		static Brush BackgroundOf(Window window) => window is WpfWorkbench ? null : window.Background;
 
 		static void FillUntilFirstPicture(Window window)
 		{

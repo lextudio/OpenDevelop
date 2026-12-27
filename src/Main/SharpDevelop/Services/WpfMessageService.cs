@@ -295,12 +295,14 @@ sealed class WpfMessageService : IMessageService
 	Window CreateDialog(string caption, UIElement content)
 	{
 		var owner = GetDialogOwner();
-		return new Window {
+		var window = new Window {
 			Title = StringParser.Parse(caption ?? DefaultMessageBoxTitle), Owner = owner,
 			WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
 			SizeToContent = SizeToContent.WidthAndHeight, MinWidth = 420, MaxWidth = 720,
 			Content = new Border { Padding = new Thickness(20), Child = content }, ShowInTaskbar = false
 		};
+		window.SetResourceReference(FrameworkElement.StyleProperty, GlobalStyles.DialogWindowStyleKey);
+		return window;
 	}
 
 	public void InformSaveError(FileName fileName, string message, string dialogName, Exception exceptionGot) =>

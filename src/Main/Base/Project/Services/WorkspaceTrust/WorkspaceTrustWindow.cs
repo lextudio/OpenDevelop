@@ -25,6 +25,7 @@ namespace ICSharpCode.SharpDevelop
 		public WorkspaceTrustWindow(IWorkspaceTrustService trust)
 		{
 			this.trust = trust ?? throw new ArgumentNullException(nameof(trust));
+			SetResourceReference(StyleProperty, Core.Presentation.GlobalStyles.DialogWindowStyleKey);
 			Title = WorkspaceTrust.Text("WorkspaceTrust.Title", "Workspace Trust");
 			Width = 640;
 			Height = 440;
