@@ -1,5 +1,5 @@
-// The web worker of the WPF designer: the page's runtime a second time, with the design host (DesignHost/) in place of the IDE.
-// The first message is { token, folder, fonts, files }. A later one is { files } or a piece of the JSON-RPC stream (bytes), as is each one to
+// The web worker of a designer: the page's runtime a second time, with the design host (DesignHost/ or FormsHost/) in place of the IDE.
+// The first message is { token, folders, host, fonts, files }. A later one is { files } or a piece of the JSON-RPC stream (bytes), as is each one to
 // the page, where the first, empty one says that the host listens and a text is a line for the log.
 import { resourceLoader } from './parts.js';
 import { deleteFile, writeFile } from './filesystem.js';
@@ -38,6 +38,14 @@ globalThis.designHost = {
 			receive(message);
 	},
 	post: bytes => postMessage(bytes),
+	/** For a host that waits, see forms-worker.js. A worker gets no animation frames while nobody sees the page. */
+	takeTurns(run) {
+		globalThis.requestAnimationFrame = done => setTimeout(() => done(performance.now()));
+		this.run = run;
+	},
+	takeTurn() {
+		setTimeout(this.run);
+	},
 	/** The names of the assemblies that the runtime has itself. */
 	assemblies() {
 		const { coreAssembly = [], assembly = [] } = runtime.getConfig().resources;
@@ -68,7 +76,7 @@ function takeFiles(files) {
 }
 
 const runtime = await createRuntime();
-const { token, folder, fonts, files } = await first;
+const { token, folders, host, fonts, files } = await first;
 takeFiles(files);
 const { OpenDevelop } = await runtime.getAssemblyExports('OpenDevelop.Launchers.Browser.dll');
 const launcher = OpenDevelop.Launchers.Browser.DesignLauncher;
@@ -77,7 +85,7 @@ const fontFiles = await Promise.all(launcher.Fonts().map(async name => {
 	writeFile(path, new Uint8Array(await (await fetch(new URL(`${fonts}${encodeURIComponent(name)}`, import.meta.url))).arrayBuffer()), Date.now());
 	return path;
 }));
-await launcher.Run(folder, token, fontFiles);
+await launcher.Run(folders, host, token, fontFiles);
 close();
 
 /** main.js, ProGPU's script, starts .NET and gives it the GPU. It is made for a page, and in a worker it would only draw for one: so it gets as

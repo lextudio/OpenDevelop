@@ -444,19 +444,6 @@ Console.WriteLine($"Seen: '{seen}'");
 		await browser.call('Target.closeTarget', { targetId: link.targetId });
 	},
 
-	async 'says that a form opens as text'() {
-		await start();
-		const folder = '/ide/samples/Menu/', message = async () => (await browser.action('od.status-bar.message')).message ?? '';
-		await browser.evaluate(`(files => { for (const name in files) getDotnetRuntime(0).Module.FS.writeFile(${JSON.stringify(folder)} + name, files[name]); })(${JSON.stringify({
-			'Form1.cs': 'partial class Form1 { }', 'Form1.Designer.cs': 'partial class Form1 { void InitializeComponent() { } }',
-			'First.cs': 'partial class First { }', 'First.Designer.cs': 'partial class First { }', // As a migration of Entity Framework.
-		})})`);
-		await openProgram(folder + 'First.cs');
-		expect((await message()).includes('designer'), false);
-		await openProgram(folder + 'Form1.cs');
-		await until('the sentence', async () => (await message()).includes('Form1.cs is open as text'), 10);
-	},
-
 	async 'keeps a saved file after a reload'() {
 		await start();
 		await changeQuestion();
@@ -797,6 +784,81 @@ Console.WriteLine($"Seen: '{seen}'");
 		await browser.action('od.wpf-designer.properties-pad.edit', 'Width', '120');
 		await browser.press('Ctrl+S');
 		await until('the folder has the new width', async () => (await readInFolder('Wpf', 'MainWindow.xaml')).includes('Width="120"'));
+	},
+
+	async 'designs a Windows Forms form with a control of the project'() {
+		const code = 'Form1.Designer.cs';
+		await start();
+		await dropFolder('Designs', {
+			'Designs.csproj': formsProject,
+			'Program.cs': 'System.Windows.Forms.Application.Run(new Designs.Form1());\n',
+			'Badge.cs': 'namespace Designs;\npublic class Badge : System.Windows.Forms.Label { public Badge() => BackColor = System.Drawing.Color.Orange; }\n',
+			'Form1.cs': 'namespace Designs;\npublic partial class Form1 : System.Windows.Forms.Form {\n\tpublic Form1() => InitializeComponent();\n}\n',
+			[code]: `namespace Designs;
+partial class Form1
+{
+	private void InitializeComponent()
+	{
+		this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+		this.fileMenu = new System.Windows.Forms.ToolStripMenuItem();
+		this.button1 = new System.Windows.Forms.Button();
+		this.badge1 = new Designs.Badge();
+		this.SuspendLayout();
+		this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.fileMenu });
+		this.menuStrip1.Location = new System.Drawing.Point(0, 0);
+		this.menuStrip1.Name = "menuStrip1";
+		this.menuStrip1.Size = new System.Drawing.Size(400, 24);
+		this.fileMenu.Name = "fileMenu";
+		this.fileMenu.Text = "File";
+		this.button1.Location = new System.Drawing.Point(40, 28);
+		this.button1.Name = "button1";
+		this.button1.Size = new System.Drawing.Size(80, 28);
+		this.button1.Text = "one";
+		this.badge1.Location = new System.Drawing.Point(280, 28);
+		this.badge1.Name = "badge1";
+		this.badge1.Size = new System.Drawing.Size(80, 28);
+		this.badge1.Text = "badge";
+		this.ClientSize = new System.Drawing.Size(400, 260);
+		this.Controls.Add(this.button1);
+		this.Controls.Add(this.badge1);
+		this.Controls.Add(this.menuStrip1);
+		this.MainMenuStrip = this.menuStrip1;
+		this.Name = "Form1";
+		this.ResumeLayout(false);
+		this.PerformLayout();
+	}
+	private System.Windows.Forms.MenuStrip menuStrip1;
+	private System.Windows.Forms.ToolStripMenuItem fileMenu;
+	private System.Windows.Forms.Button button1;
+	private Designs.Badge badge1;
+}
+`,
+		});
+		await openProject('/folders/Designs/Designs.csproj');
+		expect((await browser.action('od.build-solution')).result, 'Success');
+		await openFile('/folders/Designs/Form1.cs');
+		await browser.action('od.forms-designer.activate-design');
+		const shown = await until('the designer shows the form', async () => {
+			const status = await browser.action('od.forms-designer.status');
+			return status.designerLoaded && status;
+		}, 180);
+		expect(shown.controlNames.join(), 'Form1,menuStrip1,fileMenu,button1,badge1');
+		expect(shown.message, '');
+
+		await browser.action('od.forms-designer.set-property', 'button1', 'Text', 'two');
+		const scale = await browser.evaluate('devicePixelRatio');
+		const { centerX, centerY } = await browser.action('od.forms-designer.query-control-screen-bounds', 'button1');
+		const [x, y] = [centerX / scale, centerY / scale];
+		await browser.drag([x, y], [x + 80, y]);
+		const moved = () => browser.action('od.forms-designer.query-control-screen-bounds', 'button1');
+		await until('the button has moved', async () => (await moved()).centerX > centerX + 40 * scale, 20);
+		await browser.press('Ctrl+S');
+		const saved = await until('the folder has the new text', async () => {
+			const text = await readInFolder('Designs', code).catch(() => ''); // While the browser replaces the file.
+			return text.includes('"two"') && text;
+		});
+		expect(/button1\.Location = new System\.Drawing\.Point\((\d+), \d+\)/.exec(saved)?.[1] > 80, true, saved);
+		expect(saved.includes('new Designs.Badge()'), true, saved);
 	},
 
 	/** The template's project is for the SDK's own .NET, and its packages are from nuget.org. */

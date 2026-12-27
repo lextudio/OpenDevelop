@@ -231,6 +231,15 @@ export class Browser {
 			await this.call('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
 	}
 
+	async drag([fromX, fromY], [toX, toY], steps = 8) {
+		const send = (type, x, y, buttons) => this.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
+		await this.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: fromX, y: fromY, button: 'none' });
+		await send('mousePressed', fromX, fromY, 1);
+		for (let step = 1; step <= steps; step++)
+			await send('mouseMoved', fromX + (toX - fromX) * step / steps, fromY + (toY - fromY) * step / steps, 1);
+		await send('mouseReleased', toX, toY, 0);
+	}
+
 	async screenshot(file) {
 		const { data } = await this.call('Page.captureScreenshot', { format: 'png' }, 10);
 		writeFileSync(file, Buffer.from(data, 'base64'));

@@ -73,6 +73,20 @@ dotnet build DesignHost/DesignHost.csproj -c Release
 
 It needs the page and the desktop build.
 
+## FormsHost
+
+The IDE's own Windows Forms design host (`FormsDesigner.Host`) in a worker of its own (`forms-worker.js`), as above. What differs:
+
+- The host draws a form into a bitmap and reads it back. The worker loads `openavalon-dialogs.js`, so that a call can wait for the GPU. The browser goes
+  on meanwhile, and `HostTurns` keeps the next request until the call has ended.
+- Windows Forms asks `LibrePlatform` for windows. Nobody sees those of the host, so `HiddenWindows` has none.
+- Windows Forms, Roslyn and other large libraries are among the IDE's own files. `pack-ide.ps1` leaves them out of the host's folder and writes their names
+  into its `shared.txt`; the worker gets them from there.
+
+```
+dotnet build FormsHost/FormsHost.csproj -c Release
+```
+
 ## Services
 
 The services that the IDE asks for instead of starting processes itself, and its start (`BrowserStartup`). Compiled against the
@@ -82,7 +96,7 @@ assemblies of the last desktop build: `dotnet build Services/Services.csproj -c 
 |---|---|
 | `IProgramProcessStarter` | `dotnet` and what it built, in workers: builds, the debug adapter, the user's programs. Anything else is "not found" |
 | `ITerminalProcessStarter` | a small command line (`help` lists its commands) and the terminals of programs |
-| `IDesignerHostStarter` | the C# service and the WPF design host, in workers. The Windows Forms designer's host does not run in a page, so forms open as text |
+| `IDesignerHostStarter` | the C# service and the design hosts of WPF and Windows Forms, in workers |
 | `ISystemOpener` | links in a new tab. Nothing outside the page can show its files and folders: a sentence says so |
 | `IFileDownload` | the browser's download, for the decompiled source of an assembly (Source > Download Source) |
 | `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
@@ -268,7 +282,6 @@ move, resize, maximize and minimize it (`DesktopWindow`). The tab uses the Windo
 - Nothing can be dragged into the program from outside, or out of it. Within it, drag and drop works.
 - A form cannot be moved out of the tab. `Screen` has one screen, the tab, and no taskbar; copying from the screen does not work.
 - In a program with windows of both kinds, the forms are on a layer that covers the WPF windows while one is open. `WindowsFormsHost` was not tried.
-- Forms open as text: the forms designer does not run in the page.
 
 ### The debugger
 

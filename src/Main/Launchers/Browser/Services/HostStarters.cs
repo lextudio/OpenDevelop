@@ -3,7 +3,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>The hosts that a page can start. The one of the Windows Forms designer is not among them.</summary>
+/// <summary>The hosts that a page can start.</summary>
 sealed class HostStarters(params IDesignerHostStarter[] starters) : IDesignerHostStarter
 {
 	public bool CanStart(string hostAssembly) => starters.Any(starter => starter.CanStart(hostAssembly));

@@ -7,14 +7,17 @@ param([Parameter(Mandatory)][string]$Output, [string]$Configuration = 'Debug', [
 
 . "$PSScriptRoot/archive.ps1"
 
-# The WPF design host. stage-ide.ps1 leaves hosts out.
-$designHost = 'AddIns/DisplayBindings/WpfDesign/Host'
+# The design hosts, and what starts them in a worker. stage-ide.ps1 leaves hosts out.
+$designHosts = @(
+    @{ Folder = 'AddIns/DisplayBindings/WpfDesign/Host'; Program = 'WpfDesign.SurfaceHost.dll'; Starter = 'DesignHost' }
+    @{ Folder = 'AddIns/DisplayBindings/FormsDesigner/Host'; Program = 'FormsDesigner.Host.dll'; Starter = 'FormsHost' }
+)
 $leftOut = @(
     # They run other programs.
     'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'bin/Tools'
     'AddIns/BackendBindings/CSharpBinding/Interactive'
-    # Their designers' hosts do not run in a page: forms open as text.
-    'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/FormsDesigner'
+    # Its designer's host does not run in a page.
+    'AddIns/BackendBindings/BlueprintBinding'
     # For builds of add-ins, and for add-ins in a process of their own.
     'ExtensibilityBuild', 'ExtensibilityHost', 'SdkResolvers'
     # The page has its own.
@@ -39,7 +42,10 @@ $Output = Get-FullPath $Output
 $source = $IdeSource ? (Get-FullPath $IdeSource) : $repository
 $services = Get-Existing "$PSScriptRoot/Services/bin/Release/net11.0/OpenDevelop.Launchers.Browser.Services.dll" 'dotnet build Services/Services.csproj -c Release'
 $patcher = Get-Existing "$PSScriptRoot/Patcher/bin/Release/net11.0/Patcher.dll" 'dotnet build Patcher/Patcher.csproj -c Release'
-$ownHost = Get-Existing "$PSScriptRoot/DesignHost/bin/Release/net11.0/OpenDevelop.Launchers.Browser.DesignHost.dll" 'dotnet build DesignHost/DesignHost.csproj -c Release'
+foreach ($designHost in $designHosts) {
+    $name = $designHost.Starter
+    $designHost.Starter = Get-Existing "$PSScriptRoot/$name/bin/Release/net11.0/OpenDevelop.Launchers.Browser.$name.dll" "dotnet build $name/$name.csproj -c Release"
+}
 # The names of the assemblies in the page's runtime, which asks for a file of the IDE only when it has none itself.
 $inPage = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($file in [IO.Directory]::GetFiles((Get-Existing "$PSScriptRoot/Page/out/wwwroot/_framework" 'dotnet publish Page/Page.csproj -c Release -o Page/out'))) {
@@ -60,21 +66,32 @@ foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
 
 foreach ($name in $templates) { [IO.Directory]::Delete((Get-Existing "$ide/$name" 'was the template renamed?'), $true) }
 
-# The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
-[void](Get-Existing "$source/$designHost/WpfDesign.SurfaceHost.dll" 'is the WPF designer built?')
-[void][IO.Directory]::CreateDirectory("$ide/$designHost")
-foreach ($file in [IO.Directory]::GetFiles("$source/$designHost")) {
-    $name = [IO.Path]::GetFileName($file)
-    # ProGPU.* and PrintingTools.* are leftovers of an older OpenAvalon in a folder that was built more than once.
-    if ($name -clike '*.dll' -and -not $inPage.Contains($name) -and -not (Test-Pattern $name 'ProGPU.*', 'PrintingTools.*')) { Copy-Into $file "$ide/$designHost" }
+# A design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder, and those of the IDE's own
+# files that its shared.txt names (designer.js).
+$waiting = [IO.File]::ReadAllLines("$PSScriptRoot/Patcher/blocking-calls.txt").ForEach({ $_.Split('|')[0].Trim() })  # Changed for the page's thread.
+foreach ($designHost in $designHosts) {
+    $folder = $designHost.Folder
+    [void](Get-Existing "$source/$folder/$($designHost.Program)" 'is the designer built?')
+    [void][IO.Directory]::CreateDirectory("$ide/$folder")
+    $shared = foreach ($file in [IO.Directory]::GetFiles("$source/$folder", '*.dll')) {
+        $name = [IO.Path]::GetFileName($file)
+        # ProGPU.* and PrintingTools.* are leftovers of an older OpenAvalon in a folder that was built more than once.
+        if ($inPage.Contains($name) -or (Test-Pattern $name 'ProGPU.*', 'PrintingTools.*')) { continue }
+        try { $version = [Reflection.AssemblyName]::GetAssemblyName($file).FullName }
+        catch [BadImageFormatException] { continue }  # A library of the desktop.
+        $common = "$ide/$name"
+        if ($name -cnotin $waiting -and [IO.File]::Exists($common) -and [Reflection.AssemblyName]::GetAssemblyName($common).FullName -ceq $version) { $name }
+        else { Copy-Into $file "$ide/$folder" }
+    }
+    [IO.File]::WriteAllLines("$ide/$folder/shared.txt", [string[]]$shared)
+    Copy-Into $designHost.Starter "$ide/$folder"
 }
-Copy-Into $ownHost "$ide/$designHost"
 
 # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
 "$(& "$PSScriptRoot/../Shared/il-only.ps1" $ide) assemblies made IL only"
 Copy-Into $services $ide
 Copy-Folder "$PSScriptRoot/Samples" "$ide/samples" { param($path, $name) $name -cin 'bin', 'obj' }
-foreach ($arguments in ('ide', $ide, $services, "$PSScriptRoot/Patcher/blocking-calls.txt"), ('methods', $ide, "$PSScriptRoot/Patcher/shared-changes.txt")) {
+foreach ($arguments in ('ide', $ide, $services, "$PSScriptRoot/Patcher/blocking-calls.txt"), ('methods', $ide, "$PSScriptRoot/Patcher/shared-changes.txt", "$PSScriptRoot/Patcher/ide-changes.txt")) {
     & $dotnet $patcher @arguments
     if ($LASTEXITCODE -ne 0) { throw "The IDE's assemblies were not changed." }
 }

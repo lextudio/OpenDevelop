@@ -1,0 +1,3 @@
+# As shared-changes.txt, for libraries that only the IDE has.
+
+System.Windows.Forms.Primitives.dll | Windows.Win32.PInvoke::RegisterWindowMessage | return 0 | no USER32; BehaviorService asks for the numbers of two messages for tests, which nobody sends

@@ -50,6 +50,7 @@ try {
     [IO.File]::WriteAllText("$site/forms/files.json", (ConvertTo-Json @($forms)))
     Invoke-Dotnet build Services/Services.csproj $ide
     Invoke-Dotnet build DesignHost/DesignHost.csproj
+    Invoke-Dotnet build FormsHost/FormsHost.csproj
     Invoke-Dotnet build Patcher/Patcher.csproj
     '> pack-ide.ps1'
     ./pack-ide.ps1 "$site/ide.tar" -Configuration $Configuration @from

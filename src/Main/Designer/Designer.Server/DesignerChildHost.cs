@@ -140,9 +140,13 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>Serves the parent at the other end of the stream until the channel ends, without blocking a thread: for a host that
 		/// was not started as a program, on a platform with one thread.</summary>
-		public static async Task RunAsync(Stream stream, IDesignerChildService service)
+		/// <param name="rpcSynchronizationContext">As in <see cref="Run(string[], string, Func{string, IDesignerChildService}, Action, System.Threading.SynchronizationContext)"/>.</param>
+		public static async Task RunAsync(Stream stream, IDesignerChildService service,
+			System.Threading.SynchronizationContext? rpcSynchronizationContext = null)
 		{
 			using var rpc = CreateRpc(stream, service);
+			if (rpcSynchronizationContext != null)
+				rpc.SynchronizationContext = rpcSynchronizationContext;
 			rpc.StartListening();
 			try {
 				await rpc.Completion;

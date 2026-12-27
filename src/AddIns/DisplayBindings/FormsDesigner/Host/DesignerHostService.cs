@@ -5114,14 +5114,22 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static string? ReadBack(Bitmap bitmap, bool warm, Action succeeded)
 	{
 		var testDelay = Interlocked.Exchange(ref firstReadbackDelay, 0);
-		var encoding = Task.Run(() => {
+		string Encode()
+		{
 			using (bitmap) {
 				if (testDelay > 0) Thread.Sleep(testDelay);
 				using var stream = new MemoryStream();
 				bitmap.Save(stream, ImageFormat.Png);
 				return Convert.ToBase64String(stream.ToArray());
 			}
-		});
+		}
+		// The one thread of a web page cannot wait for a task, but for the GPU.
+		if (OperatingSystem.IsBrowser()) {
+			var picture = Encode();
+			succeeded();
+			return picture;
+		}
+		var encoding = Task.Run(Encode);
 		// The first readback of a process is slow, not blocked: it brings up the GPU device, and took 6-8 s
 		// on Windows arm64 (measured on the pumping thread and off it alike), against well under a second
 		// once warm. The first menu compiles pipelines that no form needs. A 2 s budget for that one turned a
@@ -5496,7 +5504,8 @@ sealed class MeQualifierRewriter : Vb.VisualBasicSyntaxRewriter
 
 sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 {
-	readonly AssemblyDependencyResolver resolver;
+	readonly AssemblyDependencyResolver? resolver;
+	readonly string folder;
 	readonly IReadOnlyDictionary<string, string> additionalAssemblies;
 	readonly Dictionary<string, Assembly> loaded = new(StringComparer.OrdinalIgnoreCase);
 	readonly HashSet<string> directories = new(StringComparer.OrdinalIgnoreCase);
@@ -5506,7 +5515,10 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 
 	public ProjectAssemblyLoadContext(string assemblyPath, IEnumerable<string> additionalAssemblyPaths) : base(isCollectible: true)
 	{
-		resolver = new AssemblyDependencyResolver(assemblyPath);
+		folder = Path.GetDirectoryName(Path.GetFullPath(assemblyPath))!;
+		// The .NET of a web page has none.
+		if (!OperatingSystem.IsBrowser())
+			resolver = new AssemblyDependencyResolver(assemblyPath);
 		var paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var path in additionalAssemblyPaths.Where(File.Exists)) {
 			try {
@@ -5519,10 +5531,20 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 		}
 		additionalAssemblies = paths;
 	}
+
+	/// <summary>What the project's .deps.json names, or without a resolver the file beside the project.</summary>
+	string? Resolve(AssemblyName name)
+	{
+		if (resolver != null)
+			return resolver.ResolveAssemblyToPath(name);
+		var path = Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll");
+		return File.Exists(path) ? path : null;
+	}
+
 	protected override Assembly? Load(AssemblyName assemblyName)
 	{
 		if (assemblyName.Name is "System.Windows.Forms" or "System.Drawing.Common" or "System.Drawing") return null;
-		var path = resolver.ResolveAssemblyToPath(assemblyName);
+		var path = Resolve(assemblyName);
 		if (path != null) return LoadUnlocked(path);
 		if (assemblyName.CultureName is { Length: > 0 } culture)
 			return FindBeside(Path.Combine(culture, assemblyName.Name + ".dll")) is { } satellite ? LoadUnlocked(satellite) : null;
@@ -5534,7 +5556,7 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 	/// Loads an assembly of the project's output, or the one that the .deps.json has in its place for this system. Beside the project lies the
 	/// one for all systems, which in a package such as System.IO.Ports throws from each member; the real ones are below runtimes/.
 	/// </summary>
-	public Assembly LoadReference(string path) => LoadUnlocked(resolver.ResolveAssemblyToPath(AssemblyName.GetAssemblyName(path)) ?? path);
+	public Assembly LoadReference(string path) => LoadUnlocked(Resolve(AssemblyName.GetAssemblyName(path)) ?? path);
 
 	/// <summary>
 	/// Loads the bytes of the file. LoadFromAssemblyPath keeps it open on Windows until the context is unloaded, and no build can
@@ -5545,6 +5567,8 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 	{
 		path = Path.GetFullPath(path);
 		var name = AssemblyName.GetAssemblyName(path);
+		if (OfPage(name) is { } own)
+			return own;
 		var key = name.Name + "|" + name.CultureName;
 		lock (loaded) {
 			// A context holds one assembly of a name; the same file in the project's output and in the NuGet folder is one.
@@ -5561,10 +5585,26 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 		}
 	}
 
+	/// <summary>
+	/// The assembly of this name that is part of a web page's runtime, compiled ahead of time and without a file. The runtime ends with an
+	/// error when it loads another version of one, as a project's output has of OpenAvalon's.
+	/// </summary>
+	static Assembly? OfPage(AssemblyName name)
+	{
+		if (!OperatingSystem.IsBrowser() || !String.IsNullOrEmpty(name.CultureName))
+			return null;
+		try {
+			var own = Default.LoadFromAssemblyName(new AssemblyName(name.Name!));
+			return File.Exists(own.Location) ? null : own;
+		} catch (Exception e) when (e is IOException or BadImageFormatException) {
+			return null;
+		}
+	}
+
 	// The runtime looks for these beside the assembly that needs them, which it cannot do without its Location.
 	protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
 	{
-		var path = resolver.ResolveUnmanagedDllToPath(unmanagedDllName)
+		var path = resolver?.ResolveUnmanagedDllToPath(unmanagedDllName)
 			?? new[] { "", ".dll", ".dylib", ".so" }.SelectMany(extension => new[] { unmanagedDllName + extension, "lib" + unmanagedDllName + extension })
 				.Select(FindBeside).FirstOrDefault(file => file != null);
 		return path == null ? IntPtr.Zero : LoadUnmanagedDllFromPath(path);

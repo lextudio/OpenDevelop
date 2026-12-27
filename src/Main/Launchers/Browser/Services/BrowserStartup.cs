@@ -55,7 +55,6 @@ public static partial class BrowserStartup
 				startup.StartCore();
 				log("core started");
 				startup.ShowWorkbench();
-				DesignerNotice.Connect("in a browser");
 				DialogKeys.Connect();
 				session.Start();
 				TestActions.ConnectIfWanted();
@@ -80,7 +79,8 @@ public static partial class BrowserStartup
 		services.AddService(typeof(IFileDownload), new FileDownload());
 		services.AddService(typeof(IGitHubSignIn), new PageSignIn());
 		services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(SdkFolder, WaitForSdk));
-		DesignerHostProcessClient.DefaultStarter = new HostStarters(new CSharpServiceStarter(), new DesignHostStarter());
+		DesignerHostProcessClient.DefaultStarter = new HostStarters(new CSharpServiceStarter(),
+			new DesignHostStarter("wpf", "WpfDesign.SurfaceHost.dll"), new DesignHostStarter("forms", "FormsDesigner.Host.dll"));
 		// A page has no console window, and its runtime cannot change a running program.
 		SetDefault("Debugger.RunConsoleProgramsInTerminal", true);
 		SetDefault("Debugger.HotReload.Enabled", false);
