@@ -46,6 +46,25 @@ public static class BoxValueText
 	}
 }
 
+/// <summary>
+/// Shows the text of a box that the user does not type in, with an ellipsis when it is too long. The box itself shows a long text up
+/// to its edge, which can read as another value: 12 of 125.
+/// </summary>
+static class WholeText
+{
+	/// <summary>What stands over the box, in the same cell.</summary>
+	public static TextBlock Over(TextBox box)
+	{
+		var shown = new TextBlock { Text = box.Text, IsHitTestVisible = false, Margin = new Thickness(2), Padding = new Thickness(1, 0, 1, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+		shown.SetResourceReference(TextBlock.BackgroundProperty, "ControlBackground");
+		shown.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
+		box.TextChanged += (_, _) => shown.Text = box.Text;
+		box.GotKeyboardFocus += (_, _) => shown.Visibility = Visibility.Collapsed;
+		box.LostKeyboardFocus += (_, _) => shown.Visibility = Visibility.Visible;
+		return shown;
+	}
+}
+
 /// <summary>The part of an editor that a button unfolds stands below the name of its row, too: the column of the values is too narrow for it.</summary>
 static class WholeRow
 {
@@ -87,7 +106,6 @@ public sealed class BoxValueEditor : StackPanel
 	readonly Action<string> commit;
 	readonly TextBox[] boxes;
 	readonly string[] names;
-	readonly TextBlock shown = new() { IsHitTestVisible = false, Margin = new Thickness(2), Padding = new Thickness(2, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 	readonly DockPanel line = new() { Margin = new Thickness(0, 2, 0, 2) };
 	readonly Grid panel = new() { Margin = new Thickness(0, 2, 0, 6), MaxWidth = 280 };
 	readonly FrameworkElement? otherText;
@@ -103,36 +121,26 @@ public sealed class BoxValueEditor : StackPanel
 		(this.part, this.wholeNumbers, this.read, this.commit, this.otherText) = (part, wholeNumbers, read, commit, otherText);
 		names = (part is { } known ? LayoutNumbers.Names(known) : BoxValueText.Corners).ToArray();
 		boxes = names.Select(name => new TextBox { ToolTip = propertyName + ": " + DesignerText.Menu(name), TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center }).ToArray();
-		Toggle = new ToggleButton { Content = CreateIcon(), Width = 22, Margin = new Thickness(2, 0, 0, 0), Focusable = false, IsChecked = unfolded.Contains(propertyName) };
+		Toggle = new ToggleButton { Content = CreateIcon(), Width = 18, Margin = new Thickness(1, 0, 0, 0), Focusable = false, IsChecked = unfolded.Contains(propertyName) };
 		Toggle.Click += (_, _) => {
 			if (Toggle.IsChecked == true) unfolded.Add(propertyName); else unfolded.Remove(propertyName);
 			ShowPanel();
 		};
 		DockPanel.SetDock(Toggle, Dock.Right);
-		// The box itself would show the beginning of a long text up to its edge: 12 of 125.
-		shown.SetResourceReference(TextBlock.BackgroundProperty, "ControlBackground");
-		shown.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
 		line.Children.Add(Toggle);
-		line.Children.Add(new Grid { Children = { Text, shown } });
+		line.Children.Add(new Grid { Children = { Text, WholeText.Over(Text) } });
 		Children.Add(line);
 		if (otherText != null) Children.Add(otherText);
 		Children.Add(panel);
 		if (boxes.Length == 2) FillPair(); else FillAround();
 
 		Text.TextChanged += (_, _) => {
-			shown.Text = Text.Text;
 			Follow(() => {
 				if (Parse(Text.Text) is { } values) ShowInBoxes(values);
 			});
 		};
-		Text.GotKeyboardFocus += (_, _) => {
-			shown.Visibility = Visibility.Collapsed;
-			Text.SelectAll();
-		};
-		Text.LostKeyboardFocus += (_, _) => {
-			shown.Visibility = Visibility.Visible;
-			if (CommitsNow) CommitText();
-		};
+		Text.GotKeyboardFocus += (_, _) => Text.SelectAll();
+		Text.LostKeyboardFocus += (_, _) => { if (CommitsNow) CommitText(); };
 		Text.KeyDown += (_, e) => OnKeyDown(e, CommitText);
 		foreach (var box in boxes) {
 			box.GotKeyboardFocus += (_, _) => box.SelectAll();
@@ -170,15 +178,18 @@ public sealed class BoxValueEditor : StackPanel
 		var cells = part == null ? new[] { (0, 0), (0, 2), (2, 2), (2, 0) } : new[] { (1, 0), (0, 1), (1, 2), (2, 1) };
 		for (var i = 0; i < 3; i++) {
 			panel.ColumnDefinitions.Add(new ColumnDefinition());
-			panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(i != 1 ? RowHeight + 4 : part == null ? 20 : 44) });
+			panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(part == null ? i != 1 ? RowHeight + 14 : 4 : i != 1 ? RowHeight + 4 : 44) });
 		}
-		var inner = new Border { Opacity = 0.35 };
-		inner.SetResourceReference(Border.BackgroundProperty, "MutedForeground");
 		Preview.SetResourceReference(Border.BorderBrushProperty, "MutedForeground");
-		Preview.Child = inner;
+		if (part != null) {
+			var inner = new Border { Opacity = 0.35 };
+			inner.SetResourceReference(Border.BackgroundProperty, "MutedForeground");
+			Preview.Child = inner;
+		}
 		Place(Preview, part == null ? 0 : 1, part == null ? 0 : 1, part == null ? 3 : 1);
 		for (var i = 0; i < boxes.Length; i++) {
-			if (part == null) boxes[i].Margin = new Thickness(8, 0, 8, 0);
+			// Within the outline, whose corners stay in sight.
+			if (part == null) boxes[i].Margin = new Thickness(i is 0 or 3 ? 14 : 0, 0, i is 0 or 3 ? 0 : 14, 0);
 			Place(boxes[i], cells[i].Item1, cells[i].Item2, 1);
 		}
 
@@ -197,7 +208,7 @@ public sealed class BoxValueEditor : StackPanel
 		for (var i = 0; i < boxes.Length; i++) {
 			panel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			panel.ColumnDefinitions.Add(new ColumnDefinition());
-			var name = new TextBlock { Text = DesignerText.Menu(names[i]), Margin = new Thickness(i == 0 ? 0 : 8, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+			var name = new TextBlock { Text = DesignerText.Menu(names[i]), ToolTip = DesignerText.Menu(names[i]), Margin = new Thickness(i == 0 ? 0 : 8, 0, 4, 0), MaxWidth = 44, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 			name.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
 			Grid.SetColumn(name, 2 * i);
 			Grid.SetColumn(boxes[i], 2 * i + 1);

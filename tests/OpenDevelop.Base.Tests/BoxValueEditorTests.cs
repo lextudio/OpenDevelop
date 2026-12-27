@@ -21,6 +21,10 @@ public sealed class BoxValueEditorTests
 	[Fact]
 	public void A_margin_shows_its_whole_value_and_unfolds_around_a_diagram()
 		=> WpfTestChild.Run("-method", "*BoxValueEditorChildTests.A_margin_shows_its_whole_value_and_unfolds_around_a_diagram");
+
+	[Fact]
+	public void No_value_is_cut_in_a_narrow_pad()
+		=> WpfTestChild.Run("-method", "*BoxValueEditorChildTests.No_value_is_cut_in_a_narrow_pad");
 }
 
 public sealed class BoxValueEditorChildTests
@@ -86,7 +90,6 @@ public sealed class BoxValueEditorChildTests
 		Assert.All(places, box => Assert.True(box.Width >= 48 && box.Left >= 16 && box.Right <= 243, box.ToString()));
 		var middle = margin.Preview.TransformToAncestor(pad).TransformBounds(new Rect(margin.Preview.RenderSize));
 		Assert.True(places[0].Right <= middle.Left && places[2].Left >= middle.Right && places[1].Bottom <= middle.Top && places[3].Top >= middle.Bottom);
-		Picture(pad);
 
 		// Text and boxes follow each other while the user types; Enter writes.
 		margin.Boxes[1].Text = "4";
@@ -124,6 +127,103 @@ public sealed class BoxValueEditorChildTests
 		Enter(several.Boxes[0]);
 		Assert.Equal((true, "", null), (several.ShowsBoxes, several.Text.Text, differs));
 		Assert.False(new BoxValueEditor("Bound", LayoutPart.Margin, new TextBox(), () => "{Binding X}", _ => { }).ShowsBoxes);
+	}
+
+	sealed class Forms
+	{
+		[LayoutPart(LayoutPart.Size, WholeNumbers = true)] public string Size { get; set; } = "1024, 768";
+		[LayoutPart(LayoutPart.Padding, WholeNumbers = true)] public string Padding { get; set; } = "3, 3, 3, 3";
+	}
+
+	/// <summary>The pad is 260 wide with a scroll bar. What does not fit has an ellipsis; no box cuts it so that it reads as another value.</summary>
+	[UIFact]
+	public void No_value_is_cut_in_a_narrow_pad()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by BoxValueEditorTests in a fresh process.");
+		const double width = 260 - 17;
+		var both = new StackPanel { Orientation = Orientation.Horizontal };
+		foreach (var theme in new[] { "Light", "Dark" }) {
+			var rows = new StackPanel { Width = width, Margin = new Thickness(0, 0, 17, 0) };
+			var pad = new Border { Child = rows };
+			pad.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/OpenDevelop;component/Themes/Theme.{theme}.xaml", UriKind.Relative) });
+			pad.SetResourceReference(Border.BackgroundProperty, "ToolWindowBackground");
+			pad.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Foreground");
+			both.Children.Add(pad);
+
+			var closed = Layout(new Button());
+			foreach (var editor in Editors(closed)) Set(editor.Toggle, false);
+			var open = Layout(new Button());
+			foreach (var editor in Editors(open)) Set(editor.Toggle, true);
+			var forms = Layout(new Forms());
+			foreach (var editor in Editors(forms)) Set(editor.Toggle, true);
+			var corners = new BoxValueEditor("CornerRadius", null, null, () => "12.5,0,24,100", _ => { });
+			Set(corners.Toggle, true);
+			var tracks = new GridTracksEditor("RowDefinitions", "row", new[] { "30", "1024.5", "Auto", "2.25*" }, new[] { 30, 1024.5, 17.96, 1033.25 }, _ => { });
+			Set(tracks.Toggle, true);
+			rows.Children.Add(closed);
+			rows.Children.Add(open);
+			rows.Children.Add(Row("CornerRadius", corners));
+			rows.Children.Add(Row("RowDefinitions", tracks));
+			rows.Children.Add(forms);
+		}
+		for (var i = 0; i < 3; i++) {
+			both.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			both.Arrange(new Rect(both.DesiredSize));
+			both.UpdateLayout();
+		}
+		Picture(both);
+		var cut = All<TextBox>(both).Where(box => box.Text.Length > 0 && TextWidth(box) > box.ActualWidth - 4)
+			// The box of a whole value has the ellipsis over it.
+			.Where(box => (box.Parent as Grid)?.Children.OfType<TextBlock>().Any(text => text.Text == box.Text && text.TextTrimming == TextTrimming.CharacterEllipsis) != true)
+			.Select(box => $"{box.Text}: {TextWidth(box):0.#} in {box.ActualWidth:0.#}").ToArray();
+		Assert.Empty(cut);
+		// Whole at this width, also beside two buttons.
+		foreach (var text in All<TextBlock>(both).Where(text => text.Text == "1024, 768"))
+			Assert.True(new TextBlock { Text = text.Text, FontFamily = text.FontFamily, FontSize = text.FontSize } is var free && Measured(free) + 2 <= text.ActualWidth, text.ActualWidth.ToString());
+		var cutUnits = All<ComboBox>(both).Select(box => box.ActualWidth).Where(own => own < 44).ToArray();
+		Assert.Empty(cutUnits);
+
+		static double Measured(TextBlock text)
+		{
+			text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return text.DesiredSize.Width;
+		}
+		static LayoutCategoryEditor Layout(object component)
+		{
+			var layout = LayoutCategoryEditor.TryCreate(new PropertyGrid { SelectedObject = component }.Properties.OfType<PropertyItem>().ToArray())!;
+			foreach (var line in layout.Children.OfType<Grid>()) line.ColumnDefinitions[0].Width = new GridLength(120);
+			return layout;
+		}
+		static BoxValueEditor[] Editors(LayoutCategoryEditor layout) => layout.Children.OfType<Grid>().SelectMany(line => line.Children.OfType<BoxValueEditor>()).ToArray();
+		static void Set(ToggleButton toggle, bool on) { if ((toggle.IsChecked == true) != on) Click(toggle); }
+		// The columns of a row of the grid.
+		static Grid Row(string name, FrameworkElement editor)
+		{
+			PropertyPadLook.FitCells(editor);
+			var row = new Grid { MinHeight = 24, ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(120) }, new ColumnDefinition(), new ColumnDefinition { Width = new GridLength(16) } } };
+			row.Children.Add(new TextBlock { Text = name, Margin = new Thickness(16, 4, 2, 0) });
+			Grid.SetColumn(editor, 1);
+			row.Children.Add(editor);
+			return row;
+		}
+	}
+
+	static double TextWidth(TextBox box)
+	{
+		var text = new TextBlock { Text = box.Text, FontFamily = box.FontFamily, FontSize = box.FontSize };
+		text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+		return text.DesiredSize.Width + box.Padding.Left + box.Padding.Right;
+	}
+
+	static System.Collections.Generic.IEnumerable<T> All<T>(DependencyObject parent) where T : DependencyObject
+	{
+		for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
+			var child = VisualTreeHelper.GetChild(parent, i);
+			if (child is UIElement { Visibility: not Visibility.Visible }) continue;
+			if (child is T found) yield return found;
+			foreach (var deeper in All<T>(child)) yield return deeper;
+		}
 	}
 
 	/// <summary>For a look at it: a file named by OD_TEST_PICTURE.</summary>

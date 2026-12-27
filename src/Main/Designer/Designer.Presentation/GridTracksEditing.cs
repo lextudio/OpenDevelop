@@ -83,7 +83,7 @@ public sealed class GridTracksEditor : DockPanel
 			Content = track == "row" ? "☰" : "|||", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Top,
 			ToolTip = "Edit each " + track, IsChecked = unfolded.Contains(propertyName)
 		};
-		Text = new TextBox { ToolTip = "The size of each " + track + ": 40 (pixels), * or 2* (a share of the rest) or Auto", VerticalAlignment = VerticalAlignment.Top };
+		Text = new TextBox { ToolTip = string.Join(", ", committed) + "\nThe size of each " + track + ": 40 (pixels), * or 2* (a share of the rest) or Auto", VerticalAlignment = VerticalAlignment.Top };
 		AutomationProperties.SetName(Text, propertyName);
 		TextMark = new WrongValueMark(Text, () => Text.Text == string.Join(", ", committed) || GridTrackLength.ParseList(Text.Text) != null ? null
 			: DesignerText.Get("Designer.Length.List", "Type lengths such as 40, 2*, 10cm or Auto, with commas between them.")) { VerticalAlignment = VerticalAlignment.Stretch };
@@ -103,7 +103,7 @@ public sealed class GridTracksEditor : DockPanel
 		SetDock(Toggle, Dock.Right);
 		Children.Add(panel);
 		Children.Add(Toggle);
-		Children.Add(new Grid { VerticalAlignment = VerticalAlignment.Top, Children = { Text, TextMark } });
+		Children.Add(new Grid { VerticalAlignment = VerticalAlignment.Top, Children = { Text, WholeText.Over(Text), TextMark } });
 		WholeRow.Use(this, panel);
 		Revert();
 	}
