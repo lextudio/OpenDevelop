@@ -507,6 +507,12 @@ namespace ICSharpCode.Core.Presentation
 				imageSource = null;
 				return false;
 			}
+			// Asking WPF for a file that is not there throws. The designers ask for an icon by the name of any type, a control of the user too.
+			if (!resourceFiles.Value.Contains(resourcePath)) {
+				LoggingService.Warn("There is no XAML icon '" + name + "' ('" + resourcePath + "').");
+				imageSource = null;
+				return false;
+			}
 			
 			var themedBrushesBeforeLoad = ThemedBrushCount;
 			try {
@@ -532,6 +538,17 @@ namespace ICSharpCode.Core.Presentation
 				return false;
 			}
 		}
+
+		/// <summary>The paths of this assembly's resource files.</summary>
+		static readonly Lazy<HashSet<string>> resourceFiles = new Lazy<HashSet<string>>(() => {
+			var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var assembly = typeof(PresentationResourceService).Assembly;
+			using (var reader = new System.Resources.ResourceReader(assembly.GetManifestResourceStream(assembly.GetName().Name + ".g.resources"))) {
+				for (var entries = reader.GetEnumerator(); entries.MoveNext(); )
+					paths.Add((string)entries.Key);
+			}
+			return paths;
+		});
 
 		static Stream OpenXamlIconStream(string resourcePath)
 		{

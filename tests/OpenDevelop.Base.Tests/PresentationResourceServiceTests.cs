@@ -46,7 +46,20 @@ public sealed class PresentationResourceServiceTests
 		Assert.NotNull(image);
 		Assert.Equal(Pixels(image), Pixels(legacy));
 		Assert.NotEqual(Pixels(image), Pixels(imageIcon));
-		Assert.Null(PresentationResourceService.GetBitmapSource("KnownMonikers.NoSuchGlyph"));
+		// A name without a file is answered without an exception, also not a caught one: the designers ask for the names of the user's types.
+		var thrown = new List<Exception>();
+		int thread = Environment.CurrentManagedThreadId;
+		EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> record = (_, e) => {
+			if (Environment.CurrentManagedThreadId == thread)
+				thrown.Add(e.Exception);
+		};
+		AppDomain.CurrentDomain.FirstChanceException += record;
+		try {
+			Assert.Null(PresentationResourceService.GetBitmapSource("KnownMonikers.NoSuchGlyph"));
+		} finally {
+			AppDomain.CurrentDomain.FirstChanceException -= record;
+		}
+		Assert.Empty(thrown);
 	}
 
 	[UIFact]
