@@ -690,6 +690,9 @@ namespace ICSharpCode.Core
 			}  catch (UnauthorizedAccessException e) {
 				return ObservedLoadHandleException(e, loadFile, fileName, message, policy);
 			} catch (FormatException e) {
+				// The standard text asks about rights and whether the file exists, but it could be read.
+				if (message == ResourceService.GetString("ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText"))
+					message = "${res:FileUtilityService.ErrorWhileLoading}";
 				return ObservedLoadHandleException(e, loadFile, fileName, message, policy);
 			}
 		}

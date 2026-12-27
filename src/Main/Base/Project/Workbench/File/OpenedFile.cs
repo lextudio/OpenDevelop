@@ -274,7 +274,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			if (safeSaving) {
 				// TODO: we should probably use Win32 MoveFileEx to atomically move while replacing the old file
-				File.Delete(FileName);
+				try {
+					File.Delete(FileName);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+					// Another program holds the file, which stays as it was.
+					if (File.Exists(FileName))
+						File.Delete(saveAs);
+					throw;
+				}
 				try {
 					File.Move(saveAs, FileName);
 				} catch (UnauthorizedAccessException) {
