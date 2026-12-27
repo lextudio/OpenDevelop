@@ -109,7 +109,9 @@ Android lets an application start only programs that were installed with its pac
   thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
   they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
 - A debugged WPF program that the user leaves while it is stopped, or whose main thread waits for another stopped thread, can still be ended by Android.
-- No Git, no other language servers, no other design hosts.
+- No Git, no unit tests (xUnit.net v3 insists on a program file of its own), no F# projects, no other language servers, no other design hosts.
+  `build.sh` leaves out the add-ins for them, and `hide-unsupported.ps1` the menu entries, pads, options (`hidden-entries.txt`) and templates that cannot
+  work. What starts to work has to be taken out of these lists. Disassembly is hidden because its library does not exist for Android; Registers work.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
 - `Precompile.targets` uses item lists of the Android SDK that are not public. It fails the build when they are empty.

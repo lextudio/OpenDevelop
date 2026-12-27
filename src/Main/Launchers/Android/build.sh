@@ -39,8 +39,12 @@ mkdir -p obj/native/arm64-v8a
 "$clang" -O2 -s -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -o obj/native/arm64-v8a/libdotnet.so Native/dotnet.c
 
 echo "The IDE's files"
-# Chat and the Start Page are extensions with a process of their own, which the tablet cannot start; Chat also runs other programs.
-pwsh -NoProfile -NonInteractive "$launchers/Shared/stage-ide.ps1" "$ide_source" "$files/ide" -Without AddIns/Misc/Chat,AddIns/Misc/StartPage
+# Chat and the Start Page are extensions with a process of their own, which the tablet cannot start. Chat, the managers of SDKs and devices,
+# Blueprint, C# Interactive, Git, GitHub and the unit tests run other programs, and the forms designer has a host that does not run here.
+misc=AddIns/Misc/Chat,AddIns/Misc/StartPage,AddIns/Misc/AndroidSdkManager,AddIns/Misc/DeviceManager
+bindings=AddIns/BackendBindings/BlueprintBinding,AddIns/BackendBindings/CSharpBinding/Interactive
+others=AddIns/VersionControl,AddIns/Analysis/UnitTesting,AddIns/DisplayBindings/FormsDesigner
+pwsh -NoProfile -NonInteractive "$launchers/Shared/stage-ide.ps1" "$ide_source" "$files/ide" -Without "$misc,$bindings,$others"
 built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
 mkdir -p "$files/ide/RoslynHost"
@@ -77,6 +81,7 @@ if $with_sdk; then
 else
 	rm -rf "$files/dotnet"
 fi
+pwsh -NoProfile -NonInteractive hide-unsupported.ps1 "$files/ide" $($with_sdk && echo "$files/dotnet")
 
 echo "The archive"
 packed=$output/packed
