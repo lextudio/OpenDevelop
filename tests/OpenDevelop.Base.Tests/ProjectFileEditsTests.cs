@@ -27,6 +27,30 @@ public class ProjectFileEditsTests
 	}
 
 	[Theory]
+	[InlineData("<Page Include=\"**/*.xaml\" />", "Page Include=**/*.xaml EmbeddedResource Include=Flow.xaml Page Remove=Flow.xaml")]
+	[InlineData("<Page Include=\"Flow.xaml\" /><Page Include=\"Window.xaml\" />", "EmbeddedResource Include=Flow.xaml Page Include=Window.xaml")]
+	public void AFileGetsAnotherBuildAction(string items, string expected)
+	{
+		string directory = Directory.CreateTempSubdirectory("opendevelop-item-type-").FullName;
+		try {
+			File.WriteAllText(Path.Combine(directory, "Flow.xaml"), "");
+			File.WriteAllText(Path.Combine(directory, "Window.xaml"), "");
+			var root = Read("<Project><ItemGroup>" + items + "</ItemGroup></Project>");
+			root.FullPath = Path.Combine(directory, "App.csproj");
+			var project = new Microsoft.Build.Evaluation.Project(root, null, null, new Microsoft.Build.Evaluation.ProjectCollection());
+
+			MSBuildBasedProject.SetItemType(root, project.GetItems("Page").Single(item => item.EvaluatedInclude == "Flow.xaml"), "EmbeddedResource");
+			project.ReevaluateIfNecessary();
+
+			Assert.Equal(expected, string.Join(" ", root.Items.Select(item => item.ItemType + (item.Remove.Length > 0 ? " Remove=" + item.Remove : " Include=" + item.Include))));
+			Assert.Equal("Window.xaml", Assert.Single(project.GetItems("Page")).EvaluatedInclude);
+			Assert.Equal("Flow.xaml", Assert.Single(project.GetItems("EmbeddedResource")).EvaluatedInclude);
+		} finally {
+			Directory.Delete(directory, recursive: true);
+		}
+	}
+
+	[Theory]
 	[InlineData("\n", "utf-8")]
 	[InlineData("\r\n", "utf-8")]
 	[InlineData("\n", "utf-16")]

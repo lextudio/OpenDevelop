@@ -18,12 +18,25 @@ namespace ICSharpCode.SharpDevelop.Templates
     /// The template engine only reports a template's post actions; the host runs them (<c>dotnet new</c> does). The official
     /// WinUI templates leave Microsoft.WindowsAppSDK and its build tools out of the project file and add them as
     /// "add reference" post actions that pin the latest stable version, so a project created without them does not build.
-    /// Only that one action is supported; others (open a file, run a script) are ignored.
+    /// Only that one action and the IDE's own <see cref="SetBuildActionId"/> are supported; others (open a file, run a script) are ignored.
     /// </summary>
     public static class TemplatePostActions
     {
         /// <summary>The engine's id of the "add a project, package or file reference" post action.</summary>
         public static readonly Guid AddReferenceActionId = new Guid("B17581D1-C5C9-4489-8F0A-004BE667B814");
+
+        /// <summary>
+        /// The IDE's own post action for item templates: the argument <c>itemType</c> is the build action of the primary outputs, such
+        /// as EmbeddedResource for a .xaml that a WPF project would compile as a Page. <c>dotnet new</c> does not know the action
+        /// and shows its manual instructions.
+        /// </summary>
+        public static readonly Guid SetBuildActionId = new Guid("C2A0E5B4-7E0B-4C47-8B0A-6B0F4D1E93A7");
+
+        /// <summary>The build action the post actions of an item template ask for, or null.</summary>
+        public static string? ParseBuildAction(IEnumerable<(Guid ActionId, IReadOnlyDictionary<string, string> Args)> actions) =>
+            actions.Where(action => action.ActionId == SetBuildActionId)
+                .Select(action => action.Args.TryGetValue("itemType", out var itemType) ? itemType.Trim() : "")
+                .FirstOrDefault(itemType => itemType.Length > 0);
 
         public static IReadOnlyList<PackageReferenceRequest> ParsePackageReferences(IEnumerable<(Guid ActionId, IReadOnlyDictionary<string, string> Args)> actions)
         {

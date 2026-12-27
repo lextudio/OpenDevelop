@@ -327,7 +327,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         try
         {
-            using var service = new TemplateDiscoveryService(FindProjectOfDirectory(targetDirectory));
+            var targetProject = FindProjectOfDirectory(targetDirectory);
+            using var service = new TemplateDiscoveryService(targetProject);
             var dialog = await ShowNewItemDialogAsync(service, targetDirectory);
             if (dialog is null)
                 return;
@@ -346,6 +347,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             }
 
             var primaryOutputPaths = result.PrimaryOutputPaths.ToList();
+            if (result.BuildAction is { } buildAction && targetProject is MSBuildBasedProject msbuildProject)
+                SetBuildAction(msbuildProject, primaryOutputPaths, new ItemType(buildAction));
             // Set the custom tool generator of a new file so it is processed on save (like the legacy .xft system did):
             // the tool that declares itself the default for the file's extension (CustomToolConfiguration.DefaultForNewFiles),
             // such as TextTemplatingFileGenerator for .tt.
@@ -384,6 +387,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             ServiceSingleton.GetRequiredService<IMessageService>()
                 .ShowException(ex, "Failed to add new item.");
         }
+    }
+
+    /// <summary>Gives new files the build action their template names, where the wildcards of the project give them another.</summary>
+    static void SetBuildAction(MSBuildBasedProject project, IEnumerable<string> files, ItemType buildAction)
+    {
+        // The new files are on disk now: the project's wildcards may include them.
+        project.PerformUpdateOnProjectFile(() => { });
+        foreach (var file in files)
+        {
+            if (project.FindFile(FileName.Create(file)) is { } item && item.ItemType != buildAction)
+                project.SetItemType(item, buildAction);
+        }
+        if (project.HasUnsavedChanges)
+            project.Save();
     }
 
     /// <summary>The project a new file in <paramref name="directory"/> belongs to: the innermost whose folder it is in.</summary>

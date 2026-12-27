@@ -1582,6 +1582,31 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		#region Item metadata and shared projects
 		/// <summary>
+		/// Gives a file another build action. One that a wildcard or an imported file brings is taken out of its item type with a
+		/// <c>Remove</c> element and included anew. The list of items is created again.
+		/// </summary>
+		public void SetItemType(ProjectItem item, ItemType itemType)
+		{
+			PerformUpdateOnProjectFile(() => SetItemType(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, itemType.ItemName));
+		}
+
+		internal static void SetItemType(ProjectRootElement root, MSBuild.ProjectItem item, string itemType)
+		{
+			if (item.ItemType == itemType)
+				return;
+			if (item.Xml.ContainingProject == root && item.Xml.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0) {
+				item.Xml.ItemType = itemType;
+				return;
+			}
+			string include = MSBuildInternals.Escape(item.EvaluatedInclude);
+			var group = root.AddItemGroup();
+			var exclusion = root.CreateItemElement(item.ItemType);
+			exclusion.Remove = include;
+			group.AppendChild(exclusion);
+			group.AddItem(itemType, include);
+		}
+
+		/// <summary>
 		/// Sets metadata of an item in the project file, or removes what the project file says about it (null). An item that
 		/// a wildcard or an imported file brings gets an <c>Update</c> element. The list of items is created again.
 		/// </summary>

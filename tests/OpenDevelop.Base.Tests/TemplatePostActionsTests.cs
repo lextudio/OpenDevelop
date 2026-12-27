@@ -31,6 +31,15 @@ public sealed class TemplatePostActionsTests
 	}
 
 	[Fact]
+	public void BuildAction_IsReadFromItsOwnAction()
+	{
+		var action = (TemplatePostActions.SetBuildActionId, (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["itemType"] = "EmbeddedResource" });
+
+		Assert.Equal("EmbeddedResource", TemplatePostActions.ParseBuildAction(new[] { Add("package", "X"), action }));
+		Assert.Null(TemplatePostActions.ParseBuildAction(new[] { Add("package", "X") }));
+	}
+
+	[Fact]
 	public void StarMeansLatestStable_SoNoVersionIsPassed() =>
 		Assert.Null(Assert.Single(TemplatePostActions.ParsePackageReferences(new[] { Add("package", "X", "*") })).Version);
 
