@@ -122,7 +122,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand}") {
 			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.ContainerMenu, FormsDesignerExtension.TraySelectionMenu, FormsDesignerExtension.ComponentTrayMenu],
-			Icon = "Icons.16x16.FormsDesigner.ViewCode",
+			Icon = "Icons.16x16.Code",
 			Order = 10,
 		};
 
