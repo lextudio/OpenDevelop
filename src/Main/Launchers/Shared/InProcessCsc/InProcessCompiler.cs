@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace OpenDevelop.Launchers.Build;
 
@@ -15,7 +16,11 @@ static class InProcessCompiler
 		TextWriter console = Console.Out;
 		try {
 			// /utf8output sets the encoding of a console, which there is none of.
-			File.WriteAllText(response, commands.Replace("/utf8output", ""));
+			commands = commands.Replace("/utf8output", "");
+			// MSBuild asks for the language that it has itself. A browser's .NET knows no languages, and the compiler warns of every name (CS2038).
+			if (OperatingSystem.IsBrowser())
+				commands = Regex.Replace(commands, "/preferreduilang:\\S+", "");
+			File.WriteAllText(response, commands);
 			var compiler = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(typeof(InProcessCompiler).Assembly.Location)!, "bincore", program));
 			Console.SetOut(output);
 			int Compile() => (int)compiler.EntryPoint!.Invoke(null, [new[] { "/noconfig", "/nologo", "@" + response }])!;

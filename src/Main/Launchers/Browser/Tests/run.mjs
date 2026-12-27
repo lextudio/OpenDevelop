@@ -158,6 +158,7 @@ const tests = {
 		await browser.action('od.new-solution-dialog');
 		await until('the templates are listed', async () => (await browser.action('od.new-template-dialog.status')).templateCount > 0);
 		expect(await hasSdk(), false);
+		expect(await exists('/ide/AddIns/BackendBindings/TypeScriptBinding/TypeScriptBinding.dll') && !await exists('/ide/AddIns/BackendBindings/TypeScriptBinding/Templates/NodeProject'), true);
 		expect((await browser.action('od.new-solution-dialog.create', 'Console App', 'First', folder, 'First')).submitted, true);
 		await until('the project is open', async () => {
 			const { path, loading } = await browser.action('od.solution.status');
@@ -165,6 +166,15 @@ const tests = {
 		}, 90);
 		const { result, diagnostics } = await browser.action('od.build-solution');
 		expect(result, 'Success', JSON.stringify(diagnostics));
+		expect(JSON.stringify(diagnostics).includes('CS2038'), false);
+		await browser.action('od.show-pad', 'TerminalPad');
+		await terminalShows('$');
+		await browser.click(500, 640);
+		for (const [line, answer] of [['cd ~/web_user/projects/First', '/First $'], ['dotnet build', '-> '], ['clear', '/First $'], ['dotnet build First/First.csproj', '-> ']]) {
+			await browser.type(line);
+			await browser.press('Enter');
+			await terminalShows(answer, 60);
+		}
 	},
 
 	async 'makes a new WPF project, whose SDK is a package'() {

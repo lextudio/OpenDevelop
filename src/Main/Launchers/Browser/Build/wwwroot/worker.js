@@ -27,6 +27,14 @@ addEventListener('message', e => {
 // .NET takes a worker for one of its own threads, and its switch for this case (dotnetSidecar) fails: tell it that this is a window.
 globalThis.importScripts = globalThis.WorkerGlobalScope = undefined;
 globalThis.window = globalThis;
+// Each thread of .NET 11.0.1 loads the runtime by a message that it sends to itself (cmd 1), and gets the same message from here, too. That one
+// mostly comes before anybody listens. On a busy computer it comes later, and the thread loads the runtime twice: "Argument 0 must be a WebAssembly.Module".
+globalThis.Worker = class extends globalThis.Worker {
+	postMessage(message, ...rest) {
+		if (message?.cmd !== 1)
+			super.postMessage(message, ...rest);
+	}
+};
 const { dotnet } = await import('./_framework/dotnet.js');
 const { getAssemblyExports, setModuleImports, runMain } = await dotnet
 	// All threads are there from the start: a thread that waits for another one would keep the browser from starting it.

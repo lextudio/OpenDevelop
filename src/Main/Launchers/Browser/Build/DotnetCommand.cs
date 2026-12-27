@@ -24,11 +24,42 @@ static class DotnetCommand
 				SetEnvironment(environment);
 				Directory.CreateDirectory(folder);
 				Directory.SetCurrentDirectory(folder);
+				try {
+					arguments = WithFullPath(arguments, folder);
+				} catch (IOException e) {
+					error.WriteLine("MSBUILD : error " + e.Message);
+					return 1;
+				}
 				return RunMSBuild([.. CommandLine(arguments[0], arguments[1..])], output, error);
 			default:
 				error.WriteLine($"dotnet {string.Join(' ', arguments)}: not available in a browser");
 				return 1;
 		}
+	}
+
+	/// <summary>Names the project by its full path. MSBuild asks the system's C library about any other, and there is none.</summary>
+	static string[] WithFullPath(string[] arguments, string folder)
+	{
+		int place = Array.FindIndex(arguments, 1, argument => argument is not ("" or ['-' or '@', ..]) && (argument[0] != '/' || Path.Exists(argument)));
+		string project = Path.GetFullPath(place < 0 ? "." : arguments[place], folder);
+		if (Directory.Exists(project))
+			project = FindProject(project);
+		return place < 0 ? [.. arguments, project] : [.. arguments[..place], project, .. arguments[(place + 1)..]];
+	}
+
+	/// <summary>By MSBuild's rules: the only project or solution, or a solution beside its only project of the same name.</summary>
+	static string FindProject(string folder)
+	{
+		string[] files = Directory.GetFiles(folder);
+		string[] solutions = [.. files.Where(file => Path.GetExtension(file).ToLowerInvariant() is ".sln" or ".slnx")];
+		string[] projects = [.. files.Where(file => Path.GetExtension(file).EndsWith("proj", StringComparison.OrdinalIgnoreCase))];
+		return (solutions, projects) switch {
+			([], []) => throw new IOException($"MSB1003: Specify a project or solution file. The folder {folder} does not contain a project or solution file."),
+			([var solution], []) => solution,
+			([], [var project]) => project,
+			([var solution], [var project]) when Path.GetFileNameWithoutExtension(solution) == Path.GetFileNameWithoutExtension(project) => solution,
+			_ => throw new IOException($"MSB1011: Specify which project or solution file to use because the folder {folder} contains more than one project or solution file."),
+		};
 	}
 
 	static IEnumerable<string> CommandLine(string command, string[] arguments)

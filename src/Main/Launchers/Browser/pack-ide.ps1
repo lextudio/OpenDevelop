@@ -26,8 +26,9 @@ $debugAdapter = 'SharpDbg.*', 'ICorDebugSharp*', 'Microsoft.Diagnostics.Runtime*
 # Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
 $inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
 
-# Templates of File > New whose programs do not build or run in a page: add-ins of the user, and `dotnet run` with a file.
-$templates = 'FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow'
+# Templates of File > New whose programs do not build or run in a page: add-ins of the user, `dotnet run` with a file, and Node.
+$templates = @('FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow').ForEach({ "Templates/Bundled/$_" }) + @(
+    'AddIns/BackendBindings/TypeScriptBinding/Templates/NodeProject', 'AddIns/BackendBindings/TypeScriptBinding/Templates/NodeProjectTypeScript')
 
 function Get-Existing([string]$path, [string]$hint) {
     if (-not [IO.Path]::Exists($path)) { throw "$path is missing: $hint" }
@@ -45,6 +46,10 @@ foreach ($file in [IO.Directory]::GetFiles((Get-Existing "$PSScriptRoot/Page/out
     if ([IO.Path]::GetFileName($file) -cmatch '^(.+?)(\.[a-z0-9]{10})?\.wasm$') { [void]$inPage.Add("$($Matches[1]).dll") }
 }
 
+# build.ps1 goes on with the version in src/Main/GlobalAssemblyInfo.cs, also when a build without GitVersion has written 0.0.0 there.
+$program = Get-Existing "$source/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows/ICSharpCode.SharpDevelop.dll" 'is the IDE built?'
+if ([Reflection.AssemblyName]::GetAssemblyName($program).Version.Major -eq 0) { throw 'The IDE has the version 0.0.0: delete src/Main/GlobalAssemblyInfo.cs and .vb, and build it again.' }
+
 $ide = "$repository/artifacts/browser/ide"
 & "$PSScriptRoot/../Shared/stage-ide.ps1" $source $ide -Configuration $Configuration -Without $leftOut
 foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
@@ -53,7 +58,7 @@ foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
 }
 & "$PSScriptRoot/../Shared/hide-entries.ps1" $ide "$PSScriptRoot/../Shared/hidden-entries.txt", "$PSScriptRoot/hidden-entries.txt"
 
-foreach ($name in $templates) { [IO.Directory]::Delete((Get-Existing "$ide/Templates/Bundled/$name" 'was the template renamed?'), $true) }
+foreach ($name in $templates) { [IO.Directory]::Delete((Get-Existing "$ide/$name" 'was the template renamed?'), $true) }
 
 # The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
 [void](Get-Existing "$source/$designHost/WpfDesign.SurfaceHost.dll" 'is the WPF designer built?')
