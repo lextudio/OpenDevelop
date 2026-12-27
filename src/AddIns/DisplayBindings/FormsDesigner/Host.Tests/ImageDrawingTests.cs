@@ -440,13 +440,14 @@ public sealed class ImageDrawingTests
 			+ Control("Label", "label", 110, 10, 80, 24, single) + Control("Panel", "panel", 210, 10, 80, 24, single)
 			+ Control("TreeView", "tree", 10, 50, 80, 24, single) + Control("PictureBox", "picture", 110, 50, 80, 24, single)
 			+ Control("NumericUpDown", "number", 210, 50, 80, 24, single) + Control("Panel", "bare", 10, 90, 80, 24)
-			+ Control("TabControl", "tabs", 110, 90, 180, 100) + Component("TabPage", "page") + "        this.tabs.Controls.Add(this.page);\n", "", timeout.Token);
+			+ Control("TabControl", "tabs", 110, 90, 180, 100) + Component("TabPage", "page") + "        this.tabs.Controls.Add(this.page);\n"
+			+ Control("TabControl", "pageless", 10, 130, 80, 40), "", timeout.Token);
 		// The border of a TextBox comes from LibreWinForms alone. A second line over another one would make it lighter.
 		var line = frame.Light("text", 0, 12);
 		Assert.All(new[] { "label", "panel", "tree", "picture" }, name => Assert.Equal((name, line), (name, frame.Light(name, 0, 12))));
 		// What has no border of its own here is still seen on the form.
 		var form = frame.Light("bare", -2, 12);
-		Assert.All(new[] { "bare", "number" }, name => Assert.InRange(frame.Light(name, 0, 12), line + 1, form - 40));
+		Assert.All(new[] { "bare", "number", "pageless" }, name => Assert.InRange(frame.Light(name, 0, 12), line + 1, form - 40));
 		// A page has no frame inside of that of the TabControl.
 		Assert.Equal(frame.Light("page", 60, 40), frame.Light("page", 0, 40));
 	}

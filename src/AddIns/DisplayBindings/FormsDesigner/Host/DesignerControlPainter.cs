@@ -104,8 +104,8 @@ static class DesignerControlPainter
 	/// <summary>Draws the border that LibreWinForms leaves out, and a line around what has no border and would not be seen on the form.</summary>
 	public static void PaintOutline(Control control, Graphics graphics, Pen border, Rectangle bounds)
 	{
-		// A page is seen by the frame of its TabControl.
-		if (control is UpDownBase { BorderStyle: not BorderStyle.None } or PictureBox { BorderStyle: BorderStyle.None } or Panel { BorderStyle: BorderStyle.None } and not TabPage)
+		// A page is seen by the frame of its TabControl, which draws nothing as long as it has no pages.
+		if (control is UpDownBase { BorderStyle: not BorderStyle.None } or PictureBox { BorderStyle: BorderStyle.None } or Panel { BorderStyle: BorderStyle.None } and not TabPage or TabControl { TabCount: 0 })
 			Frame(graphics, border, bounds);
 	}
 
