@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Parser;
@@ -445,8 +446,26 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					}
 					IsDirty = false;
 					RestoreMemento(currentView, memento);
+					ReloadSourceOf(currentView);
 				} finally {
 					inLoadOperation = false;
+				}
+			}
+		}
+
+		/// <summary>A design is a secondary view of its source and can stand beside it. The source would load the new text only when it
+		/// becomes the active view, and show the old one until then.</summary>
+		void ReloadSourceOf(IViewContent design)
+		{
+			foreach (IViewContent view in RegisteredViewContents.ToArray()) {
+				if (view == design || !view.SecondaryViewContents.Contains(design) || !TracksLiveDocument(view))
+					continue;
+				try {
+					using (Stream sourceStream = OpenRead())
+						view.Load(this, sourceStream);
+				} catch (Exception ex) {
+					// The design has the new text, and the source loads it when it is activated.
+					LoggingService.Warn("The source beside the design could not load " + FileName, ex);
 				}
 			}
 		}

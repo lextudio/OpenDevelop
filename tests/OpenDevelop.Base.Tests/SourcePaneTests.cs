@@ -16,7 +16,8 @@ public class SourcePaneTests
 	class DesignView : AbstractViewContent
 	{
 		public override object Control => null!;
-		public override void Load(OpenedFile file, Stream stream) { }
+		public string Loaded = "";
+		public override void Load(OpenedFile file, Stream stream) => Loaded = new StreamReader(stream).ReadToEnd();
 		public override void Save(OpenedFile file, Stream stream) => stream.Write(Encoding.UTF8.GetBytes("<Saved />"));
 	}
 
@@ -82,5 +83,44 @@ public class SourcePaneTests
 		var (file, design, source) = Open();
 		source.Fails = true;
 		SourcePane.ShowText(file, design, "<New />", _ => true);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void AChangeFromOutside_ReachesTheSourceBesideTheActiveDesign(bool sourceFails)
+	{
+		string path = Path.Combine(Path.GetTempPath(), "od-source-pane-" + Guid.NewGuid().ToString("N") + ".xaml");
+		File.WriteAllText(path, "<Old />");
+		try {
+			var file = new SimpleOpenedFile(path);
+			var (design, source) = (new DesignView(), new SourceView());
+			source.SecondaryViewContents.Add(design);
+			file.RegisterView(source);
+			file.RegisterView(design);
+			file.SwitchedToView(source);
+			file.SwitchedToView(design);
+			source.Fails = sourceFails;
+			File.WriteAllText(path, "<Outside />");
+
+			file.ReloadFromDisk();
+
+			Assert.Equal("<Outside />", design.Loaded);
+			Assert.Equal(sourceFails ? "<Old />" : "<Outside />", source.Document.Text);
+			Assert.Same(design, file.CurrentView);
+			Assert.False(file.IsDirty);
+
+			// The other way round the design follows by itself, once the text rests.
+			if (sourceFails)
+				return;
+			file.SwitchedToView(source);
+			design.Loaded = "";
+			File.WriteAllText(path, "<Later />");
+			file.ReloadFromDisk();
+			Assert.Equal("<Later />", source.Document.Text);
+			Assert.Equal("", design.Loaded);
+		} finally {
+			File.Delete(path);
+		}
 	}
 }
