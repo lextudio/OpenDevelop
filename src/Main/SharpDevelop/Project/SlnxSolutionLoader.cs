@@ -54,6 +54,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		public void ReadSolution(Solution solution, IProgressMonitor progress)
 		{
+			try {
+				ReadSolutionCore(solution, progress);
+			} catch (XmlException ex) {
+				throw Error(StringParser.Escape(ex.Message));
+			}
+		}
+
+		void ReadSolutionCore(Solution solution, IProgressMonitor progress)
+		{
 			reader.MoveToContent();
 			if (reader.IsEmptyElement || reader.NodeType != XmlNodeType.Element || reader.Name != "Solution")
 				throw Error("The file is not a valid solution file");

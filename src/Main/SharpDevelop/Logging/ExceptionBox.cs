@@ -41,8 +41,12 @@ namespace ICSharpCode.SharpDevelop.Logging
 		public static bool ShowErrorBox(Exception exception, string caption, bool allowContinue = false)
 			=> TryShowErrorBox(exception, caption, allowContinue) ?? false;
 
+		/// <summary>Shows an error that the caller has caught: the IDE goes on, so the window has only a Close button.</summary>
+		public static void ShowReportedError(Exception exception, string caption)
+			=> TryShowErrorBox(exception, caption, allowContinue: false, isReported: true);
+
 		/// <summary>Does the same, but returns null when the dialog could not be shown, so that nobody has chosen anything.</summary>
-		public static bool? TryShowErrorBox(Exception exception, string caption, bool allowContinue)
+		public static bool? TryShowErrorBox(Exception exception, string caption, bool allowContinue, bool isReported = false)
 		{
 			if (allowContinue && isAsking)
 				return true;
@@ -50,7 +54,8 @@ namespace ICSharpCode.SharpDevelop.Logging
 			bool wasAsking = isAsking;
 			isAsking = true;
 			try {
-				var window = new ExceptionBoxWindow(caption, details, allowContinue);
+				var window = new ExceptionBoxWindow(caption, details, allowContinue,
+				                                    isReported ? ExceptionBoxWindow.GetText("Global.ErrorText", "Error") : null, dismissOnly: isReported);
 				try {
 					window.Owner = System.Windows.Application.Current?.MainWindow;
 				} catch { }

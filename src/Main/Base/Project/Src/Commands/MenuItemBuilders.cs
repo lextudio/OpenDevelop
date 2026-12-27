@@ -124,6 +124,11 @@ namespace ICSharpCode.SharpDevelop.Commands
 				return;
 			}
 			
+			// Not found in a Windows SDK: the system may find the tool by its name, and else the message has the name.
+			const string SdkTool = "${SdkToolPath:";
+			if (command.StartsWith(SdkTool, StringComparison.OrdinalIgnoreCase) && command.EndsWith('}'))
+				command = command[SdkTool.Length..^1];
+
 			// Replace Notepad with the platform's default text editor.
 			if (string.Equals(command, "Notepad", StringComparison.OrdinalIgnoreCase))
 			{

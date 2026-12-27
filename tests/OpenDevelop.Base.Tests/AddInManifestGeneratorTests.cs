@@ -1239,6 +1239,7 @@ public class AddInManifestGeneratorTests
 		Assert.True(Runs("1.2"));
 		Assert.True(Runs("1.9"));
 		Assert.False(Runs("2.0"));
+		Assert.EndsWith("(>= 1.2 && < 2.0)", new ICSharpCode.AddInManager2.Model.AddInDependency(reference).ToString());
 	}
 
 	[Fact]

@@ -177,7 +177,7 @@ sealed class WpfMessageService : IMessageService
 			return;
 		}
 		string caption = string.IsNullOrEmpty(message) ? ErrorTitle : StringParser.Parse(message);
-		Invoke(() => ExceptionBox.ShowErrorBox(ex, caption));
+		Invoke(() => ExceptionBox.ShowReportedError(ex, caption));
 	}
 
 	static string CombineException(string message, Exception ex, bool includeDetails)
@@ -292,11 +292,15 @@ sealed class WpfMessageService : IMessageService
 		return CreateDialog(caption, panel);
 	}
 
+	// The text of a button or menu entry is often the title too; a title has no access key.
+	static string ParseCaption(string caption) => caption.StartsWith("${res:", StringComparison.Ordinal)
+		? System.Text.RegularExpressions.Regex.Replace(StringParser.Parse(caption), @"\s*\(&\w\)|&(?=\w)", "") : StringParser.Parse(caption);
+
 	Window CreateDialog(string caption, UIElement content)
 	{
 		var owner = GetDialogOwner();
 		var window = new Window {
-			Title = StringParser.Parse(caption ?? DefaultMessageBoxTitle), Owner = owner,
+			Title = ParseCaption(caption ?? DefaultMessageBoxTitle), Owner = owner,
 			WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
 			SizeToContent = SizeToContent.WidthAndHeight, MinWidth = 420, MaxWidth = 720,
 			Content = new Border { Padding = new Thickness(20), Child = content }, ShowInTaskbar = false
@@ -310,9 +314,32 @@ sealed class WpfMessageService : IMessageService
 
 	public ChooseSaveErrorResult ChooseSaveError(FileName fileName, string message, string dialogName, Exception exceptionGot, bool chooseLocationEnabled)
 	{
-		var result = Show(CombineException($"{ResolveSaveErrorMessage(fileName, message, exceptionGot)}\n\n{fileName}", exceptionGot, includeDetails: false),
-			dialogName ?? "${res:FileUtilityService.ErrorWhileSaving}", MessageBoxButton.YesNo, MessageBoxImage.Error);
-		return result == MessageBoxResult.Yes ? ChooseSaveErrorResult.Retry : ChooseSaveErrorResult.Ignore;
+		string text = CombineException($"{ResolveSaveErrorMessage(fileName, message, exceptionGot)}\n\n{fileName}", exceptionGot, includeDetails: false);
+		string[] buttons = chooseLocationEnabled
+			? ["${res:Global.RetryButtonText}", "${res:Global.IgnoreButtonText}", "${res:Global.ChooseLocationButtonText}"]
+			: ["${res:Global.RetryButtonText}", "${res:Global.IgnoreButtonText}"];
+		while (true) {
+			switch (ShowCustomDialog(dialogName ?? "${res:FileUtilityService.ErrorWhileSaving}", text, "Icons.16x16.Error", 0, 1, buttons)) {
+				case 0:
+					return ChooseSaveErrorResult.Retry;
+				case 2 when chooseLocationEnabled:
+					// Cancelled: ask again, so that the changes are not lost by it.
+					if (Invoke(() => ChooseLocation(fileName)) is { } location)
+						return ChooseSaveErrorResult.SaveAlternative(location);
+					break;
+				default:
+					return ChooseSaveErrorResult.Ignore;
+			}
+		}
+	}
+
+	FileName ChooseLocation(FileName fileName)
+	{
+		var dialog = new Microsoft.Win32.SaveFileDialog {
+			OverwritePrompt = true, InitialDirectory = System.IO.Path.GetDirectoryName(fileName),
+			FileName = System.IO.Path.GetFileName(fileName), DefaultExt = System.IO.Path.GetExtension(fileName)
+		};
+		return dialog.ShowDialog(GetDialogOwner()) == true ? FileName.Create(dialog.FileName) : null;
 	}
 
 	// message comes in as a raw resource template (e.g. FileUtilityService.CantLoadFileStandardText,

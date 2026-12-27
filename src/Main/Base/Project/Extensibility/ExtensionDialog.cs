@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
+using ICSharpCode.Core;
 using OpenDevelop.Extensibility.Shell;
 using ExtensionDialogResult = OpenDevelop.Extensibility.Shell.DialogResult;
 
@@ -29,10 +30,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Body.DataContext = dataContext;
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
 			if (options == DialogOption.OKCancel) {
-				buttons.Children.Add(Button("OKButton", "OK", ExtensionDialogResult.OK, isDefault: true));
-				buttons.Children.Add(Button("CancelButton", "Cancel", ExtensionDialogResult.Cancel, isCancel: true));
+				buttons.Children.Add(Button("OKButton", StringParser.Parse("${res:Global.OK}"), ExtensionDialogResult.OK, isDefault: true));
+				buttons.Children.Add(Button("CancelButton", StringParser.Parse("${res:Global.Cancel}"), ExtensionDialogResult.Cancel, isCancel: true));
 			} else {
-				buttons.Children.Add(Button("CloseButton", "Close", ExtensionDialogResult.None, isDefault: true, isCancel: true));
+				buttons.Children.Add(Button("CloseButton", StringParser.Parse("${res:Global.Close}"), ExtensionDialogResult.None, isDefault: true, isCancel: true));
 			}
 			var panel = new DockPanel();
 			DockPanel.SetDock(buttons, Dock.Bottom);

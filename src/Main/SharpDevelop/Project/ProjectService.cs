@@ -324,7 +324,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			try {
 				FileUtility.ObservedLoad(load, fileName);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Could not open " + fileName);
+				SD.MessageService.ShowException(ex, "${res:FileUtilityService.ErrorWhileLoading}: " + fileName);
 			}
 		}
 
@@ -333,7 +333,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			try {
 				return OpenSolutionOrProject(fileName);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Could not open " + fileName);
+				SD.MessageService.ShowException(ex, "${res:FileUtilityService.ErrorWhileLoading}: " + fileName);
 				return false;
 			}
 		}

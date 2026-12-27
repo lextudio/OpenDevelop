@@ -52,6 +52,11 @@ namespace ICSharpCode.AddInManager2.Model
 				
 				IncludeMinimumVersion = true;
 				IncludeMaximumVersion = true;
+				if (MaximumVersion is { Minor: Int32.MaxValue }) {
+					// Every version with this first number.
+					MaximumVersion = new Version(MaximumVersion.Major + 1, 0);
+					IncludeMaximumVersion = false;
+				}
 			}
 		}
 		

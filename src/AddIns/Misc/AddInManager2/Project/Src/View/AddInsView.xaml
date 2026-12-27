@@ -436,12 +436,18 @@
 								Margin="0, 0, 4, 0"
 								FontWeight="Bold"/>
 							<TextBlock
-								Text="None"
+								Text="{od:Localize Dialog.ProjectOptions.AssemblyInfo.None}"
 								Visibility="{Binding Path=HasNoDependencies, Converter={StaticResource BoolToVisibility}}"/>
 						</StackPanel>
 						<ItemsControl
 							Margin="4, 4"
-							ItemsSource="{Binding Path=Dependencies}"/>
+							ItemsSource="{Binding Path=Dependencies}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding}" TextWrapping="Wrap" />
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</StackPanel>
 					<Grid
 						Visibility="{Binding Path=IsOffline, Converter={StaticResource BoolToVisibility}}"
@@ -597,9 +603,10 @@
 							<CheckBox
 								x:Name="preinstalledAddInsCheckBox"
 								Margin="4"
-								Content="{od:Localize AddInManager2.AddInsView.ShowPreinstalledAddIns}"
 								IsChecked="{Binding Path=ShowPreinstalledAddIns, UpdateSourceTrigger=PropertyChanged}"
-								Command="{Binding Path=UpdatePreinstalledFilterCommand}" />
+								Command="{Binding Path=UpdatePreinstalledFilterCommand}">
+								<TextBlock Text="{od:Localize AddInManager2.AddInsView.ShowPreinstalledAddIns}" TextWrapping="Wrap" />
+							</CheckBox>
 						</Grid>
 						
 						<Grid
@@ -607,9 +614,10 @@
 							<CheckBox
 								x:Name="prereleaseAddInsCheckBox"
 								Margin="4"
-								Content="{od:Localize AddInManager2.AddInsView.ShowPrereleaseAddIns}"
 								IsChecked="{Binding Path=ShowPrereleases, UpdateSourceTrigger=PropertyChanged}"
-								Command="{Binding Path=UpdatePrereleaseFilterCommand}" />
+								Command="{Binding Path=UpdatePrereleaseFilterCommand}">
+								<TextBlock Text="{od:Localize AddInManager2.AddInsView.ShowPrereleaseAddIns}" TextWrapping="Wrap" />
+							</CheckBox>
 						</Grid>
 					</StackPanel>
 					
