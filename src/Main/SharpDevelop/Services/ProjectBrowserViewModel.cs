@@ -758,6 +758,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     }
                     if (roots != null) {
                         var selected = KeepRenamedNodes(roots) ?? SelectedNode;
+                        ProjectBrowserNodeModel.RenameSolutionFolders(RootNodes, roots);
                         var known = RootNodes.ToArray();
                         var changed = KeepReadOnlyProjects(roots);
                         var view = (ProjectBrowserView)Content;

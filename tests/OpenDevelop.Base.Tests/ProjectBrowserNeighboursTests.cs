@@ -1,4 +1,6 @@
 using System.Linq;
+using System.Reflection;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
 using Xunit;
 
@@ -16,6 +18,38 @@ public class ProjectBrowserNeighboursTests
 		var node = solution.Children.SelectMany(project => project.Children).Single(file => file.Name == deleted);
 
 		Assert.Equal(expected, string.Join(" ", ProjectBrowserNodeModel.Neighbours([solution], node).Select(neighbour => neighbour.Name)));
+	}
+
+	[Fact]
+	public void ARenamedSolutionFolderKeepsItsNode()
+	{
+		ISolutionItem first = DispatchProxy.Create<ISolutionFolder, NoSolutionFolder>(), second = DispatchProxy.Create<ISolutionFolder, NoSolutionFolder>();
+		var solution = Solution(Folder("A", first), Folder("B", second));
+		var renamed = solution.Children[0];
+		renamed.IsExpanded = false;
+		ProjectBrowserNodeModel[] updated = [Solution(Folder("B", second), Folder("C", first))];
+
+		ProjectBrowserNodeModel.RenameSolutionFolders([solution], updated);
+		solution.MergeFrom(updated[0]);
+
+		Assert.Equal("B C", string.Join(" ", solution.Children.Select(node => node.Name)));
+		Assert.Same(renamed, solution.Children[1]);
+		Assert.False(renamed.IsExpanded);
+
+		static ProjectBrowserNodeModel Folder(string name, ISolutionItem folder) => new(name, "", true, ProjectBrowserNodeKind.SolutionFolder, folder, isExpanded: true);
+
+		static ProjectBrowserNodeModel Solution(params ProjectBrowserNodeModel[] folders)
+		{
+			var node = new ProjectBrowserNodeModel("S", "/S", true, ProjectBrowserNodeKind.Solution);
+			foreach (var folder in folders)
+				node.Children.Add(folder);
+			return node;
+		}
+	}
+
+	public class NoSolutionFolder : DispatchProxy
+	{
+		protected override object? Invoke(MethodInfo? method, object?[]? arguments) => throw new System.NotSupportedException();
 	}
 
 	static ProjectBrowserNodeModel Node(string name, params ProjectBrowserNodeModel[] children)

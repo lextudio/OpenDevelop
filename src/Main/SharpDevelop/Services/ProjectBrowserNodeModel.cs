@@ -44,7 +44,17 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         UnavailableReason = unavailableReason;
     }
 
-    public string Name { get; }
+    private string name;
+
+    public string Name {
+        get => name;
+        private set {
+            if (name == value)
+                return;
+            name = value;
+            NotifyPropertyChanged();
+        }
+    }
 
     /// <summary>
     /// A project the IDE could not load (a missing project file, or a project whose load failed).
@@ -233,6 +243,25 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
                 neighbours.Add(path[i - 1]);
         }
         return neighbours;
+    }
+
+    /// <summary>
+    /// Before a <see cref="Merge"/>: gives the nodes of solution folders the names these have in the newly built tree. They have no path that
+    /// tells which one was renamed, and a node that <see cref="Merge"/> does not find again is a new one, neither selected nor collapsed.
+    /// </summary>
+    internal static void RenameSolutionFolders(IEnumerable<ProjectBrowserNodeModel> nodes, IEnumerable<ProjectBrowserNodeModel> updated)
+    {
+        var names = new Dictionary<ISolutionItem, string>(ReferenceEqualityComparer.Instance);
+        foreach (var node in SolutionFolders(updated))
+            names[node.BoundItem!] = node.Name;
+        foreach (var node in SolutionFolders(nodes).ToArray())
+            if (names.TryGetValue(node.BoundItem!, out var name))
+                node.Name = name;
+
+        // They lie only in the solution and in each other.
+        static IEnumerable<ProjectBrowserNodeModel> SolutionFolders(IEnumerable<ProjectBrowserNodeModel> nodes)
+            => nodes.Where(node => node.Kind is ProjectBrowserNodeKind.Solution or ProjectBrowserNodeKind.SolutionFolder)
+                .SelectMany(node => SolutionFolders(node.Children).Concat(node.Kind == ProjectBrowserNodeKind.SolutionFolder && node.BoundItem != null ? [node] : []));
     }
 
     /// <summary>Makes <paramref name="nodes"/>, without the first <paramref name="first"/> and the last <paramref name="last"/>, show what <paramref name="updated"/> shows, see <see cref="MergeFrom"/>.</summary>
