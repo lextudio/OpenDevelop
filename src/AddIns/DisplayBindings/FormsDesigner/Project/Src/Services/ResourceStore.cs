@@ -466,8 +466,12 @@ namespace ICSharpCode.FormsDesigner.Services
 			public void Save(Stream stream, ResourceStore resourceStore)
 			{
 				this.WriteResourcesToBuffer();
+				// The file has been made already. Left empty, it would not build, and an existing one would lose its resources.
+				if (buffer == null && !IsNewFile)
+					buffer = GetBytes();
 				if (buffer == null || buffer.Length == 0) {
-					return;
+					GetWriter().Generate();
+					WriteResourcesToBuffer();
 				}
 				stream.Write(buffer, 0, buffer.Length);
 				// SD2-1588:

@@ -17,13 +17,16 @@ namespace ICSharpCode.FormsDesigner
 	{
 		public ResourceStore Resources = null!;
 		public int Loads;
+		public List<OpenedFile> Added = new();
 		public new FileName PrimaryFileName => primaryFileName;
 		public override object Control => null!;
 
 		internal void AddResourceFile(OpenedFile file)
 		{
-			file.RegisterView(this);
-			file.SwitchedToView(this);
+			Added.Add(file);
+			Files.Add(file);
+			if (file.CurrentView != this)
+				file.SwitchedToView(this);
 		}
 
 		public override void Load(OpenedFile file, Stream stream)
@@ -76,6 +79,16 @@ namespace OpenDevelop.Base.Tests
 				view.Resources.Save(file, saved);
 			Assert.Contains("pictureBox1.Image", File.ReadAllText(path));
 			Assert.Equal(0, view.Loads);
+		});
+
+		[Fact]
+		public void AFileWithoutContent_IsSavedAsADocument() => InFolder((path, view) => {
+			view.Resources.GetWriter(System.Globalization.CultureInfo.InvariantCulture);
+			var file = view.Added[0];
+			view.Resources.Load(file, new MemoryStream());
+			using (var saved = File.Create(path))
+				view.Resources.Save(file, saved);
+			Assert.Equal("root", System.Xml.Linq.XDocument.Load(path).Root!.Name.LocalName);
 		});
 
 		[Fact]
