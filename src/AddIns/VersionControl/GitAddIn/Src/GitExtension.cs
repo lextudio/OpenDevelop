@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.GitAddIn.Workbench;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using OpenDevelop.Extensibility;
@@ -13,7 +14,7 @@ namespace ICSharpCode.GitAddIn
 	public sealed class GitExtension : Extension
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
-			Metadata = new ExtensionMetadata("ICSharpCode.GitAddIn", new Version(1, 0), "Daniel Grunwald", "Git AddIn", "Git Binding"),
+			Metadata = new ExtensionMetadata("ICSharpCode.GitAddIn", new Version(1, 0), "Daniel Grunwald", "Git AddIn", "Commits, branches, tags and changes of Git repositories"),
 			// The change markers, the Solution Explorer overlays and the blame lens are the IDE's own services.
 			RequiresInProcessHosting = true,
 		};
@@ -37,6 +38,7 @@ namespace ICSharpCode.GitAddIn
 			await SD.MainThread.InvokeAsync(() => {
 				VersioningServices.Instance.DocumentVersionProviders.Add(new GitVersionProvider());
 				events.Run();
+				ChangesToolWindow.Register(Extensibility);
 				new GitHistoryCodeLensRefresh(Extensibility).Run();
 			});
 			// Kept for the IDE's lifetime, as the event handlers they replace were.

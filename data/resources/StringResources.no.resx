@@ -447,6 +447,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Vis logg</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Avbryt operasjonen</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Avbryte den pågående operasjonen ({0})? Konfliktene som er løst så langt, går tapt.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Alle grener</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>Også på remoten "{0}", for alle som bruker den</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Amend</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Erstatt den siste committen</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Forfatter</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Stash ucommittede endringer og bruk dem igjen etterpå</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Gren {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Følger {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Sjekket ut, ikke på noen gren</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Remote-gren {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Tag {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Før {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Begge</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Gren som skal vises</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Avbrutt: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Endrede filer: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git-endringer</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Sjekk ut grenen</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Sjekk ut</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Sjekk ut denne committen</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Sjekke ut {0}? Du er da ikke på noen gren; opprett en for å beholde nye commits.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Opprett en lokal gren som følger {0}, og sjekk den ut.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>den utsjekkede committen</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Bruke endringene i {0}, {1}, på {2}?</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Commit-dato</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Commit-melding</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Commit de stagede endringene (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Committer</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Sammenligning</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Gjenstående konflikter: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Fortsett</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Kopier</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Kopier commit-hash</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Kopier navn</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Kopier sti</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Kopier commit-emne</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Opprett gren</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Ny gren ved {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Opprett tag</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Ny tag ved {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Dato</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Slett</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Slette grenen "{0}" i dette repositoriet?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Slett på {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Slette grenen "{0}" på remoten "{1}", for alle som bruker den?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Slette tagen "{0}" på remoten "{1}", for alle som bruker den? Den blir værende i dette repositoriet.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Slette tagen "{0}" i dette repositoriet?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Også hvis den har commits som ikke er merget</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Beskrivelse</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Frakoblet ved {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Endringer: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Denne filen har ingen endringer som ikke er staget.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Teksten i denne filen er ikke endret.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>Ingenting i denne filen er staget.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>bare som helhet: ikke UTF-8-tekst</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Forkast endringer</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Forkast alle endringer som ikke er staget</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Forkast denne endringen</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Forkast valgte linjer</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Forkaste de valgte endringene i {0}? Dette kan ikke angres.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Nye filer som blir slettet: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Forkaste endringene som ikke er staget i {0}? Dette kan ikke angres.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Hent fra alle remoter</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>Ingen endringer i {0}.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Søk etter commits</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Søk etter melding, forfatter, gren, tag eller hash (Enter: neste, Shift+Enter: forrige, Esc: tøm)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Fra</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>git startet ikke: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>git ble ikke funnet. Installer det, eller angi stien i Verktøy &gt; Alternativer &gt; Git AddIn.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Graf</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Metode</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Innkommende endringer</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>Git i denne versjonen av OpenDevelop har bare kommandoene i Solution Explorer og terminalen.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>indeks</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" er ikke et gyldig navn.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>siste commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Venstre</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Last inn flere</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>Laster {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Dette er en merge. Ta endringene sammenlignet med</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Det er fortsatt konfliktmarkører i {0}. Stage likevel?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Lag alltid en merge-commit</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Fast-forward hvis mulig</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Merge inn i gjeldende gren</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>Merge {0} inn i {1}?</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: stage alle endringer, for å committe dem som én</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Navn</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Oppgi den opprinnelige committen i meldingen</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Ny base: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Neste endring (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Neste konflikt (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Bare stage endringene, ikke commit</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Ingen innlastet commit samsvarer med "{0}".</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Last inn flere commits for å søke lenger tilbake.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>Dette repositoriet har ingen remote.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Ingen remote er kjent for {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>Ikke i et Git-repositorium: {0}</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>Ikke i arbeidskatalogen: {0}</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Ikke staget ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} er ikke en klarert mappe, så den kan bare vises. Klarer den under Verktøy &gt; Arbeidsområdetillit.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>ingenting</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Åpne en løsning eller en fil i et Git-repositorium.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Den utsjekkede grenen følger ingen remote-gren, så det er ingenting å pulle.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Det finnes ingen gren å pushe: ingen er sjekket ut, eller den har ingen commit.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Åpne fil</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Forelder {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Foreldre</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Pågående operasjon: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Filer med konflikter: {0}. Åpne hver av dem for å merge den, og fortsett deretter.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Fortsett for å fullføre den, eller avbryt den.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Forrige endring (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Forrige konflikt (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Som konfigurert i git</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Kun fast-forward</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>Hent {0} og ta commits derfra inn i {1}.</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Følg remote-grenen fra nå av</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>Push grenen "{0}", som følger {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Force: erstatt remote-grenen, med mindre noen andre har endret den siden siste henting</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>Push grenen "{0}".</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>Push tagen "{0}".</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Push også tagene som remoten mangler: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Push også tagene (remoten har alle på denne grenen)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Push også tagene (ukjent hvilke remoten mangler: Oppdater spør den)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Rebase gjeldende gren hit</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Lage commits i {0} på nytt oppå {1}? Commits som allerede er pushet, får nye hasher.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Rebase av: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Oppdater</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Grener og tager</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Remote</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Gi nytt navn</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>Nytt navn på grenen "{0}"</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Erstatt tagen hvis remoten har den på en annen commit. Andre beholder den gamle til de henter den med force</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Repositorium</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Tilbakestill</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Ucommittede endringer og endringene i de commits som etterlates</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Forkast, også ucommittede endringer (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Behold alle, ikke staget (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Flytte {2} til {0}, {1}? Commits som deretter ikke er på noen gren, forsvinner fra grafen.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Behold alle, staget (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Tilbakestill gjeldende gren til denne committen</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Marker som løst</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Lagre filen og stage den som løst</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Resultat</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Lage en commit på {2} som angrer {0}, {1}?</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Høyre</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Velg én commit for å se den, eller to for å sammenligne dem.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: spør remotene om tagene deres når et repositorium åpnes, for å vise hvilke som er pushet</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: antall commits som lastes inn om gangen</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Vis endringer</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Vis filen ved {0}</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Vis i Git Workbench</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Vis remote-grener</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Side</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (filen er slettet)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Stage alle</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Stage denne endringen</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Stage valgte linjer</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>staget</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>Staget ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Bruk</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Slett</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>Slette "{0}"? Endringene i den går tapt.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Stash-oppføring</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Melding (valgfritt)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>Stashen er endret i mellomtiden. Oppdater og prøv igjen.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Også nye filer</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Bruk og slett</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Legg de ucommittede endringene til side.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>sammenlignet med {0}: {1} foran, {2} bak</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: frakoblet ved {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>innlastede commits: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>innlastede commits: {0}, det finnes flere</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: på {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>à jour med {0}</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} er en undermodul. Sjekk ut ønsket commit i den, og stage den deretter.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (endringer)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (merge)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (staget)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>på en annen commit på {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Melding (tom: en lettvekts-tag)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>ikke pushet til {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>pushet til {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>ukjent om den er på {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Til</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Ucommittede endringer ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Lagre og fortsett</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Disse filene har endringer som ikke er lagret, og git arbeider med filene på disken:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Unstage</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Unstage alle</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Unstage denne endringen</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Unstage valgte linjer</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Bruk {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Bruk begge, først {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Bruk én side</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Ta én side av hele filen og stage den: {0}. Det den andre siden endret der, og det du har redigert, blir utelatt.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>arbeidskatalog</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Stage og commit dem i vinduet Git-endringer.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>Staget: {0}, ikke staget: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Filen kan ikke lagres med den nåværende kodingen ${encoding} uten tap av data.</value>
   </data>

@@ -417,6 +417,32 @@
       "note": "The AddIn Manager Installed list in an isolated IDE: shipped add-ins are preinstalled without Uninstall, a user-directory add-in stays uninstallable. Was written with the preinstalled classification but had no CI entry. Starts as observe."
     },
     {
+      "id": "git-workbench",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 60,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-class",
+        "OpenDevelop.IntegrationTests.GitWorkbenchTests",
+        "-parallel",
+        "none"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "note": "The Git Workbench and the Git Changes window in isolated IDEs, on repositories made by the tests. New entry, so every platform starts as observe."
+    },
+    {
       "id": "addin-manager-releases-journey",
       "batch": 5,
       "lane": "integration-stable",

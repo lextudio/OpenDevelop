@@ -601,6 +601,642 @@ Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Kayıtları Göster</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Süren işlem ({0}) durdurulsun mu? Şimdiye kadar çözülen çakışmalar kaybolur.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Tüm dallar</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>"{0}" uzak deposundan da, onu kullanan herkes için</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Düzelt</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Son commit'in yerine geçir</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Yazar</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Commit edilmemiş değişiklikleri stash'e koy ve sonra uygula</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Dal: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>İzlediği dal: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Geçerli commit, hiçbir dalda değil</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Uzak dal: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Etiket: {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Öncesi: {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Her İkisi</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Gösterilecek dal</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>İptal edildi: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Değişen dosyalar: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git Değişiklikleri</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Bu dala geçiş yap</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Geçiş Yap</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Bu Commit'e Geçiş Yap</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Şuna geçiş yapılsın mı: {0}? Bu durumda hiçbir dalda olmazsınız; yeni commit'leri korumak için bir dal oluşturun.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>{0} dalını izleyen yerel bir dal oluştur ve ona geçiş yap.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>geçerli commit</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Şu commit'in değişiklikleri uygulansın mı: {0}, {1}? Hedef: {2}</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Commit tarihi</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Commit iletisi</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Hazırlanan değişiklikleri commit et (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Commit eden</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Karşılaştırma</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Kalan çakışmalar: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Commit Hash'ini Kopyala</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Adı Kopyala</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Yolu Kopyala</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Commit Konusunu Kopyala</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Dal Oluştur</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Yeni dalın yeri: {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Etiket Oluştur</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Yeni etiketin yeri: {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>"{0}" dalı bu depodan silinsin mi?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Sil: {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>"{0}" dalı "{1}" uzak deposundan, onu kullanan herkes için silinsin mi?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>"{0}" etiketi "{1}" uzak deposundan, onu kullanan herkes için silinsin mi? Bu depoda kalır.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>"{0}" etiketi bu depodan silinsin mi?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Birleştirilmemiş commit'leri olsa da sil</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Ayrık HEAD: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Değişiklikler: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Bu dosyada hazırlanmamış değişiklik yok.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Bu dosyanın metni değişmedi.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>Bu dosyada hazırlanmış bir şey yok.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>yalnızca bütün olarak: metin UTF-8 değil</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Değişiklikleri At</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Hazırlanmamış Tüm Değişiklikleri At</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Bu Değişikliği At</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Seçili Satırları At</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>{0} dosyasında seçilen değişiklikler atılsın mı? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Silinecek yeni dosyalar: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Hazırlanmamış değişiklikler atılsın mı? Dosyalar: {0}. Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Tüm Uzak Depolardan Getir</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0} dosyasında değişiklik yok.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Commit bul</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>İleti, yazar, dal, etiket ya da hash bul (Enter: sonraki, Shift+Enter: önceki, Esc: temizle)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>Git başlatılamadı: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>Git bulunamadı. Git'i kurun ya da yolunu Araçlar &gt; Seçenekler &gt; Git AddIn bölümünde ayarlayın.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Grafik</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Yöntem</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Gelen değişiklikler</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>OpenDevelop'un bu sürümündeki git desteğinde yalnızca Çözüm Gezgini ve terminal komutları var.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>indeks</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" geçerli bir ad değil.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>son commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Sol</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Daha Fazla Yükle</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>{0} yükleniyor…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Bu bir birleştirme. Değişikliklerin karşılaştırılacağı üst commit:</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Hâlâ çakışma işaretleri var. Dosyalar: {0}. Yine de hazırlansın mı?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Birleştirme</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Her zaman birleştirme commit'i oluştur</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Olanaklıysa ileri sar (fast-forward)</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Geçerli Dalla Birleştir</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>{0} birleştirilsin mi? Hedef: {1}</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: tüm değişiklikleri tek commit için hazırla</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>İletide özgün commit'i belirt</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Yeni taban: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Sonraki değişiklik (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Sonraki çakışma (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Değişiklikleri yalnızca hazırla, commit etme</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Yüklenen commit'lerde "{0}" ile eşleşen yok.</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Daha geriye bakmak için daha fazla commit yükleyin.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>Bu deponun uzak deposu yok.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>{0} için bilinen bir uzak depo yok.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} bir Git deposunda değil.</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>{0} çalışma ağacında yok.</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Hazırlanmayan ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} güvenilen bir klasör değil, bu yüzden yalnızca görüntülenebilir. Araçlar &gt; Çalışma Alanı Güveni bölümünden klasöre güvenin.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>hiçbiri</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Git deposundaki bir çözümü ya da dosyayı açın.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Geçerli dal hiçbir uzak dalı izlemiyor, bu yüzden çekilecek bir şey yok.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Gönderilecek dal yok: geçerli bir dal yok ya da dalda commit yok.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Dosyayı Aç</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Üst commit {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Üst commit'ler</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Sürüyor: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Çakışma olan dosyalar: {0}. Her birini açıp birleştirin, sonra sürdürün.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Bitirmek için sürdürün ya da durdurun.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Önceki değişiklik (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Önceki çakışma (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Çek</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Git'te yapılandırıldığı gibi</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Yalnızca ileri sar (fast-forward)</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>{0} dalını getir ve commit'lerini al. Hedef: {1}</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Bundan sonra uzak dalı izle</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>"{0}" dalını gönder. İzlediği dal: {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Zorla: son getirmeden beri başkası değiştirmediyse uzak dalın yerine geçir</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>"{0}" dalını gönder.</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>"{0}" etiketini gönder.</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Uzak depoda eksik olan etiketleri de gönder: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Etiketleri de gönder (bu daldakilerin tümü uzak depoda var)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Etiketleri de gönder (uzak depoda hangilerinin eksik olduğu bilinmiyor: Yenile bunu sorar)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Geçerli Dalı Bunun Üzerine Rebase Et</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Commit'ler {1} üzerinde yeniden oluşturulsun mu? Rebase edilen: {0}. Daha önce gönderilmiş commit'ler yeni hash alır.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Rebase edilen: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Dallar ve etiketler</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Uzak depo</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Yeniden Adlandır</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>"{0}" dalının yeni adı</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Etiket uzak depoda başka bir commit'teyse değiştir. Diğerleri, zorla getirene kadar eskisini kullanır</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Depo</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Commit edilmemiş değişiklikler ve geride kalan commit'lerin değişiklikleri</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Commit edilmemiş değişikliklerle birlikte at (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Tümünü hazırlanmamış olarak koru (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Şuraya taşınsın mı: {0}, {1}? Taşınan: {2}. Artık hiçbir dalda olmayan commit'ler grafikten kaybolur.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Tümünü hazırlanmış olarak koru (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Geçerli Dalı Bu Commit'e Resetle</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Çözüldü Olarak İşaretle</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Dosyayı kaydet ve çözülmüş olarak hazırla</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Sonuç</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Şunu geri alan bir commit oluşturulsun mu: {0}, {1}? Hedef: {2}</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Sağ</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Görmek için bir, karşılaştırmak için iki commit seçin.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: depo açıldığında, hangi etiketlerin gönderildiğini göstermek için uzak depolara etiketlerini sor</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: bir kerede yüklenecek commit sayısı</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Değişiklikleri Göster</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Dosyanın {0} Sürümünü Göster</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Git Workbench'te Göster</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Uzak dalları göster</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Taraf</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (dosya silinmiş)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Hazırla</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Tümünü Hazırla</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Bu Değişikliği Hazırla</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Seçili Satırları Hazırla</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>hazırlandı</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>Hazırlanan ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>"{0}" silinsin mi? İçindeki değişiklikler kaybolur.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Stash girdisi</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>İleti (isteğe bağlı)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>Stash bu arada değişti. Yenileyip tekrar deneyin.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Yeni dosyalar da</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Uygula ve Sil</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Commit edilmemiş değişiklikleri kenara koy.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>{0} ile karşılaştırma: {1} ileride, {2} geride</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: ayrık HEAD, {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>yüklenen commit: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>yüklenen commit: {0}, devamı var</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: {1} dalında</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>{0} ile güncel</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} bir alt modül. İçinde istenen commit'e geçiş yapın, sonra alt modülü hazırlayın.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (değişiklikler)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (birleştirme)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (hazırlanan)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>başka bir commit'te: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>İleti (boşsa: hafif etiket)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>gönderilmedi: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>gönderildi: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>var olup olmadığı bilinmiyor: {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Commit edilmemiş değişiklikler ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Kaydet ve Sürdür</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Bu dosyalarda kaydedilmemiş değişiklikler var ve git diskteki dosyalarla çalışır:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Hazırlıktan Çıkar</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Tümünü Hazırlıktan Çıkar</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Bu Değişikliği Hazırlıktan Çıkar</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Seçili Satırları Hazırlıktan Çıkar</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Kullan: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Her ikisini kullan, önce: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Tek Tarafı Kullan</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Dosyanın tamamı için tek tarafı al ve hazırla: {0}. Diğer tarafın değişiklikleri ve sizin düzenlemeleriniz dışarıda kalır.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>çalışma ağacı</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Bunları Git Değişiklikleri penceresinde hazırlayıp commit edin.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>Hazırlanan: {0}, hazırlanmayan: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Dosya geçerli kodlama ${encoding} ile veri kaybı olmadan kaydedilemez.
 </value>

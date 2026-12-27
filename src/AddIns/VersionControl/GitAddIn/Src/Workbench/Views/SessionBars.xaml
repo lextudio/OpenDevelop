@@ -1,0 +1,35 @@
+<UserControl x:Class="ICSharpCode.GitAddIn.Workbench.Views.SessionBars"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+             Background="{DynamicResource ToolWindowBackground}" Foreground="{DynamicResource Foreground}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <StackPanel>
+    <Border x:Name="problemBar" Visibility="Collapsed" Background="#30E04F5F" BorderBrush="#E04F5F" BorderThickness="0,1" Padding="8,4,4,4">
+      <DockPanel>
+        <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Dismiss}" Click="DismissClick" DockPanel.Dock="Right">
+          <Image Source="{core:GetBitmap KnownMonikers.Close}" Style="{StaticResource Icon}" />
+        </Button>
+        <Image DockPanel.Dock="Left" Source="{core:GetBitmap KnownMonikers.StatusError}" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,2,6,0" />
+        <TextBox x:Name="problemText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Foreground}"
+                 TextWrapping="Wrap" MaxHeight="110" VerticalScrollBarVisibility="Auto" />
+      </DockPanel>
+    </Border>
+    <Border x:Name="pendingBar" Visibility="Collapsed" Background="{DynamicResource InfoBarBackground}" BorderBrush="{DynamicResource InfoBarBorder}" BorderThickness="0,1" Padding="8,4">
+      <DockPanel LastChildFill="True">
+        <StackPanel x:Name="pendingButtons" DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,2,0,2">
+          <Button Content="{core:Localize AddIns.Git.Continue}" Padding="8,1" Margin="0,0,6,0" Click="ContinueClick" />
+          <Button Content="{core:Localize AddIns.Git.Abort}" Padding="8,1" Click="AbortClick" />
+        </StackPanel>
+        <Image DockPanel.Dock="Left" Source="{core:GetBitmap KnownMonikers.Merge}" Style="{StaticResource Icon}" Margin="0,0,6,0" />
+        <TextBlock x:Name="pendingText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

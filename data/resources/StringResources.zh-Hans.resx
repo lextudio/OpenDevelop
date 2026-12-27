@@ -479,6 +479,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>查看日志</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>中止</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>中止正在进行的操作 ({0})？目前已解决的冲突将会丢失。</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>所有分支</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>同时从远程仓库 "{0}" 中删除，将影响所有使用者</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>修补</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>替换上一次提交</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>先储藏未提交的更改，完成后再应用</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>分支 {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>跟踪 {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>已检出，不在任何分支上</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>远程分支 {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>标签 {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>{0} 之前</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>两者</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>要显示的分支</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>已取消: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>已更改的文件: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git 更改</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>创建后检出</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>检出</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>检出此提交</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>检出 {0}？之后将不在任何分支上；如需保留新提交，请创建分支。</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>创建跟踪 {0} 的本地分支并检出。</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>当前检出的提交</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>拣选</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>将 {0} ({1}) 的更改应用到 {2}？</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>提交</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>提交日期</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>提交消息</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>提交已暂存的更改 (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>提交者</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>比较</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>剩余冲突: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>复制提交哈希值</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>复制名称</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>复制路径</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>复制提交标题</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>创建分支</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>在 {0} ({1}) 处新建分支</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>创建标签</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>在 {0} ({1}) 处新建标签</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>删除此仓库中的分支 "{0}"？</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>在 {0} 上删除</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>删除远程仓库 "{1}" 上的分支 "{0}"？这将影响所有使用者。</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>删除远程仓库 "{1}" 上的标签 "{0}"？这将影响所有使用者。此仓库中的标签会保留。</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>删除此仓库中的标签 "{0}"？</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>即使包含未合并的提交也删除</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>说明</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>游离于 {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>更改: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>此文件没有未暂存的更改。</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>此文件的文本没有变化。</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>此文件没有已暂存的内容。</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>只能整体处理: 不是 UTF-8 文本</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>放弃更改</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>放弃所有未暂存的更改</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>放弃此更改</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>放弃所选行</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>放弃 {0} 中选定的更改？此操作无法撤销。</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>将被删除的新文件: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>放弃 {0} 中未暂存的更改？此操作无法撤销。</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>从所有远程仓库获取</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0} 没有更改。</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>查找提交</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>按消息、作者、分支、标签或哈希值查找 (Enter: 下一个，Shift+Enter: 上一个，Esc: 清除)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>从</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>git 未能启动: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>未找到 git。请安装 git，或在 工具 &gt; 选项 &gt; Git AddIn 中设置其路径。</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>图形</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>哈希值</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>方式</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>传入的更改</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>此版本的 OpenDevelop 中的 git 仅支持解决方案资源管理器和终端中的命令。</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>暂存区</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" 不是有效的名称。</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>上次提交</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>左侧</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>加载更多</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>正在加载 {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>这是一个合并提交。所取更改的比较对象</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>{0} 中仍有冲突标记。仍要暂存吗？</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>合并</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>始终创建合并提交</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>尽可能快进</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>合并到当前分支</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>将 {0} 合并到 {1}？</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>压缩：暂存所有更改，以便作为一个提交</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>在提交消息中注明原提交</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>新基底: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>下一处更改 (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>下一处冲突 (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>仅暂存更改，不提交</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>已加载的提交中没有与 "{0}" 匹配的项。</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>加载更多提交可查找更早的记录。</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>此仓库没有远程仓库。</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>找不到 {0} 对应的远程仓库。</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} 不在 Git 仓库中。</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>{0} 不在工作区中。</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>未暂存 ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} 不是受信任的文件夹，因此只能查看。可通过“工具 &gt; 工作区信任”信任它。</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>请打开 Git 仓库中的解决方案或文件。</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>当前检出的分支未跟踪任何远程分支，因此没有可拉取的内容。</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>没有可推送的分支：未检出分支，或分支上还没有提交。</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>打开文件</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>父提交 {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>父提交</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>正在进行: {0}。</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>有冲突的文件: {0}。请逐个打开并合并，然后继续。</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>选择继续以完成操作，或将其中止。</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>上一处更改 (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>上一处冲突 (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>拉取</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>按 git 中的配置</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>仅快进</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>获取 {0} 并将其提交并入 {1}。</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>推送</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>今后跟踪该远程分支</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>推送分支 "{0}"，它跟踪 {1}。</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>强制：替换远程分支，除非自上次获取后有其他人更改过它</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>推送分支 "{0}"。</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>推送标签 "{0}"。</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>同时推送远程仓库缺少的标签: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>同时推送标签(远程仓库已有此分支的全部标签)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>同时推送标签(尚不清楚远程仓库缺少哪些标签，可通过“刷新”查询)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>变基</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>将当前分支变基到此处</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>在 {1} 之上重新创建 {0} 的提交？已推送的提交将获得新的哈希值。</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>被变基的提交: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>分支和标签</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>远程仓库</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>分支 "{0}" 的新名称</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>如果远程仓库中的该标签指向其他提交，则替换它。其他人在强制获取之前仍保留旧标签</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>未提交的更改，以及被移出的提交中的更改</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>全部丢弃，包括未提交的更改 (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>全部保留，不暂存 (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>将 {2} 移动到 {0} ({1})？此后不属于任何分支的提交将从图形中消失。</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>全部保留并暂存 (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>将当前分支重置到此提交</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>标记为已解决</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>保存文件，并作为已解决的文件暂存</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>还原</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>在 {2} 上创建一个提交来撤销 {0} ({1})？</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>右侧</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>选择一个提交可查看其内容，选择两个可进行比较。</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: 打开仓库时向远程仓库查询标签，以显示哪些标签已推送</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: 每次加载的提交数</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>显示更改</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>显示 {0} 时的文件</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>在 Git Workbench 中显示</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>显示远程分支</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>采用</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (文件已删除)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>暂存</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>全部暂存</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>暂存此更改</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>暂存所选行</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>已暂存</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>已暂存 ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>储藏</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>删除 "{0}"？其中的更改将会丢失。</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>储藏条目</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>消息(可选)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>储藏在此期间已发生变化。请刷新后重试。</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>包括新文件</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>应用并删除</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>将未提交的更改储藏起来。</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>与 {0} 相比: 领先 {1}，落后 {2}</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: 游离于 {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>已加载提交: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>已加载提交: {0}，还有更多</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: 位于 {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>与 {0} 一致</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} 是子模块。请在其中检出所需的提交，然后暂存该子模块。</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (更改)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (合并)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (已暂存)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>在 {0} 上指向其他提交</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>消息(留空则创建轻量标签)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>未推送到 {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>已推送到 {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>不清楚 {0} 上是否存在</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>到</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>未提交的更改 ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>保存并继续</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>以下文件有未保存的更改，而 git 使用的是磁盘上的文件:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>取消暂存</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>全部取消暂存</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>取消暂存此更改</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>取消暂存所选行</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>采用 {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>采用两者，{0} 在前</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>采用其中一方</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>整个文件采用其中一方的内容并暂存: {0}。另一方在其中的更改以及你所做的编辑都不会保留。</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>工作区</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>可在“Git 更改”窗口中暂存并提交。</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>已暂存: {0}，未暂存: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>这个文件无法保存为当前编码${encoding}，因为它会丢失数据。</value>
   </data>

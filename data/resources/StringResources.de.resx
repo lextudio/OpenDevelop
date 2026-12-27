@@ -587,6 +587,642 @@ Optional können Sie auch ein Arbeitsverzeichnis und Kommandozeilen-Argumente an
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Zeige Log</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Vorgang abbrechen</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Den laufenden Vorgang ({0}) abbrechen? Die bisher gelösten Konflikte gehen verloren.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Alle Branches</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>Auch auf dem Remote "{0}", für alle, die es verwenden</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Amend</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Den letzten Commit ersetzen</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Nicht committete Änderungen stashen und danach wieder anwenden</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Branch {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Folgt {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Ausgecheckt, auf keinem Branch</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Remote-Branch {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Tag {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Vor {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Beide</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Angezeigter Branch</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Abgebrochen: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Geänderte Dateien: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git-Änderungen</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Branch auschecken</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Auschecken</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Diesen Commit auschecken</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>{0} auschecken? Danach ist kein Branch ausgecheckt; erstellen Sie einen, um neue Commits zu behalten.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Einen lokalen Branch erstellen, der {0} folgt, und ihn auschecken.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>den ausgecheckten Commit</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-Pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Die Änderungen von {0}, {1}, auf {2} anwenden?</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Commit-Datum</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Commit-Nachricht</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Die gestagten Änderungen committen (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Committer</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Vergleich</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Verbleibende Konflikte: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Fortsetzen</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Commit-Hash kopieren</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Namen kopieren</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Pfad kopieren</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Commit-Betreff kopieren</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Branch erstellen</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Neuer Branch bei {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Tag erstellen</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Neuer Tag bei {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Den Branch "{0}" in diesem Repository löschen?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Auf {0} löschen</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Den Branch "{0}" auf dem Remote "{1}" löschen, für alle, die es verwenden?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Den Tag "{0}" auf dem Remote "{1}" löschen, für alle, die es verwenden? In diesem Repository bleibt er erhalten.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Den Tag "{0}" in diesem Repository löschen?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Auch wenn er nicht gemergte Commits enthält</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Losgelöst bei {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Änderungen: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Diese Datei hat keine nicht gestagten Änderungen.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Der Text dieser Datei hat sich nicht geändert.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>Von dieser Datei ist nichts gestagt.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>nur als Ganzes: kein UTF-8-Text</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Änderungen verwerfen</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Alle nicht gestagten Änderungen verwerfen</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Diese Änderung verwerfen</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Ausgewählte Zeilen verwerfen</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Die ausgewählten Änderungen in {0} verwerfen? Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Neue Dateien, die gelöscht werden: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Die nicht gestagten Änderungen in {0} verwerfen? Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Von allen Remotes fetchen</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>Keine Änderungen in {0}.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Commits suchen</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Nachricht, Autor, Branch, Tag oder Hash suchen (Enter: weiter, Shift+Enter: zurück, Esc: leeren)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>git konnte nicht gestartet werden: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>git wurde nicht gefunden. Installieren Sie es, oder legen Sie den Pfad unter Extras &gt; Optionen &gt; Git AddIn fest.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Graph</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Eingehende Änderungen</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>Das Git dieser Version von OpenDevelop bietet nur die Befehle des Projektmappen-Explorers und des Terminals.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>Index</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" ist kein gültiger Name.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>letzter Commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Mehr laden</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>{0} wird geladen…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Dies ist ein Merge. Seine Änderungen übernehmen im Vergleich zu</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>In {0} sind noch Konfliktmarkierungen vorhanden. Trotzdem stagen?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Immer einen Merge-Commit erstellen</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Fast-Forward, wenn möglich</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>In aktuellen Branch mergen</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>{0} in {1} mergen?</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: alle Änderungen stagen, um sie als einen Commit zu committen</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Ursprünglichen Commit in der Nachricht nennen</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Neue Basis: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Nächste Änderung (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Nächster Konflikt (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Änderungen nur stagen, nicht committen</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Kein geladener Commit entspricht "{0}".</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Laden Sie mehr Commits, um weiter zurück zu suchen.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>Dieses Repository hat kein Remote.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Für {0} ist kein Remote bekannt.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>Nicht in einem Git-Repository: {0}</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>Nicht im Arbeitsverzeichnis: {0}</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Nicht gestagt ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} ist kein vertrauenswürdiger Ordner und kann daher nur angesehen werden. Vertrauen Sie ihm unter Extras &gt; Arbeitsbereichsvertrauen.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>nichts</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Öffnen Sie eine Projektmappe oder eine Datei in einem Git-Repository.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Der ausgecheckte Branch folgt keinem Remote-Branch, daher gibt es nichts zu pullen.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Es gibt keinen Branch zum Pushen: Es ist keiner ausgecheckt, oder er hat keinen Commit.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Datei öffnen</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Parent {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Parents</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Laufender Vorgang: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Dateien mit Konflikten: {0}. Öffnen Sie jede, um sie zu mergen, und setzen Sie dann fort.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Setzen Sie ihn fort, um ihn abzuschließen, oder brechen Sie ihn ab.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Vorherige Änderung (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Vorheriger Konflikt (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Wie in git konfiguriert</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Nur Fast-Forward</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>{0} fetchen und die Commits in {1} übernehmen.</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Dem Remote-Branch ab jetzt folgen</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>Den Branch "{0}" pushen, der {1} folgt.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Force: den Remote-Branch ersetzen, sofern ihn seit dem letzten Fetch niemand geändert hat</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>Den Branch "{0}" pushen.</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>Den Tag "{0}" pushen.</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Auch die Tags pushen, die auf dem Remote fehlen: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Auch die Tags pushen (das Remote hat alle Tags dieses Branches)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Auch die Tags pushen (nicht bekannt, welche auf dem Remote fehlen: Aktualisieren fragt es ab)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Aktuellen Branch hierauf rebasen</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>{0} auf {1} rebasen? Die Commits werden dabei neu erstellt; bereits gepushte Commits erhalten neue Hashes.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Rebase von: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Branches und Tags</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Remote</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>Neuer Name des Branches "{0}"</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Den Tag ersetzen, wenn er auf dem Remote auf einem anderen Commit liegt. Andere behalten den alten, bis sie ihn mit Force fetchen</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Nicht committete Änderungen und die Änderungen der zurückgelassenen Commits</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Verwerfen, auch nicht committete Änderungen (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Alle behalten, nicht gestagt (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>{2} auf {0}, {1}, zurücksetzen? Commits, die danach auf keinem Branch liegen, verschwinden aus dem Graphen.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Alle behalten, gestagt (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Aktuellen Branch auf diesen Commit zurücksetzen</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Als gelöst markieren</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Die Datei speichern und als gelöst stagen</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Einen Commit auf {2} setzen, der {0}, {1}, rückgängig macht?</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Wählen Sie einen Commit aus, um ihn anzuzeigen, oder zwei, um sie zu vergleichen.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: beim Öffnen eines Repositorys die Tags der Remotes abfragen, um anzuzeigen, welche gepusht sind</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: Anzahl der Commits, die auf einmal geladen werden</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Änderungen anzeigen</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Datei bei {0} anzeigen</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>In Git Workbench anzeigen</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Remote-Branches anzeigen</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Seite</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (die Datei ist gelöscht)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Stagen</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Alle stagen</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Diese Änderung stagen</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Ausgewählte Zeilen stagen</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>gestagt</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>Gestagt ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Anwenden</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>"{0}" löschen? Die enthaltenen Änderungen gehen verloren.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Stash-Eintrag</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Nachricht (optional)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>Der Stash hat sich inzwischen geändert. Aktualisieren Sie, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Auch neue Dateien</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Anwenden und löschen</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Die nicht committeten Änderungen beiseitelegen.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>verglichen mit {0}: {1} voraus, {2} zurück</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: losgelöst bei {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>geladene Commits: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>geladene Commits: {0}, es gibt weitere</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: auf {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>auf dem Stand von {0}</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} ist ein Submodul. Checken Sie darin den gewünschten Commit aus, und stagen Sie es dann.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (Änderungen)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (Merge)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (gestagt)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>auf {0} bei einem anderen Commit</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Nachricht (leer: Lightweight-Tag)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>nicht auf {0} gepusht</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>auf {0} gepusht</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>nicht bekannt, ob auf {0} vorhanden</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Bis</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Nicht committete Änderungen ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Speichern und fortsetzen</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Diese Dateien haben nicht gespeicherte Änderungen, und git arbeitet mit den Dateien auf dem Datenträger:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Unstagen</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Alle unstagen</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Diese Änderung unstagen</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Ausgewählte Zeilen unstagen</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>{0} verwenden</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Beide verwenden, zuerst {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Eine Seite verwenden</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Eine Seite der ganzen Datei übernehmen und stagen: {0}. Was die andere Seite dort geändert hat und was Sie bearbeitet haben, entfällt.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>Arbeitsverzeichnis</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Im Fenster "Git-Änderungen" können Sie sie stagen und committen.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>Gestagt: {0}, nicht gestagt: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Die Datei kann nicht mit der aktuellen Codierung ${encoding} ohne Datenverlust gespeichert werden.</value>
   </data>

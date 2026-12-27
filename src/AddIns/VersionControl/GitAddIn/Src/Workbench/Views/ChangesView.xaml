@@ -1,0 +1,154 @@
+<UserControl x:Class="ICSharpCode.GitAddIn.Workbench.Views.ChangesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+             xmlns:v="clr-namespace:ICSharpCode.GitAddIn.Workbench.Views"
+             Background="{DynamicResource ToolWindowBackground}" Foreground="{DynamicResource Foreground}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- The icons are bound: WPF freezes what stands in a template, and a frozen icon no longer follows the theme, anywhere in the IDE. -->
+      <DataTemplate x:Key="FileTemplate">
+        <DockPanel LastChildFill="True" Height="22" Background="Transparent" ToolTip="{Binding Kind}">
+          <TextBlock DockPanel.Dock="Left" Width="20" Text="{Binding Letter}" Foreground="{Binding Color}" FontWeight="Bold" VerticalAlignment="Center" />
+          <StackPanel x:Name="tools" DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0,0,0" Visibility="Collapsed">
+            <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Discard}" Click="DiscardFileClick" Visibility="{Binding DiscardVisibility}">
+              <Image Source="{Binding DiscardIcon}" Style="{StaticResource Icon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Stage}" Click="StageFileClick" Visibility="{Binding StageVisibility}">
+              <Image Source="{Binding StageIcon}" Style="{StaticResource Icon}" />
+            </Button>
+            <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Unstage}" Click="UnstageFileClick" Visibility="{Binding UnstageVisibility}">
+              <Image Source="{Binding UnstageIcon}" Style="{StaticResource Icon}" />
+            </Button>
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" Text="{Binding Removed}" Foreground="{Binding RemovedColor}" VerticalAlignment="Center" />
+          <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" Text="{Binding Added}" Foreground="{Binding AddedColor}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+            <Setter TargetName="tools" Property="Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+            <Setter TargetName="tools" Property="Visibility" Value="Visible" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="120" MinHeight="80" />
+      <RowDefinition Height="5" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" MinHeight="30" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="2*" MinHeight="30" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ToolBarTray IsLocked="True" Background="Transparent">
+      <ToolBar>
+        <Button x:Name="fetchButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Fetch}" Click="FetchClick">
+          <Image Source="{core:GetBitmap KnownMonikers.Fetch}" Style="{StaticResource Icon}" />
+        </Button>
+        <Button x:Name="pullButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Pull}" Click="PullClick">
+          <StackPanel Orientation="Horizontal">
+          <Image Source="{core:GetBitmap KnownMonikers.Pull}" Style="{StaticResource Icon}" />
+          <TextBlock x:Name="pullCount" Margin="3,0,1,0" VerticalAlignment="Center" FontSize="11" Visibility="Collapsed" />
+        </StackPanel>
+        </Button>
+        <Button x:Name="pushButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Push}" Click="PushClick">
+          <StackPanel Orientation="Horizontal">
+          <Image Source="{core:GetBitmap KnownMonikers.Push}" Style="{StaticResource Icon}" />
+          <TextBlock x:Name="pushCount" Margin="3,0,1,0" VerticalAlignment="Center" FontSize="11" Visibility="Collapsed" />
+        </StackPanel>
+        </Button>
+        <Separator />
+        <Button x:Name="stashButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Stash}" Click="StashClick">
+          <Image Source="{core:GetBitmap KnownMonikers.Stash}" Style="{StaticResource Icon}" />
+        </Button>
+        <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Refresh}" Click="RefreshClick">
+          <Image Source="{core:GetBitmap KnownMonikers.Refresh}" Style="{StaticResource Icon}" />
+        </Button>
+        <Separator />
+        <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.ShowInWorkbench}" Click="GraphClick">
+          <Image Source="{core:GetBitmap KnownMonikers.Branch}" Style="{StaticResource Icon}" />
+        </Button>
+      </ToolBar>
+    </ToolBarTray>
+
+    <!-- Which repository and branch a commit goes to. -->
+    <DockPanel Grid.Row="1" Margin="8,2,8,4">
+      <ComboBox x:Name="repositoryBox" DockPanel.Dock="Left" MaxWidth="150" Margin="0,0,8,0" ToolTip="{core:Localize AddIns.Git.Repository}" AutomationProperties.Name="{core:Localize AddIns.Git.Repository}"
+                DisplayMemberPath="Name" SelectionChanged="RepositoryChanged" Visibility="Collapsed" />
+      <Image DockPanel.Dock="Left" Source="{core:GetBitmap KnownMonikers.Branch}" Style="{StaticResource Icon}" Margin="0,0,5,0" />
+      <TextBlock x:Name="branchText" Style="{StaticResource HeaderText}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    </DockPanel>
+
+    <v:SessionBars x:Name="bars" Grid.Row="2" />
+
+    <DockPanel x:Name="commitPanel" Grid.Row="3" Margin="8,4,8,6">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+        <Button x:Name="commitButton" DockPanel.Dock="Right" Padding="10,2" ToolTip="{core:Localize AddIns.Git.CommitToolTip}" Click="CommitClick">
+          <StackPanel Orientation="Horizontal">
+            <Image Source="{core:GetBitmap KnownMonikers.Checkmark}" Style="{StaticResource Icon}" />
+            <TextBlock Text="{core:Localize AddIns.Git.Commit}" Margin="5,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <CheckBox x:Name="amendBox" Content="{core:Localize AddIns.Git.Amend}" ToolTip="{core:Localize AddIns.Git.AmendToolTip}" VerticalAlignment="Center" Click="AmendClick" />
+      </DockPanel>
+      <Grid>
+        <TextBox x:Name="messageBox" AcceptsReturn="True" Padding="3" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{core:Localize AddIns.Git.CommitMessage}"
+                 TextChanged="MessageChanged" PreviewKeyDown="MessageKeyDown" />
+        <TextBlock x:Name="messageHint" Style="{StaticResource Hint}" Text="{core:Localize AddIns.Git.CommitMessage}" Margin="7,5" Visibility="Visible" />
+      </Grid>
+    </DockPanel>
+    <GridSplitter Grid.Row="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Rows" Background="{DynamicResource Border}" />
+
+    <Border Grid.Row="5" Style="{StaticResource Header}">
+      <DockPanel>
+        <Button x:Name="unstageAllButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.UnstageAll}" Click="UnstageAllClick" DockPanel.Dock="Right">
+          <Image Source="{core:GetBitmap KnownMonikers.RemoveNoColor}" Style="{StaticResource Icon}" />
+        </Button>
+        <TextBlock x:Name="stagedTitle" Style="{StaticResource HeaderText}" />
+      </DockPanel>
+    </Border>
+    <ListBox VirtualizingPanel.VirtualizationMode="Recycling" x:Name="stagedList" Grid.Row="6" BorderThickness="0" Background="Transparent" SelectionMode="Extended" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             ItemTemplate="{StaticResource FileTemplate}" MouseDoubleClick="FileDoubleClick" KeyDown="FileKeyDown" ContextMenuOpening="FileMenuOpening">
+      <ListBox.ContextMenu>
+        <ContextMenu />
+      </ListBox.ContextMenu>
+    </ListBox>
+    <Border Grid.Row="7" Style="{StaticResource Header}" BorderThickness="0,1">
+      <DockPanel>
+        <Button x:Name="stageAllButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.StageAll}" Click="StageAllClick" DockPanel.Dock="Right">
+          <Image Source="{core:GetBitmap KnownMonikers.AddNoColor}" Style="{StaticResource Icon}" />
+        </Button>
+        <Button x:Name="discardAllButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.DiscardAll}" Click="DiscardAllClick" DockPanel.Dock="Right">
+          <Image Source="{core:GetBitmap KnownMonikers.UndoNoColor}" Style="{StaticResource Icon}" />
+        </Button>
+        <TextBlock x:Name="unstagedTitle" Style="{StaticResource HeaderText}" />
+      </DockPanel>
+    </Border>
+    <ListBox VirtualizingPanel.VirtualizationMode="Recycling" x:Name="unstagedList" Grid.Row="8" BorderThickness="0" Background="Transparent" SelectionMode="Extended" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             ItemTemplate="{StaticResource FileTemplate}" MouseDoubleClick="FileDoubleClick" KeyDown="FileKeyDown" ContextMenuOpening="FileMenuOpening">
+      <ListBox.ContextMenu>
+        <ContextMenu />
+      </ListBox.ContextMenu>
+    </ListBox>
+
+    <DockPanel x:Name="busyPanel" Grid.Row="9" Margin="8,0,4,0" MinHeight="26" Visibility="Collapsed">
+      <Button x:Name="cancelButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Cancel}" Click="CancelClick" DockPanel.Dock="Right">
+        <Image Source="{core:GetBitmap KnownMonikers.Cancel}" Style="{StaticResource Icon}" />
+      </Button>
+      <TextBlock x:Name="busyText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedForeground}" />
+    </DockPanel>
+  </Grid>
+</UserControl>

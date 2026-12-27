@@ -3357,6 +3357,642 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Napló megjelenítése</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Megszakítás</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Megszakítja a folyamatban lévő műveletet ({0})? Az eddig feloldott ütközések elvesznek.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Minden ág</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>A távoli tárolóból is, mindenkinél, aki használja: "{0}"</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Javítás</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Az utolsó commit lecserélése</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Szerző</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>A nem commitolt módosítások stashelése, majd alkalmazása a művelet után</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Ág: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Követett ág: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Checkoutolva, egyik ágon sincs</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Távoli ág: {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Címke: {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Ez előtt: {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Mindkettő</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Megjelenítendő ág</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Megszakítva: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Módosított fájlok: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git-módosítások</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Checkout az új ágra</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Checkout erre a commitra</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Checkout ide: {0}? Ezután egyik ágon sem lesz rajta; az új commitok megőrzéséhez hozzon létre egyet.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Helyi ág létrehozása, amely ezt követi: {0}, és checkout rá.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>a checkoutolt commit</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Alkalmazza ennek a commitnak a módosításait: {0}, {1}? Ide kerülnek: {2}.</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Commit dátuma</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Commitüzenet</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Az előkészített módosítások commitolása (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Commitoló</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Összehasonlítás</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Hátralévő ütközések: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Folytatás</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Másolás</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Commit hashének másolása</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Név másolása</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Útvonal másolása</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Commit tárgyának másolása</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Ág létrehozása</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Új ág itt: {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Címke létrehozása</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Új címke itt: {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Dátum</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Törli ebből a tárolóból a következő ágat: "{0}"?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Törlés innen: {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Törli a(z) "{0}" ágat a(z) "{1}" távoli tárolóból, mindenkinél, aki használja?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Törli a(z) "{0}" címkét a(z) "{1}" távoli tárolóból, mindenkinél, aki használja? Ebben a tárolóban megmarad.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Törli ebből a tárolóból a következő címkét: "{0}"?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Akkor is, ha vannak nem egyesített commitjai</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Leírás</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Leválasztva itt: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Módosítások: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Ebben a fájlban nincs előkészítetlen módosítás.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>A fájl szövege nem változott.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>Ebből a fájlból semmi sincs előkészítve.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>csak egészben: nem UTF-8 szöveg</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Módosítások elvetése</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Minden nem előkészített módosítás elvetése</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Módosítás elvetése</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Kijelölt sorok elvetése</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Elveti a kiválasztott módosításokat itt: {0}? Ez nem vonható vissza.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Törlésre kerülő új fájlok: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Elveti a nem előkészített módosításokat itt: {0}? Ez nem vonható vissza.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Elrejtés</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Fetch minden távoli tárolóból</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>Nincs módosítás: {0}.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Commitok keresése</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Keresés üzenet, szerző, ág, címke vagy hash alapján (Enter: következő, Shift+Enter: előző, Esc: törlés)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Ettől</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>A git nem indult el: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>A git nem található. Telepítse, vagy adja meg az útvonalát itt: Eszközök &gt; Beállítások &gt; Git AddIn.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Gráf</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Mód</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Bejövő módosítások</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>Az OpenDevelop ezen verziójának git támogatása csak a megoldáskezelő és a terminál parancsait tartalmazza.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>index</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>Érvénytelen név: "{0}".</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>utolsó commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Bal</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Több betöltése</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>Betöltés: {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Ez egy egyesítés. A módosítások ehhez a szülőhöz viszonyítva értendők</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Még vannak ütközésjelölők itt: {0}. Mégis előkészíti?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Egyesítés</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Mindig készüljön egyesítő commit</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Fast-forward, ha lehetséges</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Egyesítés az aktuális ágba</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>Egyesíti ezt: {0}, ebbe: {1}?</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: minden módosítás előkészítése, egyetlen commithoz</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Az eredeti commit megnevezése az üzenetben</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Új alap: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Következő módosítás (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Következő ütközés (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>A módosítások előkészítése commit nélkül</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Egyik betöltött commit sem felel meg ennek: "{0}".</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Régebbiek kereséséhez töltsön be több commitot.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>Ennek a tárolónak nincs távoli tárolója.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Nem ismert távoli tároló ehhez: {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>Nincs Git-tárolóban: {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>Nincs a munkafában: {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Nincs előkészítve ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>Nem megbízható mappa, ezért csak megtekinthető: {0}. Itt jelölheti megbízhatónak: Eszközök &gt; Munkaterület-megbízhatóság.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>semmi</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Nyisson meg egy megoldást vagy fájlt egy Git-tárolóban.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>A checkoutolt ág nem követ távoli ágat, ezért nincs mit pullolni.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Nincs pusholható ág: egyik sincs checkoutolva, vagy nincs rajta commit.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Fájl megnyitása</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Szülő {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Szülők</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Folyamatban: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Ütközést tartalmazó fájlok: {0}. Nyissa meg és egyesítse mindegyiket, majd folytassa.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Folytassa a befejezéshez, vagy szakítsa meg.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Előző módosítás (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Előző ütközés (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>A git beállítása szerint</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Csak fast-forward</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>Fetch innen: {0}, és a commitok átvétele ide: {1}.</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Mostantól kövesse a távoli ágat</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>A(z) "{0}" ág pusholása, amely ezt követi: {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Kényszerítés: a távoli ág lecserélése, kivéve, ha az utolsó fetch óta más módosította</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>A(z) "{0}" ág pusholása.</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>A(z) "{0}" címke pusholása.</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>A távoli tárolóból hiányzó címkék pusholása is: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>A címkék pusholása is (a távoli tárolóban ennek az ágnak minden címkéje megvan)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>A címkék pusholása is (nem ismert, melyek hiányoznak a távoli tárolóból: a Frissítés lekérdezi)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Az aktuális ág rebase-elése erre</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Újra létrehozza ennek a commitjait: {0}, erre építve: {1}? A már pusholt commitok új hasht kapnak.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Rebase-elt: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Ágak és címkék</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Távoli tároló</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Átnevezés</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>A(z) "{0}" ág új neve</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>A címke lecserélése, ha a távoli tárolóban másik commiton van. Másoknál a régi marad, amíg kényszerített fetchcsel le nem kérik</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Tároló</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>A nem commitolt módosítások és az elhagyott commitok módosításai</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Minden elvetése, a nem commitolt módosításoké is (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Minden megtartása, nem előkészítve (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Áthelyezi ezt: {2}, ide: {0}, {1}? Azok a commitok, amelyek így egyik ágon sincsenek rajta, eltűnnek a gráfról.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Minden megtartása, előkészítve (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Az aktuális ág resetelése erre a commitra</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Megjelölés feloldottként</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>A fájl mentése és előkészítése feloldottként</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Eredmény</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Létrehoz egy commitot, amely visszavonja ezt: {0}, {1}? Ide kerül: {2}.</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Jobb</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Jelöljön ki egy commitot a megtekintéshez, vagy kettőt az összehasonlításhoz.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: tároló megnyitásakor a távoli tárolók címkéinek lekérdezése, hogy látszódjon, melyek vannak pusholva</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: egyszerre betöltendő commitok száma</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Módosítások megjelenítése</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Fájl megjelenítése itt: {0}</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Megjelenítés itt: Git Workbench</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Távoli ágak megjelenítése</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Oldal</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (a fájl törölve)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Előkészítés</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Összes előkészítése</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Módosítás előkészítése</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Kijelölt sorok előkészítése</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>előkészítve</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>Előkészítve ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Alkalmazás</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>Törli ezt: "{0}"? A módosításai elvesznek.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Stash-bejegyzés</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Üzenet (nem kötelező)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>A stash időközben megváltozott. Frissítsen, és próbálja újra.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Az új fájlok is</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Alkalmazás és törlés</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>A nem commitolt módosítások félretétele.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>ehhez képest: {0}, előrébb: {1}, lemaradva: {2}</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: leválasztva itt: {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>betöltött commitok: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>betöltött commitok: {0}, van még több</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: ág: {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>naprakész ehhez képest: {0}</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>Ez egy almodul: {0}. Végezzen benne checkoutot a kívánt commitra, majd készítse elő.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (módosítások)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (egyesítés)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (előkészítve)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>másik commiton van itt: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Üzenet (üresen: egyszerű címke)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>nincs pusholva ide: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>pusholva ide: {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>nem ismert, hogy megvan-e itt: {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Eddig</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Nem commitolt módosítások ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Mentés és folytatás</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Ezekben a fájlokban nem mentett módosítások vannak, a git pedig a lemezen lévő fájlokkal dolgozik:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Előkészítés visszavonása</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Összes előkészítés visszavonása</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Módosítás előkészítésének visszavonása</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Kijelölt sorok előkészítésének visszavonása</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Ennek használata: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Mindkettő használata, elöl: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Egyik oldal használata</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Az egyik oldal használata a teljes fájlhoz, és a fájl előkészítése: {0}. A másik oldal módosításai és a saját szerkesztései kimaradnak.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>munkafa</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Előkészítésük és commitolásuk a Git-módosítások ablakban végezhető el.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>Előkészítve: {0}, nincs előkészítve: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>A fájl nem menthető a jelenlegi ${encoding} kódolással adatvesztés nélkül.</value>
   </data>

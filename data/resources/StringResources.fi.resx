@@ -381,6 +381,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Näytä loki</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Keskeytä</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Keskeytetäänkö käynnissä oleva toiminto ({0})? Tähän mennessä ratkaistut konfliktit menetetään.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Kaikki haarat</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>Myös etärepositoriosta "{0}", kaikilta sen käyttäjiltä</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Täydennä</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Korvaa viimeisin commit</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Tekijä</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Siirrä commitoimattomat muutokset stashiin ja palauta ne lopuksi</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Haara {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Seuraa haaraa {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Nykyinen commit, ei missään haarassa</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Etähaara {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Tagi {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Ennen: {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Molemmat</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Näytettävä haara</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Peruuta</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Peruutettu: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Muuttuneita tiedostoja: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git-muutokset</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Tee checkout uuteen haaraan</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Tee checkout tähän committiin</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Tehdäänkö checkout: {0}? Et ole sen jälkeen missään haarassa; luo haara, jos haluat säilyttää uudet commitit.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Luo paikallinen haara, joka seuraa haaraa {0}, ja tee siihen checkout.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>nykyinen commit</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Otetaanko commitin {0}, {1}, muutokset käyttöön? Kohde: {2}.</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Commitin päivämäärä</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Commit-viesti</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Tee commit indeksissä olevista muutoksista (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Commitoija</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Vertailu</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Konflikteja jäljellä: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Jatka</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Kopioi</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Kopioi commitin tiiviste</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Kopioi nimi</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Kopioi polku</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Kopioi commitin otsikko</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Luo haara</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Uusi haara committiin {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Luo tagi</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Uusi tagi committiin {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Päivämäärä</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Poistaminen</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Poistetaanko haara "{0}" tästä repositoriosta?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Poista etärepositoriosta {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Poistetaanko haara "{0}" etärepositoriosta "{1}", kaikilta sen käyttäjiltä?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Poistetaanko tagi "{0}" etärepositoriosta "{1}", kaikilta sen käyttäjiltä? Se säilyy tässä repositoriossa.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Poistetaanko tagi "{0}" tästä repositoriosta?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Myös, jos siinä on yhdistämättömiä committeja</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Kuvaus</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Irrallaan commitissa {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Muutoksia: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Tässä tiedostossa ei ole muutoksia, jotka eivät ole indeksissä.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Tämän tiedoston teksti ei muuttunut.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>Tästä tiedostosta ei ole mitään indeksissä.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>vain kokonaisena: ei UTF-8-tekstiä</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Hylkää muutokset</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Hylkää kaikki muutokset, jotka eivät ole indeksissä</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Hylkää tämä muutos</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Hylkää valitut rivit</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Hylätäänkö valitut muutokset: {0}? Tätä ei voi kumota.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Poistettavat uudet tiedostot: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Hylätäänkö muutokset, jotka eivät ole indeksissä: {0}? Tätä ei voi kumota.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Piilota</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Fetch kaikista etärepositorioista</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0}: ei muutoksia.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Etsi committeja</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Etsi viestiä, tekijää, haaraa, tagia tai tiivistettä (Enter: seuraava, Shift+Enter: edellinen, Esc: tyhjennä)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Mistä</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>Git ei käynnistynyt: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>Gitiä ei löytynyt. Asenna se tai määritä sen polku kohdassa Työkalut &gt; Asetukset &gt; Git AddIn.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Graafi</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Tiiviste</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Tapa</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Saapuvat muutokset</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>Tämän OpenDevelop-version git-tuessa on vain ratkaisunhallinnan ja päätteen komennot.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>indeksi</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" ei ole kelvollinen nimi.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>viimeisin commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Vasen</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Lataa lisää</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>Ladataan {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Tämä on yhdistämiscommit. Muutokset otetaan verrattuna tähän</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Konfliktimerkintöjä on vielä jäljellä: {0}. Lisätäänkö silti indeksiin?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Yhdistäminen</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Tee aina yhdistämiscommit</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Fast-forward, jos mahdollista</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Yhdistä nykyiseen haaraan</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>Yhdistetäänkö {0}? Kohde: {1}.</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: lisää kaikki muutokset indeksiin yhtä committia varten</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Nimi</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Mainitse alkuperäinen commit viestissä</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Uusi pohja: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Seuraava muutos (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Seuraava konflikti (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Lisää muutokset vain indeksiin, älä tee committia</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Mikään ladattu commit ei vastaa hakua "{0}".</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Lataa lisää committeja, jos haluat etsiä kauempaa.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>Tällä repositoriolla ei ole etärepositoriota.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Haaralle {0} ei tunneta etärepositoriota.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} ei ole Git-repositoriossa.</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>{0} ei ole työhakemistossa.</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Ei indeksissä ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} ei ole luotettu kansio, joten sitä voi vain katsella. Merkitse se luotetuksi kohdassa Työkalut &gt; Työtilan luottamus.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>ei mitään</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Avaa Git-repositoriossa oleva ratkaisu tai tiedosto.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Nykyinen haara ei seuraa mitään etähaaraa, joten pullattavaa ei ole.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Pushattavaa haaraa ei ole: mikään haara ei ole käytössä, tai siinä ei ole committeja.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Avaa tiedosto</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Vanhempi {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Vanhemmat</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Kesken: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Konfliktitiedostoja: {0}. Avaa ja yhdistä jokainen, ja jatka sitten.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Vie loppuun valitsemalla Jatka, tai keskeytä.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Edellinen muutos (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Edellinen konflikti (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Gitin asetusten mukaan</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Vain fast-forward</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>Tee fetch haarasta {0} ja tuo sen commitit. Kohde: {1}.</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Seuraa etähaaraa tästä lähtien</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>Pushaa haara "{0}", joka seuraa haaraa {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Pakota: korvaa etähaara, ellei joku muu ole muuttanut sitä viimeisimmän fetchin jälkeen</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>Pushaa haara "{0}".</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>Pushaa tagi "{0}".</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Pushaa myös etärepositoriosta puuttuvat tagit: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Pushaa myös tagit (etärepositoriossa on kaikki tämän haaran tagit)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Pushaa myös tagit (ei tiedossa, mitkä etärepositoriosta puuttuvat: Päivitä kysyy sen)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Tee nykyisen haaran rebase tämän päälle</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Tehdäänkö rebase: {0}, uusi pohja {1}? Commitit luodaan uudelleen, ja jo pushatut commitit saavat uudet tiivisteet.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Rebasen commit: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Virkistä</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Haarat ja tagit</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Etärepositorio</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Nimeä uudelleen</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>Haaran "{0}" uusi nimi</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Korvaa tagi, jos se on etärepositoriossa toisessa commitissa. Muille jää vanha tagi, kunnes he hakevat sen pakotetulla fetchillä</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Repositorio</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Commitoimattomat muutokset ja taakse jäävien commitien muutokset</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Hylkää kaikki, myös commitoimattomat muutokset (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Säilytä kaikki, ei indeksissä (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Siirretäänkö {2} committiin {0}, {1}? Commitit, jotka eivät sen jälkeen ole missään haarassa, katoavat graafista.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Säilytä kaikki, indeksissä (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Tee nykyisen haaran reset tähän committiin</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Merkitse ratkaistuksi</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Tallenna tiedosto ja lisää se indeksiin ratkaistuna</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Tulos</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Tehdäänkö commit, joka kumoaa commitin {0}, {1}? Kohde: {2}.</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Oikea</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Valitse yksi commit nähdäksesi sen tai kaksi vertaillaksesi niitä.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: kysy etärepositorioiden tagit, kun repositorio avataan, jotta nähdään, mitkä on pushattu</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: kerralla ladattavien commitien määrä</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Näytä muutokset</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Näytä tiedosto commitissa {0}</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Näytä ikkunassa Git Workbench</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Näytä etähaarat</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Puoli</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (tiedosto on poistettu)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Lisää indeksiin</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Lisää kaikki indeksiin</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Lisää tämä muutos indeksiin</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Lisää valitut rivit indeksiin</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>indeksissä</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>Indeksissä ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Käytä</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>Poistetaanko "{0}"? Sen muutokset menetetään.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Stash-merkintä</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Viesti (valinnainen)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>Stash on muuttunut sillä välin. Päivitä ja yritä uudelleen.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Myös uudet tiedostot</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Käytä ja poista</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Siirrä commitoimattomat muutokset sivuun.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>verrattuna haaraan {0}: {1} edellä, {2} jäljessä</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: irrallaan commitissa {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>ladattuja committeja: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>ladattuja committeja: {0}, lisää on</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: haarassa {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>ajan tasalla haaran {0} kanssa</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} on alimoduuli. Tee siinä checkout haluttuun committiin ja lisää se sitten indeksiin.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (muutokset)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (yhdistäminen)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (indeksissä)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>toisessa commitissa etärepositoriossa {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Viesti (tyhjä: kevyt tagi)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>ei pushattu etärepositorioon {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>pushattu etärepositorioon {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>ei tiedossa, onko etärepositoriossa {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Mihin</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Commitoimattomat muutokset ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Tallenna ja jatka</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Näissä tiedostoissa on tallentamattomia muutoksia, ja git käyttää levyllä olevia tiedostoja:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Poista indeksistä</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Poista kaikki indeksistä</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Poista tämä muutos indeksistä</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Poista valitut rivit indeksistä</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Käytä: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Käytä molempia, ensin: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Käytä toista puolta</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Käytä koko tiedostosta toista puolta ja lisää se indeksiin: {0}. Toisen puolen muutokset ja omat muokkauksesi jäävät pois.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>työhakemisto</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Lisää ne indeksiin ja tee commit Git-muutokset-ikkunassa.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>Indeksissä: {0}, ei indeksissä: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss.Continue" xml:space="preserve">
     <value>Jatka</value>
   </data>

@@ -39,18 +39,28 @@ namespace ICSharpCode.GitAddIn
 		[OpenDevelop.Extensibility.Contribution]
 		public static Setting<string> PathToGitSetting { get; } = Setting.String("ICSharpCode.Git.PathToGit", "Path to git (empty: find it)", "");
 
+		[OpenDevelop.Extensibility.Contribution]
+		public static Setting<int> CommitCountSetting { get; } = Setting.Integer("ICSharpCode.Git.CommitCount", "${res:AddIns.Git.SettingCommitCount}", 300, 50, 10000);
+
+		[OpenDevelop.Extensibility.Contribution]
+		public static Setting<bool> AskForTagsSetting { get; } = Setting.Boolean("ICSharpCode.Git.AskForTags", "${res:AddIns.Git.SettingAskForTags}", true);
+
 		static volatile bool automaticallyAddFiles = true;
 		static volatile bool automaticallyDeleteFiles = true;
 		static volatile string pathToGit;
+		static volatile int commitCount = 300;
+		static volatile bool askForTags = true;
 
-		/// <summary>Follows the three settings for as long as the result is not disposed; the defaults apply until the first values arrive.</summary>
+		/// <summary>Follows the settings for as long as the result is not disposed; the defaults apply until the first values arrive.</summary>
 		public static async Task<IDisposable> ObserveAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
 		{
 			var settings = extensibility.Settings();
 			IDisposable add = await settings.SubscribeAsync(AutomaticallyAddFilesSetting, cancellationToken, value => automaticallyAddFiles = value);
 			IDisposable delete = await settings.SubscribeAsync(AutomaticallyDeleteFilesSetting, cancellationToken, value => automaticallyDeleteFiles = value);
 			IDisposable path = await settings.SubscribeAsync(PathToGitSetting, cancellationToken, value => pathToGit = string.IsNullOrWhiteSpace(value) ? null : value.Trim());
-			return new Subscriptions(add, delete, path);
+			IDisposable count = await settings.SubscribeAsync(CommitCountSetting, cancellationToken, value => commitCount = value);
+			IDisposable tags = await settings.SubscribeAsync(AskForTagsSetting, cancellationToken, value => askForTags = value);
+			return new Subscriptions(add, delete, path, count, tags);
 		}
 
 		sealed class Subscriptions : IDisposable
@@ -72,5 +82,9 @@ namespace ICSharpCode.GitAddIn
 
 		/// <summary>The configured git executable, or <c>null</c> to find it.</summary>
 		public static string PathToGit => pathToGit;
+
+		public static int CommitCount => commitCount;
+
+		public static bool AskForTags => askForTags;
 	}
 }

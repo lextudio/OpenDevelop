@@ -600,6 +600,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Показать лог</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Прервать</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Прервать текущую операцию ({0})? Уже разрешённые конфликты будут потеряны.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Все ветки</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>Также во внешнем репозитории «{0}», для всех, кто им пользуется</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Исправить</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Заменить последний коммит</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Убрать незакоммиченные изменения в stash и применить их после</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Ветка {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Отслеживает {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Текущий коммит, вне веток</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Внешняя ветка {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Тег {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>До: {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Обе</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Показываемая ветка</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Отменено: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Изменено файлов: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Изменения Git</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Переключиться на неё</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Переключиться</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Переключиться на этот коммит</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Переключиться на {0}? Вы не будете ни на одной ветке; создайте ветку, чтобы сохранить новые коммиты.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Создать локальную ветку, отслеживающую {0}, и переключиться на неё.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>текущий коммит</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Применить изменения из {0}, {1}? Куда: {2}</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Коммит</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Дата коммита</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Сообщение коммита</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Создать коммит из изменений в индексе (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Коммитер</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Сравнение</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Осталось конфликтов: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Копировать хеш коммита</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Копировать имя</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Копировать путь</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Копировать заголовок коммита</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Создать ветку</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Новая ветка на {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Создать тег</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Новый тег на {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Удалить ветку «{0}» в этом репозитории?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Удалить на {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Удалить ветку «{0}» во внешнем репозитории «{1}», для всех, кто им пользуется?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Удалить тег «{0}» во внешнем репозитории «{1}», для всех, кто им пользуется? В этом репозитории тег останется.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Удалить тег «{0}» в этом репозитории?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Даже если в ней есть неслитые коммиты</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Отделённый HEAD на {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Изменений: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>В этом файле нет изменений вне индекса.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Текст этого файла не изменился.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>В индексе нет изменений этого файла.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>только целиком: текст не в UTF-8</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Отбросить изменения</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Отбросить все изменения вне индекса</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Отбросить это изменение</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Отбросить выбранные строки</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Отбросить выбранные изменения в {0}? Это действие нельзя отменить.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Новые файлы, которые будут удалены: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Отбросить изменения вне индекса? Файлы: {0}. Это действие нельзя отменить.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Извлечь из всех внешних репозиториев</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0}: изменений нет.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Найти коммиты</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Поиск по сообщению, автору, ветке, тегу или хешу (Enter: следующий, Shift+Enter: предыдущий, Esc: очистить)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>От</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>Не удалось запустить git: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>Программа git не найдена. Установите её или укажите путь к ней в Инструменты &gt; Параметры &gt; Git AddIn.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Граф</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Хеш</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Способ</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Входящие изменения</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>В этой версии OpenDevelop для git есть только команды обозревателя решений и терминала.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>индекс</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>«{0}» не является допустимым именем.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>последний коммит</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Левая</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Загрузить ещё</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>Загрузка {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>Это коммит слияния. Взять его изменения относительно:</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Остались маркеры конфликтов. Файлы: {0}. Всё равно добавить в индекс?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Слияние</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Всегда создавать коммит слияния</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Перемотка вперёд, если возможно</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Слить в текущую ветку</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>Слить {0}? Куда: {1}</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: добавить все изменения в индекс для одного общего коммита</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Указать исходный коммит в сообщении</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Новая база: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Следующее изменение (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Следующий конфликт (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Только добавить изменения в индекс, без коммита</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Среди загруженных коммитов нет совпадений с «{0}».</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Загрузите больше коммитов, чтобы искать дальше в истории.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>У этого репозитория нет внешнего репозитория.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Для {0} не известен внешний репозиторий.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} не находится в репозитории Git.</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>Нет в рабочем каталоге: {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Вне индекса ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} не является доверенной папкой, поэтому доступен только просмотр. Сделайте её доверенной в Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>ничего</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Откройте решение или файл из репозитория Git.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Текущая ветка не отслеживает внешнюю ветку, поэтому получать нечего.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Нет ветки для отправки: текущей ветки нет или в ней нет коммитов.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Открыть файл</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Родитель {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Родители</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>Выполняется: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Файлов с конфликтами: {0}. Откройте каждый и выполните слияние, затем продолжите.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Продолжите, чтобы завершить операцию, или прервите её.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Предыдущее изменение (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Предыдущий конфликт (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Получить</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Как настроено в git</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Только перемотка вперёд</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>Извлечь {0} и влить новые коммиты. Куда: {1}</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Впредь отслеживать внешнюю ветку</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>Отправить ветку «{0}», которая отслеживает {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Принудительно: заменить внешнюю ветку, если никто не изменил её с последнего извлечения</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>Отправить ветку «{0}».</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>Отправить тег «{0}».</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Отправить также теги, которых нет во внешнем репозитории: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Отправить также теги (во внешнем репозитории есть все теги этой ветки)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Отправить также теги (неизвестно, каких нет во внешнем репозитории: это узнает команда «Обновить»)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Перебазирование</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Перебазировать текущую ветку на этот коммит</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Создать коммиты заново поверх {1}? Что перебазируется: {0}. Уже отправленные коммиты получат новые хеши.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Перебазируется: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Ветки и теги</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Внешний репозиторий</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>Новое имя ветки «{0}»</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Заменить тег, если во внешнем репозитории он на другом коммите. У других останется старый, пока они не извлекут его принудительно</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Репозиторий</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Сброс</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Незакоммиченные изменения и изменения из оставленных коммитов</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Отбросить, в том числе незакоммиченные изменения (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Сохранить всё вне индекса (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Переместить на {0}, {1}? Что перемещается: {2}. Коммиты, которые не останутся ни на одной ветке, исчезнут из графа.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Сохранить всё в индексе (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Сбросить текущую ветку на этот коммит</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Пометить как разрешённый</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Сохранить файл и добавить его в индекс как разрешённый</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Создать коммит, отменяющий {0}, {1}? Куда: {2}</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Правая</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Выберите один коммит для просмотра или два для сравнения.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: при открытии репозитория запрашивать теги у внешних репозиториев, чтобы показать, какие отправлены</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: сколько коммитов загружать за раз</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Показать изменения</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Показать файл в версии {0}</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Показать в Git Workbench</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Показывать внешние ветки</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Сторона</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (файл удалён)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Добавить в индекс</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Добавить всё в индекс</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Добавить это изменение в индекс</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Добавить выбранные строки в индекс</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>в индексе</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>В индексе ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>Удалить «{0}»? Эти изменения будут потеряны.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Запись stash</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Сообщение (необязательно)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>За это время stash изменился. Обновите и повторите попытку.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Также новые файлы</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Применить и удалить</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Отложить незакоммиченные изменения.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>относительно {0}: впереди на {1}, позади на {2}</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: отделённый HEAD на {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>загружено коммитов: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>загружено коммитов: {0}, есть ещё</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: на ветке {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>соответствует {0}</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} является подмодулем. Переключите его на нужный коммит, затем добавьте в индекс.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (изменения)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (слияние)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (в индексе)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>на другом коммите в {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Сообщение (пустое: легковесный тег)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>не отправлен в {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>отправлен в {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>неизвестно, есть ли в {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>До</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Незакоммиченные изменения ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Сохранить и продолжить</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>В этих файлах есть несохранённые изменения, а git работает с файлами на диске:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Убрать из индекса</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Убрать всё из индекса</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Убрать это изменение из индекса</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Убрать выбранные строки из индекса</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Взять: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Взять обе, сначала: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Взять одну сторону</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Взять одну сторону для всего файла и добавить в индекс: {0}. Изменения другой стороны и ваши правки не войдут.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>рабочий каталог</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Добавьте их в индекс и создайте коммит в окне «Изменения Git».</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>В индексе: {0}, вне индекса: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Файл не может быть записан в текущей кодировке ${encoding} без потери данных.</value>
   </data>

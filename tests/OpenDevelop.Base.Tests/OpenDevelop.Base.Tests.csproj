@@ -81,6 +81,7 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\FrameReadback.cs" Link="Designer\FrameReadback.cs" />
     <!-- How a terminal starts cmd.exe on Windows. -->
+    <Compile Include="..\..\src\AddIns\VersionControl\GitAddIn\Src\Repositories\*.cs" Link="Git\Repositories\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\CmdCommandLine.cs" Link="Terminal\CmdCommandLine.cs" />
   </ItemGroup>
 

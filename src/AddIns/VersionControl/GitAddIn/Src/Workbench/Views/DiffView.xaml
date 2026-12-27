@@ -1,0 +1,71 @@
+<UserControl x:Class="ICSharpCode.GitAddIn.Workbench.Views.DiffView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+             xmlns:v="clr-namespace:ICSharpCode.GitAddIn.Workbench.Views"
+             Background="{DynamicResource ToolWindowBackground}" Foreground="{DynamicResource Foreground}" PreviewKeyDown="ViewKeyDown">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top">
+      <TextBlock x:Name="countText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedForeground}" />
+      <ToolBarTray IsLocked="True" Background="Transparent">
+        <ToolBar>
+          <Button x:Name="previousButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.PreviousChange}" Click="PreviousClick">
+            <Image Source="{core:GetBitmap KnownMonikers.GoToPrevious}" Style="{StaticResource Icon}" />
+          </Button>
+          <Button x:Name="nextButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.NextChange}" Click="NextClick">
+            <Image Source="{core:GetBitmap KnownMonikers.GoToNext}" Style="{StaticResource Icon}" />
+          </Button>
+          <Separator x:Name="fileSeparator" />
+          <Button x:Name="stageButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Stage}" Click="StageFileClick">
+            <Image Source="{core:GetBitmap KnownMonikers.AddNoColor}" Style="{StaticResource Icon}" />
+          </Button>
+          <Button x:Name="unstageButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Unstage}" Click="UnstageFileClick">
+            <Image Source="{core:GetBitmap KnownMonikers.RemoveNoColor}" Style="{StaticResource Icon}" />
+          </Button>
+          <Button x:Name="discardButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Discard}" Click="DiscardFileClick">
+            <Image Source="{core:GetBitmap KnownMonikers.UndoNoColor}" Style="{StaticResource Icon}" />
+          </Button>
+          <Separator />
+          <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.OpenFile}" Click="OpenFileClick">
+            <Image Source="{core:GetBitmap KnownMonikers.OpenFile}" Style="{StaticResource Icon}" />
+          </Button>
+        </ToolBar>
+      </ToolBarTray>
+    </DockPanel>
+    <v:SessionBars x:Name="bars" DockPanel.Dock="Top" />
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="60" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" MinWidth="60" />
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Header}" BorderThickness="0,1">
+        <TextBlock x:Name="oldTitle" Style="{StaticResource HeaderText}" />
+      </Border>
+      <Border Grid.Column="1" Style="{StaticResource Header}" BorderThickness="0,1" Padding="0" />
+      <Border Grid.Column="2" Style="{StaticResource Header}" BorderThickness="0,1">
+        <TextBlock x:Name="newTitle" Style="{StaticResource HeaderText}" />
+      </Border>
+      <Border x:Name="oldHost" Grid.Row="1" />
+      <!-- The buttons of each block of changes, beside it. -->
+      <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Border}" BorderThickness="1,0" MinWidth="5">
+        <Canvas x:Name="blockTools" Width="50" ClipToBounds="True" />
+      </Border>
+      <Border x:Name="newHost" Grid.Row="1" Grid.Column="2" />
+      <Border x:Name="messagePanel" Grid.Row="1" Grid.ColumnSpan="3" Background="{DynamicResource ToolWindowBackground}" Visibility="Collapsed">
+        <TextBlock x:Name="messageText" Margin="20" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedForeground}" />
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

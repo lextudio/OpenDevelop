@@ -42,6 +42,13 @@ namespace ICSharpCode.GitAddIn
 			registration?.Invalidate(fileName);
 		}
 
+		/// <summary>The status of any file of the repository may have changed.</summary>
+		public static void Refresh(string repository)
+		{
+			GitStatusService.ClearCachedStatus(repository);
+			registration?.Invalidate(null);
+		}
+
 		sealed class GitBadgeProvider : IItemBadgeProvider
 		{
 			public ItemBadge GetBadge(string path, bool isDirectory)

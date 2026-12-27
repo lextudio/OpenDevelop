@@ -18,10 +18,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.GitAddIn.Repositories;
+using ICSharpCode.GitAddIn.Workbench;
+using ICSharpCode.GitAddIn.Workbench.Views;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
 using OpenDevelop.Extensibility;
@@ -30,7 +34,10 @@ using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.GitAddIn
 {
-	/// <summary>A Git command of the Solution Explorer's context menus: runs on the node's path, after saving what it affects.</summary>
+	/// <summary>
+	/// A Git command of the Solution Explorer's context menus: runs on the node's path, after saving what it affects. With a git
+	/// that is not <see cref="Git.IsComplete"/>, the views are not there and git's own output is shown.
+	/// </summary>
 	public abstract class GitCommand : Command
 	{
 		protected static CommandConfiguration Configure(string label, string icon) => new(label) {
@@ -43,7 +50,19 @@ namespace ICSharpCode.GitAddIn
 			],
 		};
 
-		protected abstract void Run(string filename, Action callback);
+		protected abstract Task RunAsync(string filename, CancellationToken cancellationToken);
+
+		/// <summary>Whether unsaved files matter to the command, so that they are saved first.</summary>
+		protected virtual bool UsesFiles => true;
+
+		/// <summary>For <see cref="GitGuiWrapper"/>, which runs it on the main thread once git exits successfully.</summary>
+		protected static Action ForgetStatus(string filename) => () => GitStatusService.ClearCachedStatus(filename);
+
+		/// <summary>Shows the repository of the file or folder in the Git Changes window.</summary>
+		protected static Task ShowChangesAsync(string filename) => SD.MainThread.InvokeAsync(() => {
+			RepositorySession.Current.Start(filename);
+			ChangesToolWindow.Show(true);
+		});
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
@@ -56,7 +75,7 @@ namespace ICSharpCode.GitAddIn
 				return;
 			}
 			var documents = Extensibility.Documents();
-			List<string> unsavedFiles = await UnsavedFilesAsync(documents, nodeFileName, cancellationToken);
+			List<string> unsavedFiles = UsesFiles ? await UnsavedFilesAsync(documents, nodeFileName, cancellationToken) : [];
 			if (unsavedFiles.Count > 0) {
 				var saveOrCancel = new PromptOptions<bool> { Choices = { { "Save files", true }, { "Cancel", false } }, DismissedReturns = false };
 				if (!await shell.ShowPromptAsync("The version control operation would affect files with unsaved modifications.\n" +
@@ -65,8 +84,7 @@ namespace ICSharpCode.GitAddIn
 				foreach (string file in unsavedFiles)
 					await documents.SaveDocumentAsync(file, cancellationToken);
 			}
-			// The wrapper runs the callback on the IDE's main thread once git exits successfully.
-			Run(nodeFileName, () => GitStatusService.ClearCachedStatus(nodeFileName));
+			await RunAsync(nodeFileName, cancellationToken);
 		}
 
 		/// <summary>The open files under <paramref name="nodeFileName"/> with unsaved changes.</summary>
@@ -89,7 +107,13 @@ namespace ICSharpCode.GitAddIn
 	{
 		public override CommandConfiguration CommandConfiguration => Configure("Git ${res:AddIns.Subversion.Commit}...", "Svn.Commit");
 
-		protected override void Run(string filename, Action callback) => GitGuiWrapper.Commit(filename, callback);
+		protected override Task RunAsync(string filename, CancellationToken cancellationToken)
+		{
+			if (Git.IsComplete)
+				return ShowChangesAsync(filename);
+			GitGuiWrapper.Commit(filename, ForgetStatus(filename));
+			return Task.CompletedTask;
+		}
 	}
 
 	[Contribution]
@@ -97,7 +121,25 @@ namespace ICSharpCode.GitAddIn
 	{
 		public override CommandConfiguration CommandConfiguration => Configure("Git ${res:AddIns.Subversion.Diff}...", "Svn.Diff");
 
-		protected override void Run(string filename, Action callback) => GitGuiWrapper.Diff(filename, callback);
+		protected override async Task RunAsync(string filename, CancellationToken cancellationToken)
+		{
+			if (!Git.IsComplete) {
+				GitGuiWrapper.Diff(filename, ForgetStatus(filename));
+				return;
+			}
+			if (Directory.Exists(filename)) {
+				await ShowChangesAsync(filename);
+				return;
+			}
+			string message;
+			try {
+				message = await await SD.MainThread.InvokeAsync(() => RepositorySession.Current.ShowDiffAsync(filename)) ? null : Texts.L("FileUnchanged", Path.GetFileName(filename));
+			} catch (GitException ex) {
+				message = ex.Message;
+			}
+			if (message != null)
+				await Extensibility.Shell().ShowPromptAsync(message, PromptOptions.InformationConfirm with { Title = "Git" }, cancellationToken);
+		}
 	}
 
 	[Contribution]
@@ -105,6 +147,35 @@ namespace ICSharpCode.GitAddIn
 	{
 		public override CommandConfiguration CommandConfiguration => Configure("Git ${res:AddIns.Subversion.ShowLog}...", null);
 
-		protected override void Run(string filename, Action callback) => GitGuiWrapper.Log(filename, callback);
+		protected override Task RunAsync(string filename, CancellationToken cancellationToken)
+		{
+			GitGuiWrapper.Log(filename, ForgetStatus(filename));
+			return Task.CompletedTask;
+		}
+	}
+
+	/// <summary>The repository that holds the node, which may be a submodule, in the graph.</summary>
+	[Contribution]
+	public sealed class ShowInGitWorkbenchCommand : GitCommand
+	{
+		public override CommandConfiguration CommandConfiguration => Configure("${res:AddIns.Git.ShowInWorkbench}", null);
+
+		protected override bool UsesFiles => false;
+
+		protected override Task RunAsync(string filename, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => { WorkbenchViewContent.Show(filename); });
+	}
+
+	/// <summary>View &gt; Git Workbench: the repository of the open solution.</summary>
+	[Contribution]
+	public sealed class ShowGitWorkbenchCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Git Workbench") {
+			ItemId = "GitWorkbench",
+			Placements = [CommandPlacement.KnownPlacements.ViewMenu],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => { WorkbenchViewContent.Show(null); });
 	}
 }

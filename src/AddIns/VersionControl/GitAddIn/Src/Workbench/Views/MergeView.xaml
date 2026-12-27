@@ -1,0 +1,71 @@
+<UserControl x:Class="ICSharpCode.GitAddIn.Workbench.Views.MergeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+             xmlns:v="clr-namespace:ICSharpCode.GitAddIn.Workbench.Views"
+             Background="{DynamicResource ToolWindowBackground}" Foreground="{DynamicResource Foreground}" PreviewKeyDown="ViewKeyDown">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top">
+      <TextBlock x:Name="countText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedForeground}" />
+      <ToolBarTray IsLocked="True" Background="Transparent">
+        <ToolBar>
+          <Button x:Name="previousButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.PreviousConflict}" Click="PreviousClick">
+            <Image Source="{core:GetBitmap KnownMonikers.GoToPrevious}" Style="{StaticResource Icon}" />
+          </Button>
+          <Button x:Name="nextButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.NextConflict}" Click="NextClick">
+            <Image Source="{core:GetBitmap KnownMonikers.GoToNext}" Style="{StaticResource Icon}" />
+          </Button>
+          <Separator />
+          <Button x:Name="resolvedButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.ResolvedToolTip}" Click="ResolvedClick">
+            <StackPanel Orientation="Horizontal">
+              <Image Source="{core:GetBitmap KnownMonikers.Checkmark}" Style="{StaticResource Icon}" />
+              <TextBlock Text="{core:Localize AddIns.Git.Resolved}" Margin="4,0,2,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </ToolBar>
+      </ToolBarTray>
+    </DockPanel>
+    <v:SessionBars x:Name="bars" DockPanel.Dock="Top" />
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="2*" MinHeight="50" />
+        <RowDefinition Height="5" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="3*" MinHeight="70" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="60" />
+        <ColumnDefinition Width="5" />
+        <ColumnDefinition Width="*" MinWidth="60" />
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Header}" BorderThickness="0,1">
+        <TextBlock x:Name="leftTitle" Style="{StaticResource HeaderText}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      </Border>
+      <Border Grid.Column="1" Style="{StaticResource Header}" BorderThickness="0,1" Padding="0" />
+      <Border Grid.Column="2" Style="{StaticResource Header}" BorderThickness="0,1">
+        <TextBlock x:Name="rightTitle" Style="{StaticResource HeaderText}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      </Border>
+      <Border x:Name="leftHost" Grid.Row="1" />
+      <Border x:Name="rightHost" Grid.Row="1" Grid.Column="2" />
+      <GridSplitter Grid.Row="2" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Rows" Background="{DynamicResource Border}" />
+      <Border Grid.Row="3" Grid.ColumnSpan="3" Style="{StaticResource Header}">
+        <TextBlock x:Name="resultTitle" Style="{StaticResource HeaderText}" />
+      </Border>
+      <DockPanel Grid.Row="4" Grid.ColumnSpan="3">
+        <!-- The buttons of each conflict, beside it. -->
+        <Border DockPanel.Dock="Left" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+          <Canvas x:Name="conflictTools" Width="132" ClipToBounds="True" />
+        </Border>
+        <Border x:Name="resultHost" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

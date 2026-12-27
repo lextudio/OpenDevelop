@@ -19,10 +19,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.GitAddIn.Repositories;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 
@@ -120,77 +120,14 @@ namespace ICSharpCode.GitAddIn
 			}
 		}
 		
-		/// <summary>
-		/// Finds 'git.exe'
-		/// </summary>
-		public static string FindGit()
-		{
-			if (AddInOptions.PathToGit != null) {
-				if (File.Exists(AddInOptions.PathToGit))
-					return AddInOptions.PathToGit;
-				return null;
-			}
-			
-			string pathVariable = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-			string[] paths = pathVariable.Split(new[] { Path.PathSeparator }, StringSplitOptions.RemoveEmptyEntries);
-			foreach (string path in paths) {
-				try {
-					foreach (string candidate in GetGitExecutableNames()) {
-						string exe = Path.Combine(path, candidate);
-						if (File.Exists(exe))
-							return exe;
-					}
-					if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
-						string cmd = Path.Combine(path, "git.cmd");
-						if (File.Exists(cmd)) {
-							string exe = Path.Combine(path, "..\\bin\\git.exe");
-							if (File.Exists(exe))
-								return exe;
-						}
-					}
-				} catch (ArgumentException) {
-					// ignore invalid entries in PATH
-				}
-			}
-			if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
-				string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolderOption.DoNotVerify);
-				string gitExe = Path.Combine(programFiles, @"git\bin\git.exe");
-				if (File.Exists(gitExe))
-					return gitExe;
-			}
-			return null;
-		}
-		
-		static string[] GetGitExecutableNames()
-		{
-			return RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-				? new[] { "git.exe", "git.cmd", "git.bat" }
-				: new[] { "git" };
-		}
+		/// <summary>The configured git, else the first one found; null when there is none.</summary>
+		public static string FindGit() => GitExecutable.Find(AddInOptions.PathToGit);
 		
 		/// <summary>
-		/// Checks whether 'git.exe' is available at the given path.
+		/// Whether git is the user's own program. A host without processes can bring a smaller one, which has no tags, no stash
+		/// and not the output formats that the Git Workbench reads: enough for the commands of <see cref="GitGuiWrapper"/>.
 		/// </summary>
-		public static bool IsGitPath(string path)
-		{
-			foreach (string candidate in GetGitExecutableNames()) {
-				if (File.Exists(Path.Combine(path, candidate)))
-					return true;
-			}
-			return false;
-		}
-		
-		public static bool IsGitExecutable(string path)
-		{
-			if (string.IsNullOrEmpty(path) || !File.Exists(path))
-				return false;
-			string fileName = Path.GetFileName(path);
-			foreach (string candidate in GetGitExecutableNames()) {
-				if (string.Equals(fileName, candidate, RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-					return true;
-			}
-			return false;
-		}
+		public static bool IsComplete => ChildProcessStarter.Current is ChildProcessStarter;
 		
 		/*
 		/// <summary>

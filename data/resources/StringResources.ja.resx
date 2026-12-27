@@ -3170,6 +3170,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>ログを表示</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>中止</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>進行中の操作 ({0}) を中止しますか? これまでに解決した競合は失われます。</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>すべてのブランチ</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>リモート "{0}" からも削除する (すべての利用者に影響します)</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>修正</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>直前のコミットを置き換えます</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>コミットされていない変更をスタッシュし、完了後に適用する</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>ブランチ {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>{0} を追跡</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>チェックアウト中 (ブランチなし)</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>リモート ブランチ {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>タグ {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>{0} の前</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>両方</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>表示するブランチ</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>キャンセルしました: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>変更されたファイル: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Git 変更</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>作成後にチェックアウトする</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>チェックアウト</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>このコミットをチェックアウト</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>{0} をチェックアウトしますか? どのブランチ上でもない状態になります。新しいコミットを残すには、ブランチを作成してください。</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>{0} を追跡するローカル ブランチを作成し、チェックアウトします。</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>チェックアウト中のコミット</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>チェリーピック</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>{0} ({1}) の変更を {2} に適用しますか?</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>コミット</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>コミット日</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>コミット メッセージ</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>ステージ済みの変更をコミット (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>コミッター</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>残りの競合: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>続行</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>コミット ハッシュをコピー</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>名前をコピー</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>パスをコピー</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>コミットの件名をコピー</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>ブランチの作成</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>{0} ({1}) に新しいブランチを作成します</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>タグの作成</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>{0} ({1}) に新しいタグを作成します</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>このリポジトリのブランチ "{0}" を削除しますか?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>{0} から削除</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>リモート "{1}" のブランチ "{0}" を削除しますか? すべての利用者に影響します。</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>リモート "{1}" のタグ "{0}" を削除しますか? すべての利用者に影響します。このリポジトリのタグは残ります。</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>このリポジトリのタグ "{0}" を削除しますか?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>マージされていないコミットがあっても削除する</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>{0} でデタッチ状態</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>変更: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>このファイルにステージされていない変更はありません。</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>このファイルのテキストに変更はありません。</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>このファイルにステージ済みの変更はありません。</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>ファイル全体でのみ操作可能: UTF-8 テキストではありません</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>変更を破棄</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>ステージされていない変更をすべて破棄</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>この変更を破棄</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>選択した行を破棄</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>{0} の選択した変更を破棄しますか? この操作は元に戻せません。</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>削除される新しいファイル: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>{0} のステージされていない変更を破棄しますか? この操作は元に戻せません。</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>すべてのリモートからフェッチ</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0} に変更はありません。</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>コミットを検索</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>メッセージ、作成者、ブランチ、タグ、ハッシュを検索 (Enter: 次へ、Shift+Enter: 前へ、Esc: クリア)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>比較元</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>git を起動できませんでした: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>git が見つかりません。インストールするか、ツール &gt; オプション &gt; Git AddIn でパスを設定してください。</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>グラフ</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>ハッシュ</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>方法</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>取り込む変更</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>このバージョンの OpenDevelop の git で使えるのは、ソリューション エクスプローラーとターミナルのコマンドだけです。</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>インデックス</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>"{0}" は有効な名前ではありません。</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>直前のコミット</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>さらに読み込む</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>{0} を読み込んでいます…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>これはマージ コミットです。変更を取り出す際の比較対象</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>{0} に競合マーカーが残っています。それでもステージしますか?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>マージ</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>常にマージ コミットを作成</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>可能な場合は早送り</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>現在のブランチにマージ</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>{0} を {1} にマージしますか?</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>スカッシュ: すべての変更をステージし、1 つのコミットにまとめる</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>メッセージに元のコミットを記載する</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>新しいベース: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>次の変更 (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>次の競合 (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>変更をステージするだけでコミットしない</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>読み込み済みのコミットに "{0}" と一致するものはありません。</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>さらに前を検索するには、コミットを追加で読み込んでください。</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>このリポジトリにはリモートがありません。</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>{0} に対応するリモートが見つかりません。</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} は Git リポジトリ内にありません。</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>{0} は作業ツリーにありません。</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>未ステージ ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} は信頼済みフォルダーではないため、閲覧のみ可能です。信頼するには [ツール] &gt; [ワークスペースの信頼] を使用してください。</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Git リポジトリ内のソリューションまたはファイルを開いてください。</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>チェックアウト中のブランチはリモート ブランチを追跡していないため、プルするものがありません。</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>プッシュするブランチがありません。ブランチがチェックアウトされていないか、コミットがありません。</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>親 {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>親</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>進行中: {0}。</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>競合のあるファイル: {0}。それぞれを開いてマージしてから続行してください。</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>続行して完了するか、中止してください。</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>前の変更 (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>前の競合 (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>プル</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>git の設定に従う</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>早送りのみ</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>{0} をフェッチし、そのコミットを {1} に取り込みます。</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>プッシュ</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>今後このリモート ブランチを追跡する</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>{1} を追跡しているブランチ "{0}" をプッシュします。</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>強制: リモート ブランチを置き換える (前回のフェッチ以降に他の人が変更した場合を除く)</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>ブランチ "{0}" をプッシュします。</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>タグ "{0}" をプッシュします。</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>リモートにないタグもプッシュする: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>タグもプッシュする (このブランチのタグはすべてリモートにあります)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>タグもプッシュする (リモートにないタグは不明です。[更新] で問い合わせます)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>リベース</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>現在のブランチをここにリベース</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>{0} のコミットを {1} の上に作り直しますか? プッシュ済みのコミットには新しいハッシュが付きます。</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>リベース対象: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>ブランチとタグ</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>リモート</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>名前の変更</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>ブランチ "{0}" の新しい名前</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>リモートのタグが別のコミットを指している場合は置き換える。他の利用者の手元では、強制的にフェッチするまで古いタグが残ります</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>リポジトリ</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>コミットされていない変更と、取り残されるコミットの変更</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>コミットされていない変更も含めて破棄する (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>すべて残し、ステージしない (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>{2} を {0} ({1}) に移動しますか? その結果どのブランチにも属さなくなったコミットは、グラフに表示されなくなります。</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>すべて残し、ステージする (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>現在のブランチをこのコミットにリセット</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>解決済みにする</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>ファイルを保存し、解決済みとしてステージします</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>リバート</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>{0} ({1}) を打ち消すコミットを {2} に作成しますか?</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>コミットを 1 つ選択すると内容を表示し、2 つ選択すると比較します。</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: リポジトリを開いたときにリモートへタグを問い合わせ、プッシュ済みのタグがわかるようにする</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: 一度に読み込むコミット数</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>変更を表示</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>{0} 時点のファイルを表示</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Git Workbench で表示</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>リモート ブランチを表示</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>採用する側</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (ファイルは削除されています)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>ステージ</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>すべてステージ</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>この変更をステージ</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>選択した行をステージ</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>ステージ済み</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>ステージ済み ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>スタッシュ</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>"{0}" を削除しますか? 含まれる変更は失われます。</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>スタッシュ エントリ</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>メッセージ (省略可)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>その間にスタッシュが変更されました。更新してからやり直してください。</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>新しいファイルも含める</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>適用して削除</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>コミットされていない変更をスタッシュに退避します。</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>{0} との比較: {1} 先行、{2} 遅れ</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: {1} でデタッチ状態</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>読み込み済みのコミット: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>読み込み済みのコミット: {0} (続きあり)</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: {1} 上</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>{0} と同期済み</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} はサブモジュールです。サブモジュール内で目的のコミットをチェックアウトしてから、ステージしてください。</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (変更)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (マージ)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (ステージ済み)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>{0} では別のコミットを指しています</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>メッセージ (空の場合は軽量タグ)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>{0} に未プッシュ</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>{0} にプッシュ済み</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>{0} にあるかどうか不明</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>比較先</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>コミットされていない変更 ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>保存して続行</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>次のファイルには保存されていない変更があります。git はディスク上のファイルを使用します:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>ステージ解除</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>すべてステージ解除</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>この変更をステージ解除</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>選択した行をステージ解除</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>{0} を採用</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>両方を採用 ({0} が先)</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>片方を採用</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>ファイル全体で片方の内容を採用し、ステージします: {0}。もう片方の変更と、自分で編集した内容は残りません。</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>作業ツリー</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>[Git 変更] ウィンドウでステージしてコミットできます。</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>ステージ済み: {0}、未ステージ: {1}</value>
+  </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss.Continue" xml:space="preserve">
     <value>続行</value>
   </data>

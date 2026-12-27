@@ -264,6 +264,642 @@
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
     <value>Pokaż Log</value>
   </data>
+  <data name="AddIns.Git.Abort" xml:space="preserve">
+    <value>Przerwij</value>
+  </data>
+  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
+    <value>Przerwać trwającą operację ({0})? Rozwiązane dotąd konflikty zostaną utracone.</value>
+  </data>
+  <data name="AddIns.Git.AllBranches" xml:space="preserve">
+    <value>Wszystkie gałęzie</value>
+  </data>
+  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
+    <value>Także w zdalnym repozytorium „{0}”, dla wszystkich, którzy go używają</value>
+  </data>
+  <data name="AddIns.Git.Amend" xml:space="preserve">
+    <value>Popraw</value>
+  </data>
+  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
+    <value>Zastąp ostatni commit</value>
+  </data>
+  <data name="AddIns.Git.Author" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="AddIns.Git.AutoStash" xml:space="preserve">
+    <value>Odłóż niezatwierdzone zmiany do stasha i zastosuj je potem</value>
+  </data>
+  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
+    <value>Gałąź {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
+    <value>Śledzi {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
+    <value>Bieżący commit, poza gałęziami</value>
+  </data>
+  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
+    <value>Zdalna gałąź {0}</value>
+  </data>
+  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
+    <value>Tag {0}</value>
+  </data>
+  <data name="AddIns.Git.Before" xml:space="preserve">
+    <value>Przed: {0}</value>
+  </data>
+  <data name="AddIns.Git.Both" xml:space="preserve">
+    <value>Obie</value>
+  </data>
+  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
+    <value>Pokazywana gałąź</value>
+  </data>
+  <data name="AddIns.Git.Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="AddIns.Git.Cancelled" xml:space="preserve">
+    <value>Anulowano: {0}</value>
+  </data>
+  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
+    <value>Zmienione pliki: {0}</value>
+  </data>
+  <data name="AddIns.Git.Changes" xml:space="preserve">
+    <value>Zmiany Git</value>
+  </data>
+  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
+    <value>Przełącz na nią</value>
+  </data>
+  <data name="AddIns.Git.CheckOut" xml:space="preserve">
+    <value>Przełącz</value>
+  </data>
+  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
+    <value>Przełącz na ten commit</value>
+  </data>
+  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
+    <value>Przełączyć na {0}? Nie będziesz wtedy na żadnej gałęzi; utwórz ją, aby zachować nowe commity.</value>
+  </data>
+  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
+    <value>Utwórz lokalną gałąź śledzącą {0} i przełącz na nią.</value>
+  </data>
+  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
+    <value>bieżący commit</value>
+  </data>
+  <data name="AddIns.Git.CherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
+    <value>Zastosować zmiany z {0}, {1}? Cel: {2}</value>
+  </data>
+  <data name="AddIns.Git.Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="AddIns.Git.CommitDate" xml:space="preserve">
+    <value>Data commita</value>
+  </data>
+  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
+    <value>Opis commita</value>
+  </data>
+  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
+    <value>Utwórz commit ze zmian w indeksie (Ctrl+Enter)</value>
+  </data>
+  <data name="AddIns.Git.Committer" xml:space="preserve">
+    <value>Zatwierdzający</value>
+  </data>
+  <data name="AddIns.Git.Comparison" xml:space="preserve">
+    <value>Porównanie</value>
+  </data>
+  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
+    <value>Pozostałe konflikty: {0}</value>
+  </data>
+  <data name="AddIns.Git.Continue" xml:space="preserve">
+    <value>Kontynuuj</value>
+  </data>
+  <data name="AddIns.Git.Copy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="AddIns.Git.CopyHash" xml:space="preserve">
+    <value>Kopiuj hash commita</value>
+  </data>
+  <data name="AddIns.Git.CopyName" xml:space="preserve">
+    <value>Kopiuj nazwę</value>
+  </data>
+  <data name="AddIns.Git.CopyPath" xml:space="preserve">
+    <value>Kopiuj ścieżkę</value>
+  </data>
+  <data name="AddIns.Git.CopySubject" xml:space="preserve">
+    <value>Kopiuj temat commita</value>
+  </data>
+  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
+    <value>Utwórz gałąź</value>
+  </data>
+  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
+    <value>Nowa gałąź na {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.CreateTag" xml:space="preserve">
+    <value>Utwórz tag</value>
+  </data>
+  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
+    <value>Nowy tag na {0}, {1}</value>
+  </data>
+  <data name="AddIns.Git.Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="AddIns.Git.Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
+    <value>Usunąć gałąź „{0}” w tym repozytorium?</value>
+  </data>
+  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
+    <value>Usuń na {0}</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
+    <value>Usunąć gałąź „{0}” w zdalnym repozytorium „{1}”, dla wszystkich, którzy go używają?</value>
+  </data>
+  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
+    <value>Usunąć tag „{0}” w zdalnym repozytorium „{1}”, dla wszystkich, którzy go używają? W tym repozytorium tag pozostanie.</value>
+  </data>
+  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
+    <value>Usunąć tag „{0}” w tym repozytorium?</value>
+  </data>
+  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
+    <value>Także wtedy, gdy ma niescalone commity</value>
+  </data>
+  <data name="AddIns.Git.Description" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
+    <value>Odłączony HEAD na {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffCount" xml:space="preserve">
+    <value>Zmiany: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
+    <value>Ten plik nie ma zmian poza indeksem.</value>
+  </data>
+  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
+    <value>Tekst tego pliku się nie zmienił.</value>
+  </data>
+  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
+    <value>W indeksie nie ma zmian tego pliku.</value>
+  </data>
+  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
+    <value>tylko w całości: tekst nie jest w UTF-8</value>
+  </data>
+  <data name="AddIns.Git.Discard" xml:space="preserve">
+    <value>Odrzuć zmiany</value>
+  </data>
+  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
+    <value>Odrzuć wszystkie zmiany spoza indeksu</value>
+  </data>
+  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
+    <value>Odrzuć tę zmianę</value>
+  </data>
+  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
+    <value>Odrzuć zaznaczone wiersze</value>
+  </data>
+  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
+    <value>Odrzucić wybrane zmiany w {0}? Tej operacji nie można cofnąć.</value>
+  </data>
+  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
+    <value>Nowe pliki, które zostaną usunięte: {0}</value>
+  </data>
+  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
+    <value>Odrzucić zmiany spoza indeksu? Pliki: {0}. Tej operacji nie można cofnąć.</value>
+  </data>
+  <data name="AddIns.Git.Dismiss" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="AddIns.Git.Fetch" xml:space="preserve">
+    <value>Pobierz ze wszystkich zdalnych repozytoriów</value>
+  </data>
+  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
+    <value>{0} nie ma zmian.</value>
+  </data>
+  <data name="AddIns.Git.FindHint" xml:space="preserve">
+    <value>Szukaj commitów</value>
+  </data>
+  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
+    <value>Szukaj opisu, autora, gałęzi, tagu lub hasha (Enter: następny, Shift+Enter: poprzedni, Esc: wyczyść)</value>
+  </data>
+  <data name="AddIns.Git.From" xml:space="preserve">
+    <value>Od</value>
+  </data>
+  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
+    <value>Nie udało się uruchomić gita: {0}</value>
+  </data>
+  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
+    <value>Nie znaleziono gita. Zainstaluj go lub ustaw jego ścieżkę w Narzędzia &gt; Opcje &gt; Git AddIn.</value>
+  </data>
+  <data name="AddIns.Git.Graph" xml:space="preserve">
+    <value>Graf</value>
+  </data>
+  <data name="AddIns.Git.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="AddIns.Git.How" xml:space="preserve">
+    <value>Sposób</value>
+  </data>
+  <data name="AddIns.Git.Incoming" xml:space="preserve">
+    <value>Zmiany przychodzące</value>
+  </data>
+  <data name="AddIns.Git.Incomplete" xml:space="preserve">
+    <value>Git w tej wersji OpenDevelop ma tylko polecenia Eksploratora rozwiązań i terminala.</value>
+  </data>
+  <data name="AddIns.Git.Index" xml:space="preserve">
+    <value>indeks</value>
+  </data>
+  <data name="AddIns.Git.InvalidName" xml:space="preserve">
+    <value>„{0}” nie jest prawidłową nazwą.</value>
+  </data>
+  <data name="AddIns.Git.LastCommit" xml:space="preserve">
+    <value>ostatni commit</value>
+  </data>
+  <data name="AddIns.Git.Left" xml:space="preserve">
+    <value>Lewa</value>
+  </data>
+  <data name="AddIns.Git.LoadMore" xml:space="preserve">
+    <value>Wczytaj więcej</value>
+  </data>
+  <data name="AddIns.Git.Loading" xml:space="preserve">
+    <value>Wczytywanie {0}…</value>
+  </data>
+  <data name="AddIns.Git.Mainline" xml:space="preserve">
+    <value>To jest commit scalający. Weź jego zmiany w porównaniu z:</value>
+  </data>
+  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
+    <value>Wciąż są znaczniki konfliktów w: {0}. Dodać do indeksu mimo to?</value>
+  </data>
+  <data name="AddIns.Git.Merge" xml:space="preserve">
+    <value>Scalanie</value>
+  </data>
+  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
+    <value>Zawsze twórz commit scalający</value>
+  </data>
+  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
+    <value>Fast-forward, jeśli to możliwe</value>
+  </data>
+  <data name="AddIns.Git.MergeInto" xml:space="preserve">
+    <value>Scal z bieżącą gałęzią</value>
+  </data>
+  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
+    <value>Scalić {0}? Cel: {1}</value>
+  </data>
+  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
+    <value>Squash: dodaj wszystkie zmiany do indeksu, na jeden wspólny commit</value>
+  </data>
+  <data name="AddIns.Git.Name" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
+    <value>Podaj w opisie pierwotny commit</value>
+  </data>
+  <data name="AddIns.Git.NewBase" xml:space="preserve">
+    <value>Nowa baza: {0}</value>
+  </data>
+  <data name="AddIns.Git.NextChange" xml:space="preserve">
+    <value>Następna zmiana (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NextConflict" xml:space="preserve">
+    <value>Następny konflikt (Alt+Down)</value>
+  </data>
+  <data name="AddIns.Git.NoCommit" xml:space="preserve">
+    <value>Tylko dodaj zmiany do indeksu, bez commita</value>
+  </data>
+  <data name="AddIns.Git.NoMatch" xml:space="preserve">
+    <value>Żaden wczytany commit nie pasuje do „{0}”.</value>
+  </data>
+  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
+    <value>Wczytaj więcej commitów, aby szukać dalej wstecz.</value>
+  </data>
+  <data name="AddIns.Git.NoRemote" xml:space="preserve">
+    <value>To repozytorium nie ma zdalnego repozytorium.</value>
+  </data>
+  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
+    <value>Brak znanego zdalnego repozytorium dla {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
+    <value>{0} nie znajduje się w repozytorium Git.</value>
+  </data>
+  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
+    <value>Nie ma w drzewie roboczym: {0}.</value>
+  </data>
+  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
+    <value>Poza indeksem ({0})</value>
+  </data>
+  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
+    <value>{0} nie jest zaufanym folderem, więc można go tylko przeglądać. Oznacz go jako zaufany w Narzędzia &gt; Zaufanie obszaru roboczego.</value>
+  </data>
+  <data name="AddIns.Git.Nothing" xml:space="preserve">
+    <value>nic</value>
+  </data>
+  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
+    <value>Otwórz rozwiązanie lub plik z repozytorium Git.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
+    <value>Bieżąca gałąź nie śledzi żadnej zdalnej gałęzi, więc nie ma czego ściągnąć.</value>
+  </data>
+  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
+    <value>Nie ma gałęzi do wypchnięcia: żadna nie jest bieżąca albo bieżąca nie ma commitów.</value>
+  </data>
+  <data name="AddIns.Git.OpenFile" xml:space="preserve">
+    <value>Otwórz plik</value>
+  </data>
+  <data name="AddIns.Git.Parent" xml:space="preserve">
+    <value>Rodzic {0}: {1}</value>
+  </data>
+  <data name="AddIns.Git.Parents" xml:space="preserve">
+    <value>Rodzice</value>
+  </data>
+  <data name="AddIns.Git.Pending" xml:space="preserve">
+    <value>W toku: {0}.</value>
+  </data>
+  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
+    <value>Pliki z konfliktami: {0}. Otwórz każdy i scal go, a potem kontynuuj.</value>
+  </data>
+  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
+    <value>Kontynuuj, aby zakończyć, albo przerwij.</value>
+  </data>
+  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
+    <value>Poprzednia zmiana (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
+    <value>Poprzedni konflikt (Alt+Up)</value>
+  </data>
+  <data name="AddIns.Git.Pull" xml:space="preserve">
+    <value>Ściągnij</value>
+  </data>
+  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
+    <value>Zgodnie z konfiguracją gita</value>
+  </data>
+  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
+    <value>Tylko fast-forward</value>
+  </data>
+  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
+    <value>Pobierz {0} i dołącz nowe commity. Cel: {1}</value>
+  </data>
+  <data name="AddIns.Git.Push" xml:space="preserve">
+    <value>Wypchnij</value>
+  </data>
+  <data name="AddIns.Git.PushFollow" xml:space="preserve">
+    <value>Od teraz śledź zdalną gałąź</value>
+  </data>
+  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
+    <value>Wypchnij gałąź „{0}”, która śledzi {1}.</value>
+  </data>
+  <data name="AddIns.Git.PushForce" xml:space="preserve">
+    <value>Wymuś: zastąp zdalną gałąź, chyba że ktoś zmienił ją od ostatniego pobrania</value>
+  </data>
+  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
+    <value>Wypchnij gałąź „{0}”.</value>
+  </data>
+  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
+    <value>Wypchnij tag „{0}”.</value>
+  </data>
+  <data name="AddIns.Git.PushTags" xml:space="preserve">
+    <value>Wypchnij też tagi, których brakuje w zdalnym repozytorium: {0}</value>
+  </data>
+  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
+    <value>Wypchnij też tagi (zdalne repozytorium ma wszystkie z tej gałęzi)</value>
+  </data>
+  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
+    <value>Wypchnij też tagi (nie wiadomo, których brakuje w zdalnym repozytorium: sprawdzi to Odśwież)</value>
+  </data>
+  <data name="AddIns.Git.Rebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
+    <value>Rebase bieżącej gałęzi na ten commit</value>
+  </data>
+  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
+    <value>Utworzyć commity od nowa na szczycie {1}? Przenoszone: {0}. Commity, które już wypchnięto, dostaną nowe hashe.</value>
+  </data>
+  <data name="AddIns.Git.Rebased" xml:space="preserve">
+    <value>Przenoszone: {0}</value>
+  </data>
+  <data name="AddIns.Git.Refresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="AddIns.Git.Refs" xml:space="preserve">
+    <value>Gałęzie i tagi</value>
+  </data>
+  <data name="AddIns.Git.Remote" xml:space="preserve">
+    <value>Zdalne repozytorium</value>
+  </data>
+  <data name="AddIns.Git.Rename" xml:space="preserve">
+    <value>Zmień nazwę</value>
+  </data>
+  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
+    <value>Nowa nazwa gałęzi „{0}”</value>
+  </data>
+  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
+    <value>Zastąp tag, jeśli w zdalnym repozytorium jest na innym commicie. Inni zachowają stary, dopóki nie pobiorą go z wymuszeniem</value>
+  </data>
+  <data name="AddIns.Git.Repository" xml:space="preserve">
+    <value>Repozytorium</value>
+  </data>
+  <data name="AddIns.Git.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
+    <value>Niezatwierdzone zmiany i zmiany z porzuconych commitów</value>
+  </data>
+  <data name="AddIns.Git.ResetHard" xml:space="preserve">
+    <value>Odrzuć, także niezatwierdzone zmiany (hard)</value>
+  </data>
+  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
+    <value>Zachowaj wszystko poza indeksem (mixed)</value>
+  </data>
+  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
+    <value>Przenieść na {0}, {1}? Przenoszone: {2}. Commity, które nie będą już na żadnej gałęzi, znikną z grafu.</value>
+  </data>
+  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
+    <value>Zachowaj wszystko w indeksie (soft)</value>
+  </data>
+  <data name="AddIns.Git.ResetTo" xml:space="preserve">
+    <value>Reset bieżącej gałęzi do tego commita</value>
+  </data>
+  <data name="AddIns.Git.Resolved" xml:space="preserve">
+    <value>Oznacz jako rozwiązany</value>
+  </data>
+  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
+    <value>Zapisz plik i dodaj go do indeksu jako rozwiązany</value>
+  </data>
+  <data name="AddIns.Git.Result" xml:space="preserve">
+    <value>Wynik</value>
+  </data>
+  <data name="AddIns.Git.Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
+    <value>Utworzyć commit, który cofa {0}, {1}? Cel: {2}</value>
+  </data>
+  <data name="AddIns.Git.Right" xml:space="preserve">
+    <value>Prawa</value>
+  </data>
+  <data name="AddIns.Git.SelectHint" xml:space="preserve">
+    <value>Zaznacz jeden commit, aby go zobaczyć, lub dwa, aby je porównać.</value>
+  </data>
+  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
+    <value>Git Workbench: przy otwieraniu repozytorium pytaj zdalne repozytoria o tagi, aby pokazać, które są wypchnięte</value>
+  </data>
+  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
+    <value>Git Workbench: liczba commitów wczytywanych naraz</value>
+  </data>
+  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
+    <value>Pokaż zmiany</value>
+  </data>
+  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
+    <value>Pokaż plik w wersji {0}</value>
+  </data>
+  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
+    <value>Pokaż w Git Workbench</value>
+  </data>
+  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
+    <value>Pokaż zdalne gałęzie</value>
+  </data>
+  <data name="AddIns.Git.Side" xml:space="preserve">
+    <value>Strona</value>
+  </data>
+  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
+    <value>{0} (plik jest usunięty)</value>
+  </data>
+  <data name="AddIns.Git.Stage" xml:space="preserve">
+    <value>Dodaj do indeksu</value>
+  </data>
+  <data name="AddIns.Git.StageAll" xml:space="preserve">
+    <value>Dodaj wszystko do indeksu</value>
+  </data>
+  <data name="AddIns.Git.StageBlock" xml:space="preserve">
+    <value>Dodaj tę zmianę do indeksu</value>
+  </data>
+  <data name="AddIns.Git.StageLines" xml:space="preserve">
+    <value>Dodaj zaznaczone wiersze do indeksu</value>
+  </data>
+  <data name="AddIns.Git.Staged" xml:space="preserve">
+    <value>w indeksie</value>
+  </data>
+  <data name="AddIns.Git.StagedCount" xml:space="preserve">
+    <value>W indeksie ({0})</value>
+  </data>
+  <data name="AddIns.Git.Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="AddIns.Git.StashApply" xml:space="preserve">
+    <value>Zastosuj</value>
+  </data>
+  <data name="AddIns.Git.StashDrop" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
+    <value>Usunąć „{0}”? Zawarte tam zmiany zostaną utracone.</value>
+  </data>
+  <data name="AddIns.Git.StashEntry" xml:space="preserve">
+    <value>Wpis stasha</value>
+  </data>
+  <data name="AddIns.Git.StashMessage" xml:space="preserve">
+    <value>Opis (opcjonalny)</value>
+  </data>
+  <data name="AddIns.Git.StashMoved" xml:space="preserve">
+    <value>Stash zmienił się w międzyczasie. Odśwież i spróbuj ponownie.</value>
+  </data>
+  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
+    <value>Także nowe pliki</value>
+  </data>
+  <data name="AddIns.Git.StashPop" xml:space="preserve">
+    <value>Zastosuj i usuń</value>
+  </data>
+  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
+    <value>Odłóż niezatwierdzone zmiany na bok.</value>
+  </data>
+  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
+    <value>względem {0}: {1} do przodu, {2} do tyłu</value>
+  </data>
+  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
+    <value>{0}: odłączony HEAD na {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
+    <value>wczytane commity: {0}</value>
+  </data>
+  <data name="AddIns.Git.StatusMore" xml:space="preserve">
+    <value>wczytane commity: {0}, jest ich więcej</value>
+  </data>
+  <data name="AddIns.Git.StatusOn" xml:space="preserve">
+    <value>{0}: na gałęzi {1}</value>
+  </data>
+  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
+    <value>zgodna z {0}</value>
+  </data>
+  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
+    <value>{0} to podmoduł. Przełącz go na właściwy commit, a potem dodaj do indeksu.</value>
+  </data>
+  <data name="AddIns.Git.TabChanges" xml:space="preserve">
+    <value>{0} (zmiany)</value>
+  </data>
+  <data name="AddIns.Git.TabMerge" xml:space="preserve">
+    <value>{0} (scalanie)</value>
+  </data>
+  <data name="AddIns.Git.TabStaged" xml:space="preserve">
+    <value>{0} (w indeksie)</value>
+  </data>
+  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
+    <value>na innym commicie w {0}</value>
+  </data>
+  <data name="AddIns.Git.TagMessage" xml:space="preserve">
+    <value>Opis (pusty: tag lekki)</value>
+  </data>
+  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
+    <value>niewypchnięty do {0}</value>
+  </data>
+  <data name="AddIns.Git.TagPushed" xml:space="preserve">
+    <value>wypchnięty do {0}</value>
+  </data>
+  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
+    <value>nie wiadomo, czy jest w {0}</value>
+  </data>
+  <data name="AddIns.Git.To" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
+    <value>Niezatwierdzone zmiany ({0})</value>
+  </data>
+  <data name="AddIns.Git.Unsaved" xml:space="preserve">
+    <value>Zapisz i kontynuuj</value>
+  </data>
+  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
+    <value>Te pliki mają niezapisane zmiany, a git pracuje na plikach z dysku:</value>
+  </data>
+  <data name="AddIns.Git.Unstage" xml:space="preserve">
+    <value>Usuń z indeksu</value>
+  </data>
+  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
+    <value>Usuń wszystko z indeksu</value>
+  </data>
+  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
+    <value>Usuń tę zmianę z indeksu</value>
+  </data>
+  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
+    <value>Usuń zaznaczone wiersze z indeksu</value>
+  </data>
+  <data name="AddIns.Git.Use" xml:space="preserve">
+    <value>Użyj: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseBoth" xml:space="preserve">
+    <value>Użyj obu, najpierw: {0}</value>
+  </data>
+  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
+    <value>Użyj jednej strony</value>
+  </data>
+  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
+    <value>Weź jedną stronę dla całego pliku i dodaj do indeksu: {0}. Zmiany drugiej strony i własne poprawki zostaną pominięte.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
+    <value>drzewo robocze</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
+    <value>Dodaj je do indeksu i utwórz commit w oknie Zmiany Git.</value>
+  </data>
+  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
+    <value>W indeksie: {0}, poza indeksem: {1}</value>
+  </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
     <value>Projekt jest skonfigurowany jako dll i nie jest określone polecenie uruchamiające. Możesz określić polecenie uruchamiające w opcjach projektu.</value>
   </data>
