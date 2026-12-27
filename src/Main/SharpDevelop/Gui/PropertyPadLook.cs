@@ -23,7 +23,7 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// The one look of the Properties pad, for the rows of every designer and for the editors of whole categories: a row is 24 pixels
 /// high, its boxes 20, and the names, the values and the marks of set values stand in the same three columns.
 /// </summary>
-static class PropertyPadLook
+public static class PropertyPadLook
 {
 	public const double RowHeight = 24, CellHeight = 20;
 
@@ -71,12 +71,14 @@ static class PropertyPadLook
 	}
 
 	/// <summary>A gradient or a reference to a resource has no text to type, so its row is read-only, and for the grid such a row has no value of its own.</summary>
-	static void MarkWhatAnEditorSet(PropertyItem item)
+	public static void MarkWhatAnEditorSet(PropertyItem item)
 	{
 		if (item.PropertyDescriptor is not { IsReadOnly: true } property || !property.CanResetValue(item.Instance)) return;
 		item.IsDefaultValue = false;
-		if (item.CommandBindings.Count == 0)
-			item.CommandBindings.Add(new CommandBinding(PropertyItemCommands.ResetValue, (_, _) => property.ResetValue(item.Instance), (_, e) => e.CanExecute = true));
+		// The grid gives each row a command of its own, which refuses a read-only one.
+		foreach (var refusing in item.CommandBindings.Cast<CommandBinding>().Where(binding => binding.Command == PropertyItemCommands.ResetValue).ToArray())
+			item.CommandBindings.Remove(refusing);
+		item.CommandBindings.Add(new CommandBinding(PropertyItemCommands.ResetValue, (_, _) => property.ResetValue(item.Instance), (_, e) => e.CanExecute = true));
 	}
 
 	/// <summary>The headers of the categories, for the items control of a grid whose template is applied.</summary>

@@ -28,12 +28,17 @@ sealed class PropertyPadKeys
 	string typing = "";
 	(Func<DependencyObject?> Find, TextBox Old, DateTime Until, bool Again)? resume;
 
-	PropertyPadKeys(PropertyGrid grid) => this.grid = grid;
+	PropertyPadKeys(PropertyGrid grid)
+	{
+		this.grid = grid;
+		place = new ScrollPlace(grid, () => grid.Template?.FindName("PART_PropertyItemsControl", grid) is ItemsControl rows ? Descendants<ScrollViewer>(rows).FirstOrDefault() : null);
+	}
 
 	public static PropertyPadKeys Attach(PropertyGrid grid)
 	{
 		var keys = new PropertyPadKeys(grid);
 		grid.GotKeyboardFocus += (_, e) => {
+			keys.worksInGrid = true;
 			keys.box = e.NewFocus as TextBox;
 			keys.before = keys.typing = keys.box?.Text ?? "";
 		};
@@ -41,6 +46,19 @@ sealed class PropertyPadKeys
 			if (e.OriginalSource is TextBox { IsKeyboardFocused: true } changed && changed == keys.box) keys.typing = changed.Text;
 		}), handledEventsToo: true);
 		grid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(keys.OnKeyDown), handledEventsToo: true);
+		grid.PreviewMouseWheel += (_, _) => keys.place.Release();
+		grid.PreviewKeyDown += (_, e) => {
+			keys.worksInGrid = true;
+			// These go to another row, which is scrolled into view.
+			if (e.Key is Key.Tab or Key.Up or Key.Down or Key.PageUp or Key.PageDown) keys.place.Release();
+		};
+		// A click tells where the user works: a design surface need not take the keyboard focus from the grid.
+		EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) => {
+			// A dialog that a row has opened belongs to the work in the grid.
+			if (System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
+			keys.worksInGrid = e.OriginalSource is Visual clicked && grid.IsAncestorOf(clicked);
+			if (keys.worksInGrid && Ancestor<ScrollBar>(e.OriginalSource as DependencyObject) != null) keys.place.Release();
+		}), handledEventsToo: true);
 		// The next step can come before the designer has answered the first one, and each answer builds the rows anew.
 		grid.AddHandler(LengthBox.SteppedEvent, new RoutedEventHandler((_, _) => { if (Keyboard.FocusedElement is TextBox stepped) keys.GoOnIn(stepped, again: true); }));
 		grid.AddHandler(LengthBox.RefusedEvent, new RoutedEventHandler((_, e) => { if (e is ValueRefusedEventArgs refused) PropertyPadRefusal.Value(refused.Text, refused.Property, refused.Reason); }));
@@ -48,29 +66,24 @@ sealed class PropertyPadKeys
 	}
 
 	bool worksInGrid;
-	double? place;
+	readonly ScrollPlace place;
 
 	/// <summary>Shows an object in the grid, which scrolls to its top then. While the user works in the grid, it is the answer to an edit
 	/// made there, and the rows stay where they are.</summary>
 	public void Show(Action show)
 	{
 		// The button or box that was used goes with the old rows, and the focus to what contains the grid.
-		worksInGrid = grid.IsKeyboardFocusWithin
-			|| worksInGrid && Keyboard.FocusedElement is var focused && (focused is null or Window || focused is Visual visual && visual.IsAncestorOf(grid));
+		worksInGrid = worksInGrid && (grid.IsKeyboardFocusWithin
+			|| Keyboard.FocusedElement is var focused && (focused is null or Window || focused is Visual visual && visual.IsAncestorOf(grid)));
 		if (!worksInGrid) {
-			place = null;
+			place.Release();
 			show();
 			return;
 		}
-		// A second answer can come before the rows of the first one have their height.
-		place ??= grid.GetScrollPosition();
+		place.Keep();
 		grid.IsScrollingToTopAfterRefresh = false;
 		try { show(); }
 		finally { grid.IsScrollingToTopAfterRefresh = true; }
-		grid.Dispatcher.BeginInvoke(new Action(() => {
-			if (place is { } position) grid.ScrollToPosition(position);
-			place = null;
-		}), System.Windows.Threading.DispatcherPriority.Loaded);
 	}
 
 	void GoOnIn(TextBox typed, bool again = false)
