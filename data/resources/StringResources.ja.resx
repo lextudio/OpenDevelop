@@ -9337,4 +9337,136 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>名前空間がまだインポートされていない項目を表示します</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>サインイン</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>GitHub にサインイン</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>サインアウト</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>{0} としてサインイン中</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>GitHub リポジトリを開く...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>GitHub リポジトリを開く</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>リポジトリへのアクセスを管理...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>GitHub でプロフィールを表示</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>GitHub でリポジトリを表示</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>所有者</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>すべての所有者</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>リポジトリを検索</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>更新日</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>リポジトリ:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>所有者/名前、または github.com のアドレス</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>ブランチ:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>フォルダー:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>リポジトリ用のフォルダーを選択</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>クローン</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>このリポジトリは既にフォルダーにあります。</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>リポジトリを取得しています...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>一致するリポジトリはありません。</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>リポジトリはまだありません。プライベート リポジトリは、OpenDevelop にアクセスを許可すると表示されます。</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>{0} をクローンしています...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git が見つかりません。インストールしてから OpenDevelop を再起動してください。</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>リポジトリは {0} にあります。開くソリューション、プロジェクト、README.md がありません。</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>サインインするには、GitHub で次のコードを入力してください:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>コードをコピー</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>コードをコピーして GitHub を開く</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>GitHub を待っています...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop は GitHub アカウントなしでも使えます。サインインすると次のことができるようになります:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>サインインなし</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>サインイン済み</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>プロジェクトの作成、編集、ビルド、デバッグ</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>公開リポジトリのクローン</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>自分のリポジトリの表示と検索</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>プライベート リポジトリのクローン</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>変更を GitHub にプッシュ</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Git がサインインできる場合</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
 </root>

@@ -9332,4 +9332,136 @@ Každý překlad bude označen k ověření.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Zobrazit položky, jejichž obor názvů ještě není importován</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Přihlásit se</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Přihlásit se ke GitHubu</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Odhlásit se</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Přihlášen jako {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Otevřít repozitář GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Otevřít repozitář GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Spravovat přístup k repozitářům...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Zobrazit profil na GitHubu</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Zobrazit repozitář na GitHubu</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Vlastník</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Všichni vlastníci</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Hledat repozitáře</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Aktualizováno</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Popis</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repozitář:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>vlastník/název nebo adresa na github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Větev:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Složka:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Zvolte složku pro repozitáře</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Klonovat</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Otevřít</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Tento repozitář už ve složce je.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Načítají se vaše repozitáře...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Žádný repozitář neodpovídá.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Zatím nemáte žádné repozitáře. Soukromé se zobrazí, až k nim dáte OpenDevelopu přístup.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Klonuje se {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git nebyl nalezen. Nainstalujte jej a spusťte OpenDevelop znovu.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Repozitář je v {0}. Nemá žádné řešení, projekt ani README.md k otevření.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Pro přihlášení zadejte na GitHubu tento kód:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kopírovat kód</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kopírovat kód a otevřít GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Čeká se na GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop funguje i bez účtu GitHub. Přihlášení přidá toto:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Bez přihlášení</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Po přihlášení</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Vytvářet, upravovat, sestavovat a ladit projekty</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Klonovat veřejné repozitáře</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Zobrazit a prohledávat vlastní repozitáře</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Klonovat soukromé repozitáře</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Odesílat změny na GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Pokud se Git umí přihlásit</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Ne</value>
+  </data>
 </root>

@@ -9296,4 +9296,136 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>顯示尚未匯入命名空間的項目</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>登入</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>登入 GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>登出</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>已登入：{0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>開啟 GitHub 儲存庫...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>開啟 GitHub 儲存庫</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>管理儲存庫存取權...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>在 GitHub 上檢視個人檔案</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>在 GitHub 上檢視儲存庫</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>擁有者</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>所有擁有者</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>搜尋儲存庫</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>更新日期</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>說明</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>儲存庫：</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>擁有者/名稱，或 github.com 上的位址</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>分支：</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>資料夾：</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>選擇存放儲存庫的資料夾</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>此儲存庫已在該資料夾中。</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>正在取得您的儲存庫...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>沒有符合的儲存庫。</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>您還沒有儲存庫。私人儲存庫需先授權 OpenDevelop 存取，然後才會顯示。</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>正在複製 {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>找不到 Git。請安裝 Git 後重新啟動 OpenDevelop。</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>儲存庫位於 {0}，其中沒有可開啟的方案、專案或 README.md。</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>請在 GitHub 上輸入此代碼以登入：</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>複製代碼</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>複製代碼並開啟 GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>正在等候 GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>不登入 GitHub 也能使用 OpenDevelop。登入後會增加這些功能：</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>不登入</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>已登入</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>建立、編輯、建置和偵錯專案</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>複製公開儲存庫</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>檢視和搜尋自己的儲存庫</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>複製私人儲存庫</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>將變更推送到 GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Git 本身能登入時可用</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>可以</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>不可以</value>
+  </data>
 </root>

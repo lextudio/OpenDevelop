@@ -78,11 +78,14 @@ public static partial class BrowserStartup
 		services.AddService(typeof(IFileWatcherSource), new FolderWatchers());
 		services.AddService(typeof(ISystemOpener), new TabOpener());
 		services.AddService(typeof(IFileDownload), new FileDownload());
+		services.AddService(typeof(IGitHubSignIn), new PageSignIn());
 		services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(SdkFolder, WaitForSdk));
 		DesignerHostProcessClient.DefaultStarter = new HostStarters(new CSharpServiceStarter(), new DesignHostStarter());
 		// A page has no console window, and its runtime cannot change a running program.
 		SetDefault("Debugger.RunConsoleProgramsInTerminal", true);
 		SetDefault("Debugger.HotReload.Enabled", false);
+		// Where clone.js puts them too.
+		SetDefault("GitHub.CloneFolder", "/home/repos");
 	}
 
 	static async Task WaitForSdk(string? solutionOrProject)
@@ -97,7 +100,7 @@ public static partial class BrowserStartup
 	}
 
 	/// <summary>Only until the user decides.</summary>
-	static void SetDefault(string name, bool value)
+	static void SetDefault<T>(string name, T value)
 	{
 		if (!SD.PropertyService.Contains(name))
 			SD.PropertyService.Set(name, value);

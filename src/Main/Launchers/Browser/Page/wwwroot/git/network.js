@@ -12,6 +12,7 @@ const moved = new Map();
 onmessage = ({ data }) => {
 	if (data.signIn) {
 		signIn = data.signIn;
+		signIn.onmessage = ({ data }) => data.hasSignedOut ? token = null : takeSignIn(data);
 		return;
 	}
 	current.abort();
@@ -51,13 +52,15 @@ async function answer({ method, address, body, state, buffer }, signal) {
 
 /** The token that did last. */
 let token = null;
+/** Gets the answer to the question for one. */
+let takeSignIn = () => {};
 
 /** 401 asks for a sign-in: from the site's server for everything if it has one, from GitHub for private repositories and changes. */
 async function requestWithSignIn(method, path, body, signal) {
 	let response = await request(method, path, body, signal), signedIn = { token };
 	if (response.status === 401) {
 		signedIn = await new Promise(answer => {
-			signIn.onmessage = ({ data }) => answer(data);
+			takeSignIn = answer;
 			signIn.postMessage({ repository: path.slice(0, path.indexOf('.git/')), refused: token });
 		});
 		token = signedIn.token;

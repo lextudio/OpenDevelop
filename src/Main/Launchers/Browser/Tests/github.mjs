@@ -47,6 +47,8 @@ export async function startGitHub() {
 			git(work, 'push', '-q', 'origin', `HEAD:${branch}`);
 			rmSync(work, { recursive: true });
 		},
+		/** What the signed-in user finds: [name, whether it is private] of each. */
+		repositories: [],
 		git: (name, ...args) => git(join(root, name + '.git'), ...args),
 		stop() {
 			server.closeAllConnections();
@@ -73,6 +75,35 @@ export async function startGitHub() {
 					&& createHash('sha256').update(values.code_verifier).digest('base64url') === challenge;
 				response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(isRight ? { access_token: Token, expires_in: 28800 } : { error: 'bad_verification_code' }));
 			});
+			return;
+		}
+		if (pathname.startsWith('/api/')) { // Stands for https://api.github.com, which answers pages of all sites.
+			response.setHeader('Access-Control-Allow-Origin', '*');
+			response.setHeader('Access-Control-Allow-Headers', 'Authorization, X-GitHub-Api-Version');
+			response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+			const json = (status, value) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(value));
+			const all = hub.repositories.map(([full, isPrivate]) => ({
+				name: full.split('/')[1], full_name: full, owner: { login: full.split('/')[0] }, description: `About ${full}`, private: isPrivate, archived: false,
+				default_branch: 'main', language: 'C#', pushed_at: '2026-12-01T00:00:00Z', html_url: `https://github.com/${full}`,
+			}));
+			if (request.method === 'OPTIONS')
+				response.writeHead(204).end();
+			else if (pathname === '/api/picture')
+				response.writeHead(200, { 'Content-Type': 'image/png' }).end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+			else if (request.headers.authorization !== 'Bearer ' + Token)
+				json(401, { message: 'Requires authentication' });
+			else if (pathname === '/api/user')
+				json(200, { login: 'ada', name: 'Ada Lovelace', avatar_url: hub.address + '/api/picture', html_url: 'https://github.com/ada' });
+			else if (pathname === '/api/user/repos')
+				json(200, all.filter(repository => repository.owner.login === 'ada'));
+			else if (pathname === '/api/users/ada/repos')
+				json(200, all.filter(repository => repository.owner.login === 'ada' && !repository.private));
+			else if (pathname === '/api/user/installations')
+				json(200, { total_count: 1, installations: [{ id: 7 }] });
+			else if (pathname === '/api/user/installations/7/repositories')
+				json(200, { total_count: all.length, repositories: all });
+			else
+				json(404, { message: 'Not Found' });
 			return;
 		}
 		if (name === hub.silent)

@@ -153,6 +153,7 @@ namespace ICSharpCode.StartPage
 			                    Content="{core:Localize StartPage.StartMenu.OpenCombineButton}" Command="{Binding OpenSolution}" />
 			            <Button x:Name="NewSolutionButton" Style="{x:Static core:GlobalStyles.ButtonStyle}"
 			                    Content="{core:Localize StartPage.StartMenu.NewCombineButton}" Command="{Binding NewSolution}" Margin="8,0,0,0" />
+			            <core:AddInSlot Place="StartPage" />
 			          </StackPanel>
 			        </StackPanel>
 			      </Border>

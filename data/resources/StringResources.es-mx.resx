@@ -9330,4 +9330,136 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Mostrar elementos cuyo espacio de nombres aún no se ha importado</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Iniciar sesión</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Iniciar sesión en GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Sesión iniciada como {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Abrir repositorio de GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Abrir repositorio de GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Administrar el acceso a repositorios...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Mostrar el perfil en GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Mostrar el repositorio en GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Propietario</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Todos los propietarios</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Buscar repositorios</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Actualizado</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repositorio:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>propietario/nombre o una dirección de github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Rama:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Carpeta:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Elegir la carpeta para los repositorios</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Clonar</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Este repositorio ya está en la carpeta.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Obteniendo sus repositorios...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Ningún repositorio coincide.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Todavía no tiene repositorios. Los privados aparecen cuando haya dado acceso a OpenDevelop.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Clonando {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>No se encontró Git. Instálelo y vuelva a iniciar OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>El repositorio está en {0}. No tiene ninguna solución, proyecto ni README.md que abrir.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Escriba este código en GitHub para iniciar sesión:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Copiar el código</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Copiar código y abrir GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Esperando a GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop funciona sin una cuenta de GitHub. Esto añade el inicio de sesión:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Sin iniciar sesión</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Con sesión iniciada</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Crear, editar, compilar y depurar proyectos</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Clonar repositorios públicos</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Ver y buscar sus repositorios</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Clonar repositorios privados</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Enviar cambios a GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Si Git puede iniciar sesión</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

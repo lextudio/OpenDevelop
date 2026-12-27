@@ -9330,4 +9330,136 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Показать элементы, пространство имен которых еще не импортировано</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Войти</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Войти в GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Выполнен вход: {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Открыть репозиторий GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Открыть репозиторий GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Управление доступом к репозиториям...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Показать профиль на GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Показать репозиторий на GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Владелец</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Все владельцы</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Поиск репозиториев</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Обновлён</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Репозиторий:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>владелец/имя или адрес на github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Ветвь:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Папка:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Выберите папку для репозиториев</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Клонировать</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Этот репозиторий уже есть в папке.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Получение ваших репозиториев...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Нет подходящих репозиториев.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>У вас пока нет репозиториев. Закрытые появятся, когда вы дадите OpenDevelop доступ к ним.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Клонирование {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git не найден. Установите его и перезапустите OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Репозиторий находится в {0}. В нём нет решения, проекта или README.md, которые можно открыть.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Чтобы войти, введите этот код на GitHub:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Копировать код</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Копировать код и открыть GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Ожидание GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop работает и без учётной записи GitHub. Вход добавляет следующее:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Без входа</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>После входа</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Создание, правка, сборка и отладка проектов</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Клонирование открытых репозиториев</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Просмотр и поиск своих репозиториев</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Клонирование закрытых репозиториев</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Отправка изменений на GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Если Git может войти</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Нет</value>
+  </data>
 </root>

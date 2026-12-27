@@ -778,7 +778,7 @@
     <value>Pushaa myös tagit (etärepositoriossa on kaikki tämän haaran tagit)</value>
   </data>
   <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
-    <value>Pushaa myös tagit (ei tiedossa, mitkä etärepositoriosta puuttuvat: Päivitä kysyy sen)</value>
+    <value>Pushaa myös tagit (ei tiedossa, mitkä etärepositoriosta puuttuvat: Virkistä kysyy sen)</value>
   </data>
   <data name="AddIns.Git.Rebase" xml:space="preserve">
     <value>Rebase</value>
@@ -916,7 +916,7 @@
     <value>Viesti (valinnainen)</value>
   </data>
   <data name="AddIns.Git.StashMoved" xml:space="preserve">
-    <value>Stash on muuttunut sillä välin. Päivitä ja yritä uudelleen.</value>
+    <value>Stash on muuttunut sillä välin. Virkistä ja yritä uudelleen.</value>
   </data>
   <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
     <value>Myös uudet tiedostot</value>
@@ -9333,5 +9333,137 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   </data>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Näytä kohteet, joiden nimiavaruutta ei ole vielä tuotu</value>
+  </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Kirjaudu sisään</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Kirjaudu GitHubiin</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Kirjaudu ulos</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Kirjautuneena: {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Avaa GitHub-säilö...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Avaa GitHub-säilö</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Hallitse säilöjen käyttöoikeuksia...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Näytä profiili GitHubissa</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Päivitä</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Näytä säilö GitHubissa</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Omistaja</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Kaikki omistajat</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Etsi säilöjä</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Päivitetty</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Kuvaus</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Säilö:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>omistaja/nimi tai osoite github.com-sivustolla</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Haara:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Kansio:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Valitse säilöjen kansio</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Kloonaa</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Avaa</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Tämä säilö on jo kansiossa.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Haetaan säilöjäsi...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Mikään säilö ei vastaa hakua.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Sinulla ei ole vielä säilöjä. Yksityiset näkyvät, kun olet antanut OpenDevelopille niihin käyttöoikeuden.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Kloonataan {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Gitiä ei löytynyt. Asenna se ja käynnistä OpenDevelop uudelleen.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Säilö on kansiossa {0}. Siinä ei ole avattavaa ratkaisua, projektia tai README.md-tiedostoa.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Kirjaudu antamalla tämä koodi GitHubissa:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kopioi koodi</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kopioi koodi ja avaa GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Odotetaan GitHubia...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop toimii ilman GitHub-tiliä. Kirjautuminen lisää nämä:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Ilman kirjautumista</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Kirjautuneena</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Luo, muokkaa, käännä ja debuggaa projekteja</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Kloonaa julkisia säilöjä</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Näe ja etsi omia säilöjäsi</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Kloonaa yksityisiä säilöjä</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Lähetä muutokset GitHubiin</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Jos Git osaa kirjautua</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Kyllä</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Ei</value>
   </data>
 </root>

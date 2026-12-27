@@ -9330,4 +9330,136 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Ad alanı henüz içeri aktarılmamış öğeleri göster</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Oturum aç</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>GitHub'da oturum aç</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Oturumu kapat</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>{0} olarak oturum açıldı</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>GitHub deposu aç...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>GitHub deposu aç</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Depo erişimini yönet...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Profili GitHub'da göster</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Depoyu GitHub'da göster</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Sahip</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Tüm sahipler</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Depolarda ara</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Güncellendi</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Depo:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>sahip/ad veya github.com üzerinde bir adres</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Dal:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Klasör:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Depolar için klasör seçin</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Klonla</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Bu depo zaten klasörde.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Depolarınız alınıyor...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Eşleşen depo yok.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Henüz deponuz yok. Özel depolar, OpenDevelop'a erişim verdikten sonra görünür.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>{0} klonlanıyor...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git bulunamadı. Yükleyip OpenDevelop'u yeniden başlatın.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Depo {0} konumunda. Açılacak çözüm, proje veya README.md yok.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Oturum açmak için GitHub'da bu kodu girin:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kodu kopyala</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kodu kopyala ve GitHub'ı aç</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>GitHub bekleniyor...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop, GitHub hesabı olmadan da çalışır. Oturum açmak şunları ekler:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Oturum açmadan</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Oturum açıkken</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Proje oluşturma, düzenleme, derleme ve hata ayıklama</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Herkese açık depoları klonlama</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Depolarınızı görme ve arama</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Özel depoları klonlama</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Değişiklikleri GitHub'a gönderme</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Git oturum açabiliyorsa</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Hayır</value>
+  </data>
 </root>

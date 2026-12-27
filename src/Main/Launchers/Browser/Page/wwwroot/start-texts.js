@@ -24,7 +24,7 @@ const english = {
 	anyway: 'Start anyway',
 	signIn: {
 		question: name => `Git needs you to sign in at GitHub for ${name}.`, start: 'Sign in', cancel: 'Cancel',
-		waiting: 'Sign in at GitHub in the other window.', again: 'Open it again',
+		waiting: 'Sign in at GitHub in the other window.', again: 'Open it again', blocked: 'Sign in at GitHub.',
 	},
 	clone: {
 		title: name => `Cloning ${name}`, connecting: 'Connecting to GitHub…', cancel: 'Cancel', close: 'Close',
@@ -57,7 +57,7 @@ const simplified = {
 	anyway: '仍要启动',
 	signIn: {
 		question: name => `对 ${name} 使用 Git 需要登录 GitHub。`, start: '登录', cancel: '取消',
-		waiting: '请在另一个窗口中登录 GitHub。', again: '重新打开',
+		waiting: '请在另一个窗口中登录 GitHub。', again: '重新打开', blocked: '登录 GitHub。',
 	},
 	clone: {
 		title: name => `正在克隆 ${name}`, connecting: '正在连接 GitHub…', cancel: '取消', close: '关闭',
@@ -90,7 +90,7 @@ const traditional = {
 	anyway: '仍要啟動',
 	signIn: {
 		question: name => `對 ${name} 使用 Git 需要登入 GitHub。`, start: '登入', cancel: '取消',
-		waiting: '請在另一個視窗中登入 GitHub。', again: '重新開啟',
+		waiting: '請在另一個視窗中登入 GitHub。', again: '重新開啟', blocked: '登入 GitHub。',
 	},
 	clone: {
 		title: name => `正在複製 ${name}`, connecting: '正在連線到 GitHub…', cancel: '取消', close: '關閉',

@@ -706,7 +706,7 @@
     <value>Fazer também push das tags (o remoto tem todas as deste ramo)</value>
   </data>
   <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
-    <value>Fazer também push das tags (não se sabe quais faltam no remoto: Atualizar consulta-o)</value>
+    <value>Fazer também push das tags (não se sabe quais faltam no remoto: Actualizar consulta-o)</value>
   </data>
   <data name="AddIns.Git.Rebase" xml:space="preserve">
     <value>Rebase</value>
@@ -844,7 +844,7 @@
     <value>Mensagem (opcional)</value>
   </data>
   <data name="AddIns.Git.StashMoved" xml:space="preserve">
-    <value>O stash foi alterado entretanto. Atualize e tente novamente.</value>
+    <value>O stash foi alterado entretanto. Actualize e tente novamente.</value>
   </data>
   <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
     <value>Também os ficheiros novos</value>
@@ -9331,5 +9331,137 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   </data>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Mostrar itens cujo espaço de nomes ainda não foi importado</value>
+  </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Iniciar sessão</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Iniciar sessão no GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Terminar sessão</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Sessão iniciada como {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Abrir repositório do GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Abrir repositório do GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Gerir o acesso aos repositórios...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Mostrar o perfil no GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Mostrar o repositório no GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Proprietário</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Todos os proprietários</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Procurar repositórios</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Atualizado</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repositório:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>proprietário/nome ou um endereço em github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Ramo:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Pasta:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Escolher a pasta para os repositórios</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Clonar</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Este repositório já está na pasta.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>A obter os seus repositórios...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Nenhum repositório corresponde.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Ainda não tem repositórios. Os privados aparecem depois de dar acesso ao OpenDevelop.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>A clonar {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>O Git não foi encontrado. Instale-o e reinicie o OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>O repositório está em {0}. Não tem nenhuma solução, projeto ou README.md para abrir.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Para iniciar sessão, introduza este código no GitHub:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Copiar o código</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Copiar código e abrir o GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>A aguardar o GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>O OpenDevelop funciona sem uma conta do GitHub. Iniciar sessão acrescenta o seguinte:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Sem sessão iniciada</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Com sessão iniciada</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Criar, editar, compilar e depurar projetos</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Clonar repositórios públicos</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Ver e procurar os seus repositórios</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Clonar repositórios privados</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Enviar alterações para o GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Se o Git puder iniciar sessão</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Não</value>
   </data>
 </root>

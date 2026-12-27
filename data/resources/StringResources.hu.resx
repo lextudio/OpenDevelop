@@ -9334,4 +9334,136 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>A még nem importált névterű elemek megjelenítése</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Bejelentkezés</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Bejelentkezés a GitHubra</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Kijelentkezés</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Bejelentkezve mint {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>GitHub-tárház megnyitása...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>GitHub-tárház megnyitása</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Tárházak hozzáférésének kezelése...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Profil megjelenítése a GitHubon</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Tárház megjelenítése a GitHubon</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Tulajdonos</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Minden tulajdonos</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Tárházak keresése</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Frissítve</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Leírás</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Tárház:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>tulajdonos/név vagy egy github.com-cím</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Ág:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Mappa:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Válassza ki a tárházak mappáját</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Klónozás</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Megnyitás</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Ez a tárház már a mappában van.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Tárházak lekérése...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Nincs egyező tárház.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Még nincsenek tárházai. A privát tárházak akkor jelennek meg, ha hozzáférést adott az OpenDevelopnak.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>{0} klónozása...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>A Git nem található. Telepítse, majd indítsa újra az OpenDevelopot.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>A tárház helye: {0}. Nincs benne megnyitható megoldás, projekt vagy README.md.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>A bejelentkezéshez adja meg ezt a kódot a GitHubon:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kód másolása</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kód másolása és a GitHub megnyitása</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Várakozás a GitHubra...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>Az OpenDevelop GitHub-fiók nélkül is működik. A bejelentkezés ezeket adja hozzá:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Bejelentkezés nélkül</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Bejelentkezve</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Projektek létrehozása, szerkesztése, fordítása és hibakeresése</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Nyilvános tárházak klónozása</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Saját tárházak megtekintése és keresése</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Privát tárházak klónozása</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Módosítások küldése a GitHubra</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Ha a Git be tud jelentkezni</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Igen</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Nem</value>
+  </data>
 </root>

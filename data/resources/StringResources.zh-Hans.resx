@@ -9293,4 +9293,136 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>显示尚未导入命名空间的项</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>登录 GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>已登录：{0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>打开 GitHub 仓库...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>打开 GitHub 仓库</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>管理仓库访问权限...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>在 GitHub 上查看个人资料</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>在 GitHub 上查看仓库</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>所有者</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>全部所有者</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>搜索仓库</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>更新日期</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>说明</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>仓库：</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>所有者/名称，或 github.com 上的地址</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>分支：</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>文件夹：</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>选择存放仓库的文件夹</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>克隆</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>此仓库已在该文件夹中。</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>正在获取你的仓库...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>没有匹配的仓库。</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>你还没有仓库。私有仓库需先授权 OpenDevelop 访问，然后才会显示。</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>正在克隆 {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>找不到 Git。请安装 Git 后重新启动 OpenDevelop。</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>仓库位于 {0}，其中没有可打开的解决方案、项目或 README.md。</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>请在 GitHub 上输入此代码以登录：</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>复制代码</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>复制代码并打开 GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>正在等待 GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>不登录 GitHub 也能使用 OpenDevelop。登录后会增加这些功能：</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>不登录</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>已登录</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>创建、编辑、构建和调试项目</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>克隆公开仓库</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>查看和搜索自己的仓库</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>克隆私有仓库</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>将更改推送到 GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Git 自身能登录时可用</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>可以</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>不可以</value>
+  </data>
 </root>

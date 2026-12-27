@@ -9337,4 +9337,136 @@ Ogni traduzione viene contrassegnata come da verificare.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Mostra gli elementi il cui spazio dei nomi non è ancora importato</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Accedi</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Accedi a GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Accesso eseguito come {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Apri repository GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Apri repository GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Gestisci accesso ai repository...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Mostra il profilo su GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Mostra il repository su GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Proprietario</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Tutti i proprietari</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Cerca repository</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Aggiornato</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repository:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>proprietario/nome o un indirizzo di github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Ramo:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Cartella:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Scegli la cartella per i repository</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Clona</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Questo repository è già nella cartella.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Recupero dei repository...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Nessun repository corrisponde.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Non hai ancora repository. Quelli privati compaiono dopo aver dato l'accesso a OpenDevelop.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Clonazione di {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git non è stato trovato. Installalo e riavvia OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Il repository è in {0}. Non contiene soluzioni, progetti o README.md da aprire.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Per accedere, inserisci questo codice su GitHub:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Copia il codice</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Copia codice e apri GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>In attesa di GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop funziona anche senza un account GitHub. Ecco cosa aggiunge l'accesso:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Senza accesso</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Con accesso</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Creare, modificare, compilare ed eseguire il debug di progetti</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Clonare repository pubblici</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Vedere e cercare i propri repository</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Clonare repository privati</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Inviare le modifiche a GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Se Git può accedere</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Sì</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

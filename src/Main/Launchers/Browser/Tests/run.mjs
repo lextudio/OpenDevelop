@@ -1217,7 +1217,7 @@ Application.Run(form);
 		gitHub.commit('ada/Private', { 'README.md': 'private\n' });
 		gitHub.hidden.add('ada/Private');
 		gitHub.commit('ada/Public', { 'README.md': 'public\n' });
-		const folder = '/home/repos/ada/Private', files = address, worker = await startWorker({ FILES: files, GITHUB: gitHub.address, ...app });
+		const folder = '/home/repos/ada/Private', files = address, worker = await startWorker({ FILES: files, GITHUB: gitHub.address, GITHUB_API: gitHub.address + '/api/', ...app });
 		address = worker.address;
 		try {
 			await withPageScript(speaks('en'), async () => {
@@ -1248,6 +1248,59 @@ Application.Run(form);
 		} finally {
 			address = files;
 			gitHub.hidden.clear();
+			worker.stop();
+		}
+	},
+
+	async 'shows the GitHub account and opens one of its repositories'() {
+		gitHub.commit('ada/Mine', { 'Mine.csproj': projectFile(), 'Program.cs': 'int mine = 1;\n' });
+		gitHub.hidden.add('ada/Mine');
+		gitHub.repositories = [['ada/Mine', true], ['analytical/Engine', false]];
+		const folder = '/home/repos/ada/Mine', files = address;
+		const worker = await startWorker({ FILES: files, GITHUB: gitHub.address, GITHUB_API: gitHub.address + '/api/', ...app });
+		address = worker.address;
+		const account = () => browser.action('od.github.account'), shown = () => browser.action('od.github.dialog').catch(() => ({ success: false }));
+		try {
+			await withPageScript(speaks('en'), async () => {
+				await start();
+				expect((await account()).login, null);
+				// The button in the corner says first what a sign-in is good for.
+				await browser.click(1250, 10);
+				await dialog('the comparison', window => window.title === 'Sign in to GitHub');
+				await browser.press('Escape');
+				await browser.action('od.github.open-dialog');
+				await until('the comparison', async () => (await shown()).isComparing);
+				// Without a click of the user the browser may refuse the window; then there is a button for it.
+				await browser.action('od.github.sign-in');
+				await until('the notice or the account', async () => (await account()).login === 'ada' || await browser.evaluate(`!!document.getElementById('sign-in-notice')`));
+				if ((await account()).login !== 'ada')
+					await browser.click(...await browser.evaluate(`(({ x, y, width, height }) => [x + width / 2, y + height / 2])(document.querySelector('#sign-in-notice button').getBoundingClientRect())`));
+				await until('the account with its picture', async () => {
+					const { login, name, hasPicture } = await account();
+					return login === 'ada' && name === 'Ada Lovelace' && hasPicture;
+				});
+				await until('the repositories', async () => (await shown()).rows?.length === 2);
+				expect((await shown()).rows.map(row => [row.name, row.isPrivate, row.isHere]).join(), 'ada/Mine,true,false,analytical/Engine,false,false');
+				expect((await browser.action('od.github.dialog-choose', 'engine', '')).rows.length, 1);
+				const chosen = await browser.action('od.github.dialog-choose', '', 'https://github.com/ada/Mine');
+				expect([chosen.folder, chosen.branch, chosen.accept, chosen.canAccept].join(), `${folder},main,Clone,true`);
+				await browser.action('od.github.dialog-accept');
+				await until('the clone', () => exists(folder + '/Program.cs'), 60);
+				await trust();
+				await until('the project is open', async () => (await browser.action('od.solution.status')).path?.startsWith(folder), 60);
+				expect((await shown()).success, false);
+
+				await browser.action('od.github.open-dialog');
+				await until('it is known to be there', async () => (await shown()).rows?.find(row => row.name === 'ada/Mine')?.isHere);
+				await browser.action('od.github.sign-out');
+				await until('no repositories', async () => (await shown()).rows?.length === 0);
+				expect((await account()).login, null);
+				await browser.press('Escape');
+			});
+		} finally {
+			address = files;
+			gitHub.hidden.clear();
+			gitHub.repositories = [];
 			worker.stop();
 		}
 	},

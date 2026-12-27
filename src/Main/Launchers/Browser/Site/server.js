@@ -2,7 +2,7 @@
 // another site, the sign-in, and the address /open/<owner>/<repository>, which is the page itself. It keeps nothing and logs nothing.
 //
 // With the variables GITHUB_APP_ID (the "Client ID" of a GitHub App) and GITHUB_APP_SECRET it works only for users who have signed in, also for public
-// repositories. Without them there is no sign-in, and everybody can read public ones. GITHUB_APP_NAME, the last part of the app's address at GitHub, lets the page say where to install it. GITHUB is another server, for tests.
+// repositories. Without them there is no sign-in, and everybody can read public ones. GITHUB_APP_NAME, the last part of the app's address at GitHub, lets the page say where to install it. GITHUB and GITHUB_API are other servers, for tests.
 const git = /^\/github\/((?!\.{1,2}\/)[\w.-]+\/(?!\.{1,2}\.git\/)[\w.-]+)\.git\/(info\/refs\?service=git-(upload|receive)-pack|git-(upload|receive)-pack)$/;
 const isolated = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
@@ -35,7 +35,7 @@ export default {
 		if (request.headers.get('Sec-Fetch-Site') !== 'same-origin')
 			return new Response('Only for the pages of this site', { status: 403, headers: isolated });
 		if (pathname === '/github/app' && request.method === 'GET') {
-			return hasApp ? json({ id: env.GITHUB_APP_ID, authorize: gitHub + '/login/oauth/authorize', install: env.GITHUB_APP_NAME ? `${gitHub}/apps/${env.GITHUB_APP_NAME}/installations/new` : null })
+			return hasApp ? json({ id: env.GITHUB_APP_ID, authorize: gitHub + '/login/oauth/authorize', install: env.GITHUB_APP_NAME ? `${gitHub}/apps/${env.GITHUB_APP_NAME}/installations/new` : null, api: env.GITHUB_API ?? 'https://api.github.com/' })
 				: json(null, 404);
 		}
 		if (pathname === '/github/token' && request.method === 'POST' && hasApp)

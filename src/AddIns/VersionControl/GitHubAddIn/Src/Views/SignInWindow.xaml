@@ -1,0 +1,33 @@
+<Window x:Class="ICSharpCode.GitHubAddIn.Views.SignInWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+        Title="{core:Localize GitHub.SignIn.ToolTip}"
+        Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
+        Foreground="{DynamicResource Foreground}"
+        Width="420" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="14">
+    <DockPanel Margin="0,0,0,10">
+      <Image DockPanel.Dock="Left" Source="{core:GetBitmap KnownMonikers.GitHub}" Width="32" Height="32" Margin="0,0,10,0" />
+      <TextBlock Text="{core:Localize GitHub.Code.Instruction}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+    <Border BorderBrush="{DynamicResource Border}" BorderThickness="1" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" Padding="8,6" Margin="0,0,0,10">
+      <DockPanel>
+        <Button x:Name="copyButton" DockPanel.Dock="Right" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="3" VerticalAlignment="Center"
+                ToolTip="{core:Localize GitHub.Code.Copy}" AutomationProperties.Name="{core:Localize GitHub.Code.Copy}" Click="CopyClick">
+          <Image Source="{core:GetBitmap KnownMonikers.Copy}" Width="16" Height="16" />
+        </Button>
+        <TextBox x:Name="codeBox" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Foreground}"
+                 FontSize="24" FontWeight="SemiBold" HorizontalContentAlignment="Center" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <DockPanel Margin="0,0,0,14">
+      <TextBlock DockPanel.Dock="Left" Text="{core:Localize GitHub.Code.Waiting}" Foreground="{DynamicResource MutedForeground}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <ProgressBar IsIndeterminate="True" Height="6" VerticalAlignment="Center" />
+    </DockPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="openButton" Style="{x:Static core:GlobalStyles.ButtonStyle}" Content="{core:Localize GitHub.Code.CopyAndOpen}" IsDefault="True" Click="OpenClick" />
+      <Button Style="{x:Static core:GlobalStyles.ButtonStyle}" Content="{core:Localize Global.CancelButtonText}" IsCancel="True" Margin="8,0,0,0" />
+    </StackPanel>
+  </StackPanel>
+</Window>

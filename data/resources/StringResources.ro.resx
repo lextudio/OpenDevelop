@@ -640,7 +640,7 @@
     <value>Fă push și la taguri (remote-ul le are pe toate cele din acest branch)</value>
   </data>
   <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
-    <value>Fă push și la taguri (nu se știe care lipsesc de pe remote: Reîmprospătează verifică acest lucru)</value>
+    <value>Fă push și la taguri (nu se știe care lipsesc de pe remote: Reîncărcare verifică acest lucru)</value>
   </data>
   <data name="AddIns.Git.Rebase" xml:space="preserve">
     <value>Rebase</value>
@@ -778,7 +778,7 @@
     <value>Mesaj (opțional)</value>
   </data>
   <data name="AddIns.Git.StashMoved" xml:space="preserve">
-    <value>Stash-ul s-a schimbat între timp. Reîmprospătați și încercați din nou.</value>
+    <value>Stash-ul s-a schimbat între timp. Reîncărcați și încercați din nou.</value>
   </data>
   <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
     <value>Și fișierele noi</value>
@@ -9337,5 +9337,137 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   </data>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Afișează elementele al căror spațiu de nume nu este încă importat</value>
+  </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Conectare</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Conectare la GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Deconectare</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Conectat ca {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Deschide depozit GitHub...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Deschide depozit GitHub</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Gestionează accesul la depozite...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Arată profilul pe GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Reîmprospătează</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Arată depozitul pe GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Proprietar</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Toți proprietarii</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Caută depozite</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Actualizat</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Descriere</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Depozit:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>proprietar/nume sau o adresă de pe github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Ramură:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Dosar:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Alegeți dosarul pentru depozite</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Clonează</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Deschide</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Acest depozit este deja în dosar.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Se obțin depozitele...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Niciun depozit nu se potrivește.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Nu aveți încă depozite. Cele private apar după ce ați dat acces programului OpenDevelop.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Se clonează {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git nu a fost găsit. Instalați-l și reporniți OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Depozitul este în {0}. Nu are nicio soluție, niciun proiect și niciun README.md de deschis.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Pentru conectare, introduceți acest cod pe GitHub:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Copiază codul</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Copiază codul și deschide GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Se așteaptă GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop funcționează fără cont GitHub. Conectarea adaugă următoarele:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Fără conectare</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Conectat</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Creare, editare, compilare și depanare de proiecte</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Clonarea depozitelor publice</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Vizualizarea și căutarea depozitelor proprii</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Clonarea depozitelor private</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Trimiterea modificărilor la GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Dacă Git se poate conecta</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Nu</value>
   </data>
 </root>

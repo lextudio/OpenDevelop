@@ -193,10 +193,12 @@ export const git = {
 
 	run(id, folder, args, isTerminal) {
 		let ended = '';
+		// As with git itself, a program that wants to know how far it is has to say so.
+		const wantsProgress = isTerminal || args.includes('--progress');
 		const run = runGit({
-			folder, args, isTerminal,
+			folder, args: args.filter(text => text !== '--progress'), isTerminal,
 			write: (isError, text) => listen(id, isError ? ErrorText : Output, text),
-			showProgress: !isTerminal ? null : state => {
+			showProgress: !wantsProgress ? null : state => {
 				if (ended === state.phase + state.name)
 					return; // It says more than once that it is done.
 				ended = state.done >= state.total ? state.phase + state.name : '';

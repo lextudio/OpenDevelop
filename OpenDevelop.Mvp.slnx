@@ -144,6 +144,9 @@
   <Folder Name="/src/AddIns/VersionControl/GitAddIn/">
     <Project Path="src/AddIns/VersionControl/GitAddIn/GitAddIn.csproj" />
   </Folder>
+  <Folder Name="/src/AddIns/VersionControl/GitHubAddIn/">
+    <Project Path="src/AddIns/VersionControl/GitHubAddIn/GitHubAddIn.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/Misc/ResourceToolkit/">
     <Project Path="src/AddIns/Misc/ResourceToolkit/Project/ResourceToolkit.csproj" />
   </Folder>

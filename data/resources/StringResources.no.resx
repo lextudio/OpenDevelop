@@ -9325,4 +9325,136 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Vis elementer der navneområdet ikke er importert ennå</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Logg på</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Logg på GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Logg av</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Logget på som {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Åpne GitHub-repositorium...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Åpne GitHub-repositorium</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Administrer tilgang til repositorier...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Vis profilen på GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Oppdater</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Vis repositoriet på GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Eier</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Alle eiere</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Søk i repositorier</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Oppdatert</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Beskrivelse</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repositorium:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>eier/navn eller en adresse på github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Gren:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Mappe:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Velg mappen for repositorier</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Klon</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Åpne</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Dette repositoriet er allerede i mappen.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Henter repositoriene dine...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Ingen repositorier samsvarer.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Du har ingen repositorier ennå. Private vises når du har gitt OpenDevelop tilgang til dem.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Kloner {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git ble ikke funnet. Installer det og start OpenDevelop på nytt.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Repositoriet er i {0}. Det har ingen løsning, prosjekt eller README.md å åpne.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Skriv inn denne koden på GitHub for å logge på:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kopier koden</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kopier koden og åpne GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Venter på GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop fungerer uten GitHub-konto. Dette får du i tillegg når du logger på:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Uten pålogging</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Pålogget</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Opprette, redigere, bygge og feilsøke prosjekter</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Klone offentlige repositorier</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Se og søke i repositoriene dine</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Klone private repositorier</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Sende endringer til GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Hvis Git kan logge på</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Nei</value>
+  </data>
 </root>

@@ -9489,4 +9489,136 @@ Trust the folder only if you know where it came from.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Show items whose namespace is not imported yet</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Sign In</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Sign in to GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Sign Out</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Signed in as {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Open GitHub Repository...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Open GitHub Repository</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Manage Repository Access...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Show the profile at GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Show the repository at GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>All owners</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Search repositories</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Repository:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>owner/name or an address at github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Branch:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Folder:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Choose the folder for repositories</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Clone</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>This repository is already in the folder.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Getting your repositories...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>No repository matches.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>You have no repositories yet. Private ones appear after you have given OpenDevelop access to them.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Cloning {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git was not found. Install it and start OpenDevelop again.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>The repository is in {0}. It has no solution, project or README.md to open.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Enter this code at GitHub to sign in:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Copy the code</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Copy Code and Open GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Waiting for GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop works without a GitHub account. This is what signing in adds:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Without sign-in</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Signed in</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Create, edit, build and debug projects</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Clone public repositories</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>See and search your repositories</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Clone private repositories</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Push changes to GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>If Git can sign in</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

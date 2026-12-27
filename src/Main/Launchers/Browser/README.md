@@ -163,6 +163,7 @@ does that for the published site, `serve.ps1` on this computer. Both take only w
 - Only repositories of github.com over HTTPS. An address for SSH is taken as one for HTTPS.
 - The published site needs a sign-in for everything that goes to GitHub, also to clone a public repository (`sign-in.js`). That needs a GitHub App with the permission "Contents: Read and write", the redirect URI
   `https://<site>/github/signed-in` and expiring tokens. The Worker has its client ID and secret as `GITHUB_APP_ID` and `GITHUB_APP_SECRET`, and the last part of its address as `GITHUB_APP_NAME`.
+  The button of the GitHub add-in (`src/AddIns/VersionControl/GitHubAddIn`) signs in here too, through `Services/PageSignIn.cs`; Git and the add-in share the token.
   The token is only in the page's memory, for eight hours at most. Without the app, and with `serve.ps1`, there is no sign-in, and public repositories can be read.
 - A folder of the computer has no git here, as its `.git` stays out of the page.
 - Everything has to fit into the browser's memory. Cloudflare's free plan takes 100 MB for one push.

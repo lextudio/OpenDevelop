@@ -9332,4 +9332,136 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Visa objekt vars namnområde inte har importerats än</value>
   </data>
+  <data name="GitHub.SignIn" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
+  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
+    <value>Logga in på GitHub</value>
+  </data>
+  <data name="GitHub.SignOut" xml:space="preserve">
+    <value>Logga ut</value>
+  </data>
+  <data name="GitHub.SignedInAs" xml:space="preserve">
+    <value>Inloggad som {0}</value>
+  </data>
+  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
+    <value>Öppna GitHub-lagringsplats...</value>
+  </data>
+  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
+    <value>Öppna GitHub-lagringsplats</value>
+  </data>
+  <data name="GitHub.ManageAccess" xml:space="preserve">
+    <value>Hantera åtkomst till lagringsplatser...</value>
+  </data>
+  <data name="GitHub.ShowProfile" xml:space="preserve">
+    <value>Visa profilen på GitHub</value>
+  </data>
+  <data name="GitHub.Refresh" xml:space="preserve">
+    <value>Uppdatera</value>
+  </data>
+  <data name="GitHub.ShowPage" xml:space="preserve">
+    <value>Visa lagringsplatsen på GitHub</value>
+  </data>
+  <data name="GitHub.Owner" xml:space="preserve">
+    <value>Ägare</value>
+  </data>
+  <data name="GitHub.AllOwners" xml:space="preserve">
+    <value>Alla ägare</value>
+  </data>
+  <data name="GitHub.Search" xml:space="preserve">
+    <value>Sök lagringsplatser</value>
+  </data>
+  <data name="GitHub.Updated" xml:space="preserve">
+    <value>Uppdaterad</value>
+  </data>
+  <data name="GitHub.Description" xml:space="preserve">
+    <value>Beskrivning</value>
+  </data>
+  <data name="GitHub.Repository" xml:space="preserve">
+    <value>Lagringsplats:</value>
+  </data>
+  <data name="GitHub.Repository.Hint" xml:space="preserve">
+    <value>ägare/namn eller en adress på github.com</value>
+  </data>
+  <data name="GitHub.Branch" xml:space="preserve">
+    <value>Gren:</value>
+  </data>
+  <data name="GitHub.Folder" xml:space="preserve">
+    <value>Mapp:</value>
+  </data>
+  <data name="GitHub.Folder.Browse" xml:space="preserve">
+    <value>Välj mappen för lagringsplatser</value>
+  </data>
+  <data name="GitHub.Clone" xml:space="preserve">
+    <value>Klona</value>
+  </data>
+  <data name="GitHub.Open" xml:space="preserve">
+    <value>Öppna</value>
+  </data>
+  <data name="GitHub.AlreadyHere" xml:space="preserve">
+    <value>Den här lagringsplatsen finns redan i mappen.</value>
+  </data>
+  <data name="GitHub.Loading" xml:space="preserve">
+    <value>Hämtar dina lagringsplatser...</value>
+  </data>
+  <data name="GitHub.NoMatch" xml:space="preserve">
+    <value>Ingen lagringsplats matchar.</value>
+  </data>
+  <data name="GitHub.NoRepositories" xml:space="preserve">
+    <value>Du har inga lagringsplatser än. Privata visas när du har gett OpenDevelop åtkomst till dem.</value>
+  </data>
+  <data name="GitHub.Cloning" xml:space="preserve">
+    <value>Klonar {0}...</value>
+  </data>
+  <data name="GitHub.NoGit" xml:space="preserve">
+    <value>Git hittades inte. Installera det och starta om OpenDevelop.</value>
+  </data>
+  <data name="GitHub.NothingToOpen" xml:space="preserve">
+    <value>Lagringsplatsen finns i {0}. Den har ingen lösning, inget projekt och ingen README.md att öppna.</value>
+  </data>
+  <data name="GitHub.Code.Instruction" xml:space="preserve">
+    <value>Ange den här koden på GitHub för att logga in:</value>
+  </data>
+  <data name="GitHub.Code.Copy" xml:space="preserve">
+    <value>Kopiera koden</value>
+  </data>
+  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
+    <value>Kopiera koden och öppna GitHub</value>
+  </data>
+  <data name="GitHub.Code.Waiting" xml:space="preserve">
+    <value>Väntar på GitHub...</value>
+  </data>
+  <data name="GitHub.Compare.Intro" xml:space="preserve">
+    <value>OpenDevelop fungerar utan GitHub-konto. Det här tillkommer när du loggar in:</value>
+  </data>
+  <data name="GitHub.Compare.Without" xml:space="preserve">
+    <value>Utan inloggning</value>
+  </data>
+  <data name="GitHub.Compare.With" xml:space="preserve">
+    <value>Inloggad</value>
+  </data>
+  <data name="GitHub.Compare.Projects" xml:space="preserve">
+    <value>Skapa, redigera, bygga och felsöka projekt</value>
+  </data>
+  <data name="GitHub.Compare.Public" xml:space="preserve">
+    <value>Klona offentliga lagringsplatser</value>
+  </data>
+  <data name="GitHub.Compare.List" xml:space="preserve">
+    <value>Se och söka bland dina lagringsplatser</value>
+  </data>
+  <data name="GitHub.Compare.Private" xml:space="preserve">
+    <value>Klona privata lagringsplatser</value>
+  </data>
+  <data name="GitHub.Compare.Push" xml:space="preserve">
+    <value>Skicka ändringar till GitHub</value>
+  </data>
+  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
+    <value>Om Git kan logga in</value>
+  </data>
+  <data name="GitHub.Compare.Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="GitHub.Compare.No" xml:space="preserve">
+    <value>Nej</value>
+  </data>
 </root>

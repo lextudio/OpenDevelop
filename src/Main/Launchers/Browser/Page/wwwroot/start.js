@@ -7,6 +7,7 @@ import { resourceLoader } from './parts.js';
 import { files } from './files.js';
 import { git } from './git.js';
 import { clone } from './clone.js';
+import { gitHub } from './sign-in.js';
 import { folders } from './folders.js';
 import { saveFile } from './save-file.js';
 import { csharpService } from './csharp-service.js';
@@ -64,6 +65,7 @@ globalThis.shell = {
 	build,
 	git,
 	clone,
+	gitHub,
 	files,
 	folders,
 	saveFile,

@@ -342,7 +342,8 @@ public static class GitStatusService
         return null;
     }
 
-    private static string? FindGit()
+    /// <summary>The first git on the PATH, or null.</summary>
+    public static string? FindGit()
     {
         if (_gitSearched)
             return _gitExecutable;
