@@ -115,6 +115,16 @@ public sealed class CopiedComponentsTests
 	}
 
 	[Fact]
+	public void InVisualBasic_ANewNameStartsWithACapital()
+	{
+		var copied = CopiedComponents.Take(new() { Components = [Component("saveButton", "Button", "Form1"), Component("box", "TextBox", "Form1")] }, ["saveButton", "box"]);
+		var taken = new System.Collections.Generic.HashSet<string>(["SaveButton", "button1"], System.StringComparer.OrdinalIgnoreCase);
+		var names = copied.NewNames(taken, visualBasic: true);
+		// button1 differs from Button1 by its case only. A free name stays as it is.
+		Assert.Equal(("Button2", "box"), (names["saveButton"], names["box"]));
+	}
+
+	[Fact]
 	public void ThePanelOfACopiedSplitContainer_IsThatOfTheNewOne()
 	{
 		var split = new DesignerSessionState {

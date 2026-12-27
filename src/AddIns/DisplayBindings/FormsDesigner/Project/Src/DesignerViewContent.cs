@@ -1694,12 +1694,7 @@ namespace ICSharpCode.FormsDesigner
 				// The name is chosen when the edit's turn comes: the one before it may have added a component.
 				var state = RemoteDesignerState;
 				var root = state.Components.First(component => String.IsNullOrEmpty(component.Parent));
-				var shortType = e.ControlType[(e.ControlType.LastIndexOf('.') + 1)..];
-				var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
-				var suffix = 1;
-				var used = UsedRemoteNames(state);
-				while (used.Contains(prefix + suffix)) suffix++;
-				name = prefix + suffix;
+				name = NextRemoteComponentName(e.ControlType);
 				return await remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
 					new DesignerToolboxItemInfo { TypeName = e.ControlType }, name, e.X, e.Y,
 					// What the user has drawn stays where it is.
@@ -2369,11 +2364,10 @@ namespace ICSharpCode.FormsDesigner
 
 		void AddRemoteToolStripItem(string stripName, string itemType)
 			=> ReportRemoteErrors(ExecuteRemoteEditAsync(() => {
-				var existing = UsedRemoteNames(RemoteDesignerState);
-				var baseName = Char.ToLowerInvariant(itemType[0]) + itemType.Substring(1);
-				var newItemId = baseName;
-				for (var index = 1; existing.Contains(newItemId); index++)
-					newItemId = baseName + index;
+				var newItemId = NewComponentName.Prefix(itemType, IsVisualBasicForm);
+				// In C# the first one has no number.
+				if (IsVisualBasicForm || UsedRemoteNames(RemoteDesignerState).Contains(newItemId))
+					newItemId = NextRemoteComponentName(itemType);
 				return remoteClient.AddToolStripItemAsync(remoteDocumentVersion, stripName, itemType, "", newItemId,
 					System.Threading.CancellationToken.None);
 			}));
@@ -2396,12 +2390,11 @@ namespace ICSharpCode.FormsDesigner
 			=> new((state?.Components.Select(component => component.Name) ?? []).Concat(state?.MemberNames ?? []), IsVisualBasicForm ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
 		/// <summary>An unused component name derived from the type's short name, matching the
-		/// designer's own "button1, button2, ..." convention.</summary>
+		/// designer's own "button1, button2, ..." convention, or "Button1" in Visual Basic.</summary>
 		string NextRemoteComponentName(string itemTypeName)
 		{
 			var existing = UsedRemoteNames(RemoteDesignerState);
-			var shortName = itemTypeName.Substring(itemTypeName.LastIndexOf('.') + 1);
-			var baseName = Char.ToLowerInvariant(shortName[0]) + shortName.Substring(1);
+			var baseName = NewComponentName.Prefix(itemTypeName, IsVisualBasicForm);
 			var name = baseName + "1";
 			for (var index = 2; existing.Contains(name); index++)
 				name = baseName + index;
@@ -3220,7 +3213,7 @@ namespace ICSharpCode.FormsDesigner
 				var latest = RemoteDesignerState;
 				var root = latest.Components.First(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent).Name;
 				var copies = copied.Items.Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
-				var names = copied.NewNames(UsedRemoteNames(latest));
+				var names = copied.NewNames(UsedRemoteNames(latest), IsVisualBasicForm);
 				var added = new HashSet<string>(StringComparer.Ordinal);
 				var closed = PastePlace.Closed(latest, copied);
 				var places = copied.Items.Where(item => !copies.Contains(item.Parent)).ToDictionary(item => item.Name, item => PastePlace.Container(latest, item, selected, closed) ?? root);

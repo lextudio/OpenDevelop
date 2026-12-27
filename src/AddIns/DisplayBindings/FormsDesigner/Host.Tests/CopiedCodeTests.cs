@@ -102,7 +102,7 @@ public sealed class CopiedCodeTests
 		}
 		// The columns are new components of the form.
 		foreach (var state in new[] { basic.State, again.State }) {
-			Assert.Equal(["90", "60"], new[] { "columnHeader1", "columnHeader2" }.Select(name => state.Components.Single(component => component.Name == name).Properties.Single(property => property.Name == "Width").Value));
+			Assert.Equal(["90", "60"], new[] { "olumnHeader1", "olumnHeader2" }.Select(name => (state == basic.State ? "C" : "c") + name).Select(name => state.Components.Single(component => component.Name == name).Properties.Single(property => property.Name == "Width").Value));
 			Assert.Equal("Kind", state.Components.Single(component => component.Name == "kindColumn1").Properties.Single(property => property.Name == "HeaderText").Value);
 		}
 		Assert.Contains("treeNode1.ToolTipText = \"tip\";", again.Code);

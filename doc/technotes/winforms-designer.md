@@ -487,6 +487,13 @@ drives add-control/set-property/set-event/set-bounds through `od.forms-designer.
 after save that the handler landed in `Form1.vb` and the generated statements in
 `Form1.Designer.vb`.
 
+### Names of new components (2026-12-27)
+
+A new component of a VB form is named as in Visual Studio: `Button1`, `ToolStripMenuItem1`, `ColumnHeader1`. In C# it stays `button1`.
+The IDE makes the name (`NewComponentName.Prefix`) for what is dropped, drawn, pasted or typed into a menu; the host makes it for pages
+and columns of a list editor and for what a designer adds itself (`DefaultNameCreationService`). Existing names stay, and a name that
+differs from an existing one by its case only is taken.
+
 ## Recent alignment (2026-08-19/20)
 
 - **`.Designer.cs` / `.Designer.vb` no longer open a design view (2026-08-19)**:

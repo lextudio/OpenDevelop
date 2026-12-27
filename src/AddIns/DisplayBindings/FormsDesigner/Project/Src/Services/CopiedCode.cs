@@ -12,6 +12,17 @@ using VbSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
+	/// <summary>The names that components get when they are added.</summary>
+	static class NewComponentName
+	{
+		/// <summary>What stands before the number in the name of a new component: "button", or "Button" in Visual Basic, as in Visual Studio.</summary>
+		internal static string Prefix(string type, bool visualBasic)
+		{
+			var shortType = type[(type.LastIndexOf('.') + 1)..];
+			return (visualBasic ? char.ToUpperInvariant(shortType[0]) : char.ToLowerInvariant(shortType[0])) + shortType[1..];
+		}
+	}
+
 	/// <summary>An expression of the designer file in no particular language: what designers write, and nothing else.</summary>
 	/// <param name="Kind">null, string, char, bool, number, new, array, member, call, cast, or, neg, typeof, or component.</param>
 	/// <param name="Text">The value, the member, or the name of the component, which is empty for the form.</param>
@@ -156,6 +167,8 @@ namespace ICSharpCode.FormsDesigner.Services
 			foreach (var part in order) {
 				var stem = part.Name.TrimEnd("0123456789".ToCharArray());
 				if (stem.Length == 0) stem = "item";
+				// Not a name that the user gave.
+				else if (part.IsComponent && NewComponentName.Prefix(part.Value.Type!, visualBasic) is var prefix && stem.Equals(prefix, StringComparison.OrdinalIgnoreCase)) stem = prefix;
 				var number = 1;
 				while (!used.Add(stem + number)) number++;
 				names[part.Name] = stem + number;

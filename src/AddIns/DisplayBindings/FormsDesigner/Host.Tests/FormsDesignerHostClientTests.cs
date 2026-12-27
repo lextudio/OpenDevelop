@@ -1054,11 +1054,11 @@ public sealed class FormsDesignerHostClientTests
 		Assert.True(edited.Accepted, edited.Error);
 		Assert.Equal(new[] { "Bytes", "Modified" }, Columns(edited).CollectionItems);
 		Assert.DoesNotContain(edited.Components, component => component.Name == "colName");
-		Assert.Contains(edited.Components, component => component.Name == "columnHeader1");
+		Assert.Contains(edited.Components, component => component.Name == (visualBasic ? "ColumnHeader1" : "columnHeader1"));
 		var text = DesignerText(await client.FlushAsync(1, timeout.Token));
 		Assert.DoesNotContain("colName", text, StringComparison.Ordinal);
 		Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, @"list\.Columns\.(Add|AddRange)\("));
-		Assert.Matches(@"\{\s*((this|Me)\.)?colSize,\s*((this|Me)\.)?columnHeader1\s*\}", text);
+		Assert.Matches(@"\{\s*((this|Me)\.)?colSize,\s*((this|Me)\.)?" + (visualBasic ? "C" : "c") + @"olumnHeader1\s*\}", text);
 		Assert.Contains(visualBasic ? "colSize.Width = 80" : "colSize.Width = 80;", text, StringComparison.Ordinal);
 
 		designer.Text = text;
@@ -1649,9 +1649,9 @@ public sealed class FormsDesignerHostClientTests
 			new DesignerCollectionItemEdit { SourceIndex = -1, Text = "Three" } }, timeout.Token, "TabPages");
 		Assert.True(edited.Accepted, edited.Error);
 		Assert.Equal(new[] { "Two", "Uno", "Three" }, Pages(edited).CollectionItems);
-		Assert.Contains(edited.Components, component => component.Name == "tabPage1");
+		Assert.Contains(edited.Components, component => component.Name == (visualBasic ? "TabPage1" : "tabPage1"));
 		var text = DesignerText(await client.FlushAsync(1, timeout.Token));
-		Assert.Matches(@"\{\s*((this|Me)\.)?pageTwo,\s*((this|Me)\.)?pageOne,\s*((this|Me)\.)?tabPage1\s*\}", text);
+		Assert.Matches(@"\{\s*((this|Me)\.)?pageTwo,\s*((this|Me)\.)?pageOne,\s*((this|Me)\.)?" + (visualBasic ? "T" : "t") + @"abPage1\s*\}", text);
 		Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, @"tabs\.Controls\.(Add|AddRange)\("));
 
 		designer.Text = text;
@@ -1757,7 +1757,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.True(edited.Accepted, edited.Error);
 		Assert.Equal(new[] { "Finished", "Name", "Notes" }, Columns(edited).CollectionItems);
 		var text = DesignerText(await client.FlushAsync(1, timeout.Token));
-		Assert.Matches(@"\{\s*((this|Me)\.)?colDone,\s*((this|Me)\.)?colName,\s*((this|Me)\.)?dataGridViewTextBoxColumn1\s*\}", text);
+		Assert.Matches(@"\{\s*((this|Me)\.)?colDone,\s*((this|Me)\.)?colName,\s*((this|Me)\.)?" + (visualBasic ? "D" : "d") + @"ataGridViewTextBoxColumn1\s*\}", text);
 		Assert.Contains("\"Notes\"", text, StringComparison.Ordinal);
 		Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, @"grid\.Columns\.(Add|AddRange)\("));
 
@@ -1771,7 +1771,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.True(dropped.Accepted, dropped.Error);
 		var droppedText = DesignerText(await client.FlushAsync(2, timeout.Token));
 		Assert.DoesNotContain("colDone", droppedText, StringComparison.Ordinal);
-		Assert.DoesNotContain("dataGridViewTextBoxColumn1", droppedText, StringComparison.Ordinal);
+		Assert.DoesNotContain("dataGridViewTextBoxColumn1", droppedText, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Fact]

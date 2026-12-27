@@ -94,6 +94,25 @@ public sealed class ComponentNameTests
 		}
 	}
 
+	/// <summary>A page that the designer of the TabControl adds itself, for which the host makes the name.</summary>
+	[Theory]
+	[InlineData(false, "tabPage1", "tabPage2")]
+	[InlineData(true, "TabPage1", "TabPage2")]
+	[InlineData(true, "tabPage1", "TabPage2")]
+	public async Task ANewPage_IsNamedAsInVisualStudio(bool vb, string first, string second)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var (self, end) = vb ? ("Me", "\n") : ("this", ";\n");
+		var (client, _) = await OpenAsync(vb, $"{self}.tabs.Controls.Add({self}.{first}){end}{self}.Controls.Add({self}.tabs){end}", [("tabs", "TabControl"), (first, "TabPage")], "", timeout.Token);
+		using (client) {
+			var verb = (await client.ListVerbsAsync(1, "tabs", timeout.Token)).Items.First(item => item.Text.Contains("Add", StringComparison.OrdinalIgnoreCase));
+			var state = await client.InvokeVerbAsync(1, "tabs", verb.Index, timeout.Token);
+			Assert.True(state.Accepted, state.Error);
+			Assert.Equal([first, second], state.Components.Where(component => component.Type.EndsWith(".TabPage")).Select(component => component.Name).Order());
+			Assert.Contains($"Controls.Add({second})", (await TextsAsync(client, timeout.Token)).Designer);
+		}
+	}
+
 	[Theory]
 	[InlineData(false, "new System.Windows.Forms.Control[] { this.a, this.b }", "new System.Windows.Forms.Control[] {")]
 	[InlineData(false, "new System.Windows.Forms.Control[2] { this.a, this.b }", "new System.Windows.Forms.Control[] {")]

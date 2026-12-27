@@ -682,6 +682,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var sources = items.Where(entry => entry.SourceIndex >= 0).Select(entry => entry.SourceIndex).ToList();
 		if (items.Any(entry => entry.SourceIndex < -1) || sources.Any(index => index >= existingNames.Count) || sources.Distinct().Count() != sources.Count)
 			throw new ArgumentException($"Invalid {noun} source index.", nameof(items));
+		namePrefix = DefaultNameCreationService.Prefix(namePrefix, IsVisualBasic);
 		var removedNames = existingNames.Where((_, index) => !sources.Contains(index)).ToList();
 		for (var index = 0; index < existingNames.Count; index++)
 			if (!sources.Contains(index) && removalRefusals[index] is { } refusal)
@@ -1007,9 +1008,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 				ordered.Add(name);
 			} else {
 				var index = 1;
-				while (taken.Contains("columnHeader" + index))
+				var prefix = DefaultNameCreationService.Prefix("columnHeader", IsVisualBasic);
+				while (taken.Contains(prefix + index))
 					index++;
-				var name = "columnHeader" + index;
+				var name = prefix + index;
 				taken.Add(name);
 				added.Add(name);
 				texts.Add((name, text));
@@ -4016,7 +4018,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// later RPC/rewrite that identifies components by name silently fails for it.
 		if (designSurface.GetService(typeof(IDesignerHost)) is IServiceContainer surfaceServices
 			&& surfaceServices.GetService(typeof(INameCreationService)) == null)
-			surfaceServices.AddService(typeof(INameCreationService), new DefaultNameCreationService());
+			surfaceServices.AddService(typeof(INameCreationService), new DefaultNameCreationService(IsVisualBasicDocument(snapshot)));
 		if (designSurface.View is Control view) {
 			Trace("CreateDesignSurface creating view control");
 			view.CreateControl();
@@ -5624,11 +5626,15 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 /// always pass an explicit name, but a designer verb/smart-tag method (e.g. TabControlActionList's
 /// "Add Tab") calls <c>host.CreateComponent(type)</c> itself with none, and without this service
 /// registered the resulting component comes back completely unnamed.</summary>
-sealed class DefaultNameCreationService : INameCreationService
+sealed class DefaultNameCreationService(bool visualBasic) : INameCreationService
 {
+	/// <summary>What stands before the number: "tabPage", or "TabPage" in Visual Basic, as in Visual Studio.</summary>
+	internal static string Prefix(string typeName, bool visualBasic)
+		=> (visualBasic ? Char.ToUpperInvariant(typeName[0]) : Char.ToLowerInvariant(typeName[0])) + typeName.Substring(1);
+
 	public string CreateName(IContainer? container, Type dataType)
 	{
-		var baseName = Char.ToLowerInvariant(dataType.Name[0]) + dataType.Name.Substring(1);
+		var baseName = Prefix(dataType.Name, visualBasic);
 		if (container == null) return baseName + "1";
 		for (var index = 1; ; index++) {
 			var candidate = baseName + index;

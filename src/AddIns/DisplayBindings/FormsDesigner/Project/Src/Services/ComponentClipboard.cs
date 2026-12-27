@@ -188,7 +188,7 @@ namespace ICSharpCode.FormsDesigner.Services
 
 		/// <summary>The name of each copied component on the form that takes it: its own when that is free there, so that code written for it
 		/// still fits, else a new one by its type as the Toolbox does it.</summary>
-		public IReadOnlyDictionary<string, string> NewNames(IEnumerable<string> taken)
+		public IReadOnlyDictionary<string, string> NewNames(IEnumerable<string> taken, bool visualBasic = false)
 		{
 			// Names that differ only in case are the same in Visual Basic; its set of names says so.
 			var used = new HashSet<string>(taken, (taken as HashSet<string>)?.Comparer ?? StringComparer.Ordinal);
@@ -204,8 +204,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					names[item.Name] = owner + item.Name[dot..];
 					continue;
 				}
-				var shortType = item.Type[(item.Type.LastIndexOf('.') + 1)..];
-				var prefix = char.ToLowerInvariant(shortType[0]) + shortType[1..];
+				var prefix = NewComponentName.Prefix(item.Type, visualBasic);
 				var suffix = 1;
 				while (!used.Add(prefix + suffix)) suffix++;
 				names[item.Name] = prefix + suffix;
