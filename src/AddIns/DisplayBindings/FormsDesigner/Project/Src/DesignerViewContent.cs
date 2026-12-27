@@ -907,6 +907,7 @@ namespace ICSharpCode.FormsDesigner
 			{
 				remoteHistory = new(RemoteDocumentsUnchanged, (last, current) => RemoteDocumentsUnchanged(WithoutCode(last), WithoutCode(current)), WithTypedCode);
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
+				SharedToolbox.Instance.ItemInvoked += ToolboxItemInvoked;
 				projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
 				SD.BuildService.BuildFinished += OnBuildFinished;
 				// The commands only start their operation: one asked for while another runs waits for it in the queue. An edit
@@ -1670,6 +1671,14 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
+		/// <summary>A double click or Enter in the Toolbox, which all documents share.</summary>
+		void ToolboxItemInvoked(object sender, SharedToolboxItem item)
+		{
+			if (!IsActiveViewContent || remoteControl == null || item.Payload is not System.Drawing.Design.ToolboxItem tool) return;
+			SharedToolbox.Instance.ResetSelection();
+			remoteControl.AddItem(tool);
+		}
+
 		void RemoteToolboxDrop(object sender, RemoteToolboxDropEventArgs e)
 		{
 			ReportRemoteErrors(DropToolboxItemAsync(e));
@@ -1693,7 +1702,8 @@ namespace ICSharpCode.FormsDesigner
 				name = prefix + suffix;
 				return await remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
 					new DesignerToolboxItemInfo { TypeName = e.ControlType }, name, e.X, e.Y,
-					new DesignerDropTarget { ConstrainToContainer = true }, System.Threading.CancellationToken.None);
+					// What the user has drawn stays where it is.
+					new DesignerDropTarget { ConstrainToContainer = e.Size == null, Size = e.Size }, System.Threading.CancellationToken.None);
 			});
 			SelectRemoteComponents(name);
 		}
@@ -2548,6 +2558,7 @@ namespace ICSharpCode.FormsDesigner
 		public override void Dispose()
 		{
 			CustomToolboxCatalog.SelectionsChanged -= CustomToolboxSelectionsChanged;
+			SharedToolbox.Instance.ItemInvoked -= ToolboxItemInvoked;
 			projectReloaded.Dispose();
 			SD.BuildService.BuildFinished -= OnBuildFinished;
 			disposing = true;

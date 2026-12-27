@@ -110,6 +110,15 @@ The earlier claim that this was "not yet restored" came from an outdated exclusi
 
 This audit also added startup preloading for the FormsDesigner DevFlow actions, so that lazy AddIn loading does not lag behind DevFlow's one-shot action discovery and cause test 404s.
 
+### Placing a chosen control (2026-12-27)
+
+A control can also be chosen in the Toolbox and then placed, as in Visual Studio: a click on the form places it with its default
+size, a drag draws its rectangle, and a double click or Enter in the Toolbox adds it to the selected container. Afterwards the
+Pointer is chosen again; Escape gives the choice up, on the canvas and in the Toolbox. The gesture is in the shared
+`DesignSurface` (`ChosenTool`, `ToolPlaced`), so it works in every designer that sets these two. From there it is the way of a
+drop (`ToolboxDrop`, `DropToolboxItemAsync`, `design/add-element`), with the drawn size in `DesignerDropTarget.Size`, so place and
+size are one undo step. `od.design-canvas.draw-tool` does the same without a mouse.
+
 ## Roslyn `BasicDesignerLoader` Architecture
 
 The old implementation was a "Roslyn parser + CodeDOM serializer bridge"; it has been replaced. OpenDevelop's goal goes further than Microsoft 17.5's "Roslyn code generator": the active WinForms backend no longer treats CodeDOM as an intermediate model. The new `RoslynFormsDesignerLoader` derives directly from `BasicDesignerLoader`, not `CodeDomDesignerLoader`; on the read side it projects the project `Document`'s syntax/semantic models into a component graph, and on the save side it generates a C# syntax tree from the component graph. The `this.` prefixes, fully qualified types, and explicit delegates produced by the old CodeDOM generator must be accepted as compatible input, but the first designer save migrates to the Roslyn style; it will not fall back to CodeDOM serialization for compatibility with old files.

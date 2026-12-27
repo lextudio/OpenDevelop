@@ -2303,6 +2303,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			if (ShowsItsText(control) && control.Text.Length == 0) control.Text = elementId;
 			if (control.Width <= 0 || control.Height <= 0)
 				control.Size = type == typeof(NumericUpDown) ? new Size(120, 20) : new Size(75, 23);
+			if (dropTarget?.Size is [> 0 and var width, > 0 and var height])
+				control.Size = new Size((int)Math.Round(width), (int)Math.Round(height));
 			if (dropTarget?.ConstrainToContainer == true) {
 				x = Math.Clamp(x, 0, Math.Max(0, parent.ClientSize.Width - control.Width));
 				y = Math.Clamp(y, 0, Math.Max(0, parent.ClientSize.Height - control.Height));

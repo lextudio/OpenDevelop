@@ -25,6 +25,7 @@ using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.Designer.Surface;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.OutOfProcess
@@ -462,6 +463,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			DragOver += OnDragOver;
 			DragLeave += (_, _) => HideDropArea();
 			Drop += OnDrop;
+			ChosenTool = () => state == null ? null : SharedToolbox.Instance.SelectedItem?.Payload as ToolboxItem;
+			ToolPlaced += (_, placed) => PlaceItem((ToolboxItem)placed.Tool, placed.Press, placed.Area);
 			PreviewKeyDown += OnKeyDown;
 			PreviewMouseRightButtonDown += OnCanvasRightButtonDown;
 		}
@@ -1651,6 +1654,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// Keys typed into an editor on the canvas (rename, Type Here) are the editor's.
 			if (e.OriginalSource is TextBoxBase)
 				return;
+			if (e.Key == Key.Escape && GiveUpTool()) {
+				e.Handled = true;
+				return;
+			}
 			if (e.Key == Key.Escape && CancelElementDrag()) {
 				HideDropArea();
 				e.Handled = true;
@@ -2171,17 +2178,39 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			try {
 				// The latest snapshot and the drop position are design-space.
 				var design = ToDesignPoint(e.GetPosition(this));
-				var designX = (double)design.X;
-				var designY = (double)design.Y;
-				var hitName = controller.FindNodeAtDesignPoint(designX, designY)?.Name;
-				if (FormsDropContainer.Find(state.Components, hitName) is { } target)
-					ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name,
-						(int)designX - target.SurfaceX, (int)designY - target.SurfaceY));
+				PlaceItem(item, new Point(design.X, design.Y), Rect.Empty);
 				// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
 				Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
 			} catch (Exception exception) {
 				AddInLog.Log.Warn("RemoteFormsDesignerControl.OnDrop: " + exception.Message);
 			}
+		}
+
+		/// <summary>Places a control in the container under the point, with the size of the area if it has one.</summary>
+		void PlaceItem(ToolboxItem item, Point press, Rect area)
+		{
+			if (String.IsNullOrEmpty(item.TypeName) || state == null
+				|| FormsDropContainer.Find(state.Components, controller.FindNodeAtDesignPoint(press.X, press.Y)?.Name) is not { } target)
+				return;
+			var isDrawn = area.Width > 0 && area.Height > 0;
+			var corner = isDrawn ? area.TopLeft : press;
+			ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name, (int)corner.X - target.SurfaceX, (int)corner.Y - target.SurfaceY) {
+				Size = isDrawn ? new[] { Math.Round(area.Width), Math.Round(area.Height) } : null
+			});
+		}
+
+		/// <summary>Adds a control that was double-clicked in the Toolbox to the selected container, or to that of the selected control,
+		/// beside the corner and not exactly over another one.</summary>
+		internal void AddItem(ToolboxItem item)
+		{
+			if (String.IsNullOrEmpty(item.TypeName) || state == null || FormsDropContainer.Find(state.Components, selectedComponent?.Name) is not { } target)
+				return;
+			var offset = 8;
+			while (state.Components.Any(other => other.Parent == target.Name && other.SurfaceX - target.SurfaceX == offset && other.SurfaceY - target.SurfaceY == offset))
+				offset += 8;
+			ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name, offset, offset));
+			// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
+			Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
 		}
 	}
 
@@ -2199,6 +2228,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public string ParentName { get; }
 		public int X { get; }
 		public int Y { get; }
+		/// <summary>The width and height that the user has drawn; null for the default size.</summary>
+		public double[] Size { get; init; }
 	}
 
 	sealed class RemoteMoveToContainerEventArgs(string[] componentNames, string containerName, int deltaX, int deltaY, (double X, double Y) mouse) : EventArgs

@@ -178,6 +178,11 @@ namespace ICSharpCode.SharpDevelop.Gui
 					ItemInvoked?.Invoke(this, item);
 					e.Handled = true;
 				}
+				else if (e.Key == Key.Escape && SelectedItem is { IsDraggable: true }) {
+					// Gives up the control that the next click on the design would place.
+					ResetSelection();
+					e.Handled = true;
+				}
 			};
 			toolbox.PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
 			// Listen even when a Selector class handler has already handled the tunneled move.

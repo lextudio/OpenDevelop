@@ -13,6 +13,7 @@ using System.Windows.Shapes;
 
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Widgets;
 
 using RenderResult = ICSharpCode.SharpDevelop.Designer.Remote.DesignerRenderFrame;
@@ -550,6 +551,55 @@ public class DesignSurface : DesignerCanvas
 	public event EventHandler<Rect>? MarqueeSelectionCommitted;
 
 	void CommitMarquee(Rect design) => MarqueeSelectionCommitted?.Invoke(this, design);
+
+	/// <summary>What the user has chosen in the Toolbox for this design, or null for the pointer. While something is chosen, a press on the
+	/// design places it instead of selecting or moving, as in Visual Studio: a click where it is, a drag with the size of the rectangle.</summary>
+	public Func<object?>? ChosenTool { get; set; }
+
+	/// <summary>A chosen tool was placed, in design units: where the button went down, and the rectangle, which is empty after a click.</summary>
+	public event EventHandler<(object Tool, Point Press, Rect Area)>? ToolPlaced;
+
+	// The tool that the press under way places.
+	object? placedTool;
+	// Below this a drag is taken for a click: nothing so small can be used.
+	const double LeastDrawnSize = 5;
+
+	void PlaceTool(Point press, Rect area)
+	{
+		var tool = placedTool;
+		placedTool = null;
+		if (tool == null) return;
+		if (area.Width < LeastDrawnSize || area.Height < LeastDrawnSize) area = new Rect(press, new Size());
+		// First, as the answer to the new element can take a while: the next press selects again.
+		SharedToolbox.Instance.ResetSelection();
+		ToolPlaced?.Invoke(this, (tool, press, area));
+	}
+
+	/// <summary>Gives up what is chosen in the Toolbox, as Escape does. False when nothing is.</summary>
+	public bool GiveUpTool()
+	{
+		var isDrawing = placedTool != null;
+		if (!isDrawing && ChosenTool?.Invoke() == null) return false;
+		if (isDrawing) {
+			placedTool = null;
+			marqueeActive = false;
+			marqueeBox.Visibility = Visibility.Collapsed;
+			dragPossible = false;
+			if (IsMouseCaptured) ReleaseMouseCapture();
+		}
+		Cursor = Cursors.Arrow;
+		SharedToolbox.Instance.ResetSelection();
+		return true;
+	}
+
+	/// <summary>For automation: places what is chosen in the Toolbox with a press at <paramref name="from"/> that is released at
+	/// <paramref name="to"/> (design units). False when nothing is chosen.</summary>
+	public bool DrawTool(Point from, Point to)
+	{
+		if ((placedTool = ChosenTool?.Invoke()) == null) return false;
+		PlaceTool(from, new Rect(from, to));
+		return true;
+	}
 
 	/// <summary>For automation: what a press at <paramref name="from"/> dragged to <paramref name="to"/> (design units) does
 	/// when it draws a rubber band. Returns the element such a press would drag instead, or null when the band was drawn.</summary>
@@ -1941,7 +1991,7 @@ public class DesignSurface : DesignerCanvas
 			e.Handled = true;
 			return;
 		}
-		if (e.Key == Key.Escape && CancelElementDrag())
+		if (e.Key == Key.Escape && (GiveUpTool() || CancelElementDrag()))
 		{
 			e.Handled = true;
 			return;
@@ -2106,6 +2156,18 @@ public class DesignSurface : DesignerCanvas
 			dragPossible = false;
 			CaptureMouse();
 			Cursor = insetEdge is "Left" or "Right" ? Cursors.SizeWE : Cursors.SizeNS;
+			e.Handled = true;
+			return;
+		}
+		placedTool = null;
+		if (ToDesignPoint(position) is { X: >= 0, Y: >= 0 } start && start.X <= pixelWidth && start.Y <= pixelHeight && ChosenTool?.Invoke() is { } tool)
+		{
+			CancelStuckDrag();
+			placedTool = tool;
+			lastPressTime = null;
+			dragStartSurface = position;
+			dragHandle = "";
+			dragPossible = true;
 			e.Handled = true;
 			return;
 		}
@@ -2356,7 +2418,14 @@ public class DesignSurface : DesignerCanvas
 			var viewportNow = CurrentViewport();
 			var (x0, y0) = viewportNow.SurfaceToDesign(marqueeStartContent.X, marqueeStartContent.Y);
 			var (x1, y1) = viewportNow.SurfaceToDesign(end.X, end.Y);
-			CommitMarquee(new Rect(new Point(x0, y0), new Point(x1, y1)));
+			var area = new Rect(new Point(x0, y0), new Point(x1, y1));
+			if (placedTool != null)
+			{
+				Cursor = Cursors.Arrow;
+				PlaceTool(new Point(x0, y0), area);
+			}
+			else
+				CommitMarquee(area);
 			e.Handled = true;
 			return;
 		}
@@ -2365,7 +2434,12 @@ public class DesignSurface : DesignerCanvas
 		var position = e.GetPosition(this);
 		if (IsMouseCaptured)
 			ReleaseMouseCapture();
-		if (dragActive)
+		if (placedTool != null)
+		{
+			var press = ToDesignPoint(dragStartSurface);
+			PlaceTool(new Point(press.X, press.Y), Rect.Empty);
+		}
+		else if (dragActive)
 		{
 			SurfaceElementDragCommitted?.Invoke(this, (position.X - dragStartSurface.X, position.Y - dragStartSurface.Y));
 		}
@@ -2437,11 +2511,11 @@ public class DesignSurface : DesignerCanvas
 		if (string.IsNullOrEmpty(dragHandle))
 		{
 			// Resolve what is under the press point; if it is the selected element, drag it.
-			name = ElementResolver?.Invoke(new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y));
+			name = placedTool != null ? null : ElementResolver?.Invoke(new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y));
 			if (name == null)
 			{
 				dragActive = false;
-				if (MarqueeEnabled)
+				if (MarqueeEnabled || placedTool != null)
 				{
 					// Nothing draggable under the press (empty canvas, or the design root): select by
 					// rubber band instead, as every desktop designer does.
@@ -2472,6 +2546,12 @@ public class DesignSurface : DesignerCanvas
 	{
 		if (!HasRender || dragPossible || gridGuideDragActive)
 			return;
+		if (ChosenTool?.Invoke() != null)
+		{
+			if (Cursor != Cursors.Cross)
+				Cursor = Cursors.Cross;
+			return;
+		}
 		var designPoint = ToDesignPoint(position);
 		if (GridGuideAt(designPoint) is { } guide)
 		{

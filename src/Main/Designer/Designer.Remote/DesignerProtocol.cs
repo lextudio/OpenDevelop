@@ -1102,6 +1102,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// and <see cref="Index"/> or <see cref="Cell"/> carries the intent instead.</summary>
 		public double[]? Rect { get; set; }
 
+		/// <summary>The width and height that the user has drawn for the new element. Null for its default size; an older host ignores it.</summary>
+		public double[]? Size { get; set; }
+
 		/// <summary>How the container arranges its children, as reported by the host. Lets a client
 		/// pick the right drop shape without hardcoding a per-framework type list, and lets the host
 		/// say "this one is a box, ask me for an index" rather than rejecting a grid cell.</summary>

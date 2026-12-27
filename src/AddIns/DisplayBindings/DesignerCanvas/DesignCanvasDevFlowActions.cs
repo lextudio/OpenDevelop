@@ -41,6 +41,12 @@ public static class DesignCanvasDevFlowActions
 		return JsonSerializer.Serialize(new { accepted = resized != null, resized, right = outline.X + outline.Width, bottom = outline.Y + outline.Height, rasterShown = canvas.IsRasterShown });
 	}
 
+	[DevFlowAction("od.design-canvas.draw-tool", Description = "Place what is chosen in the Toolbox on the visible design canvas with a press at the first point and a release at the second one, in design units; the same point twice is a click. accepted is false when nothing is chosen")]
+	public static string DrawTool(double fromX, double fromY, double toX, double toY)
+	{
+		return JsonSerializer.Serialize(new { accepted = Require().DrawTool(new Point(fromX, fromY), new Point(toX, toY)) });
+	}
+
 	[DevFlowAction("od.design-canvas.rubber-band", Description = "Draw a rubber band on the visible design canvas from one point to another (design units), as a press and drag there does; when the press would drag an element instead, accepted is false and drags names it")]
 	public static string RubberBand(double fromX, double fromY, double toX, double toY)
 	{

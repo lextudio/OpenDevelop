@@ -37,6 +37,23 @@ public sealed class ContainerDropTests
 		Assert.Equal(parent, FormsDropContainer.Find(state.Components, "dropped").Name);
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task Drawn_ControlHasTheSizeOfTheRectangle(bool visualBasic)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(visualBasic), timeout.Token)).Accepted);
+		var state = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "Button" }, "drawn", 12, 34,
+			new DesignerDropTarget { Size = [140, 52] }, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		var drawn = state.Components.Single(component => component.Name == "drawn");
+		Assert.Equal((12, 34, 140, 52), (drawn.X, drawn.Y, drawn.Width, drawn.Height));
+		var text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text.WithoutSelf();
+		Assert.Contains("drawn.Size = " + (visualBasic ? "New" : "new") + " System.Drawing.Size(140, 52)", text, StringComparison.Ordinal);
+	}
+
 	[Fact]
 	public void Drop_KnowsTheContainersOfAnOlderHost()
 	{
