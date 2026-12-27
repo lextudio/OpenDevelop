@@ -46,7 +46,7 @@ sealed class MultiDocumentDesignerHostService : IDesignerChildService
 	[JsonRpcMethod("design/set-selection")]
 	public DesignerSessionState SetSelection(string sessionId, string documentId, long baseVersion, string[] elementIds) => GetChecked(sessionId, documentId).SetSelection(sessionId, documentId, baseVersion, elementIds);
 	[JsonRpcMethod("design/render")]
-	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale) => GetChecked(sessionId, documentId).RenderAtScale(sessionId, documentId, baseVersion, scale);
+	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale, int? editScale = null) => GetChecked(sessionId, documentId).RenderAtScale(sessionId, documentId, baseVersion, scale, editScale);
 	[JsonRpcMethod("design/select-tab")]
 	public DesignerSessionState SelectTab(string sessionId, string documentId, long baseVersion, string elementId, int tabIndex) => GetChecked(sessionId, documentId).SelectTab(sessionId, documentId, baseVersion, elementId, tabIndex);
 	[JsonRpcMethod("design/hit-test-popup")]

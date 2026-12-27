@@ -216,27 +216,41 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Application.DoEvents();
 		(GetHost().RootComponent as Control)?.PerformLayout();
 		Application.DoEvents();
+#if MICROSOFT_WINFORMS
 		return CurrentState(baseVersion);
+#else
+		// Nothing was edited: a sharp design does not get blurred for a moment by each click.
+		(var forEdits, renderScale) = (renderScale, Math.Max(renderScale, lastScale));
+		try {
+			return CurrentState(baseVersion);
+		} finally {
+			renderScale = forEdits;
+		}
+#endif
 	}
 
 #if !MICROSOFT_WINFORMS
-	// What the IDE asked for (design/render).
-	int renderScale = 1;
+	// What the IDE asked for (design/render): for the next frame, and for the one it was asked for.
+	int renderScale = 1, lastScale = 1;
 #endif
 
-	/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after it too.
-	/// The answer has only the pictures. The one without any is that of Microsoft's Windows Forms: its controls draw themselves in
+	/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after edits with
+	/// <paramref name="editScale"/>, or the same number. The answer has only the pictures. The one without any is that of Microsoft's Windows Forms: its controls draw themselves in
 	/// pixels of the screen.</summary>
 	[JsonRpcMethod("design/render")]
-	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale)
+	public DesignerSessionState RenderAtScale(string sessionId, string documentId, long baseVersion, int scale, int? editScale = null)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "draw");
 		var state = Accepted(baseVersion);
 #if !MICROSOFT_WINFORMS
-		renderScale = scale;
-		if (GetHost().RootComponent is Control root) {
-			state.Render = Render(root, rootDesignSize);
-			state.Popups = CapturePopupFrames(root);
+		renderScale = lastScale = scale;
+		try {
+			if (GetHost().RootComponent is Control root) {
+				state.Render = Render(root, rootDesignSize);
+				state.Popups = CapturePopupFrames(root);
+			}
+		} finally {
+			renderScale = editScale ?? scale;
 		}
 #endif
 		return state;

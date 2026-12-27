@@ -439,10 +439,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		readonly SharpZoom sharpZoom;
 
 		/// <summary>See <see cref="SharpZoom"/>.</summary>
-		Task<DesignerRenderFrame?> RedrawAsync(int scale) => RunInTurnAsync(async () => {
+		Task<DesignerRenderFrame?> RedrawAsync(int scale, int editScale) => RunInTurnAsync(async () => {
 			if (state == null || !client.IsAlive || client.IsRecovering)
 				return null;
-			var answer = await client.RenderAsync(Version, scale);
+			var answer = await client.RenderAsync(Version, scale, editScale);
 			EnsureOpen();
 			if (!answer.Accepted)
 				return null;

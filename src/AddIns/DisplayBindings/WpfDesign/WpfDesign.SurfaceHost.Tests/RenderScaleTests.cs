@@ -40,26 +40,33 @@ public class RenderScaleTests
 
 		foreach (var scale in new[] { 2, 4 }) {
 			var clock = System.Diagnostics.Stopwatch.StartNew();
-			var drawn = await client.RenderAsync(opened.Version, scale, timeout.Token);
+			var drawn = await client.RenderAsync(opened.Version, scale, scale, timeout.Token);
 			TestContext.Current.TestOutputHelper?.WriteLine($"first at {scale}: {clock.ElapsedMilliseconds} ms");
 			Assert.True(drawn.Accepted, drawn.Error);
 			Assert.Equal((800 * scale, 600 * scale, (double)scale), (drawn.Render!.Width, drawn.Render.Height, drawn.Render.Dpi));
 			Assert.True(HasFinerPixels(drawn.Render, scale));
 		}
 		foreach (var scale in new[] { 1, 2, 4 }) {
-			await client.RenderAsync(opened.Version, scale, timeout.Token);
+			await client.RenderAsync(opened.Version, scale, scale, timeout.Token);
 			var clock = System.Diagnostics.Stopwatch.StartNew();
-			var drawn = await client.RenderAsync(opened.Version, scale, timeout.Token);
+			var drawn = await client.RenderAsync(opened.Version, scale, scale, timeout.Token);
 			TestContext.Current.TestOutputHelper?.WriteLine($"again at {scale}: {clock.ElapsedMilliseconds} ms, {drawn.Render!.RenderMs:0} ms in the host, {drawn.Render.Data.Length / 1024} KB sent, {drawn.Render.Width * drawn.Render.Height * 4 / 1024 / 1024.0:0.0} MB");
 			if (Environment.GetEnvironmentVariable("OD_SCALE_PICTURES") is { Length: > 0 } folder)
 				File.WriteAllBytes(Path.Combine(folder, $"wpf-{scale}.bgra"), DesignerFrameCodec.DecodeBgra32(drawn.Render));
 		}
 
-		await client.RenderAsync(opened.Version, 2, timeout.Token);
+		await client.RenderAsync(opened.Version, 2, 2, timeout.Token);
 		var edited = await client.SetPropertyAsync(opened.Version, opened.Tree!.Children[2].Id, "Width", "120", timeout.Token);
 		Assert.True(edited.Accepted, edited.Error);
 		Assert.Equal((1600, 2d), (edited.Render!.Width, edited.Render.Dpi));
 		// The places of the elements stay in units of the design.
 		Assert.Equal(120, edited.Tree!.Children[2].Width);
+
+		// Sharp for the screen only, with fast edits.
+		var sharp = await client.RenderAsync(edited.Version, 2, 1, timeout.Token);
+		Assert.Equal((1600, 2d), (sharp.Render!.Width, sharp.Render.Dpi));
+		edited = await client.SetPropertyAsync(edited.Version, opened.Tree!.Children[2].Id, "Width", "130", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		Assert.Equal((800, 1d), (edited.Render!.Width, edited.Render.Dpi));
 	}
 }

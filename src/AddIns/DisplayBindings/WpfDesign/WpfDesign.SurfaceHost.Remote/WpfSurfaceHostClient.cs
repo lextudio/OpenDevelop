@@ -497,9 +497,10 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	public Task<DesignerSessionState> SelectAsync(long baseVersion, string? elementId, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/select", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId }, cancellationToken), cancellationToken);
 
-	/// <summary>Draws the design as it is, with <paramref name="scale"/> pixels for each of its units: the answer has only the picture.</summary>
-	public Task<DesignerSessionState> RenderAsync(long baseVersion, int scale, CancellationToken cancellationToken = default)
-		=> HostConnection.InvokeAsync<DesignerSessionState>("design/render", new { sessionId = SessionId, documentId = DocumentId, baseVersion, scale }, cancellationToken);
+	/// <summary>Draws the design as it is, with <paramref name="scale"/> pixels for each of its units, and the frames after it with
+	/// <paramref name="editScale"/>. The answer has only the picture.</summary>
+	public Task<DesignerSessionState> RenderAsync(long baseVersion, int scale, int editScale, CancellationToken cancellationToken = default)
+		=> HostConnection.InvokeAsync<DesignerSessionState>("design/render", new { sessionId = SessionId, documentId = DocumentId, baseVersion, scale, editScale }, cancellationToken);
 
 	static SharedDesignerHostRecovery<WpfSurfaceHostClient, Connection> RecoveryFor(CompatibilityKey key)
 	{

@@ -2309,16 +2309,20 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return state;
 			});
 
-		/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after it too.
-		/// The answer has only the picture.</summary>
+		/// <summary>Draws the design as it is with <paramref name="scale"/> pixels for each of its units, and the frames after it with
+		/// <paramref name="editScale"/>, or the same number. The answer has only the picture.</summary>
 		[JsonRpcMethod("design/render")]
-		public DesignerSessionState RenderAtScale(long baseVersion, int scale)
+		public DesignerSessionState RenderAtScale(long baseVersion, int scale, int? editScale = null)
 			=> dispatcher.Dispatch(() => {
 				if (RejectIfStale(baseVersion) is { } stale)
 					return stale;
 				renderScale = scale;
 				var state = NewState(baseVersion);
-				state.Render = Render(current!.RootItem?.View as FrameworkElement, lastTree);
+				try {
+					state.Render = Render(current!.RootItem?.View as FrameworkElement, lastTree);
+				} finally {
+					renderScale = editScale ?? scale;
+				}
 				state.Accepted = true;
 				return state;
 			});

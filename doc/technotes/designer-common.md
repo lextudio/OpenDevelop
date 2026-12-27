@@ -999,10 +999,13 @@ RenderFrame {
 - The viewport is host-owned; the child measures/arranges at that viewport and returns the
   frame plus a fresh element tree.
 - `Dpi` is the number of pixels for each unit of the design. The WPF and the portable Windows Forms host take it from the
-  last optional `design/render(scale)`, a whole number from 1 to 4, and use less for a design of more than 16 million
+  last optional `design/render(scale, editScale)`, a whole number from 1 to 4, and use less for a design of more than 16 million
   pixels or 8192 on a side (`DesignerRenderScale`); all places stay in units of the design. `SharpZoom` of the canvas asks
   for it 250 ms after the last step of a zoom, and again when a restarted host has forgotten it. Microsoft's Windows Forms
   host answers without a picture, which ends the asking: its controls draw themselves in pixels of the screen.
+  The scale of the screen counts too: `scale` is for the zoom times the pixels of the screen for a unit, `editScale` for the zoom
+  alone. The frames of edits use `editScale` and come fast; 250 ms after the last one `SharpZoom` asks for the sharp frame again.
+  A selection in the Windows Forms host keeps the sharp scale.
 - A future shared-memory BGRA transport is an optimization behind the same `RenderFrame`
   shape (the `Data` field becomes a handle); the contract does not require it.
 - The host's canvas presenter only knows `RenderFrame` + `ElementNode`. Any native presenter

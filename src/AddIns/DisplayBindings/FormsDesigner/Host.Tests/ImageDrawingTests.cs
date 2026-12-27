@@ -256,7 +256,7 @@ public sealed class ImageDrawingTests
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
 		await OpenAsync(client, Control("Button", "button", 200, 20, 100, 30, "Text = \"Sharp\""), "", timeout.Token);
-		var drawn = await client.RenderAsync(1, 2, timeout.Token);
+		var drawn = await client.RenderAsync(1, 2, 2, timeout.Token);
 		Assert.True(drawn.Accepted, drawn.Error);
 		Assert.Null(drawn.Render);
 	}
@@ -277,9 +277,9 @@ public sealed class ImageDrawingTests
 		await client.SetSelectionAsync(1, ["open"], timeout.Token);
 
 		foreach (var scale in new[] { 1, 2, 4 }) {
-			await client.RenderAsync(1, scale, timeout.Token);
+			await client.RenderAsync(1, scale, scale, timeout.Token);
 			var clock = System.Diagnostics.Stopwatch.StartNew();
-			var drawn = await client.RenderAsync(1, scale, timeout.Token);
+			var drawn = await client.RenderAsync(1, scale, scale, timeout.Token);
 			TestContext.Current.TestOutputHelper?.WriteLine($"at {scale}: {clock.ElapsedMilliseconds} ms, {drawn.Render!.PngBase64.Length / 1024} KB sent, {drawn.Render.Width * drawn.Render.Height * 4 / 1024 / 1024.0:0.0} MB");
 			Assert.Equal((400 * scale, 300 * scale, (double)scale), (drawn.Render.Width, drawn.Render.Height, drawn.Render.Dpi));
 			var png = Convert.FromBase64String(drawn.Render.PngBase64);
@@ -299,12 +299,20 @@ public sealed class ImageDrawingTests
 			Assert.Equal((popup.Render.Width, popup.Render.Height), (menu.Item1, menu.Item2));
 		}
 
-		await client.RenderAsync(1, 2, timeout.Token);
+		await client.RenderAsync(1, 2, 2, timeout.Token);
 		var edited = await client.SetPropertyAsync(1, "button", "Text", "Edited", timeout.Token);
 		Assert.True(edited.Accepted, edited.Error);
 		Assert.Equal((800, 2d), (edited.Render!.Width, edited.Render.Dpi));
 		// The places of the controls stay in units of the design.
 		Assert.Equal(200, edited.Components.Single(component => component.Name == "button").SurfaceX);
+
+		// Sharp for the screen only: a click changes nothing, an edit is drawn fast.
+		await client.RenderAsync(edited.Version, 2, 1, timeout.Token);
+		var selected = await client.SetSelectionAsync(edited.Version, ["check"], timeout.Token);
+		Assert.Equal((800, 2d), (selected.Render!.Width, selected.Render.Dpi));
+		edited = await client.SetPropertyAsync(edited.Version, "button", "Text", "Again", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		Assert.Equal((400, 1d), (edited.Render!.Width, edited.Render.Dpi));
 	}
 
 	/// <summary>Whether the picture is more than an enlarged one: not every square of pixels has one colour.</summary>

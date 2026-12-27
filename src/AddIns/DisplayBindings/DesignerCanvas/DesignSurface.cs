@@ -1786,6 +1786,13 @@ public class DesignSurface : DesignerCanvas
 
 	protected override void OnViewportStateChanged() => ApplyViewport();
 
+	protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+	{
+		base.OnDpiChanged(oldDpi, newDpi);
+		// The window is on another screen, which may need another frame (SharpZoom).
+		ViewportChanged?.Invoke(this, EventArgs.Empty);
+	}
+
 	protected override void OnFitView()
 	{
 		scroller.ScrollToHorizontalOffset(0);
