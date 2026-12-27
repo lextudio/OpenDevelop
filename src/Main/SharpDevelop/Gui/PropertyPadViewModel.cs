@@ -36,6 +36,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     readonly ContentPresenter contentPresenter = new ContentPresenter();
     readonly Grid propertyGridContainer = new Grid();
     readonly XceedPropertyGrid propertyGrid = new XceedPropertyGrid();
+    readonly PropertyPadKeys keys;
 
     PropertyContainer activeContainer;
     object currentReplacementContent;
@@ -84,7 +85,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // the default look intact.
         propertyGrid.BorderThickness = new Thickness(0);
         PropertyPadLook.Prepare(propertyGrid);
-        PropertyPadKeys.Attach(propertyGrid);
+        keys = PropertyPadKeys.Attach(propertyGrid);
         UpdateFilterWatermark();
         LocalizeCategories();
         SD.ResourceService.LanguageChanged += (_, _) => {
@@ -337,10 +338,11 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         EnsureSubscribed();
         if (activeContainer != container)
             return;
-        if (container.SelectedObjects != null)
-            propertyGrid.SelectedObject = DesignerMultiPropertyAdapter.ForSelection(container.SelectedObjects);
-        else
-            propertyGrid.SelectedObject = container.SelectedObject;
+        var shown = container.SelectedObjects != null ? DesignerMultiPropertyAdapter.ForSelection(container.SelectedObjects) : container.SelectedObject;
+        if (ReferenceEquals(propertyGrid.SelectedObject, shown))
+            return;
+        PropertyPadRefusal.Clear();
+        keys.Show(() => propertyGrid.SelectedObject = shown);
     }
 
     void UpdateReplacementContent(PropertyContainer container)

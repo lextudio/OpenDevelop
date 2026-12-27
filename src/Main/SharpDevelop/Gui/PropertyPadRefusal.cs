@@ -11,11 +11,22 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// <summary>Says in the status bar why the Properties pad did not take what was typed: the boxes for numbers go back to the last value.</summary>
 static class PropertyPadRefusal
 {
+	static string? shown;
+
+	static void Show(string message) => SD.StatusBar.SetMessage(shown = message);
+
+	/// <summary>Takes the reason away, once the pad shows values that were taken or something else.</summary>
+	public static void Clear()
+	{
+		if (shown != null && SD.StatusBar.CurrentMessage == shown) SD.StatusBar.SetMessage("");
+		shown = null;
+	}
+
 	/// <summary>The text is no value of this property. An empty box is no mistake: it stands for several values or for none.</summary>
 	public static void Value(string? typed, string property, string? reason = null)
 	{
 		if (!string.IsNullOrWhiteSpace(typed))
-			SD.StatusBar.SetMessage((string.Format(ResourceService.GetString("PropertyPad.InvalidValue"), typed.Trim(), property) + " " + reason).TrimEnd());
+			Show((string.Format(ResourceService.GetString("PropertyPad.InvalidValue"), typed.Trim(), property) + " " + reason).TrimEnd());
 	}
 
 	/// <summary>The same for an editor inside a row of the grid.</summary>
@@ -29,5 +40,5 @@ static class PropertyPadRefusal
 		}
 	}
 
-	public static void HandlerName() => SD.StatusBar.SetMessage(ResourceService.GetString("PropertyPad.InvalidHandlerName"));
+	public static void HandlerName() => Show(ResourceService.GetString("PropertyPad.InvalidHandlerName"));
 }

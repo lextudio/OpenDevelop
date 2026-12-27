@@ -24,26 +24,58 @@ sealed class PropertyPadKeys
 	readonly PropertyGrid grid;
 	TextBox? box;
 	string before = "";
+	// What the user has typed since, perhaps while the answer to the edit before it is on its way.
+	string typing = "";
 	(Func<DependencyObject?> Find, TextBox Old, DateTime Until, bool Again)? resume;
 
 	PropertyPadKeys(PropertyGrid grid) => this.grid = grid;
 
-	public static void Attach(PropertyGrid grid)
+	public static PropertyPadKeys Attach(PropertyGrid grid)
 	{
 		var keys = new PropertyPadKeys(grid);
 		grid.GotKeyboardFocus += (_, e) => {
 			keys.box = e.NewFocus as TextBox;
-			keys.before = keys.box?.Text ?? "";
+			keys.before = keys.typing = keys.box?.Text ?? "";
 		};
+		grid.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => {
+			if (e.OriginalSource is TextBox { IsKeyboardFocused: true } changed && changed == keys.box) keys.typing = changed.Text;
+		}), handledEventsToo: true);
 		grid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(keys.OnKeyDown), handledEventsToo: true);
 		// The next step can come before the designer has answered the first one, and each answer builds the rows anew.
 		grid.AddHandler(LengthBox.SteppedEvent, new RoutedEventHandler((_, _) => { if (Keyboard.FocusedElement is TextBox stepped) keys.GoOnIn(stepped, again: true); }));
 		grid.AddHandler(LengthBox.RefusedEvent, new RoutedEventHandler((_, e) => { if (e is ValueRefusedEventArgs refused) PropertyPadRefusal.Value(refused.Text, refused.Property, refused.Reason); }));
+		return keys;
+	}
+
+	bool worksInGrid;
+	double? place;
+
+	/// <summary>Shows an object in the grid, which scrolls to its top then. While the user works in the grid, it is the answer to an edit
+	/// made there, and the rows stay where they are.</summary>
+	public void Show(Action show)
+	{
+		// The button or box that was used goes with the old rows, and the focus to what contains the grid.
+		worksInGrid = grid.IsKeyboardFocusWithin
+			|| worksInGrid && Keyboard.FocusedElement is var focused && (focused is null or Window || focused is Visual visual && visual.IsAncestorOf(grid));
+		if (!worksInGrid) {
+			place = null;
+			show();
+			return;
+		}
+		// A second answer can come before the rows of the first one have their height.
+		place ??= grid.GetScrollPosition();
+		grid.IsScrollingToTopAfterRefresh = false;
+		try { show(); }
+		finally { grid.IsScrollingToTopAfterRefresh = true; }
+		grid.Dispatcher.BeginInvoke(new Action(() => {
+			if (place is { } position) grid.ScrollToPosition(position);
+			place = null;
+		}), System.Windows.Threading.DispatcherPriority.Loaded);
 	}
 
 	void GoOnIn(TextBox typed, bool again = false)
 	{
-		before = typed.Text;
+		before = typing = typed.Text;
 		if (FindAgain(typed) is not { } find) return;
 		if (resume == null) grid.LayoutUpdated += OnLayoutUpdated;
 		// The answer of a designer in a process of its own takes a moment.
@@ -103,7 +135,15 @@ sealed class PropertyPadKeys
 		if (last.Find() is not { } row || Descendants<TextBox>(row).FirstOrDefault() is not { IsVisible: true } next || next == last.Old || PresentationSource.FromVisual(next) == null) return;
 		if (last.Again) resume = last with { Old = next };
 		else Stop();
-		if (next.Focus()) next.SelectAll();
+		// The new box has the value of the answer. What was typed into the old one meanwhile goes on in it.
+		var unfinished = typing != before ? typing : null;
+		if (next.Focus()) {
+			if (unfinished == null) next.SelectAll();
+			else {
+				next.Text = unfinished;
+				next.CaretIndex = unfinished.Length;
+			}
+		}
 
 		void Stop()
 		{
