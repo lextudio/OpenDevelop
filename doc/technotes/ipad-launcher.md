@@ -138,14 +138,14 @@ interpreted.
 
 ## Sizes
 
-Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.226:
+Release, .NET SDK 11.0.101, OpenAvalon 12.0.0-preview.230:
 
 | Part | MB |
 |---|---|
-| compiled ahead (`Frameworks`), the second runtime's code included (195) | 532 |
-| the libraries of the second runtime (`runtime`) | 65 |
+| compiled ahead (`Frameworks`), the second runtime's code included (188) | 531 |
+| the libraries of the second runtime (`runtime`) | 66 |
 | the same assemblies as IL | 58 |
-| `ide` | 337 |
+| `ide` | 338 |
 | `dotnet` | 351 |
 
 The workbench is there 2.0 seconds after the launcher's first line, 2.6 at the first start after an installation. The first completion list takes 1 second,
@@ -162,7 +162,8 @@ A small WPF program shows its window about one second after its start, and draws
 - An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.
-- All forms of a program are in its one window of iPadOS. A form that is larger than the window is cut off, and has to be moved or maximized. OpenAvalon
-  12.0.0-preview.226 does not draw a `TabControl`, nor the border of a `Label` with `FixedSingle`. The file dialogs of Windows Forms answer Cancel at once.
+- All forms of a program are in its one window of iPadOS. A form that is larger than the window is cut off, and has to be moved or maximized. The file
+  dialogs of Windows Forms answer Cancel at once. A `MessageBox` of Windows Forms is not in the middle of its form but at the lower right: OpenAvalon
+  12.0.0-preview.230 takes the form's device pixels for units of 96 DPI.
 - The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.
