@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using System.Windows;
+using LibreWinForms.Platform;
 using OpenDevelop.Launchers.Ide;
 
 namespace OpenDevelop.Launchers.Android.Ide;
@@ -13,7 +14,9 @@ namespace OpenDevelop.Launchers.Android.Ide;
 public static class ProgramHost
 {
 	static readonly TaskCompletionSource<int> applicationEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	static readonly string[] formsLibraries = ["System.Windows.Forms", "System.Drawing", "System.Private.Windows", "LibreWinForms.", "OpenAvalon.", "Microsoft.VisualBasic", "WindowsFormsIntegration"];
 	static WorkerProtocol? running;
+	static string ide = "";
 	static Action leaveScreen = () => { };
 
 	/// <summary>Android's log, also when the program has the console.</summary>
@@ -29,6 +32,7 @@ public static class ProgramHost
 	public static void Run(string files, Action<bool> openScreen, Action leaveScreen, Action closeScreen)
 	{
 		ProgramHost.leaveScreen = leaveScreen;
+		ide = Path.Combine(files, "ide");
 		using var listener = WorkerProtocol.Listen(SocketPath(files));
 		var client = listener.Accept();
 		int processId = ProgramConsole.ProcessOf(client);
@@ -85,7 +89,7 @@ public static class ProgramHost
 		string folder = Path.GetDirectoryName(file)!;
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", folder + "/");
 		DebugChannel.WaitForDebugger(program.Environment);
-		if (BuiltProgram.UsesWpf(file)) {
+		if (BuiltProgram.HasWindows(file)) {
 			openScreen(DebugChannel.IsInUse);
 			return applicationEnd.Task.Result;
 		}
@@ -96,15 +100,18 @@ public static class ProgramHost
 		return BuiltProgram.Call(assembly, program.Arguments[1..]);
 	}
 
-	/// <summary>The WPF program's application, on the thread of its screen.</summary>
+	/// <summary>The application of the program with windows, on the thread of its screen.</summary>
+	/// <param name="startForms">Gives Windows Forms the screen.</param>
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static Application CreateApplication()
+	public static Application CreateApplication(Action startForms)
 	{
 		var program = running!;
 		string file = Path.GetFullPath(program.Arguments[0], program.Folder), folder = Path.GetDirectoryName(file)!;
 		AssemblyLoadContext.Default.Resolving += (context, name) => {
-			string library = Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll");
-			return File.Exists(library) ? context.LoadFromAssemblyPath(library) : null;
+			// Windows Forms is not in the package. The IDE's fits the package's WPF, whatever version the program was built with.
+			bool isForms = formsLibraries.Any(start => name.Name!.StartsWith(start, StringComparison.Ordinal));
+			string? library = (isForms ? new[] { ide, folder } : [folder]).Select(place => Path.Combine(place, name.CultureName ?? "", name.Name + ".dll")).FirstOrDefault(File.Exists);
+			return library == null ? null : context.LoadFromAssemblyPath(library);
 		};
 		Console.SetOut(program.Output);
 		Console.SetError(program.Error);
@@ -114,6 +121,8 @@ public static class ProgramHost
 			Assembly.SetEntryAssembly(typeof(ProgramHost).Assembly);
 			RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
 			BuiltProgram.SetEntry(assembly, file, program.Arguments[1..]);
+			if (BuiltProgram.IsForms(assembly))
+				return CreateForms(startForms, () => BuiltProgram.CallHere(assembly, program.Arguments[1..]));
 			var application = (Application)BuiltProgram.CreateApplication(assembly);
 			application.Exit += (_, e) => applicationEnd.TrySetResult(e.ApplicationExitCode);
 			return application;
@@ -122,5 +131,27 @@ public static class ProgramHost
 			applicationEnd.TrySetResult(BuiltProgram.Aborted);
 			return Application.Current ?? new Application(); // It shows nothing until the process ends.
 		}
+	}
+
+	/// <summary>Android's loop runs an application of WPF. It calls Main, whose own loop handles Android's messages then, like that of a dialog.</summary>
+	static Application CreateForms(Action start, Func<int> main)
+	{
+		var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+		application.Startup += (_, _) => application.Dispatcher.BeginInvoke(() => {
+			// A program of Windows Forms has none, and may create its own.
+			foreach (var (field, value) in new (string, object?)[] { ("_appInstance", null), ("_appCreatedInThisAppDomain", false) })
+				(typeof(Application).GetField(field, BindingFlags.Static | BindingFlags.NonPublic) ?? throw new MissingFieldException(nameof(Application), field)).SetValue(null, value);
+			start();
+			applicationEnd.TrySetResult(main());
+		});
+		return application;
+	}
+
+	/// <summary>Does what the button in the title bar of the form or message in front does. One without that button stays.</summary>
+	public static void CloseForm()
+	{
+		object desktop = LibrePlatform.Current.Windows; // The web version's Desktop
+		if (desktop.GetType().GetProperty("ActiveWindow")!.GetValue(desktop) is ILibreWindow { CanClose: true } window)
+			window.GetType().GetMethod("Close")!.Invoke(window, BindingFlags.DoNotWrapExceptions, null, null, null);
 	}
 }

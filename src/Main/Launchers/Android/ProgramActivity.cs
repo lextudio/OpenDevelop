@@ -3,7 +3,10 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
+using System.Runtime.Loader;
+using System.Windows.Media.ProGPU;
 using LibreWPF.Hosting;
+using ProGPU.Text;
 
 namespace OpenDevelop.Launchers.Android;
 
@@ -123,7 +126,61 @@ internal sealed class ProgramActivity : LibreWpfSurfaceActivity
 		}
 	}
 
-	internal static System.Windows.Application CreateApplication() => IdeFiles.Method<Func<System.Windows.Application>>("Android.Ide.ProgramHost", "CreateApplication")();
+	internal static System.Windows.Application CreateApplication()
+		=> IdeFiles.Method<Func<Action, System.Windows.Application>>("Android.Ide.ProgramHost", "CreateApplication")(StartForms);
+
+	/// <summary>Windows Forms asks a platform for everything that an operating system does. It gets the web version's, which has its windows on one surface.</summary>
+	static void StartForms()
+	{
+		RegisterFonts();
+		LibreWpfSurfaceHost host = LibreWpfWindowRouter.Hosts[0];
+		const string name = "OpenDevelop.Launchers.Browser.WindowsForms";
+		AssemblyLoadContext.Default.LoadFromAssemblyPath(System.IO.Path.Combine(IdeFiles.Folder, "program", name + ".dll")).GetType(name + ".FormsPlatform", throwOnError: true)!.GetMethod("Start")!
+			.CreateDelegate<Action<ProGpuWpfCompositionTarget, Action, Action<Func<bool>>, Func<bool>, Func<double>>>()
+			(host.Target, host.InvalidateRender, keepRunning => LibreWpfSurfaceHost.NestedLoop!(keepRunning), () => true, () => host.PopupDeviceScale);
+		// The forms are drawn from the corner of the screen, and get their input from a window of WPF, which begins below the status bar.
+		var screen = new ProGPU.Scene.ContainerVisual();
+		foreach (ProGPU.Scene.Visual layer in host.Target.Compositor.GetExternalLayers!())
+			screen.AddChild(layer);
+		ProGPU.Scene.Visual[] layers = [screen];
+		host.Target.Compositor.GetExternalLayers = () => {
+			if (host.ActiveWindow is { } window) {
+				var bars = PlatformInsets.GetSafeAreaInsets(window);
+				screen.Offset = new((float)(bars.Left * host.PopupDeviceScale), (float)(bars.Top * host.PopupDeviceScale));
+			}
+			return layers;
+		};
+		// Back would close the window of WPF that stands for the screen of the forms.
+		var closeForm = IdeFiles.Method<Action>("Android.Ide.ProgramHost", "CloseForm");
+		System.Windows.EventManager.RegisterClassHandler(typeof(System.Windows.Window), PlatformNavigation.BackRequestedEvent, new System.Windows.RoutedEventHandler((_, e) => {
+			e.Handled = true;
+			closeForm();
+		}));
+	}
+
+	/// <summary>ProGPU knows the folders of desktops only. These are Android's fonts, also under the names that programs for Windows ask for.</summary>
+	static void RegisterFonts()
+	{
+		(string File, string[] Names)[] fonts = [
+			("Roboto-Regular", ["Roboto", "Segoe UI", "Microsoft Sans Serif", "Arial", "Tahoma", "Verdana"]),
+			("NotoSerif-Regular", ["Noto Serif", "Times New Roman", "Georgia"]),
+			("NotoSerif-Bold", ["Noto Serif", "Times New Roman", "Georgia"]),
+			("NotoSerif-Italic", ["Noto Serif", "Times New Roman", "Georgia"]),
+			("NotoSerif-BoldItalic", ["Noto Serif", "Times New Roman", "Georgia"]),
+			("DroidSansMono", ["Droid Sans Mono", "Consolas", "Courier New"])
+		];
+		foreach (var (name, names) in fonts) {
+			string file = $"/system/fonts/{name}.ttf";
+			if (!System.IO.File.Exists(file))
+				continue;
+			var font = new TtfFont(System.IO.File.ReadAllBytes(file));
+			foreach (string family in names)
+				FontApi.Manager.RegisterFont(family, new Lazy<TtfFont>(font), FontStyleRequest.FromFont(font));
+		}
+		// OpenAvalon has put the fonts of the package there, one with all characters among them.
+		foreach (string file in System.IO.Directory.GetFiles(IdeFiles.Data, "MapleMono*.ttf"))
+			FontApi.Manager.RegisterFont(new Lazy<TtfFont>(() => new TtfFont(System.IO.File.ReadAllBytes(file))), isFallback: true);
+	}
 
 	/// <summary>Shows the program's screen in front of the IDE.</summary>
 	internal static void Open(bool isDebugged)

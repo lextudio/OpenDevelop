@@ -51,6 +51,11 @@ Android lets an application start only programs that were installed with its pac
     (`Ide/ProgramConsole.cs`). So editing a line, the echo and Ctrl+C are the terminal's.
   - A WPF program gets a screen of its own (`ProgramActivity`). Back closes it as it closes the program's window. The application object is made from
     the class of App.xaml, because Android's loop runs it, not `Main`.
+  - A Windows Forms program gets the same screen. What Windows Forms asks of an operating system comes from the web version
+    (`Launchers/Browser/WindowsForms`, copied to `program/`), which draws all forms on one surface. `ProgramHost.CreateForms` calls the
+    program's `Main` on the main thread, inside a WPF application of its own; the loop of `Application.Run` handles Android's messages like
+    a dialog's. `ProgramActivity.StartForms` registers Android's fonts and moves the forms below the status bar, where their input is. Back
+    presses the close button of the form in front. The program uses the IDE's Windows Forms, not the one in its folder.
 - **Debugger.** SharpDbg's adapter runs in the IDE's process (`Ide/DebugSession.cs`, which the IDE starts as `dotnet SharpDbg.Cli.dll`) and attaches to
   the program's process, one of the same application.
   - `OD_DEBUG_SOCKET` tells the program to wait before it is loaded. It sends its process id and the address of its runtime (`Ide/DebugChannel.cs`),
@@ -91,7 +96,8 @@ Android lets an application start only programs that were installed with its pac
 ## Limits
 
 - One program at a time; a second one ends with a message. Its libraries come from its folder, but the framework and WPF are always those of the package.
-- WPF programs only with the `Main` that is made from App.xaml, and no Windows Forms. The first picture took about 6 seconds on an emulator.
+- WPF programs only with the `Main` that is made from App.xaml. The first picture took about 6 seconds on an emulator.
+- A WPF program cannot also open forms of Windows Forms. On a screen as narrow as a phone's, the exception dialog of Windows Forms is cut off.
 - `Console.KeyAvailable` is always false, and a console program does not learn that its terminal has another size, as in the web version.
 - A WPF program covers the IDE, and Android ends an IDE whose main thread does not answer for 5 seconds at that moment; the next start restores the
   session. It happened once, while a solution was loading. Opening a solution's files again and creating the first editor and designer block the

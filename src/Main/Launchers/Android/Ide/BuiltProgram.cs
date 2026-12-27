@@ -14,12 +14,17 @@ static class BuiltProgram
 	/// <summary>The exit code of a program that an exception has ended.</summary>
 	public const int Aborted = 134;
 
-	/// <summary>Whether the program shows windows of WPF.</summary>
-	public static bool UsesWpf(string file)
+	/// <summary>Whether the program shows windows, of WPF or Windows Forms.</summary>
+	public static bool HasWindows(string file) => References(file, "PresentationFramework", "System.Windows.Forms");
+
+	/// <summary>Whether the program is one of Windows Forms, and not one of WPF that also has forms.</summary>
+	public static bool IsForms(Assembly program) => !IsApplication(program.EntryPoint?.DeclaringType) && References(program.Location, "System.Windows.Forms");
+
+	static bool References(string file, params string[] names)
 	{
 		using var image = new PEReader(File.OpenRead(file));
 		var metadata = image.GetMetadataReader();
-		return metadata.AssemblyReferences.Any(reference => metadata.GetString(metadata.GetAssemblyReference(reference).Name) == "PresentationFramework");
+		return metadata.AssemblyReferences.Any(reference => names.Contains(metadata.GetString(metadata.GetAssemblyReference(reference).Name)));
 	}
 
 	/// <summary>Makes an assembly the process's program, whose path and arguments the framework gives to whoever asks.</summary>
@@ -33,28 +38,30 @@ static class BuiltProgram
 	/// Main is not called by reflection: so a debugger stops where the exception is thrown.</summary>
 	public static int Call(Assembly program, string[] arguments)
 	{
-		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{program.Location} has no entry point.");
 		int code = 0;
-		var thread = new Thread(() => {
-			switch (main.ReturnType == typeof(int), main.GetParameters().Length == 0) {
-				case (true, true):
-					code = main.CreateDelegate<Func<int>>()();
-					return;
-				case (true, false):
-					code = main.CreateDelegate<Func<string[], int>>()(arguments);
-					return;
-				case (false, true):
-					main.CreateDelegate<Action>()();
-					break;
-				default:
-					main.CreateDelegate<Action<string[]>>()(arguments);
-					break;
-			}
-			code = Environment.ExitCode;
-		}, 16 << 20); // As much as a desktop gives the main thread, and more.
+		var thread = new Thread(() => code = CallHere(program, arguments), 16 << 20); // As much as a desktop gives the main thread, and more.
 		thread.Start();
 		thread.Join();
 		return code;
+	}
+
+	/// <summary>Like <see cref="Call"/>, on the caller's thread.</summary>
+	public static int CallHere(Assembly program, string[] arguments)
+	{
+		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{program.Location} has no entry point.");
+		switch (main.ReturnType == typeof(int), main.GetParameters().Length == 0) {
+			case (true, true):
+				return main.CreateDelegate<Func<int>>()();
+			case (true, false):
+				return main.CreateDelegate<Func<string[], int>>()(arguments);
+			case (false, true):
+				main.CreateDelegate<Action>()();
+				break;
+			default:
+				main.CreateDelegate<Action<string[]>>()(arguments);
+				break;
+		}
+		return Environment.ExitCode;
 	}
 
 	/// <summary>Writes what .NET writes about an exception that nobody handles, without the lines of <see cref="Call"/>.</summary>
@@ -73,14 +80,14 @@ static class BuiltProgram
 		object application = Activator.CreateInstance(type, nonPublic: true)!;
 		type.GetMethod("InitializeComponent", AllMembers, [])?.Invoke(application, BindingFlags.DoNotWrapExceptions, null, null, null);
 		return application;
+	}
 
-		static bool IsApplication(Type type)
-		{
-			for (Type? parent = type.BaseType; parent != null; parent = parent.BaseType)
-				if (parent.FullName == "System.Windows.Application")
-					return true;
-			return false;
-		}
+	static bool IsApplication(Type? type)
+	{
+		for (Type? parent = type?.BaseType; parent != null; parent = parent.BaseType)
+			if (parent.FullName == "System.Windows.Application")
+				return true;
+		return false;
 	}
 
 	/// <summary>A console program and its libraries. The platform's own console refuses colors, positions and keys, so the program gets another one.</summary>

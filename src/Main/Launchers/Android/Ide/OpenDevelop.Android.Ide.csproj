@@ -14,6 +14,7 @@
     <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/Ide/*.cs" />
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
+    <Reference Include="$(IdeFolder)LibreWinForms.Platform.dll" Private="false" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll" Private="false" />
     <Reference Include="$(IdeFolder)AddIns/Debugger/SharpDbg.*.dll;$(IdeFolder)AddIns/Debugger/ICorDebugSharp.dll;$(IdeFolder)AddIns/Debugger/Debugger.AddIn.dll" Private="false" />
   </ItemGroup>

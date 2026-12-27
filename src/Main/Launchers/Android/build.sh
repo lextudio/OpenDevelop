@@ -56,6 +56,9 @@ cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
 build "$launchers/Browser/Runtime/Console/System.Console.csproj"
 mkdir -p "$files/program"
 cp "$launchers/Browser/Runtime/bin/System.Console.dll" "$files/program/"
+# What Windows Forms asks of an operating system, also the web version's.
+build "$launchers/Browser/WindowsForms/WindowsForms.csproj"
+cp "$launchers/Browser/WindowsForms/bin/Release/net11.0-windows/OpenDevelop.Launchers.Browser.WindowsForms.dll" "$files/program/"
 
 if $with_sdk; then
 	echo "The packed .NET SDK"
