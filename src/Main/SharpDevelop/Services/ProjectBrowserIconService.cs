@@ -14,7 +14,7 @@ internal static class ProjectBrowserIconService
         return PresentationResourceService.GetBitmapSource(GetIconKey(node));
     }
 
-    private static string GetIconKey(ProjectBrowserNodeModel node)
+    internal static string GetIconKey(ProjectBrowserNodeModel node)
     {
         return node.Kind switch
         {
@@ -30,11 +30,13 @@ internal static class ProjectBrowserIconService
             ProjectBrowserNodeKind.ReadOnlyProject => "Icons.16x16.Assembly",
             ProjectBrowserNodeKind.PackagesFolder
                 or ProjectBrowserNodeKind.PackageReference => "Icons.16x16.Library",
-            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder => "Icons.16x16.ClosedFolderBitmap",
+            ProjectBrowserNodeKind.Folder => "Icons.16x16.ClosedFolderBitmap",
+            // On the disk, but not in the project (Show All Files).
+            ProjectBrowserNodeKind.GhostFolder => "Icons.16x16.HiddenFolderClosed",
+            ProjectBrowserNodeKind.GhostFile => "Icons.16x16.HiddenFile",
             ProjectBrowserNodeKind.File
                 or ProjectBrowserNodeKind.LinkedFile
                 or ProjectBrowserNodeKind.MissingFile
-                or ProjectBrowserNodeKind.GhostFile
                 or ProjectBrowserNodeKind.SolutionItem => GetFileIconKey(node.FullPath),
             ProjectBrowserNodeKind.WorkspaceFile or ProjectBrowserNodeKind.ReadOnlyFile => GetFileIconKey(node.FullPath),
             ProjectBrowserNodeKind.SolutionFolder => "Icons.16x16.ClosedFolderBitmap",

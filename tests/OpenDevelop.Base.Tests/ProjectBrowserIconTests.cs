@@ -32,6 +32,19 @@ public sealed class ProjectBrowserIconTests
 		AssertIsInTheLibrary(icon);
 	}
 
+	[Fact]
+	public void WhatIsNotInTheProjectLooksDifferent()
+	{
+		Assert.Equal("Icons.16x16.CSSourceFile", Icon("A.cs", false, ProjectBrowserNodeKind.File));
+		Assert.Equal("Icons.16x16.HiddenFile", Icon("A.cs", false, ProjectBrowserNodeKind.GhostFile));
+		Assert.Equal("Icons.16x16.HiddenFolderClosed", Icon("bin", true, ProjectBrowserNodeKind.GhostFolder));
+		AssertIsInTheLibrary("Icons.16x16.HiddenFile");
+		AssertIsInTheLibrary("Icons.16x16.HiddenFolderClosed");
+
+		static string Icon(string name, bool isDirectory, ProjectBrowserNodeKind kind) =>
+			ProjectBrowserIconService.GetIconKey(new ProjectBrowserNodeModel(name, "/app/" + name, isDirectory, kind));
+	}
+
 	[Theory]
 	[InlineData("CS")]
 	[InlineData("VB")]
