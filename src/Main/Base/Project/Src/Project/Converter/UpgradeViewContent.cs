@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
@@ -34,13 +35,20 @@ namespace ICSharpCode.SharpDevelop.Project.Converter
 	{
 		public static void ShowIfRequired(ISolution solution)
 		{
-			var projects = solution.Projects.OfType<IUpgradableProject>().ToList();
+			var projects = ProjectsOf(solution).ToList();
 			if (projects.Count > 0 && projects.All(u => u.UpgradeDesired)) {
 				SD.AnalyticsMonitor.TrackFeature(typeof(UpgradeView), "opened automatically");
 				Show(solution).upgradeView.UpgradeViewOpenedAutomatically = true;
 			}
 		}
 		
+		/// <summary>
+		/// The projects the view offers. A project the .NET SDK does not build (.vcxproj) has neither a compiler version
+		/// nor a target framework to choose here.
+		/// </summary>
+		internal static IEnumerable<IUpgradableProject> ProjectsOf(ISolution solution)
+			=> solution.Projects.Where(project => project is not MSBuildBasedProject { IsBuiltByDotNet: false }).OfType<IUpgradableProject>();
+
 		public static UpgradeViewContent Show(ISolution solution)
 		{
 			foreach (UpgradeViewContent vc in SD.Workbench.ViewContentCollection.OfType<UpgradeViewContent>()) {

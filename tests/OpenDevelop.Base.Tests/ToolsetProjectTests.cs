@@ -10,6 +10,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Converter;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -62,6 +63,21 @@ public sealed class ToolsetProjectTests : IDisposable
 		}
 	}
 
+	class UpgradableProject : PlainProject, IUpgradableProject
+	{
+		public bool UpgradeDesired => true;
+		public CompilerVersion CurrentCompilerVersion => CompilerVersion.MSBuild20;
+		public TargetFramework CurrentTargetFramework => null!;
+		public IEnumerable<CompilerVersion> GetAvailableCompilerVersions() => [];
+		public IEnumerable<TargetFramework> GetAvailableTargetFrameworks() => [];
+		public void UpgradeProject(CompilerVersion newVersion, TargetFramework newFramework) { }
+	}
+
+	sealed class UpgradableCppProject : UpgradableProject
+	{
+		public override bool IsBuiltByDotNet => false;
+	}
+
 	// No MSBuild evaluation: only what the search reads is set.
 	T Add<T>(string name, params IProject[] references) where T : PlainProject
 	{
@@ -111,6 +127,16 @@ public sealed class ToolsetProjectTests : IDisposable
 		var cpp = Add<CppProject>("Cpp");
 		Assert.Equal([library, app], LanguageServiceProjectSnapshotFactory.Analysed(solution.Projects));
 		Assert.Equal(references, LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, [cpp.FileName.ToString(), references[0]]));
+	}
+
+	[Fact]
+	public void TheUpgradeView_DoesNotListACppProject()
+	{
+		Add<UpgradableCppProject>("Cpp");
+		Assert.Empty(UpgradeViewContent.ProjectsOf(solution));
+
+		var old = Add<UpgradableProject>("Old");
+		Assert.Equal([old], UpgradeViewContent.ProjectsOf(solution));
 	}
 
 	[Fact]

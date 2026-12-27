@@ -42,7 +42,7 @@ namespace ICSharpCode.SharpDevelop.Project.Converter
 			this.solution = solution;
 			InitializeComponent();
 			
-			this.entries = solution.Projects.OfType<IUpgradableProject>().Select(p => new Entry(p)).ToList();
+			this.entries = UpgradeViewContent.ProjectsOf(solution).Select(p => new Entry(p)).ToList();
 			listView.ItemsSource = entries;
 			SortableGridViewColumn.SetCurrentSortColumn(listView, nameColumn);
 			SortableGridViewColumn.SetSortDirection(listView, ColumnSortDirection.Ascending);
