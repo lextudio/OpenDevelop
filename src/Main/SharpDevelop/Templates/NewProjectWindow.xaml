@@ -99,10 +99,17 @@
                 <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Top" />
                 <StackPanel>
                   <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedForeground}" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="{Binding TagLine}" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource MutedForeground}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="Description" Text="{Binding Description}" Foreground="{DynamicResource MutedForeground}" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="TagLine" Text="{Binding TagLine}" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource MutedForeground}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </DockPanel>
+              <DataTemplate.Triggers>
+                <!-- The grey of these texts is not readable on the colour of the selection. -->
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True">
+                  <Setter TargetName="Description" Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListViewItem}}" />
+                  <Setter TargetName="TagLine" Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListViewItem}}" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
             </DataTemplate>
           </ListView.ItemTemplate>
         </ListView>
