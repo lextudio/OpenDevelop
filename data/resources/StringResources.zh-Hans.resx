@@ -7481,6 +7481,33 @@
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>{0} 控件</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>所有 Windows 窗体</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>公共控件</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>容器</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>菜单和工具栏</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>数据</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>组件</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>打印</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>对话框</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>{0} 组件</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>无画笔</value>
   </data>

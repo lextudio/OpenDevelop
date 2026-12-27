@@ -7612,6 +7612,33 @@ Vill du sluta felsöka?</value>
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Kontroller i {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Alla Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Vanliga kontroller</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Behållare</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Menyer och verktygsfält</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Komponenter</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Utskrift</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Dialogrutor</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>{0}-komponenter</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ingen pensel</value>
   </data>

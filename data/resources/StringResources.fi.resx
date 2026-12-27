@@ -7614,6 +7614,33 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Ohjausobjektit: {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Kaikki Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Yleiset ohjausobjektit</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Säilöt</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Valikot ja työkalurivit</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Tiedot</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Komponentit</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Tulostus</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Valintaikkunat</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>{0}-komponentit</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ei sivellintä</value>
   </data>

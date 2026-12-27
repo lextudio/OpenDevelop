@@ -7605,6 +7605,33 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Kontroller i {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Alle Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Vanlige kontroller</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Beholdere</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Menyer og verktøylinjer</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Komponenter</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Utskrift</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Dialogbokser</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>{0}-komponenter</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Ingen pensel</value>
   </data>

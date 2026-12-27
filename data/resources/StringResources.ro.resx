@@ -7835,6 +7835,33 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Controale {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Toate Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Controale comune</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Containere</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Meniuri și bare de instrumente</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Componente</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Imprimare</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Casete de dialog</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>Componente {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Fără pensulă</value>
   </data>

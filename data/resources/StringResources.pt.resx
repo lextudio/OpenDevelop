@@ -7606,6 +7606,33 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Controlos de {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Todos os Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Controlos comuns</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Contentores</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Menus e barras de ferramentas</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Dados</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Componentes</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Impressão</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Caixas de diálogo</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>Componentes de {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Sem pincel</value>
   </data>

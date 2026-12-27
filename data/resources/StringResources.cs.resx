@@ -7606,6 +7606,33 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
     <value>Ovládací prvky {0}</value>
   </data>
+  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
+    <value>Všechny Windows Forms</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
+    <value>Společné ovládací prvky</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
+    <value>Kontejnery</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
+    <value>Nabídky a panely nástrojů</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
+    <value>Komponenty</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
+    <value>Tisk</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
+    <value>Dialogová okna</value>
+  </data>
+  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
+    <value>Komponenty {0}</value>
+  </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>Žádný štětec</value>
   </data>

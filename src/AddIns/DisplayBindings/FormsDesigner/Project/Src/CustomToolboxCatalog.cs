@@ -127,12 +127,13 @@ namespace ICSharpCode.FormsDesigner
 			var items = Discover(ReferencedAssemblyPaths()).Select(found => CreateItem(found.Selection, found.Control)).ToArray();
 			currentItems.AddRange(items);
 			toolbox.AddItems(items);
+			SharedToolboxAccess.UpdateGroupOrder();
 		}
 
 		static SharedToolboxItem CreateItem(Selection selection, ToolboxMetadataDiscovery.ControlInfo control)
 		{
 			var toolboxItem = new ToolboxItem { TypeName = control.FullName, DisplayName = control.Name };
-			return new SharedToolboxItem(Path.GetFileNameWithoutExtension(selection.AssemblyPath), control.Name, Scope,
+			return new SharedToolboxItem(FormsProjectToolbox.GroupName(Path.GetFileNameWithoutExtension(selection.AssemblyPath)), control.Name, Scope,
 				DesignerTypeIcons.GetIcon(control.Name, control.IsUserControl ? "UserControl" : DesignerTypeIcons.FallbackIconName), toolboxItem,
 				data => data.SetData(typeof(ToolboxItem), toolboxItem),
 				() => (SD.Services.GetService(typeof(IToolboxService)) as IToolboxService)?.SetSelectedToolboxItem(toolboxItem), control.Filters);

@@ -56,5 +56,12 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Seeds the shared toolbox (constructing the facade if needed) and returns its
 		/// control - the same object the Tools pad mounts.</summary>
 		public static object ToolboxControl => Host?.GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.WinForms);
+
+		/// <summary>Puts the groups in order after controls of a project were added, if a form's Toolbox is the one that is shown.</summary>
+		internal static void UpdateGroupOrder()
+		{
+			if (ICSharpCode.SharpDevelop.Gui.SharedToolbox.Instance.IsScopeActive("winforms"))
+				_ = ToolboxControl;
+		}
 	}
 }

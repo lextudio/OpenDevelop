@@ -33,16 +33,22 @@ namespace ICSharpCode.FormsDesigner
 					typeof(System.Windows.Forms.Control).Assembly.Location)
 				.Select(found => CreateItem(found.Category, found.Control))
 				.ToList();
-			if (items.Count > 0)
+			if (items.Count > 0) {
 				SharedToolbox.Instance.AddItems(items);
+				SharedToolboxAccess.UpdateGroupOrder();
+			}
 		}
+
+		/// <summary>The group of an assembly's controls, named as in Visual Studio.</summary>
+		internal static string GroupName(string assemblyName)
+			=> string.Format(DesignerText.Get("FormsDesigner.Toolbox.ProjectComponents", "{0} Components"), assemblyName);
 
 		static SharedToolboxItem CreateItem(string category, ToolboxMetadataDiscovery.ControlInfo control)
 		{
 			// TypeName alone: the drop handler and the child need nothing else, and building a
 			// ToolboxItem from a Type would load the project assembly here.
 			var toolboxItem = new ToolboxItem { TypeName = control.FullName, DisplayName = control.Name };
-			return new SharedToolboxItem(category, control.Name, WinFormsScope,
+			return new SharedToolboxItem(GroupName(category), control.Name, WinFormsScope,
 				icon: DesignerTypeIcons.GetIcon(control.Name, control.IsUserControl ? "UserControl" : DesignerTypeIcons.FallbackIconName),
 				payload: toolboxItem,
 				packDragData: data => data.SetData(typeof(ToolboxItem), toolboxItem),

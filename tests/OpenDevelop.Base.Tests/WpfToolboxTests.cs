@@ -73,11 +73,31 @@ public sealed class WpfToolboxChildTests
 			Assert.Equal(["ToolboxPageA Controls", "ToolboxPageZ Controls"], Groups());
 			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");
 
-			// A form takes no WPF controls.
-			SharedToolbox.Instance.AddItems([new SharedToolboxItem("Windows Forms", "ToolboxGauge", "winforms")]);
+			// A form takes no WPF controls. Its groups are those of Visual Studio, after the project's.
+			foreach (var (key, text) in new[] { ("AllWindowsForms", "All Windows Forms"), ("CommonControls", "Common Controls"), ("Containers", "Containers"),
+				("MenusAndToolbars", "Menus & Toolbars"), ("Data", "Data"), ("Components", "Components"), ("Printing", "Printing"), ("Dialogs", "Dialogs") })
+				AddInTestSupport.KeyEchoingResourceService.Overrides["FormsDesigner.Toolbox." + key] = text;
+			ICSharpCode.SharpDevelop.SD.Services.AddService(typeof(System.Drawing.Design.IToolboxService),
+				FileChangeWatcherTests.Answering<System.Drawing.Design.IToolboxService>.Create((_, _) => null));
 			toolbox.GetToolboxControl([]);
-			Assert.Equal(["Windows Forms"], Groups());
+			SharedToolbox.Instance.AddItems([new SharedToolboxItem("ToolboxForms Components", "ToolboxGauge", "winforms")]);
+			toolbox.GetToolboxControl([]);
+			Assert.Equal(["ToolboxForms Components"], Groups());
 			Assert.All(SharedToolbox.Instance.VisibleItems, item => Assert.Equal("winforms", item.Scope));
+			groups = SharedToolbox.Instance.VisibleItems.GroupBy(item => item.CategoryName).ToList();
+			Assert.Equal(["ToolboxForms Components", "All Windows Forms", "Common Controls", "Containers", "Menus & Toolbars", "Data", "Components", "Printing", "Dialogs"],
+				groups.Select(group => group.Key));
+			var all = groups[1].Select(item => item.DisplayName).ToList();
+			foreach (var group in groups.Skip(1))
+			{
+				var names = group.Select(item => item.DisplayName).ToList();
+				Assert.Equal("Pointer", names[0]);
+				Assert.Equal(names.Skip(1).OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names.Skip(1));
+				Assert.Empty(names.Except(all));
+			}
+			Assert.Contains("SplitContainer", groups[3].Select(item => item.DisplayName));
+			Assert.Contains("SerialPort", groups[6].Select(item => item.DisplayName));
+			Assert.Equal("Pointer", SharedToolbox.Instance.SelectedItem.DisplayName);
 
 			toolbox.ShowFor(firstPage, firstScopes);
 			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");

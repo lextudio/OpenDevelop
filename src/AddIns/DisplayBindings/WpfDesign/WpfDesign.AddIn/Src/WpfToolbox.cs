@@ -46,7 +46,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// </summary>
 	public class WpfToolbox : ISharedToolboxHost
 	{
-		const string WinFormsControlsCategory = "Windows Forms";
 		const string WpfScope = "wpf";
 		const string WinFormsScope = "winforms";
 
@@ -173,16 +172,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 				onActivated: ClearSelectedWinFormsTool);
 		}
 
-		const string WinFormsDataCategory = "Windows Forms Data";
-		const string WinFormsComponentsCategory = "Windows Forms Components";
-		const string WinFormsPrintingCategory = "Windows Forms Printing";
-
-		// The full standard WinForms toolbox set, in the same categories and order the original
-		// SharpDevelop showed - it is literally the catalog shipped as
-		// data/options/SharpDevelopControlLibrary.sdcl, which this pad had never used: the pad
-		// used to hardcode ten "popular" controls, so MenuStrip/ToolStrip/StatusStrip, the
-		// dialogs, Timer/ImageList and the whole Data/Components/Printing groups were simply
-		// absent.
+		// The groups of Visual Studio, each in alphabetical order. The first one has all that the others have, and what is in no other.
+		// DataView is offered only here.
 		//
 		// Entries are TYPE NAMES, not typeof(...), on purpose: this process loads the portable
 		// LibreWinForms System.Windows.Forms, which implements a subset (DateTimePicker,
@@ -199,73 +190,145 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// WinForms DesignSurface. Each type gets its own System.Drawing.Design.ToolboxItem,
 		// created once and registered with the toolbox service up front (AddToolboxItem) - the
 		// drop side's DeserializeToolboxItem only accepts items it already knows about.
-		static readonly (string Category, string TypeName)[] WinFormsToolboxCatalog = {
-			(WinFormsControlsCategory, "System.Windows.Forms.Button"),
-			(WinFormsControlsCategory, "System.Windows.Forms.CheckBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ComboBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.Label"),
-			(WinFormsControlsCategory, "System.Windows.Forms.RadioButton"),
-			(WinFormsControlsCategory, "System.Windows.Forms.TextBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.CheckedListBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.DateTimePicker"),
-			(WinFormsControlsCategory, "System.Windows.Forms.DomainUpDown"),
-			(WinFormsControlsCategory, "System.Windows.Forms.FlowLayoutPanel"),
-			(WinFormsControlsCategory, "System.Windows.Forms.GroupBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.HScrollBar"),
-			(WinFormsControlsCategory, "System.Windows.Forms.LinkLabel"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ListBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ListView"),
-			(WinFormsControlsCategory, "System.Windows.Forms.MaskedTextBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.MonthCalendar"),
-			(WinFormsControlsCategory, "System.Windows.Forms.NumericUpDown"),
-			(WinFormsControlsCategory, "System.Windows.Forms.Panel"),
-			(WinFormsControlsCategory, "System.Windows.Forms.PictureBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ProgressBar"),
-			(WinFormsControlsCategory, "System.Windows.Forms.PropertyGrid"),
-			(WinFormsControlsCategory, "System.Windows.Forms.RichTextBox"),
-			(WinFormsControlsCategory, "System.Windows.Forms.SplitContainer"),
-			(WinFormsControlsCategory, "System.Windows.Forms.TabControl"),
-			(WinFormsControlsCategory, "System.Windows.Forms.TableLayoutPanel"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ToolTip"),
-			(WinFormsControlsCategory, "System.Windows.Forms.TrackBar"),
-			(WinFormsControlsCategory, "System.Windows.Forms.TreeView"),
-			(WinFormsControlsCategory, "System.Windows.Forms.VScrollBar"),
-			(WinFormsControlsCategory, "System.Windows.Forms.WebBrowser"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ContextMenuStrip"),
-			(WinFormsControlsCategory, "System.Windows.Forms.MenuStrip"),
-			(WinFormsControlsCategory, "System.Windows.Forms.StatusStrip"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ToolStrip"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ToolStripContainer"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ColorDialog"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ErrorProvider"),
-			(WinFormsControlsCategory, "System.Windows.Forms.FontDialog"),
-			(WinFormsControlsCategory, "System.Windows.Forms.FolderBrowserDialog"),
-			(WinFormsControlsCategory, "System.Windows.Forms.ImageList"),
-			(WinFormsControlsCategory, "System.Windows.Forms.HelpProvider"),
-			(WinFormsControlsCategory, "System.Windows.Forms.OpenFileDialog"),
-			(WinFormsControlsCategory, "System.Windows.Forms.SaveFileDialog"),
-			(WinFormsControlsCategory, "System.Windows.Forms.Timer"),
-
-			(WinFormsDataCategory, "System.Windows.Forms.BindingNavigator"),
-			(WinFormsDataCategory, "System.Windows.Forms.BindingSource"),
-			(WinFormsDataCategory, "System.Windows.Forms.DataGridView"),
-			(WinFormsDataCategory, "System.Data.DataSet"),
-			(WinFormsDataCategory, "System.Data.DataView"),
-
-			(WinFormsComponentsCategory, "System.ComponentModel.BackgroundWorker"),
-			(WinFormsComponentsCategory, "System.Diagnostics.EventLog"),
-			(WinFormsComponentsCategory, "System.IO.FileSystemWatcher"),
-			(WinFormsComponentsCategory, "System.Windows.Forms.NotifyIcon"),
-			(WinFormsComponentsCategory, "System.Diagnostics.PerformanceCounter"),
-			(WinFormsComponentsCategory, "System.Diagnostics.Process"),
-			(WinFormsComponentsCategory, "System.IO.Ports.SerialPort"),
-
-			(WinFormsPrintingCategory, "System.Windows.Forms.PageSetupDialog"),
-			(WinFormsPrintingCategory, "System.Windows.Forms.PrintDialog"),
-			(WinFormsPrintingCategory, "System.Drawing.Printing.PrintDocument"),
-			(WinFormsPrintingCategory, "System.Windows.Forms.PrintPreviewControl"),
-			(WinFormsPrintingCategory, "System.Windows.Forms.PrintPreviewDialog"),
+		static readonly (string Key, string Name, string[] TypeNames)[] WinFormsGroups = {
+			("AllWindowsForms", "All Windows Forms", new[] {
+				"System.ComponentModel.BackgroundWorker",
+				"System.Windows.Forms.BindingNavigator",
+				"System.Windows.Forms.BindingSource",
+				"System.Windows.Forms.Button",
+				"System.Windows.Forms.CheckBox",
+				"System.Windows.Forms.CheckedListBox",
+				"System.Windows.Forms.ColorDialog",
+				"System.Windows.Forms.ComboBox",
+				"System.Windows.Forms.ContextMenuStrip",
+				"System.Windows.Forms.DataGridView",
+				"System.Data.DataSet",
+				"System.Data.DataView",
+				"System.Windows.Forms.DateTimePicker",
+				"System.Windows.Forms.DomainUpDown",
+				"System.Windows.Forms.ErrorProvider",
+				"System.Diagnostics.EventLog",
+				"System.IO.FileSystemWatcher",
+				"System.Windows.Forms.FlowLayoutPanel",
+				"System.Windows.Forms.FolderBrowserDialog",
+				"System.Windows.Forms.FontDialog",
+				"System.Windows.Forms.GroupBox",
+				"System.Windows.Forms.HelpProvider",
+				"System.Windows.Forms.HScrollBar",
+				"System.Windows.Forms.ImageList",
+				"System.Windows.Forms.Label",
+				"System.Windows.Forms.LinkLabel",
+				"System.Windows.Forms.ListBox",
+				"System.Windows.Forms.ListView",
+				"System.Windows.Forms.MaskedTextBox",
+				"System.Windows.Forms.MenuStrip",
+				"System.Windows.Forms.MonthCalendar",
+				"System.Windows.Forms.NotifyIcon",
+				"System.Windows.Forms.NumericUpDown",
+				"System.Windows.Forms.OpenFileDialog",
+				"System.Windows.Forms.PageSetupDialog",
+				"System.Windows.Forms.Panel",
+				"System.Diagnostics.PerformanceCounter",
+				"System.Windows.Forms.PictureBox",
+				"System.Windows.Forms.PrintDialog",
+				"System.Drawing.Printing.PrintDocument",
+				"System.Windows.Forms.PrintPreviewControl",
+				"System.Windows.Forms.PrintPreviewDialog",
+				"System.Diagnostics.Process",
+				"System.Windows.Forms.ProgressBar",
+				"System.Windows.Forms.PropertyGrid",
+				"System.Windows.Forms.RadioButton",
+				"System.Windows.Forms.RichTextBox",
+				"System.Windows.Forms.SaveFileDialog",
+				"System.IO.Ports.SerialPort",
+				"System.Windows.Forms.SplitContainer",
+				"System.Windows.Forms.StatusStrip",
+				"System.Windows.Forms.TabControl",
+				"System.Windows.Forms.TableLayoutPanel",
+				"System.Windows.Forms.TextBox",
+				"System.Windows.Forms.Timer",
+				"System.Windows.Forms.ToolStrip",
+				"System.Windows.Forms.ToolStripContainer",
+				"System.Windows.Forms.ToolTip",
+				"System.Windows.Forms.TrackBar",
+				"System.Windows.Forms.TreeView",
+				"System.Windows.Forms.VScrollBar",
+				"System.Windows.Forms.WebBrowser",
+			}),
+			("CommonControls", "Common Controls", new[] {
+				"System.Windows.Forms.Button",
+				"System.Windows.Forms.CheckBox",
+				"System.Windows.Forms.CheckedListBox",
+				"System.Windows.Forms.ComboBox",
+				"System.Windows.Forms.DateTimePicker",
+				"System.Windows.Forms.Label",
+				"System.Windows.Forms.LinkLabel",
+				"System.Windows.Forms.ListBox",
+				"System.Windows.Forms.ListView",
+				"System.Windows.Forms.MaskedTextBox",
+				"System.Windows.Forms.MonthCalendar",
+				"System.Windows.Forms.NotifyIcon",
+				"System.Windows.Forms.NumericUpDown",
+				"System.Windows.Forms.PictureBox",
+				"System.Windows.Forms.ProgressBar",
+				"System.Windows.Forms.RadioButton",
+				"System.Windows.Forms.RichTextBox",
+				"System.Windows.Forms.TextBox",
+				"System.Windows.Forms.ToolTip",
+				"System.Windows.Forms.TreeView",
+				"System.Windows.Forms.WebBrowser",
+			}),
+			("Containers", "Containers", new[] {
+				"System.Windows.Forms.FlowLayoutPanel",
+				"System.Windows.Forms.GroupBox",
+				"System.Windows.Forms.Panel",
+				"System.Windows.Forms.SplitContainer",
+				"System.Windows.Forms.TabControl",
+				"System.Windows.Forms.TableLayoutPanel",
+			}),
+			("MenusAndToolbars", "Menus & Toolbars", new[] {
+				"System.Windows.Forms.ContextMenuStrip",
+				"System.Windows.Forms.MenuStrip",
+				"System.Windows.Forms.StatusStrip",
+				"System.Windows.Forms.ToolStrip",
+				"System.Windows.Forms.ToolStripContainer",
+			}),
+			("Data", "Data", new[] {
+				"System.Windows.Forms.BindingNavigator",
+				"System.Windows.Forms.BindingSource",
+				"System.Windows.Forms.DataGridView",
+				"System.Data.DataSet",
+				"System.Data.DataView",
+			}),
+			("Components", "Components", new[] {
+				"System.ComponentModel.BackgroundWorker",
+				"System.Windows.Forms.ErrorProvider",
+				"System.Diagnostics.EventLog",
+				"System.IO.FileSystemWatcher",
+				"System.Windows.Forms.HelpProvider",
+				"System.Windows.Forms.ImageList",
+				"System.Diagnostics.PerformanceCounter",
+				"System.Diagnostics.Process",
+				"System.IO.Ports.SerialPort",
+				"System.Windows.Forms.Timer",
+			}),
+			("Printing", "Printing", new[] {
+				"System.Windows.Forms.PageSetupDialog",
+				"System.Windows.Forms.PrintDialog",
+				"System.Drawing.Printing.PrintDocument",
+				"System.Windows.Forms.PrintPreviewControl",
+				"System.Windows.Forms.PrintPreviewDialog",
+			}),
+			("Dialogs", "Dialogs", new[] {
+				"System.Windows.Forms.ColorDialog",
+				"System.Windows.Forms.FolderBrowserDialog",
+				"System.Windows.Forms.FontDialog",
+				"System.Windows.Forms.OpenFileDialog",
+				"System.Windows.Forms.SaveFileDialog",
+			}),
 		};
+
+		static string WinFormsGroupName(string key, string name) => DesignerText.Get("FormsDesigner.Toolbox." + key, name);
 
 		/// <summary>The entries that are in NuGet packages of their own. The IDE need not have them: they are always shown, and the design host
 		/// names the package when the project lacks it.</summary>
@@ -276,7 +339,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <summary>Resolves a catalog entry's type against the WinForms assembly this process
 		/// actually loaded (and, for the component entries, the rest of the loaded runtime),
 		/// returning NULL when the running framework does not provide it - see
-		/// <see cref="WinFormsToolboxCatalog"/> for why absence is expected and not an error.</summary>
+		/// <see cref="WinFormsGroups"/> for why absence is expected and not an error.</summary>
 		static Type ResolveToolboxType(string typeName)
 		{
 			try {
@@ -304,33 +367,39 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return;
 
 			winFormsControlsAdded = true;
-			var winFormsItems = new List<SharedToolboxItem> {
-				new(WinFormsControlsCategory, "Pointer", WinFormsScope,
-					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
-					onActivated: ClearSelectedWinFormsTool)
-			};
-			foreach (var (category, typeName) in WinFormsToolboxCatalog) {
-				var t = ResolveToolboxType(typeName);
-				var name = typeName[(typeName.LastIndexOf('.') + 1)..];
-				if (t == null && !WinFormsPackageComponents.Contains(typeName))
+			var tools = new Dictionary<string, (System.Drawing.Design.ToolboxItem Item, System.Windows.Media.ImageSource Icon)>();
+			foreach (var typeName in WinFormsGroups.SelectMany(group => group.TypeNames).Distinct()) {
+				if (ResolveToolboxType(typeName) == null && !WinFormsPackageComponents.Contains(typeName))
 					continue;
 				// The name of the type is enough to add it to a form. Made from the type, the item would draw its icon with System.Drawing,
 				// whose first use makes a GPU device.
-				var toolboxItem = new System.Drawing.Design.ToolboxItem { TypeName = typeName, DisplayName = name };
+				var toolboxItem = new System.Drawing.Design.ToolboxItem { TypeName = typeName, DisplayName = typeName[(typeName.LastIndexOf('.') + 1)..] };
 				toolboxService.AddToolboxItem(toolboxItem);
-				winFormsItems.Add(new SharedToolboxItem(category, name, WinFormsScope,
-					// Real per-control WinForms toolbox icon, read from the loaded LibreWinForms
-					// assembly or the installed Microsoft one (see
-					// ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider).
-					icon: WinFormsToolboxIconSource(typeName),
-					payload: toolboxItem,
-					packDragData: data => data.SetData(typeof(System.Drawing.Design.ToolboxItem), toolboxItem),
-					// WPF's own DataObject.SetData(Type, object) and Windows Forms' IDataObject.SetData
-					// use the same format-name convention (Type.FullName), and LibreWinForms' portable
-					// WindowsFormsHost forwards a WPF drop's data across that boundary format-by-format
-					// (CreateFormsDragData) - so a plain WPF DataObject carrying this format is all the
-					// WinForms side needs; no OLE marshaling is happening on either side.
-					onActivated: () => SetSelectedWinFormsTool(toolboxItem)));
+				// Real per-control WinForms toolbox icon, read from the loaded LibreWinForms
+				// assembly or the installed Microsoft one (see
+				// ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider).
+				tools.Add(typeName, (toolboxItem, WinFormsToolboxIconSource(typeName)));
+			}
+			var winFormsItems = new List<SharedToolboxItem>();
+			foreach (var (key, englishName, typeNames) in WinFormsGroups) {
+				var category = WinFormsGroupName(key, englishName);
+				winFormsItems.Add(new SharedToolboxItem(category, "Pointer", WinFormsScope,
+					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
+					onActivated: ClearSelectedWinFormsTool));
+				foreach (var typeName in typeNames) {
+					if (!tools.TryGetValue(typeName, out var tool))
+						continue;
+					winFormsItems.Add(new SharedToolboxItem(category, tool.Item.DisplayName, WinFormsScope,
+						icon: tool.Icon,
+						payload: tool.Item,
+						packDragData: data => data.SetData(typeof(System.Drawing.Design.ToolboxItem), tool.Item),
+						// WPF's own DataObject.SetData(Type, object) and Windows Forms' IDataObject.SetData
+						// use the same format-name convention (Type.FullName), and LibreWinForms' portable
+						// WindowsFormsHost forwards a WPF drop's data across that boundary format-by-format
+						// (CreateFormsDragData) - so a plain WPF DataObject carrying this format is all the
+						// WinForms side needs; no OLE marshaling is happening on either side.
+						onActivated: () => SetSelectedWinFormsTool(tool.Item)));
+				}
 			}
 			SharedToolbox.Instance.AddItems(winFormsItems);
 		}
@@ -389,8 +458,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// The groups of the projects come before the others, as in Visual Studio, and by their names, not in the order in which the pages were opened.
 		static Dictionary<string, int> GroupOrder(IEnumerable<string> projectScopes)
 		{
-			var own = new[] { WpfScope, WinFormsScope }.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct();
-			var projects = projectScopes.SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct().OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
+			// The Forms designer adds the controls of a project to the scope that all forms share.
+			var own = SharedToolbox.Instance.Items(WpfScope).Select(item => item.CategoryName).Distinct()
+				.Concat(WinFormsGroups.Select(group => WinFormsGroupName(group.Key, group.Name))).ToList();
+			var projects = projectScopes.Append(WinFormsScope).SelectMany(SharedToolbox.Instance.Items).Select(item => item.CategoryName).Distinct()
+				.Except(own).OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
 			return projects.Concat(own).Distinct().Select((name, index) => (name, index)).ToDictionary(group => group.name, group => group.index);
 		}
 
