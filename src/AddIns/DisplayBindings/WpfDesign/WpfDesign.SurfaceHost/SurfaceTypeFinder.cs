@@ -129,10 +129,37 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return new Uri(prefix + projectAssembly.GetName().Name + ";component/" + text.Substring(prefix.Length), UriKind.Absolute);
 		}
 
+		/// <summary>The designed page and its project, empty when unknown: what the address of an image is relative to.</summary>
+		public string PageFileName { get; set; } = "";
+		public string ProjectFileName { get; set; } = "";
+
+		/// <summary>"picture.png" is relative to the page and "/picture.png" to the project, while the designed text has no address of
+		/// its own in this process. The file itself is preferred to the resource in the assembly: a picture that was just added shows
+		/// before the next build.</summary>
+		public override Uri ConvertImageUri(Uri uri)
+		{
+			var text = uri.OriginalString;
+			var fromProject = text.StartsWith('/') && !text.StartsWith("//", StringComparison.Ordinal);
+			// Outside Windows "/picture.png" is a full path, too.
+			if (PageFileName.Length == 0 || ProjectFileName.Length == 0 || text.Contains(";component/", StringComparison.OrdinalIgnoreCase)
+				|| uri.IsAbsoluteUri && !(fromProject && !File.Exists(text)))
+				return ConvertUriToLocalUri(uri);
+			var projectFolder = Path.GetDirectoryName(ProjectFileName)!;
+			var file = Path.GetFullPath(Path.Combine(fromProject ? projectFolder : Path.GetDirectoryName(PageFileName)!, Uri.UnescapeDataString(text.TrimStart('/'))));
+			if (File.Exists(file))
+				return new Uri(file);
+			var inProject = Path.GetRelativePath(projectFolder, file).Replace('\\', '/');
+			return projectAssembly == null || inProject.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(inProject)
+				? ConvertUriToLocalUri(uri)
+				: new Uri("pack://application:,,,/" + projectAssembly.GetName().Name + ";component/" + inProject, UriKind.Absolute);
+		}
+
 		public override XamlTypeFinder Clone()
 		{
 			var copy = new SurfaceTypeFinder(projectAssemblyPath, referencedAssemblyPaths, runtimeAssemblies);
 			copy.ImportFrom(this);
+			copy.PageFileName = PageFileName;
+			copy.ProjectFileName = ProjectFileName;
 			return copy;
 		}
 

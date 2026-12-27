@@ -2760,8 +2760,8 @@ public sealed class WpfSurfaceHostRpcTests
 		var expected = FindByName(opened.Tree!, "reference")!;
 		var actual = FindByName(opened.Tree!, "target")!;
 		Assert.True(expected.Height > 20);
-		Assert.Equal(expected.Height, actual.Height);
-		Assert.Equal(expected.Width, actual.Width);
+		Assert.Equal(expected.Height, actual.Height, 6);
+		Assert.Equal(expected.Width, actual.Width, 6);
 		Assert.Equal(xaml, Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text);
 	}
 

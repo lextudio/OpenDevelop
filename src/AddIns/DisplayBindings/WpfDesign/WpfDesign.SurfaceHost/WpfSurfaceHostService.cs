@@ -263,9 +263,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// assembly at all, and testing ProjectAssemblyPath alone silently ignored its
 				// references. Stock-only documents keep the Phase 0 default untouched.
 				var projectAssemblyPath = ResolveProjectAssemblyPath(snapshot);
-				var typeFinder = string.IsNullOrEmpty(projectAssemblyPath) && snapshot.ReferencedAssemblyPaths.Count == 0
+				var typeFinder = string.IsNullOrEmpty(projectAssemblyPath) && snapshot.ReferencedAssemblyPaths.Count == 0 && string.IsNullOrEmpty(snapshot.ProjectFileName)
 					? null
-					: new SurfaceTypeFinder(projectAssemblyPath, snapshot.ReferencedAssemblyPaths, RuntimeAssemblies);
+					: new SurfaceTypeFinder(projectAssemblyPath, snapshot.ReferencedAssemblyPaths, RuntimeAssemblies) {
+						PageFileName = snapshot.PrimaryFileName, ProjectFileName = snapshot.ProjectFileName
+					};
 				if (typeFinder?.ProjectAssembly == null)
 					Console.Error.WriteLine($"design-host: project assembly unavailable; snapshot path='{projectAssemblyPath}'.");
 				AddGlobalUsingLookups(typeFinder, snapshot);
