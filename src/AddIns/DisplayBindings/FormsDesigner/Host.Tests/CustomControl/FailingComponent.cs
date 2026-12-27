@@ -9,5 +9,7 @@ public class FailingComponent : Component
 {
 	public FailingComponent() => throw new InvalidOperationException("No device.");
 
+	// The analyzer of Microsoft's Windows Forms wants to know how the designer writes it.
+	[DefaultValue(0)]
 	public int Speed { get; set; }
 }

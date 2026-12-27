@@ -20,6 +20,11 @@
     <Compile Include="..\..\Host.Tests\*.cs" LinkBase="Shared" />
     <Compile Include="..\..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
     <Compile Include="..\..\Host\HandEdit.cs" Link="HandEdit.cs" />
+    <Compile Include="..\..\Project\Src\Services\CopiedCode.cs" Link="CopiedCode.cs" />
+    <Compile Include="..\..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
+    <Compile Include="..\..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />
+    <Compile Include="..\..\Project\Src\OutOfProcess\FormsSelection.cs" Link="FormsSelection.cs" />
+    <Compile Include="..\..\Project\Src\OutOfProcess\StatusNote.cs" Link="StatusNote.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
   </ItemGroup>

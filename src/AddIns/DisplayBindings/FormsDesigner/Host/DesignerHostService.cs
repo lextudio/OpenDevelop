@@ -219,14 +219,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 		return CurrentState(baseVersion);
 	}
 
-	/// <summary>Switches a TabControl's real SelectedIndex - the mechanism a click on a tab
-	/// HEADER drives client-side (RemoteFormsDesignerControl.TrySwitchTabAsync), since a header is
-	/// not a component the generic hit-test can ever resolve to. Deliberately NOT routed through
-	/// design/set-property: real VS's own tab-header click does not persist which tab was active
-	/// at design time (no "tabControl1.SelectedIndex = 1;" line ever appears in Designer.cs from
-	/// clicking around), and does not create an undo step either - it is pure view state, the same
-	/// reasoning design/set-selection already follows for the selection itself. No transaction, no
-	/// RewriteProperty; just moves the live property so the next render shows the right page.</summary>
 #if !MICROSOFT_WINFORMS
 	// What the IDE asked for (design/render).
 	int renderScale = 1;
@@ -250,6 +242,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 		return state;
 	}
 
+	/// <summary>Switches a TabControl's real SelectedIndex - the mechanism a click on a tab
+	/// HEADER drives client-side (RemoteFormsDesignerControl.TrySwitchTabAsync), since a header is
+	/// not a component the generic hit-test can ever resolve to. Deliberately NOT routed through
+	/// design/set-property: real VS's own tab-header click does not persist which tab was active
+	/// at design time (no "tabControl1.SelectedIndex = 1;" line ever appears in Designer.cs from
+	/// clicking around), and does not create an undo step either - it is pure view state, the same
+	/// reasoning design/set-selection already follows for the selection itself. No transaction, no
+	/// RewriteProperty; just moves the live property so the next render shows the right page.</summary>
 	[JsonRpcMethod("design/select-tab")]
 	public DesignerSessionState SelectTab(string sessionId, string documentId, long baseVersion, string elementId, int tabIndex)
 	{
