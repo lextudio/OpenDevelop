@@ -7,6 +7,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -44,82 +46,248 @@ public static class BoxValueText
 	}
 }
 
-/// <summary>
-/// A Properties-pad row for a <c>Thickness</c> or <c>CornerRadius</c>: a number box per side or corner. A box also takes the text of
-/// the whole value ("8" stays one side, "8,4" and "1,2,3,4" set all). The boxes are committed together, on Enter and when the focus
-/// leaves them, since a commit replaces the row. A value that is not four numbers, such as a binding, or that differs between the
-/// selected objects shows the row's own text editor instead.
-/// </summary>
-public sealed class BoxValueEditor : Grid
+/// <summary>The part of an editor that a button unfolds stands below the name of its row, too: the column of the values is too narrow for it.</summary>
+static class WholeRow
 {
-	readonly bool corners, wholeNumbers;
+	const double NameIndent = 16;
+
+	public static void Use(FrameworkElement editor, FrameworkElement unfolded)
+	{
+		editor.Loaded += (_, _) => Place();
+		// The grip between names and values changes the width.
+		editor.SizeChanged += (_, _) => Place();
+
+		void Place()
+		{
+			// The names, the values and the marks: the columns of a row in the Properties pad.
+			for (var parent = VisualTreeHelper.GetParent(editor); parent != null; parent = VisualTreeHelper.GetParent(parent))
+				if (parent is Grid { ColumnDefinitions: { Count: 3 } columns }) {
+					unfolded.Margin = new Thickness(Math.Min(0, NameIndent - columns[0].ActualWidth), unfolded.Margin.Top, 0, unfolded.Margin.Bottom);
+					return;
+				}
+		}
+	}
+}
+
+/// <summary>
+/// The editor of a value that holds several numbers, in a row of the Properties pad: a margin or a padding, the radii of corners, a
+/// location or a size. The row shows the whole value as text, cut off with an ellipsis and never within a number that then reads as
+/// another. A button unfolds a box per number below it, over the width of the whole row: the sides around a diagram, the corners on a
+/// rounded preview, as the editors of UnoPropertyGrid. Text, boxes and preview follow each other while the user types. The value is
+/// written on Enter and when the focus leaves, since a commit replaces the row. Which rows are unfolded is remembered by property name.
+/// </summary>
+public sealed class BoxValueEditor : StackPanel
+{
+	static readonly HashSet<string> unfolded = new(StringComparer.Ordinal);
+	const double RowHeight = 20;
+
+	readonly LayoutPart? part;
+	readonly bool wholeNumbers;
 	readonly Func<string?> read;
 	readonly Action<string> commit;
 	readonly TextBox[] boxes;
-	readonly UniformGrid line = new() { Rows = 1 };
-	readonly FrameworkElement textEditor;
+	readonly string[] names;
+	readonly TextBlock shown = new() { IsHitTestVisible = false, Margin = new Thickness(2), Padding = new Thickness(2, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+	readonly DockPanel line = new() { Margin = new Thickness(0, 2, 0, 2) };
+	readonly Grid panel = new() { Margin = new Thickness(0, 2, 0, 6), MaxWidth = 280 };
+	readonly FrameworkElement? otherText;
+	bool isUpdating;
 
+	/// <param name="part">What the numbers are; null for the radii of four corners.</param>
+	/// <param name="otherText">Shown instead for a text that is not such a value, as a binding, and when the selected objects differ. Without it the row stays empty then.</param>
 	/// <param name="read">The committed text; null when several selected objects differ.</param>
 	/// <param name="commit">Writes a changed text.</param>
-	/// <param name="wholeNumbers">Takes no fractions, as a Windows Forms <c>Padding</c>.</param>
-	public BoxValueEditor(string propertyName, bool corners, FrameworkElement textEditor, Func<string?> read, Action<string> commit, bool wholeNumbers = false)
+	/// <param name="wholeNumbers">Takes no fractions, as Windows Forms.</param>
+	public BoxValueEditor(string propertyName, LayoutPart? part, FrameworkElement? otherText, Func<string?> read, Action<string> commit, bool wholeNumbers = false)
 	{
-		(this.corners, this.wholeNumbers, this.read, this.commit, this.textEditor) = (corners, wholeNumbers, read, commit, textEditor);
-		boxes = (corners ? BoxValueText.Corners : BoxValueText.Sides).Select(name => new TextBox {
-			ToolTip = propertyName + ": " + DesignerText.Menu(name), TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center
-		}).ToArray();
+		(this.part, this.wholeNumbers, this.read, this.commit, this.otherText) = (part, wholeNumbers, read, commit, otherText);
+		names = (part is { } known ? LayoutNumbers.Names(known) : BoxValueText.Corners).ToArray();
+		boxes = names.Select(name => new TextBox { ToolTip = propertyName + ": " + DesignerText.Menu(name), TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center }).ToArray();
+		Toggle = new ToggleButton { Content = CreateIcon(), Width = 22, Margin = new Thickness(2, 0, 0, 0), Focusable = false, IsChecked = unfolded.Contains(propertyName) };
+		Toggle.Click += (_, _) => {
+			if (Toggle.IsChecked == true) unfolded.Add(propertyName); else unfolded.Remove(propertyName);
+			ShowPanel();
+		};
+		DockPanel.SetDock(Toggle, Dock.Right);
+		// The box itself would show the beginning of a long text up to its edge: 12 of 125.
+		shown.SetResourceReference(TextBlock.BackgroundProperty, "ControlBackground");
+		shown.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
+		line.Children.Add(Toggle);
+		line.Children.Add(new Grid { Children = { Text, shown } });
+		Children.Add(line);
+		if (otherText != null) Children.Add(otherText);
+		Children.Add(panel);
+		if (boxes.Length == 2) FillPair(); else FillAround();
+
+		Text.TextChanged += (_, _) => {
+			shown.Text = Text.Text;
+			Follow(() => {
+				if (Parse(Text.Text) is { } values) ShowInBoxes(values);
+			});
+		};
+		Text.GotKeyboardFocus += (_, _) => {
+			shown.Visibility = Visibility.Collapsed;
+			Text.SelectAll();
+		};
+		Text.LostKeyboardFocus += (_, _) => {
+			shown.Visibility = Visibility.Visible;
+			if (CommitsNow) CommitText();
+		};
+		Text.KeyDown += (_, e) => OnKeyDown(e, CommitText);
 		foreach (var box in boxes) {
 			box.GotKeyboardFocus += (_, _) => box.SelectAll();
-			line.Children.Add(box);
+			box.TextChanged += (_, _) => Follow(() => {
+				if (Typed() is not { } values) return;
+				Text.Text = Format(values);
+				UpdatePreview(values);
+			});
 		}
-		line.KeyDown += OnKeyDown;
-		line.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false) Commit(); };
-		Children.Add(line);
-		Children.Add(textEditor);
+		panel.KeyDown += (_, e) => OnKeyDown(e, Commit);
+		panel.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && CommitsNow) Commit(); };
+		WholeRow.Use(this, panel);
 		Revert();
 	}
 
-	/// <summary>One box per side (left, top, right, bottom) or corner (clockwise from the top left).</summary>
+	public ToggleButton Toggle { get; }
+	/// <summary>The whole value.</summary>
+	public TextBox Text { get; } = new();
+	/// <summary>One box per side (left, top, right, bottom), corner (clockwise from the top left) or number.</summary>
 	public IReadOnlyList<TextBox> Boxes => boxes;
-	/// <summary>Whether the value is shown in the boxes.</summary>
+	/// <summary>The rounded preview, or the diagram whose inset follows the sides.</summary>
+	public Border Preview { get; } = new() { BorderThickness = new Thickness(1), Margin = new Thickness(4) };
+	/// <summary>Whether the value is one that the boxes can hold.</summary>
 	public bool ShowsBoxes => line.Visibility == Visibility.Visible;
+	/// <summary>Whether the focus that is lost because the row is taken away commits, too. False for an owner that lets the user go on typing in the new row.</summary>
+	public bool CommitsWhenRemoved { get; init; } = true;
+	/// <summary>A text that was typed and cannot be taken.</summary>
+	public event Action<string>? Refused;
 
-	void Revert()
+	bool CommitsNow => CommitsWhenRemoved || PresentationSource.FromVisual(this) != null;
+
+	void FillAround()
 	{
-		var values = BoxValueText.Parse(read(), corners);
-		for (var i = 0; i < boxes.Length; i++)
-			boxes[i].Text = values?[i].ToString(CultureInfo.InvariantCulture) ?? "";
-		line.Visibility = values != null ? Visibility.Visible : Visibility.Collapsed;
-		textEditor.Visibility = values != null ? Visibility.Collapsed : Visibility.Visible;
+		// Row and column of each box: the sides around the middle, the corners in the corners.
+		var cells = part == null ? new[] { (0, 0), (0, 2), (2, 2), (2, 0) } : new[] { (1, 0), (0, 1), (1, 2), (2, 1) };
+		for (var i = 0; i < 3; i++) {
+			panel.ColumnDefinitions.Add(new ColumnDefinition());
+			panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(i != 1 ? RowHeight + 4 : part == null ? 20 : 44) });
+		}
+		var inner = new Border { Opacity = 0.35 };
+		inner.SetResourceReference(Border.BackgroundProperty, "MutedForeground");
+		Preview.SetResourceReference(Border.BorderBrushProperty, "MutedForeground");
+		Preview.Child = inner;
+		Place(Preview, part == null ? 0 : 1, part == null ? 0 : 1, part == null ? 3 : 1);
+		for (var i = 0; i < boxes.Length; i++) {
+			if (part == null) boxes[i].Margin = new Thickness(8, 0, 8, 0);
+			Place(boxes[i], cells[i].Item1, cells[i].Item2, 1);
+		}
+
+		void Place(UIElement element, int row, int column, int span)
+		{
+			Grid.SetRow(element, row);
+			Grid.SetColumn(element, column);
+			Grid.SetRowSpan(element, span);
+			Grid.SetColumnSpan(element, span);
+			panel.Children.Add(element);
+		}
 	}
+
+	void FillPair()
+	{
+		for (var i = 0; i < boxes.Length; i++) {
+			panel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+			panel.ColumnDefinitions.Add(new ColumnDefinition());
+			var name = new TextBlock { Text = DesignerText.Menu(names[i]), Margin = new Thickness(i == 0 ? 0 : 8, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+			name.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
+			Grid.SetColumn(name, 2 * i);
+			Grid.SetColumn(boxes[i], 2 * i + 1);
+			panel.Children.Add(name);
+			panel.Children.Add(boxes[i]);
+		}
+	}
+
+	FrameworkElement CreateIcon()
+	{
+		var icon = new Path {
+			Data = Geometry.Parse(boxes.Length == 2 ? "M0.5,0.5 V10.5 H10.5" : part == null ? "M0.5,10.5 V6 A5.5,5.5 0 0 1 6,0.5 H10.5" : "M0.5,0.5 H10.5 V10.5 H0.5 Z M3.5,3.5 H7.5 V7.5 H3.5 Z"),
+			Width = 11, Height = 11, StrokeThickness = 1, SnapsToDevicePixels = true
+		};
+		icon.SetResourceReference(Shape.StrokeProperty, "Foreground");
+		return icon;
+	}
+
+	void ShowPanel() => panel.Visibility = Toggle.IsChecked == true && ShowsBoxes ? Visibility.Visible : Visibility.Collapsed;
+
+	double[]? Parse(string? text)
+		=> (part is { } known ? LayoutNumbers.Parse(text, known) : BoxValueText.Parse(text, corners: true)) is { } values
+			&& !(wholeNumbers && values.Any(value => value != Math.Truncate(value) || Math.Abs(value) > int.MaxValue)) ? values : null;
+
+	string Format(IReadOnlyList<double> values) => part == null ? BoxValueText.Format(values, corners: true) : LayoutNumbers.Format(values, wholeNumbers);
 
 	double[]? Typed()
 	{
-		var whole = boxes.FirstOrDefault(box => box.Text.Trim().IndexOfAny(new[] { ',', ' ' }) > 0);
-		var values = new double[boxes.Length];
-		if (whole != null) {
-			if (BoxValueText.Parse(whole.Text, corners) is not { } all) return null;
-			values = all;
-		} else {
-			for (var i = 0; i < boxes.Length; i++)
-				if (!BoxValueText.TryParseNumber(boxes[i].Text, corners, out values[i])) return null;
+		// A box also takes the text of a whole value.
+		if (boxes.FirstOrDefault(box => box.Text.Trim().IndexOfAny(new[] { ',', ' ' }) > 0) is { } whole) return Parse(whole.Text);
+		return boxes.Any(box => box.Text.Trim().Length == 0) ? null : Parse(string.Join(",", boxes.Select(box => box.Text.Trim())));
+	}
+
+	void Follow(Action update)
+	{
+		if (isUpdating) return;
+		isUpdating = true;
+		update();
+		isUpdating = false;
+	}
+
+	void ShowInBoxes(double[]? values)
+	{
+		for (var i = 0; i < boxes.Length; i++) boxes[i].Text = values?[i].ToString(CultureInfo.InvariantCulture) ?? "";
+		if (values != null) UpdatePreview(values);
+	}
+
+	void UpdatePreview(double[] values)
+	{
+		// The small diagram shows which side is wider, not the size itself.
+		double Shown(int index) => Math.Clamp(values[index], 0, part == null ? 24 : 12);
+		if (part == null) Preview.CornerRadius = new CornerRadius(Shown(0), Shown(1), Shown(2), Shown(3));
+		else if (values.Length == 4) Preview.Padding = new Thickness(Shown(0), Shown(1), Shown(2), Shown(3));
+	}
+
+	void Revert()
+	{
+		var values = Parse(read());
+		Follow(() => {
+			Text.Text = values == null ? "" : Format(values);
+			ShowInBoxes(values);
+		});
+		var toolTip = values == null ? null : string.Join(", ", names.Select((name, index) => DesignerText.Menu(name) + " " + values[index].ToString(CultureInfo.InvariantCulture)));
+		Text.ToolTip = Toggle.ToolTip = toolTip;
+		var isOther = values == null && otherText != null;
+		line.Visibility = isOther ? Visibility.Collapsed : Visibility.Visible;
+		if (otherText != null) otherText.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
+		ShowPanel();
+	}
+
+	/// <summary>Writes the boxes when they hold a value that differs from the committed one; shows the committed value again.</summary>
+	public void Commit() => Commit(Typed(), string.Join(", ", boxes.Select(box => box.Text).Where(text => text.Length > 0)));
+
+	/// <summary>The same for the text.</summary>
+	public void CommitText() => Commit(Parse(Text.Text), Text.Text.Trim());
+
+	void Commit(double[]? typed, string text)
+	{
+		if (typed == null) {
+			// Empty: several elements that differ.
+			if (text.Length > 0) Refused?.Invoke(text);
 		}
-		return wholeNumbers && values.Any(value => value != Math.Truncate(value)) ? null : values;
+		else if (Parse(read())?.SequenceEqual(typed) != true)
+			commit(Format(typed));
+		Revert();
 	}
 
-	/// <summary>Writes the boxes when they hold a value that differs from the committed one; otherwise shows that value again.</summary>
-	public void Commit()
+	void OnKeyDown(KeyEventArgs e, Action write)
 	{
-		var before = BoxValueText.Parse(read(), corners);
-		if (before != null && Typed() is { } values && !values.SequenceEqual(before))
-			commit(BoxValueText.Format(values, corners));
-		else
-			Revert();
-	}
-
-	void OnKeyDown(object sender, KeyEventArgs e)
-	{
-		if (e.Key == Key.Enter) Commit();
+		if (e.Key == Key.Enter) write();
 		else if (e.Key == Key.Escape) Revert();
 		else return;
 		e.Handled = true;

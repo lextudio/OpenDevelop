@@ -2808,11 +2808,12 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
             var margin = await BoxesAsync("Margin", "");
             Assert.Equal(new[] { "8", "4", "8", "4" }, Before(margin));
-            // Left, top, right and bottom stand side by side, inside the row and without covering each other.
+            // Left, top, right and bottom stand around the diagram, also below the name of the row, and wide enough for a number with a fraction.
             var sides = Bounds(margin);
-            Assert.True(sides.All(box => box[2] > 18 && box[3] > 10 && box[0] >= 0 && box[0] + box[2] <= margin.GetProperty("width").GetDouble() + 0.5
+            Assert.True(sides.All(box => box[2] > 40 && box[3] > 10 && box[0] + box[2] <= margin.GetProperty("width").GetDouble() + 0.5
                 && box[1] + box[3] <= margin.GetProperty("height").GetDouble() + 0.5), margin.ToString());
-            Assert.All(Enumerable.Range(0, 3), i => Assert.True(sides[i][0] + sides[i][2] <= sides[i + 1][0] + 0.5 && sides[i][1] == sides[i + 1][1], margin.ToString()));
+            Assert.True(sides[0][0] + sides[0][2] <= sides[1][0] + 0.5 && sides[1][0] + sides[1][2] <= sides[2][0] + 0.5
+                && sides[1][1] + sides[1][3] <= sides[0][1] && sides[0][1] + sides[0][3] <= sides[3][1], margin.ToString());
             await BoxesAsync("Margin", "1|2|3|4");
             // The commit replaces the row, which shows the new value.
             margin = await BoxesAsync("Margin", "");

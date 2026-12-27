@@ -200,7 +200,8 @@ sealed class PropertyLine : Grid
 		// The pad finds the menu of a property by the data context.
 		var label = new TextBlock { Text = name, ToolTip = string.Join(", ", items.Select(item => item.DisplayName)), Margin = new Thickness(16, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, DataContext = items.FirstOrDefault() };
 		label.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
-		Children.Add(label);
+		// Beside the first line of an editor that unfolds.
+		Children.Add(new Border { Child = label, Height = PropertyPadLook.RowHeight, VerticalAlignment = VerticalAlignment.Top });
 		PropertyPadLook.FitCells(content);
 		content.VerticalAlignment = VerticalAlignment.Center;
 		SetColumn(content, 1);
@@ -211,7 +212,8 @@ sealed class PropertyLine : Grid
 		var mark = new Border {
 			Background = Brushes.Transparent, Cursor = Cursors.Hand,
 			Child = new Rectangle {
-				Width = 8, Height = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, StrokeThickness = 1,
+				Width = 8, Height = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, StrokeThickness = 1,
+				Margin = new Thickness(0, (PropertyPadLook.RowHeight - 8) / 2, 0, 0),
 				Stroke = new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x8A)),
 				Fill = (Brush)new DefaultValueToBrushConverter().Convert(set.Length == 0, typeof(Brush), null, System.Globalization.CultureInfo.InvariantCulture)
 			}

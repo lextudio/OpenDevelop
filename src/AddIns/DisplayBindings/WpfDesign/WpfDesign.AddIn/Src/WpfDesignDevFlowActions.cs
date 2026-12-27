@@ -1010,7 +1010,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			return null;
 		}
 
-		[DevFlowAction("od.wpf-designer.properties-pad.edit-boxes", Description = "In the boxes of a Thickness or CornerRadius row type <values> (four, '|'-separated: left|top|right|bottom or clockwise from the top left; empty: only read), commit as Enter does and wait for the host; with <wait> False only until the edit is sent, as a quick user goes on")]
+		[DevFlowAction("od.wpf-designer.properties-pad.edit-boxes", Description = "Unfold the boxes of a Thickness or CornerRadius row and type <values> (four, '|'-separated: left|top|right|bottom or clockwise from the top left; empty: only read), commit as Enter does and wait for the host; with <wait> False only until the edit is sent, as a quick user goes on")]
 		public static async Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "", string wait = "True")
 		{
 			if (PropertyPadGrid is not { SelectedObject: WpfSurfaceElementPropertyAdapter } grid)
@@ -1026,6 +1026,10 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				}
 				if (item?.Editor is not BoxValueEditor editor)
 					return JsonSerializer.Serialize(new { success = false, error = "Properties pad did not render boxes: " + propertyName, row = item != null, editor = item?.Editor?.GetType().Name });
+				if (editor.Toggle.IsChecked != true) {
+					editor.Toggle.IsChecked = true;
+					editor.Toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+				}
 				await Task.Delay(100);
 				var before = editor.Boxes.Select(box => box.Text).ToArray();
 				var bounds = editor.Boxes.Select(box => box.TransformToAncestor(editor).TransformBounds(new Rect(box.RenderSize)))

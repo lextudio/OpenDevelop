@@ -104,6 +104,7 @@ public sealed class GridTracksEditor : DockPanel
 		Children.Add(panel);
 		Children.Add(Toggle);
 		Children.Add(new Grid { VerticalAlignment = VerticalAlignment.Top, Children = { Text, TextMark } });
+		WholeRow.Use(this, panel);
 		Revert();
 	}
 

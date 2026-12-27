@@ -140,7 +140,8 @@
                             </Grid.RowDefinitions>
 
                             <Border x:Name="PART_Name" Background="Transparent" Margin="0,0,2,0">
-                                <Grid Margin="{Binding Level, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ExpandableObjectMarginConverter}}">
+                                <!-- Beside the first line of an editor that unfolds. -->
+                                <Grid Height="24" VerticalAlignment="Top" Margin="{Binding Level, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ExpandableObjectMarginConverter}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="{Binding PropertyNameLeftPadding, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
                                         <ColumnDefinition Width="*" />
@@ -174,7 +175,7 @@
                                 <Border.InputBindings>
                                     <MouseBinding MouseAction="LeftClick" Command="commands:PropertyItemCommands.ResetValue" CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
                                 </Border.InputBindings>
-                                <Rectangle Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#FF8A8A8A" StrokeThickness="1"
+                                <Rectangle Width="8" Height="8" Margin="0,8,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Stroke="#FF8A8A8A" StrokeThickness="1"
                                            Fill="{Binding IsDefaultValue, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DefaultValueToBrushConverter}}" />
                             </Border>
 

@@ -17,8 +17,8 @@ using Xceed.Wpf.Toolkit.PropertyGrid;
 namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
-/// The layout of the selected elements in a few lines, as in the Layout category of Visual Studio's XAML designers: width and
-/// height side by side, the alignments as buttons, margin and padding with a box per side. It serves every designer that marks its properties
+/// The layout of the selected elements in a few lines, as in the Layout category of Visual Studio's XAML designers: the alignments
+/// as buttons, and margin, padding, location and size with the boxes of a <see cref="BoxValueEditor"/>. It serves every designer that marks its properties
 /// with <see cref="LayoutPartAttribute"/>.
 /// </summary>
 public sealed class LayoutCategoryEditor : CategoryEditor
@@ -47,11 +47,9 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		var sizes = new[] { LayoutPart.Width, LayoutPart.Height }.Where(parts.ContainsKey).ToArray();
 		var alignmentParts = new[] { LayoutPart.HorizontalAlignment, LayoutPart.VerticalAlignment }.Where(parts.ContainsKey).ToArray();
 		var numberParts = new[] { LayoutPart.Location, LayoutPart.Size, LayoutPart.Margin, LayoutPart.Padding }.Where(parts.ContainsKey).ToArray();
-		if (sizes.Length > 0) {
-			var line = new UniformGrid { Rows = 1 };
-			foreach (var part in sizes) line.Children.Add(WithLetter(part == LayoutPart.Width ? "W" : "H", LengthBox(part)));
-			AddLine(DesignerText.Get("Designer.Properties.Size", "Size"), line, sizes.Select(part => parts[part].Item).ToArray(), withRowsButton: true);
-		}
+		// Side by side the two boxes are too narrow for a number with a fraction or a unit.
+		foreach (var part in sizes)
+			AddLine(parts[part].Item.DisplayName, LengthBox(part), new[] { parts[part].Item }, withRowsButton: part == sizes[0]);
 		foreach (var part in alignmentParts) {
 			var (item, mark) = parts[part];
 			var looks = part == LayoutPart.HorizontalAlignment ? horizontal : vertical;
@@ -72,13 +70,6 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			}
 			focused = null;
 		};
-
-		static FrameworkElement WithLetter(string letter, FrameworkElement box)
-		{
-			var text = new TextBlock { Text = letter, Width = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
-			DockPanel.SetDock(text, Dock.Left);
-			return new DockPanel { Children = { text, box } };
-		}
 
 		FrameworkElement LengthBox(LayoutPart part)
 		{
@@ -116,47 +107,28 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		FrameworkElement Numbers(LayoutPart part)
 		{
 			var (item, mark) = parts[part];
-			var names = LayoutNumbers.Names(part);
-			var numbers = names.Select((name, index) => NewBox(part, index, item, item.DisplayName + ": " + DesignerText.Menu(name))).ToArray();
-			boxes.Add(part, numbers);
-			var line = new UniformGrid { Rows = 1 };
-			for (var i = 0; i < numbers.Length; i++) {
-				numbers[i].TextAlignment = TextAlignment.Center;
-				line.Children.Add(numbers.Length == 2 ? WithLetter(names[i][..1], numbers[i]) : numbers[i]);
-			}
-			void Revert()
-			{
-				var values = LayoutNumbers.Parse(TextOf(item), part);
-				for (var i = 0; i < numbers.Length; i++) numbers[i].Text = values?[i].ToString(CultureInfo.InvariantCulture) ?? "";
-			}
-			Revert();
-			// Together, so that they are one step of the undo.
-			CommitWhenDone(line, () => {
-				var texts = numbers.Select(box => box.Text).ToArray();
-				if (LayoutNumbers.Read(texts, part, mark.WholeNumbers) is not { } typed) {
-					// All empty: several elements that differ.
-					if (texts.Any(text => text.Length > 0)) PropertyPadRefusal.Value(string.Join(", ", texts), item.DisplayName);
-				}
-				else if (LayoutNumbers.Parse(TextOf(item), part)?.SequenceEqual(typed) != true) {
-					var text = LayoutNumbers.Format(typed, mark.WholeNumbers);
-					item.Value = item.PropertyType == typeof(string) ? text : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(text);
-				}
-				Revert();
-			}, Revert);
-			return line;
+			var editor = new BoxValueEditor(item.PropertyDescriptor.Name, part, null, () => TextOf(item), text => {
+				item.Value = item.PropertyType == typeof(string) ? text : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(text);
+			}, mark.WholeNumbers) { CommitsWhenRemoved = false };
+			editor.Refused += text => PropertyPadRefusal.Value(text, item.DisplayName);
+			// The boxes, then the text of the whole value.
+			boxes.Add(part, editor.Boxes.Append(editor.Text).ToArray());
+			for (var i = 0; i < boxes[part].Length; i++) NewBox(part, i, item, null, boxes[part][i]);
+			// After the editor has written the value.
+			editor.AddHandler(KeyDownEvent, new KeyEventHandler((_, e) => { if (e.Key == Key.Enter) IsCommitted(); }), handledEventsToo: true);
+			return editor;
 		}
 	}
 
 	public override bool ComesFirst => true;
 
 	/// <summary>The boxes of a part: one for a width or height, else one per number of the value.</summary>
-	public IReadOnlyList<TextBox> Boxes(LayoutPart part) => boxes.TryGetValue(part, out var found) ? found : Array.Empty<TextBox>();
+	public IReadOnlyList<TextBox> Boxes(LayoutPart part) => !boxes.TryGetValue(part, out var found) ? Array.Empty<TextBox>() : found.Length == 1 ? found : found[..^1];
 	/// <summary>The four buttons of an alignment, in the order of its choices.</summary>
 	public IReadOnlyList<ToggleButton> Alignment(LayoutPart part) => alignments.TryGetValue(part, out var found) ? found : Array.Empty<ToggleButton>();
 
-	TextBox NewBox(LayoutPart part, int index, PropertyItem item, string toolTip, TextBox? box = null)
+	TextBox NewBox(LayoutPart part, int index, PropertyItem item, string? toolTip, TextBox box)
 	{
-		box ??= new TextBox();
 		Prepare(box, item, toolTip);
 		box.IsReadOnly = item.IsReadOnly;
 		box.GotKeyboardFocus += (_, _) => {
@@ -166,20 +138,6 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		// A box that is taken away with its row loses the focus as well, and the new one gets it back.
 		box.LostKeyboardFocus += (_, _) => { if (PresentationSource.FromVisual(box) != null) focused = null; };
 		return box;
-	}
-
-	void CommitWhenDone(FrameworkElement line, Action commit, Action revert)
-	{
-		line.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && PresentationSource.FromVisual(line) != null) commit(); };
-		line.KeyDown += (_, e) => {
-			if (e.Key == Key.Enter) {
-				commit();
-				IsCommitted();
-			}
-			else if (e.Key == Key.Escape) revert();
-			else return;
-			e.Handled = true;
-		};
 	}
 
 	// What is committed is no longer typing to go on with, also when the designer refuses it.
@@ -223,10 +181,10 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 	}
 
 	// The pad finds the menu of a property by the data context.
-	static void Prepare(FrameworkElement element, PropertyItem item, string toolTip)
+	static void Prepare(FrameworkElement element, PropertyItem item, string? toolTip)
 	{
 		element.DataContext = item;
-		element.ToolTip = toolTip;
+		if (toolTip != null) element.ToolTip = toolTip;
 		element.VerticalAlignment = VerticalAlignment.Center;
 	}
 

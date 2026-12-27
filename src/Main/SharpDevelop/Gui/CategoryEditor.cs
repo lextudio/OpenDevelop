@@ -27,7 +27,7 @@ public abstract class CategoryEditor : StackPanel
 		Items = items;
 		RowsButton = new ToggleButton {
 			Content = "…", Width = 22, ToolTip = DesignerText.Get("Designer.Properties.ShowEachProperty", "Show each property"), IsChecked = RowsShown,
-			Margin = new Thickness(4, 0, 0, 0)
+			Margin = new Thickness(4, 2, 0, 2), VerticalAlignment = VerticalAlignment.Top
 		};
 		RowsButton.Click += (_, _) => {
 			RowsShown = RowsButton.IsChecked == true;

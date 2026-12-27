@@ -18,13 +18,13 @@ namespace ICSharpCode.FormsDesigner.Services
 			=> new FontValueEditor(propertyItem.PropertyName, new TextBoxEditor().ResolveEditor(propertyItem), () => propertyItem.Value as string, text => propertyItem.Value = text);
 	}
 
-	/// <summary>Properties-pad row for a <c>System.Windows.Forms.Padding</c> (Padding, Margin): its text, and a box per side.</summary>
+	/// <summary>Properties-pad row for a <c>System.Windows.Forms.Padding</c> (Padding, Margin): its text, and a box per side that a button unfolds.</summary>
 	public sealed class FormsPaddingEditor : ITypeEditor
 	{
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
-			=> new BoxValueEditor(propertyItem.PropertyName, corners: false, new TextBoxEditor().ResolveEditor(propertyItem), () => propertyItem.Value as string,
-				// The host reads one number or all four, and shows all four.
-				text => propertyItem.Value = string.Join(", ", BoxValueText.Parse(text, corners: false)!), wholeNumbers: true);
+			=> new BoxValueEditor(propertyItem.PropertyName, LayoutPart.Padding, new TextBoxEditor().ResolveEditor(propertyItem), () => propertyItem.Value as string,
+				// All four, which the host reads and shows.
+				text => propertyItem.Value = text, wholeNumbers: true);
 	}
 
 	/// <summary>The row of a color: the shared <see cref="BrushRowEditor"/>.</summary>
