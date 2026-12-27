@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Widgets;
@@ -63,5 +64,24 @@ public class DocumentOutlineControlTests
 		Assert.Equal("", root.Id);
 		Assert.Equal("[Page]", DocumentOutlineControl.GetDisplayText(root));
 		Assert.Equal("", outline.Snapshot().SelectedId);
+	}
+
+	/// <summary>The theme's template colors the selected row, with other colors while the pad has no focus. A color set on the row itself wins over them.</summary>
+	[Xunit.UIFactAttribute]
+	public void Only_additional_rows_get_colors_of_their_own()
+	{
+		var outline = CreateOutline(rootId: "0", childId: "1");
+		var root = (TreeViewItem)outline.Items[0];
+		var child = (TreeViewItem)root.Items[0];
+
+		outline.SelectNodesById(["1", "0"]);
+
+		Assert.Equal(DependencyProperty.UnsetValue, child.ReadLocalValue(Control.ForegroundProperty));
+		Assert.NotEqual(DependencyProperty.UnsetValue, root.ReadLocalValue(Control.ForegroundProperty));
+
+		outline.SelectNodeById("0");
+
+		Assert.Equal(DependencyProperty.UnsetValue, root.ReadLocalValue(Control.ForegroundProperty));
+		Assert.Equal(DependencyProperty.UnsetValue, child.ReadLocalValue(Control.ForegroundProperty));
 	}
 }

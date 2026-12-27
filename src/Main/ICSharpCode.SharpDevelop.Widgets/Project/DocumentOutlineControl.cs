@@ -417,13 +417,14 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			selectedIds.AddRange(next);
 			applyingSelection = true;
 			try {
-				foreach (TreeViewItem root in Items)
-					RefreshSelectionVisuals(root);
 				if (selectPrimary && next.FirstOrDefault() is { } primary && FindDisplayed(primary) is { } item) {
 					item.IsSelected = true;
 					item.BringIntoView();
 				} else if (next.Length == 0 && SelectedItem is TreeViewItem selected)
 					selected.IsSelected = false;
+				// After the selection: until then the primary row counts as an additional one, and keeps that row's text color.
+				foreach (TreeViewItem root in Items)
+					RefreshSelectionVisuals(root);
 			} finally {
 				applyingSelection = false;
 			}
