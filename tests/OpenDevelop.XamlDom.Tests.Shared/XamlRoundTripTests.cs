@@ -29,7 +29,6 @@ public sealed class XamlRoundTripTests
 	/// removed from here, so the list only ever shrinks. Cases XamlDom cannot parse at all (see
 	/// XamlCorpus.NotLoadableByXamlDom) have nothing to save and are skipped.</summary>
 	static readonly Dictionary<string, string> KnownRoundTripDifferences = new() {
-		["Animations and storyboards"] = "the Storyboard content of BeginStoryboard is rewritten as an explicit <BeginStoryboard.Storyboard> property element",
 	};
 
 	[Theory]

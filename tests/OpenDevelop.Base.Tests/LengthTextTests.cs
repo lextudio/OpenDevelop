@@ -71,12 +71,18 @@ public sealed class LengthTextChildTests
 		Assert.Equal(("Auto", ""), (typed.Width, width.Text));
 		Type(height, "2in");
 		Assert.Equal("2in", typed.Height);
+		// As long as before, but written in another way.
+		Type(height, "192");
+		Assert.Equal(("192", "192"), (typed.Height, height.Text));
 
 		var size = TextCategoryEditor.TryCreate(Rows(typed))!.SizeBox;
 		Assert.Equal("12 px", size.Text);
 		size.Text = "12pt";
 		Enter(size);
 		Assert.Equal(("12pt", "12pt"), (typed.FontSize, size.Text));
+		size.Text = "16";
+		Enter(size);
+		Assert.Equal(("16", "16 px"), (typed.FontSize, size.Text));
 		size.Text = "18 px";
 		Enter(size);
 		Assert.Equal(("18", "18 px"), (typed.FontSize, size.Text));

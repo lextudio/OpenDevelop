@@ -116,6 +116,10 @@ public static class LayoutLength
 	public static bool HasPhysicalUnit(string? text)
 		=> text?.Trim() is { } length && new[] { "cm", "in", "pt" }.Any(unit => length.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) && Parse(length) != null;
 
+	/// <summary>Whether a typed length is not written as the present one, though it may be as long: 24 in place of 18pt.</summary>
+	public static bool ChangesUnit(string? typed, string? present)
+		=> (HasPhysicalUnit(typed) || HasPhysicalUnit(present)) && !string.Equals(typed?.Trim(), present?.Trim(), StringComparison.OrdinalIgnoreCase);
+
 	/// <summary>What a box shows: nothing for no size.</summary>
 	public static string Format(double length) => double.IsNaN(length) ? "" : length.ToString(CultureInfo.InvariantCulture);
 }

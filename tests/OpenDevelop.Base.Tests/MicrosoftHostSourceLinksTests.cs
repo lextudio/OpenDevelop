@@ -12,8 +12,9 @@ namespace OpenDevelop.Base.Tests;
 /// </summary>
 public sealed class MicrosoftHostSourceLinksTests
 {
-	/// <summary>Files that the Microsoft host does without: they draw with ProGPU, for a platform that cannot start the host as a program.</summary>
-	static readonly string[] OnlyForOpenAvalon = ["WpfSurfaceHost.cs"];
+	/// <summary>Files that the Microsoft host does without: they draw with ProGPU. WpfSurfaceHost.cs is for a platform that
+	/// cannot start the host as a program, SharedGpu.cs holds the device of all documents.</summary>
+	static readonly string[] OnlyForOpenAvalon = ["WpfSurfaceHost.cs", "SharedGpu.cs"];
 
 	[Fact]
 	public void EverySourceFileOfTheSharedSurfaceHost_IsLinkedIntoTheMicrosoftHost()

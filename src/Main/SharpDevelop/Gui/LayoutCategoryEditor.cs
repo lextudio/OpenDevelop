@@ -102,7 +102,7 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			// An empty box can stand for several elements that differ.
 			bool WritesAuto() => asTyped != null && box.Text.Trim().Length > 0;
 			length.CommitWhenDone(() => {
-				if (LayoutLength.Parse(box.Text) is { } typed && !typed.Equals(Length(item)) && !(double.IsNaN(typed) && Length(item) == null && !WritesAuto())) {
+				if (LayoutLength.Parse(box.Text) is { } typed && (!typed.Equals(Length(item)) || asTyped != null && LayoutLength.ChangesUnit(box.Text, TextOf(item))) && !(double.IsNaN(typed) && Length(item) == null && !WritesAuto())) {
 					if (asTyped != null && box.Text.Trim().Length > 0) item.Value = box.Text.Trim();
 					else if (double.IsNaN(typed)) Reset(item);
 					else item.Value = item.PropertyType == typeof(string) ? LayoutLength.Format(typed) : typed;

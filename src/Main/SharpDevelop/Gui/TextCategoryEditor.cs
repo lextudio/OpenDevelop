@@ -174,9 +174,10 @@ public sealed class TextCategoryEditor : CategoryEditor
 			if (leaving) ShowSize(item);
 			return;
 		}
-		if (ParseSize(SizeBox.Text) is { } size && ParseSize(TextOf(item)) != size)
-			// Some designers keep the text of the source.
-			item.Value = LayoutLength.HasPhysicalUnit(SizeBox.Text) && item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null ? SizeBox.Text.Trim()
+		// Some designers keep the text of the source.
+		var asTyped = item.PropertyDescriptor.Attributes[typeof(LengthTextAttribute)] != null;
+		if (ParseSize(SizeBox.Text) is { } size && (ParseSize(TextOf(item)) != size || asTyped && LayoutLength.ChangesUnit(SizeBox.Text, TextOf(item))))
+			item.Value = LayoutLength.HasPhysicalUnit(SizeBox.Text) && asTyped ? SizeBox.Text.Trim()
 				: item.PropertyType == typeof(string) ? size.ToString(CultureInfo.InvariantCulture) : size;
 		ShowSize(item);
 	}

@@ -139,7 +139,9 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
             Assert.Equal(5, Rows(editor).Length);
             Assert.All(Rows(editor), height => Assert.Equal(0, height));
 
-            await TextAsync("Arial|24 px|I", "size", "18pt");
+            // A length keeps its unit, until a number without one is typed.
+            await TextAsync("Arial|18pt|I", "size", "18pt");
+            await TextAsync("Arial|24 px|I", "size", "24");
             await TextAsync("Arial|24 px|BI", "B", "True");
             await TextAsync("Arial|24 px|B", "I", "False");
             await TextAsync("Arial|24 px|BU", "U", "True");
@@ -211,7 +213,9 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
             Assert.Equal(6, Rows(editor).Length);
             Assert.All(Rows(editor), height => Assert.Equal(0, height));
 
-            await LayoutAsync("120|96|0|3|4,4,4,4|8,2,8,2", "Height", "1in");
+            // A length keeps its unit, until a number without one is typed.
+            await LayoutAsync("120|1in|0|3|4,4,4,4|8,2,8,2", "Height", "1in");
+            await LayoutAsync("120|96|0|3|4,4,4,4|8,2,8,2", "Height", "96");
             // An empty box takes the size away, and so does a second click on the alignment that is on.
             await LayoutAsync("|96|0|3|4,4,4,4|8,2,8,2", "Width", "");
             await LayoutAsync("|96|3|3|4,4,4,4|8,2,8,2", "HorizontalAlignment", "0");

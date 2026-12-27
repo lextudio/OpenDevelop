@@ -8,13 +8,20 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-/// <summary>The icons of WPF elements in the Toolbox and the Document Outline.</summary>
-[Collection(ProcessWideStateCollection.Name)]
+/// <summary>The icons of WPF elements in the Toolbox and the Document Outline. In a child process, as for <see cref="WpfToolboxTests"/>.</summary>
 public sealed class WpfElementIconTests
+{
+	[Fact]
+	public void Icons() => WpfTestChild.Run("-method", "*WpfElementIconChildTests." + nameof(WpfElementIconChildTests.Viewport3D_AndAUserControlOfTheProject_HaveTheirOwnIcons));
+}
+
+public sealed class WpfElementIconChildTests
 {
 	[UIFact]
 	public void Viewport3D_AndAUserControlOfTheProject_HaveTheirOwnIcons()
 	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by WpfElementIconTests in a fresh process.");
 		if (Application.Current == null)
 			_ = new Application();
 		var scene = PresentationResourceService.GetImageSource("Icons.16x16.ThreeDScene");
