@@ -23,12 +23,10 @@ public sealed class IdeLauncher
 			IdeFiles.LinkToPackage("dotnet/dotnet", "libdotnet.so");
 			foreach (string library in new[] { "libmscordbi.so", "libmscordaccore.so" })
 				IdeFiles.LinkToPackage("ide/AddIns/Debugger/" + library, library);
-			BuildService.Start(global::Android.App.Application.Context);
-			DesignerService.Start(global::Android.App.Application.Context);
-			ProgramService.Start(global::Android.App.Application.Context);
+			WorkerService.Start(typeof(BuildService), again: true); // It keeps what MSBuild has loaded.
 		}
-		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Action, Application>>("Android.Ide.Starter", "Create")(
-			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram, TestService.Start);
+		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Func<bool>, Action, Action, Action<string>, Application>>("Android.Ide.Starter", "Create")(
+			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker, Screens.ShowIde, Screens.ShowProgram, Screens.CloseProgram, StartWorker);
 		var saveState = IdeFiles.Method<Action>("Ide.IdeStart", "SaveState");
 		// Android may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();
@@ -36,6 +34,14 @@ public sealed class IdeLauncher
 		UncoverWithTheFirstWindow();
 		return application;
 	}
+
+	/// <param name="name">Its socket's, which Ide/ knows.</param>
+	static void StartWorker(string name) => WorkerService.Start(name switch {
+		"design" => typeof(DesignerService),
+		"program" => typeof(ProgramService),
+		"tests" => typeof(TestService),
+		_ => throw new ArgumentException(name)
+	});
 
 	/// <summary>Back in the main window leaves the IDE as it is and shows the screen before it. Android may end a process in the background, but
 	/// the next start brings back what was open (Shared/LastSession.cs).</summary>

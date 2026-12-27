@@ -27,12 +27,21 @@ public abstract class WorkerService : Service
 
 	public override IBinder OnBind(Intent? intent) => new Binder();
 
-	/// <summary>Starts the service's process, and again whenever it has ended: Android does so itself, but later each time.</summary>
-	/// <param name="ended">Called instead of starting it again.</param>
-	protected static void Start(Context context, Type service, Action? ended = null)
-		=> context.BindService(new Intent(context, service), new Connection(context, service, ended), Bind.AutoCreate | Bind.Important);
+	/// <summary>Those that run. An idle process takes about 100 MB, so <see cref="Start"/> is called when there is work.</summary>
+	static readonly HashSet<Type> running = [];
 
-	sealed class Connection(Context context, Type service, Action? ended) : Java.Lang.Object, IServiceConnection
+	/// <summary>Starts the process of a service, unless it runs.</summary>
+	/// <param name="again">Whether it is started again whenever it has ended: Android does so itself, but later each time.</param>
+	internal static void Start(Type service, bool again = false)
+	{
+		lock (running)
+			if (!running.Add(service))
+				return;
+		Context context = global::Android.App.Application.Context;
+		context.BindService(new Intent(context, service), new Connection(context, service, again), Bind.AutoCreate | Bind.Important);
+	}
+
+	sealed class Connection(Context context, Type service, bool again) : Java.Lang.Object, IServiceConnection
 	{
 		public void OnServiceConnected(ComponentName? name, IBinder? binder)
 		{
@@ -41,10 +50,10 @@ public abstract class WorkerService : Service
 		public void OnServiceDisconnected(ComponentName? name)
 		{
 			context.UnbindService(this);
-			if (ended != null)
-				ended();
-			else
-				Start(context, service);
+			lock (running)
+				running.Remove(service);
+			if (again)
+				Start(service, again);
 		}
 	}
 }

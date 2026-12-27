@@ -1,7 +1,6 @@
 using System.IO;
 using System.Reflection;
 using Android.App;
-using Android.Content;
 using LibreWPF.Hosting;
 
 namespace OpenDevelop.Launchers.Android;
@@ -15,6 +14,4 @@ public sealed class DesignerService : WorkerService
 		string[] fonts = [.. LibreWpfEntry.Fonts.Distinct(StringComparer.Ordinal).Select(font => Path.Combine(IdeFiles.Data, font))];
 		IdeFiles.Method<Action<string, string[], Assembly>>("Android.Ide.DesignHost", "Run")(IdeFiles.Folder, fonts, typeof(DesignerService).Assembly);
 	}
-
-	internal static void Start(Context context) => Start(context, typeof(DesignerService));
 }

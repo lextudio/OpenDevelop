@@ -19,8 +19,6 @@ public sealed class ProgramService : WorkerService
 	protected override void Work()
 		=> IdeFiles.Method<Action<string, Action<string>, Action<bool>, Action, Action>>("Android.Ide.ProgramHost", "Run")(IdeFiles.Folder, StayAwake, ProgramActivity.Open, ProgramActivity.Leave, ProgramActivity.Close);
 
-	internal static void Start(Context context) => Start(context, typeof(ProgramService));
-
 	/// <summary>Android freezes an application a minute after the user has gone to another one, such as the browser with the program's page. It lets
 	/// one go on that shows a notification; until the program ends, that covers this process and the IDE's, which reads what the program writes.</summary>
 	static void StayAwake(string program)

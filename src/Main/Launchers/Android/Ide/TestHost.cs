@@ -14,23 +14,6 @@ public static class TestHost
 	static void Log(string text) => Console.WriteLine("[tests] " + text);
 
 	internal static string SocketPath(string files) => Path.Combine(WorkerProtocol.SocketFolder(files), "tests");
-	internal static string BellPath(string files) => Path.Combine(WorkerProtocol.SocketFolder(files), "bell");
-
-	/// <summary>For the IDE's process: an idle process for the tests would take 200 MB, so it is started when a `dotnet` asks for it.</summary>
-	internal static void StartWhenAsked(string files, Action start)
-	{
-		var listener = WorkerProtocol.Listen(BellPath(files));
-		new Thread(() => {
-			while (true) {
-				try {
-					listener.Accept().Dispose();
-				} catch (SocketException) {
-					continue; // It was stopped before.
-				}
-				start();
-			}
-		}) { IsBackground = true, Name = "tests" }.Start();
-	}
 
 	public static void Run(string files)
 	{

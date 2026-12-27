@@ -18,8 +18,8 @@ public static class Starter
 	/// <param name="openLink">Opens a web address in the browser.</param>
 	/// <param name="showIde">Puts the IDE in front of a program's screen, if there is one.</param>
 	/// <param name="systemPicker">OpenAvalon's file dialogs: Android's picker, which gives a copy of a single document.</param>
-	/// <param name="startTests">Starts the tests' process, unless it runs.</param>
-	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker, Func<bool> showIde, Action showProgram, Action closeProgram, Action startTests)
+	/// <param name="startWorker">Starts the process with this name for its socket, unless it runs.</param>
+	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker, Func<bool> showIde, Action showProgram, Action closeProgram, Action<string> startWorker)
 	{
 		IdeStart.Log("starting");
 		string data = Path.GetDirectoryName(files)!, ide = Path.Combine(files, "ide"), home = Path.Combine(data, "home");
@@ -39,8 +39,7 @@ public static class Starter
 		Environment.SetEnvironmentVariable("OD_DESIGN_SOCKET", DesignHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_PROGRAM_SOCKET", ProgramHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_TEST_SOCKET", TestHost.SocketPath(files));
-		Environment.SetEnvironmentVariable("OD_TEST_BELL", TestHost.BellPath(files));
-		TestHost.StartWhenAsked(files, startTests);
+		Environment.SetEnvironmentVariable("OD_BELL", WorkerBell.Listen(files, startWorker));
 		IdeStart.Prepare(ide, launcher);
 		PackageSignatures.Prepare(files);
 		DebugSession.Prepare(files);

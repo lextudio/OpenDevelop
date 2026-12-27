@@ -45,7 +45,8 @@ Android lets an application start only programs that were installed with its pac
   environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host;
   the process of `ProgramService` runs one program that was built (`dotnet Program.dll`), and that of `TestService` the tests
-  of one project. Killing `dotnet` cancels the work.
+  of one project. Killing `dotnet` cancels the work. Only the build's process always runs. An idle one takes about 100 MB, so `dotnet` asks the IDE to start
+  the others (`OD_BELL`, `Ide/WorkerBell.cs`), and they end with their work.
 - **Programs that were built.** Run Without Debugging shows them in the Terminal pad (`Ide/ProgramStarter.cs`); `dotnet Program.dll` in a terminal does
   the same. `Ide/ProgramHost.cs` loads the program into its process with the framework and the WPF of the package.
   - A console program reads straight from the terminal of the `dotnet` that waits for it, which the process finds through the socket
@@ -79,8 +80,8 @@ Android lets an application start only programs that were installed with its pac
   - OpenAvalon lets the program handle messages inside of Android's calls such as `onResume`. A stop there would leave Android with a wrong state of the
     screen, which then stays blank, so a debugged program gets that part after the call (`ProgramActivity.Change`).
 - **Unit tests.** The Unit Tests pad starts `dotnet exec Tests.dll --server ...` to find or run the tests of a project, and talks to it through a TCP port.
-  `Ide/TestHost.cs` runs that in a process of its own, so a program of the user can run meanwhile. An idle one would take about 200 MB, so `dotnet` asks the
-  IDE to start it (`OD_TEST_BELL`), and it ends with the tests. The tests of several projects wait for each other. Debugging a test uses the program's process.
+  `Ide/TestHost.cs` runs that in a process of its own, so a program of the user can run meanwhile. The tests of several projects wait for
+  each other. Debugging a test uses the program's process.
   xUnit.net v3 refuses to build without a program file of its own; `../Shared/Sdk/InProcess.targets` gives it the value it wants during its check only.
 - **Signatures of packages.** NuGet uses the root certificates of the SDK (`trustedroots`) on Linux and macOS only, and .NET on Android reports a chain
   with an expired certificate as one without a root. `Ide/PackageSignatures.cs` gives NuGet these certificates, in the IDE's process and the build's, and
