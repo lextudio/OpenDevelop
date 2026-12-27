@@ -812,6 +812,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public bool IsReadOnly { get; set; }
 		public bool ShouldSerialize { get; set; }
 		public bool IsEnum { get; set; }
+		/// <summary>The value can combine several of <see cref="AllowedValues"/>, as in "Top, Left".</summary>
+		public bool IsFlags { get; set; }
 		/// <summary>For a structured child descriptor, the owning authored property (for example
 		/// a Binding's target property). Empty means this is an ordinary scalar descriptor.</summary>
 		public string BindingPropertyName { get; set; } = "";

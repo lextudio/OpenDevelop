@@ -2711,7 +2711,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains("button1.Enabled = false;", DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
 		var anchored = await client.SetPropertyAsync(7, "button1", "Anchor", "Top, Left", timeout.Token);
 		Assert.Contains(anchored.Components.Single(component => component.Name == "button1").Properties,
-			property => property.Name == "Anchor" && property.IsEnum && property.Kind == "Enum"
+			property => property.Name == "Anchor" && property.IsEnum && property.IsFlags && property.Kind == "Enum" && property.Value == "Top, Left"
 				&& property.AllowedValues.Contains("Top"));
 		Assert.Contains("button1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;",
 			DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);

@@ -4742,6 +4742,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				// descriptors keep returning true after ResetValue.
 				ShouldSerialize = assignedInSource || IsSetInLanguage(component, property.Name),
 				IsEnum = property.PropertyType.IsEnum,
+				IsFlags = property.PropertyType.IsEnum && property.PropertyType.IsDefined(typeof(FlagsAttribute), false),
 				Kind = PropertyKind(property.PropertyType)
 			};
 			if (snapshotLoader?.TryGetResourceOrigin(component, property.Name, out var resourceFileName, out var resourceKey) == true) {

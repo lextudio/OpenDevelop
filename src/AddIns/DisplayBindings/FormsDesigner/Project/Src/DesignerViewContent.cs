@@ -35,6 +35,7 @@ using System.Windows;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Shell;
+using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.FormsDesigner.Services;
 using ICSharpCode.FormsDesigner.Gui;
 using ICSharpCode.AvalonEdit.Document;
@@ -2880,7 +2881,7 @@ namespace ICSharpCode.FormsDesigner
 			BrushKinds IBrushProperty.Kinds => BrushKinds.Solid | BrushKinds.Resource;
 		}
 
-		class RemotePropertyDescriptor : PropertyDescriptor, IResourceImageProperty, IItemsCollectionProperty, IImageListProperty
+		class RemotePropertyDescriptor : PropertyDescriptor, IResourceImageProperty, IItemsCollectionProperty, IImageListProperty, ISuggestedValuesProperty
 		{
 			readonly FormsDesignerViewContent owner;
 			readonly string componentName;
@@ -2912,10 +2913,8 @@ namespace ICSharpCode.FormsDesigner
 				var isPart = property.Name.Contains('.');
 				var attributes = new List<Attribute> { isPart ? CategoryAttribute.Default : new CategoryAttribute(property.Category), new DescriptionAttribute(property.Description ?? ""), new ReadOnlyAttribute(IsProtocolReadOnly(property)) };
 				if ((property.Kind == "Enum" || String.Equals(property.EditorKind, "ComponentReference", StringComparison.Ordinal))
-					&& property.AllowedValues.Count > 0)
+					&& property.AllowedValues.Count > 0 && !property.IsFlags)
 					attributes.Add(new TypeConverterAttribute(typeof(RemoteEnumConverter)));
-				else if (property.SuggestedValues.Count > 0)
-					attributes.Add(new TypeConverterAttribute(typeof(RemoteSuggestionConverter)));
 				if (String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal) || owner.CanCreateRemoteResourceImage(property))
 					attributes.Add(new EditorAttribute(typeof(ResourceImagePropertyEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				// A component can have other fonts beside its own, which keep their rows.
@@ -2940,6 +2939,9 @@ namespace ICSharpCode.FormsDesigner
 					attributes.Add(new EditorAttribute(typeof(FormsPaddingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (IsColor(property))
 					attributes.Add(new EditorAttribute(typeof(FormsColorEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				// "Top, Left" is none of the listed values, and the names of types are only suggestions: both can be typed, too.
+				else if (!IsProtocolReadOnly(property) && String.IsNullOrEmpty(property.EditorKind) && SuggestionsOf(property).Count > 0)
+					attributes.Add(new EditorAttribute(typeof(ContributedSuggestionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				return attributes.ToArray();
 			}
 
@@ -2960,7 +2962,8 @@ namespace ICSharpCode.FormsDesigner
 				=> DesignerPropertySemantics.IsReadOnly(property);
 
 			internal IReadOnlyList<string> AllowedValues => property.AllowedValues;
-			internal IReadOnlyList<string> SuggestedValues => property.SuggestedValues;
+			static IReadOnlyList<string> SuggestionsOf(DesignerPropertyInfo property) => property.IsFlags ? property.AllowedValues : property.SuggestedValues;
+			System.Threading.Tasks.Task<IReadOnlyList<string>> ISuggestedValuesProperty.LoadSuggestionsAsync() => System.Threading.Tasks.Task.FromResult(SuggestionsOf(property));
 			string IResourceImageProperty.EditorKind => property.EditorKind;
 			IReadOnlyList<string> IItemsCollectionProperty.CollectionItems => property.CollectionItems;
 			IReadOnlyList<string> IItemsCollectionProperty.CollectionItemKinds => Array.Empty<string>();
@@ -3000,17 +3003,6 @@ namespace ICSharpCode.FormsDesigner
 				OnValueChanged(component, EventArgs.Empty);
 			}
 			public override bool ShouldSerializeValue(object component) => property.ShouldSerialize;
-		}
-
-		/// <summary>Offers the host's suggestions (System.Type names) in the grid's drop-down while
-		/// still accepting any typed value: not exclusive, unlike <see cref="RemoteEnumConverter"/>.</summary>
-		sealed class RemoteSuggestionConverter : StringConverter
-		{
-			public override bool GetStandardValuesSupported(ITypeDescriptorContext context)
-				=> context?.PropertyDescriptor is RemotePropertyDescriptor;
-			public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) => false;
-			public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
-				=> new((context?.PropertyDescriptor as RemotePropertyDescriptor)?.SuggestedValues.ToArray() ?? Array.Empty<string>());
 		}
 
 		sealed class RemoteEnumConverter : StringConverter

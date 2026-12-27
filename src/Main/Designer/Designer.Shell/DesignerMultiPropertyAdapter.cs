@@ -55,6 +55,30 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 			target.BindEvent(eventName);
 	}
 
+	/// <summary>The list of values that the first object's property has. A converter asks the property it is called for, and does not know
+	/// the one that stands for several.</summary>
+	sealed class FirstObjectConverter(PropertyDescriptor property, object target) : TypeConverter, ITypeDescriptorContext
+	{
+		readonly TypeConverter converter = property.Converter;
+
+		public bool HasValues => converter.GetStandardValuesSupported(this);
+		public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => HasValues;
+		public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => converter.GetStandardValuesExclusive(this);
+		public override StandardValuesCollection? GetStandardValues(ITypeDescriptorContext? context) => converter.GetStandardValues(this);
+		public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) => converter.CanConvertFrom(this, sourceType);
+		public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) => converter.CanConvertTo(this, destinationType);
+		public override object? ConvertFrom(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object value) => converter.ConvertFrom(this, culture, value);
+		public override object? ConvertTo(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, Type destinationType)
+			=> converter.ConvertTo(this, culture, value, destinationType);
+
+		IContainer? ITypeDescriptorContext.Container => null;
+		object? ITypeDescriptorContext.Instance => target;
+		PropertyDescriptor? ITypeDescriptorContext.PropertyDescriptor => property;
+		void ITypeDescriptorContext.OnComponentChanged() { }
+		bool ITypeDescriptorContext.OnComponentChanging() => true;
+		object? IServiceProvider.GetService(Type serviceType) => null;
+	}
+
 	sealed class MultiPropertyDescriptor : PropertyDescriptor
 	{
 		readonly object[] targets; readonly PropertyDescriptor[] properties;
@@ -62,6 +86,7 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		public override Type ComponentType => typeof(DesignerMultiPropertyAdapter);
 		public override Type PropertyType => properties[0].PropertyType;
 		public override bool IsReadOnly => properties.Any(property => property.IsReadOnly);
+		public override TypeConverter Converter => new FirstObjectConverter(properties[0], targets[0]) is { HasValues: true } converter ? converter : base.Converter;
 		public override bool CanResetValue(object component) => !IsReadOnly && Enumerable.Range(0, properties.Length).All(index => properties[index].CanResetValue(targets[index]));
 		public override object? GetValue(object? component)
 		{

@@ -119,6 +119,29 @@ public sealed class DesignerSelectionControllerTests
 		Assert.Equal("two", second.Text);
 	}
 
+	/// <summary>A converter of the designers finds its values through the property that it is asked for.</summary>
+	[Fact]
+	public void MultiPropertyAdapterHasTheListOfValues()
+	{
+		var adapter = new DesignerMultiPropertyAdapter(new object[] { new Listed(), new Listed() });
+		var property = TypeDescriptor.GetProperties(adapter)[nameof(Listed.Side)]!;
+		Assert.True(property.Converter.GetStandardValuesSupported(null) && property.Converter.GetStandardValuesExclusive(null));
+		Assert.Equal(new[] { "Side", "Other" }, property.Converter.GetStandardValues(null)!.Cast<string>());
+	}
+
+	sealed class Listed
+	{
+		[TypeConverter(typeof(OfItsProperty))] public string Side { get; set; } = "";
+	}
+
+	sealed class OfItsProperty : StringConverter
+	{
+		static bool IsKnown(ITypeDescriptorContext? context) => context is { Instance: Listed, PropertyDescriptor.ComponentType: { } type } && type == typeof(Listed);
+		public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => IsKnown(context);
+		public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => IsKnown(context);
+		public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context) => new(new[] { context!.PropertyDescriptor!.Name, "Other" });
+	}
+
 	[Fact]
 	public void MultiPropertyAdapterIntersectsAndBroadcastsEvents()
 	{
