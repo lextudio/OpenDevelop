@@ -285,13 +285,52 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
                     await Task.Delay(250, Token);
             }
             Assert.NotNull(item);
-            Assert.Equal(("StringBuilder", "System.Text"), (item.DisplayText, item.LabelDescription));
+            Assert.Equal(("StringBuilder", "System.Text", true), (item.DisplayText, item.LabelDescription, item.NeedsImport));
             var whole = await service.ResolveCompletionAsync(item, Token);
             Assert.Contains("using System.Text;", Assert.Single(whole.AdditionalEdits!).NewText);
             Assert.Contains(whole.DescriptionParts!, part => part is { Tag: "Class", Text: "StringBuilder" });
         } finally {
             directory.Delete(true);
         }
+    }
+
+    [Theory]
+    [InlineData(".cs", "class A { string s; void M(int p) { long local = 0; | } }", "s", null, "string")]
+    [InlineData(".cs", "class A { string s; void M(int p) { long local = 0; | } }", "local", null, "long")]
+    [InlineData(".cs", "class A { string s; void M(int p) { long local = 0; | } }", "p", null, "int")]
+    [InlineData(".cs", "class A { string s; void M(int p) { long local = 0; | } }", "M", "(int p)", "void")]
+    [InlineData(".cs", "namespace N { class A { void M() { | } } }", "A", null, "N")]
+    [InlineData(".cs", "class A { void M() { \"\".| } }", "Length", null, "int")]
+    [InlineData(".cs", "class A { void M() { \"\".| } }", "Insert", "(int startIndex, string value)", "string")]
+    [InlineData(".cs", "class A { void M(string s) { s?.| } }", "Length", null, "int")]
+    [InlineData(".cs", "class A { int Q; void M() { new B { | }; } } class B { public string Q; }", "Q", null, "string")] // not A's
+    [InlineData(".vb", "Class A\nSub M()\nDim s As String = Nothing\ns.|\nEnd Sub\nEnd Class", "Length", null, "Integer")]
+    public async Task TheListNamesParametersAndTypes(string extension, string source, string name, string? detail, string type)
+    {
+        var (id, offset, _) = await OpenAsync(source, extension);
+        var item = (await service.GetCompletionsAsync(id, offset, Token)).Items.First(item => item.DisplayText == name);
+        Assert.Equal((detail, type, false), (item.LabelDetail, item.LabelDescription, item.IsDeprecated));
+    }
+
+    [Fact]
+    public async Task TheListCountsOverloadsAndMarksObsoleteMembers()
+    {
+        var (id, offset, _) = await OpenAsync("class A { void F() {} void F(int i) {} [System.Obsolete] void G() {} void M() { | } }");
+        var items = (await service.GetCompletionsAsync(id, offset, Token)).Items;
+        Assert.EndsWith(" +1", items.First(item => item.DisplayText == "F").LabelDetail);
+        Assert.True(items.First(item => item.DisplayText == "G").IsDeprecated);
+    }
+
+    [Theory]
+    [InlineData("class A { void M() { System.Func<int, int> f = | } }", true)] // may become a lambda's parameter
+    [InlineData("class A { void M() { int f = | } }", false)]
+    public async Task AWordThatMayBeANewNameIsOnlyASuggestion(string source, bool expected)
+    {
+        var (id, offset, _) = await OpenAsync(source);
+        var list = await service.GetCompletionsAsync(id, offset, Token);
+        Assert.Equal(expected, list.IsSuggestion);
+        Assert.Contains('.', list.CommitCharacters!);
+        Assert.False(list.Items.First(item => item.DisplayText == "A").NeedsImport);
     }
 
     [Theory]

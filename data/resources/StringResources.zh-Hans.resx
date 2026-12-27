@@ -8627,4 +8627,34 @@
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
     <value>提取所有包条目</value>
   </data>
+  <data name="CodeCompletion.Filter.Namespace" xml:space="preserve">
+    <value>命名空间</value>
+  </data>
+  <data name="CodeCompletion.Filter.Class" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="CodeCompletion.Filter.Method" xml:space="preserve">
+    <value>方法</value>
+  </data>
+  <data name="CodeCompletion.Filter.Property" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="CodeCompletion.Filter.Field" xml:space="preserve">
+    <value>字段</value>
+  </data>
+  <data name="CodeCompletion.Filter.Event" xml:space="preserve">
+    <value>事件</value>
+  </data>
+  <data name="CodeCompletion.Filter.Local" xml:space="preserve">
+    <value>变量</value>
+  </data>
+  <data name="CodeCompletion.Filter.Keyword" xml:space="preserve">
+    <value>关键字</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported" xml:space="preserve">
+    <value>未导入</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
+    <value>显示尚未导入命名空间的项</value>
+  </data>
 </root>

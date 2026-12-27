@@ -59,6 +59,25 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			return image?.GetImage(GetAccessibility(tags));
 		}
 
+		/// <summary>The kinds the completion window can filter by, in the order of their buttons. Each is a glyph too.</summary>
+		public static readonly IReadOnlyList<string> KindGroups = new[] { "Namespace", "Class", "Method", "Property", "Field", "Event", "Local", "Keyword" };
+
+		/// <summary>The one of <see cref="KindGroups"/> a glyph belongs to, or null.</summary>
+		public static string GetKindGroup(string glyph)
+		{
+			switch (glyph?.ToLowerInvariant()) {
+				case "namespace": return "Namespace";
+				case "class": case "structure": case "struct": case "interface": case "delegate": case "enum": case "module": return "Class";
+				case "method": case "extensionmethod": return "Method";
+				case "property": return "Property";
+				case "field": case "constant": case "literal": case "enummember": case "value": return "Field";
+				case "event": return "Event";
+				case "local": case "parameter": case "rangevariable": return "Local";
+				case "keyword": return "Keyword";
+				default: return null;
+			}
+		}
+
 		static CompletionImage GetCompletionImage(string glyph)
 		{
 			switch (glyph.ToLowerInvariant()) {

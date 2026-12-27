@@ -8662,4 +8662,34 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
     <value>Extraire toutes les entrées du package</value>
   </data>
+  <data name="CodeCompletion.Filter.Namespace" xml:space="preserve">
+    <value>Espaces de noms</value>
+  </data>
+  <data name="CodeCompletion.Filter.Class" xml:space="preserve">
+    <value>Types</value>
+  </data>
+  <data name="CodeCompletion.Filter.Method" xml:space="preserve">
+    <value>Méthodes</value>
+  </data>
+  <data name="CodeCompletion.Filter.Property" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="CodeCompletion.Filter.Field" xml:space="preserve">
+    <value>Champs</value>
+  </data>
+  <data name="CodeCompletion.Filter.Event" xml:space="preserve">
+    <value>Événements</value>
+  </data>
+  <data name="CodeCompletion.Filter.Local" xml:space="preserve">
+    <value>Variables</value>
+  </data>
+  <data name="CodeCompletion.Filter.Keyword" xml:space="preserve">
+    <value>Mots clés</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported" xml:space="preserve">
+    <value>Non importés</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
+    <value>Afficher les éléments dont l'espace de noms n'est pas encore importé</value>
+  </data>
 </root>

@@ -8666,4 +8666,34 @@ Každý překlad bude označen k ověření.</value>
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
     <value>Extrahovat všechny položky balíčku</value>
   </data>
+  <data name="CodeCompletion.Filter.Namespace" xml:space="preserve">
+    <value>Obory názvů</value>
+  </data>
+  <data name="CodeCompletion.Filter.Class" xml:space="preserve">
+    <value>Typy</value>
+  </data>
+  <data name="CodeCompletion.Filter.Method" xml:space="preserve">
+    <value>Metody</value>
+  </data>
+  <data name="CodeCompletion.Filter.Property" xml:space="preserve">
+    <value>Vlastnosti</value>
+  </data>
+  <data name="CodeCompletion.Filter.Field" xml:space="preserve">
+    <value>Pole</value>
+  </data>
+  <data name="CodeCompletion.Filter.Event" xml:space="preserve">
+    <value>Události</value>
+  </data>
+  <data name="CodeCompletion.Filter.Local" xml:space="preserve">
+    <value>Proměnné</value>
+  </data>
+  <data name="CodeCompletion.Filter.Keyword" xml:space="preserve">
+    <value>Klíčová slova</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported" xml:space="preserve">
+    <value>Neimportované</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
+    <value>Zobrazit položky, jejichž obor názvů ještě není importován</value>
+  </data>
 </root>

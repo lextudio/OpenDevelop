@@ -8666,4 +8666,34 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
     <value>모든 패키지 항목 추출</value>
   </data>
+  <data name="CodeCompletion.Filter.Namespace" xml:space="preserve">
+    <value>네임스페이스</value>
+  </data>
+  <data name="CodeCompletion.Filter.Class" xml:space="preserve">
+    <value>형식</value>
+  </data>
+  <data name="CodeCompletion.Filter.Method" xml:space="preserve">
+    <value>메서드</value>
+  </data>
+  <data name="CodeCompletion.Filter.Property" xml:space="preserve">
+    <value>속성</value>
+  </data>
+  <data name="CodeCompletion.Filter.Field" xml:space="preserve">
+    <value>필드</value>
+  </data>
+  <data name="CodeCompletion.Filter.Event" xml:space="preserve">
+    <value>이벤트</value>
+  </data>
+  <data name="CodeCompletion.Filter.Local" xml:space="preserve">
+    <value>변수</value>
+  </data>
+  <data name="CodeCompletion.Filter.Keyword" xml:space="preserve">
+    <value>키워드</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported" xml:space="preserve">
+    <value>가져오지 않음</value>
+  </data>
+  <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
+    <value>네임스페이스를 아직 가져오지 않은 항목 표시</value>
+  </data>
 </root>

@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -30,6 +31,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using ICSharpCode.SharpDevelop.LanguageServices;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -106,11 +108,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.StartOffset -= itemList.PreselectionLength;
 			this.EndOffset += itemList.PostselectionLength;
 
+			AddFilterBar();
 			var listBox = this.CompletionList.ListBox;
 			listBox.ItemTemplate = (DataTemplate)FindResource("CompletionRow");
 			listBox.HorizontalContentAlignment = HorizontalAlignment.Stretch;
 			FitWidth();
 			UpdateTypedText(this, EventArgs.Empty);
+			if (hidesNotImported)
+				ApplyFilter();
 			textArea.Caret.PositionChanged += UpdateTypedText;
 		}
 
@@ -136,11 +141,85 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				this.TypedText = this.TextArea.Document.GetText(this.StartOffset, length);
 		}
 
-		const double WidestWindow = 600;
+		CodeCompletionDataAdapter[] allRows;
+		readonly HashSet<string> shownKinds = new HashSet<string>();
+		bool hidesNotImported;
+
+		/// <summary>
+		/// The buttons below the list: one for each kind of item in it, and one for the items that need an import. Lists that say
+		/// nothing about their items have none.
+		/// </summary>
+		void AddFilterBar()
+		{
+			allRows = this.CompletionList.CompletionData.Cast<CodeCompletionDataAdapter>().ToArray();
+			var kinds = allRows.Select(row => row.KindGroup).Where(kind => kind != null).ToHashSet();
+			bool canImport = allRows.Any(row => row.NeedsImport);
+			if (kinds.Count < 2 && !canImport)
+				return;
+			var bar = new WrapPanel();
+			if (kinds.Count > 1) {
+				foreach (string kind in LanguageServiceCompletionImages.KindGroups.Where(kinds.Contains)) {
+					var image = new Image { Source = LanguageServiceCompletionImages.GetImage(kind, null), Width = 16, Height = 16 };
+					AddFilter(bar, image, "${res:CodeCompletion.Filter." + kind + "}", false, isOn => {
+						if (isOn)
+							shownKinds.Add(kind);
+						else
+							shownKinds.Remove(kind);
+					});
+				}
+			}
+			if (canImport) {
+				hidesNotImported = !CodeCompletionOptions.ShowNotImported;
+				var text = new TextBlock { Text = StringParser.Parse("${res:CodeCompletion.Filter.NotImported}") };
+				AddFilter(bar, text, "${res:CodeCompletion.Filter.NotImported.ToolTip}", !hidesNotImported, isOn => {
+					CodeCompletionOptions.ShowNotImported = isOn;
+					hidesNotImported = !isOn;
+				});
+			}
+			this.Content = null;
+			var panel = new DockPanel();
+			DockPanel.SetDock(bar, Dock.Bottom);
+			panel.Children.Add(bar);
+			panel.Children.Add(this.CompletionList);
+			this.Content = panel;
+		}
+
+		void AddFilter(Panel bar, UIElement content, string toolTip, bool isOn, Action<bool> set)
+		{
+			var button = new System.Windows.Controls.Primitives.ToggleButton {
+				Content = content, IsChecked = isOn, Focusable = false, Padding = new Thickness(3, 1, 3, 1),
+				ToolTip = StringParser.Parse(toolTip), Style = (Style)TryFindResource(ToolBar.ToggleButtonStyleKey)
+			};
+			System.Windows.Automation.AutomationProperties.SetName(button, StringParser.Parse(toolTip));
+			button.Click += delegate {
+				set(button.IsChecked == true);
+				ApplyFilter();
+				// The click has made this window the active one; the next key belongs to the editor.
+				ActivateParentWindow();
+				this.TextArea.Focus();
+			};
+			bar.Children.Add(button);
+		}
+
+		void ApplyFilter()
+		{
+			var data = this.CompletionList.CompletionData;
+			this.CompletionList.ListBox.ItemsSource = null; // it would follow each single change
+			data.Clear();
+			foreach (var row in allRows) {
+				if ((shownKinds.Count == 0 || row.KindGroup != null && shownKinds.Contains(row.KindGroup)) && !(hidesNotImported && row.NeedsImport))
+					data.Add(row);
+			}
+			// The list filters what it shows already as long as the word only grows: another word makes it begin anew.
+			this.CompletionList.SelectItem("\n");
+			this.CompletionList.SelectItem(this.TypedText);
+		}
+
+		const double NarrowestWindow = 250, WidestWindow = 600;
 
 		/// <summary>
 		/// Makes room for the longest name and the longest text at the end of a row. Only these two are measured: a list may
-		/// have thousands of rows. Lists without such texts keep the width they always had.
+		/// have thousands of rows.
 		/// </summary>
 		void FitWidth()
 		{
@@ -152,10 +231,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (row.TrailingText is { } text && text.Length > trailing.Length)
 					trailing = text;
 			}
-			if (trailing.Length == 0 && !this.CompletionList.CompletionData.Cast<CodeCompletionDataAdapter>().Any(row => row.Detail != null))
-				return;
 			// The icon, the margins, the scroll bar and the wider bold letters.
-			this.Width = Math.Clamp(Measure(name) + Measure(trailing) + 80, this.Width, WidestWindow);
+			this.Width = Math.Clamp(Measure(name) + Measure(trailing) + 80, NarrowestWindow, WidestWindow);
 		}
 
 		static double Measure(string text)
@@ -190,7 +267,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			base.OnTextInput(e);
 			if (!e.Handled) {
 				foreach (char c in e.Text) {
-					switch (itemList.ProcessInput(c)) {
+					var result = itemList.ProcessInput(c);
+					// The service knows better which keys take this item.
+					if (result == CompletionItemListKeyResult.InsertionKey
+					    && (this.CompletionList.SelectedItem as CodeCompletionDataAdapter)?.IsCommitCharacter(c) == false)
+						result = CompletionItemListKeyResult.Cancel;
+					switch (result) {
 						case CompletionItemListKeyResult.BeforeStartKey:
 							this.ExpectInsertionBeforeStart = true;
 							break;
@@ -208,7 +290,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 	}
 	
-	/// <summary>The name in a row: the letters that match the typed ones bold, a deprecated name struck through, its detail behind it.</summary>
+	/// <summary>The name in a row: the letters that match the typed ones bold, a deprecated name struck through.</summary>
 	sealed class CompletionNameText : TextBlock
 	{
 		public static readonly DependencyProperty ItemProperty =
@@ -245,8 +327,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				done = start + length;
 			}
 			Add(name.Substring(done), row, FontWeights.Normal);
-			if (!string.IsNullOrEmpty(row.Detail))
-				Inlines.Add(new System.Windows.Documents.Run(row.Detail));
 		}
 
 		void Add(string text, CodeCompletionDataAdapter row, FontWeight weight)
@@ -276,8 +356,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.item = item;
 			this.fancyCompletionItem = item as IFancyCompletionItem;
 			this.details = item as ICompletionItemDetails;
-			if (details != null)
+			if (details != null) {
 				details.SignatureRenderer = XmlDoc.XmlDocTooltipProvider.CreateDescription;
+				usage = Math.Min(0.9, CodeCompletionDataUsageCache.GetPriority("item" + item.Text, true));
+			}
 		}
 
 		readonly ICompletionItemDetails details;
@@ -302,6 +384,22 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public bool IsDeprecated {
 			get { return details?.IsDeprecated == true; }
 		}
+
+		public bool NeedsImport {
+			get { return details?.NeedsImport == true; }
+		}
+
+		public string KindGroup {
+			get { return details?.KindGroup; }
+		}
+
+		public bool? IsCommitCharacter(char key)
+		{
+			return details?.IsCommitCharacter(key);
+		}
+
+		// Among equally good matches the one that was taken more often is selected. At most 1, and below one the service preselects.
+		readonly double usage;
 		
 		public ICompletionItem Item {
 			get { return item; }
@@ -331,7 +429,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		public double Priority {
-			get { return item.Priority; }
+			get { return Math.Max(item.Priority, usage); }
 		}
 		
 		public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
@@ -347,6 +445,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				context.CompletionChar = txea.Text[0];
 			else if (kea != null && kea.Key == Key.Tab)
 				context.CompletionChar = '\t';
+			if (details != null)
+				CodeCompletionDataUsageCache.IncrementUsage("item" + item.Text);
 			window.ItemList.Complete(context, item);
 			if (context.CompletionCharHandled && txea != null)
 				txea.Handled = true;

@@ -17,6 +17,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 	partial class LspLanguageService
 	{
 		JsonElement _capabilities;
+		string? _allCommitCharacters;
 		IReadOnlyCollection<char> _completionTriggers = Array.Empty<char>(), _signatureTriggers = Array.Empty<char>(), _formattingTriggers = Array.Empty<char>();
 		bool _resolvesCompletions, _resolvesLinks, _wantsSaves, _wantsSavedText;
 
@@ -30,6 +31,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				? capabilities.Clone() : default;
 			var completion = Provider("completionProvider");
 			_completionTriggers = Characters(completion, "triggerCharacters");
+			_allCommitCharacters = CommitCharacters(completion, "allCommitCharacters");
 			_resolvesCompletions = GetBool(completion, "resolveProvider");
 			var signature = Provider("signatureHelpProvider");
 			_signatureTriggers = Characters(signature, "triggerCharacters").Concat(Characters(signature, "retriggerCharacters")).ToHashSet();
@@ -104,19 +106,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			var items = array.EnumerateArray().Select(ConvertCompletionItem).ToArray();
 			// The list opens at the start of the word the items replace; they nearly always agree on it.
 			var spans = items.Where(item => item.ReplacementSpan != null).Select(item => item.ReplacementSpan!.Value).Distinct().Take(2).ToArray();
-			return new CompletionResult(items, spans.Length == 1 ? spans[0] : null) { IsIncomplete = GetBool(list, "isIncomplete") };
+			return new CompletionResult(items, spans.Length == 1 ? spans[0] : null) { IsIncomplete = GetBool(list, "isIncomplete"), CommitCharacters = _allCommitCharacters };
 		}
 
 		CompletionItem ConvertCompletionItem(JsonElement token)
 		{
 			var label = GetString(token, "label") ?? string.Empty;
 			var insertText = GetString(token, "insertText") ?? label;
-			TextSpan? span = null;
+			TextSpan? span = null, tabSpan = null;
 			if (token.TryGetProperty("textEdit", out var edit) && edit.ValueKind == JsonValueKind.Object)
 			{
 				insertText = GetString(edit, "newText") ?? insertText;
-				if (edit.TryGetProperty("range", out var range) || edit.TryGetProperty("replace", out range))
+				if (edit.TryGetProperty("range", out var range) || edit.TryGetProperty("insert", out range))
 					span = ConvertRange(range);
+				if (edit.TryGetProperty("replace", out var replace))
+					tabSpan = ConvertRange(replace);
 			}
 			return new CompletionItem(label, insertText, GetString(token, "detail"), CompletionGlyph(GetInt(token, "kind")))
 			{
@@ -131,9 +135,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				LabelDetail = LabelDetails(token, "detail"),
 				LabelDescription = LabelDetails(token, "description") ?? FirstLine(GetString(token, "detail")),
 				// The tag is the newer form of the property.
+				CommitCharacters = CommitCharacters(token, "commitCharacters"),
+				TabReplacementSpan = tabSpan,
+				NeedsImport = token.TryGetProperty("additionalTextEdits", out var edits) && edits.ValueKind == JsonValueKind.Array && edits.GetArrayLength() > 0,
 				IsDeprecated = GetBool(token, "deprecated") || Items(token, "tags").Any(tag => tag.ValueKind == JsonValueKind.Number && tag.GetInt32() == 1),
 			};
 		}
+
+		static string? CommitCharacters(JsonElement owner, string name)
+			=> owner.ValueKind == JsonValueKind.Object && owner.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array
+				? string.Concat(list.EnumerateArray().Where(c => c.ValueKind == JsonValueKind.String).Select(c => c.GetString()).Where(c => c!.Length == 1)) : null;
 
 		static string? LabelDetails(JsonElement item, string name)
 			=> item.TryGetProperty("labelDetails", out var details) && details.ValueKind == JsonValueKind.Object && GetString(details, name) is { Length: > 0 } text ? text : null;
@@ -162,6 +173,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				LabelDetail = item.LabelDetail,
 				LabelDescription = item.LabelDescription,
 				IsDeprecated = item.IsDeprecated,
+				CommitCharacters = item.CommitCharacters,
+				TabReplacementSpan = item.TabReplacementSpan,
+				NeedsImport = item.NeedsImport,
 			};
 		}
 

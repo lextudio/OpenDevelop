@@ -457,6 +457,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public TextSpan? ReplacementSpan { get; }
         /// <summary>The list changes as the word grows, so it is asked for again after each character.</summary>
         public bool IsIncomplete { get; init; }
+        /// <summary>The characters that take the selected item when typed; null when the service does not say.</summary>
+        public string? CommitCharacters { get; init; }
+        /// <summary>The word may be a new name, such as a lambda's parameter: only Tab, Enter and the mouse take an item.</summary>
+        public bool IsSuggestion { get; init; }
     }
 
     public sealed class CompletionItem
@@ -509,6 +513,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// <summary>Stands apart at the end of the row: a type, or the namespace an import would add.</summary>
         public string? LabelDescription { get; init; }
         public bool IsDeprecated { get; init; }
+        /// <summary>Choosing the item adds an import to the file.</summary>
+        public bool NeedsImport { get; init; }
+        /// <summary>The item's own characters instead of <see cref="CompletionResult.CommitCharacters"/>; null for those.</summary>
+        public string? CommitCharacters { get; init; }
+        /// <summary>What the item replaces when it is taken with Tab: the whole word, also behind the caret. Null when that is no
+        /// different from <see cref="ReplacementSpan"/>.</summary>
+        public TextSpan? TabReplacementSpan { get; init; }
         /// <summary><see cref="Description"/> in classified runs, when the service has them (Roslyn does); otherwise null.</summary>
         public IReadOnlyList<QuickInfoPart>? DescriptionParts { get; init; }
     }

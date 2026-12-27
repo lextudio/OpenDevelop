@@ -693,15 +693,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             }
 
             var items = new List<CompletionItem>(completions.ItemsList.Count);
+            var details = await CompletionSymbolDetails.CreateAsync(document, completions.Span.Start, completions.ItemsList, cancellationToken);
             int listId = RememberCompletions(document, completions.ItemsList);
             foreach (var item in completions.ItemsList)
             {
-                items.Add(ConvertCompletionItem(item, $"{listId}:{items.Count}"));
+                items.Add(ConvertCompletionItem(item, $"{listId}:{items.Count}", completions.Rules.DefaultCommitCharacters, details));
             }
 
             await AddResourceKeyCompletionsAsync(document, offset, items, cancellationToken);
 
-            return new CompletionResult(items, await ConvertSpanAsync(document, completions.Span, cancellationToken));
+            return new CompletionResult(items, await ConvertSpanAsync(document, completions.Span, cancellationToken))
+            {
+                CommitCharacters = string.Concat(completions.Rules.DefaultCommitCharacters),
+                IsSuggestion = completions.SuggestionModeItem is not null,
+            };
         }
 
         /// <summary>
@@ -2509,11 +2514,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         // Without the description: Roslyn binds the symbols and reads the documentation for each one, which for a list of 143 items
         // took 19 of 20 seconds where the code is interpreted. ResolveCompletionAsync tells it for the item that is selected.
-        static CompletionItem ConvertCompletionItem(RoslynCompletionItem item, string resolveId)
+        static CompletionItem ConvertCompletionItem(RoslynCompletionItem item, string resolveId, ImmutableArray<char> defaultCommitCharacters, CompletionSymbolDetails? details)
         {
             var insertionText = item.Properties.TryGetValue("InsertionText", out var value)
                 ? value
                 : item.DisplayText;
+            var (detail, type, isObsolete) = details?.Describe(item) ?? default;
 
             return new CompletionItem(
                 DisplayTextOf(item),
@@ -2526,8 +2532,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 SortText = SortTextOf(item),
                 Preselect = item.Rules.MatchPriority >= MatchPriority.Preselect,
                 ResolveId = resolveId,
-                LabelDescription = LabelDescriptionOf(item),
-                IsDeprecated = IsDeprecated(item),
+                LabelDetail = detail,
+                LabelDescription = LabelDescriptionOf(item) ?? type,
+                CommitCharacters = CommitCharactersOf(item, defaultCommitCharacters),
+                // Roslyn's flag for it is internal; besides snippets only these items have an inline description.
+                NeedsImport = item.InlineDescription.Length > 0 && !item.Tags.Contains("Snippet"),
+                IsDeprecated = isObsolete || IsDeprecated(item),
             };
         }
 

@@ -70,7 +70,11 @@ public sealed class LspFeatureTests : IAsyncLifetime
 
 		Assert.Equal(("(x)", "mod", true), (second.LabelDetail, second.LabelDescription, second.IsDeprecated));
 		Assert.Equal((null, "kind 2", false), (first.LabelDetail, first.LabelDescription, first.IsDeprecated));
+		Assert.Equal((".", null, "(;"), (second.CommitCharacters, first.CommitCharacters, list.CommitCharacters));
+		Assert.Equal(new TextSpan(new TextPosition(1, 1), new TextPosition(1, 10)), second.TabReplacementSpan);
+		Assert.Null(first.TabReplacementSpan);
 		var whole = await service.ResolveCompletionAsync(second, token);
+		Assert.Equal((second.CommitCharacters, second.TabReplacementSpan), (whole.CommitCharacters, whole.TabReplacementSpan));
 		Assert.Equal(("(x)", "mod", true), (whole.LabelDetail, whole.LabelDescription, whole.IsDeprecated));
 
 		var resolved = await service.ResolveCompletionAsync(first, token);

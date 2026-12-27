@@ -13,8 +13,10 @@
 			<DockPanel>
 				<Image DockPanel.Dock="Left" Source="{Binding Image}" Width="16" Height="16" Margin="0,0,2,0" />
 				<ContentPresenter DockPanel.Dock="Left" Content="{Binding OtherContent}" />
-				<local:CompletionNameText DockPanel.Dock="Left" Item="{Binding}" VerticalAlignment="Center"
+				<local:CompletionNameText DockPanel.Dock="Left" Item="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
 				                          TypedText="{Binding TypedText, RelativeSource={RelativeSource AncestorType={x:Type local:SharpDevelopCompletionWindow}}}" />
+				<TextBlock DockPanel.Dock="Left" Text="{Binding Detail}" Opacity="0.65" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+				           MaxWidth="320" />
 				<TextBlock Text="{Binding TrailingText}" Opacity="0.65" Margin="16,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center"
 				           TextTrimming="CharacterEllipsis" />
 			</DockPanel>

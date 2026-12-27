@@ -73,6 +73,12 @@ namespace ICSharpCode.SharpDevelop
 			set { properties.Set("CommitOnTabEnterOnly", value); }
 		}
 		
+		/// <summary>Completion lists show types and extension methods whose namespace is not imported yet.</summary>
+		public static bool ShowNotImported {
+			get { return properties.Get("ShowNotImported", true); }
+			set { properties.Set("ShowNotImported", value); }
+		}
+
 		public static bool InsightEnabled {
 			get { return properties.Get("InsightEnabled", true); }
 			set { properties.Set("InsightEnabled", value); }

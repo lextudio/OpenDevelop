@@ -1063,6 +1063,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 									documentationFormat = new[] { "markdown", "plaintext" },
 									preselectSupport = true,
 									labelDetailsSupport = true,
+									commitCharactersSupport = true,
+									insertReplaceSupport = true,
 									deprecatedSupport = true,
 									tagSupport = new { valueSet = new[] { 1 } },
 									resolveSupport = new { properties = new[] { "documentation", "detail", "additionalTextEdits" } },

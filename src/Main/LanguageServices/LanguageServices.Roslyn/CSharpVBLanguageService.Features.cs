@@ -140,6 +140,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		// The namespace of a type that is not imported yet, for example.
 		static string? LabelDescriptionOf(RoslynCompletionItem item) => item.InlineDescription.Length > 0 ? item.InlineDescription : null;
 
+		/// <summary>The characters that take the item, or null when they are the list's.</summary>
+		static string? CommitCharactersOf(RoslynCompletionItem item, ImmutableArray<char> defaults)
+		{
+			if (item.Rules.CommitCharacterRules.IsDefaultOrEmpty)
+				return null;
+			IEnumerable<char> characters = defaults;
+			foreach (var rule in item.Rules.CommitCharacterRules)
+				characters = rule.Kind switch {
+					CharacterSetModificationKind.Add => characters.Union(rule.Characters),
+					CharacterSetModificationKind.Remove => characters.Except(rule.Characters),
+					_ => rule.Characters,
+				};
+			return string.Concat(characters);
+		}
+
 		static bool IsDeprecated(RoslynCompletionItem item) => item.Tags.Contains("Deprecated");
 
 		// The list is ordered ordinally, and Roslyn's sort texts are meant to be compared without case.

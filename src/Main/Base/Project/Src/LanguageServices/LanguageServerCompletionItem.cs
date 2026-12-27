@@ -27,6 +27,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		Task<CompletionItem>? resolving;
 		int? replacementStart;
 		int extraTail;
+		int? tabTail;
 
 		public LanguageServerCompletionItem(CompletionItem item, ILanguageServerFeatures? features)
 		{
@@ -45,6 +46,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			if (start <= caretOffset)
 				replacementStart = start;
 			extraTail = Math.Max(0, ToOffset(document, span.End) - caretOffset - windowTail);
+			if (item.TabReplacementSpan is { } tabSpan)
+				tabTail = Math.Max(0, ToOffset(document, tabSpan.End) - caretOffset - windowTail);
 		}
 
 		/// <summary>The name in an attribute of XAML or XML that the item writes with its quotes (Content="$0"), else null.</summary>
@@ -68,6 +71,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public string? Detail => item.LabelDetail;
 		public string? TrailingText => item.LabelDescription;
 		public bool IsDeprecated => item.IsDeprecated;
+		public bool NeedsImport => item.NeedsImport;
+		public string? KindGroup => LanguageServiceCompletionImages.GetKindGroup(item.Glyph);
+		/// <summary>The characters of the item's list, for an item without its own.</summary>
+		public string? ListCommitCharacters { get; set; }
+		public bool? IsCommitCharacter(char key) => (item.CommitCharacters ?? ListCommitCharacters)?.Contains(key);
 		public Func<IReadOnlyList<QuickInfoPart>, FrameworkElement>? SignatureRenderer { get; set; }
 		public IImage? Image => image.Value;
 		public double Priority => item.Preselect ? 1 : 0;
@@ -136,7 +144,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 					replacementStart = ToOffset(document, span.Start);
 			}
 			int start = Math.Min(replacementStart ?? context.StartOffset, context.StartOffset);
-			int end = Math.Min(document.TextLength, context.EndOffset + extraTail);
+			int end = Math.Min(document.TextLength, context.EndOffset + (context.CompletionChar == '\t' ? tabTail ?? extraTail : extraTail));
 			var resolved = item != this.item ? item : resolving is { IsCompletedSuccessfully: true } ? resolving.Result : item;
 			string before = document.GetText(0, start);
 

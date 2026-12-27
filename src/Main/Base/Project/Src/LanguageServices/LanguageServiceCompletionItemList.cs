@@ -28,6 +28,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 list.SuggestedItem = list.Items.FirstOrDefault();
             }
             list.IsIncomplete = result.IsIncomplete;
+            list.isSuggestion = result.IsSuggestion;
+            foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
+                item.ListCommitCharacters = result.CommitCharacters;
             return list;
         }
 
@@ -82,6 +85,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         IDocument document;
         int wordStart;
         string[] attributeNames;
+        bool isSuggestion;
 
         /// <summary>
         /// A key in the name of an attribute: the dot of Canvas.Left and the colon of x:Name belong to the name and take no
@@ -89,22 +93,33 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// </summary>
         public override CompletionItemListKeyResult ProcessInput(char key)
         {
+            // background-color: the hyphen goes on with the word.
+            if (key == '-' && document != null && TypedWord() is { Length: > 0 } word
+                && Items.Any(item => item.Text.StartsWith(word + key, StringComparison.OrdinalIgnoreCase)))
+                return CompletionItemListKeyResult.NormalKey;
             if (document != null && !IsWordCharacter(key)) {
                 attributeNames ??= Items.OfType<LanguageServerCompletionItem>().Where(item => item.AttributeName != null).Select(item => item.Text).ToArray();
                 if (attributeNames.Length > 0) {
-                    int end = wordStart;
-                    while (end < document.TextLength && (IsWordCharacter(document.GetCharAt(end)) || document.GetCharAt(end) is '.' or ':' or '-'))
-                        end++;
-                    if (end == wordStart)
+                    string typed = TypedWord();
+                    if (typed.Length == 0)
                         return CompletionItemListKeyResult.Cancel;
                     if (key is '.' or ':') {
-                        string longer = document.GetText(wordStart, end - wordStart) + key;
+                        string longer = typed + key;
                         return attributeNames.Any(name => name.StartsWith(longer, StringComparison.OrdinalIgnoreCase))
                             ? CompletionItemListKeyResult.NormalKey : CompletionItemListKeyResult.Cancel;
                     }
                 }
             }
-            return base.ProcessInput(key);
+            var result = base.ProcessInput(key);
+            return isSuggestion && result == CompletionItemListKeyResult.InsertionKey ? CompletionItemListKeyResult.Cancel : result;
+        }
+
+        string TypedWord()
+        {
+            int end = wordStart;
+            while (end < document.TextLength && (IsWordCharacter(document.GetCharAt(end)) || document.GetCharAt(end) is '.' or ':' or '-'))
+                end++;
+            return document.GetText(wordStart, end - wordStart);
         }
 
         static bool IsWordCharacter(char c) => char.IsLetterOrDigit(c) || c == '_';

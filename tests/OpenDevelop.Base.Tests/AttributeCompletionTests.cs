@@ -71,4 +71,34 @@ public class AttributeCompletionTests
 			new CompletionResult([new CompletionItem("Console") { FilterText = "Console", SortText = "Console" }], span), document, 3);
 		Assert.Equal(CompletionItemListKeyResult.InsertionKey, list.ProcessInput('.'));
 	}
+
+	/// <summary>Editors differ in this: Tab takes the rest of the word away when the server offers it, Enter leaves it.</summary>
+	[UITheory]
+	[InlineData('\t', "WriteLine")]
+	[InlineData('\0', "WriteLineLine")]
+	public void TabReplacesTheWholeWord(char key, string expected)
+	{
+		var document = new TextDocument("WriLine");
+		TextSpan To(int column) => new(new TextPosition(1, 1), new TextPosition(1, column));
+		var item = new CompletionItem("WriteLine") { FilterText = "WriteLine", ReplacementSpan = To(4), TabReplacementSpan = To(8), CommitCharacters = "(" };
+		var list = LanguageServiceCompletionItemList.FromResult(new CompletionResult([item], To(4)) { CommitCharacters = "." }, document, 3);
+		var editor = DispatchProxy.Create<ITextEditor, CompletionLateAnswerTests.EditorOver>();
+		((CompletionLateAnswerTests.EditorOver)(object)editor).Document = document;
+		list.Complete(new CompletionContext { Editor = editor, StartOffset = 0, EndOffset = 3, CompletionChar = key }, list.Items.Single());
+		Assert.Equal(expected, document.Text);
+		var details = (ICompletionItemDetails)list.Items.Single();
+		Assert.Equal((true, false), (details.IsCommitCharacter('('), details.IsCommitCharacter('.')));
+	}
+
+	[UITheory]
+	[InlineData("background", '-', false, CompletionItemListKeyResult.NormalKey)]
+	[InlineData("color", '-', false, CompletionItemListKeyResult.InsertionKey)]
+	[InlineData("color", ' ', true, CompletionItemListKeyResult.Cancel)] // x => ...
+	[InlineData("color", ' ', false, CompletionItemListKeyResult.InsertionKey)]
+	public void AKeyGoesOnWithTheWordOrTakesAnEntry(string word, char key, bool isSuggestion, CompletionItemListKeyResult expected)
+	{
+		var items = new[] { "background-color", "color" }.Select(name => new CompletionItem(name) { FilterText = name }).ToArray();
+		var list = LanguageServiceCompletionItemList.FromResult(new CompletionResult(items, null) { IsSuggestion = isSuggestion }, new TextDocument(word), word.Length);
+		Assert.Equal(expected, list.ProcessInput(key));
+	}
 }

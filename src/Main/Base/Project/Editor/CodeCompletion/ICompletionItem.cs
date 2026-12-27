@@ -61,6 +61,12 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		/// <summary>Stands at the end of the row, such as a type or a namespace; may be null.</summary>
 		string TrailingText { get; }
 		bool IsDeprecated { get; }
+		/// <summary>Choosing the item adds an import to the file.</summary>
+		bool NeedsImport { get; }
+		/// <summary>The kind the window's filter buttons know the item by; null for the others.</summary>
+		string KindGroup { get; }
+		/// <summary>Whether typing the key takes the item; null when its service does not say.</summary>
+		bool? IsCommitCharacter(char key);
 		/// <summary>Set by the window: draws a classified description with the colors of the editor.</summary>
 		Func<IReadOnlyList<LanguageServices.QuickInfoPart>, System.Windows.FrameworkElement> SignatureRenderer { get; set; }
 	}
