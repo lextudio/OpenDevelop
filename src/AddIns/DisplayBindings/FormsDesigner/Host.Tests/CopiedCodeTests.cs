@@ -135,4 +135,37 @@ public sealed class CopiedCodeTests
 		Assert.True(state.Accepted, state.Error);
 		Assert.True("1,0" == state.Components.Single(component => component.Name == "button2").Properties.Single(property => property.Name == "CellPosition").Value, code);
 	}
+
+	/// <summary>.NET's serialization of components fails for a text over 200 characters. Undo is the earlier code and a copy is the values
+	/// as text here, so neither meets it.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ATextOver200Characters_ComesBackWithUndo_AndIsPasted(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var text = String.Concat(Enumerable.Repeat("0123456789", 15)) + "\r\n" + String.Concat(Enumerable.Repeat("abcdefghij", 15));
+		await client.OpenAsync(Snapshot(vb, 1, Empty(vb)), timeout.Token);
+		await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = W + "Label" }, "label1", 10, 10, cancellationToken: timeout.Token);
+		var state = await client.SetPropertyAsync(1, "label1", "Text", text, timeout.Token);
+		Assert.Equal(text, TextOf(state, "label1"));
+		var before = await CodeAsync();
+
+		state = await client.DeleteElementsAsync(1, ["label1"], timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.DoesNotContain("label1", await CodeAsync());
+		state = await client.UpdateAsync(Snapshot(vb, 2, before), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal(text, TextOf(state, "label1"));
+
+		var copied = TextOf(state, "label1");
+		await client.AddElementAsync(2, "Form1", new DesignerToolboxItemInfo { TypeName = W + "Label" }, "label2", 10, 60, cancellationToken: timeout.Token);
+		state = await client.SetPropertyAsync(2, "label2", "Text", copied, timeout.Token);
+		Assert.Equal(text, TextOf(state, "label2"));
+		state = await client.UpdateAsync(Snapshot(vb, 3, await CodeAsync(2)), timeout.Token);
+		Assert.Equal([text, text], new[] { TextOf(state, "label1"), TextOf(state, "label2") });
+
+		async Task<string> CodeAsync(long version = 1) => (await client.FlushAsync(version, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		static string TextOf(DesignerSessionState state, string name)
+			=> state.Components.Single(component => component.Name == name).Properties.Single(property => property.Name == "Text").Value;
+	}
 }
