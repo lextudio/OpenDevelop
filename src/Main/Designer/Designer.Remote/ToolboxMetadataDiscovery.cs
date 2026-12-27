@@ -38,6 +38,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			/// <c>[DesignTimeVisible(false)]</c> belong inside another component rather than in the tray.</summary>
 			public bool IsDesignTimeVisible { get; init; } = true;
 			public List<DesignerToolboxFilterInfo> Filters { get; init; } = new();
+			/// <summary>The group that the NuGet package names for the control, or null: see <see cref="PackageToolboxManifests"/>.</summary>
+			public string? PackageGroup { get; set; }
 		}
 
 		sealed class AssemblyImage : IDisposable

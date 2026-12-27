@@ -37,17 +37,20 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return frameworkNames.Contains(name) || frameworkPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 		}
 
-		/// <summary>The controls that were not returned before. Reads files, so call it on another thread than that of the workbench.</summary>
-		public IReadOnlyList<ToolboxMetadataDiscovery.ControlInfo> FindNew(string projectAssemblyPath, IEnumerable<string> referencedAssemblyPaths)
+		/// <summary>The controls that were not returned before. Of an assembly that its NuGet package describes for the Toolbox, only the listed
+		/// ones, with their <see cref="ToolboxMetadataDiscovery.ControlInfo.PackageGroup"/>. Reads files, so call it on another thread than that of the workbench.</summary>
+		public IReadOnlyList<ToolboxMetadataDiscovery.ControlInfo> FindNew(string projectAssemblyPath, IEnumerable<string> referencedAssemblyPaths, string projectFileName = "")
 		{
 			var all = new[] { projectAssemblyPath }.Concat(referencedAssemblyPaths).Where(File.Exists).ToList();
 			// Only an application that brings its own WPF has these beside its output.
 			var references = all.Concat(new[] { typeof(System.Windows.FrameworkElement), typeof(System.Windows.UIElement), typeof(System.Windows.DependencyObject) }
 				.Select(type => type.Assembly.Location).Where(path => path.Length > 0)).ToList();
+			var packages = PackageToolboxManifests.Find(projectFileName, PackageToolboxManifests.Wpf);
 			var result = new List<ToolboxMetadataDiscovery.ControlInfo>();
 			lock (scanned)
 			{
-				foreach (var assembly in all.Where(path => !IsFrameworkAssembly(path)))
+				// The names of WebView2 and other packages begin like those of the framework.
+				foreach (var assembly in all.Where(path => !IsFrameworkAssembly(path) || packages.ContainsKey(Path.GetFileNameWithoutExtension(path))))
 				{
 					try
 					{
@@ -60,7 +63,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 						{
 							var notPlaceable = basesThatCannotBePlaced.SelectMany(name => ToolboxMetadataDiscovery.Discover(assembly, references, name))
 								.Select(control => control.FullName).ToHashSet(StringComparer.Ordinal);
-							result.AddRange(controls.Where(control => !notPlaceable.Contains(control.FullName) && returned.Add(control.AssemblyName + "|" + control.FullName)));
+							result.AddRange(PackageToolboxManifests.Select(controls.Where(control => !notPlaceable.Contains(control.FullName)).ToList(),
+									packages.GetValueOrDefault(Path.GetFileNameWithoutExtension(assembly)))
+								.Where(control => returned.Add(control.AssemblyName + "|" + control.FullName)));
 						}
 						scanned[assembly] = stamp;
 					}

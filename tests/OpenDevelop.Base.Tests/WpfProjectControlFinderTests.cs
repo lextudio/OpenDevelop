@@ -23,6 +23,61 @@ public sealed class WpfProjectControlFinderTests
 		Assert.True(result.Success, string.Join("\n", result.Diagnostics));
 	}
 
+	/// <summary>As Visual Studio: a package with a manifest shows the controls that it lists, in the groups that it names. Its assembly may be
+	/// named like one of the framework.</summary>
+	[Fact]
+	public void ThePackage_NamesTheGroupsOfItsControls()
+	{
+		var folder = Directory.CreateTempSubdirectory("wpf-toolbox").FullName;
+		try
+		{
+			var project = Path.Combine(folder, "App.csproj");
+			var package = Path.Combine(folder, "packages", "gauges", "1.0.0");
+			Directory.CreateDirectory(Path.Combine(package, "tools"));
+			Directory.CreateDirectory(Path.Combine(folder, "obj"));
+			File.WriteAllText(Path.Combine(folder, "obj", "project.assets.json"), $$"""
+				{ "libraries": { "Gauges/1.0.0": { "type": "package", "path": "gauges/1.0.0", "files": ["gauges.nuspec", "tools/VisualStudioToolsManifest.xml"] },
+				    "Other/1.0.0": { "type": "package", "path": "other/1.0.0", "files": ["other.nuspec"] }, "Lib/1.0.0": { "type": "project", "path": "../Lib/Lib.csproj" } },
+				  "packageFolders": { {{System.Text.Json.JsonSerializer.Serialize(Path.Combine(folder, "packages"))}}: {} } }
+				""");
+			File.WriteAllText(Path.Combine(package, "tools", "VisualStudioToolsManifest.xml"), """
+				<FileList>
+				  <File Reference = "Microsoft.Gauges.v1.2.dll" >
+				    <ToolboxItems UIFramework="WPF" VSCategory="Gauges &amp; Dials"><Item Type="Gauges.Round" /></ToolboxItems>
+				    <ToolboxItems UIFramework="WPF" VSCategory="Small Gauges"><Item Type="Gauges.Small" /><Item Type="Gauges.Missing" /></ToolboxItems>
+				    <ToolboxItems UIFramework="WinForms" VSCategory="Forms Gauges"><Item Type="Gauges.Part" /></ToolboxItems>
+				  </File>
+				  <File Reference="Plain.dll"><ToolboxItems UIFramework="WPF" BlendCategory="Only Blend"><Item Type="Plain.One" /></ToolboxItems></File>
+				  <File Reference="Old.dll"><ToolboxItems UIFramework="WPF" VSCategory="Old"><Item Type="Old.Renamed" /></ToolboxItems></File>
+				</FileList>
+				""");
+			string Library(string name, string source)
+			{
+				var path = Path.Combine(folder, name + ".dll");
+				Compile(path, source.Replace("Control;", "System.Windows.Controls.Control { }"));
+				return path;
+			}
+			string[] references = [
+				Library("Microsoft.Gauges.v1.2", "namespace Gauges { public class Round : Control; public class Small : Control; public class Part : Control; }"),
+				Library("Microsoft.Unlisted", "namespace Unlisted { public class One : Control; }"),
+				Library("Plain", "namespace Plain { public class One : Control; public class Two : Control; }"),
+				Library("Old", "namespace Old { public class New : Control; }")];
+
+			Assert.Equal([("Gauges.Round", "Gauges & Dials"), ("Gauges.Small", "Small Gauges"), ("Old.New", null), ("Plain.One", null), ("Plain.Two", null)],
+				new WpfProjectControlFinder().FindNew("", references, project).Select(control => (control.FullName, control.PackageGroup)).OrderBy(found => found.FullName, StringComparer.Ordinal));
+
+			// A manifest that cannot be read is as none.
+			File.WriteAllText(Path.Combine(package, "tools", "VisualStudioToolsManifest.xml"), "<FileList><File");
+			File.SetLastWriteTimeUtc(Path.Combine(folder, "obj", "project.assets.json"), DateTime.UtcNow.AddMinutes(1));
+			Assert.Equal(["Old.New", "Plain.One", "Plain.Two"],
+				new WpfProjectControlFinder().FindNew("", references, project).Select(control => control.FullName).Order(StringComparer.Ordinal));
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
 	[Fact]
 	public void ControlsOfTheProjectAndItsReferences_AreFoundOnce()
 	{

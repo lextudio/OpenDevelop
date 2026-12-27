@@ -47,9 +47,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		/// <summary>Controls not returned before, as (category = assembly file name, control).
 		/// <paramref name="winFormsAssemblyPath"/> lets the metadata walk follow a base chain into
-		/// System.Windows.Forms when the output directory does not carry it.</summary>
+		/// System.Windows.Forms when the output directory does not carry it. Of an assembly that its NuGet package describes for the Toolbox,
+		/// only the listed controls are returned, with their <see cref="ToolboxMetadataDiscovery.ControlInfo.PackageGroup"/>.</summary>
 		public IReadOnlyList<(string Category, ToolboxMetadataDiscovery.ControlInfo Control)> FindNew(
-			string projectAssemblyPath, IEnumerable<string> referencedAssemblyPaths, string winFormsAssemblyPath)
+			string projectAssemblyPath, IEnumerable<string> referencedAssemblyPaths, string winFormsAssemblyPath, string projectFileName = "")
 		{
 			var all = new[] { projectAssemblyPath }.Concat(referencedAssemblyPaths)
 				.Where(path => !String.IsNullOrEmpty(path) && File.Exists(path))
@@ -59,7 +60,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			var references = all.Append(winFormsAssemblyPath).Append(typeof(System.ComponentModel.Component).Assembly.Location)
 				.Where(path => !String.IsNullOrEmpty(path)).ToList();
 			var result = new List<(string, ToolboxMetadataDiscovery.ControlInfo)>();
-			foreach (var assembly in all.Where(path => !IsFrameworkAssembly(path))) {
+			var packages = PackageToolboxManifests.Find(projectFileName, PackageToolboxManifests.WindowsForms);
+			// The names of WebView2 and other packages begin like those of the framework.
+			foreach (var assembly in all.Where(path => !IsFrameworkAssembly(path) || packages.ContainsKey(Path.GetFileNameWithoutExtension(path)))) {
 				var stamp = File.GetLastWriteTimeUtc(assembly);
 				if (scanned.TryGetValue(assembly, out var previous) && previous == stamp)
 					continue;
@@ -68,18 +71,16 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					var category = Path.GetFileNameWithoutExtension(assembly);
 					var forms = new HashSet<string>(ToolboxMetadataDiscovery.Discover(assembly, references, FormBase, FormBase)
 						.Select(control => control.FullName), StringComparer.Ordinal);
-					foreach (var control in ToolboxMetadataDiscovery.Discover(assembly, references,
-						ToolboxMetadataDiscovery.WinFormsControlBase, ToolboxMetadataDiscovery.WinFormsUserControlBase)) {
-						if (control.HasPublicDefaultConstructor && !control.IsHiddenFromToolbox && control.IsDesignTimeVisible && !forms.Contains(control.FullName)
-							&& returned.Add(category + "|" + control.FullName))
+					// The controls, then the components.
+					var found = ToolboxMetadataDiscovery.Discover(assembly, references,
+							ToolboxMetadataDiscovery.WinFormsControlBase, ToolboxMetadataDiscovery.WinFormsUserControlBase)
+						.Concat(ToolboxMetadataDiscovery.Discover(assembly, references,
+							ToolboxMetadataDiscovery.ComponentBase, ToolboxMetadataDiscovery.WinFormsUserControlBase, ToolboxMetadataDiscovery.ComponentInterface))
+						.Where(control => control.HasPublicDefaultConstructor && !control.IsHiddenFromToolbox && control.IsDesignTimeVisible && !forms.Contains(control.FullName))
+						.DistinctBy(control => control.FullName).ToList();
+					foreach (var control in PackageToolboxManifests.Select(found, packages.GetValueOrDefault(category)))
+						if (returned.Add(category + "|" + control.FullName))
 							result.Add((category, control));
-					}
-					foreach (var component in ToolboxMetadataDiscovery.Discover(assembly, references,
-						ToolboxMetadataDiscovery.ComponentBase, ToolboxMetadataDiscovery.WinFormsUserControlBase, ToolboxMetadataDiscovery.ComponentInterface)) {
-						if (component.HasPublicDefaultConstructor && !component.IsHiddenFromToolbox && component.IsDesignTimeVisible && !forms.Contains(component.FullName)
-							&& returned.Add(category + "|" + component.FullName))
-							result.Add((category, component));
-					}
 				} catch (Exception exception) when (exception is IOException or BadImageFormatException or UnauthorizedAccessException) {
 					// A native or locked file in the output directory contributes nothing.
 				}

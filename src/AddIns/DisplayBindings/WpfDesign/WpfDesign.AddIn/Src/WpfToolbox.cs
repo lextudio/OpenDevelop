@@ -424,19 +424,19 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static string ScopeOf(string assemblyName) => WpfScope + ":" + assemblyName.ToLowerInvariant();
 
-		/// <summary>Adds the controls of a project and of its references, one group for each assembly. Only metadata is read, and not on
+		/// <summary>Adds the controls of a project and of its references, one group for each assembly unless a NuGet package names others. Only metadata is read, and not on
 		/// this thread: the types are loaded by the design host when a control is dropped. Returns the scopes of these groups, for
 		/// <see cref="ShowFor"/>: the Toolbox has the controls of all projects whose pages were opened.</summary>
 		internal async System.Threading.Tasks.Task<string[]> AddProjectControlsAsync(string projectAssemblyPath, string projectFileName, IEnumerable<string> references)
 		{
 			var (controls, scopes) = await System.Threading.Tasks.Task.Run(() => {
 				var files = ICSharpCode.SharpDevelop.Designer.Remote.DesignerReferencePaths.Find(projectAssemblyPath, projectFileName, references).ToList();
-				return (projectControls.FindNew(projectAssemblyPath, files),
+				return (projectControls.FindNew(projectAssemblyPath, files, projectFileName),
 					files.Append(projectAssemblyPath).Select(System.IO.Path.GetFileNameWithoutExtension).Select(ScopeOf).Distinct().ToArray());
 			});
 			if (controls.Count > 0)
 				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(
-					string.Format(DesignerText.Get("WpfDesign.Toolbox.ProjectControls", "{0} Controls"), control.AssemblyName), control)).ToList());
+					control.PackageGroup ?? string.Format(DesignerText.Get("WpfDesign.Toolbox.ProjectControls", "{0} Controls"), control.AssemblyName), control)).ToList());
 			return scopes;
 		}
 

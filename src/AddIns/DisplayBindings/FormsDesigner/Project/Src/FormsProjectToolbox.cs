@@ -30,8 +30,8 @@ namespace ICSharpCode.FormsDesigner
 		public static void AddProjectControls(DesignerDocumentSnapshot snapshot)
 		{
 			var items = finder.FindNew(snapshot.ProjectAssemblyPath, snapshot.ReferencedAssemblyPaths,
-					typeof(System.Windows.Forms.Control).Assembly.Location)
-				.Select(found => CreateItem(found.Category, found.Control))
+					typeof(System.Windows.Forms.Control).Assembly.Location, snapshot.ProjectFileName)
+				.Select(found => CreateItem(found.Control.PackageGroup ?? GroupName(found.Category), found.Control))
 				.ToList();
 			if (items.Count > 0) {
 				SharedToolbox.Instance.AddItems(items);
@@ -48,7 +48,7 @@ namespace ICSharpCode.FormsDesigner
 			// TypeName alone: the drop handler and the child need nothing else, and building a
 			// ToolboxItem from a Type would load the project assembly here.
 			var toolboxItem = new ToolboxItem { TypeName = control.FullName, DisplayName = control.Name };
-			return new SharedToolboxItem(GroupName(category), control.Name, WinFormsScope,
+			return new SharedToolboxItem(category, control.Name, WinFormsScope,
 				icon: DesignerTypeIcons.GetIcon(control.Name, control.IsUserControl ? "UserControl" : DesignerTypeIcons.FallbackIconName),
 				payload: toolboxItem,
 				packDragData: data => data.SetData(typeof(ToolboxItem), toolboxItem),
