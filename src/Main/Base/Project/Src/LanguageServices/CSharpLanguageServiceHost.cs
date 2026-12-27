@@ -113,9 +113,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			var solution = projectService.CurrentSolution;
 			if (solution == null)
 				return;
-			var projects = WithReferencedProjects(e.Projects).Where(project => project.ParentSolution == solution).ToArray();
+			var projects = ChangedByBuild(e.Projects, solution).Where(project => project.ParentSolution == solution).ToArray();
 			if (projects.Length > 0)
 				PushProjects(projects, onlyChanged: true);
+		}
+
+		/// <summary>
+		/// The built projects with those they reference. After a C++ project also what refers to it, built or not: the host has only
+		/// its assembly, where it follows the source of a .NET project by itself.
+		/// </summary>
+		internal static IEnumerable<IProject> ChangedByBuild(IEnumerable<IProject> built, ISolution solution)
+		{
+			var projects = WithReferencedProjects(built).ToList();
+			return projects.Any(project => project is MSBuildBasedProject { IsBuiltByDotNet: false })
+				? projects.Union(solution.Projects.Where(project => project is MSBuildBasedProject { ToolsetProject: not null }))
+				: projects;
 		}
 
 		/// <summary>The projects and, as a build also builds them, every project they reference.</summary>
@@ -177,11 +189,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
 		/// <summary>
 		/// The snapshot plus the state of the files it names that change without it: a build rewrites the generated files under
-		/// the same paths, and no editor sends the host a Razor file.
+		/// the same paths, and no editor sends the host a Razor file. With a C++ project in the solution also the referenced
+		/// assemblies, one of which may be its output.
 		/// </summary>
-		static string Signature(LanguageServiceProjectSnapshot snapshot) =>
+		string Signature(LanguageServiceProjectSnapshot snapshot) =>
+			Signature(snapshot, projectService.CurrentSolution?.Projects.Any(project => project is MSBuildBasedProject { IsBuiltByDotNet: false }) == true);
+
+		internal static string Signature(LanguageServiceProjectSnapshot snapshot, bool withAssemblies) =>
 			SerializeSnapshot(snapshot) + string.Concat(snapshot.GeneratedFileNames.Concat(snapshot.AnalyzerConfigFileNames)
-				.Concat(snapshot.AdditionalFileNames.Where(LanguageServiceProjectSnapshot.IsRazorFile)).Select(path => {
+				.Concat(snapshot.AdditionalFileNames.Where(LanguageServiceProjectSnapshot.IsRazorFile))
+				.Concat(withAssemblies ? snapshot.MetadataReferenceFileNames : []).Select(path => {
 				var file = new FileInfo(path);
 				return "|" + (file.Exists ? file.LastWriteTimeUtc.Ticks + ":" + file.Length : "-");
 			}));

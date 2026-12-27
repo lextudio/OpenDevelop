@@ -114,6 +114,35 @@ public sealed class ToolsetProjectTests : IDisposable
 	}
 
 	[Fact]
+	public void AfterABuildOfTheCppProject_WhatRefersToItIsAnalysedAgain()
+	{
+		var library = Add<PlainProject>("Library");
+		var app = Add<PlainProject>("App", library);
+		Assert.Equal([library], CSharpLanguageServiceHost.ChangedByBuild([library], solution));
+
+		var cpp = Add<CppProject>("Cpp");
+		var host = Add<PlainProject>("Host", cpp);
+		Assert.Equal([cpp, host], CSharpLanguageServiceHost.ChangedByBuild([cpp], solution));
+		Assert.Equal([app, library], CSharpLanguageServiceHost.ChangedByBuild([app], solution));
+	}
+
+	[Fact]
+	public void ARebuiltAssembly_ChangesTheSignature_OnlyWithACppProject()
+	{
+		var assembly = Path.GetTempFileName();
+		try {
+			var snapshot = new LanguageServiceProjectSnapshot("Host.csproj", "C#", [], [assembly], [], [], null, null);
+			string with = CSharpLanguageServiceHost.Signature(snapshot, true), without = CSharpLanguageServiceHost.Signature(snapshot, false);
+			Assert.Equal(with, CSharpLanguageServiceHost.Signature(snapshot, true));
+			File.SetLastWriteTimeUtc(assembly, File.GetLastWriteTimeUtc(assembly).AddMinutes(1));
+			Assert.NotEqual(with, CSharpLanguageServiceHost.Signature(snapshot, true));
+			Assert.Equal(without, CSharpLanguageServiceHost.Signature(snapshot, false));
+		} finally {
+			File.Delete(assembly);
+		}
+	}
+
+	[Fact]
 	public async Task TheEngineOfTheSdk_GetsOnlyWhatHasNoCppProject_WithItsOwnOptions()
 	{
 		var plain = Add<PlainProject>("Plain");
