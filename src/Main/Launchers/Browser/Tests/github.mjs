@@ -121,7 +121,7 @@ export async function startGitHub() {
 			env: {
 				...process.env, GIT_PROJECT_ROOT: root, GIT_HTTP_EXPORT_ALL: '1', PATH_INFO: pathname, QUERY_STRING: search.slice(1), REQUEST_METHOD: request.method,
 				CONTENT_TYPE: request.headers['content-type'] ?? '', CONTENT_LENGTH: request.headers['content-length'] ?? '',
-				...(isSignedIn ? { REMOTE_USER: 'ada' } : {}),
+				...(isSignedIn ? { REMOTE_USER: 'ada' } : {}), ...(request.headers['git-protocol'] ? { GIT_PROTOCOL: request.headers['git-protocol'] } : {}),
 			}, stdio: ['pipe', 'pipe', 'inherit'],
 		});
 		request.pipe(program.stdin);

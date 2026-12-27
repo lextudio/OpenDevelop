@@ -1,5 +1,18 @@
 namespace OpenDevelop.Launchers.Browser;
 
+/// <summary>What the IDE writes to git, complete when it is closed.</summary>
+sealed class GitInput : MemoryStream
+{
+	readonly TaskCompletionSource<string> text = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	public Task<string> Text => text.Task;
+
+	protected override void Dispose(bool disposing)
+	{
+		text.TrySetResult(System.Text.Encoding.UTF8.GetString(ToArray()));
+		base.Dispose(disposing);
+	}
+}
+
 /// <summary>One run of `dotnet` in a worker of the page: a build, the debug adapter or a program of the user. Or one of `git`.</summary>
 sealed class DotnetRun
 {
@@ -33,6 +46,7 @@ sealed class DotnetRun
 	public Action<DotnetRun, RunMessage, string>? Terminal { get; set; }
 
 	public DebugAdapterInput Input { get; }
+	public GitInput GitInput { get; } = new();
 	public TextPipe Output { get; } = new();
 	public TextPipe Error { get; } = new();
 	public Task<int> Exit => exit.Task;

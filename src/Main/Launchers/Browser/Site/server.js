@@ -53,7 +53,7 @@ export default {
 
 async function pass(request, gitHub, name, rest) {
 	const headers = new Headers({ 'User-Agent': 'git/2.0 (OpenDevelop for the web)' }); // GitHub answers other programs with a page.
-	for (const key of ['Accept', 'Authorization', 'Content-Type']) {
+	for (const key of ['Accept', 'Authorization', 'Content-Type', 'Git-Protocol']) {
 		if (request.headers.has(key))
 			headers.set(key, request.headers.get(key));
 	}

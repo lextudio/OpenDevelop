@@ -9,8 +9,6 @@ import { answerOn, cancelSignIn } from './sign-in.js';
 /** What the IDE gets; Port/RunMessage.cs. */
 const Output = 1, ErrorText = 2, Exit = 3;
 const Settings = '/home/.gitconfig';
-/** The program's memory never shrinks. A worker with more than this ends after its command. */
-const MostMemory = 1 << 30;
 
 /** The worker, what it knows, and the command that it does now. */
 let program = null;
@@ -62,13 +60,13 @@ function startNext() {
 	program ??= startWorker();
 	if (!program.isReady)
 		return; // It asks again when it is.
-	const task = program.current = queue.shift(), { args, folder, isTerminal, isNew } = task;
+	const task = program.current = queue.shift(), { args, folder, environment, input, isTerminal, isNew } = task;
 	const place = args[0] === '-C' && args[1] ? new URL(args[1], `file://${folder}/`).pathname.replace(/\/$/, '') : folder;
 	task.repository = isNew ? null : repositoryOf(place);
 	// Without a repository there is nothing that a command could look at.
 	const isInside = task.repository ? within([task.repository]) : () => false;
 	const files = isNew ? [] : takeChanges(program.known, path => path === Settings || isInside(path));
-	program.worker.postMessage({ folder, args, isTerminal, files }, files.filter(([, bytes]) => bytes).map(([, bytes]) => bytes.buffer));
+	program.worker.postMessage({ folder, args, environment, input, isTerminal, files }, files.filter(([, bytes]) => bytes).map(([, bytes]) => bytes.buffer));
 }
 
 function receive(message) {
@@ -85,16 +83,13 @@ function receive(message) {
 		case 'text':
 			task.write(message.isError, (message.isError ? task.errors : task.output).decode(message.bytes, { stream: true }));
 			break;
-		case 'progress':
-			task.showProgress?.(message);
-			break;
 		case 'ended':
 			finish(program, task, message);
 			break;
 	}
 }
 
-async function finish(own, task, { code, files, memory }) {
+async function finish(own, task, { code, files }) {
 	if (!areFilesReady)
 		await filesReady.promise; // A clone may be faster than the download of .NET.
 	if (program !== own)
@@ -107,8 +102,6 @@ async function finish(own, task, { code, files, memory }) {
 		code = 1;
 		stopWorker(); // It takes the page to have its files.
 	}
-	if (memory > MostMemory)
-		stopWorker();
 	if (program)
 		program.current = null;
 	task.end(code);
@@ -142,7 +135,7 @@ function deleteEmptyFolders(folder, end) {
 }
 
 /**
- * @param command `args` in `folder`, with colors if isTerminal. `write` gets isError and a text, showProgress { name, phase, done, total, size }.
+ * @param command `args` in `folder`, with colors if isTerminal, more variables in `environment` and the bytes `input` if it reads them. `write` gets isError and a text.
  * With isNew it makes a new folder and needs no files, so it may begin before .NET does.
  * @returns the exit code to wait for, and `kill`, after which there is none
  */
@@ -171,14 +164,6 @@ export function runGit(command) {
 const runs = new Map();
 let listen = null;
 
-const phases = { receive: 'Receiving objects', resolve: 'Resolving deltas', files: 'Updating files', send: 'Writing objects' };
-
-/** One line in a terminal that says how far it is. */
-function progressLine({ phase, done, total, size }) {
-	const amount = size > 0 ? `, ${(size / 1048576).toFixed(1)} MiB` : '';
-	return `\r\x1b[K${phases[phase]}: ${total > 0 ? Math.floor(100 * done / total) : 0}% (${done}/${total})${amount}${done >= total ? ', done.\n' : ''}`;
-}
-
 export const git = {
 	/** Once, when the page has its files. */
 	prepare() {
@@ -191,19 +176,12 @@ export const git = {
 		listen = (id, kind, text) => hasRuntimeEnded() || receiveText(id, kind, text);
 	},
 
-	run(id, folder, args, isTerminal) {
-		let ended = '';
-		// As with git itself, a program that wants to know how far it is has to say so.
-		const wantsProgress = isTerminal || args.includes('--progress');
+	/** environment: NAME=value */
+	run(id, folder, args, isTerminal, environment, input) {
 		const run = runGit({
-			folder, args: args.filter(text => text !== '--progress'), isTerminal,
+			folder, args, isTerminal, input: new TextEncoder().encode(input),
+			environment: Object.fromEntries(environment.map(text => [text.slice(0, text.indexOf('=')), text.slice(text.indexOf('=') + 1)])),
 			write: (isError, text) => listen(id, isError ? ErrorText : Output, text),
-			showProgress: !wantsProgress ? null : state => {
-				if (ended === state.phase + state.name)
-					return; // It says more than once that it is done.
-				ended = state.done >= state.total ? state.phase + state.name : '';
-				listen(id, ErrorText, progressLine(state));
-			},
 		});
 		runs.set(id, run);
 		run.exitCode.then(code => {

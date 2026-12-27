@@ -73,6 +73,12 @@ public static class GitStatusService
     /// </summary>
     public static Func<string, string[], Task<string>>? RunGitAsync { get; set; }
 
+    /// <summary>
+    /// Set by a host that starts no processes and has git itself all the same. One with less than git leaves it false, and gets the simple
+    /// commands of the Git add-in but not its views.
+    /// </summary>
+    public static bool IsGitComplete { get; set; }
+
     /// <summary>Raised on the main thread, only with <see cref="RunGitAsync"/>.</summary>
     public static event Action? StatusChanged;
 

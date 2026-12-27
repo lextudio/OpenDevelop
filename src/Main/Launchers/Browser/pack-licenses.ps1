@@ -115,7 +115,7 @@ try { $packageRoot = "$(& $dotnet nuget locals global-packages --list)".Split('g
 # The assemblies in the runtimes, those in the IDE's folder, and the fonts. The SDK has notices of its own.
 $inRuntimes, $names = [Collections.Generic.HashSet[string]]::new(), [Collections.Generic.HashSet[string]]::new()
 foreach ($file in [IO.Directory]::GetFiles($Site, '*', [IO.SearchOption]::AllDirectories)) {
-    if ($file.StartsWith([IO.Path]::Combine($Site, 'git', ''), 'Ordinal')) { continue }  # Not an assembly: git of LeXtudio.EmbeddedGit.
+    if ($file.StartsWith([IO.Path]::Combine($Site, 'git', ''), 'Ordinal')) { continue }  # Not an assembly: git of LeXtudio.WebGit.
     $name = [IO.Path]::GetFileName($file)
     # A runtime's assembly: Name.<fingerprint>.wasm. dotnet.native.wasm is the runtime itself.
     if ($name -clike '*.wasm' -and $name -cnotlike 'dotnet.native.*') { [void]$inRuntimes.Add(($name -creplace '(\.[a-z0-9]{10})?\.wasm$', '.dll')) }
@@ -245,7 +245,7 @@ $rows = foreach ($entry in (Get-Content -Raw -LiteralPath "$output/packages.spdx
     $package = "$($entry.name)/$($entry.versionInfo)"
     $folder = Get-PackageFolder $package
     $texts = [IO.Directory]::GetFiles($folder, '*', [IO.SearchOption]::AllDirectories).ForEach({ $_.Substring($folder.Length + 1).Replace('\', '/') }).Where({
-        $noticeFile.IsMatch([IO.Path]::GetFileName($_)) -or [IO.Path]::GetDirectoryName($_).Split([char[]]'/\') -contains 'notices' })
+        $noticeFile.IsMatch([IO.Path]::GetFileName($_)) -or [IO.Path]::GetDirectoryName($_).Split([char[]]'/\').Where({ $_ -in 'licenses', 'notices' }) })
     $links = @(foreach ($text in Get-Sorted $texts) { Add-Text "$folder/$text" "packages/$package/$text" })
     $terms = $entry.licenseDeclared
     if ($terms -ceq 'NOASSERTION') {
@@ -262,6 +262,14 @@ $rows = foreach ($entry in (Get-Content -Raw -LiteralPath "$output/packages.spdx
 }
 Add-Section 'Standard texts' 'Of the licenses that the packages below name.' @(
     foreach ($terms in Get-Sorted $standard) { Add-Text "$legal/$($standardTexts[$terms])" "texts/$($standardTexts[$terms])" })
+
+$gitPackage = @($packages).Where({ $_ -clike 'LeXtudio.WebGit/*' })[0]
+if (-not $gitPackage) { $problems.Add('git comes from no package') }
+else {
+    $address = "https://github.com/lextudio/web-git/releases/tag/v$($gitPackage.Split('/')[1])"
+    Add-Section 'git' "A program of its own, which the page only sends messages. It has the GPL 2. Its source, with the changes for a browser: <a href=`"$address`">$address</a>" @(
+        foreach ($name in 'git.txt', 'zlib.txt') { Add-Text "$(Get-PackageFolder $gitPackage)/licenses/$name" "git/$name" })
+}
 
 function Format-Link([string]$address) { return "<a href=`"$(ConvertTo-Html $address)`">$(ConvertTo-Html $address)</a>" }
 $lines = @(

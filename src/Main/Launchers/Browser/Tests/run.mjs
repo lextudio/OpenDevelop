@@ -1374,7 +1374,7 @@ Application.Run(form);
 
 	async 'runs the commands of the Git menu'() {
 		const folder = '/home/repos/ada/Menu', program = folder + '/Program.cs';
-		gitHub.commit('ada/Menu', { 'Menu.csproj': projectFile(), 'Program.cs': 'int first = 1;\n' }, 'The first text');
+		gitHub.commit('ada/Menu', { '.gitignore': '.od\nobj\n*.sln\n', 'Menu.csproj': projectFile(), 'Program.cs': 'int first = 1;\n' }, 'The first text');
 		await start({ path: 'open/ada/Menu' });
 		await trust();
 		await until('the project is open', async () => (await browser.action('od.solution.status')).path?.startsWith(folder), 60);
@@ -1387,17 +1387,33 @@ Application.Run(form);
 			const answer = await browser.action('od.project-browser.invoke-context-menu', 'File', 'ICSharpCode.GitAddIn.' + command, 'Program.cs');
 			expect(answer.started, true, JSON.stringify([answer, await browser.action('od.project-browser.context-menu', 'File', 'Program.cs').catch(e => e.message)]));
 		};
-		const says = text => until(`Git says "${text}"`, async () => (await browser.action('od.output-text', 'Git').catch(e => e.message))?.text?.includes(text));
+		const shows = (what, action, test, ...values) => until(what, async () => {
+			const state = await browser.action('od.git-workbench.' + action, ...values).catch(() => ({}));
+			return !state.busy && test(state);
+		});
 		await invoke('GitDiffCommand');
-		await says('+int second = 1;');
-		await invoke('GitLogCommand');
-		await says('The first text');
+		await shows('the difference', 'diff', state => state.rows?.some(row => row.includes('int first = 1; → int second = 1;')));
+		// A part of a file goes through the standard input of git.
+		const difference = await browser.action('od.git-workbench.diff');
+		const applied = await browser.action('od.git-workbench.diff-apply', String(difference.rows.findIndex(row => row.includes(' → '))));
+		expect(applied.success, true, JSON.stringify([applied, difference]));
+		await shows('the staged change', 'changes', state => state.staged?.join() === 'M Program.cs' && state.unstaged.length === 0);
 		await invoke('GitCommitCommand');
-		await dialog('the question for a message', window => window.focus === 'TextBox');
-		await browser.type('Another name');
-		await browser.press('Enter');
-		await says('] Another name');
+		await browser.action('od.git-workbench.commit', 'Another name');
+		await shows('no changes', 'changes', state => state.staged?.length === 0 && state.unstaged.length === 0);
 		await overlayIs('File', 'Program.cs', '');
+		await invoke('GitLogCommand');
+		await until('the log', async () => (await browser.action('od.output-text', 'Git').catch(() => null))?.text?.includes('The first text'));
+		await invoke('ShowInGitWorkbenchCommand');
+		await shows('the history', 'state', state => state.rows?.map(row => row.subject).join() === 'Another name,The first text' && !state.problem);
+		// What git does in the terminal shows there, too.
+		gitHub.commit('ada/Menu', { 'README.md': 'theirs\n' }, 'Theirs');
+		await browser.action('od.show-pad', 'TerminalPad');
+		await terminalShows('$');
+		await browser.click(500, 640);
+		await browser.type('git -C ' + folder + ' pull --rebase');
+		await browser.press('Enter');
+		await shows('the new history', 'state', state => state.rows?.map(row => row.subject).join() === 'Another name,Theirs,The first text');
 	},
 
 	async 'has git in the terminal'() {
@@ -1427,8 +1443,16 @@ Application.Run(form);
 		await run('git push', 'GitHub takes no changes for ada/Shell without a sign-in');
 		expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile('/home/.gitconfig', { encoding: 'utf8' }).includes('ada@example.com')`), true);
 		gitHub.commit('ada/Shell', { 'README.md': 'theirs\n' }, 'Theirs');
-		await run('git pull', "Merge made by");
+		await run('git pull', 'Need to specify how to reconcile divergent branches');
+		await run('git pull --no-rebase', "Merge made by the 'ort' strategy");
 		expect(await readFile(folder + '/README.md'), 'theirs\n');
+		gitHub.commit('ada/Whole', { '.gitmodules': '[submodule "Shell"]\n\tpath = Shell\n\turl = ../Shell\n', 'README.md': 'whole\n' });
+		await run('cd ..');
+		await run('git clone -q git@github.com:ada/Whole.git', '$');
+		await until('the clone of an address for SSH', () => exists('/home/repos/ada/Whole/README.md'));
+		await run('cd Whole');
+		await run('git submodule add https://github.com/ada/Shell part', "Cloning into '/home/repos/ada/Whole/part'");
+		await until('the submodule', () => exists('/home/repos/ada/Whole/part/part/a.txt'));
 		await run('git clone https://example.com/a/b', 'https://example.com/a/b is not at https://github.com');
 	},
 };

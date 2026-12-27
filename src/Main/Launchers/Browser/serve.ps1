@@ -26,7 +26,7 @@ function Send-GitHubAnswer([Net.HttpListenerContext]$context) {
         $message.Content = [Net.Http.StreamContent]::new($request.InputStream)
         [void]$message.Content.Headers.TryAddWithoutValidation('Content-Type', $request.ContentType)
     }
-    foreach ($name in 'Accept', 'Authorization') {
+    foreach ($name in 'Accept', 'Authorization', 'Git-Protocol') {
         if ($request.Headers[$name]) { [void]$message.Headers.TryAddWithoutValidation($name, $request.Headers[$name]) }
     }
     return @{ Task = $client.SendAsync($message, 'ResponseHeadersRead'); Request = $request; Response = $response }

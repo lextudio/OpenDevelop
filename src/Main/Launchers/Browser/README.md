@@ -129,7 +129,7 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 | `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, and the templates of File > New, less than 1 MB. Only templates whose programs run in a page are there |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | `Build/out/wwwroot` |
-| `git/` | `git`, from the package `LeXtudio.EmbeddedGit` |
+| `git/` | `git`, from the package `LeXtudio.WebGit` |
 | `debugger/`, `forms/` | `TabDebugger`, and `WindowsForms` with OpenAvalon's Windows Forms, for the tabs of programs that need them |
 
 The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
@@ -164,9 +164,9 @@ the one before, and such a page may not start. `build-site.ps1` does it.
 
 ### Git
 
-`git` is a program of its own in a worker (`git.js`, `git/worker.js`), on libgit2: <https://github.com/lextudio/embedded-git> says what it can do. The Terminal pad,
-the Git commands of the IDE and the signs in the Projects pad use it. It has a file system of its own. A command gets the files of its repository that
-have changed, and what it changes comes back when it ends, so one that is stopped leaves no trace. The IDE's Commit asks for the message and commits all changed files.
+`git` is git itself, a program of its own in a worker (`git.js`, `git/worker.js`): <https://github.com/lextudio/web-git> says how it runs there and what it lacks. The Terminal pad,
+the Git add-in with its views and the signs in the Projects pad use it. It has the GPL 2: the page and the IDE only send it messages, and the page of licenses says where its source is. It has a file system of its own. A command gets the files of its repository that
+have changed, and what it changes comes back when it ends, so one that is stopped leaves no trace.
 
 `/open/<owner>/<repository>` (`clone.js`) clones while the IDE loads, with its submodules, into `/home/repos/<owner>/<repository>`. `Services/OpenRepository.cs` then opens the solution, else a
 project or the README nearest to the top, after the question whether to trust the folder. A clone that is there already is opened as it is.
@@ -175,6 +175,7 @@ GitHub does not answer pages of other sites, so the requests go through the site
 does that for the published site, `serve.ps1` on this computer. Both take only what git asks for, and the Worker only from its own pages and for users who have signed in. What differs from the desktop:
 
 - Only repositories of github.com over HTTPS. An address for SSH is taken as one for HTTPS.
+- No hooks, no editor (a message comes with `-m`) and no Git LFS, as nothing but git can start.
 - The published site needs a sign-in for everything that goes to GitHub, also to clone a public repository (`sign-in.js`). That needs a GitHub App with the permission "Contents: Read and write", the redirect URI
   `https://<site>/github/signed-in` and expiring tokens. The Worker has its client ID and secret as `GITHUB_APP_ID` and `GITHUB_APP_SECRET`, and the last part of its address as `GITHUB_APP_NAME`.
   The button of the GitHub add-in (`src/AddIns/VersionControl/GitHubAddIn`) signs in here too, through `Services/PageSignIn.cs`; Git and the add-in share the token.

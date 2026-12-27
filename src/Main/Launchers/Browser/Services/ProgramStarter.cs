@@ -46,7 +46,7 @@ sealed class ProgramStarter : IProgramProcessStarter
 		protected DotnetRun Run => run;
 		public int? ProcessId => null;
 		public Task<int> Exit => run.Exit;
-		public Stream? StandardInput => start.RedirectInput ? run.Input : null;
+		public Stream? StandardInput => !start.RedirectInput ? null : run.IsGit ? run.GitInput : run.Input;
 		public Stream? StandardOutput => start.Output is ProgramOutput.None or ProgramOutput.ErrorOnly ? null : run.Output;
 		public Stream? StandardError => start.Output is ProgramOutput.Separate or ProgramOutput.ErrorOnly ? run.Error : null;
 		public bool WaitForExit(int millisecondsTimeout) => PageWait.Until(run.Exit, millisecondsTimeout);

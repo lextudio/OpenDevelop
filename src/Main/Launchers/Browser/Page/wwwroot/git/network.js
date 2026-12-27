@@ -20,7 +20,7 @@ onmessage = ({ data }) => {
 	answer(data, current.signal);
 };
 
-async function answer({ method, address, body, state, buffer }, signal) {
+async function answer({ method, address, protocol, body, state, buffer }, signal) {
 	const { begin, write, end } = writerTo(state, buffer);
 	try {
 		const [, path] = address.match(allowed) ?? [];
@@ -30,7 +30,7 @@ async function answer({ method, address, body, state, buffer }, signal) {
 			end(2);
 			return;
 		}
-		const { response, signedIn } = await requestWithSignIn(method, path, body, signal), name = response.headers.get('X-Repository');
+		const { response, signedIn } = await requestWithSignIn(method, path, protocol, body, signal), name = response.headers.get('X-Repository');
 		if (name)
 			moved.set(path.slice(0, path.indexOf('.git/')), name);
 		begin(response.status);
@@ -56,8 +56,8 @@ let token = null;
 let takeSignIn = () => {};
 
 /** 401 asks for a sign-in: from the site's server for everything if it has one, from GitHub for private repositories and changes. */
-async function requestWithSignIn(method, path, body, signal) {
-	let response = await request(method, path, body, signal), signedIn = { token };
+async function requestWithSignIn(method, path, protocol, body, signal) {
+	let response = await request(method, path, protocol, body, signal), signedIn = { token };
 	if (response.status === 401) {
 		signedIn = await new Promise(answer => {
 			takeSignIn = answer;
@@ -65,14 +65,14 @@ async function requestWithSignIn(method, path, body, signal) {
 		});
 		token = signedIn.token;
 		if (token)
-			response = await request(method, path, body, signal);
+			response = await request(method, path, protocol, body, signal);
 	}
 	return { response, signedIn };
 }
 
-function request(method, path, body, signal) {
+function request(method, path, protocol, body, signal) {
 	const service = path.match(/git-\w+-pack$/)[0], end = path.indexOf('.git/'), name = path.slice(0, end);
-	const own = token ? { Authorization: 'Basic ' + btoa('x-access-token:' + token) } : {};
+	const own = { ...(token ? { Authorization: 'Basic ' + btoa('x-access-token:' + token) } : {}), ...(protocol ? { 'Git-Protocol': protocol } : {}) };
 	return fetch(`/github/${moved.get(name) ?? name}${path.slice(end)}`, method === 'POST'
 		? { signal, method, body, headers: { ...own, 'Content-Type': `application/x-${service}-request`, Accept: `application/x-${service}-result` } }
 		: { signal, headers: own, cache: 'no-store' });
