@@ -349,6 +349,12 @@ namespace ICSharpCode.SharpDevelop.Widgets
 
 		readonly GraphPaperBackdrop backdrop = new GraphPaperBackdrop();
 
+		/// <summary>Where the upper left corner of the design is in the content area: two strong lines of the graph paper cross there.</summary>
+		protected Point PaperOrigin {
+			get => backdrop.Origin;
+			set => backdrop.Origin = value;
+		}
+
 		/// <summary>Where the backend mounts its rendered surface (frame + selection + gestures).</summary>
 		public ContentControl ContentHost { get; } = new ContentControl();
 

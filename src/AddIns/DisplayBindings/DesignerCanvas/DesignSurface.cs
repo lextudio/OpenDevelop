@@ -1760,6 +1760,8 @@ public class DesignSurface : DesignerCanvas
 		// and click hit-testing all disagreed by a fixed 32px offset.
 		Canvas.SetLeft(viewportCanvas, origin.X);
 		Canvas.SetTop(viewportCanvas, origin.Y);
+		// The outer corner: of the device's body or title bar, if there is one.
+		PaperOrigin = new Point(CanvasMargin + panX - scroller.HorizontalOffset, CanvasMargin + panY - scroller.VerticalOffset);
 		viewportCanvas.Width = pixelWidth * scale;
 		viewportCanvas.Height = pixelHeight * scale;
 		frameBackdrop.Width = viewportCanvas.Width;
