@@ -51,6 +51,11 @@ Android lets an application start only programs that were installed with its pac
     (`Ide/ProgramConsole.cs`). So editing a line, the echo and Ctrl+C are the terminal's.
   - A WPF program gets a screen of its own (`ProgramActivity`). Back closes it as it closes the program's window. The application object is made from
     the class of App.xaml, because Android's loop runs it, not `Main`.
+- **Signatures of packages.** NuGet uses the root certificates of the SDK (`trustedroots`) on Linux and macOS only, and .NET on Android reports a chain
+  with an expired certificate as one without a root. `Ide/PackageSignatures.cs` gives NuGet these certificates, in the IDE's process and the build's, and
+  builds such a chain again for the time before the certificate expired. It uses internal types of NuGet; when they change, a line in the log tells it, and
+  NuGet refuses packages that their authors signed. NuGet's switch `DOTNET_NUGET_SIGNATURE_VERIFICATION` has no effect on Android by itself, so
+  `BuildHost.TakeSignatureCheck` passes on what the user chose in **Tools > Options > Package Management > General**.
 - **C# service.** It runs in the IDE's process (`../Shared/Ide/HostStarter.cs`).
 - **XAML language service.** It runs in the IDE's process as well (`../Shared/Ide/XamlServer.cs`, `XamlLanguageServers.StartInProcess`), with the
   IDE's Roslyn. It reads a project through the `dotnet` above, so it waits while a build runs. Members made by source generators are missing: they
@@ -81,10 +86,6 @@ Android lets an application start only programs that were installed with its pac
 - No Git, no other language servers, no other design hosts.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
-- NuGet refuses packages that their authors signed, such as Newtonsoft.Json: it does not use the SDK's root certificates on Android, and .NET
-  reports an expired certificate there as a missing chain (`PartialChain`: NU3012, NU3028). The way around it is to turn the check off in
-  **Tools > Options > Package Management > General**. NuGet's own switch, `DOTNET_NUGET_SIGNATURE_VERIFICATION`, has no effect on Android by
-  itself, so `BuildHost.TakeSignatureCheck` passes it on. The terminal inherits the variable too.
 - `Precompile.targets` uses item lists of the Android SDK that are not public. It fails the build when they are empty.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look. It writes a line to the log
   when it knows too few of them.
@@ -96,8 +97,6 @@ start, an unpacking that is stopped half way, an update that keeps the user's fi
 programs that are built and run. Nothing has been tried on a real tablet, and no package has been published.
 
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
-- **Signatures.** Repair the check instead of turning it off: give NuGet the root certificates of the SDK's `trustedroots`, and build the chain of an
-  expired certificate for a time at which it was valid. NuGet's `X509TrustStore` has internal setters for its chain factories.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
   folder of the link's target for the file's own.
 - **Free storage at an update.** The old files are deleted before the free storage is checked. When it is too little even then, the IDE does not start

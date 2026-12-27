@@ -37,6 +37,7 @@ public static class Starter
 		Environment.SetEnvironmentVariable("OD_DESIGN_SOCKET", DesignHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_PROGRAM_SOCKET", ProgramHost.SocketPath(files));
 		IdeStart.Prepare(ide, launcher);
+		PackageSignatures.Prepare(files);
 		// Android gives no path to a folder outside the application, and of a solution only its file.
 		var otherFiles = new FileDialogs.Outside(
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
