@@ -18,8 +18,6 @@
     <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
     <!-- The IDE's files need parts of the libraries that no compiler can see here. -->
     <AndroidLinkMode>None</AndroidLinkMode>
-    <!-- Keeps OpenAvalon.Sdk from setting RunAOTCompilation, which the Android SDK refuses for CoreCLR (XA1044). -->
-    <AotAssemblies>false</AotAssemblies>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;DesignHost/**;Native/**;Tests/**</DefaultItemExcludes>
