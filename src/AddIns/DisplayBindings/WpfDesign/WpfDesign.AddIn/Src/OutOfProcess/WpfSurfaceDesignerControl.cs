@@ -16,6 +16,7 @@ using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Surface;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.WpfDesign.SurfaceHost;
 using LeXtudio.DevFlow.Agent.Core;
@@ -399,6 +400,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			AllowDrop = true;
 			DragOver += OnDragOver;
 			Drop += OnDrop;
+			ChosenTool = () => state?.Accepted == true ? SharedToolbox.Instance.SelectedItem?.Payload as DesignerToolboxItemInfo : null;
+			ToolPlaced += (_, placed) => CommitDrop((DesignerToolboxItemInfo)placed.Tool, placed.Press, placed.Area);
 		}
 
 		public DesignerSessionState? State => state;
@@ -2523,21 +2526,52 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			e.Handled = true;
 			var design = ToDesignPoint(e.GetPosition(this));
-			CommitDrop(item, design.X, design.Y);
+			CommitDrop(item, new Point(design.X, design.Y), new Rect());
 			// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
 			Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
 		}
 
 		/// <summary>Drops onto whatever element is under the pointer, falling back through its
 		/// ancestors to the document root - the child decides whether each candidate accepts the
-		/// new child (PlacementOperation), so no container knowledge is duplicated here.</summary>
-		void CommitDrop(DesignerToolboxItemInfo item, double designX, double designY)
-			=> Report(EditAsync(version => AddAtPointAsync(version, item, designX, designY), movesElements: true, select: SelectCreated));
+		/// new child (PlacementOperation), so no container knowledge is duplicated here. An area with a size is what the user
+		/// has drawn for the element.</summary>
+		void CommitDrop(DesignerToolboxItemInfo item, Point press, Rect area)
+			=> Report(EditAsync(version => AddAtPointAsync(version, item, press, area), movesElements: true, select: SelectCreated));
 
-		async Task<DesignerSessionState?> AddAtPointAsync(long version, DesignerToolboxItemInfo item, double designX, double designY)
+		/// <summary>Adds an element that was double-clicked in the Toolbox to the selected panel or the nearest one around the selection,
+		/// or else to the first one of the document, beside the corner and not exactly over another element.</summary>
+		internal void AddItem(DesignerToolboxItemInfo item)
 		{
-			if (item.TypeName == WindowsFormsHost && UsesWindowsForms?.Invoke() == false)
-				return Refused(ResourceService.GetString("WpfDesign.Status.NeedsWindowsForms"));
+			if (state?.Accepted != true)
+				return;
+			Report(EditAsync(async version => {
+				if (IsRefused(item) is { } refused)
+					return refused;
+				if (OutlineRoot is not { } root)
+					return null;
+				var panel = SelectedNode;
+				while (panel is { HasContentCollection: false })
+					panel = FindParent(root, panel);
+				panel ??= FindNode(root, node => node.HasContentCollection) ?? root;
+				var offset = 8;
+				while (panel.Children.Any(child => Math.Abs(child.X - panel.X - offset) < 1 && Math.Abs(child.Y - panel.Y - offset) < 1))
+					offset += 8;
+				return await WithSampleDataAsync(version, await client.AddElementAsync(version, panel.Id, item, "", offset, offset, null, default));
+			}, movesElements: true, select: SelectCreated));
+			// The next key, such as Ctrl+Z, belongs to the design, not to the Toolbox.
+			Dispatcher.BeginInvoke(new Action(() => Focus()), System.Windows.Threading.DispatcherPriority.Input);
+		}
+
+		DesignerSessionState? IsRefused(DesignerToolboxItemInfo item)
+			=> item.TypeName == WindowsFormsHost && UsesWindowsForms?.Invoke() == false ? Refused(ResourceService.GetString("WpfDesign.Status.NeedsWindowsForms")) : null;
+
+		async Task<DesignerSessionState?> AddAtPointAsync(long version, DesignerToolboxItemInfo item, Point press, Rect area)
+		{
+			if (IsRefused(item) is { } refused)
+				return refused;
+			var (designX, designY) = (press.X, press.Y);
+			var isDrawn = area.Width > 0 && area.Height > 0;
+			var corner = isDrawn ? area.TopLeft : press;
 			var hit = controller.FindNodeAtDesignPoint(designX, designY);
 			var initialParentId = String.IsNullOrEmpty(hit?.Path) ? OutlineRoot?.Id ?? "" : hit.Path;
 			// The visual hit is commonly a leaf (TextBlock inside a Button), not the panel the user
@@ -2571,8 +2605,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					var index = panel.Children.FindIndex(child => position < (horizontal ? child.X + child.Width / 2 : child.Y + child.Height / 2));
 					target = new DesignerDropTarget { Index = index < 0 ? panel.Children.Count : index };
 				}
+				if (isDrawn)
+					(target ??= new DesignerDropTarget()).Size = new[] { area.Width, area.Height };
 				result = await WithSampleDataAsync(version, await client.AddElementAsync(version, parentId, item, "",
-					designX - (parent?.X ?? 0), designY - (parent?.Y ?? 0), target, default)); // Relative to the parent, as for Paste.
+					corner.X - (parent?.X ?? 0), corner.Y - (parent?.Y ?? 0), target, default)); // Relative to the parent, as for Paste.
 				EnsureOpen();
 				if (result.Accepted)
 					break;

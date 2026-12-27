@@ -223,6 +223,10 @@ design object. Focus only decides where a Toolbox drop is delivered. See
 two sibling sections; `od.wpf-designer.switch-to-source` / `activate-design` are therefore pane
 targeting, not tab navigation.
 
+A control chosen in the Toolbox can also be clicked or drawn on the canvas, or double-clicked in the Toolbox (2026-12-27); see
+[`winforms-designer.md`](winforms-designer.md) "Placing a chosen control". A double click adds it to the selected panel or the
+nearest one around the selection. The host converts both corners of a drawn rectangle, because the container can be scaled.
+
 ## Portable Drag-and-Drop Findings (2026-08-12)
 
 Real WPF's drag source blocks inside a Win32 OLE modal loop. `PortablePresentationSource` has no

@@ -123,6 +123,22 @@ public sealed class ToolboxDropTests
 	}
 
 	[Theory]
+	// A TextBlock has no size of its own when it is only dropped.
+	[InlineData("Canvas", "Button", "", "140", "52")]
+	[InlineData("Grid", "TextBlock", "", "140", "52")]
+	[InlineData("Canvas", "Button", "<Canvas.LayoutTransform><ScaleTransform ScaleX=\"2\" ScaleY=\"2\" /></Canvas.LayoutTransform>", "70", "26")]
+	public async Task ADrawnElement_HasTheSizeOfTheRectangle(string container, string type, string content, string width, string height)
+	{
+		var text = await After(WpfSurfaceHostRpcTests.Snapshot(1, $"<Grid {Names} Width=\"800\" Height=\"400\"><{container} x:Name=\"box\" Width=\"300\" Height=\"150\">{content}</{container}></Grid>"),
+			(client, opened, token) => client.AddElementAsync(1, Id(opened, "box"), Item(type), "", 12, 34, new DesignerDropTarget { Size = [140, 52] }, token));
+		var drawn = Regex.Match(text, $"<{type}[^>]*>").Value;
+		Assert.Contains($" Width=\"{width}\"", drawn, StringComparison.Ordinal);
+		Assert.Contains($" Height=\"{height}\"", drawn, StringComparison.Ordinal);
+		if (container == "Canvas")
+			Assert.Contains(content.Length > 0 ? "Canvas.Left=\"6\"" : "Canvas.Left=\"12\"", drawn, StringComparison.Ordinal);
+	}
+
+	[Theory]
 	// Stretched, and in the second column: the Grid is there now, and the button still fills it.
 	[InlineData("<Button x:Name=\"b\" Grid.Column=\"1\" />", "<Grid Grid.Column=\"1\">", "<Button x:Name=\"b\" />")]
 	[InlineData("<Button x:Name=\"b\" Margin=\"5\" HorizontalAlignment=\"Left\" Width=\"30\" />", "<Grid HorizontalAlignment=\"Left\" Margin=\"5,5,5,5\">", "<Button x:Name=\"b\" Width=\"30\" />")]

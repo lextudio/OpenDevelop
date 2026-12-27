@@ -75,6 +75,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
 			SD.BuildService.BuildFinished += OnProjectChanged;
 			SD.BuildService.BuildFinished += OnBuildFinished;
+			SharedToolbox.Instance.ItemInvoked += OnToolboxItemInvoked;
 			typedSource = new TypedSource(ShowTypedSourceAsync);
 			savedText = new SavedText(file, this);
 		}
@@ -685,6 +686,15 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return File.Exists(dll) ? dll : path;
 		}
 
+		/// <summary>A double click or Enter in the Toolbox, which all documents share.</summary>
+		void OnToolboxItemInvoked(object? sender, SharedToolboxItem item)
+		{
+			if (!IsActiveViewContent || surfaceControl == null || item.Payload is not DesignerToolboxItemInfo info)
+				return;
+			SharedToolbox.Instance.ResetSelection();
+			surfaceControl.AddItem(info);
+		}
+
 		void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
 		{
 			if (IsDisposed || !IsActiveViewContent || surfaceControl == null || UserContent != surfaceControl)
@@ -1288,6 +1298,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			projectReloaded.Dispose();
 			SD.BuildService.BuildFinished -= OnProjectChanged;
 			SD.BuildService.BuildFinished -= OnBuildFinished;
+			SharedToolbox.Instance.ItemInvoked -= OnToolboxItemInvoked;
 			outline.SelectionCommitted -= OnOutlineSelectionCommitted;
 			typedSource.Dispose();
 			savedText.Dispose();

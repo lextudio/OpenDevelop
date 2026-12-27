@@ -2497,6 +2497,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						&& created.Properties["Content"].ValueOnInstance == null)
 						created.Properties["Content"].SetValue(type.Name);
 					var (size, writeWidth, writeHeight) = NewElementSize(created);
+					// Both corners are converted: the container can be scaled.
+					if (dropTarget?.Size is [> 0 and var drawnWidth, > 0 and var drawnHeight]
+						&& new Rect(position, WholeNumbers(OffsetInContainer(parent, x + drawnWidth, y + drawnHeight))) is { Width: > 0, Height: > 0 } drawn)
+						(position, size, writeWidth, writeHeight) = (drawn.TopLeft, drawn.Size, true, true);
 					var operation = PlacementOperation.TryStartInsertNewComponents(
 						parent, new[] { created }, new[] { new Rect(position, size) }, PlacementType.AddItem);
 					if (operation == null)
