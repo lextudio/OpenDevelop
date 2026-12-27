@@ -1438,31 +1438,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			}
 		}
 
-		/// <summary>The tray entry's icon: the same real per-type WinForms toolbox icon the Toolbox
-		/// pad uses, read out of the installed Microsoft WinForms assembly (this process's own
-		/// System.Windows.Forms is the portable fork, which embeds no icon resources).</summary>
-		static ImageSource TrayIconSource(string typeName)
-		{
-			try {
-				var bitmap = ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider.GetIcon(typeName);
-				if (bitmap == null) return null;
-				using var stream = new MemoryStream();
-				bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
-				stream.Position = 0;
-				var image = new BitmapImage();
-				image.BeginInit();
-				image.CacheOption = BitmapCacheOption.OnLoad;
-				image.StreamSource = stream;
-				image.EndInit();
-				image.Freeze();
-				return image;
-			} catch (Exception exception) {
-				AddInLog.Log.Warn(
-					"RemoteFormsDesignerControl.TrayIconSource(" + typeName + "): " + exception.Message);
-				return null;
-			}
-		}
-
+		/// <summary>The tray entry's icon: the same as in the Toolbox pad.</summary>
+		static ImageSource TrayIconSource(string typeName) => ICSharpCode.SharpDevelop.Gui.WinFormsToolboxIconProvider.GetImageSource(typeName);
 
 		public void SetTabOrderMode(bool value) => controller.SetTabOrderMode(value);
 

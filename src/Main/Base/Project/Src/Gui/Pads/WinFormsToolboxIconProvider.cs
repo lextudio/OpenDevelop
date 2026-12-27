@@ -49,6 +49,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace ICSharpCode.SharpDevelop.Gui
 {
@@ -61,11 +63,13 @@ namespace ICSharpCode.SharpDevelop.Gui
 		static Dictionary<string, byte[]> resources;
 		static bool resourcesLoaded;
 		static readonly Dictionary<string, Bitmap> iconCache = new Dictionary<string, Bitmap>(StringComparer.Ordinal);
+		static readonly Dictionary<string, System.Windows.Media.ImageSource> imageCache = new(StringComparer.Ordinal);
 
 		/// <summary>The real Toolbox icon for <paramref name="typeFullName"/> (e.g.
 		/// "System.Windows.Forms.Button"), or null when neither the loaded LibreWinForms assembly
 		/// nor an installed Microsoft WinForms assembly carries a resource for that type, or the payload cannot be decoded - in
 		/// which case the caller keeps its own placeholder/fallback behavior.</summary>
+		/// <remarks>The IDE itself uses <see cref="GetImageSource"/>, which needs no System.Drawing.</remarks>
 		public static Bitmap GetIcon(string typeFullName)
 		{
 			if (String.IsNullOrEmpty(typeFullName))
@@ -76,21 +80,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 				using var gpuScope = SystemDrawingGpuScope.Enter();
 				Bitmap bitmap = null;
 				try {
-					// The LibreWinForms build loaded in this process embeds the same toolbox icons
-					// (Resources/System/Windows/Forms/*.ico, named after the type). Reading them
-					// from there needs no Microsoft WinForms install, so it also works on macOS.
-					bitmap = LoadLoadedWinFormsIcon(typeFullName);
-					var map = bitmap == null ? LoadResources() : null;
-					// Modern .NET names the resource after the type with no suffix; the .NET
-					// Framework assemblies use the legacy "<TypeFullName>.bmp" spelling.
-					if (map != null
-						&& (map.TryGetValue(typeFullName, out var payload) || map.TryGetValue(typeFullName + ".bmp", out payload))
-						&& payload.Length > 0) {
+					if (FindPayload(typeFullName) is { } payload)
 						bitmap = Decode(payload);
-					}
-					// Fall back to the icons shipped with OpenDevelop for the components whose
-					// icons modern .NET no longer carries anywhere (see this file's header).
-					bitmap ??= LoadShippedIcon(typeFullName);
 				} catch (Exception exception) {
 					ICSharpCode.Core.LoggingService.Warn("WinFormsToolboxIconProvider.GetIcon(" + typeFullName + "): " + exception.Message);
 					bitmap = null;
@@ -100,50 +91,117 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 		}
 
-		/// <summary>The toolbox icon as a frozen WPF ImageSource (for the Toolbox pad and the
-		/// Document Outline), or null when <see cref="GetIcon"/> has none.</summary>
+		/// <summary>The toolbox icon as a frozen WPF ImageSource of 16x16 pixels (for the Toolbox pad and the
+		/// Document Outline), or null when there is none.</summary>
+		/// <remarks>Without System.Drawing: its first scaled bitmap makes a GPU device, for which the first form
+		/// that was opened had to wait.</remarks>
 		public static System.Windows.Media.ImageSource GetImageSource(string typeFullName)
 		{
-			try {
-				using var gpuScope = SystemDrawingGpuScope.Enter();
-				// NOT disposed: GetIcon caches its bitmaps for the process lifetime.
-				var bitmap = GetIcon(typeFullName);
-				if (bitmap == null)
-					return null;
-				lock (gate) {
-					using var stream = new MemoryStream();
-					bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
-					stream.Position = 0;
-					var image = new System.Windows.Media.Imaging.BitmapImage();
-					image.BeginInit();
-					image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-					image.StreamSource = stream;
-					image.EndInit();
-					image.Freeze();
-					return image;
-				}
-			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn("WinFormsToolboxIconProvider.GetImageSource(" + typeFullName + "): " + exception.Message);
+			if (String.IsNullOrEmpty(typeFullName))
 				return null;
+			lock (gate) {
+				if (imageCache.TryGetValue(typeFullName, out var cached))
+					return cached;
+				System.Windows.Media.ImageSource image = null;
+				try {
+					if (FindPayload(typeFullName) is { } payload)
+						image = DecodeImage(payload);
+				} catch (Exception exception) {
+					ICSharpCode.Core.LoggingService.Warn("WinFormsToolboxIconProvider.GetImageSource(" + typeFullName + "): " + exception.Message);
+				}
+				return imageCache[typeFullName] = image;
 			}
+		}
+
+		static BitmapSource DecodeImage(byte[] payload)
+		{
+			if (ReadIconPixels(payload) is not var (width, height, pixels)) {
+				using var stream = new MemoryStream(payload);
+				var frame = new FormatConvertedBitmap(BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0], PixelFormats.Bgra32, null, 0);
+				(width, height) = (frame.PixelWidth, frame.PixelHeight);
+				pixels = new byte[width * height * 4];
+				frame.CopyPixels(pixels, width * 4, 0);
+				if (!IsIcon(payload)) {
+					// The colour of the bottom left pixel is transparent, as for Bitmap.MakeTransparent.
+					var corner = BitConverter.ToInt32(pixels, (height - 1) * width * 4);
+					for (var i = 0; i < pixels.Length; i += 4)
+						if (BitConverter.ToInt32(pixels, i) == corner)
+							Array.Clear(pixels, i, 4);
+				}
+			}
+			// The resolution that makes it 16 units wide, whatever its size.
+			var image = BitmapSource.Create(width, height, 96d * width / 16, 96d * height / 16, PixelFormats.Bgra32, null, pixels, width * 4);
+			image.Freeze();
+			return image;
+		}
+
+		/// <summary>The pixels (BGRA) of the picture of an ICO file that fits a row of the Toolbox: the smallest with 16 pixels or more.
+		/// All icons of Windows Forms have 32 bits for a pixel, not compressed; null for any other file.</summary>
+		static (int Width, int Height, byte[] Pixels)? ReadIconPixels(byte[] file)
+		{
+			const int header = 6, entry = 16;
+			if (!IsIcon(file))
+				return null;
+			// A size of 256 is written as 0.
+			int Width(int at) => file[at] == 0 ? 256 : file[at];
+			var best = Enumerable.Range(0, BitConverter.ToUInt16(file, 4)).Select(index => header + index * entry)
+				.Where(at => BitConverter.ToUInt16(file, at + 6) == 32).OrderBy(at => Width(at) < 16 ? 1000 - Width(at) : Width(at)).FirstOrDefault();
+			if (best == 0)
+				return null;
+			var picture = BitConverter.ToInt32(file, best + 12);
+			// BITMAPINFOHEADER: its size, the width, twice the height (the mask counts), 1 plane, 32 bits, no compression.
+			var headerSize = BitConverter.ToInt32(file, picture);
+			if (headerSize != 40 || BitConverter.ToUInt16(file, picture + 14) != 32 || BitConverter.ToInt32(file, picture + 16) != 0)
+				return null;
+			var (width, height) = (BitConverter.ToInt32(file, picture + 4), BitConverter.ToInt32(file, picture + 8) / 2);
+			var pixels = new byte[width * height * 4];
+			// The last line comes first.
+			for (var y = 0; y < height; y++)
+				Array.Copy(file, picture + headerSize + (height - 1 - y) * width * 4, pixels, y * width * 4, width * 4);
+			return (width, height, pixels);
+		}
+
+		/// <summary>The bytes of an icon, an ICO or a BMP file; null without one.</summary>
+		static byte[] FindPayload(string typeFullName)
+		{
+			// The LibreWinForms build loaded in this process embeds the same toolbox icons
+			// (Resources/System/Windows/Forms/*.ico, named after the type). Reading them
+			// from there needs no Microsoft WinForms install, so it also works on macOS.
+			if (LoadLoadedWinFormsIcon(typeFullName) is { } loaded)
+				return loaded;
+			// Modern .NET names the resource after the type with no suffix; the .NET
+			// Framework assemblies use the legacy "<TypeFullName>.bmp" spelling.
+			if (LoadResources() is { } map
+				&& (map.TryGetValue(typeFullName, out var payload) || map.TryGetValue(typeFullName + ".bmp", out payload))
+				&& payload.Length > 0)
+				return payload;
+			// Fall back to the icons shipped with OpenDevelop for the components whose
+			// icons modern .NET no longer carries anywhere (see this file's header).
+			return ReadResource(typeof(WinFormsToolboxIconProvider).Assembly, typeFullName + ".bmp");
+		}
+
+		static byte[] ReadResource(System.Reflection.Assembly assembly, string name)
+		{
+			using var stream = assembly.GetManifestResourceStream(name);
+			if (stream == null)
+				return null;
+			using var buffer = new MemoryStream();
+			stream.CopyTo(buffer);
+			return buffer.Length > 0 ? buffer.ToArray() : null;
 		}
 
 		/// <summary>The icon embedded in the System.Windows.Forms assembly already loaded in this
 		/// process (the LibreWinForms build), or null when it is not loaded or has no such
 		/// resource. Never loads the assembly itself.</summary>
-		static Bitmap LoadLoadedWinFormsIcon(string typeFullName)
+		static byte[] LoadLoadedWinFormsIcon(string typeFullName)
 		{
 			var forms = AppDomain.CurrentDomain.GetAssemblies()
 				.FirstOrDefault(assembly => assembly.GetName().Name == "System.Windows.Forms");
-			if (forms == null)
-				return null;
-			using var stream = forms.GetManifestResourceStream(typeFullName);
-			if (stream == null)
-				return null;
-			using var buffer = new MemoryStream();
-			stream.CopyTo(buffer);
-			return buffer.Length > 0 ? Decode(buffer.ToArray()) : null;
+			return forms == null ? null : ReadResource(forms, typeFullName);
 		}
+
+		static bool IsIcon(byte[] payload)
+			=> payload.Length >= 4 && payload[0] == 0x00 && payload[1] == 0x00 && payload[2] == 0x01 && payload[3] == 0x00;
 
 		/// <summary>Decodes a toolbox-icon payload, normalized to the 16x16 the toolbox rows and
 		/// tray entries draw at. Both formats this provider encounters are handled by sniffing the
@@ -155,9 +213,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		static Bitmap Decode(byte[] payload)
 		{
 			using var stream = new MemoryStream(payload);
-			var isIcon = payload.Length >= 4 && payload[0] == 0x00 && payload[1] == 0x00
-				&& payload[2] == 0x01 && payload[3] == 0x00;
-			if (isIcon) {
+			if (IsIcon(payload)) {
 				using var icon = new System.Drawing.Icon(stream);
 				using var full = icon.ToBitmap();
 				return full.Width == 16 && full.Height == 16 ? new Bitmap(full) : new Bitmap(full, 16, 16);
@@ -171,26 +227,6 @@ namespace ICSharpCode.SharpDevelop.Gui
 				// still better than none.
 			}
 			return bitmap;
-		}
-
-		/// <summary>The icon shipped inside this assembly for the components modern .NET no longer
-		/// provides one for (Resources\WinFormsToolboxIcons\&lt;TypeFullName&gt;.bmp, embedded with
-		/// its file name as the resource name), or null when there is none.</summary>
-		static Bitmap LoadShippedIcon(string typeFullName)
-		{
-			try {
-				using var stream = typeof(WinFormsToolboxIconProvider).Assembly
-					.GetManifestResourceStream(typeFullName + ".bmp");
-				if (stream == null)
-					return null;
-				using var buffer = new MemoryStream();
-				stream.CopyTo(buffer);
-				return Decode(buffer.ToArray());
-			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn(
-					"WinFormsToolboxIconProvider.LoadShippedIcon(" + typeFullName + "): " + exception.Message);
-				return null;
-			}
 		}
 
 		/// <summary>Parses the whole manifest-resource table once (199 entries) into a
@@ -207,33 +243,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				return null;
 			}
 			try {
-				var map = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-				using var file = File.OpenRead(path);
-				using var pe = new PEReader(file);
-				var metadata = pe.GetMetadataReader();
-				var directory = pe.PEHeaders.CorHeader.ResourcesDirectory;
-				if (directory.Size == 0)
-					return resources = map;
-				var sectionIndex = pe.PEHeaders.GetContainingSectionIndex(directory.RelativeVirtualAddress);
-				if (sectionIndex < 0)
-					return resources = map;
-				var section = pe.PEHeaders.SectionHeaders[sectionIndex];
-				var block = pe.GetSectionData(section.VirtualAddress).GetContent();
-				var baseOffset = directory.RelativeVirtualAddress - section.VirtualAddress;
-				foreach (var handle in metadata.ManifestResources) {
-					var resource = metadata.GetManifestResource(handle);
-					// Only resources embedded in THIS file have no implementation reference.
-					if (!resource.Implementation.IsNil)
-						continue;
-					var name = metadata.GetString(resource.Name);
-					var offset = baseOffset + (int)resource.Offset;
-					if (offset < 0 || offset + 4 > block.Length)
-						continue;
-					var length = BitConverter.ToInt32(block.ToArray(), offset);
-					if (length < 0 || offset + 4 + length > block.Length)
-						continue;
-					map[name] = block.Slice(offset + 4, length).ToArray();
-				}
+				var map = ReadResources(path);
 				ICSharpCode.Core.LoggingService.Debug(
 					"WinFormsToolboxIconProvider: read " + map.Count + " manifest resources from " + path);
 				return resources = map;
@@ -241,6 +251,39 @@ namespace ICSharpCode.SharpDevelop.Gui
 				ICSharpCode.Core.LoggingService.Warn("WinFormsToolboxIconProvider.LoadResources: " + exception.Message);
 				return null;
 			}
+		}
+
+		/// <summary>The resources embedded in an assembly, which is not loaded.</summary>
+		internal static Dictionary<string, byte[]> ReadResources(string path)
+		{
+			var map = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+			using var file = File.OpenRead(path);
+			using var pe = new PEReader(file);
+			var metadata = pe.GetMetadataReader();
+			var directory = pe.PEHeaders.CorHeader.ResourcesDirectory;
+			if (directory.Size == 0)
+				return map;
+			var sectionIndex = pe.PEHeaders.GetContainingSectionIndex(directory.RelativeVirtualAddress);
+			if (sectionIndex < 0)
+				return map;
+			var section = pe.PEHeaders.SectionHeaders[sectionIndex];
+			var block = pe.GetSectionData(section.VirtualAddress).GetContent();
+			var baseOffset = directory.RelativeVirtualAddress - section.VirtualAddress;
+			foreach (var handle in metadata.ManifestResources) {
+				var resource = metadata.GetManifestResource(handle);
+				// Only resources embedded in THIS file have no implementation reference.
+				if (!resource.Implementation.IsNil)
+					continue;
+				var name = metadata.GetString(resource.Name);
+				var offset = baseOffset + (int)resource.Offset;
+				if (offset < 0 || offset + 4 > block.Length)
+					continue;
+				var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan().Slice(offset, 4));
+				if (length < 0 || offset + 4 + length > block.Length)
+					continue;
+				map[name] = block.Slice(offset + 4, length).ToArray();
+			}
+			return map;
 		}
 
 		/// <summary>Highest-versioned installed Microsoft.WindowsDesktop.App copy of

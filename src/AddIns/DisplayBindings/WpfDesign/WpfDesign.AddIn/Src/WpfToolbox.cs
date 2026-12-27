@@ -276,8 +276,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return;
 
 			winFormsControlsAdded = true;
-			// A ToolboxItem scales its icon with System.Drawing.
-			using var gpuScope = SystemDrawingGpuScope.Enter();
 			var winFormsItems = new List<SharedToolboxItem> {
 				new(WinFormsControlsCategory, "Pointer", WinFormsScope,
 					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
@@ -288,17 +286,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 				var name = typeName[(typeName.LastIndexOf('.') + 1)..];
 				if (t == null && !WinFormsPackageComponents.Contains(typeName))
 					continue;
-				System.Drawing.Design.ToolboxItem toolboxItem;
-				try {
-					// The name of the type is enough to add it to a form.
-					toolboxItem = t == null ? new System.Drawing.Design.ToolboxItem { TypeName = typeName, DisplayName = name } : new System.Drawing.Design.ToolboxItem(t);
-				} catch (Exception exception) {
-					// A type the running framework keeps only as an "unsupported" stub (the
-					// dotnet/winforms convention LibreWinForms mirrors) can resolve and still
-					// refuse to become a toolbox item. Skip it rather than losing the whole list.
-					AddInLog.Log.Debug("WpfToolbox: skipping toolbox item " + typeName + ": " + exception.Message);
-					continue;
-				}
+				// The name of the type is enough to add it to a form. Made from the type, the item would draw its icon with System.Drawing,
+				// whose first use makes a GPU device.
+				var toolboxItem = new System.Drawing.Design.ToolboxItem { TypeName = typeName, DisplayName = name };
 				toolboxService.AddToolboxItem(toolboxItem);
 				winFormsItems.Add(new SharedToolboxItem(category, name, WinFormsScope,
 					// Real per-control WinForms toolbox icon, read from the loaded LibreWinForms
