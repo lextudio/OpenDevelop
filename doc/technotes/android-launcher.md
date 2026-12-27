@@ -124,8 +124,8 @@ Checked on an Android 16 emulator without `adb root`: installation, the first
 start, an unpacking that is stopped half way, an update that keeps the user's files, too little storage, the terminal, and console and WPF
 programs that are built, run and debugged. Nothing has been tried on a real tablet, and no package has been published.
 
-- **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs a SharpDbg with the commit "Debug a program in
-  another process of an Android application" (after version 1.0.0-lextudio.52042740306.1).
+- **SharpDbg.** Evaluating an expression, and with it a stop in a WPF program for more than 5 seconds, needs SharpDbg 1.0.0-lextudio.52106026992.1 or later,
+  which is pinned; the package of the tablet has not been built with it yet.
 - **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
 - **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
   folder of the link's target for the file's own.
