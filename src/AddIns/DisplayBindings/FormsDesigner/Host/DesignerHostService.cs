@@ -4647,14 +4647,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var rows = table.GetRowHeights();
 		var columns = table.GetColumnWidths();
 		var result = new DesignerGridGuides { Accepted = true };
-		var offset = 0d;
+		// The tracks lie inside of the border; the place of the table does not.
+		var origin = ClientOrigin(table);
+		double offset = origin.Y;
 		for (var index = 0; index < rows.Length; index++) {
 			result.RowTracks.Add(new DesignerGridTrackInfo {
 				Offset = offset, Size = rows[index]
 			});
 			offset += rows[index];
 		}
-		offset = 0;
+		offset = origin.X;
 		for (var index = 0; index < columns.Length; index++) {
 			result.ColumnTracks.Add(new DesignerGridTrackInfo {
 				Offset = offset, Size = columns[index]
@@ -4989,8 +4991,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			try {
 				var origin = control.PointToScreen(Point.Empty);
 				var rootOrigin = root.PointToScreen(Point.Empty);
-				// PointToScreen measures from the root's CLIENT origin, which is the surface origin.
-				return new Point(origin.X - rootOrigin.X, origin.Y - rootOrigin.Y);
+				// PointToScreen measures from the root's CLIENT origin, which is the surface origin, and from that of the
+				// control. The place of a control is its outer edge, as in its Location and in the picture.
+				var client = ClientOrigin(control);
+				return new Point(origin.X - client.X - rootOrigin.X, origin.Y - client.Y - rootOrigin.Y);
 			} catch {
 				// Fall through to the Location walk below.
 			}
@@ -5008,12 +5012,23 @@ sealed partial class DesignerHostService : IDesignerChildService
 	}
 
 	/// <summary>Where the client area of a control, and so the place 0,0 of its children, begins, from what <see cref="SurfaceLocation"/> says:
-	/// inside of the border. On Windows that already is the client area.</summary>
-	static Point ClientOrigin(Control control)
+	/// inside of the border. The surface of the root is its client area.</summary>
 #if MICROSOFT_WINFORMS
-		=> Point.Empty;
+	static Point ClientOrigin(Control control)
+	{
+		if (!control.IsHandleCreated || (control.Site?.GetService(typeof(IDesignerHost)) as IDesignerHost)?.RootComponent == control
+			|| !GetWindowRect(control.Handle, out var window))
+			return Point.Empty;
+		var client = control.PointToScreen(Point.Empty);
+		return new Point(client.X - window.Left, client.Y - window.Top);
+	}
+
+	struct WindowRect { public int Left, Top, Right, Bottom; }
+
+	[System.Runtime.InteropServices.DllImport("user32.dll")]
+	static extern bool GetWindowRect(IntPtr window, out WindowRect rectangle);
 #else
-		=> DesignerControlPainter.ClientBounds(control).Location;
+	static Point ClientOrigin(Control control) => DesignerControlPainter.ClientBounds(control).Location;
 #endif
 
 	/// <summary>For a TabControl: each tab HEADER's own rect (TabControl.GetTabRect(i), one per

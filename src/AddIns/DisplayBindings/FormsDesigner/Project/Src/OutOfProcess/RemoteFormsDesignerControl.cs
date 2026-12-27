@@ -322,7 +322,13 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(selectedPart);
 			adorners.Children.Add(dropArea);
 			smartTagChevron = CreateSmartTagGlyph();
-			smartTagChevron.MouseLeftButtonDown += (sender, args) => {
+			// On the release, as for the item menu: see OnAdornerPreviewMouseLeftButtonUp.
+			var tagPressed = false;
+			smartTagChevron.MouseLeftButtonDown += (sender, args) => args.Handled = tagPressed = true;
+			smartTagChevron.MouseLeave += (sender, args) => tagPressed = false;
+			smartTagChevron.MouseLeftButtonUp += (sender, args) => {
+				if (!tagPressed) return;
+				tagPressed = false;
 				args.Handled = true;
 				if (selectedComponent != null)
 					SmartTagRequested?.Invoke(this, new RemoteSmartTagRequestedEventArgs(selectedComponent.Name, smartTagChevron));
@@ -2091,9 +2097,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			renameEditor.Width = Math.Max(1, right - left);
 			renameEditor.Height = Math.Max(1, bottom - top);
 			Panel.SetZIndex(renameEditor, 302);
-			// Smart tag: anchored at the selection's top-right corner, offset half outside the
-			// bounds - the same corner/offset VS's own smart-tag glyph uses.
-			Canvas.SetLeft(smartTagChevron, right - smartTagChevron.Width / 2);
+			// Smart tag: at the selection's top-right corner, half above it, and clear of the resize
+			// handle there, which it would cover.
+			Canvas.SetLeft(smartTagChevron, right + 8);
 			Canvas.SetTop(smartTagChevron, top - smartTagChevron.Height / 2);
 			Panel.SetZIndex(smartTagChevron, 101);
 			// ToolStrip insert chevron: past the RIGHTMOST EXISTING ITEM of the owning strip (a

@@ -70,8 +70,9 @@ public sealed class ContainerDropTests
 		Assert.True(state.Accepted, state.Error);
 		var (panel, drawn) = (state.Components.Single(item => item.Name == "panel"), state.Components.Single(item => item.Name == "drawn"));
 		Assert.Equal((25, 33), (drawn.SurfaceX - panel.SurfaceX, drawn.SurfaceY - panel.SurfaceY));
-		// On Windows the place of the panel is said without its border.
-		var width = panel.SurfaceX > 40 ? 0 : border == "Fixed3D" ? 2 : 1;
+		// The place of the panel is its outer edge.
+		Assert.Equal((40, 30), (panel.SurfaceX, panel.SurfaceY));
+		var width = border == "Fixed3D" ? 2 : 1;
 		Assert.Equal((25 - width, 33 - width), (drawn.X, drawn.Y));
 
 		// Into the form and back again.
@@ -80,6 +81,13 @@ public sealed class ContainerDropTests
 		state = await client.MoveToContainerAsync(1, ["drawn"], "panel", 0, 0, cancellationToken: timeout.Token);
 		Assert.Equal((drawn.SurfaceX, drawn.SurfaceY), At(state));
 		Assert.Equal((drawn.X, drawn.Y), (state.Components.Single(item => item.Name == "drawn").X, state.Components.Single(item => item.Name == "drawn").Y));
+		// A container with a border also keeps its place when it goes into another one.
+		await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = Forms + "Panel" }, "inner", 60, 50, cancellationToken: timeout.Token);
+		Assert.True((await client.SetPropertyAsync(1, "inner", "BorderStyle", border, timeout.Token)).Accepted);
+		state = await client.MoveToContainerAsync(1, ["inner"], "panel", 0, 0, cancellationToken: timeout.Token);
+		var inner = state.Components.Single(item => item.Name == "inner");
+		Assert.Equal((60, 50, 20 - width, 20 - width), (inner.SurfaceX, inner.SurfaceY, inner.X, inner.Y));
+
 		static (int, int) At(DesignerSessionState state) => state.Components.Single(item => item.Name == "drawn") is var item ? (item.SurfaceX, item.SurfaceY) : default;
 	}
 

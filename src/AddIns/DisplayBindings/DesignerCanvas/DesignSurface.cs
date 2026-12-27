@@ -1767,7 +1767,8 @@ public class DesignSurface : DesignerCanvas
 	/// a resize handle or frame edge that reaches past the design into the empty content area.
 	/// Presses elsewhere (the ScrollViewer's scrollbars, the rest of the empty area) must pass
 	/// through untouched, or the scrollbars would never receive the mouse-down and their thumbs
-	/// could not be dragged.
+	/// could not be dragged. What lies in <see cref="ExtensionLayer"/>, such as the small tag of a control, takes its presses itself,
+	/// also where it covers a handle.
 	/// </summary>
 	bool IsDesignInteraction(object originalSource, Point position)
 	{
@@ -1776,7 +1777,7 @@ public class DesignSurface : DesignerCanvas
 		{
 			if (ReferenceEquals(source, viewportCanvas))
 				return true;
-			if (source is System.Windows.Controls.Primitives.ScrollBar)
+			if (source is System.Windows.Controls.Primitives.ScrollBar || ReferenceEquals(source, ExtensionLayer))
 				return false;
 			if (ReferenceEquals(source, scroller))
 			{

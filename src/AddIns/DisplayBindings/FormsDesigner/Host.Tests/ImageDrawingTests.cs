@@ -443,12 +443,13 @@ public sealed class ImageDrawingTests
 		Assert.Equal(frame.Light("page", 60, 40), frame.Light("page", 0, 40));
 	}
 
-#if MICROSOFT_FORMS_DESIGNER_HOST
-	/// <summary>Windows draws these borders around the client area, from which the place of a control is measured.</summary>
+#endif
+
+	/// <summary>Windows draws these borders around the client area. They begin at the place of the control.</summary>
 	[Theory]
-	[InlineData("FixedSingle", 1)]
-	[InlineData("Fixed3D", 2)]
-	public async Task Borders_OutsideOfTheClientArea_AreDrawn(string style, int width)
+	[InlineData("FixedSingle")]
+	[InlineData("Fixed3D")]
+	public async Task Borders_OutsideOfTheClientArea_AreDrawn(string style)
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
@@ -457,9 +458,9 @@ public sealed class ImageDrawingTests
 		var frame = await OpenAsync(client, String.Concat(names.Select((name, index) => Control(name, "a" + name, 10, 10 + 40 * index, 80, 24, border)))
 			+ Control("Panel", "bare", 110, 10, 80, 24), "", timeout.Token);
 		var form = frame.Light("bare", -5, 12);
-		Assert.All(names, name => Assert.True(frame.Light("a" + name, -width, 12) < form - 40, name));
+		Assert.All(names, name => Assert.True(frame.Light("a" + name, 0, 12) < form - 40, name));
+		Assert.All(names, name => Assert.Equal((name, form), (name, frame.Light("a" + name, -1, 12))));
 	}
-#endif
 
 #if !MICROSOFT_FORMS_DESIGNER_HOST
 	/// <summary>As in the running program an empty bar is empty. The empty panels of a SplitContainer have their names, as in Visual Studio.</summary>
@@ -474,7 +475,6 @@ public sealed class ImageDrawingTests
 		Assert.All(new[] { "aMenuStrip", "aToolStrip", "aStatusStrip" }, name => Assert.Equal(0, frame.Dark(name)));
 		Assert.True(frame.Dark("split") > 40, $"{frame.Dark("split")}");
 	}
-#endif
 
 	/// <summary>The mark has a frame of 12 pixels with a dark line at its top, at the corner of the control. That of a button is covered by nothing.</summary>
 	[Fact]

@@ -83,7 +83,9 @@ public sealed class NestedPanelTests
 		Assert.DoesNotContain("\nControls.Add(loose)", text.Replace("\t", "").Replace(" ", ""), StringComparison.Ordinal);
 		Assert.Contains("loose.Location = " + create + " System.Drawing.Point(7, 60)", text, StringComparison.Ordinal);
 		Assert.Contains($"{panel}.BackColor = System.Drawing.Color.Blue{end}", text, StringComparison.Ordinal);
-		Assert.Contains($"outer_{panelName}_", text, StringComparison.Ordinal);
+		// Visual Basic names the event at the method, in the user's file.
+		if (visualBasic) Assert.DoesNotContain("AddHandler", text, StringComparison.Ordinal);
+		else Assert.Contains($"outer_{panelName}_", text, StringComparison.Ordinal);
 
 		var again = Snapshot(visualBasic);
 		again.Version = 2;

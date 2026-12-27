@@ -13,12 +13,48 @@ namespace OpenDevelop.Base.Tests;
 public sealed class DesignerCanvasToolTests
 {
 	[Fact]
+	public void A_glyph_over_a_handle_takes_its_own_press()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_glyph_over_a_handle_takes_its_own_press");
+
+	[Fact]
 	public void A_chosen_control_is_drawn_or_clicked()
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_chosen_control_is_drawn_or_clicked");
 }
 
 public sealed class DesignerCanvasToolChildTests
 {
+	[UIFact]
+	public void A_glyph_over_a_handle_takes_its_own_press()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasToolTests in a fresh process.");
+		var surface = new DesignSurface();
+		using var controller = new DesignSurfaceController(surface);
+		var root = new DesignerElementNode { Id = "form", Name = "form", Width = 300, Height = 200, IsDesignable = true, IsVisible = true };
+		root.Children.Add(new() { Id = "one", Name = "one", X = 20, Y = 30, Width = 80, Height = 25, IsDesignable = true, IsVisible = true });
+		controller.ApplySnapshot(new DesignerSessionState { Accepted = true, Version = 1, Tree = root });
+		var glyph = new System.Windows.Controls.Border { Width = 16, Height = 16 };
+		surface.ExtensionLayer.Children.Add(glyph);
+		surface.Measure(new Size(800, 600));
+		surface.Arrange(new Rect(0, 0, 800, 600));
+		surface.UpdateLayout();
+		surface.SetRender(new DesignerRenderFrame { Width = 300, Height = 200, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(new byte[300 * 200 * 4]) });
+		surface.UpdateLayout();
+		controller.RestoreSelection(["one"]);
+
+		const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+		bool IsTaken(object source, Point position) => (bool)typeof(DesignSurface).GetMethod("IsDesignInteraction", own)!.Invoke(surface, [source, position])!;
+		var content = System.Windows.Media.VisualTreeHelper.GetParent(surface.ExtensionLayer);
+		var viewport = typeof(DesignSurface).GetMethod("CurrentViewport", own)!.Invoke(surface, null)!;
+		// A place at which the canvas finds the handle of the corner.
+		Point? corner = null;
+		for (var x = 0; x < 800 && corner == null; x += 2)
+			for (var y = 40; y < 600 && corner == null; y += 2)
+				if (IsTaken(content, new Point(x, y))) corner = new Point(x, y);
+		Assert.True(corner != null, viewport.ToString());
+		Assert.False(IsTaken(glyph, corner.Value));
+	}
+
 	[UIFact]
 	public void A_chosen_control_is_drawn_or_clicked()
 	{

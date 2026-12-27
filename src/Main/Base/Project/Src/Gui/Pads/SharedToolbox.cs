@@ -146,9 +146,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				var item = (SharedToolboxItem)e.Item;
 				e.Accepted = (activeScopes == null || activeScopes.Contains(item.Scope))
 					&& IsPermitted(item)
-					&& (String.IsNullOrEmpty(filterText)
-						|| item.DisplayName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0
-						|| item.CategoryName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0);
+					&& (MatchesFilter(item) || !item.IsDraggable && Siblings(item).Any(other => IsPermitted(other) && MatchesFilter(other)));
 			};
 
 			// Disabled rather than left to the default: ItemContainerGenerator.ContainerFromItem
@@ -435,7 +433,17 @@ namespace ICSharpCode.SharpDevelop.Gui
 			return priority != 0 ? priority : left.InsertionOrder.CompareTo(right.InsertionOrder);
 		}
 
-		bool IsTyped(SharedToolboxItem item) => filterText.Length > 0 && string.Equals(item.DisplayName, filterText, StringComparison.OrdinalIgnoreCase);
+		/// <summary>The Pointer of a group stays above the control that was typed in full.</summary>
+		bool IsTyped(SharedToolboxItem item) => filterText.Length > 0
+			&& (string.Equals(item.DisplayName, filterText, StringComparison.OrdinalIgnoreCase) || !item.IsDraggable && Siblings(item).Any(IsTyped));
+
+		bool MatchesFilter(SharedToolboxItem item) => String.IsNullOrEmpty(filterText)
+			|| item.DisplayName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0
+			|| item.CategoryName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+		/// <summary>The controls in the group of a Pointer row, which is shown as long as one of them is.</summary>
+		IEnumerable<SharedToolboxItem> Siblings(SharedToolboxItem pointer)
+			=> items.Where(other => other.IsDraggable && other.Scope == pointer.Scope && other.CategoryName == pointer.CategoryName);
 
 		int CategoryPriority(string category) => activeCategoryPriorities != null
 			&& activeCategoryPriorities.TryGetValue(category, out var priority) ? priority : int.MaxValue;
@@ -446,7 +454,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		void SelectFirstInActiveScope()
 		{
 			var first = items.FirstOrDefault(item => activeScopes.Contains(item.Scope));
-			toolbox.SelectedItem = first;
+			// A ListBox ignores a row that the filter hides, and the control chosen before would stay chosen.
+			toolbox.SelectedItem = first == null || itemsView.View.Contains(first) ? first : VisibleItems.FirstOrDefault(item => !item.IsDraggable);
 		}
 
 		/// <summary>Resets the selection back to whichever scope's first ("Pointer") row is

@@ -38,6 +38,42 @@ public sealed class SharedToolboxTests : IClassFixture<SharedToolboxThreadFixtur
 		});
 	}
 
+	/// <summary>The control that a double click has added must not stay chosen, or the next click on the design adds another one.</summary>
+	[Fact]
+	public void ThePointer_IsShownAndChosenInAFilteredList()
+	{
+		toolboxThread.Invoke(() => {
+		var toolbox = SharedToolbox.Instance;
+		const string scope = "base-test-filtered-pointer";
+		var button = new SharedToolboxItem("Common", "Button", scope, payload: "Button");
+		var panel = new SharedToolboxItem("Containers", "Panel", scope, payload: "Panel");
+		toolbox.AddItems(new[] {
+			new SharedToolboxItem("Common", "Pointer", scope), button, new SharedToolboxItem("Common", "RadioButton", scope, payload: "RadioButton"),
+			new SharedToolboxItem("Containers", "Pointer", scope), new SharedToolboxItem("Containers", "FlowLayoutPanel", scope, payload: "Flow"), panel
+		});
+		toolbox.SetActiveScopes(owner: new object(), selectFirst: true, scopes: new[] { scope });
+		string[] Shown() => toolbox.VisibleItems.Select(item => item.CategoryName + " " + item.DisplayName).ToArray();
+		try {
+			foreach (var (text, item, rows) in new[] {
+				("panel", panel, new[] { "Containers Pointer", "Containers Panel", "Containers FlowLayoutPanel" }),
+				("butt", button, new[] { "Common Pointer", "Common Button", "Common RadioButton" })
+			}) {
+				toolbox.Filter(text);
+				Assert.Equal(rows, Shown());
+				toolbox.Select(item);
+				Assert.Same(item, toolbox.SelectedItem);
+				toolbox.ResetSelection();
+				Assert.Equal((rows[0], false), (toolbox.SelectedItem.CategoryName + " " + toolbox.SelectedItem.DisplayName, toolbox.SelectedItem.IsDraggable));
+			}
+			toolbox.Filter("nothing");
+			Assert.Empty(Shown());
+		} finally {
+			toolbox.Filter("");
+		}
+		Assert.Equal(6, Shown().Length);
+		});
+	}
+
 	[Fact]
 	public void ANameTypedInFull_ComesFirst()
 	{
