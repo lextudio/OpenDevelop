@@ -141,6 +141,26 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			int length = this.TextArea.Caret.Offset - this.StartOffset;
 			if (length >= 0 && this.StartOffset + length <= this.TextArea.Document.TextLength)
 				this.TypedText = this.TextArea.Document.GetText(this.StartOffset, length);
+			UpdateEmptyList();
+		}
+
+		FrameworkElement filterBar;
+
+		/// <summary>The description last given to the tool tip, which the base class keeps to itself.</summary>
+		internal FrameworkElement ShownDescription { get; set; }
+
+		/// <summary>
+		/// A list without entries has nothing to describe, and buttons only while they can bring entries back. The base class has
+		/// filtered the list by now: it follows the caret too, and began earlier.
+		/// </summary>
+		void UpdateEmptyList()
+		{
+			bool isEmpty = !this.CompletionList.ListBox.HasItems;
+			if (isEmpty && ShownDescription?.Parent is ToolTip toolTip)
+				toolTip.IsOpen = false;
+			if (filterBar != null)
+				filterBar.Visibility = !isEmpty || allRows.Any(row => row.Name != null && CompletionMatch.Find(row.Name, this.TypedText).Count > 0)
+					? Visibility.Visible : Visibility.Collapsed;
 		}
 
 		CodeCompletionDataAdapter[] allRows;
@@ -159,6 +179,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (kinds.Count < 2 && !canImport)
 				return;
 			var bar = new WrapPanel();
+			filterBar = bar;
 			if (kinds.Count > 1) {
 				foreach (string kind in LanguageServiceCompletionImages.KindGroups.Where(kinds.Contains)) {
 					var image = new Image { Source = LanguageServiceCompletionImages.GetImage(kind, null), Width = 16, Height = 16 };
@@ -215,6 +236,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// The list filters what it shows already as long as the word only grows: another word makes it begin anew.
 			this.CompletionList.SelectItem("\n");
 			this.CompletionList.SelectItem(this.TypedText);
+			UpdateEmptyList();
 		}
 
 		const double NarrowestWindow = 250, WidestWindow = 600;
@@ -422,13 +444,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				object description = (fancyCompletionItem != null) ? fancyCompletionItem.Description : item.Description;
 				if (description is string text)
 					description = text.Length > 0 ? new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 500 } : null;
-				return description is UIElement element ? InThemeColors(element) : description;
+				if (description is UIElement element)
+					description = window.ShownDescription = InThemeColors(element);
+				return description;
 			}
 		}
 
 		/// <summary>The window's tool tip takes the colors of the system; the description needs those of the theme, as the editor's
 		/// own tool tips have, because the colors of the code are made for them.</summary>
-		static UIElement InThemeColors(UIElement description)
+		static FrameworkElement InThemeColors(UIElement description)
 		{
 			// An item that keeps its description, as a snippet does, gets the frame it is in already.
 			if ((description as FrameworkElement)?.Parent is Border earlier)
