@@ -12,8 +12,8 @@ namespace ICSharpCode.GitHubAddIn;
 /// <summary>The sign-in of a desktop: the user enters a code at GitHub, in the browser.</summary>
 sealed class DeviceSignIn : IGitHubSignIn
 {
-	/// <summary>Of the GitHub App "OpenDevelop Web". Not a secret.</summary>
-	const string ClientId = "Iv23li5UBBOAbkRt4m2r";
+	/// <summary>Of the GitHub App "OpenDevelop Desktop", which only reads: Git signs in by itself to push. Not a secret.</summary>
+	const string ClientId = "Iv23li6ipkEQTr3QhlMd";
 
 	readonly DeviceFlow flow;
 	readonly TokenKeeper keeper;

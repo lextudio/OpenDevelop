@@ -2,6 +2,8 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using ICSharpCode.Core;
@@ -64,7 +66,7 @@ public sealed class SystemSecretStore : ISecretStore
 	/// <summary>The secret goes through a pipe: the arguments of a program can be read by others.</summary>
 	static (int ExitCode, string Output) RunSecretTool(string? input, params string[] arguments)
 	{
-		using var process = Process.Start(new ProcessStartInfo("secret-tool", arguments) {
+		using var process = Process.Start(new ProcessStartInfo(FindSecretTool() ?? throw new InvalidOperationException("secret-tool is not installed."), arguments) {
 			UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
 		}) ?? throw new InvalidOperationException("secret-tool did not start.");
 		process.ErrorDataReceived += (_, _) => { };
@@ -76,6 +78,13 @@ public sealed class SystemSecretStore : ISecretStore
 		process.WaitForExit();
 		return (process.ExitCode, output);
 	}
+
+	/// <summary>
+	/// By its full path: .NET looks for a bare name in the current folder before the PATH, and that can be a repository that the user does
+	/// not trust. So a relative folder of the PATH does not count either.
+	/// </summary>
+	static string? FindSecretTool() => (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
+		.Where(Path.IsPathFullyQualified).Select(folder => Path.Combine(folder, "secret-tool")).FirstOrDefault(File.Exists);
 
 	static class CredentialManager
 	{

@@ -28,8 +28,8 @@ public interface IGitHubSignIn
 	/// <summary>Whether the host gives the token to its Git itself. Otherwise the add-in does, when it clones.</summary>
 	bool ServesGit => false;
 
-	/// <summary>The page at GitHub where the user chooses the repositories that OpenDevelop may change. Asked after <see cref="GetTokenAsync"/>.</summary>
-	string AccessAddress => "https://github.com/apps/opendevelop-web/installations/new";
+	/// <summary>The page at GitHub where the user chooses the repositories that OpenDevelop may use. Asked after <see cref="GetTokenAsync"/>.</summary>
+	string AccessAddress => "https://github.com/apps/opendevelop-desktop/installations/new";
 
 	/// <summary>The address of GitHub's programming interface. Asked after <see cref="GetTokenAsync"/>.</summary>
 	string ApiAddress => "https://api.github.com/";
