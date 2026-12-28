@@ -342,6 +342,22 @@ public static class SampleMenus
 	};
 }
 
+// A guide the IDE shows from the manifest alone; the extension is loaded when one of its commands is.
+public static class SampleWalkthroughs
+{
+	[Contribution]
+	public static Walkthrough First { get; } = new("first", "%OpenDevelop.ExtensibilitySample.Walkthrough%", "Three ways a step is done.",
+		new WalkthroughStep("open", "Open a solution", "This step is done as soon as a solution is open.") {
+			CompletedWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+		},
+		new WalkthroughStep("run", "Run a command", "This step is done when its button has started the command.") {
+			Action = WalkthroughAction.Command<SampleCommand>("Run the sample command"),
+		},
+		new WalkthroughStep("read", "Read on", "This step has a page to open, and you can also tick it yourself.") {
+			Action = WalkthroughAction.Open("Open the guide", "https://opendevelop.net/extensibility/concepts"),
+		}) { Order = 1000 };
+}
+
 // Counts its own runs in an extension setting (Settings()), so each run reports one more than the last.
 [Contribution]
 public sealed class SampleSettingsCommand : Command
