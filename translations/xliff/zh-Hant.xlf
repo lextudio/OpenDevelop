@@ -14240,6 +14240,12 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>透過 Xcode 登入</target>
       </segment>
     </unit>
+    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="6888ced6f5e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Not signed in with Xcode</source>
+        <target>未透過 Xcode 登入</target>
+      </segment>
+    </unit>
     <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="866cb506850c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Connected</source>
@@ -14586,6 +14592,108 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       <segment state="translated">
         <source>Xcode is not signed in to an account yet.</source>
         <target>Xcode 尚未登入任何帳號。</target>
+      </segment>
+    </unit>
+    <unit id="u-1deccf4f98d4" name="Debugger.IosSigning.Xcode.Title" lx:written="a383340062b2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign In with Xcode</source>
+        <target>透過 Xcode 登入</target>
+      </segment>
+    </unit>
+    <unit id="u-86b936fbb086" name="Debugger.IosSigning.Xcode.Open.Title" lx:written="1fedd45dfa5b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the accounts in Xcode</source>
+        <target>在 Xcode 中開啟帳號頁面</target>
+      </segment>
+    </unit>
+    <unit id="u-a9385daadb14" name="Debugger.IosSigning.Xcode.Open.Description" lx:written="b76087fe2e14" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Leave this window open and follow the steps in Xcode.</source>
+        <target>讓此視窗保持開啟，並在 Xcode 中依照步驟操作。</target>
+      </segment>
+    </unit>
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="a977315c428f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 的金鑰只能在 OpenDevelop 中使用。如果也透過 Xcode 登入，兩個程式都會顯示該團隊。Apple 只允許在 Xcode 中進行這種登入。</target>
+      </segment>
+    </unit>
+    <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="6dbe47438a71" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> and wait until Xcode is open.</source>
+        <target>1. 按一下<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>，等待 Xcode 開啟。</target>
+      </segment>
+    </unit>
+    <unit id="u-7a3240734852" name="Debugger.IosSigning.Xcode.Open.Step2" lx:written="23dd77c92946" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> in the menu bar, or press <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>+Comma.</source>
+        <target>2. 在選單列中選擇「Xcode &gt; Settings」，或按 Command+逗號。</target>
+      </segment>
+    </unit>
+    <unit id="u-5090fa7cc7b4" name="Debugger.IosSigning.Xcode.Open.Step3" lx:written="f898557da08b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. Click Apple Accounts. Then click Next here.</source>
+        <target>3. 按「Apple Accounts」，然後在這裡按「下一步」。</target>
+      </segment>
+    </unit>
+    <unit id="u-ad48c1ad605f" name="Debugger.IosSigning.Xcode.SignIn.Title" lx:written="795f5ebfdb73" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign in to the Apple Account</source>
+        <target>登入 Apple Account</target>
+      </segment>
+    </unit>
+    <unit id="u-ed1bfb8d3762" name="Debugger.IosSigning.Xcode.SignIn.Description" lx:written="165e86e03096" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>You enter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> in Xcode. OpenDevelop does not see it.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">密碼</mrk>在 Xcode 中輸入，OpenDevelop 看不到。</target>
+      </segment>
+    </unit>
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="e3533f946875" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the plus sign and choose Apple Account.</source>
+        <target>1. 按加號，選擇「Apple Account」。</target>
+      </segment>
+    </unit>
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="3b1269ac8c3a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
+        <target>2. 輸入屬於 <mrk id="m2" translate="no">{0}</mrk>（團隊 <mrk id="m3" translate="no">{1}</mrk>）的帳號的電子郵件地址和<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">密碼</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="b3e6fe455442" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. When Apple sends a code to your other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>, enter it in Xcode.</source>
+        <target>3. 如果 Apple 傳送驗證碼到您的其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">裝置</mrk>，請在 Xcode 中輸入。</target>
+      </segment>
+    </unit>
+    <unit id="u-8689bb608a6c" name="Debugger.IosSigning.Xcode.SignIn.Step4" lx:written="59ef5d3e1324" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>4. Wait until the account is in the list of Xcode. Then click Next here.</source>
+        <target>4. 等待帳號出現在 Xcode 的列表中，然後在這裡按「下一步」。</target>
+      </segment>
+    </unit>
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="de39240eac57" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
+        <target>結果會自動顯示。Xcode 顯示該團隊後即可完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="c760e4b0c290" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
+        <target>正在等待 Xcode 顯示 <mrk id="m1" translate="no">{0}</mrk>（團隊 <mrk id="m2" translate="no">{1}</mrk>）…</target>
+      </segment>
+    </unit>
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="fa650b8ec4f1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
+        <target>Xcode 只顯示以下團隊：<mrk id="m1" translate="no">{0}</mrk>。如果已經登入，表示該帳號不屬於 <mrk id="m2" translate="no">{1}</mrk>。請返回並以其他帳號登入，或請團隊的帳號持有人傳送邀請。</target>
+      </segment>
+    </unit>
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="668f2f185c77" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
+        <target>Xcode 已登入 <mrk id="m1" translate="no">{0}</mrk>。現在兩個程式都會顯示該團隊。請按「完成」。</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="8a6b412975e9" its:tool="Claude Opus 5.6">

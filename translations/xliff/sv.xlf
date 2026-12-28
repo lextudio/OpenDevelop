@@ -13799,6 +13799,12 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Inloggad med Xcode</target>
       </segment>
     </unit>
+    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="a34070ddc3c0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Not signed in with Xcode</source>
+        <target>Inte inloggad med Xcode</target>
+      </segment>
+    </unit>
     <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="5c5a9aca0e0b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Connected</source>
@@ -14145,6 +14151,108 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
       <segment state="translated">
         <source>Xcode is not signed in to an account yet.</source>
         <target>Xcode är inte inloggat på något konto än.</target>
+      </segment>
+    </unit>
+    <unit id="u-1deccf4f98d4" name="Debugger.IosSigning.Xcode.Title" lx:written="eb0e8a9e0feb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign In with Xcode</source>
+        <target>Logga in med Xcode</target>
+      </segment>
+    </unit>
+    <unit id="u-86b936fbb086" name="Debugger.IosSigning.Xcode.Open.Title" lx:written="1f8778c7cf9d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the accounts in Xcode</source>
+        <target>Öppna kontona i Xcode</target>
+      </segment>
+    </unit>
+    <unit id="u-a9385daadb14" name="Debugger.IosSigning.Xcode.Open.Description" lx:written="d3fbdeb892f2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Leave this window open and follow the steps in Xcode.</source>
+        <target>Låt det här fönstret vara öppet och följ stegen i Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="578e711cb8ca" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
+        <target>Nyckeln för <mrk id="m1" translate="no">{0}</mrk> fungerar bara i OpenDevelop. Om du även loggar in med Xcode visar båda programmen teamet. Apple tillåter bara den här inloggningen i Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="c267e9ed21d9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> and wait until Xcode is open.</source>
+        <target>1. Klicka på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en och vänta tills Xcode är öppet.</target>
+      </segment>
+    </unit>
+    <unit id="u-7a3240734852" name="Debugger.IosSigning.Xcode.Open.Step2" lx:written="b9e7f09ce3d1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> in the menu bar, or press <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>+Comma.</source>
+        <target>2. Välj "Xcode &gt; Settings" i menyraden eller tryck på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">Kommando</mrk>+komma.</target>
+      </segment>
+    </unit>
+    <unit id="u-5090fa7cc7b4" name="Debugger.IosSigning.Xcode.Open.Step3" lx:written="583bfa1fd9ab" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. Click Apple Accounts. Then click Next here.</source>
+        <target>3. Klicka på "Apple Accounts". Klicka sedan på "Nästa" här.</target>
+      </segment>
+    </unit>
+    <unit id="u-ad48c1ad605f" name="Debugger.IosSigning.Xcode.SignIn.Title" lx:written="3531a0244703" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign in to the Apple Account</source>
+        <target>Logga in på Apple Account</target>
+      </segment>
+    </unit>
+    <unit id="u-ed1bfb8d3762" name="Debugger.IosSigning.Xcode.SignIn.Description" lx:written="8483001c8952" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>You enter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> in Xcode. OpenDevelop does not see it.</source>
+        <target>Du anger <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">lösenord</mrk>et i Xcode. OpenDevelop ser det inte.</target>
+      </segment>
+    </unit>
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="83ee726c4de4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the plus sign and choose Apple Account.</source>
+        <target>1. Klicka på plustecknet och välj "Apple Account".</target>
+      </segment>
+    </unit>
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="402dd62e4152" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
+        <target>2. Ange e-postadressen och <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">lösenord</mrk>et för ett konto som tillhör <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</target>
+      </segment>
+    </unit>
+    <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="2cb42078e4cd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. When Apple sends a code to your other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>, enter it in Xcode.</source>
+        <target>3. När Apple skickar en kod till dina andra <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">enhet</mrk>er anger du den i Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-8689bb608a6c" name="Debugger.IosSigning.Xcode.SignIn.Step4" lx:written="c9832d956ad3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>4. Wait until the account is in the list of Xcode. Then click Next here.</source>
+        <target>4. Vänta tills kontot finns i listan i Xcode. Klicka sedan på "Nästa" här.</target>
+      </segment>
+    </unit>
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="07f501fe2d2a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
+        <target>Resultatet visas av sig självt. Du kan slutföra när Xcode visar teamet.</target>
+      </segment>
+    </unit>
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="f1e7df87185c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
+        <target>Väntar på att Xcode ska visa <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</target>
+      </segment>
+    </unit>
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="a5f680cfb9e7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
+        <target>Xcode visar bara dessa team: <mrk id="m1" translate="no">{0}</mrk>. Om du redan har loggat in tillhör kontot inte <mrk id="m2" translate="no">{1}</mrk>. Gå tillbaka och logga in med ett annat, eller be teamets kontoinnehavare om en inbjudan.</target>
+      </segment>
+    </unit>
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="962e25c5de6c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
+        <target>Xcode är inloggat på <mrk id="m1" translate="no">{0}</mrk>. Båda programmen visar teamet nu. Klicka på "Slutför".</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="d39c748bc659" its:tool="Claude Opus 5.6">

@@ -14195,6 +14195,12 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Přihlášeno pomocí Xcode</target>
       </segment>
     </unit>
+    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="660eb8114446" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Not signed in with Xcode</source>
+        <target>Nepřihlášeno pomocí Xcode</target>
+      </segment>
+    </unit>
     <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="60537da507d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Connected</source>
@@ -14541,6 +14547,108 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
       <segment state="translated">
         <source>Xcode is not signed in to an account yet.</source>
         <target>Xcode zatím není přihlášen k žádnému účtu.</target>
+      </segment>
+    </unit>
+    <unit id="u-1deccf4f98d4" name="Debugger.IosSigning.Xcode.Title" lx:written="037c887f2d5d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign In with Xcode</source>
+        <target>Přihlásit se pomocí Xcode</target>
+      </segment>
+    </unit>
+    <unit id="u-86b936fbb086" name="Debugger.IosSigning.Xcode.Open.Title" lx:written="df16169acf6d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the accounts in Xcode</source>
+        <target>Otevření účtů v Xcode</target>
+      </segment>
+    </unit>
+    <unit id="u-a9385daadb14" name="Debugger.IosSigning.Xcode.Open.Description" lx:written="5c81d4d0497a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Leave this window open and follow the steps in Xcode.</source>
+        <target>Nechte toto okno otevřené a postupujte podle kroků v Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="af446a187753" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
+        <target>Klíč týmu <mrk id="m1" translate="no">{0}</mrk> funguje jen v OpenDevelopu. Když se přihlásíte i pomocí Xcode, zobrazí tým oba programy. Apple toto přihlášení umožňuje jen v Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="15b6c51ee5ae" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> and wait until Xcode is open.</source>
+        <target>1. Klikněte na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">tlačítko</mrk> a počkejte, až se Xcode otevře.</target>
+      </segment>
+    </unit>
+    <unit id="u-7a3240734852" name="Debugger.IosSigning.Xcode.Open.Step2" lx:written="f9b6221f8554" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> in the menu bar, or press <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>+Comma.</source>
+        <target>2. V řádku nabídek zvolte "Xcode &gt; Settings" nebo stiskněte Command+čárka.</target>
+      </segment>
+    </unit>
+    <unit id="u-5090fa7cc7b4" name="Debugger.IosSigning.Xcode.Open.Step3" lx:written="4d76cf4a2d7e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. Click Apple Accounts. Then click Next here.</source>
+        <target>3. Klikněte na "Apple Accounts". Pak klikněte zde na "Další".</target>
+      </segment>
+    </unit>
+    <unit id="u-ad48c1ad605f" name="Debugger.IosSigning.Xcode.SignIn.Title" lx:written="1a41b1be8c25" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign in to the Apple Account</source>
+        <target>Přihlášení k účtu Apple Account</target>
+      </segment>
+    </unit>
+    <unit id="u-ed1bfb8d3762" name="Debugger.IosSigning.Xcode.SignIn.Description" lx:written="3d26f007ddb0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>You enter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> in Xcode. OpenDevelop does not see it.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">Heslo</mrk> zadáváte v Xcode. OpenDevelop ho nevidí.</target>
+      </segment>
+    </unit>
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="c77bc581b69d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the plus sign and choose Apple Account.</source>
+        <target>1. Klikněte na znaménko plus a zvolte "Apple Account".</target>
+      </segment>
+    </unit>
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="d766ffc89342" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
+        <target>2. Zadejte e-mailovou adresu a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">heslo</mrk> účtu, který patří do týmu <mrk id="m2" translate="no">{0}</mrk> (tým <mrk id="m3" translate="no">{1}</mrk>).</target>
+      </segment>
+    </unit>
+    <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="8b3498ddb2ca" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. When Apple sends a code to your other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>, enter it in Xcode.</source>
+        <target>3. Když Apple pošle kód na vaše další <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">zařízení</mrk>, zadejte ho v Xcode.</target>
+      </segment>
+    </unit>
+    <unit id="u-8689bb608a6c" name="Debugger.IosSigning.Xcode.SignIn.Step4" lx:written="10579a844655" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>4. Wait until the account is in the list of Xcode. Then click Next here.</source>
+        <target>4. Počkejte, až bude účet v seznamu v Xcode. Pak klikněte zde na "Další".</target>
+      </segment>
+    </unit>
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="b749955d2cb4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
+        <target>Výsledek se zobrazí sám. Dokončit můžete, až Xcode tým zobrazí.</target>
+      </segment>
+    </unit>
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="16e9d6aa53bd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
+        <target>Čeká se, až Xcode zobrazí <mrk id="m1" translate="no">{0}</mrk> (tým <mrk id="m2" translate="no">{1}</mrk>)…</target>
+      </segment>
+    </unit>
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="f5c6ecacbb0e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
+        <target>Xcode zobrazuje jen tyto týmy: <mrk id="m1" translate="no">{0}</mrk>. Pokud jste se už přihlásili, účet nepatří do týmu <mrk id="m2" translate="no">{1}</mrk>. Vraťte se a přihlaste se jiným účtem, nebo požádejte držitele účtu týmu o pozvánku.</target>
+      </segment>
+    </unit>
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="29914c9894c8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
+        <target>Xcode je přihlášen k týmu <mrk id="m1" translate="no">{0}</mrk>. Tým teď zobrazují oba programy. Klikněte na "Dokončit".</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="4a96acb87c77" its:tool="Claude Opus 5.6">

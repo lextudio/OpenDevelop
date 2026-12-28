@@ -14246,6 +14246,12 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>Xcode로 로그인함</target>
       </segment>
     </unit>
+    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="b3afd04d61d0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Not signed in with Xcode</source>
+        <target>Xcode로 로그인하지 않음</target>
+      </segment>
+    </unit>
     <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="90704df74930" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Connected</source>
@@ -14592,6 +14598,108 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       <segment state="translated">
         <source>Xcode is not signed in to an account yet.</source>
         <target>Xcode가 아직 계정에 로그인되어 있지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-1deccf4f98d4" name="Debugger.IosSigning.Xcode.Title" lx:written="edbc2737e361" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign In with Xcode</source>
+        <target>Xcode로 로그인</target>
+      </segment>
+    </unit>
+    <unit id="u-86b936fbb086" name="Debugger.IosSigning.Xcode.Open.Title" lx:written="aba18e3a1bea" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the accounts in Xcode</source>
+        <target>Xcode에서 계정 열기</target>
+      </segment>
+    </unit>
+    <unit id="u-a9385daadb14" name="Debugger.IosSigning.Xcode.Open.Description" lx:written="9b3316fd6f98" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Leave this window open and follow the steps in Xcode.</source>
+        <target>이 창을 열어 둔 채 Xcode에서 단계를 따르십시오.</target>
+      </segment>
+    </unit>
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="8e24617ffe4f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>의 키는 OpenDevelop에서만 작동합니다. Xcode로도 로그인하면 두 프로그램 모두에 팀이 표시됩니다. Apple은 이 로그인을 Xcode에서만 허용합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="24871d402eae" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> and wait until Xcode is open.</source>
+        <target>1. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">단추</mrk>를 클릭하고 Xcode가 열릴 때까지 기다립니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-7a3240734852" name="Debugger.IosSigning.Xcode.Open.Step2" lx:written="b76129ef4f7f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> in the menu bar, or press <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>+Comma.</source>
+        <target>2. 메뉴 막대에서 "Xcode &gt; Settings"를 선택하거나 Command+쉼표를 누릅니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-5090fa7cc7b4" name="Debugger.IosSigning.Xcode.Open.Step3" lx:written="cb7561dc41ce" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. Click Apple Accounts. Then click Next here.</source>
+        <target>3. "Apple Accounts"를 클릭합니다. 그런 다음 여기에서 "다음"을 클릭합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-ad48c1ad605f" name="Debugger.IosSigning.Xcode.SignIn.Title" lx:written="92f26cb24f6d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Sign in to the Apple Account</source>
+        <target>Apple Account에 로그인</target>
+      </segment>
+    </unit>
+    <unit id="u-ed1bfb8d3762" name="Debugger.IosSigning.Xcode.SignIn.Description" lx:written="9939a4aaf16f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>You enter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> in Xcode. OpenDevelop does not see it.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">암호</mrk>는 Xcode에서 입력합니다. OpenDevelop은 암호를 볼 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="cd3697ea0e2f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>1. Click the plus sign and choose Apple Account.</source>
+        <target>1. 더하기 기호를 클릭하고 "Apple Account"를 선택합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="e15fa9f8986d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
+        <target>2. <mrk id="m2" translate="no">{0}</mrk>(팀 <mrk id="m3" translate="no">{1}</mrk>)에 속한 계정의 전자 메일 주소와 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">암호</mrk>를 입력합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="ddfc90513a37" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>3. When Apple sends a code to your other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>, enter it in Xcode.</source>
+        <target>3. Apple이 다른 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk>로 코드를 보내면 Xcode에 입력합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-8689bb608a6c" name="Debugger.IosSigning.Xcode.SignIn.Step4" lx:written="5559705169db" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>4. Wait until the account is in the list of Xcode. Then click Next here.</source>
+        <target>4. 계정이 Xcode 목록에 나타날 때까지 기다립니다. 그런 다음 여기에서 "다음"을 클릭합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="98aa80d248e1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
+        <target>결과는 자동으로 표시됩니다. Xcode에 팀이 표시되면 마칠 수 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="061514617440" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
+        <target>Xcode에 <mrk id="m1" translate="no">{0}</mrk>(팀 <mrk id="m2" translate="no">{1}</mrk>)이(가) 표시되기를 기다리는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="6e3aaae82c6b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
+        <target>Xcode에 다음 팀만 표시됩니다: <mrk id="m1" translate="no">{0}</mrk>. 이미 로그인했다면 이 계정은 <mrk id="m2" translate="no">{1}</mrk>에 속하지 않습니다. 뒤로 돌아가 다른 계정으로 로그인하거나 팀의 계정 소유자에게 초대를 요청하십시오.</target>
+      </segment>
+    </unit>
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="8e0736b7005b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
+        <target>Xcode가 <mrk id="m1" translate="no">{0}</mrk>에 로그인되어 있습니다. 이제 두 프로그램 모두에 팀이 표시됩니다. "마침"을 클릭하십시오.</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="100f0b3c04f6" its:tool="Claude Opus 5.6">
