@@ -726,6 +726,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public bool IsControl { get; set; } = true;
 		/// <summary>Whether the user may put any control into this one; its designer decides. Null from a host that does not say it.</summary>
 		public bool? IsContainer { get; set; }
+		/// <summary>Whether the user may change the size, which its designer decides: not of a label that takes the size of its text, nor of what
+		/// fills its container. Null from a host that does not say it.</summary>
+		public bool? CanResize { get; set; }
 		/// <summary>Whether this is a ToolStripItem living inside a dropdown (its OwnerItem is
 		/// another item) rather than directly on a strip. Those are drawn by the real designer's
 		/// own adorners once the dropdown is expanded, so the client must not overdraw its own

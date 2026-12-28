@@ -2271,13 +2271,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (ResolveTrayComponentType(item?.TypeName) is { } componentType) {
 			// A non-visual component (Timer, ToolTip, ImageList...) has no parent or bounds: it
 			// joins the component tray, as the in-process designer's toolbox drop did.
+			var newParts = new NewComponents();
 			using (var transaction = host.CreateTransaction("Add " + elementId)) {
-				CreateComponent(host, componentType, elementId);
+				var component = CreateComponent(host, componentType, elementId);
+				if (dropTarget != null) newParts = InitializeNew(host, component);
 				transaction.Commit();
 			}
 			RewriteAddedComponent(componentType, elementId);
 			if (typeof(Control).IsAssignableFrom(componentType))
 				RewriteProperty(elementId, "Name", elementId);
+			WriteInitialized(newParts);
 			return CurrentState(baseVersion);
 		}
 		var parent = DesignedComponents.Find(host, parentId) as Control
@@ -2300,6 +2303,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			throw new InvalidOperationException($"{parentId} has no free cell and its GrowStyle is FixedSize.");
 		Control control;
 		bool fills, isMainMenu;
+		var parts = new NewComponents();
 		using (var transaction = host.CreateTransaction("Add " + elementId)) {
 			control = (Control)CreateComponent(host, type, elementId);
 			if (ShowsItsText(control) && control.Text.Length == 0) control.Text = elementId;
@@ -2328,6 +2332,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			// As Visual Studio does it with the first menu bar of a form.
 			isMainMenu = dropTarget != null && control is MenuStrip && parent is Form { MainMenuStrip: null } && parent == host.RootComponent;
 			if (isMainMenu) ((Form)parent).MainMenuStrip = (MenuStrip)control;
+			if (dropTarget != null) parts = InitializeNew(host, control);
 			transaction.Commit();
 		}
 		if (control.Dock != DockStyle.None || parent is TableLayoutPanel or FlowLayoutPanel)
@@ -2336,6 +2341,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (fills) RewriteProperty(elementId, "Dock", DockStyle.Fill);
 		if (isMainMenu) RewriteProperty(parentId, "MainMenuStrip", control, isRootComponent: true);
 		if (ShowsItsText(control) && control.Text == elementId) RewriteProperty(elementId, "Text", elementId);
+		WriteInitialized(parts);
 		return CurrentState(baseVersion);
 	}
 
@@ -2714,9 +2720,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 	void InvokeAndSyncComponentChanges(IDesignerHost host, string transactionName, Action invoke)
 	{
 		var changeService = host.GetService(typeof(IComponentChangeService)) as IComponentChangeService;
-		var added = new List<IComponent>();
+		var added = new NewComponents();
 		var removed = new List<string>();
-		ComponentEventHandler onAdded = (s, e) => { if (e.Component != null && !DesignedComponents.IsNested(e.Component)) added.Add(e.Component); };
+		ComponentEventHandler onAdded = (s, e) => added.Add(this, e.Component);
 		ComponentEventHandler onRemoved = (s, e) => { if (e.Component?.Site is { Name: { } name } and not INestedSite) removed.Add(name); };
 		if (changeService != null) { changeService.ComponentAdded += onAdded; changeService.ComponentRemoved += onRemoved; }
 		try {
@@ -2729,14 +2735,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 		foreach (var name in removed)
 			RewriteDeletedComponent(name);
-		foreach (var newComponent in added) {
-			if (newComponent is not Control control || control.Site?.Name is not { } newElementId || newElementId.Length == 0) continue;
-			var parentId = DesignedComponents.NameOf(control.Parent);
-			if (String.IsNullOrEmpty(parentId)) continue;
-			RewriteAddedControl(parentId, control.GetType(), newElementId, control.Left, control.Top, control.Width, control.Height);
-			if (!String.IsNullOrEmpty(control.Text))
-				RewriteProperty(newElementId, "Text", control.Text);
-		}
+		WriteAdded(added);
 	}
 
 	/// <summary>Generic designer-verb listing (VS's own right-click context menu for a selected
@@ -4023,7 +4022,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// later RPC/rewrite that identifies components by name silently fails for it.
 		if (designSurface.GetService(typeof(IDesignerHost)) is IServiceContainer surfaceServices
 			&& surfaceServices.GetService(typeof(INameCreationService)) == null)
-			surfaceServices.AddService(typeof(INameCreationService), new DefaultNameCreationService(IsVisualBasicDocument(snapshot)));
+			surfaceServices.AddService(typeof(INameCreationService), new DefaultNameCreationService(IsVisualBasicDocument(snapshot), UsedNames));
 		if (designSurface.View is Control view) {
 			Trace("CreateDesignSurface creating view control");
 			view.CreateControl();
@@ -4326,6 +4325,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			IsVisible = IsEffectivelyVisible(component),
 			IsControl = component is Control,
 			IsContainer = IsContainer(host!, component),
+			CanResize = CanResize(host!, component),
 			IsDropDownItem = component is ToolStripItem { OwnerItem: not null },
 			ItemInsertionBounds = component is ToolStrip insertionStrip ? FindTemplateNodeBounds(insertionStrip) : null,
 			ItemInsertionStyle = ItemInsertionStyle(component),
@@ -5676,7 +5676,8 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 /// always pass an explicit name, but a designer verb/smart-tag method (e.g. TabControlActionList's
 /// "Add Tab") calls <c>host.CreateComponent(type)</c> itself with none, and without this service
 /// registered the resulting component comes back completely unnamed.</summary>
-sealed class DefaultNameCreationService(bool visualBasic) : INameCreationService
+/// <param name="usedNames">The names of the components and of the members in the user's code.</param>
+sealed class DefaultNameCreationService(bool visualBasic, Func<ICollection<string>> usedNames) : INameCreationService
 {
 	/// <summary>What stands before the number: "tabPage", or "TabPage" in Visual Basic, as in Visual Studio.</summary>
 	internal static string Prefix(string typeName, bool visualBasic)
@@ -5685,10 +5686,10 @@ sealed class DefaultNameCreationService(bool visualBasic) : INameCreationService
 	public string CreateName(IContainer? container, Type dataType)
 	{
 		var baseName = Prefix(dataType.Name, visualBasic);
-		if (container == null) return baseName + "1";
+		var used = usedNames();
 		for (var index = 1; ; index++) {
 			var candidate = baseName + index;
-			if (container.Components[candidate] == null) return candidate;
+			if (container?.Components[candidate] == null && !used.Contains(candidate)) return candidate;
 		}
 	}
 

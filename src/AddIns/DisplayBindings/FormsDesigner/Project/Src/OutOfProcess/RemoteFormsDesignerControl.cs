@@ -2005,7 +2005,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			var isPart = selectedComponent != null && selectedComponentNames.Count <= 1 && FormsDropContainer.IsPart(selectedComponent);
 			selectedPart.Visibility = isPart ? Visibility.Visible : Visibility.Collapsed;
 			// Its owner decides its size, so handles would promise what they cannot do.
-			var resizable = !isPart && !FormsDropContainer.IsPanelOfAnother(selectedComponent?.Name);
+			var resizable = !isPart && !FormsDropContainer.IsPanelOfAnother(selectedComponent?.Name) && selectedComponent?.CanResize != false;
 			if (ResizeHandlesEnabled != resizable) ResizeHandlesEnabled = resizable;
 			AutomationProperties.SetName(this, String.IsNullOrEmpty(selectedComponent?.AccessibleName)
 				? selectedComponent?.Name ?? "WinForms designer" : selectedComponent.AccessibleName);
