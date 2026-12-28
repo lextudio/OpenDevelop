@@ -299,7 +299,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// row or its own subtree.</summary>
 		(DesignerElementNode Target, DesignerElementNode? After, TreeViewItem Highlight)? ResolveDrop(IReadOnlyCollection<string> draggedIds, DragEventArgs e)
 		{
-			var over = ItemAt(e.OriginalSource);
+			var over = ItemAt(DropPosition.ElementAt(this, e));
 			if (over?.Tag is not DesignerElementNode hovered)
 				return null;
 			for (var item = over; item != null; item = ItemsControl.ItemsControlFromItemContainer(item) as TreeViewItem)
@@ -338,7 +338,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 				header.Background = new SolidColorBrush(SystemColors.HighlightColor) { Opacity = 0.3 };
 		}
 
-		static TreeViewItem? ItemAt(object source)
+		static TreeViewItem? ItemAt(object? source)
 		{
 			for (var current = source as DependencyObject; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
 				if (current is TreeViewItem item)

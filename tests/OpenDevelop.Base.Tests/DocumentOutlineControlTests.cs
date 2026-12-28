@@ -84,4 +84,43 @@ public class DocumentOutlineControlTests
 		Assert.Equal(DependencyProperty.UnsetValue, root.ReadLocalValue(Control.ForegroundProperty));
 		Assert.Equal(DependencyProperty.UnsetValue, child.ReadLocalValue(Control.ForegroundProperty));
 	}
+
+	/// <summary>Makes elements visible, and so open to a hit test, without a window on the screen.</summary>
+	sealed class NoWindow : PresentationSource
+	{
+		System.Windows.Media.Visual root = null!;
+		public override System.Windows.Media.Visual RootVisual { get => root; set { var old = root; root = value; AddSource(); RootChanged(old, value); } }
+		public override bool IsDisposed => false;
+		protected override System.Windows.Media.CompositionTarget GetCompositionTargetCore() => null!;
+	}
+
+	// OpenAvalon's drags on macOS and Linux name the tree as the source of the event, not the text of the row.
+	[Xunit.UITheoryAttribute]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void A_row_dropped_on_another_moves_into_it(bool sourceIsTheRow)
+	{
+		var outline = new DocumentOutlineControl { IconSelector = _ => null, AllowElementMoves = true };
+		var root = new DesignerElementNode { Id = "0", Type = "Page" };
+		root.Children.Add(new DesignerElementNode { Id = "1", Name = "panel", Type = "StackPanel" });
+		root.Children.Add(new DesignerElementNode { Id = "2", Name = "b1", Type = "Button" });
+		outline.SetRoot(root);
+		_ = new NoWindow { RootVisual = outline };
+		outline.Measure(new Size(300, 300));
+		outline.Arrange(new Rect(0, 0, 300, 300));
+		outline.UpdateLayout();
+		string? moved = null;
+		outline.MoveRequested += (_, move) => moved = move.Item1.Name + " into " + move.Item2.Name;
+
+		var header = (FrameworkElement)((TreeViewItem)((TreeViewItem)outline.Items[0]).Items[0]).Header;
+		var middle = new Point(header.ActualWidth / 2, header.ActualHeight / 2);
+		UIElement source = sourceIsTheRow ? header : outline;
+		var data = new DataObject("OpenDevelop.DesignerOutlineNodeIds", new[] { "2" });
+		var drop = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null,
+			[data, DragDropKeyStates.None, DragDropEffects.Move, source, header.TranslatePoint(middle, source)], null)!;
+		drop.RoutedEvent = DragDrop.DropEvent;
+		source.RaiseEvent(drop);
+
+		Assert.Equal("b1 into panel", moved);
+	}
 }

@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Widgets;
 
 namespace ICSharpCode.SharpDevelop.Services;
 
@@ -324,7 +325,7 @@ internal partial class ProjectBrowserView : UserControl
 
     private ProjectBrowserNodeModel GetDropTargetOfNodes(DragEventArgs e)
     {
-        var node = (e.OriginalSource as FrameworkElement)?.DataContext as ProjectBrowserNodeModel;
+        var node = (DropPosition.ElementAt(treeView, e) as FrameworkElement)?.DataContext as ProjectBrowserNodeModel;
         bool copy = e.KeyStates.HasFlag(DragDropKeyStates.ControlKey);
         if (node == null)
             _dropOfNodes = default;
@@ -390,7 +391,7 @@ internal partial class ProjectBrowserView : UserControl
         Dispatcher.BeginInvoke(() => ServiceSingleton.GetRequiredService<IProjectBrowserController>().DropFiles(node.ToContext(), paths));
     }
 
-    private static ProjectBrowserNodeModel GetDropTarget(DragEventArgs e)
+    private ProjectBrowserNodeModel GetDropTarget(DragEventArgs e)
     {
         try {
             if (e.Data == null || !e.Data.GetDataPresent(DataFormats.FileDrop))
@@ -399,7 +400,7 @@ internal partial class ProjectBrowserView : UserControl
             return null; // such as an attachment dragged out of a mail program
         }
         // A row of the tree or a pinned one.
-        return (e.OriginalSource as FrameworkElement)?.DataContext is ProjectBrowserNodeModel node
+        return (DropPosition.ElementAt(treeView, e) as FrameworkElement)?.DataContext is ProjectBrowserNodeModel node
             && ServiceSingleton.GetRequiredService<IProjectBrowserController>().CanDropFiles(node.ToContext()) ? node : null;
     }
 
