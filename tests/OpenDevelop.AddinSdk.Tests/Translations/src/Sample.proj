@@ -1,0 +1,19 @@
+<Project DefaultTargets="Check">
+  <!-- Invoked by OpenDevelop.AddinSdk.Tests.proj (AssertTranslations): an extension that names its translation project gets the
+       culture files of that project's build, and not those in its sources. -->
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)/obj/out/</OutDir>
+    <OpenDevelopTranslationProject>../translations/Sample.transproj</OpenDevelopTranslationProject>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../../../src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.targets" />
+  <Target Name="ResolveProjectReferences" />
+  <Target Name="Clean" BeforeTargets="ResolveProjectReferences">
+    <RemoveDir Directories="$(OutDir);$(MSBuildProjectDirectory)/../translations/obj" />
+  </Target>
+  <Target Name="Check" DependsOnTargets="_OpenDevelopCopyStringResources">
+    <Error Condition="!Exists('$(OutDir).vsextension/string-resources.json')" Text="The neutral texts were not copied." />
+    <Error Condition="!Exists('$(OutDir).vsextension/fr/string-resources.json')" Text="The texts that the translation project wrote were not copied." />
+    <Error Condition="Exists('$(OutDir).vsextension/de/string-resources.json')" Text="The culture texts in the sources were used too." />
+    <Message Importance="high" Text="OpenDevelop Addin SDK translation project test passed." />
+  </Target>
+</Project>

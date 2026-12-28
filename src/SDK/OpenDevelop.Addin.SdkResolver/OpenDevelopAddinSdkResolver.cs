@@ -13,7 +13,7 @@ public sealed class OpenDevelopAddinSdkResolver : Microsoft.Build.Framework.SdkR
     public override SdkResult Resolve(SdkReference sdkReference, SdkResolverContext context, SdkResultFactory factory)
     {
         if (!string.Equals(sdkReference.Name, "OpenDevelop.Addin.Sdk", StringComparison.OrdinalIgnoreCase))
-            return ResolveAddInSdk(sdkReference.Name, Environment.GetEnvironmentVariable(AddInSdksVariable), factory);
+            return ResolveOtherSdk(sdkReference.Name, factory);
 
         // Installed layout: Contents/MacOS/SdkResolvers/<this resolver>/ followed by
         // Contents/MacOS/Sdks/OpenDevelop.Addin.Sdk/Sdk.
@@ -23,6 +23,36 @@ public sealed class OpenDevelopAddinSdkResolver : Microsoft.Build.Framework.SdkR
             return factory.IndicateFailure(new[] { $"Installed OpenDevelop Addin SDK was not found at '{sdkPath}'." }, null);
 
         return factory.IndicateSuccess(sdkPath, null, null);
+    }
+
+    // The IDE names the folders of its enabled add-ins. A build from the command line that uses this resolver has no such list
+    // and gets those of the add-ins that came with the IDE, such as LeXtudio.Translation.Sdk of the Translator.
+    static SdkResult ResolveOtherSdk(string name, SdkResultFactory factory)
+    {
+        string roots = Environment.GetEnvironmentVariable(AddInSdksVariable);
+        if (!string.IsNullOrWhiteSpace(roots))
+            return ResolveAddInSdk(name, roots, factory);
+        string application = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(OpenDevelopAddinSdkResolver).Assembly.Location)!, "..", ".."));
+        string path = FindAddInSdk(name, FindInstalledRoots(application));
+        return path != null ? factory.IndicateSuccess(path, null, null) : ResolveAddInSdk(name, null, factory);
+    }
+
+    /// <summary>The Sdks folders of the add-ins below AddIns/ of an installed IDE (AddIns/&lt;Category&gt;/&lt;AddIn&gt;/Sdks), as <see cref="AddInSdksVariable"/> lists them.</summary>
+    public static string FindInstalledRoots(string application)
+    {
+        string addIns = Path.Combine(application, "AddIns");
+        // A source build runs in src/Main/SharpDevelop/bin/<Configuration>/<framework>, and its add-ins are at the root of the checkout.
+        if (!Directory.Exists(addIns))
+            addIns = Path.GetFullPath(Path.Combine(application, "..", "..", "..", "..", "..", "..", "AddIns"));
+        if (!Directory.Exists(addIns))
+            return "";
+        var roots = new List<string>();
+        foreach (string category in Directory.GetDirectories(addIns))
+            foreach (string addIn in Directory.GetDirectories(category))
+                if (Directory.Exists(Path.Combine(addIn, "Sdks")))
+                    roots.Add(Path.Combine(addIn, "Sdks"));
+        roots.Sort(StringComparer.Ordinal);
+        return string.Join(Path.PathSeparator, roots);
     }
 
     /// <summary>

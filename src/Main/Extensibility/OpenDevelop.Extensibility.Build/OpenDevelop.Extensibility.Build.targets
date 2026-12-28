@@ -14,7 +14,8 @@
     <_OpenDevelopStringResources Include=".vsextension/string-resources.json" Condition="Exists('.vsextension/string-resources.json')" />
   </ItemGroup>
   <!-- In this repository the culture folders of an add-in are generated from the XLIFF files of translations/OpenDevelop.transproj.
-       An installed IDE has no such file, and an extension outside of the repository keeps its own culture folders. -->
+       An installed IDE has no such file, and an extension outside of the repository keeps its own culture folders, or names its
+       translation project (below). -->
   <Import Project="$(MSBuildThisFileDirectory)../../../../translations/OpenDevelop.CultureFiles.targets" Condition="Exists('$(MSBuildThisFileDirectory)../../../../translations/OpenDevelop.CultureFiles.targets')" />
   <PropertyGroup Condition="'$(OpenDevelopCultureRoot)' != ''">
     <_OpenDevelopProjectInRepository>$([MSBuild]::MakeRelative('$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../'))', '$(MSBuildProjectDirectory)/').Replace('\', '/'))</_OpenDevelopProjectInRepository>
@@ -22,6 +23,31 @@
   <PropertyGroup Condition="'$(_OpenDevelopProjectInRepository)' != '' and !$(_OpenDevelopProjectInRepository.StartsWith('..')) and Exists('$(MSBuildProjectDirectory)/.vsextension/string-resources.json')">
     <_OpenDevelopCultureStringsDependsOn>ResolveProjectReferences;GenerateOpenDevelopCultureFiles</_OpenDevelopCultureStringsDependsOn>
   </PropertyGroup>
+  <!-- The culture folders of an extension elsewhere can be generated too: OpenDevelopTranslationProject is a translation project
+       (Sdk="LeXtudio.Translation.Sdk") that has its texts. OpenDevelopTranslationRoot is the TranslationRoot of that project, by
+       default the folder above the project's, and OpenDevelopCultureRoot its TranslationOutputPath. -->
+  <PropertyGroup Condition="'$(OpenDevelopTranslationProject)' != ''">
+    <_OpenDevelopTranslationProject>$([System.IO.Path]::GetFullPath('$(OpenDevelopTranslationProject)', '$(MSBuildProjectDirectory)'))</_OpenDevelopTranslationProject>
+    <_OpenDevelopTranslationFolder>$([System.IO.Path]::GetDirectoryName('$(_OpenDevelopTranslationProject)'))</_OpenDevelopTranslationFolder>
+    <OpenDevelopTranslationRoot Condition="'$(OpenDevelopTranslationRoot)' == ''">$(_OpenDevelopTranslationFolder)/..</OpenDevelopTranslationRoot>
+    <OpenDevelopCultureRoot>$(_OpenDevelopTranslationFolder)/obj/culture/</OpenDevelopCultureRoot>
+    <_OpenDevelopProjectInRepository>$([MSBuild]::MakeRelative('$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(OpenDevelopTranslationRoot)', '$(MSBuildProjectDirectory)'))'))', '$(MSBuildProjectDirectory)/').Replace('\', '/'))</_OpenDevelopProjectInRepository>
+    <_OpenDevelopCultureStringsDependsOn>ResolveProjectReferences;_OpenDevelopBuildTranslationProject</_OpenDevelopCultureStringsDependsOn>
+    <_OpenDevelopTranslationAssets>$(_OpenDevelopTranslationFolder)/obj/project.assets.json</_OpenDevelopTranslationAssets>
+    <_OpenDevelopTranslationProjectRemoved>OutputPath;OutDir;BaseOutputPath;IntermediateOutputPath;BaseIntermediateOutputPath;TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishDir;NoBuild;Platform;Version;PackageVersion;BuildProjectReferences;SolutionDir;SolutionExt;SolutionFileName;SolutionName;SolutionPath;CurrentSolutionConfigurationContents;OpenDevelopDistributionBuild;OpenDevelopAddinReleaseVersion;OpenDevelopAddinPackageDir</_OpenDevelopTranslationProjectRemoved>
+  </PropertyGroup>
+  <!-- A restore of the extension does not restore the translation project, whose terms can come from a package. -->
+  <Target Name="_OpenDevelopBuildTranslationProject">
+    <Error Condition="!Exists('$(_OpenDevelopTranslationProject)')" File="$(MSBuildProjectFullPath)"
+           Text="The translation project that OpenDevelopTranslationProject names does not exist: $(_OpenDevelopTranslationProject)." />
+    <PropertyGroup>
+      <_OpenDevelopRestoresTranslations Condition="!Exists('$(_OpenDevelopTranslationAssets)')">true</_OpenDevelopRestoresTranslations>
+      <_OpenDevelopRestoresTranslations Condition="Exists('$(_OpenDevelopTranslationAssets)') and $([System.IO.File]::GetLastWriteTimeUtc('$(_OpenDevelopTranslationProject)').Ticks) &gt; $([System.IO.File]::GetLastWriteTimeUtc('$(_OpenDevelopTranslationAssets)').Ticks)">true</_OpenDevelopRestoresTranslations>
+    </PropertyGroup>
+    <MSBuild Projects="$(_OpenDevelopTranslationProject)" Targets="Restore" Condition="'$(_OpenDevelopRestoresTranslations)' == 'true'"
+             Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=translations" RemoveProperties="$(_OpenDevelopTranslationProjectRemoved)" />
+    <MSBuild Projects="$(_OpenDevelopTranslationProject)" Targets="Build" Properties="Configuration=$(Configuration)" RemoveProperties="$(_OpenDevelopTranslationProjectRemoved)" />
+  </Target>
   <Target Name="_OpenDevelopCultureStrings" DependsOnTargets="$(_OpenDevelopCultureStringsDependsOn)" Condition="'$(_OpenDevelopCultureStringsDependsOn)' != ''">
     <ItemGroup>
       <_OpenDevelopCultureStringResources Include="$(OpenDevelopCultureRoot)$(_OpenDevelopProjectInRepository).vsextension/**/string-resources.json" />
@@ -29,6 +55,9 @@
       <_OpenDevelopStringResourcesToCopy Remove="@(_OpenDevelopStringResourcesToCopy)" Condition="'@(_OpenDevelopCultureStringResources)' != ''" />
       <_OpenDevelopStringResourcesToCopy Include="@(_OpenDevelopStringResources)" Condition="'@(_OpenDevelopCultureStringResources)' != ''" />
     </ItemGroup>
+    <!-- A wrong TranslationRoot would ship the extension without translations, and nobody would see it. -->
+    <Warning Condition="'$(_OpenDevelopTranslationProject)' != '' and '@(_OpenDevelopCultureStringResources)' == ''" File="$(MSBuildProjectFullPath)"
+             Text="The translation project has no translations of this project: none below $(OpenDevelopCultureRoot)$(_OpenDevelopProjectInRepository).vsextension. Check TranslationSource and TranslationRoot of $(_OpenDevelopTranslationProject)." />
   </Target>
   <Target Name="_OpenDevelopCopyStringResources" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="_OpenDevelopCultureStrings">
     <Copy SourceFiles="@(_OpenDevelopCultureStringResources)" DestinationFiles="@(_OpenDevelopCultureStringResources->'$(OutDir).vsextension/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true">

@@ -253,6 +253,40 @@ An out-of-tree add-in written against `OpenDevelop.Extensibility` builds through
   dependency.
 - `tests/OpenDevelop.AddinSdk.Tests/OpenDevelop.AddinSdk.References.Tests.proj` covers the resolution against a fake host.
 
+### Translations of an add-in (2026-12-28)
+
+The texts of an extension are in `.vsextension/string-resources.json`, and those of a language in a folder beside it
+(`.vsextension/de/string-resources.json`). Instead of keeping the languages by hand, an add-in can have a translation project, which the
+IDE opens in the Translator, and take the languages from its build:
+
+```xml
+<!-- translations/MyAddIn.transproj -->
+<Project Sdk="LeXtudio.Translation.Sdk">
+  <PropertyGroup>
+    <Languages>de;fr;ja</Languages>
+    <Termbase>MyAddIn.tbx</Termbase>
+    <XliffFolder>xliff</XliffFolder>
+    <TranslationRoot>..</TranslationRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Optional: the terms and translations of OpenDevelop itself. -->
+    <PackageReference Include="OpenDevelop.Translations" Version="6.0.0" />
+    <TranslationSource Include="../src/**/.vsextension/string-resources.json" Exclude="../src/**/bin/**;../src/**/obj/**" />
+  </ItemGroup>
+</Project>
+
+<!-- src/MyAddIn.csproj -->
+<OpenDevelopTranslationProject>../translations/MyAddIn.transproj</OpenDevelopTranslationProject>
+```
+
+- Nothing has to be installed: the IDE ships `LeXtudio.Translation.Sdk` with its Translator, and `OpenDevelop.Addin.SdkResolver`
+  finds it, also in a build from the command line that has the IDE's `SdkResolvers` folder in
+  `MSBUILDADDITIONALSDKRESOLVERSFOLDER`.
+- The build of the add-in restores and builds the translation project, and copies the files it wrote. Culture folders in the sources
+  are not used then. A project without any translation for the add-in gives a warning.
+- `OpenDevelopTranslationRoot` is needed only when `TranslationRoot` is not the folder above the translation project's.
+- `tests/OpenDevelop.AddinSdk.Tests/Translations` covers it. `doc/technotes/translations.md` describes the files.
+
 ### Out-of-process design hosts and the designer protocol (2026-12-07)
 
 A design host that runs as its own process (`dotnet exec`) talks to the IDE through `ICSharpCode.Designer.Remote` and

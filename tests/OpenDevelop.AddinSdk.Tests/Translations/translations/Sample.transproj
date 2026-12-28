@@ -1,0 +1,12 @@
+<!-- Stands for a project of LeXtudio.Translation.Sdk: its build writes the culture files where that SDK does, and only after a
+     restore, as one whose terms come from a package. -->
+<Project>
+  <Target Name="Restore">
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)/obj/project.assets.json" Lines="{}" Overwrite="true" />
+  </Target>
+  <Target Name="Build">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/obj/project.assets.json')" Text="The translation project was built without a restore." />
+    <Error Condition="'$(OutDir)' != ''" Text="The translation project got the OutDir of the add-in." />
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)/obj/culture/src/.vsextension/fr/string-resources.json" Lines="{ &quot;Hello&quot;: &quot;Bonjour&quot; }" Overwrite="true" />
+  </Target>
+</Project>
