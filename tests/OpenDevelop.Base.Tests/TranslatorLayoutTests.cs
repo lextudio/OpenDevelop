@@ -165,6 +165,7 @@ public sealed class TranslatorLayoutChildTests
 				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(view.FindName("EditorPanel") as FrameworkElement), t => t.Text == row.ProblemText && t.ActualHeight > 0);
 				var related = (DataGrid)view.FindName("RelatedGrid");
 				Assert.InRange(related.Columns.Sum(c => c.ActualWidth), width - 40, width + 1);
+				Assert.Equal(grid.ActualWidth, related.ActualWidth, 1.0); // both lists have the same edges
 				Assert.InRange(related.ActualHeight, 120, 300);
 				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(below), t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100);
 

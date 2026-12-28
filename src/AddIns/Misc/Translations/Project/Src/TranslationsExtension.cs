@@ -151,7 +151,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		        </Setter.Value>
 		      </Setter>
 		      <Style.Triggers>
-		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55" /></Trigger>
 		      </Style.Triggers>
 		    </Style>
 		    <!-- The usual pressed look is light in every theme, and hides the icon in a dark one. -->
@@ -247,6 +247,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      </Grid>
 		      <!-- project: buttons -->
 		      <Separator />
+		      <!-- project: actions -->
 		      <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
 		        <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
 		      </ToggleButton>
@@ -267,6 +268,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		        <Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
 		      </Button>
 		      <Separator />
+		      <!-- project: view -->
 		      <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
 		        <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
 		      </ToggleButton>
@@ -288,11 +290,17 @@ public sealed class TranslatorEditor : DocumentEditor
 		      </ToggleButton>
 		      <Separator />
 		      <Button x:Name="PreviewButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Preview}" Command="{Binding PreviewReplace}">
-		        <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
+		        <StackPanel Orientation="Horizontal">
+		          <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
+		          <TextBlock Text="${res:Translator.Replace.Preview}" Style="{StaticResource Caption}" />
+		        </StackPanel>
 		      </Button>
 		      <Button x:Name="ApplyButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Apply}"
 		              Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}">
-		        <Image Source="{core:GetBitmap Icons.16x16.ReplaceAll}" Style="{StaticResource Icon}" />
+		        <StackPanel Orientation="Horizontal">
+		          <Image Source="{core:GetBitmap Icons.16x16.ReplaceAll}" Style="{StaticResource Icon}" />
+		          <TextBlock Text="${res:Translator.Replace.Apply}" Style="{StaticResource Caption}" />
+		        </StackPanel>
 		      </Button>
 		      <TextBlock x:Name="ReplaceText" Text="{Binding ReplaceMessage}" VerticalAlignment="Center" Margin="4,0,0,0" />
 		    </ToolBar>

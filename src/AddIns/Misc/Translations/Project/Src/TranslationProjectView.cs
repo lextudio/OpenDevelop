@@ -95,7 +95,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 				}) { Go = model.GoTo, Use = model.Use, ShowAll = () => model.ShowsDiagram = false };
 				((System.Windows.Controls.ContentControl)root.FindName("DiagramHost")).Content = diagram;
 				model.RelatedListed += (_, _) => diagram.Show(model.SelectedRow, model.Related.Select(r => r.Entry));
-				var menu = new MenuPreview(StringParser.Parse("${res:Translator.Menu}"), StringParser.Parse("${res:Translator.Menu.SameKey}")) { Go = model.GoTo };
+				var menu = new MenuPreview(StringParser.Parse("${res:Translator.Menu}"), StringParser.Parse("${res:Translator.Menu.SameKey}")) { Margin = new Thickness(4, 0, 8, 6), Go = model.GoTo };
 				((System.Windows.Controls.ContentControl)root.FindName("MenuHost")).Content = menu;
 				model.PlacesListed += (_, _) => menu.Show(model.MenuOfEntry, model.SelectedRow, model.RowOf);
 				// Another entry can be chosen from outside the list.
@@ -1123,7 +1123,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <TextBlock Text="${res:Translator.StartHere}" Style="{StaticResource Caption}" />
 			  </StackPanel>
 			</ToggleButton>
-			<Separator />
+			""")
+		.Replace("<!-- project: actions -->", """
 			<Button x:Name="BackButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Related.Back}" Command="{Binding GoBack}" Visibility="{Binding BackVisibility}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Backwards}" Style="{StaticResource Icon}" />
 			</Button>
@@ -1131,6 +1132,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			        Command="{Binding MarkReviewed}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
 			  <Image Source="{core:GetBitmap Icons.16x16.StatusOKOutline}" Style="{StaticResource Icon}" />
 			</Button>
+			""")
+		.Replace("<!-- project: view -->", """
 			<ToggleButton x:Name="AllColumnsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.AllColumns}" IsChecked="{Binding ShowsAllColumns}">
 			  <Image Source="{core:GetBitmap Icons.16x16.ColumnSettings}" Style="{StaticResource Icon}" />
 			</ToggleButton>
@@ -1217,9 +1220,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <ToggleButton x:Name="DiagramButton" DockPanel.Dock="Right" Style="{StaticResource IconToggle}" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="${res:Translator.Related.Diagram}" IsChecked="{Binding ShowsDiagram}">
 			      <Image Source="{core:GetBitmap Icons.16x16.Diagram}" Style="{StaticResource Icon}" />
 			    </ToggleButton>
-			    <TextBlock Text="${res:Translator.Places}" FontWeight="SemiBold" Margin="0,2,8,0" />
+			    <TextBlock Text="${res:Translator.Places}" FontWeight="SemiBold" Margin="0,4,8,0" />
 			    <StackPanel>
-			      <TextBlock x:Name="PlacesText" Text="{Binding PlacesMessage}" Margin="0,2,0,0" Visibility="{Binding PlacesMessageVisibility}" />
+			      <TextBlock x:Name="PlacesText" Text="{Binding PlacesMessage}" Margin="0,4,0,0" Visibility="{Binding PlacesMessageVisibility}" />
 			      <ItemsControl x:Name="PlacesList" ItemsSource="{Binding Places}" Focusable="False">
 			        <ItemsControl.ItemTemplate>
 			          <DataTemplate>
@@ -1235,7 +1238,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    </StackPanel>
 			  </DockPanel>
 			  </Border>
-			  <ContentControl x:Name="MenuHost" DockPanel.Dock="Right" MaxWidth="300" Margin="4,0,8,6" Focusable="False" />
+			  <ContentControl x:Name="MenuHost" DockPanel.Dock="Right" MaxWidth="312" Focusable="False" />
 			  <Grid>
 			  <ContentControl x:Name="DiagramHost" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="{Binding DiagramVisibility}" />
 			  <DataGrid x:Name="RelatedGrid" Visibility="{Binding RelatedListVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
@@ -1383,7 +1386,7 @@ public sealed class TranslationOverviewView : AbstractViewContent
 		        </Setter.Value>
 		      </Setter>
 		      <Style.Triggers>
-		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55" /></Trigger>
 		      </Style.Triggers>
 		    </Style>
 		  </Grid.Resources>
