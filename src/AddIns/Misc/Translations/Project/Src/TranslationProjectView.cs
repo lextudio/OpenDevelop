@@ -142,6 +142,8 @@ public sealed class TranslationProjectView : AbstractViewContent
 		model.CommitBox = () => box.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
 		model.CommitCell = () => grid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
 		var terms = (FrameworkElement)root.FindName("TermsPanel");
+		// In a small window the terms give way before the list.
+		((FrameworkElement)terms.Parent).SizeChanged += (_, e) => terms.Width = Math.Clamp(e.NewSize.Width - 600, 200, 330);
 		root.PreviewKeyDown += (_, e) => {
 			var modifiers = Keyboard.Modifiers;
 			if (e.Key != Key.Enter || modifiers != ModifierKeys.Control && modifiers != (ModifierKeys.Control | ModifierKeys.Shift) || terms.IsKeyboardFocusWithin) return;
