@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Gjelder straks.",
   "Terminal.Options.Scrollback": "Linjer i historikken",
   "Terminal.Options.Scrollback.Description": "Gjelder terminaler som startes senere.",
-  "Terminal.Options.VisualBell": "La terminalen blinke når et program ringer med bjellen"
+  "Terminal.Options.VisualBell": "La terminalen blinke når et program ringer med bjellen",
+  "Terminal.Toolbar.SplitVertical": "Del terminalen i øvre og nedre del",
+  "Terminal.Toolbar.Kill": "Avslutt terminalen",
+  "Terminal.Toolbar.Clear": "Tøm",
+  "Terminal.Toolbar.Find": "Søk i terminalen (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminalalternativer",
+  "Terminal.Toolbar.SelectShell": "Velg skallet for en ny terminal",
+  "Terminal.Toolbar.DefaultShell": "Standardskall",
+  "Terminal.Toolbar.IsDefault": "{0} (standard)",
+  "Terminal.Find.MatchCase": "Skill mellom store og små bokstaver",
+  "Terminal.Find.Previous": "Forrige treff (Shift+Enter)",
+  "Terminal.Find.Next": "Neste treff (Enter)",
+  "Terminal.Find.Close": "Lukk (Esc)"
 }

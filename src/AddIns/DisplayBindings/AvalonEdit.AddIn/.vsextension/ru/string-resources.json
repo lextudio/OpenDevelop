@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Неимпортированные",
   "CodeCompletion.Filter.NotImported.ToolTip": "Показать элементы, пространство имен которых еще не импортировано",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Положение вертикальной линейки",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Подходящий файл .editorconfig для своего файла имеет приоритет над размером отступа и настройкой табуляции ниже. Какой файл действует, показывает команда EditorConfig: Show Effective Settings в меню Правка > Формат.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Подходящий файл .editorconfig для своего файла имеет приоритет над размером отступа и настройкой табуляции ниже. Какой файл действует, показывает команда EditorConfig: Показать действующие параметры в меню Правка > Формат.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Вставлять выделенный текст щелчком средней кнопки (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Текст/фон по умолчанию",
   "Dialog.HighlightingEditor.Item.SelectedText": "Выделенный текст",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Метка сообщения",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Точка останова",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Текущий оператор",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Вертикальная линейка"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Вертикальная линейка",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Показать действующие параметры",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Перезагрузить"
 }

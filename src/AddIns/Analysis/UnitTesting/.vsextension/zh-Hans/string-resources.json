@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "停止测试",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "测试用例'${TestCase}'未通过测试",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "测试用例'${TestCase}'没有执行。",
-  "Output.UnitTesting.Running": "正在运行 {0} 个测试..."
+  "Output.UnitTesting.Running": "正在运行 {0} 个测试...",
+  "UnitTesting.RefreshTests": "刷新测试"
 }

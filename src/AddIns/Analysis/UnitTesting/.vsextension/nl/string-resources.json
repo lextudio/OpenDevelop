@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Testen stoppen",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test '${TestCase}' is mislukt.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test '${TestCase}' is niet tot uitvoering gekomen.",
-  "Output.UnitTesting.Running": "{0} tests uitvoeren..."
+  "Output.UnitTesting.Running": "{0} tests uitvoeren...",
+  "UnitTesting.RefreshTests": "Tests vernieuwen"
 }

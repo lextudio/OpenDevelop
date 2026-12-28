@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Não importados",
   "CodeCompletion.Filter.NotImported.ToolTip": "Mostrar itens cujo espaço de nomes ainda não foi importado",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Posição da régua vertical",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Um ficheiro .editorconfig correspondente tem precedência, para esse ficheiro, sobre o tamanho do avanço e a definição de tabulações abaixo. Use EditorConfig: Show Effective Settings no menu Editar > Formato para ver que ficheiro se aplica.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Um ficheiro .editorconfig correspondente tem precedência, para esse ficheiro, sobre o tamanho do avanço e a definição de tabulações abaixo. Use EditorConfig: Mostrar definições efetivas no menu Editar > Formato para ver que ficheiro se aplica.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Colar o texto selecionado com um clique do botão do meio (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Texto/fundo predefinido",
   "Dialog.HighlightingEditor.Item.SelectedText": "Texto selecionado",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Marcador de mensagem",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Ponto de interrupção",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Instrução atual",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Régua vertical"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Régua vertical",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Mostrar definições efetivas",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Recarregar"
 }

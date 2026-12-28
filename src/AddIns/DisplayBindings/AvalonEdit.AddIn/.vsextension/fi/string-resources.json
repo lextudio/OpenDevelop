@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Ei tuotu",
   "CodeCompletion.Filter.NotImported.ToolTip": "Näytä kohteet, joiden nimiavaruutta ei ole vielä tuotu",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Sarakeviivaimen sijainti",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Vastaava .editorconfig-tiedosto ohittaa kyseisen tiedoston osalta alla olevat sisennyskoon ja sarkainten asetukset. Valikon Muokkaa > Muotoile komento EditorConfig: Show Effective Settings näyttää, mikä tiedosto on voimassa.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Vastaava .editorconfig-tiedosto ohittaa kyseisen tiedoston osalta alla olevat sisennyskoon ja sarkainten asetukset. Valikon Muokkaa > Muotoile komento EditorConfig: Näytä voimassa olevat asetukset näyttää, mikä tiedosto on voimassa.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Liitä valittu teksti keskipainikkeen napsautuksella (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Oletusteksti/-tausta",
   "Dialog.HighlightingEditor.Item.SelectedText": "Valittu teksti",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Viestimerkintä",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Keskeytyskohta",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Nykyinen lause",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Sarakeviivain"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Sarakeviivain",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Näytä voimassa olevat asetukset",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Lataa uudelleen"
 }

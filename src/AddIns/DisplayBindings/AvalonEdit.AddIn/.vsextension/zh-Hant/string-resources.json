@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "未匯入",
   "CodeCompletion.Filter.NotImported.ToolTip": "顯示尚未匯入命名空間的項目",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "欄尺規位置",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "如果有相符的 .editorconfig 檔案，它對該檔案的設定優先於下方的縮排大小和定位字元設定。若要查看哪個檔案生效，請使用「編輯」>「格式化」功能表中的 EditorConfig: Show Effective Settings。",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "如果有相符的 .editorconfig 檔案，它對該檔案的設定優先於下方的縮排大小和定位字元設定。若要查看哪個檔案生效，請使用「編輯」>「格式化」功能表中的 EditorConfig: 顯示生效的設定。",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "按一下滑鼠中鍵貼上選取的文字 (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "預設文字/背景",
   "Dialog.HighlightingEditor.Item.SelectedText": "選取的文字",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "訊息標記",
   "Dialog.HighlightingEditor.Item.Breakpoint": "中斷點",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "目前陳述式",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "欄尺規"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "欄尺規",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: 顯示生效的設定",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: 重新載入"
 }

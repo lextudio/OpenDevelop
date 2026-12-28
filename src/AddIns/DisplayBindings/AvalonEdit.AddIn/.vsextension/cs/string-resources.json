@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Neimportované",
   "CodeCompletion.Filter.NotImported.ToolTip": "Zobrazit položky, jejichž obor názvů ještě není importován",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Pozice svislého měřítka",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Odpovídající soubor .editorconfig má pro daný soubor přednost před velikostí odsazení a nastavením tabulátorů níže. Který soubor platí, ukáže EditorConfig: Show Effective Settings v nabídce Úpravy > Formát.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Odpovídající soubor .editorconfig má pro daný soubor přednost před velikostí odsazení a nastavením tabulátorů níže. Který soubor platí, ukáže EditorConfig: Zobrazit platná nastavení v nabídce Úpravy > Formát.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Vložit vybraný text kliknutím prostředním tlačítkem (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Výchozí text/pozadí",
   "Dialog.HighlightingEditor.Item.SelectedText": "Vybraný text",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Značka zprávy",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Zarážka",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Aktuální příkaz",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Svislé měřítko"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Svislé měřítko",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Zobrazit platná nastavení",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Znovu načíst"
 }

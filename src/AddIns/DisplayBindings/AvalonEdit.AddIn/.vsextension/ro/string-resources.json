@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Neimportate",
   "CodeCompletion.Filter.NotImported.ToolTip": "Afișează elementele al căror spațiu de nume nu este încă importat",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Poziția riglei de coloană",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un fișier .editorconfig potrivit are prioritate, pentru acel fișier, față de dimensiunea indentării și setarea tabulatorilor de mai jos. Folosiți EditorConfig: Show Effective Settings din meniul Editare > Formatare pentru a vedea ce fișier se aplică.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un fișier .editorconfig potrivit are prioritate, pentru acel fișier, față de dimensiunea indentării și setarea tabulatorilor de mai jos. Folosiți EditorConfig: Afișează setările efective din meniul Editare > Formatare pentru a vedea ce fișier se aplică.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Lipește textul selectat cu un clic din mijloc (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Text/fundal implicit",
   "Dialog.HighlightingEditor.Item.SelectedText": "Text selectat",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Marcaj de mesaj",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Punct de întrerupere",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Instrucțiunea curentă",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Riglă de coloană"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Riglă de coloană",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Afișează setările efective",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Reîncarcă"
 }

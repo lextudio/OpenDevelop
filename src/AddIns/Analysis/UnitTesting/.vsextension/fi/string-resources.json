@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Lopeta testit",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Testi '${TestCase}' epäonnistui.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Testi '${TestCase}' ei käynnisty",
-  "Output.UnitTesting.Running": "Suoritetaan {0} testiä..."
+  "Output.UnitTesting.Running": "Suoritetaan {0} testiä...",
+  "UnitTesting.RefreshTests": "Päivitä testit"
 }

@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Projeví se okamžitě.",
   "Terminal.Options.Scrollback": "Počet řádků historie",
   "Terminal.Options.Scrollback.Description": "Platí pro terminály spuštěné později.",
-  "Terminal.Options.VisualBell": "Probliknout terminálem, když program zazvoní"
+  "Terminal.Options.VisualBell": "Probliknout terminálem, když program zazvoní",
+  "Terminal.Toolbar.SplitVertical": "Rozdělit terminál nahoře a dole",
+  "Terminal.Toolbar.Kill": "Ukončit terminál",
+  "Terminal.Toolbar.Clear": "Vymazat",
+  "Terminal.Toolbar.Find": "Najít v terminálu (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Možnosti terminálu",
+  "Terminal.Toolbar.SelectShell": "Vybrat shell pro nový terminál",
+  "Terminal.Toolbar.DefaultShell": "Výchozí shell",
+  "Terminal.Toolbar.IsDefault": "{0} (výchozí)",
+  "Terminal.Find.MatchCase": "Rozlišovat velikost písmen",
+  "Terminal.Find.Previous": "Předchozí shoda (Shift+Enter)",
+  "Terminal.Find.Next": "Další shoda (Enter)",
+  "Terminal.Find.Close": "Zavřít (Esc)"
 }

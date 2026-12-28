@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Inte importerade",
   "CodeCompletion.Filter.NotImported.ToolTip": "Visa objekt vars namnområde inte har importerats än",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Den vertikala linjalens position",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "En matchande .editorconfig-fil går för den filen före indragsstorleken och tabbinställningen nedan. Använd EditorConfig: Show Effective Settings på menyn Redigera > Format för att se vilken fil som gäller.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "En matchande .editorconfig-fil går för den filen före indragsstorleken och tabbinställningen nedan. Använd EditorConfig: Visa gällande inställningar på menyn Redigera > Format för att se vilken fil som gäller.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Klistra in den markerade texten med ett mittklick (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Standardtext/-bakgrund",
   "Dialog.HighlightingEditor.Item.SelectedText": "Markerad text",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Meddelandemarkör",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Brytpunkt",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Aktuell sats",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Vertikal linjal"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Vertikal linjal",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Visa gällande inställningar",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Läs in igen"
 }

@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "No importados",
   "CodeCompletion.Filter.NotImported.ToolTip": "Mostrar elementos cuyo espacio de nombres aún no se ha importado",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Posición de la regla de columna",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un archivo .editorconfig que corresponda tiene prioridad, para ese archivo, sobre el tamaño de sangría y la opción de tabulaciones de abajo. Use EditorConfig: Show Effective Settings en el menú Editar > Formatear para ver qué archivo se aplica.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un archivo .editorconfig que corresponda tiene prioridad, para ese archivo, sobre el tamaño de sangría y la opción de tabulaciones de abajo. Use EditorConfig: Mostrar la configuración efectiva en el menú Editar > Formatear para ver qué archivo se aplica.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Pegar el texto seleccionado con un clic central (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Texto/fondo predeterminado",
   "Dialog.HighlightingEditor.Item.SelectedText": "Texto seleccionado",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Marcador de mensaje",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Punto de interrupción",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Instrucción actual",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Regla de columna"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Regla de columna",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Mostrar la configuración efectiva",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Volver a cargar"
 }

@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Oprire teste",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Cazul de test '${TestCase}' a eșuat.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Cazul de test '${TestCase}' nu a fost executat.",
-  "Output.UnitTesting.Running": "Se rulează testele {0}..."
+  "Output.UnitTesting.Running": "Se rulează testele {0}...",
+  "UnitTesting.RefreshTests": "Reîmprospătează testele"
 }

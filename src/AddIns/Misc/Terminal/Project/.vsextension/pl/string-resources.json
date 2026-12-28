@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Działa od razu.",
   "Terminal.Options.Scrollback": "Liczba wierszy historii",
   "Terminal.Options.Scrollback.Description": "Dotyczy terminali uruchomionych później.",
-  "Terminal.Options.VisualBell": "Błyskaj terminalem, gdy program uruchamia dzwonek"
+  "Terminal.Options.VisualBell": "Błyskaj terminalem, gdy program uruchamia dzwonek",
+  "Terminal.Toolbar.SplitVertical": "Podziel terminal w górę i w dół",
+  "Terminal.Toolbar.Kill": "Zakończ terminal",
+  "Terminal.Toolbar.Clear": "Wyczyść",
+  "Terminal.Toolbar.Find": "Znajdź w terminalu (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Opcje terminala",
+  "Terminal.Toolbar.SelectShell": "Wybierz powłokę nowego terminala",
+  "Terminal.Toolbar.DefaultShell": "Domyślna powłoka",
+  "Terminal.Toolbar.IsDefault": "{0} (domyślna)",
+  "Terminal.Find.MatchCase": "Uwzględnij wielkość liter",
+  "Terminal.Find.Previous": "Poprzednie dopasowanie (Shift+Enter)",
+  "Terminal.Find.Next": "Następne dopasowanie (Enter)",
+  "Terminal.Find.Close": "Zamknij (Esc)"
 }

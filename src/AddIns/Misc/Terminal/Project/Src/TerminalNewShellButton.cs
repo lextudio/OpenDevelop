@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 
 namespace OpenDevelop.Terminal
@@ -12,7 +13,7 @@ namespace OpenDevelop.Terminal
 			// A toolbar gives its button style to Button itself only, not to a class derived from it.
 			SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
 			Content = "▾";
-			ToolTip = "Select the shell for a new terminal";
+			ToolTip = ResourceService.GetString("Terminal.Toolbar.SelectShell");
 			Padding = new Thickness(4, 0, 4, 0);
 			Click += (_, _) => ShowMenu();
 			Loaded += (_, _) => Visible = this;
@@ -45,10 +46,11 @@ namespace OpenDevelop.Terminal
 			var model = TerminalPaneModel.Instance;
 			var menu = new ContextMenu { PlacementTarget = this, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
 			var defaultShell = TerminalShells.Default;
-			var defaults = new MenuItem { Header = "Default Shell" };
+			var defaults = new MenuItem { Header = ResourceService.GetString("Terminal.Toolbar.DefaultShell") };
 			foreach (var shell in TerminalShells.Detect()) {
 				var path = shell;
-				var open = new MenuItem { Header = TerminalShells.DisplayName(path) + (string.Equals(path, defaultShell, StringComparison.OrdinalIgnoreCase) ? "  (default)" : "") };
+				var open = new MenuItem { Header = string.Equals(path, defaultShell, StringComparison.OrdinalIgnoreCase)
+					? string.Format(ResourceService.GetString("Terminal.Toolbar.IsDefault"), TerminalShells.DisplayName(path)) : TerminalShells.DisplayName(path) };
 				open.Click += (_, _) => model?.StartSession(path);
 				menu.Items.Add(open);
 				var choose = new MenuItem { Header = TerminalShells.DisplayName(path), IsCheckable = true, IsChecked = string.Equals(path, defaultShell, StringComparison.OrdinalIgnoreCase) };

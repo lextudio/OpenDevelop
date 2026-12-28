@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "未インポート",
   "CodeCompletion.Filter.NotImported.ToolTip": "名前空間がまだインポートされていない項目を表示します",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "桁ルーラーの位置",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "一致する .editorconfig ファイルがある場合、そのファイルでは下のインデント サイズとタブの設定より優先されます。どのファイルが適用されるかは、[編集] > [書式] メニューの EditorConfig: Show Effective Settings で確認できます。",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "一致する .editorconfig ファイルがある場合、そのファイルでは下のインデント サイズとタブの設定より優先されます。どのファイルが適用されるかは、[編集] > [書式] メニューの EditorConfig: 有効な設定を表示 で確認できます。",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "中クリックで選択したテキストを貼り付ける (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "既定のテキスト/背景",
   "Dialog.HighlightingEditor.Item.SelectedText": "選択したテキスト",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "メッセージ マーカー",
   "Dialog.HighlightingEditor.Item.Breakpoint": "ブレークポイント",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "現在のステートメント",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "桁ルーラー"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "桁ルーラー",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: 有効な設定を表示",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: 再読み込み"
 }

@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "시험 중단",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "'${TestCase}' 시험이 실패했습니다.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "'${TestCase}' 시험이 실행되지 않았습니다.",
-  "Output.UnitTesting.Running": "{0} 테스트 실행 중..."
+  "Output.UnitTesting.Running": "{0} 테스트 실행 중...",
+  "UnitTesting.RefreshTests": "테스트 새로 고침"
 }

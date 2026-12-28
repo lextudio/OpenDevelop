@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Применяется сразу.",
   "Terminal.Options.Scrollback": "Строк в истории прокрутки",
   "Terminal.Options.Scrollback.Description": "Применяется к терминалам, запущенным позже.",
-  "Terminal.Options.VisualBell": "Мигать терминалом, когда программа подаёт звуковой сигнал"
+  "Terminal.Options.VisualBell": "Мигать терминалом, когда программа подаёт звуковой сигнал",
+  "Terminal.Toolbar.SplitVertical": "Разделить терминал сверху и снизу",
+  "Terminal.Toolbar.Kill": "Завершить терминал",
+  "Terminal.Toolbar.Clear": "Очистить",
+  "Terminal.Toolbar.Find": "Найти в терминале (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Параметры терминала",
+  "Terminal.Toolbar.SelectShell": "Выбрать оболочку для нового терминала",
+  "Terminal.Toolbar.DefaultShell": "Оболочка по умолчанию",
+  "Terminal.Toolbar.IsDefault": "{0} (по умолчанию)",
+  "Terminal.Find.MatchCase": "Учитывать регистр",
+  "Terminal.Find.Previous": "Предыдущее совпадение (Shift+Enter)",
+  "Terminal.Find.Next": "Следующее совпадение (Enter)",
+  "Terminal.Find.Close": "Закрыть (Esc)"
 }

@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Non importati",
   "CodeCompletion.Filter.NotImported.ToolTip": "Mostra gli elementi il cui spazio dei nomi non è ancora importato",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Posizione del righello di colonna",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un file .editorconfig corrispondente ha la precedenza, per quel file, sulla dimensione del rientro e sull'impostazione delle tabulazioni qui sotto. Usare EditorConfig: Show Effective Settings nel menu Modifica > Formato per vedere quale file è in vigore.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un file .editorconfig corrispondente ha la precedenza, per quel file, sulla dimensione del rientro e sull'impostazione delle tabulazioni qui sotto. Usare EditorConfig: Mostra impostazioni effettive nel menu Modifica > Formato per vedere quale file è in vigore.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Incolla il testo selezionato con un clic centrale (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Testo/sfondo predefinito",
   "Dialog.HighlightingEditor.Item.SelectedText": "Testo selezionato",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Indicatore di messaggio",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Punto di interruzione",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Istruzione corrente",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Righello di colonna"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Righello di colonna",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Mostra impostazioni effettive",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Ricarica"
 }

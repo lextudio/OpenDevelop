@@ -46,7 +46,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class SplitTerminalVerticalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Split Terminal Above and Below") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.SplitVertical}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.SplitScreenVertically",
 			Order = 3,
@@ -58,7 +58,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class KillTerminalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Kill Terminal") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Kill}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.Delete",
 			Order = 4,
@@ -70,7 +70,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class ClearTerminalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Clear") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Clear}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.ClearWindowContent",
 			Order = 5,
@@ -83,7 +83,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class FindTerminalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Find in Terminal (Cmd+F, Ctrl+Shift+F)") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Find}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.Search",
 			Order = 6,
@@ -95,7 +95,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class CopyTerminalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Copy") {
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Copy}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.Copy",
 			Order = 7,
@@ -107,7 +107,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class PasteTerminalCommand : TerminalToolBarCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("Paste") {
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Paste}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.Paste",
 			Order = 8,
@@ -120,7 +120,7 @@ namespace OpenDevelop.Terminal
 	[Contribution]
 	public sealed class TerminalSettingsCommand : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("Terminal Options") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Options}") {
 			Placements = [TerminalExtension.ToolBar],
 			Icon = "Icons.16x16.Settings",
 			Order = 9,

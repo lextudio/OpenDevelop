@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Tesztek leállítása",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "A '${TestCase}' teszteset sikertelen.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "A '${TestCase}' tesztfeltétel nem került végrehajtásra.",
-  "Output.UnitTesting.Running": "{0} teszt futtatása..."
+  "Output.UnitTesting.Running": "{0} teszt futtatása...",
+  "UnitTesting.RefreshTests": "Tesztek frissítése"
 }

@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Stopp tester",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Testen '${TestCase}' feilet.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test case '${TestCase}' ble ikke kjørt.",
-  "Output.UnitTesting.Running": "Kjører {0} tester..."
+  "Output.UnitTesting.Running": "Kjører {0} tester...",
+  "UnitTesting.RefreshTests": "Oppdater tester"
 }

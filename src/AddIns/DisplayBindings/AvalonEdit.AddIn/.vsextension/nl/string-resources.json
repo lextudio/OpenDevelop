@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Niet geïmporteerd",
   "CodeCompletion.Filter.NotImported.ToolTip": "Items weergeven waarvan de naamruimte nog niet is geïmporteerd",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Positie van de kolommarkering",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Een overeenkomend .editorconfig-bestand gaat voor dat bestand boven de inspringgrootte en de tabinstelling hieronder. Gebruik EditorConfig: Show Effective Settings in het menu Bewerken > Indeling om te zien welk bestand geldt.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Een overeenkomend .editorconfig-bestand gaat voor dat bestand boven de inspringgrootte en de tabinstelling hieronder. Gebruik EditorConfig: Geldende instellingen weergeven in het menu Bewerken > Indeling om te zien welk bestand geldt.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "De geselecteerde tekst plakken met een middelklik (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Standaardtekst/-achtergrond",
   "Dialog.HighlightingEditor.Item.SelectedText": "Geselecteerde tekst",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Berichtmarkering",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Onderbrekingspunt",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Huidige instructie",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Kolommarkering"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Kolommarkering",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Geldende instellingen weergeven",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Opnieuw laden"
 }

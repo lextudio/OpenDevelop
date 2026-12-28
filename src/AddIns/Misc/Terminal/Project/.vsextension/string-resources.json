@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Applies immediately.",
   "Terminal.Options.Scrollback": "Scrollback lines",
   "Terminal.Options.Scrollback.Description": "Applies to terminals started afterwards.",
-  "Terminal.Options.VisualBell": "Flash the terminal when a program rings the bell"
+  "Terminal.Options.VisualBell": "Flash the terminal when a program rings the bell",
+  "Terminal.Toolbar.SplitVertical": "Split Terminal Above and Below",
+  "Terminal.Toolbar.Kill": "Kill Terminal",
+  "Terminal.Toolbar.Clear": "Clear",
+  "Terminal.Toolbar.Find": "Find in Terminal (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminal Options",
+  "Terminal.Toolbar.SelectShell": "Select the shell for a new terminal",
+  "Terminal.Toolbar.DefaultShell": "Default Shell",
+  "Terminal.Toolbar.IsDefault": "{0} (default)",
+  "Terminal.Find.MatchCase": "Match case",
+  "Terminal.Find.Previous": "Previous match (Shift+Enter)",
+  "Terminal.Find.Next": "Next match (Enter)",
+  "Terminal.Find.Close": "Close (Esc)"
 }

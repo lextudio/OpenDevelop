@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Non importés",
   "CodeCompletion.Filter.NotImported.ToolTip": "Afficher les éléments dont l'espace de noms n'est pas encore importé",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Position de la règle verticale",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un fichier .editorconfig correspondant prévaut, pour ce fichier, sur la taille de retrait et le réglage des tabulations ci-dessous. Utilisez EditorConfig: Show Effective Settings dans le menu Edition > Format pour voir quel fichier s'applique.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Un fichier .editorconfig correspondant prévaut, pour ce fichier, sur la taille de retrait et le réglage des tabulations ci-dessous. Utilisez EditorConfig: Afficher les paramètres effectifs dans le menu Edition > Format pour voir quel fichier s'applique.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Coller le texte sélectionné avec un clic du milieu (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Texte/arrière-plan par défaut",
   "Dialog.HighlightingEditor.Item.SelectedText": "Texte sélectionné",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Marqueur de message",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Point d'arrêt",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Instruction actuelle",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Règle verticale"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Règle verticale",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Afficher les paramètres effectifs",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Recharger"
 }

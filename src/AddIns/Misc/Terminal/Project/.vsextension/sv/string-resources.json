@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Gäller direkt.",
   "Terminal.Options.Scrollback": "Rader i historiken",
   "Terminal.Options.Scrollback.Description": "Gäller terminaler som startas efteråt.",
-  "Terminal.Options.VisualBell": "Låt terminalen blinka när ett program ringer i klockan"
+  "Terminal.Options.VisualBell": "Låt terminalen blinka när ett program ringer i klockan",
+  "Terminal.Toolbar.SplitVertical": "Dela terminalen över och under",
+  "Terminal.Toolbar.Kill": "Avsluta terminalen",
+  "Terminal.Toolbar.Clear": "Rensa",
+  "Terminal.Toolbar.Find": "Sök i terminalen (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminalalternativ",
+  "Terminal.Toolbar.SelectShell": "Välj skal för en ny terminal",
+  "Terminal.Toolbar.DefaultShell": "Standardskal",
+  "Terminal.Toolbar.IsDefault": "{0} (standard)",
+  "Terminal.Find.MatchCase": "Matcha skiftläge",
+  "Terminal.Find.Previous": "Föregående träff (Shift+Enter)",
+  "Terminal.Find.Next": "Nästa träff (Enter)",
+  "Terminal.Find.Close": "Stäng (Esc)"
 }

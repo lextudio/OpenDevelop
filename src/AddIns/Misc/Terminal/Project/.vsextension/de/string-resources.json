@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Gilt sofort.",
   "Terminal.Options.Scrollback": "Zeilen im Verlauf",
   "Terminal.Options.Scrollback.Description": "Gilt für danach gestartete Terminals.",
-  "Terminal.Options.VisualBell": "Terminal aufblinken lassen, wenn ein Programm klingelt"
+  "Terminal.Options.VisualBell": "Terminal aufblinken lassen, wenn ein Programm klingelt",
+  "Terminal.Toolbar.SplitVertical": "Terminal oben und unten teilen",
+  "Terminal.Toolbar.Kill": "Terminal beenden",
+  "Terminal.Toolbar.Clear": "Leeren",
+  "Terminal.Toolbar.Find": "Im Terminal suchen (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminaloptionen",
+  "Terminal.Toolbar.SelectShell": "Shell für ein neues Terminal auswählen",
+  "Terminal.Toolbar.DefaultShell": "Standard-Shell",
+  "Terminal.Toolbar.IsDefault": "{0} (Standard)",
+  "Terminal.Find.MatchCase": "Groß-/Kleinschreibung beachten",
+  "Terminal.Find.Previous": "Vorheriger Treffer (Shift+Enter)",
+  "Terminal.Find.Next": "Nächster Treffer (Enter)",
+  "Terminal.Find.Close": "Schließen (Esc)"
 }

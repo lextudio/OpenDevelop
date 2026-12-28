@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Se aplică imediat.",
   "Terminal.Options.Scrollback": "Linii de istoric",
   "Terminal.Options.Scrollback.Description": "Se aplică terminalelor pornite ulterior.",
-  "Terminal.Options.VisualBell": "Terminalul clipește când un program sună clopoțelul"
+  "Terminal.Options.VisualBell": "Terminalul clipește când un program sună clopoțelul",
+  "Terminal.Toolbar.SplitVertical": "Împarte terminalul sus și jos",
+  "Terminal.Toolbar.Kill": "Închide forțat terminalul",
+  "Terminal.Toolbar.Clear": "Golește",
+  "Terminal.Toolbar.Find": "Caută în terminal (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Opțiuni terminal",
+  "Terminal.Toolbar.SelectShell": "Selectează shellul pentru un terminal nou",
+  "Terminal.Toolbar.DefaultShell": "Shell implicit",
+  "Terminal.Toolbar.IsDefault": "{0} (implicit)",
+  "Terminal.Find.MatchCase": "Respectă majuscule/minuscule",
+  "Terminal.Find.Previous": "Potrivirea anterioară (Shift+Enter)",
+  "Terminal.Find.Next": "Potrivirea următoare (Enter)",
+  "Terminal.Find.Close": "Închide (Esc)"
 }

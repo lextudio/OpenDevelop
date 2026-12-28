@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using ICSharpCode.Core;
 
 namespace OpenDevelop.Terminal
 {
@@ -9,7 +10,7 @@ namespace OpenDevelop.Terminal
 	sealed class TerminalFindBar : Border
 	{
 		readonly TextBox query = new TextBox { MinWidth = 220, Margin = new Thickness(0, 0, 4, 0) };
-		readonly CheckBox matchCase = new CheckBox { Content = "Aa", ToolTip = "Match case", Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+		readonly CheckBox matchCase = new CheckBox { Content = "Aa", ToolTip = ResourceService.GetString("Terminal.Find.MatchCase"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
 		readonly TextBlock status = new TextBlock { MinWidth = 70, Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
 		readonly Func<TerminalView> activeView;
 		readonly Action close;
@@ -24,9 +25,9 @@ namespace OpenDevelop.Terminal
 			Visibility = Visibility.Collapsed;
 			Padding = new Thickness(4);
 
-			var previous = Button("▲", "Previous match (Shift+Enter)", () => Step(-1));
-			var next = Button("▼", "Next match (Enter)", () => Step(1));
-			var closeButton = Button("✕", "Close (Esc)", () => this.close());
+			var previous = Button("▲", ResourceService.GetString("Terminal.Find.Previous"), () => Step(-1));
+			var next = Button("▼", ResourceService.GetString("Terminal.Find.Next"), () => Step(1));
+			var closeButton = Button("✕", ResourceService.GetString("Terminal.Find.Close"), () => this.close());
 			var row = new StackPanel { Orientation = Orientation.Horizontal };
 			foreach (UIElement element in new UIElement[] { query, matchCase, previous, next, status, closeButton })
 				row.Children.Add(element);

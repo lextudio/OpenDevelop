@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Message marker",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Breakpoint",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Current statement",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Column ruler"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Column ruler",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Show Effective Settings",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Reload"
 }

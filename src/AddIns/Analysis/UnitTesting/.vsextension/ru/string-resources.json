@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Остановить тесты",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Проверка варианта '${TestCase}' не удалась.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Тест '${TestCase}' не был запущен.",
-  "Output.UnitTesting.Running": "Запуск тестов ({0})..."
+  "Output.UnitTesting.Running": "Запуск тестов ({0})...",
+  "UnitTesting.RefreshTests": "Обновить тесты"
 }

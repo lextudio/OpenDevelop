@@ -18,7 +18,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 	[Contribution]
 	public sealed class ShowEditorConfigSettings : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("EditorConfig: Show Effective Settings") {
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings}") {
 			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
 			Order = 30,
 			EnabledWhen = AvalonEditExtension.EditorActive,
@@ -40,7 +40,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 	[Contribution]
 	public sealed class ReloadEditorConfig : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("EditorConfig: Reload") {
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig}") {
 			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
 			Order = 40,
 			EnabledWhen = AvalonEditExtension.EditorActive,

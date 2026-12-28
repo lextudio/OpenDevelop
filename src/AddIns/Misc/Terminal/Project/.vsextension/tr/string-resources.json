@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Hemen uygulanır.",
   "Terminal.Options.Scrollback": "Geri kaydırma satırları",
   "Terminal.Options.Scrollback.Description": "Sonradan başlatılan terminallere uygulanır.",
-  "Terminal.Options.VisualBell": "Bir program zil çaldığında terminali yanıp söndür"
+  "Terminal.Options.VisualBell": "Bir program zil çaldığında terminali yanıp söndür",
+  "Terminal.Toolbar.SplitVertical": "Terminali Yukarı ve Aşağı Böl",
+  "Terminal.Toolbar.Kill": "Terminali Sonlandır",
+  "Terminal.Toolbar.Clear": "Temizle",
+  "Terminal.Toolbar.Find": "Terminalde Bul (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminal Seçenekleri",
+  "Terminal.Toolbar.SelectShell": "Yeni terminal için kabuk seç",
+  "Terminal.Toolbar.DefaultShell": "Varsayılan Kabuk",
+  "Terminal.Toolbar.IsDefault": "{0} (varsayılan)",
+  "Terminal.Find.MatchCase": "Büyük/küçük harf eşleştir",
+  "Terminal.Find.Previous": "Önceki eşleşme (Shift+Enter)",
+  "Terminal.Find.Next": "Sonraki eşleşme (Enter)",
+  "Terminal.Find.Close": "Kapat (Esc)"
 }

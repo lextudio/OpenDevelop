@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Avbryt testerna",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test fallet '${TestCase}' misslyckades.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test fallet '${TestCase}' startades inte.",
-  "Output.UnitTesting.Running": "Kör {0} tester..."
+  "Output.UnitTesting.Running": "Kör {0} tester...",
+  "UnitTesting.RefreshTests": "Uppdatera tester"
 }

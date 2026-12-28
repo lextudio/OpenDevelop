@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "İçeri aktarılmamış",
   "CodeCompletion.Filter.NotImported.ToolTip": "Ad alanı henüz içeri aktarılmamış öğeleri göster",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Sütun cetvelinin konumu",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Eşleşen bir .editorconfig dosyası, o dosya için aşağıdaki girinti boyutundan ve sekme ayarından önceliklidir. Hangi dosyanın geçerli olduğunu görmek için Düzen > Biçimlendir menüsündeki EditorConfig: Show Effective Settings komutunu kullanın.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Eşleşen bir .editorconfig dosyası, o dosya için aşağıdaki girinti boyutundan ve sekme ayarından önceliklidir. Hangi dosyanın geçerli olduğunu görmek için Düzen > Biçimlendir menüsündeki EditorConfig: Geçerli Ayarları Göster komutunu kullanın.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Seçili metni orta tıklamayla yapıştır (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Varsayılan metin/arka plan",
   "Dialog.HighlightingEditor.Item.SelectedText": "Seçili metin",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "İleti işareti",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Kesme noktası",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Geçerli deyim",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Sütun cetveli"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Sütun cetveli",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Geçerli Ayarları Göster",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Yeniden Yükle"
 }

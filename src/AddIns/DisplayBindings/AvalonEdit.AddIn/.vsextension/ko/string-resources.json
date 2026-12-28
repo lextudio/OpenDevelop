@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "가져오지 않음",
   "CodeCompletion.Filter.NotImported.ToolTip": "네임스페이스를 아직 가져오지 않은 항목 표시",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "열 눈금자 위치",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "일치하는 .editorconfig 파일이 있으면 해당 파일에서는 아래의 들여쓰기 크기와 탭 설정보다 우선합니다. 어떤 파일이 적용되는지 보려면 편집 > 형식 메뉴의 EditorConfig: Show Effective Settings를 사용하세요.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "일치하는 .editorconfig 파일이 있으면 해당 파일에서는 아래의 들여쓰기 크기와 탭 설정보다 우선합니다. 어떤 파일이 적용되는지 보려면 편집 > 형식 메뉴의 EditorConfig: 유효 설정 표시를 사용하세요.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "가운데 단추 클릭으로 선택한 텍스트 붙여넣기(Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "기본 텍스트/배경",
   "Dialog.HighlightingEditor.Item.SelectedText": "선택한 텍스트",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "메시지 표식",
   "Dialog.HighlightingEditor.Item.Breakpoint": "중단점",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "현재 문",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "열 눈금자"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "열 눈금자",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: 유효 설정 표시",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: 다시 로드"
 }

@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Arrêter les tests",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Le test '${TestCase}' a échoué.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Le test '${TestCase}' n'a pas été lancé.",
-  "Output.UnitTesting.Running": "Exécution de {0} tests..."
+  "Output.UnitTesting.Running": "Exécution de {0} tests...",
+  "UnitTesting.RefreshTests": "Actualiser les tests"
 }

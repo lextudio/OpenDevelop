@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Geldt direct.",
   "Terminal.Options.Scrollback": "Regels in de geschiedenis",
   "Terminal.Options.Scrollback.Description": "Geldt voor terminals die daarna worden gestart.",
-  "Terminal.Options.VisualBell": "De terminal laten knipperen wanneer een programma de bel laat klinken"
+  "Terminal.Options.VisualBell": "De terminal laten knipperen wanneer een programma de bel laat klinken",
+  "Terminal.Toolbar.SplitVertical": "Terminal boven en onder splitsen",
+  "Terminal.Toolbar.Kill": "Terminal beëindigen",
+  "Terminal.Toolbar.Clear": "Wissen",
+  "Terminal.Toolbar.Find": "Zoeken in terminal (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Terminalopties",
+  "Terminal.Toolbar.SelectShell": "De shell voor een nieuwe terminal selecteren",
+  "Terminal.Toolbar.DefaultShell": "Standaardshell",
+  "Terminal.Toolbar.IsDefault": "{0} (standaard)",
+  "Terminal.Find.MatchCase": "Hoofdlettergevoelig",
+  "Terminal.Find.Previous": "Vorige overeenkomst (Shift+Enter)",
+  "Terminal.Find.Next": "Volgende overeenkomst (Enter)",
+  "Terminal.Find.Close": "Sluiten (Esc)"
 }

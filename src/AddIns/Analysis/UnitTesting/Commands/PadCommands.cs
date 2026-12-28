@@ -120,7 +120,7 @@ namespace ICSharpCode.UnitTesting
 	[Contribution]
 	public sealed class RefreshTestsCommand : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("Refresh Tests") {
+		public override CommandConfiguration CommandConfiguration => new("${res:UnitTesting.RefreshTests}") {
 			Placements = [UnitTestingExtension.PadToolBar],
 			Icon = "Icons.16x16.Refresh",
 			SeparatorBefore = true,

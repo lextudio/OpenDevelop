@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Nem importált",
   "CodeCompletion.Filter.NotImported.ToolTip": "A még nem importált névterű elemek megjelenítése",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Az oszlopvonalzó helye",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Az illeszkedő .editorconfig fájl az adott fájlnál felülírja a behúzás méretét és az alábbi tabulátorbeállítást. Azt, hogy melyik fájl érvényes, az EditorConfig: Show Effective Settings parancs mutatja meg a(z) Szerkesztés > Formázás menüben.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Az illeszkedő .editorconfig fájl az adott fájlnál felülírja a behúzás méretét és az alábbi tabulátorbeállítást. Azt, hogy melyik fájl érvényes, az EditorConfig: Érvényes beállítások megjelenítése parancs mutatja meg a(z) Szerkesztés > Formázás menüben.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "A kijelölt szöveg beillesztése középső kattintással (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Alapértelmezett szöveg/háttér",
   "Dialog.HighlightingEditor.Item.SelectedText": "Kijelölt szöveg",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Üzenetjelölő",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Töréspont",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Aktuális utasítás",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Oszlopvonalzó"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Oszlopvonalzó",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Érvényes beállítások megjelenítése",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Újratöltés"
 }

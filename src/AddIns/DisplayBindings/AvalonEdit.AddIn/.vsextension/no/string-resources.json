@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Ikke importert",
   "CodeCompletion.Filter.NotImported.ToolTip": "Vis elementer der navneområdet ikke er importert ennå",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Plassering av kolonnelinjal",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "En .editorconfig-fil som passer, går for den filen foran innrykksstørrelsen og tabulatorinnstillingen nedenfor. Bruk EditorConfig: Show Effective Settings i menyen Rediger > Format for å se hvilken fil som gjelder.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "En .editorconfig-fil som passer, går for den filen foran innrykksstørrelsen og tabulatorinnstillingen nedenfor. Bruk EditorConfig: Vis gjeldende innstillinger i menyen Rediger > Format for å se hvilken fil som gjelder.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Lim inn den merkede teksten med et midtklikk (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Standardtekst/-bakgrunn",
   "Dialog.HighlightingEditor.Item.SelectedText": "Merket tekst",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Meldingsmerke",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Stoppunkt",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Gjeldende setning",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Kolonnelinjal"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Kolonnelinjal",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Vis gjeldende innstillinger",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Last inn på nytt"
 }

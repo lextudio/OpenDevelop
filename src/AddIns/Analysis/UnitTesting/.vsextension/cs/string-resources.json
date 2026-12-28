@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Zastavit testy",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test '${TestCase}' selhal.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test '${TestCase}' nemohl být spuštěn.",
-  "Output.UnitTesting.Running": "Spouští se testy {0}..."
+  "Output.UnitTesting.Running": "Spouští se testy {0}...",
+  "UnitTesting.RefreshTests": "Aktualizovat testy"
 }

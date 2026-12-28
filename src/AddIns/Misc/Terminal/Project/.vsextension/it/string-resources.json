@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "Si applica subito.",
   "Terminal.Options.Scrollback": "Righe di cronologia",
   "Terminal.Options.Scrollback.Description": "Si applica ai terminali avviati in seguito.",
-  "Terminal.Options.VisualBell": "Fai lampeggiare il terminale quando un programma suona il campanello"
+  "Terminal.Options.VisualBell": "Fai lampeggiare il terminale quando un programma suona il campanello",
+  "Terminal.Toolbar.SplitVertical": "Dividi terminale sopra e sotto",
+  "Terminal.Toolbar.Kill": "Termina terminale",
+  "Terminal.Toolbar.Clear": "Cancella",
+  "Terminal.Toolbar.Find": "Trova nel terminale (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "Opzioni del terminale",
+  "Terminal.Toolbar.SelectShell": "Seleziona la shell per un nuovo terminale",
+  "Terminal.Toolbar.DefaultShell": "Shell predefinita",
+  "Terminal.Toolbar.IsDefault": "{0} (predefinita)",
+  "Terminal.Find.MatchCase": "Maiuscole/minuscole",
+  "Terminal.Find.Previous": "Corrispondenza precedente (Shift+Enter)",
+  "Terminal.Find.Next": "Corrispondenza successiva (Enter)",
+  "Terminal.Find.Close": "Chiudi (Esc)"
 }

@@ -23,5 +23,6 @@
   "NUnitPad.NUnitPadContent.StopTests": "Testleri durdur",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test durumu '${TestCase}' başarısız.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test durumu '${TestCase}' yürütülemedi.",
-  "Output.UnitTesting.Running": "{0} test çalıştırılıyor..."
+  "Output.UnitTesting.Running": "{0} test çalıştırılıyor...",
+  "UnitTesting.RefreshTests": "Testleri Yenile"
 }

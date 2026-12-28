@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Niezaimportowane",
   "CodeCompletion.Filter.NotImported.ToolTip": "Pokaż elementy, których przestrzeń nazw nie jest jeszcze zaimportowana",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Położenie linijki kolumn",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Pasujący plik .editorconfig ma dla danego pliku pierwszeństwo przed rozmiarem wcięcia i ustawieniem tabulatorów poniżej. Polecenie EditorConfig: Show Effective Settings w menu Edycja > Formatuj pokazuje, który plik obowiązuje.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Pasujący plik .editorconfig ma dla danego pliku pierwszeństwo przed rozmiarem wcięcia i ustawieniem tabulatorów poniżej. Polecenie EditorConfig: Pokaż obowiązujące ustawienia w menu Edycja > Formatuj pokazuje, który plik obowiązuje.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Wklejaj zaznaczony tekst środkowym przyciskiem myszy (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Domyślny tekst/tło",
   "Dialog.HighlightingEditor.Item.SelectedText": "Zaznaczony tekst",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Znacznik komunikatu",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Punkt przerwania",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Bieżąca instrukcja",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Linijka kolumn"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Linijka kolumn",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Pokaż obowiązujące ustawienia",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Załaduj ponownie"
 }

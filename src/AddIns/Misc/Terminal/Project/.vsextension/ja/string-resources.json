@@ -16,5 +16,17 @@
   "Terminal.Options.FontSize.Description": "すぐに適用されます。",
   "Terminal.Options.Scrollback": "スクロールバックの行数",
   "Terminal.Options.Scrollback.Description": "これ以降に起動するターミナルに適用されます。",
-  "Terminal.Options.VisualBell": "プログラムがベルを鳴らしたときにターミナルを点滅させる"
+  "Terminal.Options.VisualBell": "プログラムがベルを鳴らしたときにターミナルを点滅させる",
+  "Terminal.Toolbar.SplitVertical": "ターミナルを上下に分割",
+  "Terminal.Toolbar.Kill": "ターミナルを強制終了",
+  "Terminal.Toolbar.Clear": "クリア",
+  "Terminal.Toolbar.Find": "ターミナル内を検索 (Cmd+F, Ctrl+Shift+F)",
+  "Terminal.Toolbar.Options": "ターミナルのオプション",
+  "Terminal.Toolbar.SelectShell": "新しいターミナルのシェルを選択",
+  "Terminal.Toolbar.DefaultShell": "既定のシェル",
+  "Terminal.Toolbar.IsDefault": "{0} (既定)",
+  "Terminal.Find.MatchCase": "大文字と小文字を区別する",
+  "Terminal.Find.Previous": "前の一致項目 (Shift+Enter)",
+  "Terminal.Find.Next": "次の一致項目 (Enter)",
+  "Terminal.Find.Close": "閉じる (Esc)"
 }

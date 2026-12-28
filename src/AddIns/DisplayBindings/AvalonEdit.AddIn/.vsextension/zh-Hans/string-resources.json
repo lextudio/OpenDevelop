@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "未导入",
   "CodeCompletion.Filter.NotImported.ToolTip": "显示尚未导入命名空间的项",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "纵向标尺位置",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "如果有匹配的 .editorconfig 文件，它对相应文件的设置优先于下面的缩进大小和制表符设置。要查看哪个文件生效，请使用“编辑”>“格式化”菜单中的 EditorConfig: Show Effective Settings。",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "如果有匹配的 .editorconfig 文件，它对相应文件的设置优先于下面的缩进大小和制表符设置。要查看哪个文件生效，请使用“编辑”>“格式化”菜单中的 EditorConfig: 显示生效的设置。",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "单击鼠标中键粘贴选中的文本 (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "默认文本/背景",
   "Dialog.HighlightingEditor.Item.SelectedText": "选中的文本",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "消息标记",
   "Dialog.HighlightingEditor.Item.Breakpoint": "断点",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "当前语句",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "纵向标尺"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "纵向标尺",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: 显示生效的设置",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: 重新加载"
 }

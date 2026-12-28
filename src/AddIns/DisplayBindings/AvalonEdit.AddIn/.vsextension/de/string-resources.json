@@ -154,7 +154,7 @@
   "CodeCompletion.Filter.NotImported": "Nicht importiert",
   "CodeCompletion.Filter.NotImported.ToolTip": "Elemente anzeigen, deren Namespace noch nicht importiert ist",
   "Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition": "Position des Spaltenmarkers",
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Eine passende .editorconfig-Datei hat für die jeweilige Datei Vorrang vor der Einzugsgröße und der Tabulatoreinstellung unten. Welche Datei gilt, zeigt EditorConfig: Show Effective Settings im Menü Bearbeiten > Formatierung.",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote": "Eine passende .editorconfig-Datei hat für die jeweilige Datei Vorrang vor der Einzugsgröße und der Tabulatoreinstellung unten. Welche Datei gilt, zeigt EditorConfig: Wirksame Einstellungen anzeigen im Menü Bearbeiten > Formatierung.",
   "Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes": "Ausgewählten Text mit einem Mittelklick einfügen (Linux)",
   "Dialog.HighlightingEditor.Item.DefaultTextBackground": "Standardtext/-hintergrund",
   "Dialog.HighlightingEditor.Item.SelectedText": "Ausgewählter Text",
@@ -171,5 +171,7 @@
   "Dialog.HighlightingEditor.Item.MessageMarker": "Meldungsmarkierung",
   "Dialog.HighlightingEditor.Item.Breakpoint": "Haltepunkt",
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Aktuelle Anweisung",
-  "Dialog.HighlightingEditor.Item.ColumnRuler": "Spaltenmarker"
+  "Dialog.HighlightingEditor.Item.ColumnRuler": "Spaltenmarker",
+  "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Wirksame Einstellungen anzeigen",
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Neu laden"
 }
