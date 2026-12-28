@@ -34,11 +34,23 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	readonly TranslatorModel owner;
 	internal PoEntry Entry { get; }
 
-	internal TranslatorRow(TranslatorModel owner, PoEntry entry)
+	/// <summary>The file the entry is in.</summary>
+	public TranslationFile File { get; }
+	/// <summary>The entry among those of all files. A resource name may be in more than one.</summary>
+	internal string Id => File.Name + "\n" + Entry.Key;
+	internal bool SupportsFuzzy => File.Format.SupportsFuzzy;
+
+	IReadOnlyList<GlossaryTerm>? terms;
+	/// <summary>The terms of the glossary that the source has.</summary>
+	public IReadOnlyList<GlossaryTerm> Terms => terms ??= Entry.Obsolete || !File.Format.ComparesEntries ? Array.Empty<GlossaryTerm>() : owner.GlossaryOf(File).TermsIn(new[] { Entry.MsgId });
+	internal void ForgetTerms() => terms = null;
+
+	internal TranslatorRow(TranslatorModel owner, TranslationFile file, PoEntry entry)
 	{
 		this.owner = owner;
+		File = file;
 		Entry = entry;
-		if (owner.Reviews == null || entry.Obsolete || entry.MsgStr.Length == 0 || owner.Reviews.Find(Context, entry.MsgStr) is not { } review) return;
+		if (File.Reviews == null || entry.Obsolete || entry.MsgStr.Length == 0 || File.Reviews.Find(Context, entry.MsgStr) is not { } review) return;
 		sourceChanged = review.Source != TranslationReviews.Hash(entry.MsgId);
 		if (sourceChanged || review.Unconfirmed) entry.Flags.Add("fuzzy");
 		if (!sourceChanged) accepted = review.Accepted;
@@ -87,7 +99,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	bool RepeatsSource => !Entry.Obsolete && !IsPlural && TranslationChecker.IsSameAsSource(Entry.MsgId, Entry.MsgStr);
 
 	/// <summary>Whether there is something about the translation to accept, or that was accepted.</summary>
-	public bool CanAccept => owner.Reviews != null && !IsReadOnly && (accepted.Count > 0 || RepeatsSource || Checks.Count > 0);
+	public bool CanAccept => File.Reviews != null && !IsReadOnly && (accepted.Count > 0 || RepeatsSource || Checks.Count > 0);
 
 	/// <summary>Whether the translation is right as it is, whatever the checks say about it. Accepting confirms it too, and
 	/// holds until either text changes.</summary>
@@ -108,7 +120,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	/// <summary>Confirms the translation for the source as it is now.</summary>
 	internal void Confirm()
 	{
-		if (owner.Reviews == null || IsReadOnly || Entry.MsgStr.Length == 0) return;
+		if (File.Reviews == null || IsReadOnly || Entry.MsgStr.Length == 0) return;
 		Entry.Flags.RemoveAll(f => f == "fuzzy");
 		Review();
 	}
@@ -118,8 +130,8 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	{
 		sourceChanged = false;
 		problems = null;
-		if (Entry.MsgStr.Length == 0) owner.Reviews!.Remove(Context);
-		else owner.Reviews!.Set(Context, Entry.MsgId, Entry.MsgStr, Entry.IsFuzzy, accepted);
+		if (Entry.MsgStr.Length == 0) File.Reviews!.Remove(Context);
+		else File.Reviews!.Set(Context, Entry.MsgId, Entry.MsgStr, Entry.IsFuzzy, accepted);
 		NotifyReview();
 	}
 
@@ -136,15 +148,15 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 			owner.CancelReplacements(); // previewed for the old text
 			Entry.MsgStr = value;
 			owner.RecheckSameSource(this);
-			if (value.Length > 0 || owner.Reviews != null) Entry.Flags.Remove("fuzzy");
+			if (value.Length > 0 || File.Reviews != null) Entry.Flags.Remove("fuzzy");
 			Notify(nameof(Translation));
-			if (owner.Reviews == null) {
+			if (File.Reviews == null) {
 				NotifyReview();
 			} else {
 				accepted = Array.Empty<string>();
 				Review();
 			}
-			owner.MarkChanged();
+			owner.MarkChanged(File);
 		}
 	}
 
@@ -154,16 +166,16 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		if (IsReadOnly) return;
 		owner.CancelReplacements();
 		Entry.MsgStr = translation;
-		if (owner.SupportsFuzzy && !Entry.IsFuzzy) Entry.Flags.Add("fuzzy");
+		if (File.Format.SupportsFuzzy && !Entry.IsFuzzy) Entry.Flags.Add("fuzzy");
 		accepted = Array.Empty<string>();
 		owner.RecheckSameSource(this);
 		Notify(nameof(Translation));
-		if (owner.Reviews == null) NotifyReview(); else Review();
-		owner.MarkChanged();
+		if (File.Reviews == null) NotifyReview(); else Review();
+		owner.MarkChanged(File);
 	}
 
 	/// <summary>The translation in the reference language (<see cref="TranslatorModel.SetReference"/>), or "".</summary>
-	public string Reference => owner.ReferenceOf(Entry);
+	public string Reference => owner.ReferenceOf(this);
 	internal void NotifyReference() => Notify(nameof(Reference));
 
 	string? replacement;
@@ -191,7 +203,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	{
 		replacement = translation;
 		var known = Checks.Select(AcceptedName).ToHashSet(StringComparer.Ordinal);
-		ReplacementProblems = translation == null ? "" : string.Join("\n", owner.CheckText(Entry.MsgId, translation).Where(p => !known.Contains(AcceptedName(p))).Select(owner.DescribeProblem));
+		ReplacementProblems = translation == null ? "" : string.Join("\n", owner.CheckText(File, Entry.MsgId, translation).Where(p => !known.Contains(AcceptedName(p))).Select(owner.DescribeProblem));
 		isReplacementSelected = translation != null && ReplacementProblems.Length == 0;
 		Notify(nameof(Replacement), nameof(ReplacementProblems), nameof(IsReplacementSelected));
 	}
@@ -201,12 +213,12 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	{
 		var old = Entry.MsgStr;
 		Entry.MsgStr = replacement!;
-		owner.Reviews?.Rewrite(Context, old, Entry.MsgStr);
+		File.Reviews?.Rewrite(Context, old, Entry.MsgStr);
 		accepted = Array.Empty<string>();
 		owner.RecheckSameSource(this);
 		Notify(nameof(Translation));
 		NotifyReview();
-		owner.MarkChanged();
+		owner.MarkChanged(File);
 	}
 
 	public bool IsFuzzy
@@ -214,12 +226,12 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		get => Entry.IsFuzzy;
 		set
 		{
-			if (IsReadOnly || !owner.SupportsFuzzy || value == Entry.IsFuzzy) return;
-			if (owner.Reviews != null && Entry.MsgStr.Length == 0) return; // nothing to confirm
+			if (IsReadOnly || !File.Format.SupportsFuzzy || value == Entry.IsFuzzy) return;
+			if (File.Reviews != null && Entry.MsgStr.Length == 0) return; // nothing to confirm
 			if (value) Entry.Flags.Add("fuzzy"); else Entry.Flags.RemoveAll(f => f == "fuzzy");
-			if (owner.Reviews == null) {
+			if (File.Reviews == null) {
 				NotifyReview();
-				owner.MarkChanged();
+				owner.MarkChanged(File);
 			} else {
 				Review();
 				owner.MarkReviewed();
@@ -233,11 +245,11 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		get => string.Join("\n", Entry.TranslatorComments);
 		set
 		{
-			if (Entry.Obsolete || !owner.SupportsComments || value == null || value == TranslatorComment) return;
+			if (Entry.Obsolete || !File.Format.SupportsComments || value == null || value == TranslatorComment) return;
 			Entry.TranslatorComments.Clear();
 			if (value.Length > 0) Entry.TranslatorComments.AddRange(value.Replace("\r", "").Split('\n'));
 			Notify(nameof(TranslatorComment));
-			owner.MarkChanged();
+			owner.MarkChanged(File);
 		}
 	}
 
@@ -254,45 +266,83 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 			|| Context.Contains(search, StringComparison.OrdinalIgnoreCase) || References.Contains(search, StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>A file of a <see cref="TranslatorModel"/>, with its text as it was loaded.</summary>
+public sealed class TranslationFile
+{
+	string originalText;
+
+	/// <param name="path">Where it is; "" for a text without a file.</param>
+	/// <param name="name">What the view calls it, different for every file of a model.</param>
+	public TranslationFile(string path, string name, ITranslationFormat format, string text)
+	{
+		Path = path;
+		Name = name;
+		Format = format;
+		originalText = text ?? "";
+		Catalog = format.Parse(originalText);
+	}
+
+	public string Path { get; }
+	public string Name { get; }
+	public ITranslationFormat Format { get; }
+	public TranslationReviews? Reviews => Format.Reviews;
+	/// <summary>Terms of this file only, which go before those of the model.</summary>
+	public TranslationGlossary? Glossary { get; init; }
+	internal PoCatalog Catalog { get; }
+	public bool IsDirty { get; internal set; }
+
+	/// <summary>The text to save: the loaded text while nothing was edited, otherwise the rewritten catalogue.</summary>
+	public string ToText() => IsDirty ? Format.Write(Catalog, originalText) : originalText;
+
+	/// <summary>Records that <see cref="ToText"/>'s result was written, so it is the new baseline.</summary>
+	public void MarkSaved() { originalText = ToText(); IsDirty = false; }
+}
+
+/// <summary>A term of the glossary, how many entries have it in their source, and in how many the translation does not follow it.</summary>
+public sealed record TermUse(GlossaryTerm Term, int Count, int WrongCount);
+
 /// <summary>
-/// The translator view's model over one <c>.po</c> text: its rows, filters and progress. Pure (no WPF), so the unit tests
-/// drive it directly. Text that was not edited is written back exactly as it was loaded, so opening and saving a
+/// The translator view's model over the text of one file, or over the files of one language in a translation project: its rows,
+/// filters and progress. Pure (no WPF), so the unit tests drive it directly. Entries of all files are checked against each
+/// other. Text that was not edited is written back exactly as it was loaded, so opening and saving a
 /// hand-formatted file through the view changes nothing; once a row is edited the catalogue is rewritten in gettext's layout.
 /// </summary>
 public sealed class TranslatorModel
 {
-	ITranslationFormat format;
-	string originalText = "";
-	PoCatalog catalog = new PoCatalog();
+	// Never empty: a model that has loaded nothing has an empty text.
+	IReadOnlyList<TranslationFile> files;
 	List<TranslatorRow> rows = new List<TranslatorRow>();
 
 	public TranslatorModel() : this(new PoFormat()) { }
-	public TranslatorModel(ITranslationFormat format) { this.format = format; }
+	public TranslatorModel(ITranslationFormat format) { files = new[] { new TranslationFile("", "", format, "") }; }
 
 	/// <summary>Switches the format before a <see cref="Load"/>, e.g. to read a neutral resource file again.</summary>
-	public void SetFormat(ITranslationFormat newFormat) { format = newFormat; }
+	public void SetFormat(ITranslationFormat newFormat) { files = new[] { new TranslationFile("", "", newFormat, "") }; }
+
+	/// <summary>The files whose entries are the rows.</summary>
+	public IReadOnlyList<TranslationFile> Files => files;
 
 	/// <summary>Whether translations can be fuzzy: gettext has a flag for it, a resource file only its <see cref="Reviews"/>.</summary>
-	public bool SupportsFuzzy => format.SupportsFuzzy;
+	public bool SupportsFuzzy => files.Any(f => f.Format.SupportsFuzzy);
 	/// <summary>Whether the file has a place for the translator's comments.</summary>
-	public bool SupportsComments => format.SupportsComments;
-	/// <summary>The review state kept beside the file, or null when the format keeps it in the file.</summary>
-	public TranslationReviews? Reviews => format.Reviews;
+	public bool SupportsComments => files.Any(f => f.Format.SupportsComments);
+	/// <summary>The review state kept beside the first file that has one, or null when the format keeps it in the file.</summary>
+	public TranslationReviews? Reviews => files.FirstOrDefault(f => f.Reviews != null)?.Reviews;
 	/// <summary>What the context column is called: "Context" for gettext, "Name" for a resource key.</summary>
-	public string ContextHeader => format.ContextHeader;
+	public string ContextHeader => files[0].Format.ContextHeader;
 
 	Dictionary<string, string>? reference;
 
 	/// <summary>Shows another language's translations beside the source; null shows none. It outlives a <see cref="Load"/>.</summary>
 	public void SetReference(TranslatorModel? other)
 	{
-		reference = other?.rows.Where(r => !r.Entry.Obsolete && r.Translation.Length > 0).GroupBy(r => r.Entry.Key, StringComparer.Ordinal)
+		reference = other?.rows.Where(r => !r.Entry.Obsolete && r.Translation.Length > 0).GroupBy(r => r.Id, StringComparer.Ordinal)
 			.ToDictionary(g => g.Key, g => g.First().Translation, StringComparer.Ordinal);
 		foreach (var row in rows) row.NotifyReference();
 	}
 
 	public bool HasReference => reference != null;
-	internal string ReferenceOf(PoEntry entry) => reference != null && reference.TryGetValue(entry.Key, out var text) ? text : "";
+	internal string ReferenceOf(TranslatorRow row) => reference != null && reference.TryGetValue(row.Id, out var text) ? text : "";
 
 	TranslationGlossary glossary = new TranslationGlossary();
 	Dictionary<string, List<TranslatorRow>>? sameSource;
@@ -304,17 +354,49 @@ public sealed class TranslatorModel
 		set
 		{
 			glossary = value;
-			foreach (var row in rows) row.Recheck();
+			glossaries.Clear();
+			foreach (var row in rows) {
+				row.ForgetTerms();
+				row.Recheck();
+			}
 		}
 	}
 
+	readonly Dictionary<TranslationFile, TranslationGlossary> glossaries = new();
+
+	internal TranslationGlossary GlossaryOf(TranslationFile file)
+	{
+		if (file.Glossary == null) return glossary;
+		if (!glossaries.TryGetValue(file, out var merged)) glossaries[file] = merged = glossary.With(file.Glossary);
+		return merged;
+	}
+
+	/// <summary>The rows whose source has a word of the concept.</summary>
+	public IEnumerable<TranslatorRow> RowsWith(string conceptId) => rows.Where(r => r.Terms.Any(t => t.ConceptId == conceptId));
+
+	/// <summary>Every concept of the glossary with the entries that use it, in the order of the source words.</summary>
+	public IReadOnlyList<TermUse> TermUses()
+	{
+		var counts = new Dictionary<string, (int Count, int Wrong)>(StringComparer.Ordinal);
+		foreach (var row in rows)
+			foreach (var concept in row.Terms.GroupBy(t => t.ConceptId)) {
+				var (count, wrong) = counts.GetValueOrDefault(concept.Key);
+				counts[concept.Key] = (count + 1, wrong + (FollowsTerms(row, concept) ? 0 : 1));
+			}
+		return glossary.Terms.Where(t => t.ConceptId.Length > 0).GroupBy(t => t.ConceptId).Select(g => new TermUse(g.First(), counts.GetValueOrDefault(g.Key).Count, counts.GetValueOrDefault(g.Key).Wrong))
+			.OrderBy(u => u.Term.Source, StringComparer.CurrentCultureIgnoreCase).ToList();
+	}
+
+	static bool FollowsTerms(TranslatorRow row, IEnumerable<GlossaryTerm> terms)
+		=> !new TranslationGlossary(terms).Check(row.Entry.MsgId, row.Entry.MsgStr).Any();
+
 	/// <summary>Whether the format's entries are checked against the glossary and each other.</summary>
-	public bool ComparesEntries => format.ComparesEntries;
+	public bool ComparesEntries => files.Any(f => f.Format.ComparesEntries);
 
 	internal IReadOnlyList<TranslationProblem> Check(TranslatorRow row)
 	{
-		var problems = CheckText(row.Entry.MsgId, row.Entry.MsgStr);
-		if (!format.ComparesEntries || row.Entry.MsgStr.Length == 0) return problems;
+		var problems = CheckText(row.File, row.Entry.MsgId, row.Entry.MsgStr);
+		if (!row.File.Format.ComparesEntries || row.Entry.MsgStr.Length == 0) return problems;
 		var others = Others(row);
 		return problems
 			.Concat(others.Count == 0 ? Enumerable.Empty<TranslationProblem>()
@@ -322,10 +404,12 @@ public sealed class TranslatorModel
 	}
 
 	/// <summary>The problems of a translation by itself, without the other entries.</summary>
-	internal IReadOnlyList<TranslationProblem> CheckText(string source, string translation)
+	internal IReadOnlyList<TranslationProblem> CheckText(string source, string translation) => CheckText(files[0], source, translation);
+
+	internal IReadOnlyList<TranslationProblem> CheckText(TranslationFile file, string source, string translation)
 	{
-		var problems = format.Check(new PoEntry { MsgId = source, MsgStr = translation });
-		return format.ComparesEntries ? problems.Concat(glossary.Check(source, translation)).ToList() : problems;
+		var problems = file.Format.Check(new PoEntry { MsgId = source, MsgStr = translation });
+		return file.Format.ComparesEntries ? problems.Concat(GlossaryOf(file).Check(source, translation)).ToList() : problems;
 	}
 
 	/// <summary>How the source is translated elsewhere, the most frequent first; empty when no other translation is as frequent
@@ -344,7 +428,7 @@ public sealed class TranslatorModel
 	// The live rows with the row's source, the access key aside. A source without words, such as "{0}", has none.
 	IReadOnlyList<TranslatorRow> SameSource(TranslatorRow row)
 	{
-		sameSource ??= rows.Where(r => !r.IsReadOnly && TranslationGlossary.PlainText(r.Entry.MsgId).Any(char.IsLetter))
+		sameSource ??= rows.Where(r => !r.IsReadOnly && r.File.Format.ComparesEntries && TranslationGlossary.PlainText(r.Entry.MsgId).Any(char.IsLetter))
 			.GroupBy(r => TranslationGlossary.WithoutAccessKey(r.Entry.MsgId), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
 		return sameSource.TryGetValue(TranslationGlossary.WithoutAccessKey(row.Entry.MsgId), out var group) ? group : Array.Empty<TranslatorRow>();
 	}
@@ -352,7 +436,7 @@ public sealed class TranslatorModel
 	internal void RecheckSameSource(TranslatorRow row)
 	{
 		row.Recheck();
-		if (!format.ComparesEntries) return;
+		if (!row.File.Format.ComparesEntries) return;
 		foreach (var other in SameSource(row))
 			if (other != row) other.Recheck();
 	}
@@ -371,20 +455,27 @@ public sealed class TranslatorModel
 	/// <summary>Raised after <see cref="Load"/> replaced the rows.</summary>
 	public event EventHandler? Reloaded;
 
-	public bool IsDirty { get; private set; }
+	public bool IsDirty => files.Any(f => f.IsDirty);
 	public TranslationFilter Filter { get; set; } = TranslationFilter.All;
 	/// <summary>With <see cref="TranslationFilter.Problems"/>, the only kind of problem to list.</summary>
 	public TranslationProblemKind? ProblemKind { get; set; }
 	public string Search { get; set; } = "";
+	/// <summary>The only file to list the entries of, by its name; null lists those of all.</summary>
+	public string? FileName { get; set; }
+	/// <summary>The only concept to list the entries of; null lists all.</summary>
+	public string? ConceptId { get; set; }
 
-	public void Load(string text)
+	public void Load(string text) => Load(new[] { new TranslationFile(files[0].Path, files[0].Name, files[0].Format, text) });
+
+	/// <summary>Shows the entries of several files as one list.</summary>
+	public void Load(IReadOnlyList<TranslationFile> newFiles)
 	{
-		originalText = text ?? "";
-		catalog = format.Parse(originalText);
-		rows = catalog.Entries.Select(entry => new TranslatorRow(this, entry)).ToList();
+		if (newFiles.Count == 0) newFiles = new[] { new TranslationFile("", "", new PoFormat(), "") };
+		files = newFiles;
+		glossaries.Clear();
+		rows = files.SelectMany(file => file.Catalog.Entries.Select(entry => new TranslatorRow(this, file, entry))).ToList();
 		sameSource = null;
 		Replacements = null;
-		IsDirty = false;
 		Reloaded?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -394,15 +485,15 @@ public sealed class TranslatorModel
 	public int ConfirmListed()
 	{
 		if (Reviews == null) return 0;
-		var listed = VisibleRows.Where(r => r.State is TranslationState.Translated or TranslationState.Fuzzy).ToList();
+		var listed = VisibleRows.Where(r => r.File.Reviews != null && r.State is TranslationState.Translated or TranslationState.Fuzzy).ToList();
 		foreach (var row in listed) row.Confirm();
 		MarkReviewed();
 		return listed.Count;
 	}
 
-	internal void MarkChanged()
+	internal void MarkChanged(TranslationFile file)
 	{
-		IsDirty = true;
+		file.IsDirty = true;
 		if (editing) changedWhileEditing = true;
 		else Changed?.Invoke(this, EventArgs.Empty);
 	}
@@ -430,7 +521,8 @@ public sealed class TranslatorModel
 	internal void MarkReplacementSelected() => ReplacementSelected?.Invoke(this, EventArgs.Empty);
 
 	/// <summary>Previews replacing a text in the listed translations, which changes nothing yet. Placeholders are left alone.</summary>
-	public IReadOnlyList<TranslatorRow> PreviewReplacements(string find, string replacement, bool matchCase)
+	/// <param name="keepsCapital">Whether a word that begins with a capital letter does so after the replacement too.</param>
+	public IReadOnlyList<TranslatorRow> PreviewReplacements(string find, string replacement, bool matchCase, bool keepsCapital = false)
 	{
 		CancelReplacements();
 		if (string.IsNullOrEmpty(find)) return Replacements = Array.Empty<TranslatorRow>();
@@ -438,7 +530,7 @@ public sealed class TranslatorModel
 		var found = new List<TranslatorRow>();
 		foreach (var row in VisibleRows) {
 			if (row.IsReadOnly) continue;
-			var text = ReplaceText(row.Entry.MsgStr, find, replacement ?? "", comparison);
+			var text = ReplaceText(row.Entry.MsgStr, find, replacement ?? "", comparison, keepsCapital);
 			if (text == row.Entry.MsgStr) continue;
 			row.Propose(text);
 			found.Add(row);
@@ -446,15 +538,25 @@ public sealed class TranslatorModel
 		return Replacements = found;
 	}
 
-	static string ReplaceText(string text, string find, string replacement, StringComparison comparison)
+	static string ReplaceText(string text, string find, string replacement, StringComparison comparison, bool keepsCapital)
 	{
 		var result = new StringBuilder();
 		var start = 0;
 		foreach (Match placeholder in TranslationGlossary.Placeholder.Matches(text)) {
-			result.Append(text.Substring(start, placeholder.Index - start).Replace(find, replacement, comparison)).Append(placeholder.Value);
+			result.Append(Replace(text.Substring(start, placeholder.Index - start))).Append(placeholder.Value);
 			start = placeholder.Index + placeholder.Length;
 		}
-		return result.Append(text.Substring(start).Replace(find, replacement, comparison)).ToString();
+		return result.Append(Replace(text.Substring(start))).ToString();
+
+		string Replace(string part)
+		{
+			if (!keepsCapital || replacement.Length == 0) return part.Replace(find, replacement, comparison);
+			var replaced = new StringBuilder();
+			var from = 0;
+			for (int at; (at = part.IndexOf(find, from, comparison)) >= 0; from = at + find.Length)
+				replaced.Append(part, from, at - from).Append(char.IsUpper(part[at]) ? char.ToUpper(replacement[0]) + replacement.Substring(1) : replacement);
+			return replaced.Append(part, from, part.Length - from).ToString();
+		}
 	}
 
 	/// <summary>Makes the selected replacements and ends the preview; gives their number.</summary>
@@ -473,11 +575,11 @@ public sealed class TranslatorModel
 		foreach (var row in replacements ?? Array.Empty<TranslatorRow>()) row.Propose(null);
 	}
 
-	/// <summary>The text to save: the loaded text while nothing was edited, otherwise the rewritten catalogue.</summary>
-	public string ToText() => IsDirty ? format.Write(catalog, originalText) : originalText;
+	/// <summary>The text of the only file (<see cref="TranslationFile.ToText"/>).</summary>
+	public string ToText() => files[0].ToText();
 
-	/// <summary>Records that <see cref="ToText"/>'s result was written, so it is the new baseline.</summary>
-	public void MarkSaved() { originalText = ToText(); IsDirty = false; }
+	/// <summary>Records that <see cref="ToText"/>'s result was written (<see cref="TranslationFile.MarkSaved"/>).</summary>
+	public void MarkSaved() => files[0].MarkSaved();
 
 	public IReadOnlyList<TranslatorRow> AllRows => rows;
 
@@ -495,6 +597,8 @@ public sealed class TranslatorModel
 				TranslationFilter.SameAsSource => row.IsSameAsSource,
 				_ => row.State != TranslationState.Obsolete
 			});
+			if (FileName != null) visible = visible.Where(row => row.File.Name == FileName);
+			if (ConceptId != null) visible = visible.Where(row => row.Terms.Any(t => t.ConceptId == ConceptId));
 			if (!string.IsNullOrWhiteSpace(Search)) visible = visible.Where(row => row.Matches(Search.Trim()));
 			return visible.ToList();
 		}
@@ -516,7 +620,7 @@ public sealed class TranslatorModel
 	{
 		get
 		{
-			foreach (var line in catalog.Header.MsgStr.Split('\n'))
+			foreach (var line in files[0].Catalog.Header.MsgStr.Split('\n'))
 				if (line.StartsWith("Language:", StringComparison.Ordinal)) return line.Substring(9).Trim();
 			return "";
 		}

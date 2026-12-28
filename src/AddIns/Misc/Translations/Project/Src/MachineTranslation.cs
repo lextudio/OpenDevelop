@@ -64,17 +64,17 @@ public sealed class MachineTranslation
 		this.model = model;
 		this.language = language;
 		// In a resource file the context is only a name, so that the same source may be translated alike; gettext's tells texts apart.
-		string Group(TranslatorRow row) => model.ComparesEntries ? row.Entry.MsgId : row.Entry.Key;
+		string Group(TranslatorRow row) => model.ComparesEntries ? row.Entry.MsgId : row.Id;
 		var existing = !model.ComparesEntries ? new Dictionary<string, string>() : model.AllRows
 			.Where(r => !r.IsReadOnly && r.State == TranslationState.Translated && !r.Problems.Any(p => p.IsError))
 			.GroupBy(r => r.Entry.MsgId, StringComparer.Ordinal)
 			.ToDictionary(g => g.Key, g => g.GroupBy(r => r.Translation, StringComparer.Ordinal).OrderByDescending(t => t.Count()).First().Key, StringComparer.Ordinal);
-		foreach (var group in model.VisibleRows.Where(r => !r.IsReadOnly && r.State == TranslationState.Untranslated && !string.IsNullOrWhiteSpace(r.Entry.MsgId)).GroupBy(Group, StringComparer.Ordinal)) {
+		foreach (var group in model.VisibleRows.Where(r => !r.IsReadOnly && r.SupportsFuzzy && r.State == TranslationState.Untranslated && !string.IsNullOrWhiteSpace(r.Entry.MsgId)).GroupBy(Group, StringComparer.Ordinal)) {
 			string source = group.First().Entry.MsgId;
 			string? copy = existing.TryGetValue(source, out var translation) ? translation
 				: TranslationGlossary.PlainText(source).Any(char.IsLetter) ? null : source;
 			if (copy != null) {
-				foreach (var row in group) known[row.Entry.Key] = copy;
+				foreach (var row in group) known[row.Id] = copy;
 				continue;
 			}
 			// A name is often longer than its text, and only a short text needs it.
@@ -82,7 +82,7 @@ public sealed class MachineTranslation
 			var text = new Text { Source = source, Name = !model.ComparesEntries || isShort ? group.First().Context : "" };
 			// Gettext has no checks of its own in the model, and other forms of placeholders.
 			text.HasPrintfPlaceholders = !model.ComparesEntries && group.All(r => !r.Entry.Flags.Contains("no-c-format"));
-			text.Keys.AddRange(group.Select(r => r.Entry.Key));
+			text.Keys.AddRange(group.Select(r => r.Id));
 			texts.Add(text);
 		}
 		var requests = Requests(texts).ToList();
@@ -160,10 +160,9 @@ public sealed class MachineTranslation
 
 	// The file may have been loaded again, or an entry translated by hand, since the plan was made.
 	void Set(Dictionary<string, string> translations) => model.Edit(() => {
-		// Nothing could say that the translation is to be confirmed.
-		if (!model.SupportsFuzzy) return;
 		foreach (var row in model.AllRows)
-			if (!row.IsReadOnly && row.State == TranslationState.Untranslated && translations.TryGetValue(row.Entry.Key, out var translation)) {
+			// Without a fuzzy state nothing could say that the translation is to be confirmed.
+			if (!row.IsReadOnly && row.SupportsFuzzy && row.State == TranslationState.Untranslated && translations.TryGetValue(row.Id, out var translation)) {
 				row.Suggest(translation);
 				TranslatedCount++;
 			}
@@ -188,10 +187,10 @@ public sealed class MachineTranslation
 	string Prompt(List<Text> request)
 	{
 		var prompt = new StringBuilder("Translate to ").Append(language).Append('.');
-		var terms = model.Glossary.TermsIn(request.Select(t => t.Source));
+		var terms = model.Glossary.TermsIn(request.Select(t => t.Source)).Where(t => t.Translations.Count + t.Avoided.Count > 0).ToList();
 		if (terms.Count > 0) prompt.Append(" Use these terms:");
 		foreach (var term in terms) {
-			prompt.Append('\n').Append(term.Source).Append(" = ").Append(string.Join(" | ", term.Translations));
+			prompt.Append('\n').Append(term.Source).Append(" = ").Append(string.Join(" | ", term.Suggested));
 			if (term.Avoided.Count > 0) prompt.Append(" (not: ").Append(string.Join(" | ", term.Avoided)).Append(')');
 		}
 		if (request.Any(t => t.Name.Length > 0 || t.Problem.Length > 0)) prompt.Append("\nAn array is the text, where it is used, and what was wrong with the last answer: translate only the text.");

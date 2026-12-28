@@ -152,6 +152,13 @@ public sealed class ResxFormat : ResourceFormat
 	public static new string NeutralPathOf(string culturePath)
 		=> Path.Combine(Path.GetDirectoryName(culturePath) ?? "", Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(culturePath)) + ".resx");
 
+	/// <exception cref="FormatException">The text is no XML, and <see cref="Write"/> would replace it with an empty file's.</exception>
+	internal static void ThrowIfBroken(string resxText)
+	{
+		try { XDocument.Parse(resxText); }
+		catch (XmlException ex) { throw new FormatException(ex.Message, ex); }
+	}
+
 	/// <summary>The translatable strings of a resource file: name -&gt; (value, comment), in file order.</summary>
 	public static IReadOnlyList<(string Name, string Value, string Comment)> Strings(string resxText)
 	{

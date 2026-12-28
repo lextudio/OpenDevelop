@@ -6,7 +6,13 @@ using System.Text.RegularExpressions;
 namespace ICSharpCode.Translations;
 
 /// <summary>A term of the source language with the translations it may have and those it must not have.</summary>
-public sealed record GlossaryTerm(string Source, IReadOnlyList<string> Translations, IReadOnlyList<string> Avoided);
+public sealed record GlossaryTerm(string Source, IReadOnlyList<string> Translations, IReadOnlyList<string> Avoided)
+{
+	/// <summary>The concept of the <see cref="Termbase"/> it comes from, or "".</summary>
+	public string ConceptId { get; init; } = "";
+	/// <summary>The translations to propose: those without the word forms.</summary>
+	public IReadOnlyList<string> Suggested { get; init; } = Translations;
+}
 
 /// <summary>
 /// The terms of one language, in a text file beside its culture resource file (<c>Form1.fr.resx.glossary</c>). A line is
@@ -57,6 +63,17 @@ public sealed class TranslationGlossary
 		static string[] Words(string side) => side.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 	}
 
+	/// <summary>The terms of a <see cref="Termbase"/> in one language.</summary>
+	public TranslationGlossary(IEnumerable<GlossaryTerm> terms)
+	{
+		this.terms.AddRange(terms.OrderByDescending(t => t.Source.Length).ThenBy(t => t.Source, StringComparer.Ordinal));
+		InvalidLines = Array.Empty<int>();
+	}
+
+	/// <summary>These terms and those of a file's own glossary, which count for the file where both have a term.</summary>
+	public TranslationGlossary With(TranslationGlossary own)
+		=> own.terms.Count == 0 ? this : new TranslationGlossary(own.terms.Concat(terms.Where(t => !own.terms.Any(o => string.Equals(o.Source, t.Source, StringComparison.OrdinalIgnoreCase)))));
+
 	/// <summary>The terms of the source that the translation does not follow.</summary>
 	public IEnumerable<TranslationProblem> Check(string source, string translation)
 	{
@@ -69,7 +86,7 @@ public sealed class TranslationGlossary
 			var rest = term.Translations.OrderByDescending(t => t.Length).Aggregate(translation, (text, t) => text.Replace(t, "\n", StringComparison.OrdinalIgnoreCase));
 			var wrong = term.Avoided.FirstOrDefault(a => rest.Contains(a, StringComparison.OrdinalIgnoreCase));
 			if (wrong == null && (term.Translations.Count == 0 || rest != translation)) continue;
-			var right = string.Join(" | ", term.Translations);
+			var right = string.Join(" | ", term.Suggested);
 			yield return new TranslationProblem(TranslationProblemKind.Terminology,
 				(wrong ?? term.Source) + (right.Length > 0 ? " → " + right : ""));
 		}
