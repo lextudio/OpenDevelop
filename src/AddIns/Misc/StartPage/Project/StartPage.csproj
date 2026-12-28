@@ -19,8 +19,8 @@
     <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The banner: the IDE renders the page, on the same machine, from these files' full paths. -->
-    <None Include="Resources\*.gif" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The logo of the banner, images/opendevelop.png in small: the IDE renders the page, on the same machine, from this file's full path. -->
+    <None Include="Resources\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

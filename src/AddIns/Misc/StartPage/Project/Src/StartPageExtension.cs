@@ -84,12 +84,25 @@ namespace ICSharpCode.StartPage
 			      <RowDefinition Height="*" />
 			      <RowDefinition Height="Auto" />
 			    </Grid.RowDefinitions>
-			    <DockPanel Grid.Row="0" Height="72" Margin="0,0,0,4">
-			      <Image x:Name="BannerLeftImage" MaxWidth="292" DockPanel.Dock="Left" Stretch="UniformToFill" Source="{Binding BannerLeft}" />
-			      <Image MaxWidth="363" DockPanel.Dock="Right" Stretch="UniformToFill" Source="{Binding BannerRight}" />
-			      <Image Stretch="Fill" Source="{Binding BannerMiddle}" />
-			    </DockPanel>
-			    <TextBlock Grid.Row="0" VerticalAlignment="Bottom" x:Name="VersionText" Margin="4" TextAlignment="Right" Text="{Binding Version}" />
+			    <!-- The colors of the product's artwork (images/social.png), the same in every theme. -->
+			    <Border Grid.Row="0" Height="72" Margin="0,0,0,4">
+			      <Border.Background>
+			        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+			          <GradientStop Color="#FF0F0C38" Offset="0" />
+			          <GradientStop Color="#FF2F2791" Offset="0.6" />
+			          <GradientStop Color="#FF5B50E0" Offset="1" />
+			        </LinearGradientBrush>
+			      </Border.Background>
+			      <DockPanel LastChildFill="False">
+			        <Image x:Name="LogoImage" DockPanel.Dock="Left" Width="56" Height="56" Margin="16,0,12,0" VerticalAlignment="Center"
+			               Source="{Binding Logo}" RenderOptions.BitmapScalingMode="HighQuality" />
+			        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+			          <TextBlock FontSize="24" Foreground="White"><Run Text="Open" /><Run Text="Develop" FontWeight="Bold" Foreground="#FFB9B0FF" /></TextBlock>
+			          <TextBlock Text="The .NET Workbench" Foreground="#FFCFC9FF" />
+			        </StackPanel>
+			        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="4,4,12,8" Foreground="White" Text="{Binding Version}" />
+			      </DockPanel>
+			    </Border>
 			    <StackPanel Grid.Row="1" Orientation="Vertical">
 			      <Border Background="{DynamicResource Selection}" Margin="4,12,4,0" CornerRadius="15,15,0,0" Padding="15,0,15,0">
 			        <TextBlock Text="{core:Localize StartPage.StartMenu.BarNameName}" FontSize="11pt" FontWeight="Bold"
@@ -196,17 +209,11 @@ namespace ICSharpCode.StartPage
 			NewSolution = new AsyncCommand((_, ct) => extensibility.Shell().ExecuteCommandAsync(IdeCommand.NewSolution, ct));
 		}
 
-		static readonly string Resources = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(StartPageData).Assembly.Location)!, "Resources");
-
 		/// <summary>
-		/// The banner images as file URIs, which the IDE (on the same machine) loads as image sources. Not plain paths: on
+		/// The banner's logo as a file URI, which the IDE (on the same machine) loads as an image source. Not a plain path: on
 		/// macOS and Linux "/Users/..." would be taken as a relative URI into the IDE's own resources.
 		/// </summary>
-		static string Banner(string name) => new Uri(System.IO.Path.Combine(Resources, name)).AbsoluteUri;
-
-		public string BannerLeft { get; } = Banner("balken_links.gif");
-		public string BannerMiddle { get; } = Banner("balken_mitte.gif");
-		public string BannerRight { get; } = Banner("balken_rechts.gif");
+		public string Logo { get; } = new Uri(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(StartPageData).Assembly.Location)!, "Resources", "opendevelop.png")).AbsoluteUri;
 		public string Version { get; }
 		public string Copyright { get; }
 		public ObservableCollection<RecentRow> Recent { get; } = new();

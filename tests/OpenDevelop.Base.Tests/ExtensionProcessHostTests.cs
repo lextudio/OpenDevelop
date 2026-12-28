@@ -781,7 +781,7 @@ public class ExtensionProcessHostTests
 		}
 	}
 
-	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
+	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the logo as a file URI,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]
 	public async Task StartPage_ListsRecentSolutions_AndClosesWhenASolutionOpens_InTheAddInHost()
@@ -808,9 +808,9 @@ public class ExtensionProcessHostTests
 			int root = content.Root.Id;
 			Assert.Equal("OpenDevelop 9.9.9", content.Root.Properties["Version"].Value);
 			Assert.Equal(true, content.Root.Properties["HasRecent"].Value);
-			string banner = (string)content.Root.Properties["BannerLeft"].Value!;
-			Assert.StartsWith("file:///", banner);
-			Assert.True(File.Exists(new Uri(banner).LocalPath), "Banner not deployed: " + banner);
+			string logo = (string)content.Root.Properties["Logo"].Value!;
+			Assert.StartsWith("file:///", logo);
+			Assert.True(File.Exists(new Uri(logo).LocalPath), "Logo not deployed: " + logo);
 			var rows = content.Root.Properties["Recent"].Collection!.Items;
 			Assert.Equal(new[] { "First", "Second" }, rows.Select(r => (string?)r.Object!.Properties["Name"].Value));
 

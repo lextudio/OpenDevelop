@@ -360,9 +360,9 @@ public sealed class WorkbenchTests
         }
         Assert.True(read.GetProperty("success").GetBoolean() && read.GetProperty("document").GetBoolean(), "Expected the Start Page in the document area: " + read);
         Assert.StartsWith("OpenDevelop ", read.GetProperty("text").GetString());
-        // The banner image ships beside the add-in and the IDE loads it from its full path.
-        var banner = await _app.InvokeAsync("od.extension-tool-window.read", window, "BannerLeftImage");
-        Assert.Matches(@"^\d+x\d+$", banner.GetProperty("text").GetString() ?? "(no image) " + banner);
+        // The logo ships beside the add-in and the IDE loads it from its full path.
+        var logo = await _app.InvokeAsync("od.extension-tool-window.read", window, "LogoImage");
+        Assert.Matches(@"^\d+x\d+$", logo.GetProperty("text").GetString() ?? "(no image) " + logo);
 
         await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
         for (int i = 0; i < 100; i++) {
