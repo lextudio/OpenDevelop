@@ -128,6 +128,8 @@
              Link="FormsDesigner\ComponentClipboard.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\PastePlace.cs"
              Link="FormsDesigner\PastePlace.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\SmartTagText.cs"
+             Link="FormsDesigner\SmartTagText.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\OutOfProcess\FormsDropContainer.cs"
              Link="FormsDesigner\FormsDropContainer.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\EditHistory.cs"

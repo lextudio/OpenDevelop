@@ -1753,7 +1753,7 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None);
 				var verbs = await remoteClient.ListVerbsAsync(remoteDocumentVersion, e.ComponentName,
 					System.Threading.CancellationToken.None);
-				var visibleVerbs = verbs.Accepted ? verbs.Items.Where(item => item.Visible).ToList() : new List<DesignerVerbInfo>();
+				var visibleVerbs = verbs.Accepted ? SmartTagText.WithoutTasks(verbs.Items.Where(item => item.Visible), actions) : new List<DesignerVerbInfo>();
 				if ((!actions.Accepted || actions.Items.Count == 0) && visibleVerbs.Count == 0)
 					return;
 				ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items : new List<DesignerSmartTagActionInfo>(), visibleVerbs);
@@ -1821,13 +1821,13 @@ namespace ICSharpCode.FormsDesigner
 				switch (item.Kind) {
 				case "Header":
 					panel.Children.Add(new System.Windows.Controls.TextBlock {
-						Text = item.DisplayName, FontWeight = System.Windows.FontWeights.Bold, Margin = new Thickness(2, 4, 2, 2) });
+						Text = SmartTagText.Shown(item.DisplayName), FontWeight = System.Windows.FontWeights.Bold, Margin = new Thickness(2, 4, 2, 2) });
 					break;
 				case "Text":
-					panel.Children.Add(new System.Windows.Controls.TextBlock { Text = item.DisplayName, Margin = new Thickness(2) });
+					panel.Children.Add(new System.Windows.Controls.TextBlock { Text = SmartTagText.Shown(item.DisplayName), Margin = new Thickness(2) });
 					break;
 				case "Method": {
-					var button = new System.Windows.Controls.Button { Content = item.DisplayName, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left };
+					var button = new System.Windows.Controls.Button { Content = new System.Windows.Controls.TextBlock { Text = SmartTagText.Shown(item.DisplayName) }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left };
 					var captured = item;
 					button.Click += async (buttonSender, buttonArgs) => {
 						popup.IsOpen = false;
@@ -1839,7 +1839,7 @@ namespace ICSharpCode.FormsDesigner
 				case "Property": {
 					var row = new System.Windows.Controls.DockPanel { Margin = new Thickness(2) };
 					row.Children.Add(new System.Windows.Controls.TextBlock {
-						Text = item.DisplayName, Width = 90, VerticalAlignment = System.Windows.VerticalAlignment.Center });
+						Text = SmartTagText.Shown(item.DisplayName), Width = 90, VerticalAlignment = System.Windows.VerticalAlignment.Center });
 					var owner = String.IsNullOrEmpty(item.PropertyOwnerElementId) ? componentName : item.PropertyOwnerElementId;
 					System.Windows.FrameworkElement editor;
 					if (item.TypeName == "System.Boolean") {
@@ -1876,7 +1876,7 @@ namespace ICSharpCode.FormsDesigner
 				panel.Children.Add(new System.Windows.Controls.Separator { Margin = new Thickness(0, 4, 0, 4) });
 			foreach (var verb in verbs) {
 				var button = new System.Windows.Controls.Button {
-					Content = verb.Text, Margin = new Thickness(2), IsEnabled = verb.Enabled,
+					Content = new System.Windows.Controls.TextBlock { Text = SmartTagText.Shown(verb.Text) }, Margin = new Thickness(2), IsEnabled = verb.Enabled,
 					HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
 					ToolTip = String.IsNullOrEmpty(verb.Description) ? null : verb.Description
 				};
