@@ -373,7 +373,7 @@ public class DotNetSdkServiceTests : IDisposable
 		// every entity (named and numeric) already resolved.
 		string Value(string file, string key)
 		{
-			var doc = System.Xml.Linq.XDocument.Load(Path.Combine(root, "data", "resources", file));
+			var doc = System.Xml.Linq.XDocument.Load(TranslatedFiles.OfTheIde(file));
 			string? value = doc.Root!.Elements("data")
 				.FirstOrDefault(d => (string?)d.Attribute("name") == key)?.Element("value")?.Value;
 			Assert.True(value != null, key + " missing from " + file);

@@ -102,7 +102,7 @@ public sealed class OptionsPageResourcesTests
 
 	static Dictionary<string, string> ReadResources(string fileName)
 	{
-		string path = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", fileName);
+		string path = TranslatedFiles.OfTheIde(fileName);
 		var resources = XDocument.Load(path).Root!.Elements("data")
 			.ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 		string language = Path.GetExtension(Path.GetFileNameWithoutExtension(fileName)).TrimStart('.');
@@ -114,9 +114,7 @@ public sealed class OptionsPageResourcesTests
 	/// <summary>Adds the texts that an add-in brings itself, in its .vsextension folder.</summary>
 	internal static void AddStringsOf(string addInProject, string language, Dictionary<string, string> resources)
 	{
-		string path = Path.Combine(ProductCopyrightTests.RepositoryRoot(), addInProject, ".vsextension", language, "string-resources.json");
-		if (!File.Exists(path))
-			return;
+		string path = TranslatedFiles.OfAddIn(addInProject, language);
 		foreach (var (key, value) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path))!)
 			resources[key] = value;
 	}

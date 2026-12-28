@@ -45,10 +45,7 @@ public class DecompiledDocumentTests
 	[Fact]
 	public void EveryLanguageKeepsThePlaceholders()
 	{
-		string folder = AppContext.BaseDirectory;
-		while (!Directory.Exists(Path.Combine(folder, "data", "resources")))
-			folder = Path.GetDirectoryName(folder)!;
-		var files = Directory.GetFiles(Path.Combine(folder, "data", "resources"), "StringResources*.resx");
+		string[] files = [TranslatedFiles.OfTheIde("StringResources.resx"), .. TranslatedFiles.OfTheIde()];
 		Assert.Equal(22, files.Length);
 		foreach (string file in files) {
 			var texts = XDocument.Load(file).Root!.Elements("data").ToLookup(data => (string)data.Attribute("name")!, data => data.Element("value")!.Value);

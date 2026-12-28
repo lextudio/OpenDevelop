@@ -79,7 +79,7 @@ public sealed class ProductCopyrightTests
 
 	static string CopyrightTemplate(string fileName)
 	{
-		string path = Path.Combine(RepositoryRoot(), "data", "resources", fileName);
+		string path = TranslatedFiles.OfTheIde(fileName);
 		var match = Regex.Match(File.ReadAllText(path),
 			"<data name=\"StartPage\\.Copyright\"[^>]*>\\s*<value>(.*?)</value>", RegexOptions.Singleline);
 		Assert.True(match.Success, "StartPage.Copyright not found in " + fileName);

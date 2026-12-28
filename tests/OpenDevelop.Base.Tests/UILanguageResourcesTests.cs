@@ -79,7 +79,7 @@ public sealed class UILanguageResourcesTests
 	// The same fallback as ResourceService: zh-Hant-TW uses the zh-Hant file.
 	static string ResourceFile(string code)
 	{
-		string path = Path.Combine(Resources, "StringResources." + code + ".resx");
+		string path = Path.Combine(TranslatedFiles.Folder("data/resources"), "StringResources." + code + ".resx");
 		int separator = code.LastIndexOf('-');
 		return File.Exists(path) || separator < 0 ? path : ResourceFile(code.Substring(0, separator));
 	}

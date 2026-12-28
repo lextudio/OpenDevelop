@@ -66,8 +66,8 @@ public sealed class AddInStringResourcesTests
 	[MemberData(nameof(StringFiles))]
 	public void EveryLanguage_HasTheSameTexts(string file)
 	{
-		string path = Path.Combine(AddIns, file), folder = Path.GetDirectoryName(path)!;
-		var neutral = Read(path);
+		var neutral = Read(Path.Combine(AddIns, file));
+		string folder = TranslatedFiles.Folder("src/AddIns/" + Path.GetDirectoryName(file));
 		var languages = Languages();
 		Assert.Equal(languages, Directory.GetDirectories(folder).Select(directory => Path.GetFileName(directory)!).Order(StringComparer.Ordinal));
 		foreach (string language in languages) {
@@ -90,7 +90,7 @@ public sealed class AddInStringResourcesTests
 		foreach (string language in Languages().Prepend("")) {
 			var seen = new Dictionary<string, string>(StringComparer.Ordinal);
 			foreach (string file in StringFiles().Select(row => row.Data)) {
-				foreach (var (key, text) in Read(Path.Combine(AddIns, Path.GetDirectoryName(file)!, language, FileName))) {
+				foreach (var (key, text) in Read(TranslatedFiles.OfAddIn("src/AddIns/" + Path.GetDirectoryName(Path.GetDirectoryName(file)), language))) {
 					if (!seen.TryAdd(key, text) && seen[key] != text)
 						different.Add(language + " " + key + " (" + file + ")");
 				}
@@ -131,7 +131,7 @@ public sealed class AddInStringResourcesTests
 		=> new[] { folder }.Concat(Directory.GetDirectories(folder)).Concat(Directory.GetDirectories(folder).SelectMany(Directory.GetDirectories))
 			.Select(directory => Path.Combine(directory, ".vsextension", FileName)).Where(File.Exists);
 
-	static List<string> Languages() => Directory.GetFiles(Resources, "StringResources.*.resx")
+	static List<string> Languages() => TranslatedFiles.OfTheIde()
 		.Select(file => Path.GetFileNameWithoutExtension(file).Substring("StringResources.".Length)).Order(StringComparer.Ordinal).ToList();
 
 	static HashSet<string> IdeKeys() => XDocument.Load(Path.Combine(Resources, "StringResources.resx")).Root!.Elements("data")

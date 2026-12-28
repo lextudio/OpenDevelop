@@ -60,7 +60,7 @@ public sealed class MacWindowIntegrationResourcesTests
 
 	static Dictionary<string, string> ReadResources(string fileName)
 	{
-		string path = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", fileName);
+		string path = TranslatedFiles.OfTheIde(fileName);
 		return XDocument.Load(path).Root!.Elements("data")
 			.ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 	}

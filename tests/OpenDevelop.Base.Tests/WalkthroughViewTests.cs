@@ -52,13 +52,13 @@ public sealed class WalkthroughViewTests
 	[InlineData("src/AddIns/Misc/Chat/Project/.vsextension/string-resources.json", "src/AddIns/Misc/Chat/Project/ChatWalkthrough.cs")]
 	public void Every_text_of_the_walkthroughs_is_there_in_every_language(string resources, params string[] sources)
 	{
-		string root = ProductCopyrightTests.RepositoryRoot(), neutral = Path.Combine(root, resources), folder = Path.GetDirectoryName(neutral)!;
+		string root = ProductCopyrightTests.RepositoryRoot(), neutral = Path.Combine(root, resources), translated = TranslatedFiles.Folder(Path.GetDirectoryName(resources)!);
 		Dictionary<string, string> english = Texts(neutral);
 		string[] used = sources.Select(source => Path.Combine(root, source)).SelectMany(source => Directory.Exists(source) ? Directory.GetFiles(source) : [source])
 			.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:\$\{res:|Localize |%)(Walkthrough\.[\w.]+)").Select(m => m.Groups[1].Value)).Distinct().Order().ToArray();
 		Assert.Equal(english.Keys.Order(), used);
-		string[] translations = neutral.EndsWith(".resx", StringComparison.Ordinal) ? Directory.GetFiles(folder, "StringResources.*.resx")
-			: Directory.GetFiles(folder, Path.GetFileName(neutral), SearchOption.AllDirectories).Where(file => file != neutral).ToArray();
+		string[] translations = neutral.EndsWith(".resx", StringComparison.Ordinal) ? TranslatedFiles.OfTheIde()
+			: Directory.GetFiles(translated, Path.GetFileName(neutral), SearchOption.AllDirectories);
 		Assert.Equal(21, translations.Length);
 		foreach (string file in translations) {
 			Dictionary<string, string> texts = Texts(file);
@@ -88,7 +88,7 @@ public sealed class WalkthroughViewChildTests
 			Assert.True(tree.ConditionEvaluators.TryAdd(name, facts));
 		// The real walkthroughs with the texts of a language, for a look at them.
 		string culture = Environment.GetEnvironmentVariable("OD_TEST_LANGUAGE") is { Length: > 0 } language ? language + "." : "";
-		Dictionary<string, string> texts = WalkthroughViewTests.Texts(Path.Combine(WalkthroughViewTests.Resources, "StringResources." + culture + "resx"));
+		Dictionary<string, string> texts = WalkthroughViewTests.Texts(TranslatedFiles.OfTheIde("StringResources." + culture + "resx"));
 		XElement path = WalkthroughViewTests.ShellWalkthroughs();
 		var container = (System.ComponentModel.Design.IServiceContainer)SD.GetRequiredService<System.ComponentModel.Design.IServiceContainer>();
 		var strings = new ResourceServiceImpl(AppContext.BaseDirectory, SD.PropertyService);

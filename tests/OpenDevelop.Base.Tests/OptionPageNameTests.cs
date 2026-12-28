@@ -24,7 +24,7 @@ public sealed class OptionPageNameTests
 			var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
 			tree.Doozers.TryAdd("OptionPanel", new OptionPanelDoozer());
 			var texts = folder == null ? new Dictionary<string, string>() : JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(
-				Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "AddIns", folder, ".vsextension", language, "string-resources.json")))!;
+				TranslatedFiles.OfAddIn("src/AddIns/" + folder, language)))!;
 			var strings = new ResourceServiceImpl(Path.GetTempPath(), SD.PropertyService);
 			strings.RegisterNeutralStrings(new WalkthroughViewChildTests.Strings(texts));
 			((System.ComponentModel.Design.IServiceContainer)SD.GetRequiredService<System.ComponentModel.Design.IServiceContainer>()).AddService(typeof(IResourceService), strings);

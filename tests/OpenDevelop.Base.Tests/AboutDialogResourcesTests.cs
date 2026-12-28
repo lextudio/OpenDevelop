@@ -90,7 +90,7 @@ public sealed class AboutDialogResourcesTests
 
 	static Dictionary<string, string> ReadResources(string fileName)
 	{
-		string path = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", fileName);
+		string path = TranslatedFiles.OfTheIde(fileName);
 		var document = XDocument.Load(path);
 		return document.Root!.Elements("data")
 			.ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
