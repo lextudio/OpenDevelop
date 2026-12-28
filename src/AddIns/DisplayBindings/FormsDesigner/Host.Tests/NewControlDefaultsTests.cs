@@ -39,6 +39,14 @@ public sealed class NewControlDefaultsTests
 		return (state, text.Split('\n').Select(line => line.Trim().TrimEnd(';').Replace("this.", "").Replace("Me.", "")).ToArray(), text);
 	}
 
+	/// <summary>As in a program that starts with ApplicationConfiguration.Initialize: the size of a control that takes that of its text depends on it.</summary>
+	[Theory, InlineData("Label"), InlineData("CheckBox"), InlineData("RadioButton")]
+	public async Task Dropped_DrawsItsTextAsTheProgram(string type)
+	{
+		var (state, _, _) = await Drop(false, type, "x");
+		Assert.Equal("False", state.Components.Single(component => component.Name == "x").Properties.Single(property => property.Name == "UseCompatibleTextRendering").Value);
+	}
+
 	[Theory]
 	[InlineData("Button", "x.UseVisualStyleBackColor = true")]
 	[InlineData("CheckBox", "x.UseVisualStyleBackColor = true", "x.AutoSize = true")]
