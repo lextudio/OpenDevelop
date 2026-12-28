@@ -44,6 +44,23 @@ public sealed class MixedInlineTextTests
 		Assert.True(runs == Texts(reopened), Texts(reopened) + " in " + saved);
 	}
 
+	[Fact]
+	public async Task RichText_IsOfferedAgainAfterAnEdit()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+		var state = await client.OpenAsync(WpfSurfaceHostRpcTests.Snapshot(1, $"<Grid {Attributes}>\n  <TextBlock>Hello <Run>World</Run></TextBlock>\n</Grid>"), timeout.Token);
+		foreach (var text in new[] { "World!", "World!!" })
+		{
+			state = await client.SetRichTextAsync(state.Version, state.Tree!.Children.Single().Id,
+				new[] { new DesignerRichTextRun { Text = "Hello " }, new DesignerRichTextRun { Text = text } }, timeout.Token);
+			Assert.True(state.Accepted, state.Error);
+			await client.FlushAsync(state.Version, timeout.Token);
+			Assert.Equal("Hello |" + text, Texts(state));
+			Assert.False(state.Tree!.Children.Single().Properties.Single(item => item.Name == "Text").ShouldSerialize);
+		}
+	}
+
 	[Theory]
 	[InlineData("你好\n世界 <Run FontWeight=\"Bold\">World</Run>", "")]
 	[InlineData("a  b <Run FontWeight=\"Bold\">World</Run>", " xml:space=\"preserve\"")]

@@ -95,6 +95,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
 			Document = new FlowDocument()
 		};
+		readonly StackPanel richTextTools = new() { Orientation = Orientation.Horizontal, Background = Brushes.Gainsboro };
 		readonly Border richTextOverlay = new() {
 			Visibility = Visibility.Collapsed,
 			Background = Brushes.White,
@@ -237,7 +238,6 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			textEditor.LostKeyboardFocus += OnTextEditorLostFocus;
 			ExtensionLayer.Children.Add(textEditor);
 			var richTextPanel = new DockPanel();
-			var richTextTools = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Gainsboro };
 			var fontFamily = new ComboBox { Width = 135, Margin = new Thickness(2), ToolTip = "Font family", ItemsSource = Fonts.SystemFontFamilies };
 			fontFamily.SelectionChanged += (_, _) => {
 				if (fontFamily.SelectedItem is FontFamily value)
@@ -1452,9 +1452,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			var scale = ViewportScale;
 			var origin = DesignToContentPoint(richTextEditRect.X, richTextEditRect.Y);
-			Canvas.SetLeft(richTextOverlay, origin.X);
+			// All of the bar can be reached, also above a short text at the right edge.
+			richTextTools.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			richTextOverlay.Width = Math.Max(richTextTools.DesiredSize.Width + 2, richTextEditRect.Width * scale);
+			Canvas.SetLeft(richTextOverlay, ExtensionLayer.Parent is FrameworkElement { ActualWidth: > 0 } canvas
+				? Math.Min(origin.X, Math.Max(0, canvas.ActualWidth - richTextOverlay.Width)) : origin.X);
 			Canvas.SetTop(richTextOverlay, origin.Y);
-			richTextOverlay.Width = Math.Max(140, richTextEditRect.Width * scale);
 			richTextOverlay.Height = Math.Max(100, richTextEditRect.Height * scale + 30);
 			richTextEditor.FontSize = 14 * scale;
 		}

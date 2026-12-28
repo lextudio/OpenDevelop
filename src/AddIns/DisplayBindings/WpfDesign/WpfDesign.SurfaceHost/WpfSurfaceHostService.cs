@@ -4703,7 +4703,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			while (locals.MoveNext())
 			{
 				var name = locals.Current.Property.Name;
-				if (name is not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
+				// Nobody can write a read-only one: Microsoft WPF marks a new Run with LoadedPending until it is loaded, which it never is here.
+				if (!locals.Current.Property.ReadOnly && name is not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
 					return true;
 			}
 			return false;
