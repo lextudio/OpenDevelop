@@ -20,6 +20,8 @@ public sealed class DesignerTextTests
 		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx"))) root = Path.GetDirectoryName(root)!;
 		var resources = XDocument.Load(Path.Combine(root, "data/resources/StringResources.resx")).Root!.Elements("data")
 			.ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
+		foreach (var addIn in new[] { "FormsDesigner/Project", "WpfDesign/WpfDesign.AddIn", "DesignerCanvas" })
+			OptionsPageResourcesTests.AddStringsOf("src/AddIns/DisplayBindings/" + addIn, "", resources);
 
 		Assert.All(DesignerText.MenuWords, word => Assert.Equal(word, resources.GetValueOrDefault(DesignerText.MenuResource(word))));
 		Assert.All(DesignerText.CategoryWords, word => Assert.Equal(word, resources.GetValueOrDefault(DesignerText.CategoryResource(word))));
