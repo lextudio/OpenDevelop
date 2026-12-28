@@ -6424,6 +6424,25 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return true;
 		}
 
+		/// <summary>A page or user control without a background is drawn on the colour of the window that it will be in. The
+		/// compositor starts with a near black and a bitmap transparent, over the dark designer: its black text could not be
+		/// read.</summary>
+		static System.Windows.Media.Color PaperColor(FrameworkElement element) =>
+			(element.TryFindResource(SystemColors.WindowBrushKey) as SolidColorBrush)?.Color ?? SystemColors.WindowColor;
+
+		static void RenderOnPaper(RenderTargetBitmap bitmap, FrameworkElement element)
+		{
+			// A window paints its own colour, or is transparent on purpose.
+			if (element is not ICSharpCode.WpfDesign.Designer.Controls.WindowClone)
+			{
+				var paper = new DrawingVisual();
+				using (var context = paper.RenderOpen())
+					context.DrawRectangle(new SolidColorBrush(PaperColor(element)), null, new Rect(0, 0, bitmap.Width, bitmap.Height));
+				bitmap.Render(paper);
+			}
+			bitmap.Render(element);
+		}
+
 		/// <summary>Headless GPU-composited render (see wpf-designer.md's Phase 1 progress notes).
 		/// RenderTargetBitmap always calls into the Windows-only native wpfgfx_cor3 compositor,
 		/// confirmed absent under LibreWPF on macOS. ProGpuWpfCompositionTarget is LibreWPF's
@@ -6449,7 +6468,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var scale = DesignerRenderScale.ForSize(renderScale, width, height);
 				(width, height) = (width * scale, height * scale);
 				var bitmap = new RenderTargetBitmap(width, height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-				bitmap.Render(element);
+				RenderOnPaper(bitmap, element);
 				var pixels = new byte[width * height * 4];
 				bitmap.CopyPixels(pixels, width * 4, 0);
 				// Do not confuse transparent WPF content with a black compositor failure.  Pbgra32
@@ -6533,7 +6552,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static byte[] NativePixels(Visual visual, int width, int height, int scale = 1)
 		{
 			var bitmap = new RenderTargetBitmap(width, height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-			bitmap.Render(visual);
+			if (visual is FrameworkElement element)
+				RenderOnPaper(bitmap, element);
+			else
+				bitmap.Render(visual);
 			var pixels = new byte[checked(width * height * 4)];
 			bitmap.CopyPixels(pixels, width * 4, 0);
 			return pixels;
@@ -6577,6 +6599,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					renderTarget ??= CreateRenderTarget();
 				else
 					renderTarget = gpu.TargetFor(renderTarget);
+				var paper = PaperColor(element);
+				renderTarget.Compositor.ClearColor = new System.Numerics.Vector4(paper.R, paper.G, paper.B, 255) / 255;
 				if (scale == 1)
 					renderTarget.ReplayVisualSubtree(element, width, height);
 				else

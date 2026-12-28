@@ -3172,7 +3172,7 @@ public sealed class WpfSurfaceHostRpcTests
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
-		var opened = await client.OpenAsync(Snapshot(1, Xaml), timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(1, Xaml.Replace("Background=\"White\"", "Background=\"Red\"", StringComparison.Ordinal)), timeout.Token);
 		Assert.True(opened.Accepted, opened.Error);
 
 		// Regression test for the coordinate-mismatch bug (see wpf-designer.md): the child used
@@ -3180,7 +3180,7 @@ public sealed class WpfSurfaceHostRpcTests
 		// to the root's own 400x300, so WPF's normal Stretch centering left the root a
 		// VisualOffset of ((800-400)/2, (600-300)/2) = (200,150) and every rendered pixel was
 		// shifted by that much relative to the coordinates the element tree reports. The fixture's
-		// white-background TextBlock is the probe: its painted white region must line up exactly
+		// TextBlock with a red background is the probe: its painted red region must line up exactly
 		// with the bounds the tree reports for it, which is only true when the root's offset is 0.
 		var greeting = FindByName(opened.Tree!, "greeting")!;
 		var frame = opened.Render!;
@@ -3203,8 +3203,8 @@ public sealed class WpfSurfaceHostRpcTests
 			for (var x = 0; x < frame.Width; x++)
 			{
 				var offset = y * stride + x * 4;
-				// BGRA on the wire; the TextBlock's Background="White" is the only pure-white paint.
-				if (pixels[offset] == 255 && pixels[offset + 1] == 255 && pixels[offset + 2] == 255)
+				// BGRA on the wire; the TextBlock's background is the only pure red paint; the page itself is white.
+				if (pixels[offset] == 0 && pixels[offset + 1] == 0 && pixels[offset + 2] == 255)
 				{
 					if (x < minX) minX = x;
 					if (x > maxX) maxX = x;
@@ -3213,7 +3213,7 @@ public sealed class WpfSurfaceHostRpcTests
 				}
 			}
 		}
-		Assert.True(minX != int.MaxValue, "No white pixels at all - the TextBlock's background never rendered.");
+		Assert.True(minX != int.MaxValue, "No red pixels at all - the TextBlock's background never rendered.");
 
 		// One pixel of tolerance on each edge for anti-aliasing/rounding at the boundary.
 		Assert.InRange(minX, greeting.X - 1, greeting.X + 1);
