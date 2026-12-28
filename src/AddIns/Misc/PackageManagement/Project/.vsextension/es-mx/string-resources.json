@@ -5,7 +5,7 @@
   "AddInManager2.LicenseAcceptance.Introduction.Packages": "Los siguientes paquetes requieren una licencia del tipo clic para aceptar:",
   "AddInManager2.LicenseAcceptance.Title": "Contrato de Licencia",
   "AddIns.PackageManagement.Menu.ManagePackages": "Paquetes Administrados...",
-  "AddIns.PackageManagement.Menu.RestorePackages": "Paquetes Restaurados",
+  "AddIns.PackageManagement.Menu.RestorePackages": "Restaurar paquetes",
   "AddIns.PackageManagement.Options.Title": "Administrador de paquetes",
   "AddIns.PackageManagement.Options.PackageSources": "Origenes de Paquete",
   "AddIns.PackageManagement.ConsolePad.Title": "Consola del Administrador de Paquetes",

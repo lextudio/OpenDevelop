@@ -91,10 +91,10 @@
         <target>Datos</target>
       </segment>
     </unit>
-    <unit id="u-a1b020320c34" name="AddIns.HexEditor.Display.Elements.Offset" lx:written="b1a1e8e3cf7c" its:person="SharpDevelop translators">
+    <unit id="u-a1b020320c34" name="AddIns.HexEditor.Display.Elements.Offset" lx:written="f160b43393bc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Offset</source>
-        <target>Offset</target>
+        <target>Desplazamiento</target>
       </segment>
     </unit>
     <unit id="u-d427de27aefe" name="AddIns.HexEditor.NumeralSystem" lx:written="86d32744e6a6" its:person="SharpDevelop translators">
@@ -163,11 +163,12 @@
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sesión</mrk> de Análisis de OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="8ee0fbba148c" its:person="SharpDevelop translators">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="e07b951626f7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no puede ser iniciado debido a que el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> ejecutable no fue encontrado, por favor asegúrese de que el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y todas sus dependencias hallan sido generadas correctamente!</target>
+        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no puede ser iniciado debido a que el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> ejecutable no fue encontrado, por favor asegúrese de que el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y todas sus dependencias hayan sido generadas correctamente!
+</target>
       </segment>
     </unit>
     <unit id="u-0c730069bd69" name="AddIns.Profiler.Messages.NoStartableProjectFound" lx:written="99e011107c07" its:person="SharpDevelop translators">
@@ -278,13 +279,14 @@
         <target>Argumentos de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">línea de comandos</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="1e5f33cf0bb3" its:person="SharpDevelop translators">
+    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="88a60e6916bc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> of the executable you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk>.
 Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> arguments.
 </source>
         <target>Seleccione la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">ruta</mrk> del ejecutable que quiere analizar.
-Opcionalmente puede especificar un directorio de trabajo y argumentos de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">línea de comandos</mrk>.</target>
+Opcionalmente puede especificar un directorio de trabajo y argumentos de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">línea de comandos</mrk>.
+</target>
       </segment>
     </unit>
     <unit id="u-3cd124958056" name="AddIns.Profiler.ProfileExecutableForm.ExePathText" lx:written="ec962bf1b2b1" its:person="SharpDevelop translators">
@@ -473,10 +475,10 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de <mrk id
         <target>Analizador de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sesión</mrk> del Analizador</target>
       </segment>
     </unit>
-    <unit id="u-c308a16826e0" name="AddIns.Profiler.ProfilingView.Top20TabText" lx:written="f80bebb6d41b" its:person="SharpDevelop translators">
+    <unit id="u-c308a16826e0" name="AddIns.Profiler.ProfilingView.Top20TabText" lx:written="819411e3e089" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Top 20</source>
-        <target>Top 20</target>
+        <target>Los 20 principales</target>
       </segment>
     </unit>
     <unit id="u-e03c306c518b" name="AddIns.Profiler.ProfilingView.WaitBarText" lx:written="c8bde20252d4" its:person="SharpDevelop translators">
@@ -491,11 +493,12 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de <mrk id
         <target>Ejecutar con el analizador</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="097cadfd3521" its:person="SharpDevelop translators">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="178562220349" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (.dll), which cannot be started on its own.
-To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> está configurado como una DLL y no se especificó un comando de ejecución. Puede especificar un comando de ejecución en las <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">opci</mrk>ones del <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>.</target>
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
+To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> genera una <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk>s (<mrk id="m4" translate="no">.dll</mrk>), que no se puede iniciar por sí sola.
+Para ejecutarla o depurarla, elija <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Opci</mrk>ones del <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> &gt; Depurar y establezca Acción de inicio en "Iniciar programa externo", o establezca un <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> ejecutable como <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> de inicio.</target>
       </segment>
     </unit>
     <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="df6ef8c121d3" its:person="SharpDevelop translators">
@@ -1344,16 +1347,16 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-3e8cfa08651e" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Exe" lx:written="50897f54b17b" its:person="SharpDevelop translators">
+    <unit id="u-3e8cfa08651e" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Exe" lx:written="ae50b22efaae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> Application</source>
-        <target>Aplicación de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Consola</mrk></target>
+        <target>Aplicación de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">consola</mrk></target>
       </segment>
     </unit>
-    <unit id="u-63c154fe5536" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" lx:written="c9169c12cba9" its:person="SharpDevelop translators">
+    <unit id="u-63c154fe5536" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" lx:written="ef4b8744d155" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteca</mrk></target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteca</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-aca951af0524" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" lx:written="89da6659cf8b" its:person="SharpDevelop translators">
@@ -1446,22 +1449,22 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Tipo de &amp;Salida:</target>
       </segment>
     </unit>
-    <unit id="u-aaaaa106ab4a" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" lx:written="8623852b5346" its:person="SharpDevelop translators">
+    <unit id="u-aaaaa106ab4a" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" lx:written="0c4ece790518" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
-        <target>&amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>:</target>
+        <target>&amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-eee0309bf77e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" lx:written="7098d9d91af7" its:person="SharpDevelop translators">
+    <unit id="u-eee0309bf77e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" lx:written="ef2f035a73aa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>:</source>
-        <target>Ubicación:</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-3fe07b62207e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectInformation" lx:written="1d08844fe4ec" its:person="SharpDevelop translators">
+    <unit id="u-3fe07b62207e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectInformation" lx:written="fece61e112fc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> Information</source>
-        <target>Información del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>:</target>
+        <target>Información del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-0b1069319e7f" name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" lx:written="e0beb1eedaf6" its:person="SharpDevelop translators">
@@ -1536,10 +1539,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Ruta</mrk> de Salida Intermedia:</target>
       </segment>
     </unit>
-    <unit id="u-44a7ddf5f86d" name="Dialog.ProjectOptions.Build.Off" lx:written="7ef1cd2d3486" its:person="SharpDevelop translators">
+    <unit id="u-44a7ddf5f86d" name="Dialog.ProjectOptions.Build.Off" lx:written="e252efe69747" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Off</source>
-        <target>Desactivar</target>
+        <target>Desactivado</target>
       </segment>
     </unit>
     <unit id="u-d70c7277f659" name="Dialog.ProjectOptions.Build.On" lx:written="8e38c2571d87" its:person="SharpDevelop translators">
@@ -1836,10 +1839,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Al cambiar la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configuración</mrk> se guardarán los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk>es actuales. ¿Continuar?</target>
       </segment>
     </unit>
-    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="83a34baa3d1c" its:person="SharpDevelop translators">
+    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="4953fd7e9584" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Co&amp;mmand line</mrk> arguments:</source>
-        <target>Argumentos de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">línea de co&amp;mandos</mrk>:</target>
+        <target>Argumentos de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">línea de co&amp;mandos</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-fad481433cba" name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" lx:written="f9ffc2259a68" its:tool="Claude Opus 5.6">
@@ -1884,10 +1887,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>&amp;Iniciar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="eb16e5af2d43" its:person="SharpDevelop translators">
+    <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="d8961a7bf4a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
-        <target>&amp;Carpeta de trabajo:</target>
+        <target>&amp;Directorio de trabajo:</target>
       </segment>
     </unit>
     <unit id="u-7df7f474a8ed" name="Dialog.ProjectOptions.DebugSymbolType.Full" lx:written="69e734d4a81f" its:person="SharpDevelop translators">
@@ -2237,10 +2240,10 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
         <target>Eliminar</target>
       </segment>
     </unit>
-    <unit id="u-166fb3ec9f27" name="Global.DeleteButtonText" lx:written="ecc99cc6eafd" its:person="SharpDevelop translators">
+    <unit id="u-166fb3ec9f27" name="Global.DeleteButtonText" lx:written="1c391b8a839d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Delete</source>
-        <target>&amp;Borrar</target>
+        <target>Eli&amp;minar</target>
       </segment>
     </unit>
     <unit id="u-1269c0edc8c8" name="Global.EditButtonText" lx:written="5c1e914b8e13" its:person="SharpDevelop translators">
@@ -2333,10 +2336,10 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Ruta</mrk></target>
       </segment>
     </unit>
-    <unit id="u-7470d31f62e4" name="Global.Preview" lx:written="da99323fabc2" its:person="SharpDevelop translators">
+    <unit id="u-7470d31f62e4" name="Global.Preview" lx:written="c5341f198fc2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Preview</source>
-        <target>Vista Previa</target>
+        <target>Vista previa</target>
       </segment>
     </unit>
     <unit id="u-9547e84fe2d9" name="Global.QuestionText" lx:written="afe75b7047af" its:person="SharpDevelop translators">
@@ -2369,10 +2372,10 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
         <target>Reintentar</target>
       </segment>
     </unit>
-    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="d55e4752fd2f" its:person="SharpDevelop translators">
+    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="be15825f0ff4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select &amp;All</source>
-        <target>Seleccion&amp;ar Todo</target>
+        <target>Seleccion&amp;ar todo</target>
       </segment>
     </unit>
     <unit id="u-725524cc8f4e" name="Global.TextLine" lx:written="0ae1ea31051c" its:person="SharpDevelop translators">
@@ -2393,10 +2396,10 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Advertencia</mrk></target>
       </segment>
     </unit>
-    <unit id="u-78da84d044c2" name="Global.Yes" lx:written="243a7b77913e" its:person="SharpDevelop translators">
+    <unit id="u-78da84d044c2" name="Global.Yes" lx:written="739215889580" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Yes</source>
-        <target>Si</target>
+        <target>Sí</target>
       </segment>
     </unit>
     <unit id="u-0860195e0c5c" name="Gui.ProjectBrowser.FileInUseError" lx:written="3f89144ef85f" its:person="SharpDevelop translators">
@@ -2501,16 +2504,16 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
         <target>&amp;Mostrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>s:</target>
       </segment>
     </unit>
-    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="8d81c0d1cbbb" its:person="SharpDevelop translators">
+    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="f9098c4df806" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> bac&amp;kground:</source>
-        <target>Color de &amp;fondo:</target>
+        <target>Color de &amp;fondo del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="2b86d3d19235" its:person="SharpDevelop translators">
+    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="0143da900689" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> fo&amp;reground:</source>
-        <target>Color de &amp;texto:</target>
+        <target>Color de &amp;texto del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-17ae6f7080e1" name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" lx:written="4f85053e9647" its:person="SharpDevelop translators">
@@ -2718,13 +2721,16 @@ Check the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> pe
         <target>No se puede cargar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> bajo <mrk id="m3" translate="no">${Path}</mrk>. Revise los permisos del <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> y la existencia del <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="dd9c460ab6e6" its:person="SharpDevelop translators">
+    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="033e0fa7575d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> under <mrk id="m3" translate="no">${Path}</mrk>.
 Choose another <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name or check if the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> exists and that
 you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> and <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. (maybe a write protection problem?)
 			</source>
-        <target>No se puede guardar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> bajo <mrk id="m3" translate="no">${Path}</mrk>. Seleccione otro nombre de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> o revise si el directorio existe y que usted tenga los permisos de escritura en esa <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">ruta</mrk> y <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>. (¿Habrá un problema de protección contra escritura?)</target>
+        <target>No se puede guardar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> en <mrk id="m3" translate="no">${Path}</mrk>.
+Seleccione otro nombre de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> o revise si el directorio existe y si
+tiene permisos de escritura en esa <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">ruta</mrk> y <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>. (¿Habrá un problema de protección contra escritura?)
+			</target>
       </segment>
     </unit>
     <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="1a03bd2fd107" its:person="SharpDevelop translators">
@@ -2828,10 +2834,10 @@ ha sido cambiado de manera externa. ¿Desea recargarlo?</target>
         <target>Verdadero</target>
       </segment>
     </unit>
-    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="00a26df475ae" its:tool="Claude Opus 5.6">
+    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="ddf1150a0f9b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> types you want to associate with OpenDevelop:</source>
-        <target>Seleccione las extensiones que desea asociar a OpenDevelop:</target>
+        <target>Seleccione los tipos de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> que desea asociar a OpenDevelop:</target>
       </segment>
     </unit>
     <unit id="u-18cfa8c8c3b1" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" lx:written="fedf8303e5c3" its:person="SharpDevelop translators">
@@ -3520,10 +3526,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Condicional</target>
       </segment>
     </unit>
-    <unit id="u-6ab6bc2583a4" name="MainWindow.Windows.Debug.ExceptionForm.Break" lx:written="cd25ee5b1db8" its:person="SharpDevelop translators">
+    <unit id="u-6ab6bc2583a4" name="MainWindow.Windows.Debug.ExceptionForm.Break" lx:written="0358638a5ddc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break</source>
-        <target>Pausar</target>
+        <target>Interrumpir</target>
       </segment>
     </unit>
     <unit id="u-bacf55f18011" name="MainWindow.Windows.Debug.ExceptionForm.Title" lx:written="888c32792cdd" its:person="SharpDevelop translators">
@@ -3550,10 +3556,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Tipo</target>
       </segment>
     </unit>
-    <unit id="u-31cdca97ca8c" name="MainWindow.Windows.Debug.ParallelStack" lx:written="cb6a63294d25" its:person="SharpDevelop translators">
+    <unit id="u-31cdca97ca8c" name="MainWindow.Windows.Debug.ParallelStack" lx:written="8eb53ccdfb0e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk></source>
-        <target>Stacks Paralelos</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Pila</mrk>s paralelas</target>
       </segment>
     </unit>
     <unit id="u-ebd6b837ba4c" name="MainWindow.Windows.Debug.LaunchTarget.ToolTip" lx:written="d9a87dc88572" its:tool="Claude Opus 5.5">
@@ -3580,10 +3586,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>¿Quiere detener la depuración?</target>
       </segment>
     </unit>
-    <unit id="u-241ee968c62d" name="MainWindow.Windows.DefinitionViewLabel" lx:written="35b9d7cd7416" its:person="SharpDevelop translators">
+    <unit id="u-241ee968c62d" name="MainWindow.Windows.DefinitionViewLabel" lx:written="4d75b7bc30e2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Definition View</source>
-        <target>Vista de Definición</target>
+        <target>Vista de definición</target>
       </segment>
     </unit>
     <unit id="u-4893e278314b" name="MainWindow.Windows.ErrorList" lx:written="15242737a9b7" its:person="SharpDevelop translators">
@@ -3628,10 +3634,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Muestra/Oculta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">advertencia</mrk>s en la lista.</target>
       </segment>
     </unit>
-    <unit id="u-06811f9e58bb" name="MainWindow.Windows.OutlinePad" lx:written="9730e9ec5306" its:person="SharpDevelop translators">
+    <unit id="u-06811f9e58bb" name="MainWindow.Windows.OutlinePad" lx:written="cd99483a6458" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Outline</source>
-        <target>Resaltar</target>
+        <target>Esquema</target>
       </segment>
     </unit>
     <unit id="u-7856ccba7708" name="MainWindow.Windows.OutlinePad.NoContentAvailable" lx:written="ee113c0a3cab" its:person="SharpDevelop translators">
@@ -3766,10 +3772,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Resultados de la búsqueda</target>
       </segment>
     </unit>
-    <unit id="u-3d85d4a6fbd3" name="MainWindow.Windows.TaskList" lx:written="2df9dcbb4330" its:person="SharpDevelop translators">
+    <unit id="u-3d85d4a6fbd3" name="MainWindow.Windows.TaskList" lx:written="309ee51186ac" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Task List</source>
-        <target>Lista de Tareas</target>
+        <target>Lista de tareas</target>
       </segment>
     </unit>
     <unit id="u-5820fd483e3c" name="MessageService.ErrorOccurred" lx:written="149c7e5c9b3c" its:tool="Claude Opus 5.6">
@@ -3838,10 +3844,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>No se pudieron encontrar <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteca</mrk>s de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Clase</mrk>s Portables.</target>
       </segment>
     </unit>
-    <unit id="u-c56b6314bb3e" name="PortableLibrary.PortableSubset" lx:written="19b4e60f3224" its:person="SharpDevelop translators">
+    <unit id="u-c56b6314bb3e" name="PortableLibrary.PortableSubset" lx:written="0e39ea2f34ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>.NET Portable Subset</source>
-        <target>.NET Portable Subset</target>
+        <source><mrk id="m1" translate="no">.NET</mrk> Portable Subset</source>
+        <target>Subconjunto portable de <mrk id="m1" translate="no">.NET</mrk></target>
       </segment>
     </unit>
     <unit id="u-5b1cc1dc8f5d" name="PortableLibrary.SelectAtLeastTwoFrameworks" lx:written="1214582a8c16" its:person="SharpDevelop translators">
@@ -3952,10 +3958,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Li&amp;mpiar</target>
       </segment>
     </unit>
-    <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="f16481cd9181" its:person="SharpDevelop translators">
+    <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="6247236d4e36" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Collapse all</source>
-        <target>Colapsar todo.</target>
+        <target>Contraer todo</target>
       </segment>
     </unit>
     <unit id="u-3e419097d689" name="ProjectComponent.ContextMenu.Open" lx:written="6b092457008f" its:person="SharpDevelop translators">
@@ -4102,10 +4108,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>s binarios</target>
       </segment>
     </unit>
-    <unit id="u-59fa145ba8b6" name="SharpDevelop.FileFilter.CursorFiles" lx:written="3a1b23885ea8" its:person="SharpDevelop translators">
+    <unit id="u-59fa145ba8b6" name="SharpDevelop.FileFilter.CursorFiles" lx:written="500b9b49b817" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cursor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target>Cursores</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>s de cursor</target>
       </segment>
     </unit>
     <unit id="u-1bc3f658ea46" name="SharpDevelop.FileFilter.ExecutableFiles" lx:written="c87040f9ceb2" its:person="SharpDevelop translators">
@@ -4120,10 +4126,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>s de icono (*<mrk id="m2" translate="no">.ico</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="98f60447c34e" its:person="SharpDevelop translators">
+    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="bf6a98c78d7b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Imágen</mrk>es</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>s de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">imagen</mrk></target>
       </segment>
     </unit>
     <unit id="u-bd29303a3671" name="SharpDevelop.FileFilter.KeyFiles" lx:written="e03a7da64c52" its:person="SharpDevelop translators">
@@ -4338,10 +4344,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Configuración base</target>
       </segment>
     </unit>
-    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="24b06eb3cb1f" its:person="SharpDevelop translators">
+    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="8fba38cfb61a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name :</source>
-        <target>Nombre de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk></target>
+        <target>Nombre de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-0820f7455131" name="SharpReport.Wizard.BaseSettings.ReportModel" lx:written="1dfc337137a9" its:person="SharpDevelop translators">
@@ -4362,16 +4368,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Modelo Push Data</target>
       </segment>
     </unit>
-    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="f4aa1852aef7" its:person="SharpDevelop translators">
+    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="487664a00117" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Name :</source>
-        <target>Nombre del Reporte</target>
+        <target>Nombre del reporte:</target>
       </segment>
     </unit>
-    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="d8f28edd85d1" its:person="SharpDevelop translators">
+    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="230c7d8a7ffb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Type :</source>
-        <target>Tipo de Reporte</target>
+        <target>Tipo de reporte:</target>
       </segment>
     </unit>
     <unit id="u-e611e121c677" name="SharpReport.Wizard.PushModel" lx:written="c9b3114368eb" its:person="SharpDevelop translators">
@@ -4860,10 +4866,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> para crear clases que puedan ser utilizadas en otras aplicaciones.</target>
       </segment>
     </unit>
-    <unit id="u-375e197e0a27" name="Templates.Project.ClassLibrary.Name" lx:written="d06a18ddc157" its:person="SharpDevelop translators">
+    <unit id="u-375e197e0a27" name="Templates.Project.ClassLibrary.Name" lx:written="ef4b8744d155" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteca</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Clase</mrk>s</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteca</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-3351dc88d60c" name="Templates.Project.ConsoleProject.Description" lx:written="112201ae7b70" its:person="SharpDevelop translators">
@@ -4920,10 +4926,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Crea un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">complemento</mrk> compartido para aplicaciones que utilizan COM.</target>
       </segment>
     </unit>
-    <unit id="u-dacb73327b53" name="Templates.Project.SharedAddin.Name" lx:written="20b29c34c008" its:person="SharpDevelop translators">
+    <unit id="u-dacb73327b53" name="Templates.Project.SharedAddin.Name" lx:written="a16d8fb8e6bb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Shared <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">Add-in</mrk></source>
-        <target>AddIn Compartido</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">Complemento</mrk> compartido</target>
       </segment>
     </unit>
     <unit id="u-3b6bdce386f6" name="Templates.Project.SysTrayIcon.Description" lx:written="108216e3ec47" its:person="SharpDevelop translators">
@@ -5160,10 +5166,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Asociar al <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Proceso</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="628ac9b760c4" its:person="SharpDevelop translators">
+    <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="0205a34e2bce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Break</source>
-        <target>&amp;Pausar</target>
+        <target>&amp;Interrumpir</target>
       </segment>
     </unit>
     <unit id="u-7eca8d49d142" name="XML.MainMenu.DebugMenu.Break.Description" lx:written="0562bb94f36d" its:person="SharpDevelop translators">
@@ -5244,10 +5250,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Inicia la aplicación con Hot Reload habilitado.</target>
       </segment>
     </unit>
-    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="cc1387caf30f" its:person="SharpDevelop translators">
+    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="c0639e4dfb3e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Paso a paso por i&amp;nstrucciones</target>
+        <target>Paso a paso por instrucciones</target>
       </segment>
     </unit>
     <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="c0639e4dfb3e" its:person="SharpDevelop translators">
@@ -5256,10 +5262,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Paso a paso por instrucciones</target>
       </segment>
     </unit>
-    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="00c699520d9d" its:person="SharpDevelop translators">
+    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="1610b2cb9963" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Paso a paso para sa&amp;lir</target>
+        <target>Paso a paso para salir</target>
       </segment>
     </unit>
     <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="1610b2cb9963" its:person="SharpDevelop translators">
@@ -5328,16 +5334,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Cortar selección al portapapeles</target>
       </segment>
     </unit>
-    <unit id="u-b0c698930c2c" name="XML.MainMenu.EditMenu.Delete" lx:written="ecc99cc6eafd" its:person="SharpDevelop translators">
+    <unit id="u-b0c698930c2c" name="XML.MainMenu.EditMenu.Delete" lx:written="25b1e71fe1f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Delete</source>
-        <target>&amp;Borrar</target>
+        <target>&amp;Eliminar</target>
       </segment>
     </unit>
-    <unit id="u-8e7dae10342c" name="XML.MainMenu.EditMenu.Delete.Description" lx:written="d50a3d446835" its:person="SharpDevelop translators">
+    <unit id="u-8e7dae10342c" name="XML.MainMenu.EditMenu.Delete.Description" lx:written="c9894cf002f9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete</source>
-        <target>Borrar</target>
+        <target>Eliminar</target>
       </segment>
     </unit>
     <unit id="u-7ed11a7925a5" name="XML.MainMenu.EditMenu.FormatMenu" lx:written="571c147fc849" its:person="SharpDevelop translators">
@@ -5767,13 +5773,14 @@ Do you want to stop debugging?</source>
         <target>Ingrese los argumentos para la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">herramienta</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="82633ba3cdf3" its:person="SharpDevelop translators">
+    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="7d9d6d8387c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>External program execution failed.
 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while starting:
 </source>
         <target>Falló la ejecución de la herramienta externa.
-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> al iniciar:</target>
+<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> al iniciar:
+</target>
       </segment>
     </unit>
     <unit id="u-ba23cd9276c7" name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" lx:written="392db49ed40e" its:person="SharpDevelop translators">
@@ -5944,16 +5951,16 @@ Do you want to stop debugging?</source>
         <target>Inserte solamente entrada de autocompletado de código seleccionado escribiendo <mrk id="m1" translate="no">&lt;Tab</mrk>&gt; o <mrk id="m2" translate="no">&lt;Enter</mrk>&gt;.</target>
       </segment>
     </unit>
-    <unit id="u-fd8893f578cd" name="MainWindow.Windows.TaskList.Solution" lx:written="481e98b3eff5" its:person="SharpDevelop translators">
+    <unit id="u-fd8893f578cd" name="MainWindow.Windows.TaskList.Solution" lx:written="493ca0af90a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Soluci</mrk>on</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solución</mrk></target>
       </segment>
     </unit>
-    <unit id="u-97309cfa66b4" name="MainWindow.Windows.TaskList.Project" lx:written="59ebb37965f6" its:person="SharpDevelop translators">
+    <unit id="u-97309cfa66b4" name="MainWindow.Windows.TaskList.Project" lx:written="f3b525782609" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Projecto</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-42713d8b8cb2" name="MainWindow.Windows.TaskList.AllOpenedFiles" lx:written="176a859257fc" its:person="SharpDevelop translators">
@@ -5968,16 +5975,16 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk></target>
       </segment>
     </unit>
-    <unit id="u-c4fad6f60c1f" name="MainWindow.Windows.TaskList.Namespace" lx:written="c4e4e7abda20" its:person="SharpDevelop translators">
+    <unit id="u-c4fad6f60c1f" name="MainWindow.Windows.TaskList.Namespace" lx:written="a69316de455a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target>Namespace</target>
+        <target>Espacio de nombres</target>
       </segment>
     </unit>
-    <unit id="u-185b5b15e514" name="MainWindow.Windows.TaskList.CurrentClass" lx:written="31a9ad0fd6a2" its:person="SharpDevelop translators">
+    <unit id="u-185b5b15e514" name="MainWindow.Windows.TaskList.CurrentClass" lx:written="4cb0d38cc4a3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Clase</mrk>/Modulo</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Clase</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">Módulo</mrk></target>
       </segment>
     </unit>
     <unit id="u-37a52af52924" name="ResourceEditor.BitmapView.UpdateIcon" lx:written="7b0ea5e2997d" its:person="SharpDevelop translators">
@@ -6022,10 +6029,10 @@ Do you want to stop debugging?</source>
         <target>Re formatear</target>
       </segment>
     </unit>
-    <unit id="u-2dc1cd87232c" name="Global.Reset" lx:written="daee7606b339" its:person="SharpDevelop translators">
+    <unit id="u-2dc1cd87232c" name="Global.Reset" lx:written="9b0c3e4077f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reset</source>
-        <target>Reset</target>
+        <target>Restablecer</target>
       </segment>
     </unit>
     <unit id="u-495ef0a2824d" name="Dialog.ProjectOptions.CustomTool.RunOnBuild" lx:written="ce420ab1a6b0" its:person="SharpDevelop translators">
@@ -6034,10 +6041,10 @@ Do you want to stop debugging?</source>
         <target>Ejecutar al compilar</target>
       </segment>
     </unit>
-    <unit id="u-c2adabdde10c" name="Dialog.ProjectOptions.CustomTool.Filenames" lx:written="437a5dbb19c1" its:person="SharpDevelop translators">
+    <unit id="u-c2adabdde10c" name="Dialog.ProjectOptions.CustomTool.Filenames" lx:written="646a7e91d3ad" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Filenames:</source>
-        <target>Nombres de archivo</target>
+        <target>Nombres de archivo:</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="18e209a4eb6f" its:tool="Claude Opus 5.5">
@@ -6076,22 +6083,22 @@ Do you want to stop debugging?</source>
         <target>Configuracions basicas del reporte</target>
       </segment>
     </unit>
-    <unit id="u-751a4bf5ba25" name="SharpReport.Wizard.PushModel.SelectProject" lx:written="2ef894d7ed52" its:person="SharpDevelop translators">
+    <unit id="u-751a4bf5ba25" name="SharpReport.Wizard.PushModel.SelectProject" lx:written="a12110d6b75f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Classes in selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Clases del projecto seleccionado</target>
+        <target>Clases del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> seleccionado</target>
       </segment>
     </unit>
-    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="a5dd41e645cd" its:person="SharpDevelop translators">
+    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="e91c13947893" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Layout </source>
-        <target>Formato de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk></target>
+        <target>Formato de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk> </target>
       </segment>
     </unit>
-    <unit id="u-e14f24719990" name="SharpReport.Wizard.PushModel.NoProject" lx:written="98300e4b92ab" its:person="SharpDevelop translators">
+    <unit id="u-e14f24719990" name="SharpReport.Wizard.PushModel.NoProject" lx:written="1d421c48c125" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> selected, please enter FieldNames</source>
-        <target>No se ha seleccionado un projecto, por favor proporcione la informacion</target>
+        <target>No se ha seleccionado un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>, por favor proporcione la información</target>
       </segment>
     </unit>
     <unit id="u-4378e58cc0cd" name="ProjectBrowser.ContextMenu.NewProject" lx:written="0188ffbce9a0" its:tool="Claude Opus 5.5">
@@ -6196,10 +6203,10 @@ Do you want to stop debugging?</source>
         <target>Eliminar</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="39abb82b6cba" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="2fecf7f32322" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>¿Adónde deben ir los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s que elimine en OpenDevelop? La respuesta se guarda. Puede cambiarla más tarde en las <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">opci</mrk>ones de carga y guardado.</target>
+        <target>¿Adónde deben ir los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s que elimine en OpenDevelop? La respuesta se guarda. Puede cambiarla más tarde en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Opci</mrk>ones &gt; General &gt; Cargar/Guardar.</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="b9a042ebc7a2" its:tool="Claude Opus 5.6">
@@ -6730,10 +6737,10 @@ Do you want to stop debugging?</source>
         <target>Kit de herramientas de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresi</mrk>ones regulares</target>
       </segment>
     </unit>
-    <unit id="u-1d9b5fe040d2" name="RegExpTk.Regex" lx:written="c972a51657ad" its:tool="Claude Opus 5.5">
+    <unit id="u-1d9b5fe040d2" name="RegExpTk.Regex" lx:written="6b2d2c62cd19" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Regex:</source>
-        <target>Regex:</target>
+        <target>Expresión regular:</target>
       </segment>
     </unit>
     <unit id="u-39880d4da8ef" name="RegExpTk.IgnoreCase" lx:written="3a33ba4f1cf4" its:tool="Claude Opus 5.5">
@@ -7480,16 +7487,16 @@ Do you want to stop debugging?</source>
         <target>Seleccionar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-8aaae39b9b99" name="Reporting.PushData.ColumnName" lx:written="1e8b431d80e0" its:tool="Claude Opus 5.5">
+    <unit id="u-8aaae39b9b99" name="Reporting.PushData.ColumnName" lx:written="b98c356e1395" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ColumnName</source>
-        <target>ColumnName</target>
+        <target>Nombre de columna</target>
       </segment>
     </unit>
-    <unit id="u-3efaf825134e" name="Reporting.PushData.DataType" lx:written="5c0dc18b8081" its:tool="Claude Opus 5.5">
+    <unit id="u-3efaf825134e" name="Reporting.PushData.DataType" lx:written="00b75a0f601b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>DataType</source>
-        <target>DataType</target>
+        <target>Tipo de datos</target>
       </segment>
     </unit>
     <unit id="u-c8a185ff179f" name="Profiler.Timeline.PerformanceCounters" lx:written="11fef3327c2c" its:tool="Claude Opus 5.5">
@@ -7564,10 +7571,10 @@ Do you want to stop debugging?</source>
         <target>Cadena de conexión</target>
       </segment>
     </unit>
-    <unit id="u-7a4473a373da" name="Reporting.BaseSettings.ReportType" lx:written="425ceaf89854" its:tool="Claude Opus 5.5">
+    <unit id="u-7a4473a373da" name="Reporting.BaseSettings.ReportType" lx:written="230c7d8a7ffb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ReportType :</source>
-        <target>ReportType :</target>
+        <target>Tipo de reporte:</target>
       </segment>
     </unit>
     <unit id="u-ea7868f0a48c" name="Reporting.BaseSettings.Portrait" lx:written="727cd3a64d79" its:tool="Claude Opus 5.5">
@@ -7960,10 +7967,10 @@ Do you want to stop debugging?</source>
         <target>Especifique un nombre y una ubicación del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> para ver la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">ruta</mrk> de creación.</target>
       </segment>
     </unit>
-    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="bbd675131194" its:tool="Claude Opus 5.5">
+    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="41d501ac71fc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create in: </source>
-        <target>Crear en:</target>
+        <target>Crear en: </target>
       </segment>
     </unit>
     <unit id="u-742114bfd23b" name="NewProject.InvalidLocation" lx:written="09d228e8bc2c" its:tool="Claude Opus 5.5">
@@ -7978,10 +7985,10 @@ Do you want to stop debugging?</source>
         <target>Seleccione una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">plantilla</mrk> para ver su descripción.</target>
       </segment>
     </unit>
-    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="309fd4bae677" its:tool="Claude Opus 5.5">
+    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="f1a4c5ae030c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Short name: </source>
-        <target>Nombre corto:</target>
+        <target>Nombre corto: </target>
       </segment>
     </unit>
     <unit id="u-947d139c76b4" name="NewItem.InvalidItemName" lx:written="1abfb54aab71" its:tool="Claude Opus 5.5">
@@ -7996,10 +8003,10 @@ Do you want to stop debugging?</source>
         <target>Comprobando...</target>
       </segment>
     </unit>
-    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="0938b37e8905" its:tool="Claude Opus 5.5">
+    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="04edf71cde85" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Check failed: </source>
-        <target>Error en la comprobación:</target>
+        <target>Error en la comprobación: </target>
       </segment>
     </unit>
     <unit id="u-ab2105d0dba9" name="UpdatesOptions.LatestVersion" lx:written="f0733d8b79dc" its:tool="Claude Opus 5.5">
@@ -10054,10 +10061,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" translate="no">{0}</mrk> de <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f86b2a8d47fd" name="AddIns.Profiler.Report.FindNoResults" lx:written="bf9fc1983ffa" its:tool="Claude Opus 5.5">
+    <unit id="u-f86b2a8d47fd" name="AddIns.Profiler.Report.FindNoResults" lx:written="772917a8e203" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No results</source>
-        <target>Sin resultados</target>
+        <target>No hay resultados</target>
       </segment>
     </unit>
     <unit id="u-1b9e48133438" name="AddIns.Profiler.Report.FindTooltip" lx:written="6b9f6bb61df9" its:tool="Claude Opus 5.5">
@@ -10852,10 +10859,10 @@ Confíe en la <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">carpet
         <target>Esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> no se puede abrir como área de trabajo de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk>: es la raíz de una unidad o su <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> personal. Abra una <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> dentro de ella.</target>
       </segment>
     </unit>
-    <unit id="u-f3058ded65f4" name="MainWindow.Windows.ErrorList.Scope.ToolTip" lx:written="477f2a69f25f" its:tool="Claude Sonnet 5.5">
+    <unit id="u-f3058ded65f4" name="MainWindow.Windows.ErrorList.Scope.ToolTip" lx:written="eac94a47dcb7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Scope</source>
-        <target>Alcance</target>
+        <target>Ámbito</target>
       </segment>
     </unit>
     <unit id="u-ec8edb1168ce" name="MainWindow.Windows.ErrorList.Scope.EntireSolution" lx:written="ed88116c0e2f" its:tool="Claude Sonnet 5.5">
@@ -11772,10 +11779,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Probando <mrk id="m1" translate="no">${Name}</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-a9fef02f12e1" name="ICSharpCode.UnitTesting.TestMenu" lx:written="987d8fcebefa" its:person="SharpDevelop translators">
+    <unit id="u-a9fef02f12e1" name="ICSharpCode.UnitTesting.TestMenu" lx:written="0c329081fc7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Test</source>
-        <target>&amp;Pruebas</target>
+        <target>&amp;Prueba</target>
       </segment>
     </unit>
     <unit id="u-70d43d3a5b96" name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" lx:written="49f5fac47561" its:person="SharpDevelop translators">
@@ -12252,10 +12259,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Sin Depuración de Código</target>
       </segment>
     </unit>
-    <unit id="u-85b47832ae52" name="MainWindow.Windows.Debug.AddWatchExpression" lx:written="1d62a37030c2" its:person="SharpDevelop translators">
+    <unit id="u-85b47832ae52" name="MainWindow.Windows.Debug.AddWatchExpression" lx:written="85c66df8ad21" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add watch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk></source>
-        <target>Agregar inspección</target>
+        <target>Agregar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk> de inspección</target>
       </segment>
     </unit>
     <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="b1f025cdeb7f" its:person="SharpDevelop translators">
@@ -13128,10 +13135,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Detenido</target>
       </segment>
     </unit>
-    <unit id="u-42fbce8673b0" name="MainWindow.Windows.Debug.Threads" lx:written="b2191b414c78" its:person="SharpDevelop translators">
+    <unit id="u-42fbce8673b0" name="MainWindow.Windows.Debug.Threads" lx:written="10ff2e656ed2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">Threads</mrk></source>
-        <target>Sub-Procesos</target>
+        <target>Subprocesos</target>
       </segment>
     </unit>
     <unit id="u-593b0fb129cb" name="MainWindow.Windows.Debug.Threads.CannotFreezeWhileRunning" lx:written="a472acc2db5a" its:person="SharpDevelop translators">
@@ -13296,10 +13303,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Interrumpir en <mrk id="m1" translate="no">${ExceptionName}</mrk> controlada</target>
       </segment>
     </unit>
-    <unit id="u-a81874d5e2fd" name="Debugger.Visualizers.ColumnPickerLabel" lx:written="0be97d4a1a6b" its:person="SharpDevelop translators">
+    <unit id="u-a81874d5e2fd" name="Debugger.Visualizers.ColumnPickerLabel" lx:written="794030095642" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columna</mrk>s</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columna</mrk>s:</target>
       </segment>
     </unit>
     <unit id="u-3a522ae9aaba" name="BreakpointEditor.Break" lx:written="0358638a5ddc" its:tool="Claude Opus 5.5">
@@ -14963,16 +14970,16 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Texto de ejemplo</target>
       </segment>
     </unit>
-    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="5e1173e81d00" its:person="SharpDevelop translators">
+    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="9ea2d1c5b3a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;case</source>
-        <target>Distinguir entre &amp;mayúsculas y minúsculas</target>
+        <target>Coincidir &amp;mayúsculas y minúsculas</target>
       </segment>
     </unit>
-    <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="ce6d59a0fa97" its:person="SharpDevelop translators">
+    <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="908ebc3731b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;whole word</source>
-        <target>Solo &amp;palabras enteras</target>
+        <target>Coincidir &amp;palabra completa</target>
       </segment>
     </unit>
     <unit id="u-d2a7517637d1" name="Dialog.NewProject.SearchReplace.SearchStringNotFound" lx:written="b3ca3a801166" its:person="SharpDevelop translators">
@@ -15221,10 +15228,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Habilitar animaciones</target>
       </segment>
     </unit>
-    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="006dd124c4e7" its:person="SharpDevelop translators">
+    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="19d59206322f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;end-of-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> markers</source>
-        <target>Mostrar marcas de &amp;párrafo</target>
+        <target>Mostrar marcas de &amp;fin de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk></target>
       </segment>
     </unit>
     <unit id="u-a37c22c4c277" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" lx:written="df6526013e3c" its:person="SharpDevelop translators">
@@ -15413,10 +15420,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Resaltado</target>
       </segment>
     </unit>
-    <unit id="u-88bea8c81241" name="FormsDesigner.DesignTabPages.SourceTabPage" lx:written="f58b85570398" its:person="SharpDevelop translators">
+    <unit id="u-88bea8c81241" name="FormsDesigner.DesignTabPages.SourceTabPage" lx:written="6a938e7e32fe" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Source</source>
-        <target>Código</target>
+        <target>Código fuente</target>
       </segment>
     </unit>
     <unit id="u-4796585c5dce" name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" lx:written="cf69daefb5ef" its:person="SharpDevelop translators">
@@ -15431,10 +15438,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Editor de Texto</mrk> (elegir codificación)</target>
       </segment>
     </unit>
-    <unit id="u-6da43ae5d49b" name="ICSharpCode.AvalonEdit.AddIn.SharpDevelopCompletionWindow.EmptyText" lx:written="88603595a6d7" its:person="SharpDevelop translators">
+    <unit id="u-6da43ae5d49b" name="ICSharpCode.AvalonEdit.AddIn.SharpDevelopCompletionWindow.EmptyText" lx:written="283bcd56eddc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press Ctrl+Space to show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> from all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk></source>
-        <target>Presione Ctrl+Space para mostrar ítems de todos los espacios de nombre</target>
+        <target>Presione Ctrl+Espacio para mostrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>s de todos los espacios de nombres</target>
       </segment>
     </unit>
     <unit id="u-10996987244f" name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" lx:written="c50373d85498" its:person="SharpDevelop translators">
@@ -15449,10 +15456,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>No se pudo encontrar una definición de tipo o de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">miembro</mrk> en la posición del cursor.</target>
       </segment>
     </unit>
-    <unit id="u-7cefd5e68dac" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.CaseSensitiveCheckBox" lx:written="6a2d5b09f1c5" its:person="SharpDevelop translators">
+    <unit id="u-7cefd5e68dac" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.CaseSensitiveCheckBox" lx:written="bae7f58b9f9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Case sensitive</source>
-        <target>Sensible a mayúsculas y minúsculas</target>
+        <target>Sensible a &amp;mayúsculas y minúsculas</target>
       </segment>
     </unit>
     <unit id="u-35da50c12f2e" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.DialogName" lx:written="954fe79ca7a1" its:person="SharpDevelop translators">
@@ -15545,10 +15552,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Anillo de Portapapeles</target>
       </segment>
     </unit>
-    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="ad09bc540dd6" its:person="SharpDevelop translators">
+    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="0304df4758a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F&amp;olding</source>
-        <target>Pl&amp;egar</target>
+        <target>Pl&amp;egado</target>
       </segment>
     </unit>
     <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="ba4928cc5954" its:person="SharpDevelop translators">
@@ -16047,10 +16054,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Diseñador</mrk> de Windows Forms</target>
       </segment>
     </unit>
-    <unit id="u-4cc428121fc2" name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" lx:written="0562c80b2519" its:person="SharpDevelop translators">
+    <unit id="u-4cc428121fc2" name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" lx:written="e51b4950d218" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Failed to load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. Check the source code for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> and check if all <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> are available.</source>
-        <target>Falló la carga del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>. Verifique que la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> del código sea correcta y que todas las <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk>s estén disponibles.</target>
+        <target>No se pudo cargar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>. Compruebe si el código fuente tiene <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>es de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> y si todas las <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk>s están disponibles.</target>
       </segment>
     </unit>
     <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="7dfe6f707753" its:person="SharpDevelop translators">
@@ -16149,10 +16156,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Traer al Fre&amp;nte</target>
       </segment>
     </unit>
-    <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="c3c67184a950" its:person="SharpDevelop translators">
+    <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="5d40b4fe2e7f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>&amp;Remover</target>
+        <target>&amp;Quitar</target>
       </segment>
     </unit>
     <unit id="u-3c17e23b7cb6" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceDecrease" lx:written="ed7cdaa2938b" its:person="SharpDevelop translators">
@@ -16191,10 +16198,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Traer al Fre&amp;nte</target>
       </segment>
     </unit>
-    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="9eb0cba934b5" its:person="SharpDevelop translators">
+    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="3b69cdd33e3b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Send to Back</source>
-        <target>&amp;Mandar Atrás</target>
+        <target>&amp;Enviar al fondo</target>
       </segment>
     </unit>
     <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="8a03d8b6bf20" its:person="SharpDevelop translators">
@@ -16239,10 +16246,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Espaciado &amp;Vertical</target>
       </segment>
     </unit>
-    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="c3c67184a950" its:person="SharpDevelop translators">
+    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="5d40b4fe2e7f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>&amp;Remover</target>
+        <target>&amp;Quitar</target>
       </segment>
     </unit>
     <unit id="u-3f9bae5dc3a7" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" lx:written="ed7cdaa2938b" its:person="SharpDevelop translators">
@@ -16879,10 +16886,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>&amp;Validar XML</target>
       </segment>
     </unit>
-    <unit id="u-d501e71a74ee" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel" lx:written="bcd24151e2e0" its:person="SharpDevelop translators">
+    <unit id="u-d501e71a74ee" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel" lx:written="f26247a23a16" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Folding</source>
-        <target>Colapsado</target>
+        <target>Plegado</target>
       </segment>
     </unit>
     <unit id="u-b44f950cdceb" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowAttributesWhenFoldedLabel" lx:written="8bf39a3add76" its:person="SharpDevelop translators">
@@ -17041,22 +17048,22 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Esquema XML</target>
       </segment>
     </unit>
-    <unit id="u-ac88c7de884d" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespaceColumnHeaderTitle" lx:written="576dd965e735" its:person="SharpDevelop translators">
+    <unit id="u-ac88c7de884d" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespaceColumnHeaderTitle" lx:written="a69316de455a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target>Espacio de Nombres</target>
+        <target>Espacio de nombres</target>
       </segment>
     </unit>
-    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="c5e8ede146ae" its:person="SharpDevelop translators">
+    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="2af73abe3023" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespaces</mrk></source>
-        <target>Espacios de Nombres</target>
+        <target>Espacios de nombres</target>
       </segment>
     </unit>
-    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="c936331f9256" its:person="SharpDevelop translators">
+    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="616628fa357d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>XPath query found 0 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>.</source>
-        <target>La consulta de XPath encontró 0 ítems.</target>
+        <target>La consulta XPath encontró 0 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>s.</target>
       </segment>
     </unit>
     <unit id="u-6d0f144bd4c8" name="ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle" lx:written="d29456b42978" its:person="SharpDevelop translators">
@@ -17077,10 +17084,10 @@ Presione F5. Luego cambie n * n por n + n y elija Depurar &gt; Aplicar cambios d
         <target>Resultados</target>
       </segment>
     </unit>
-    <unit id="u-67cbc13d4259" name="ICSharpCode.XmlEditor.XPathQueryPad.Title" lx:written="c3db0cc9fb28" its:person="SharpDevelop translators">
+    <unit id="u-67cbc13d4259" name="ICSharpCode.XmlEditor.XPathQueryPad.Title" lx:written="eb4dd0e4fccf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>XPath Query</source>
-        <target>XPath Query</target>
+        <target>Consulta XPath</target>
       </segment>
     </unit>
     <unit id="u-5fdb0317836f" name="ICSharpCode.XmlEditor.XPathQueryPad.XPathLabel" lx:written="1e7ed89d149d" its:person="SharpDevelop translators">
@@ -17347,10 +17354,10 @@ El Administrador de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">C
         <target>No puede desinstalar el Administrador de Complementos porque lo necesita para re-instalar complementos!</target>
       </segment>
     </unit>
-    <unit id="u-03ceffeadfa3" name="AddInManager2.Details.CreatedBy" lx:written="c85576ead1bf" its:person="SharpDevelop translators">
+    <unit id="u-03ceffeadfa3" name="AddInManager2.Details.CreatedBy" lx:written="982e303c15d9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Created by:</source>
-        <target>Creado Por:</target>
+        <target>Creado por:</target>
       </segment>
     </unit>
     <unit id="u-fde8163819d2" name="AddInManager2.Details.Dependencies" lx:written="bd5888a027d1" its:person="SharpDevelop translators">
@@ -17431,10 +17438,10 @@ El Administrador de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">C
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Versión</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-17e31be3e508" name="AddInManager2.Details.ViewLicenseTerms" lx:written="b3714cc1885f" its:person="SharpDevelop translators">
+    <unit id="u-17e31be3e508" name="AddInManager2.Details.ViewLicenseTerms" lx:written="22b839d10984" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>View License Terms</source>
-        <target>Ver Términos de Licencia</target>
+        <target>Ver términos de licencia</target>
       </segment>
     </unit>
     <unit id="u-1f47b1a21513" name="AddInManager2.DisableDependentWarning" lx:written="6a3320536047" its:person="SharpDevelop translators">
@@ -17477,10 +17484,10 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>Buscar actualizaciones automáticamente</target>
       </segment>
     </unit>
-    <unit id="u-ab65ed2cae37" name="AddInManager2.OptionPanel.Remove" lx:written="c9894cf002f9" its:person="SharpDevelop translators">
+    <unit id="u-ab65ed2cae37" name="AddInManager2.OptionPanel.Remove" lx:written="f039f4a8c975" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove</source>
-        <target>Eliminar</target>
+        <target>Quitar</target>
       </segment>
     </unit>
     <unit id="u-46ea24a5f551" name="AddInManager2.OptionPanel.Tree.AddIns" lx:written="5d2d7db9f43e" its:person="SharpDevelop translators">
@@ -17507,10 +17514,10 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>Clic aquí para ver las actualizaciones.</target>
       </segment>
     </unit>
-    <unit id="u-1d7d3323f3b5" name="AddInManager2.Views.Available" lx:written="f4e4f699637b" its:person="SharpDevelop translators">
+    <unit id="u-1d7d3323f3b5" name="AddInManager2.Views.Available" lx:written="5d4171b75a05" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Available</source>
-        <target>Disponible</target>
+        <target>Disponibles</target>
       </segment>
     </unit>
     <unit id="u-4edd8b1c2082" name="AddInManager2.Views.Installed" lx:written="668467851678" its:person="SharpDevelop translators">
@@ -18519,10 +18526,10 @@ OpenCode:
 npm install <mrk id="m10" translate="no">-g</mrk> opencode-ai</target>
       </segment>
     </unit>
-    <unit id="u-68043aaa183c" name="Walkthrough.Chat.SignIn.Title" lx:written="670a9b96b1c6" its:tool="Claude Opus 5.6">
+    <unit id="u-68043aaa183c" name="Walkthrough.Chat.SignIn.Title" lx:written="8d518bb65ea3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sign in</source>
-        <target>Inicie sesión</target>
+        <target>Iniciar sesión</target>
       </segment>
     </unit>
     <unit id="u-44c73c5b33a2" name="Walkthrough.Chat.SignIn.Text" lx:written="6b8bd1a4e186" its:tool="Claude Opus 5.6">
@@ -18941,10 +18948,10 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s Administrados...</target>
       </segment>
     </unit>
-    <unit id="u-99a4aa896879" name="AddIns.PackageManagement.Menu.RestorePackages" lx:written="2c1755d36c61" its:person="SharpDevelop translators">
+    <unit id="u-99a4aa896879" name="AddIns.PackageManagement.Menu.RestorePackages" lx:written="d388e1dca30e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restore <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s Restaurados</target>
+        <target>Restaurar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-524dac8cbd10" name="AddIns.PackageManagement.Options.Title" lx:written="acc89d92b3ea" its:person="SharpDevelop translators">
@@ -21135,10 +21142,10 @@ Todas las traducciones se marcan como sin confirmar.</target>
         <target>Buscar:</target>
       </segment>
     </unit>
-    <unit id="u-e49c15b6796b" name="Translator.Replace.With" lx:written="0d456eccf0eb" its:tool="Claude Opus 5.5">
+    <unit id="u-e49c15b6796b" name="Translator.Replace.With" lx:written="e6f77db5d86a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Replace with:</source>
-        <target>Reemplazar por:</target>
+        <target>Reemplazar con:</target>
       </segment>
     </unit>
     <unit id="u-5c9cc8845fe3" name="Translator.Replace.MatchCase" lx:written="400a79c59ec7" its:tool="Claude Opus 5.5">
@@ -21463,10 +21470,10 @@ Todas las traducciones se marcan como sin confirmar.</target>
     </unit>
   </file>
   <file id="f-cb9fb9614242" original="../../src/AddIns/VersionControl/GitAddIn/.vsextension/string-resources.json">
-    <unit id="u-fb2173b5663f" name="AddIns.Subversion.Commit" lx:written="e1d12d1a29a7" its:person="SharpDevelop translators">
+    <unit id="u-fb2173b5663f" name="AddIns.Subversion.Commit" lx:written="82a9c46ffa47" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Commit</source>
-        <target>Enviar</target>
+        <target>Commit</target>
       </segment>
     </unit>
     <unit id="u-922258fc8aa2" name="AddIns.Subversion.Diff" lx:written="df78d314abfd" its:person="SharpDevelop translators">
@@ -21553,10 +21560,10 @@ Todas las traducciones se marcan como sin confirmar.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">Rama</mrk> remota <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-c4447f0406d4" name="AddIns.Git.BadgeTag" lx:written="b40128ee5273" its:tool="Claude Opus 5.6">
+    <unit id="u-c4447f0406d4" name="AddIns.Git.BadgeTag" lx:written="de9350660d0a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Tag <mrk id="m1" translate="no">{0}</mrk></source>
-        <target>Tag <mrk id="m1" translate="no">{0}</mrk></target>
+        <target>Etiqueta <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-62124b69f6b9" name="AddIns.Git.Before" lx:written="5804b1bed5d7" its:tool="Claude Opus 5.6">
@@ -22345,10 +22352,10 @@ Todas las traducciones se marcan como sin confirmar.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repositorio</mrk></target>
       </segment>
     </unit>
-    <unit id="u-297fdd14347a" name="AddIns.Git.Reset" lx:written="daee7606b339" its:tool="Claude Opus 5.6">
+    <unit id="u-297fdd14347a" name="AddIns.Git.Reset" lx:written="9b0c3e4077f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reset</source>
-        <target>Reset</target>
+        <target>Restablecer</target>
       </segment>
     </unit>
     <unit id="u-a1889ea3551e" name="AddIns.Git.ResetChanges" lx:written="8ab3d91acfac" its:tool="Claude Opus 5.6">

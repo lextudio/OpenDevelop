@@ -12,7 +12,7 @@
   "ICSharpCode.UnitTesting.RunProjectTests": "Ejecutar pruebas en el proyecto actual",
   "ICSharpCode.UnitTesting.RunWithDebugger": "Ejecutar con el depurador",
   "ICSharpCode.UnitTesting.StatusBarProgressLabel": "Probando ${Name}...",
-  "ICSharpCode.UnitTesting.TestMenu": "&Pruebas",
+  "ICSharpCode.UnitTesting.TestMenu": "&Prueba",
   "ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat": "No se pudieron ejecutar los test de unidad. El archivo '{0}' no se pudo encontrar.",
   "ICSharpCode.UnitTesting.VsTestLearnMore": "Cómo cambiar",
   "ICSharpCode.UnitTesting.VsTestNotSupported": "{0}: los proyectos VSTest no se pueden ejecutar aquí. El panel Pruebas unitarias necesita Microsoft.Testing.Platform.",
