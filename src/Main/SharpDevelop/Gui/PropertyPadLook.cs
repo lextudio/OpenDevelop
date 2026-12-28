@@ -32,7 +32,7 @@ public static class PropertyPadLook
 	public static void Prepare(PropertyGrid grid)
 	{
 		grid.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Gui/PropertyPadStyles.xaml", UriKind.Relative) });
-		grid.NameColumnWidth = 120;
+		grid.NameColumnWidth = 120 - NameColumn.More;
 		grid.PropertyNameLeftPadding = 16;
 		grid.PreparePropertyItem += (_, e) => {
 			if (e.PropertyItem is not PropertyItem item) return;
@@ -101,7 +101,7 @@ public static class PropertyPadLook
 	public static void PrepareGrip(PropertyGrid grid)
 	{
 		if (grid.Template.FindName("PART_DragThumb", grid) is not Thumb grip) return;
-		void Place() => grip.Margin = new Thickness(grid.NameColumnWidth - grip.Width / 2, 0, 0, 0);
+		void Place() => grip.Margin = new Thickness(grid.NameColumnWidth + NameColumn.More - grip.Width / 2, 0, 0, 0);
 		// The grid lives as long as the pad.
 		DependencyPropertyDescriptor.FromProperty(PropertyGrid.NameColumnWidthProperty, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Place());
 		Place();
@@ -210,6 +210,21 @@ public static class PropertyPadLook
 	}
 }
 
+/// <summary>
+/// The width of the column with the names, from the one the grid keeps. The grid takes a press within 5 pixels of the end of that column for
+/// the begin of a resize, and it looks for the end 10 pixels after its own width, as its own rows are indented. Ours are not, so their column
+/// is wider by as much. Otherwise the grid takes the presses on a check box, or on the first letters of a text.
+/// </summary>
+public sealed class NameColumn : IValueConverter
+{
+	public const double More = 10;
+
+	public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+		=> new GridLength(value is double width ? Math.Max(0, width) + More : More);
+
+	public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>A line of a <see cref="CategoryEditor"/>, in the columns of the grid's own rows: a name, the boxes, and the mark of a set value.</summary>
 sealed class PropertyLine : Grid
 {
@@ -217,7 +232,7 @@ sealed class PropertyLine : Grid
 	{
 		MinHeight = PropertyPadLook.RowHeight;
 		var names = new ColumnDefinition();
-		names.SetBinding(ColumnDefinition.WidthProperty, new Binding(nameof(PropertyGrid.NameColumnWidth)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(PropertyGrid), 1) });
+		names.SetBinding(ColumnDefinition.WidthProperty, new Binding(nameof(PropertyGrid.NameColumnWidth)) { Converter = new NameColumn(), RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(PropertyGrid), 1) });
 		ColumnDefinitions.Add(names);
 		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });

@@ -14,6 +14,7 @@
     <pgconv:ExpandableObjectMarginConverter x:Key="ExpandableObjectMarginConverter" />
     <pgconv:PropertyItemEditorConverter x:Key="PropertyItemEditorConverter" />
     <pgconv:DefaultValueToBrushConverter x:Key="DefaultValueToBrushConverter" />
+    <gui:NameColumn x:Key="NameColumn" />
 
     <ControlTemplate x:Key="ArrowButton" TargetType="{x:Type ToggleButton}">
         <Grid Background="Transparent">
@@ -130,7 +131,7 @@
                             ContextMenu="{Binding AdvancedOptionsMenu, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+                                <ColumnDefinition Width="{Binding NameColumnWidth, Converter={StaticResource NameColumn}, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="16" />
                             </Grid.ColumnDefinitions>
@@ -243,7 +244,7 @@
     <DataTemplate x:Key="EventRow">
         <Grid MinHeight="24" Background="{DynamicResource ToolWindowBackground}" SnapsToDevicePixels="True">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+                <ColumnDefinition Width="{Binding NameColumnWidth, Converter={StaticResource NameColumn}, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="16" />
             </Grid.ColumnDefinitions>
