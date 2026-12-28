@@ -179,8 +179,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 				Margin = new Thickness(6, 0, 4, 0),
 				VerticalAlignment = VerticalAlignment.Center,
 				FontSize = 11,
-				FontWeight = FontWeights.SemiBold,
-				Foreground = new SolidColorBrush(Color.FromRgb(0x60, 0x60, 0x60))
+				FontWeight = FontWeights.SemiBold
 			};
 			AutomationProperties.SetName(ZoomCombo, "Zoom");
 			AutomationProperties.SetName(fitButton, "Fit");
@@ -309,6 +308,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			// below (ApplyDesignTheme).
 			toolbar.SetResourceReference(Panel.BackgroundProperty, "ToolWindowBackground");
 			statusBar.SetResourceReference(Control.BackgroundProperty, "ToolWindowBackground");
+			backendLabel.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
 			ZoomCombo.SetResourceReference(Control.ForegroundProperty, "Foreground");
 			DesignSizeCombo.SetResourceReference(Control.ForegroundProperty, "Foreground");
 			fitButton.SetResourceReference(Control.ForegroundProperty, "Foreground");
