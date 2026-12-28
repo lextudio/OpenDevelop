@@ -405,7 +405,7 @@ namespace ICSharpCode.Core.Presentation
 			{ "Bookmarks.DisabledBreakpoint", "Resources/VS2026/Breakpoint/BreakpointDisable_16x.xaml" },
 			{ "Bookmarks.UnhealthyBreakpoint", "Resources/VS2026/BreakpointBound/BreakpointBound_16x.xaml" },
 			{ "Bookmarks.UnhealthyBreakpointConditional", "Resources/VS2026/BreakpointBound/BreakpointBound_16x.xaml" },
-			{ "Bookmarks.CurrentLine", "Resources/VS2026/NextError/NextError_16x.xaml" },
+			{ "Bookmarks.CurrentLine", "Resources/VS2026/CurrentInstructionPointer/CurrentInstructionPointer_16x.xaml" },
 			{ "Bookmarks.PrevBreakpoint", "Resources/VS2026/Bookmark/PreviousBookmark_16x.xaml" },
 			{ "Bookmarks.NextBreakpoint", "Resources/VS2026/Bookmark/NextBookmark_16x.xaml" },
 			{ "Bookmarks.EnableDisableAll", "Resources/VS2026/Breakpoint/BreakpointDisable_16x.xaml" },
