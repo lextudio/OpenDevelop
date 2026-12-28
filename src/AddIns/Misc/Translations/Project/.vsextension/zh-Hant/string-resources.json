@@ -51,7 +51,7 @@
   "Translator.Progress": "進度",
   "Translator.Open": "開啟",
   "Translator.Reference": "參照語言：",
-  "Translator.NoReference": "（無）",
+  "Translator.NoReference": "(無)",
   "Translator.Problem.Terminology": "用詞不符合詞彙表",
   "Translator.Problem.Inconsistent": "其他地方譯為",
   "Translator.Project.Open": "翻譯",

@@ -163,11 +163,12 @@
         <target>OpenDevelop分析<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">工作階段</mrk></target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="01151ae4d28a" its:tool="AI (model unknown)">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="b9a6ede7abe5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target>找不到可執行<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>無法啟動，請確認<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>和它的相依性是否已建置！</target>
+        <target>找不到可執行<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>無法啟動，請確認<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>和它的相依性是否已正確建置！
+</target>
       </segment>
     </unit>
     <unit id="u-0c730069bd69" name="AddIns.Profiler.Messages.NoStartableProjectFound" lx:written="4f21b9026133" its:tool="AI (model unknown)">
@@ -236,10 +237,10 @@
         <target>資料採集</target>
       </segment>
     </unit>
-    <unit id="u-e72efbd330ca" name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" lx:written="b1b2b70d98b4" its:tool="AI (model unknown)">
+    <unit id="u-e72efbd330ca" name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" lx:written="d5200912c267" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Size of temporary storage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
-        <target>臨時<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>的儲存大小</target>
+        <target>臨時<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>的儲存大小：</target>
       </segment>
     </unit>
     <unit id="u-3802752191b3" name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" lx:written="64cdcc324969" its:tool="AI (model unknown)">
@@ -278,12 +279,12 @@
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>參數：</target>
       </segment>
     </unit>
-    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="988aa5ccf01d" its:tool="Claude Opus 5.5">
+    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="28df47ebfb7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> of the executable you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk>.
 Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> arguments.
 </source>
-        <target>選擇您要分析的程式。
+        <target>選擇您要分析的可執行檔的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>。
 可以指定工作<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>和<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>參數。
 </target>
       </segment>
@@ -548,12 +549,12 @@ To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-pr
         <target>移至<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
       </segment>
     </unit>
-    <unit id="u-aad253762f2c" name="Dialog.Goto.IntroText" lx:written="305d5a6c9fbd" its:tool="Claude Opus 5.5">
+    <unit id="u-aad253762f2c" name="Dialog.Goto.IntroText" lx:written="4e11cf99fa86" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Please enter an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> to jump to.
 You can enter <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> number, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> names and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> names.
 Examples: "<mrk id="m5" translate="no">120</mrk>", "<mrk id="m6" translate="no">MainClass</mrk>", "<mrk id="m7" translate="no">Main.cs</mrk>, 120".</source>
-        <target>請輸入要移至的位置。
+        <target>請輸入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">運算式</mrk>以移至該位置。
 您可以輸入<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>號、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk>名稱和<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱。
 範例："<mrk id="m5" translate="no">120</mrk>", "<mrk id="m6" translate="no">MainClass</mrk>", "<mrk id="m7" translate="no">Main.cs</mrk>, 120".</target>
       </segment>
@@ -602,16 +603,16 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>名稱(&amp;M):</target>
       </segment>
     </unit>
-    <unit id="u-cf0ecf658cc6" name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" lx:written="0d8619aae051" its:tool="AI (model unknown)">
+    <unit id="u-cf0ecf658cc6" name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" lx:written="2eac478bbd56" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">設定</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">組態</mrk></target>
       </segment>
     </unit>
-    <unit id="u-12769e6d90b9" name="Dialog.Options.ExternalTool.ArgumentLabel" lx:written="dac62a93d587" its:tool="AI (model unknown)">
+    <unit id="u-12769e6d90b9" name="Dialog.Options.ExternalTool.ArgumentLabel" lx:written="8ff8f24efaa1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Arguments</source>
-        <target>參數(&amp;A)</target>
+        <target>引數(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-6673c8275f88" name="Dialog.Options.ExternalTool.CommandLabel" lx:written="55fd2f3a574c" its:tool="AI (model unknown)">
@@ -770,10 +771,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>下列<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk>與<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>相關，有些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk>僅適用於部分<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-abc8e61d8e69" name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountAfterNumber" lx:written="1d1ba68fd754" its:tool="AI (model unknown)">
+    <unit id="u-abc8e61d8e69" name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountAfterNumber" lx:written="06108a995604" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk></source>
-        <target>條目</target>
+        <target>個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk></target>
       </segment>
     </unit>
     <unit id="u-40491c58e78c" name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountBeforeNumber" lx:written="dba44ed3f54f" its:tool="AI (model unknown)">
@@ -926,10 +927,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>預設<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>編碼(&amp;E):</target>
       </segment>
     </unit>
-    <unit id="u-4b3bc00f776b" name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" lx:written="6bac25b0c75e" its:tool="AI (model unknown)">
+    <unit id="u-4b3bc00f776b" name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" lx:written="2eb6bfa738e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Detect external changes to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target>檢測<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>外部變化(&amp;D):</target>
+        <target>檢測<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>外部變化(&amp;D)</target>
       </segment>
     </unit>
     <unit id="u-9591a4d91c73" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" lx:written="5fb8bcbdcfda" its:tool="AI (model unknown)">
@@ -1238,10 +1239,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>外觀</target>
       </segment>
     </unit>
-    <unit id="u-01678649e89a" name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" lx:written="f5f60f508103" its:tool="AI (model unknown)">
+    <unit id="u-01678649e89a" name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" lx:written="b70682d027ce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Appearance</source>
-        <target>外觀效果</target>
+        <target>外觀</target>
       </segment>
     </unit>
     <unit id="u-a7d60d908bac" name="Dialog.Options.IDEOptions.TaskListOptions.CommentTagsGroupBox" lx:written="c863f6b7d442" its:tool="AI (model unknown)">
@@ -1322,10 +1323,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>字型</target>
       </segment>
     </unit>
-    <unit id="u-58e873e04a8f" name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" lx:written="246df7d8db84" its:tool="AI (model unknown)">
+    <unit id="u-58e873e04a8f" name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" lx:written="aee09cfae351" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Size:</source>
-        <target>尺寸</target>
+        <target>尺寸：</target>
       </segment>
     </unit>
     <unit id="u-523c947f8b2d" name="Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel" lx:written="c8a3be17063d" its:tool="Claude Opus 5.5">
@@ -1364,10 +1365,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" translate="no">.Net</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">模組</mrk></target>
       </segment>
     </unit>
-    <unit id="u-52ffd8386f21" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" lx:written="47bb2229394d" its:tool="AI (model unknown)">
+    <unit id="u-52ffd8386f21" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" lx:written="377f394159a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Windows Application</source>
-        <target>Windows應用程式</target>
+        <target>Windows 應用程式</target>
       </segment>
     </unit>
     <unit id="u-425a715795b1" name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" lx:written="05a5098ecafd" its:tool="Claude Opus 5.5">
@@ -1622,10 +1623,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>目標框架：</target>
       </segment>
     </unit>
-    <unit id="u-dd4dd8b7f002" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" lx:written="2893fdfc6ab3" its:tool="AI (model unknown)">
+    <unit id="u-dd4dd8b7f002" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" lx:written="13d1bc8cb7d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;ll</source>
-        <target>所有(&amp;L)</target>
+        <target>全部(&amp;L)</target>
       </segment>
     </unit>
     <unit id="u-ffaa30a9b507" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" lx:written="901f2c66cc8b" its:tool="AI (model unknown)">
@@ -2042,7 +2043,7 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>強式名稱簽章</target>
       </segment>
     </unit>
-    <unit id="u-f36bd3e1a0ec" name="Dialog.ProjectOptions.StorageLocationHelp" lx:written="3d57737e6798" its:tool="Claude Opus 5.5">
+    <unit id="u-f36bd3e1a0ec" name="Dialog.ProjectOptions.StorageLocationHelp" lx:written="7eddbc6abf64" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>With the small <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in front of each <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>, you can choose where a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk> is stored.
 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk>-specific means the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk> can have a different <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> in each <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> (Debug/Release).
@@ -2051,13 +2052,13 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>每個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">組態</mrk>項前的小<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>可用於選擇儲存<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-configuration">組態</mrk>的位置。
 '<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-configuration">組態</mrk>相關'表示<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>在每種組態（偵錯/發布）都有不同的<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>。
 '<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-platform">平台</mrk>相關'表示<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>在不同的<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-platform">平台</mrk>下有不同的<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>。
-您也可以選擇儲存組態資訊到<mrk id="m14" translate="no">.user</mrk><mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中而不是<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中，以便不同的開發人員即使使用同一個原始碼管理系統也可以有自己的<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>。</target>
+您也可以選擇將<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>儲存到 <mrk id="m14" translate="no">.user</mrk> <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>而不是<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中，讓每位開發人員都能使用不同的<mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，而不會在原始碼管理系統中產生<mrk id="m19" type="term" ref="../OpenDevelop.tbx#c-conflict">衝突</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-64efd0b9278f" name="Dialog.ProjectOptions.StoreInUserFile" lx:written="fa11fe82665b" its:tool="AI (model unknown)">
+    <unit id="u-64efd0b9278f" name="Dialog.ProjectOptions.StoreInUserFile" lx:written="40d211d62f0e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Store in <mrk id="m1" translate="no">.user</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>儲存在<mrk id="m1" translate="no">.user</mrk>-file</target>
+        <target>儲存在 <mrk id="m1" translate="no">.user</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中</target>
       </segment>
     </unit>
     <unit id="u-3dcdfaff3576" name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" lx:written="07d689be8b1c" its:tool="AI (model unknown)">
@@ -2156,16 +2157,16 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>無法讀取<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk><mrk id="m1" translate="no">${File}</mrk>。沒有找到檔案。</target>
       </segment>
     </unit>
-    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="ca9cb1482a6f" its:tool="AI (model unknown)">
+    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="fee5b6454b88" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while loading</source>
-        <target>載入時出錯</target>
+        <target>載入時發生<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b03437693ddb" name="FileUtilityService.ErrorWhileSaving" lx:written="dc71d94fb6d1" its:tool="AI (model unknown)">
+    <unit id="u-b03437693ddb" name="FileUtilityService.ErrorWhileSaving" lx:written="dba5ab756503" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while saving</source>
-        <target>儲存時出錯</target>
+        <target>儲存時發生<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk></target>
       </segment>
     </unit>
     <unit id="u-7b3d3bc9cbf5" name="FileUtilityService.FileSizeTooBig" lx:written="b3d16e4a96c9" its:tool="AI (model unknown)">
@@ -2270,10 +2271,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>完成</target>
       </segment>
     </unit>
-    <unit id="u-04a35e001cf6" name="Global.Folder" lx:written="4c9dda33d3e1" its:tool="AI (model unknown)">
+    <unit id="u-04a35e001cf6" name="Global.Folder" lx:written="aabc6623539f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target>目錄</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
       </segment>
     </unit>
     <unit id="u-bd720afce45c" name="Global.HelpButtonText" lx:written="998fe7250b6b" its:tool="AI (model unknown)">
@@ -2504,16 +2505,16 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>顯示<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>(&amp;D):</target>
       </segment>
     </unit>
-    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="0aae493dc3d2" its:tool="AI (model unknown)">
+    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="fec764209e6f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> bac&amp;kground:</source>
-        <target>背景色(&amp;K)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>的背景色(&amp;K)：</target>
       </segment>
     </unit>
-    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="2b8e3f7d785d" its:tool="AI (model unknown)">
+    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="d748355a17c6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> fo&amp;reground:</source>
-        <target>項的前景色(&amp;R)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>的前景色(&amp;R)：</target>
       </segment>
     </unit>
     <unit id="u-17ae6f7080e1" name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" lx:written="4f85053e9647" its:tool="AI (model unknown)">
@@ -2558,10 +2559,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>存取次數</target>
       </segment>
     </unit>
-    <unit id="u-7b1db6fb664e" name="ICSharpCode.Core.Services.ErrorDialogs.DescriptionLabel" lx:written="dc2ba467fc7a" its:tool="AI (model unknown)">
+    <unit id="u-7b1db6fb664e" name="ICSharpCode.Core.Services.ErrorDialogs.DescriptionLabel" lx:written="6d3c9336bf4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Description</source>
-        <target>描述</target>
+        <target>說明</target>
       </segment>
     </unit>
     <unit id="u-c8dc4361b4aa" name="ICSharpCode.Core.Services.ErrorDialogs.ExceptionGotDescription" lx:written="c47873e02860" its:tool="Claude Opus 5.5">
@@ -2721,13 +2722,16 @@ Check the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> pe
         <target>在<mrk id="m3" translate="no">${Path}</mrk>無法讀取<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk>.請確認是否有權限讀取<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>或者該<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>是否存在。</target>
       </segment>
     </unit>
-    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="f9b8c96d5d74" its:tool="AI (model unknown)">
+    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="1de62e832421" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> under <mrk id="m3" translate="no">${Path}</mrk>.
 Choose another <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name or check if the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> exists and that
 you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> and <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. (maybe a write protection problem?)
 			</source>
-        <target>無法在 <mrk id="m3" translate="no">${Path}</mrk>儲存<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk><mrk id="m2" translate="no">${FileNameWithoutPath}</mrk>。請選擇其他<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱或確認該<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>是否存在以及您是否有權限操作。（可能寫保護？）</target>
+        <target>無法在 <mrk id="m3" translate="no">${Path}</mrk> 儲存<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk>。
+請選擇其他<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱，或確認該<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>是否存在，
+以及您是否有該<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>和<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>的寫入權限。（可能是寫入保護的問題？）
+			</target>
       </segment>
     </unit>
     <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="e7decd8293f6" its:tool="Claude Opus 5.5">
@@ -3552,10 +3556,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>型別</target>
       </segment>
     </unit>
-    <unit id="u-31cdca97ca8c" name="MainWindow.Windows.Debug.ParallelStack" lx:written="aa294a890645" its:tool="AI (model unknown)">
+    <unit id="u-31cdca97ca8c" name="MainWindow.Windows.Debug.ParallelStack" lx:written="a40c1e449d51" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk></source>
-        <target>並行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">堆疊</mrk></target>
+        <target>平行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">堆疊</mrk></target>
       </segment>
     </unit>
     <unit id="u-ebd6b837ba4c" name="MainWindow.Windows.Debug.LaunchTarget.ToolTip" lx:written="33d629b55ef8" its:tool="AI (model unknown)">
@@ -3810,10 +3814,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>另存新檔(&amp;S)...</target>
       </segment>
     </unit>
-    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="0154e3524abd" its:tool="AI (model unknown)">
+    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="43fe2bb3c3da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Copy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>/name</source>
-        <target>複製完整<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk></target>
+        <target>複製<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>/名稱</target>
       </segment>
     </unit>
     <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="3f8e9aabe3e8" its:tool="AI (model unknown)">
@@ -4122,10 +4126,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>圖示<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>(*<mrk id="m2" translate="no">.ico</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="dcf2ca5fcee5" its:tool="AI (model unknown)">
+    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="d4ad704fe86e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target>圖片<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">影像</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
       </segment>
     </unit>
     <unit id="u-bd29303a3671" name="SharpDevelop.FileFilter.KeyFiles" lx:written="292299d096a9" its:tool="AI (model unknown)">
@@ -4290,12 +4294,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>所有已知的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>格式</target>
       </segment>
     </unit>
-    <unit id="u-07174b5a62f3" name="SharpDevelop.Solution.CannotLoadOldSolution" lx:written="194ee2f5d05b" its:tool="Claude Opus 5.6">
+    <unit id="u-07174b5a62f3" name="SharpDevelop.Solution.CannotLoadOldSolution" lx:written="48312e5d778a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This OpenDevelop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> cannot load <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> created using Visual Studio .NET 2003 (or earlier).
-Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and add the existing source code <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>.</source>
-        <target>目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>的OpenDevelop無法開啟由Visual Studio .Net 2003（或更舊的VS）建立的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。
-可以嘗試使用SharpDevelop 3.2進行轉換，或者建立一個新的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>並手動新增現有原始碼。</target>
+        <source>This OpenDevelop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> cannot load <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> created using Visual Studio <mrk id="m3" translate="no">.NET</mrk> 2003 (or earlier).
+Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and add the existing source code <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>.</source>
+        <target>目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>的 OpenDevelop 無法載入由 Visual Studio <mrk id="m3" translate="no">.NET</mrk> 2003（或更舊版本）建立的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。
+可以嘗試使用 SharpDevelop 3.2 進行轉換，或者建立新的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>並加入現有的原始程式碼<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-55980f285447" name="SharpDevelop.Solution.CannotSave.IOException" lx:written="788fdc0b5d02" its:tool="AI (model unknown)">
@@ -4340,10 +4344,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>基本<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk></target>
       </segment>
     </unit>
-    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="2c8ca9f1cf3c" its:tool="Claude Opus 5.5">
+    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="500bb3c4df91" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name :</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱：</target>
       </segment>
     </unit>
     <unit id="u-0820f7455131" name="SharpReport.Wizard.BaseSettings.ReportModel" lx:written="cd8f24fd5911" its:tool="AI (model unknown)">
@@ -4364,16 +4368,16 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>推出資料</target>
       </segment>
     </unit>
-    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="d57c5aee0743" its:tool="AI (model unknown)">
+    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="450f486b03af" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Name :</source>
-        <target>報表名稱</target>
+        <target>報表名稱：</target>
       </segment>
     </unit>
-    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="5591440968ea" its:tool="AI (model unknown)">
+    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="9fe0bdd733e8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Type :</source>
-        <target>報表型別</target>
+        <target>報表型別：</target>
       </segment>
     </unit>
     <unit id="u-e611e121c677" name="SharpReport.Wizard.PushModel" lx:written="3bb4d48df722" its:tool="AI (model unknown)">
@@ -4742,10 +4746,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>ASMX Web Service 的元件框架</target>
       </segment>
     </unit>
-    <unit id="u-11f47408dcdc" name="Templates.File.WebService.Name" lx:written="a93cbd942b23" its:tool="AI (model unknown)">
+    <unit id="u-11f47408dcdc" name="Templates.File.WebService.Name" lx:written="2cb735b070fe" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ASP.NET Web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
-        <target>ASP.NET Web Service</target>
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Web 服務</target>
       </segment>
     </unit>
     <unit id="u-8d9f68d9c1ea" name="Templates.File.WindowsForm.Description" lx:written="4e9277ca5542" its:tool="AI (model unknown)">
@@ -4970,10 +4974,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>建立ASP.Net Web Service的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
       </segment>
     </unit>
-    <unit id="u-de49be345a58" name="Templates.Project.WebService.Name" lx:written="a93cbd942b23" its:tool="AI (model unknown)">
+    <unit id="u-de49be345a58" name="Templates.Project.WebService.Name" lx:written="2cb735b070fe" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ASP.NET Web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
-        <target>ASP.NET Web Service</target>
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Web 服務</target>
       </segment>
     </unit>
     <unit id="u-d9c84cfe0ca4" name="Templates.Project.WindowsApplication.Description" lx:written="634885d3e496" its:tool="Claude Opus 5.5">
@@ -5180,10 +5184,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>繼續偵錯(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-b8b962f037f5" name="XML.MainMenu.DebugMenu.Continue.Description" lx:written="2ae03d3ebe98" its:tool="AI (model unknown)">
+    <unit id="u-b8b962f037f5" name="XML.MainMenu.DebugMenu.Continue.Description" lx:written="cf70e4c65744" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Continues the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> execution.</source>
-        <target>繼續執行程式。</target>
+        <target>繼續執行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">處理序</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-50e024b85c36" name="XML.MainMenu.DebugMenu.Detach" lx:written="e1019eca440e" its:tool="AI (model unknown)">
@@ -5654,10 +5658,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m3" type
         <target>建置目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="c1377480bc67" its:tool="AI (model unknown)">
+    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="ffdc04122c78" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in the current <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>建置<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk></target>
+        <target>建置目前<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中的所有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="49ea4b626edb" its:tool="AI (model unknown)">
@@ -5686,10 +5690,10 @@ Do you want to stop debugging?</source>
         <target>執行已編譯的 exe（會重新編譯）</target>
       </segment>
     </unit>
-    <unit id="u-cc9108023b3c" name="XML.MainMenu.SearchMenu" lx:written="d74ab004f5ff" its:tool="AI (model unknown)">
+    <unit id="u-cc9108023b3c" name="XML.MainMenu.SearchMenu" lx:written="7fb222eb6336" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Search</source>
-        <target>尋找(&amp;S)</target>
+        <target>搜尋(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="76d964bb4eda" its:tool="AI (model unknown)">
@@ -5770,13 +5774,14 @@ Do you want to stop debugging?</source>
         <target>輸入該<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>的引數：</target>
       </segment>
     </unit>
-    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="5f23e5c046c0" its:tool="AI (model unknown)">
+    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="6377d97713b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>External program execution failed.
 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while starting:
 </source>
         <target>執行外部程式失敗。
-執行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>：</target>
+啟動時發生<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>：
+</target>
       </segment>
     </unit>
     <unit id="u-ba23cd9276c7" name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" lx:written="882cbaf23238" its:tool="Claude Opus 5.5">
@@ -6085,10 +6090,10 @@ Do you want to stop debugging?</source>
         <target>所選<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>中的類別</target>
       </segment>
     </unit>
-    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="e7c71fa1a1d2" its:tool="Claude Opus 5.5">
+    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="c90dc8b63028" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Layout </source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面版面配置</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面版面配置 </target>
       </segment>
     </unit>
     <unit id="u-e14f24719990" name="SharpReport.Wizard.PushModel.NoProject" lx:written="6991008e9b18" its:tool="AI (model unknown)">
@@ -6097,16 +6102,16 @@ Do you want to stop debugging?</source>
         <target>未選擇<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，請輸入 FieldNames</target>
       </segment>
     </unit>
-    <unit id="u-4378e58cc0cd" name="ProjectBrowser.ContextMenu.NewProject" lx:written="4efd9b7b6756" its:tool="AI (model unknown)">
+    <unit id="u-4378e58cc0cd" name="ProjectBrowser.ContextMenu.NewProject" lx:written="45ef10d313db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>...</source>
-        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-ff64b0642c14" name="ProjectBrowser.ContextMenu.ExistingProject" lx:written="52aafda381de" its:tool="AI (model unknown)">
+    <unit id="u-ff64b0642c14" name="ProjectBrowser.ContextMenu.ExistingProject" lx:written="fe6b46866d9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Existing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>...</source>
-        <target>現有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
+        <target>現有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-f4b8e1112b86" name="ProjectBrowser.ContextMenu.NewSolutionFolder" lx:written="f26b5df56b75" its:tool="AI (model unknown)">
@@ -6133,10 +6138,10 @@ Do you want to stop debugging?</source>
         <target>現有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-ff9e73c42599" name="ProjectBrowser.ContextMenu.NewItem" lx:written="63697b406290" its:tool="AI (model unknown)">
+    <unit id="u-ff9e73c42599" name="ProjectBrowser.ContextMenu.NewItem" lx:written="61aa253dd79c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
-        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk></target>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-6346f14384dd" name="ProjectBrowser.ContextMenu.NewFolder" lx:written="67b8c733279b" its:tool="AI (model unknown)">
@@ -6199,10 +6204,10 @@ Do you want to stop debugging?</source>
         <target>刪除</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="c4b522a91cca" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="6f67e2476786" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>在 OpenDevelop 中刪除的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>要放到哪裡？您的選擇會被記住，之後可以在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk>的「讀取/儲存」頁面中變更。</target>
+        <target>在 OpenDevelop 中刪除的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>要放到哪裡？您的選擇會被記住，之後可以在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; 一般 &gt; 讀取/儲存」中變更。</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="41511ed43c34" its:tool="Claude Opus 5.6">
@@ -6913,10 +6918,10 @@ Do you want to stop debugging?</source>
         <target>正在讀取可用的機型與執行階段…</target>
       </segment>
     </unit>
-    <unit id="u-ee878e0aa8a6" name="Devices.NoModels" lx:written="c9bbd681e498" its:tool="AI (model unknown)">
+    <unit id="u-ee878e0aa8a6" name="Devices.NoModels" lx:written="be2004c8becc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> models or runtimes are installed; install a runtime in Xcode first.</source>
-        <target>沒有安裝任何機型或執行階段；請先在 Xcode 中安裝執行階段。</target>
+        <target>沒有安裝任何<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">裝置</mrk>機型或執行階段；請先在 Xcode 中安裝執行階段。</target>
       </segment>
     </unit>
     <unit id="u-662e65e0f6d4" name="Devices.Creating" lx:written="bfcdb9b009e9" its:tool="AI (model unknown)">
@@ -7369,10 +7374,10 @@ Do you want to stop debugging?</source>
         <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>與可用檢視之間切換</target>
       </segment>
     </unit>
-    <unit id="u-350a46382880" name="ProjectBrowser.Source" lx:written="f72d9bab4365" its:tool="Claude Opus 5.6">
+    <unit id="u-350a46382880" name="ProjectBrowser.Source" lx:written="d381b9c8835a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Source</source>
-        <target>原始程式碼</target>
+        <target>原始碼</target>
       </segment>
     </unit>
     <unit id="u-703f2439166f" name="ProjectBrowser.ShowInSource" lx:written="981ddd9790a6" its:tool="Claude Opus 5.6">
@@ -7891,16 +7896,16 @@ Do you want to stop debugging?</source>
         <target>請輸入長度，例如 40, 2*, 10cm 或 Auto，以半形逗號分隔。</target>
       </segment>
     </unit>
-    <unit id="u-190a0cc5d1c5" name="Designer.Length.Increase" lx:written="8123e698f547" its:tool="Claude Opus 5.6">
+    <unit id="u-190a0cc5d1c5" name="Designer.Length.Increase" lx:written="bce53fe72c92" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Increase</source>
-        <target>增大</target>
+        <target>增加</target>
       </segment>
     </unit>
-    <unit id="u-910d1196d8da" name="Designer.Length.Decrease" lx:written="8f598f365a48" its:tool="Claude Opus 5.6">
+    <unit id="u-910d1196d8da" name="Designer.Length.Decrease" lx:written="163570a4d849" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Decrease</source>
-        <target>減小</target>
+        <target>減少</target>
       </segment>
     </unit>
     <unit id="u-abc5933877e3" name="PropertyPad.InvalidHandlerName" lx:written="a966ae356aed" its:tool="Claude Opus 5.6">
@@ -8005,10 +8010,10 @@ Do you want to stop debugging?</source>
         <target>檢查失敗：</target>
       </segment>
     </unit>
-    <unit id="u-ab2105d0dba9" name="UpdatesOptions.LatestVersion" lx:written="11ef831a4824" its:tool="AI (model unknown)">
+    <unit id="u-ab2105d0dba9" name="UpdatesOptions.LatestVersion" lx:written="990b9ecaccc8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You have the latest <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>.</source>
-        <target>您已是最新<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。</target>
+        <target>您使用的已是最新<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-c9f2669046ac" name="UpdatesOptions.NewVersionAvailable" lx:written="5ea990884722" its:tool="AI (model unknown)">
@@ -8575,10 +8580,10 @@ Do you want to stop debugging?</source>
         <target>導覽</target>
       </segment>
     </unit>
-    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="b0bc50f244bd" its:tool="Claude Opus 5.6">
+    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="d2909f1647e7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Other</source>
-        <target>其餘</target>
+        <target>其他</target>
       </segment>
     </unit>
     <unit id="u-57cce92a4eba" name="Designer.Category.PropertyChanged" lx:written="3a778a694fc8" its:tool="Claude Opus 5.6">
@@ -9289,10 +9294,10 @@ Do you want to stop debugging?</source>
         <target>所有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">執行緒</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a2f1262d399c" name="AddIns.Profiler.Report.Back" lx:written="572cf45ba436" its:tool="AI (model unknown)">
+    <unit id="u-a2f1262d399c" name="AddIns.Profiler.Report.Back" lx:written="13256df2ec81" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Back</source>
-        <target>返回</target>
+        <target>上一頁</target>
       </segment>
     </unit>
     <unit id="u-ab938a4f4499" name="AddIns.Profiler.Report.BottomUp" lx:written="9b216f75cdeb" its:tool="Claude Fable 5.2">
@@ -9709,10 +9714,10 @@ Do you want to stop debugging?</source>
         <target>擷取存放位置（留空：<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>下的 <mrk id="m1" translate="no">.od/profiling</mrk>）：</target>
       </segment>
     </unit>
-    <unit id="u-8f23465584bd" name="AddIns.Profiler.Settings.Browse" lx:written="e37382f3dec4" its:tool="AI (model unknown)">
+    <unit id="u-8f23465584bd" name="AddIns.Profiler.Settings.Browse" lx:written="ed45db1d48eb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Browse...</source>
-        <target>瀏覽…</target>
+        <target>瀏覽...</target>
       </segment>
     </unit>
     <unit id="u-77c8696b1708" name="AddIns.Profiler.Settings.Invalid" lx:written="ab5be53b8b74" its:tool="AI (model unknown)">
@@ -9853,10 +9858,10 @@ Do you want to stop debugging?</source>
         <target>此擷取沒有執行階段計數器。由目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>製作的擷取會記錄它們，較舊的擷取則沒有。</target>
       </segment>
     </unit>
-    <unit id="u-746973e8e7b4" name="AddIns.Profiler.Report.ExportCsv" lx:written="cab72c3e500d" its:tool="AI (model unknown)">
+    <unit id="u-746973e8e7b4" name="AddIns.Profiler.Report.ExportCsv" lx:written="68b36bfde53b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Export to CSV...</source>
-        <target>匯出為 CSV…</target>
+        <target>匯出為 CSV...</target>
       </segment>
     </unit>
     <unit id="u-1e63c052474f" name="AddIns.Profiler.FileFilter.Csv" lx:written="98532e44fc42" its:tool="AI (model unknown)">
@@ -10051,16 +10056,16 @@ Do you want to stop debugging?</source>
         <target>上一個相符項目（Shift+Enter、Shift+F3）</target>
       </segment>
     </unit>
-    <unit id="u-70274cc2dbcc" name="AddIns.Profiler.Report.FindResults" lx:written="73f1855f451e" its:tool="AI (model unknown)">
+    <unit id="u-70274cc2dbcc" name="AddIns.Profiler.Report.FindResults" lx:written="a1f843197c81" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
-        <target>第 <mrk id="m1" translate="no">{0}</mrk> 項，共 <mrk id="m2" translate="no">{1}</mrk> 項</target>
+        <target>第 <mrk id="m1" translate="no">{0}</mrk> 個，共 <mrk id="m2" translate="no">{1}</mrk> 個</target>
       </segment>
     </unit>
-    <unit id="u-f86b2a8d47fd" name="AddIns.Profiler.Report.FindNoResults" lx:written="b857ae588bbc" its:tool="AI (model unknown)">
+    <unit id="u-f86b2a8d47fd" name="AddIns.Profiler.Report.FindNoResults" lx:written="b1ea2654c7d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No results</source>
-        <target>無結果</target>
+        <target>沒有結果</target>
       </segment>
     </unit>
     <unit id="u-1b9e48133438" name="AddIns.Profiler.Report.FindTooltip" lx:written="2147d498a3b9" its:tool="AI (model unknown)">
@@ -10945,10 +10950,10 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>在此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">組件</mrk>中搜尋</target>
       </segment>
     </unit>
-    <unit id="u-3a39609ceab7" name="ILSpy.SearchInNamespace" lx:written="06e9239c1932" its:tool="Claude Opus 5.6">
+    <unit id="u-3a39609ceab7" name="ILSpy.SearchInNamespace" lx:written="47b0c831a7d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Scope search to this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk></source>
-        <target>在此名稱空間中搜尋</target>
+        <target>在此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空間</mrk>中搜尋</target>
       </segment>
     </unit>
     <unit id="u-c080d6db6cf1" name="ILSpy.CreateDiagram" lx:written="d8b37d60175e" its:tool="Claude Opus 5.6">
@@ -10987,10 +10992,10 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>重置目標框架</target>
       </segment>
     </unit>
-    <unit id="u-5a8c4c60960e" name="ILSpy.ExtractAllPackageEntries" lx:written="d402ba6d2505" its:tool="Claude Opus 5.6">
+    <unit id="u-5a8c4c60960e" name="ILSpy.ExtractAllPackageEntries" lx:written="9fb11b52ee51" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Extract all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> entries</source>
-        <target>提取所有包條目</target>
+        <target>擷取所有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>項目</target>
       </segment>
     </unit>
     <unit id="u-2826f6fad6c4" name="Walkthrough.Title" lx:written="53af469d8698" its:tool="Claude Opus 5.6">
@@ -11237,10 +11242,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>按 F5，然後在開啟的視窗中按一下您的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="92b9c48e618c" its:tool="Claude Opus 5.6">
+    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="e8125f2db163" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>停在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk></target>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>停下</target>
       </segment>
     </unit>
     <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="ea5e2c434dc9" its:tool="Claude Opus 5.6">
@@ -13245,10 +13250,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>逐步執行新執行個體</target>
       </segment>
     </unit>
-    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="1f10a8c577fe" its:tool="AI (model unknown)">
+    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="042e121266d5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can not perform action because some <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is debugged.</source>
-        <target>無法執行該動作，因為一些程式正在偵錯。</target>
+        <target>無法執行該動作，因為有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">處理序</mrk>正在偵錯。</target>
       </segment>
     </unit>
     <unit id="u-f67bc6e95cfe" name="XML.MainMenu.DebugMenu.Error.NotDebugging" lx:written="4bdfd5178c06" its:tool="AI (model unknown)">
@@ -13299,10 +13304,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>在已處理的 <mrk id="m1" translate="no">${ExceptionName}</mrk> 上中斷</target>
       </segment>
     </unit>
-    <unit id="u-a81874d5e2fd" name="Debugger.Visualizers.ColumnPickerLabel" lx:written="bd4626a4cdd3" its:tool="AI (model unknown)">
+    <unit id="u-a81874d5e2fd" name="Debugger.Visualizers.ColumnPickerLabel" lx:written="1914d82f4427" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk>:</source>
-        <target>列：</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">資料行</mrk>：</target>
       </segment>
     </unit>
     <unit id="u-3a522ae9aaba" name="BreakpointEditor.Break" lx:written="fbf806725fdc" its:tool="AI (model unknown)">
@@ -13401,10 +13406,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>篩選: 只顯示有儲存格包含此文字的列</target>
       </segment>
     </unit>
-    <unit id="u-f3382a251618" name="Debugger.Visualizer.Collection.ExportCsv" lx:written="bfe39abf75c1" its:tool="Claude Opus 5.5">
+    <unit id="u-f3382a251618" name="Debugger.Visualizer.Collection.ExportCsv" lx:written="68b36bfde53b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Export to CSV...</source>
-        <target>匯出成 CSV...</target>
+        <target>匯出為 CSV...</target>
       </segment>
     </unit>
     <unit id="u-fea93834f5c9" name="Debugger.Visualizer.Collection.Items" lx:written="155f8c704ff6" its:tool="Claude Opus 5.5">
@@ -14135,10 +14140,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>這部 Mac 上還沒有該團隊的「Developer ID Application」<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">憑證</mrk>。只需要做一次，憑證的有效期有好幾年。</target>
       </segment>
     </unit>
-    <unit id="u-b1170dc2a8eb" name="Debugger.MacSigning.Certificate.Step1" lx:written="63b7b807fab1" its:tool="Claude Opus 5.6">
+    <unit id="u-b1170dc2a8eb" name="Debugger.MacSigning.Certificate.Step1" lx:written="90919bccfd21" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>1. Click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. It saves a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> request in your Downloads <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> and opens Apple's <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>. Sign in there as the Account Holder of the team.</source>
-        <target>1. 按一下下面的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。它會把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-certificate">憑證</mrk>要求存到「下載項目」檔案夾，並開啟 Apple 的網<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>。請以團隊的帳號持有人（Account Holder）登入。</target>
+        <target>1. 按一下下面的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。它會把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-certificate">憑證</mrk>要求存到「下載項目」<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>，並開啟 Apple 的網<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>。請以團隊的帳號持有人（Account Holder）登入。</target>
       </segment>
     </unit>
     <unit id="u-225c6cec27df" name="Debugger.MacSigning.Certificate.Request" lx:written="a4fa2cddac09" its:tool="Claude Opus 5.6">
@@ -14221,10 +14226,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
 <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-1a441ff6b7f4" name="Debugger.MacSigning.Run.Show" lx:written="8c6f91f23e28" its:tool="Claude Opus 5.6">
+    <unit id="u-1a441ff6b7f4" name="Debugger.MacSigning.Run.Show" lx:written="3555de3d891c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target>在檔案夾中顯示</target>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中顯示</target>
       </segment>
     </unit>
     <unit id="u-416d6745f3ae" name="Debugger.MacSigning.Error.NoApplication" lx:written="1b215875b7ce" its:tool="Claude Opus 5.6">
@@ -14321,10 +14326,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>不使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">憑證</mrk>時，macOS 起初會阻擋下載的應用程式，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>需要在「系統<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>」&gt;「隱私權與安全性」中允許打開。使用<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-certificate">憑證</mrk>需要付費的 Apple 團隊和 App Store Connect 金鑰。</target>
       </segment>
     </unit>
-    <unit id="u-9570306a0e23" name="Debugger.MacSigning.Result.Title" lx:written="5ae9bf8ae037" its:tool="Claude Opus 5.6">
+    <unit id="u-9570306a0e23" name="Debugger.MacSigning.Result.Title" lx:written="e3bf3a629b89" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Result</source>
-        <target>發佈結果</target>
+        <target>結果</target>
       </segment>
     </unit>
     <unit id="u-fa6b82f5564e" name="Debugger.MacSigning.Result.Description" lx:written="3afb09580fc5" its:tool="Claude Opus 5.6">
@@ -14729,10 +14734,10 @@ while (true)
         <target>始終強制轉換顯式介面實現呼叫的目標</target>
       </segment>
     </unit>
-    <unit id="u-d408d3328cab" name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" lx:written="2638d79ad870" its:tool="Claude Opus 5.6">
+    <unit id="u-d408d3328cab" name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" lx:written="5fab89f691db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Always show enum <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
-        <target>始終顯示列舉數<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
+        <target>始終顯示列舉<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
       </segment>
     </unit>
     <unit id="u-681049105ac1" name="Dialog.Options.Decompiler.ShowXmlDocumentation" lx:written="20a7858d9ff7" its:tool="Claude Code">
@@ -14753,10 +14758,10 @@ while (true)
         <target>如果可能，始終內聯區域性<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk></target>
       </segment>
     </unit>
-    <unit id="u-db3f0b0e3292" name="Dialog.Options.Decompiler.AlwaysUseGlobal" lx:written="403978260492" its:tool="Claude Opus 5.6">
+    <unit id="u-db3f0b0e3292" name="Dialog.Options.Decompiler.AlwaysUseGlobal" lx:written="6243816f60ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Always fully qualify <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk> using the "<mrk id="m2" translate="no">global::</mrk>" prefix</source>
-        <target>總是使用 "<mrk id="m2" translate="no">global::</mrk>" 完全限定名稱空間</target>
+        <target>總是使用 "<mrk id="m2" translate="no">global::</mrk>" 完全限定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空間</mrk></target>
       </segment>
     </unit>
     <unit id="u-31e1a90056bb" name="Dialog.Options.Decompiler.AlwaysMoveInitializer" lx:written="784e5681e8d4" its:tool="Claude Opus 5.6">
@@ -16049,10 +16054,10 @@ while (true)
         <target>Windows Forms<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk></target>
       </segment>
     </unit>
-    <unit id="u-4cc428121fc2" name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" lx:written="026ccccff24b" its:tool="Claude Opus 5.5">
+    <unit id="u-4cc428121fc2" name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" lx:written="c775083e3fe8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Failed to load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. Check the source code for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> and check if all <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> are available.</source>
-        <target>載入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>出錯。 請檢查原始碼是否有符號<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>， 以及是否所有參考都仍然存在。</target>
+        <target>載入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>出錯。請檢查原始碼是否有<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">語法</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>，以及是否所有參考都仍然存在。</target>
       </segment>
     </unit>
     <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="3e752bdb66ab" its:tool="AI (model unknown)">
@@ -16073,10 +16078,10 @@ while (true)
         <target>格式化(&amp;O)</target>
       </segment>
     </unit>
-    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="dc6fd6b60e67" its:tool="AI (model unknown)">
+    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="655d5bd159b2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Align</source>
-        <target>對齊方式(&amp;A)</target>
+        <target>對齊(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-e792264c889b" name="XML.MainMenu.FormatMenu.AlignMenu.AlignBottom" lx:written="9154040db0ab" its:tool="AI (model unknown)">
@@ -16205,10 +16210,10 @@ while (true)
         <target>使用相同尺寸(&amp;M)</target>
       </segment>
     </unit>
-    <unit id="u-aedd961acdc1" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" lx:written="3759336f8736" its:tool="AI (model unknown)">
+    <unit id="u-aedd961acdc1" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" lx:written="476748649490" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Both</source>
-        <target>兩者都(&amp;B)</target>
+        <target>兩者(&amp;B)</target>
       </segment>
     </unit>
     <unit id="u-a8a6e72a637f" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight" lx:written="6b7a500b4c5b" its:tool="AI (model unknown)">
@@ -16833,10 +16838,10 @@ while (true)
         <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f8682aafc78f" name="ICSharpCode.XmlEditor.AssignXSLT" lx:written="396cbe1ab537" its:tool="AI (model unknown)">
+    <unit id="u-f8682aafc78f" name="ICSharpCode.XmlEditor.AssignXSLT" lx:written="337ef0dbf6ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Assign XSLT...</source>
-        <target>指定XSLT(&amp;A)</target>
+        <target>指定XSLT(&amp;A)...</target>
       </segment>
     </unit>
     <unit id="u-534f1ddfa548" name="ICSharpCode.XmlEditor.AssignXSLT.Title" lx:written="258287b2a739" its:tool="AI (model unknown)">
@@ -17007,16 +17012,16 @@ while (true)
         <target>在此之前插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">註解</mrk></target>
       </segment>
     </unit>
-    <unit id="u-515a5ee502cc" name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel" lx:written="2383fc3a37af" its:tool="AI (model unknown)">
+    <unit id="u-515a5ee502cc" name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel" lx:written="b3064b98425f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk> After...</source>
-        <target>在此之後插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk></target>
+        <target>在此之後插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-107348c130dd" name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementBeforeMenuLabel" lx:written="0bc1954e9b61" its:tool="AI (model unknown)">
+    <unit id="u-107348c130dd" name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementBeforeMenuLabel" lx:written="6eaaf2ec4e5f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk> Before...</source>
-        <target>在此之前插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk></target>
+        <target>在此之前插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-6ce03daf2adf" name="ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeAfterMenuLabel" lx:written="1089006880f8" its:tool="Claude Opus 5.5">
@@ -17055,10 +17060,10 @@ while (true)
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空間</mrk></target>
       </segment>
     </unit>
-    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="521bd47a7fab" its:tool="AI (model unknown)">
+    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="8f0fa1987de3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>XPath query found 0 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>.</source>
-        <target>XPath查詢沒有找到任何項</target>
+        <target>XPath 查詢找到 0 個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-6d0f144bd4c8" name="ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle" lx:written="6271e9c601ec" its:tool="AI (model unknown)">
@@ -18425,10 +18430,10 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>移除</target>
       </segment>
     </unit>
-    <unit id="u-dc8310a3e2fb" name="OpenDevelop.Chat.Mcp.Enabled" lx:written="e65e03bd0280" its:tool="Claude Opus 5.6">
+    <unit id="u-dc8310a3e2fb" name="OpenDevelop.Chat.Mcp.Enabled" lx:written="af5eb2248daf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enabled</source>
-        <target>啟用</target>
+        <target>已啟用</target>
       </segment>
     </unit>
     <unit id="u-ebe5f45bbec7" name="OpenDevelop.Chat.Mcp.Name" lx:written="72402d381387" its:tool="Claude Opus 5.6">
@@ -19147,10 +19152,10 @@ iOS：將 iPhone 或 iPad 與 Mac 配對。<mrk id="m2" type="term" ref="../Open
         <target>更新</target>
       </segment>
     </unit>
-    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="997a5e6e513f" its:tool="AI (model unknown)">
+    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="39a9046f9c8c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent</source>
-        <target>最近</target>
+        <target>最近使用</target>
       </segment>
     </unit>
     <unit id="u-0ede787b93a0" name="RegisteredPackageSources.Name" lx:written="45e66d59775e" its:tool="AI (model unknown)">
@@ -19537,10 +19542,10 @@ iOS：將 iPhone 或 iPad 與 Mac 配對。<mrk id="m2" type="term" ref="../Open
         <target>中央 PackageVersion</target>
       </segment>
     </unit>
-    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="7f8a9945a722" its:tool="Claude Opus 5.5">
+    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="8307ef48e0b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk> Version</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk></target>
       </segment>
     </unit>
     <unit id="u-cde78c27cb9e" name="PackageManagement.Origin.NotDeclared" lx:written="f30a6c8e2e4f" its:tool="Claude Opus 5.5">
@@ -20115,16 +20120,16 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>未儲存<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">密碼</mrk></target>
       </segment>
     </unit>
-    <unit id="u-dcb357b4838b" name="Publishing.Key.Expires" lx:written="f064aca68c79" its:tool="Claude Opus 5.6">
+    <unit id="u-dcb357b4838b" name="Publishing.Key.Expires" lx:written="aa229c28d9da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>valid until <mrk id="m1" translate="no">{0}</mrk></source>
-        <target>有效期至 <mrk id="m1" translate="no">{0}</mrk></target>
+        <target>有效期限至 <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-bfd7321518a5" name="Publishing.Key.Expired" lx:written="2b2c2d76a092" its:tool="Claude Opus 5.6">
+    <unit id="u-bfd7321518a5" name="Publishing.Key.Expired" lx:written="30d5cb6d5bf6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>expired on <mrk id="m1" translate="no">{0}</mrk></source>
-        <target>已於 <mrk id="m1" translate="no">{0}</mrk> 到期</target>
+        <target>已於 <mrk id="m1" translate="no">{0}</mrk> 過期</target>
       </segment>
     </unit>
     <unit id="u-309feac180a3" name="Publishing.Error.NoPassword" lx:written="725adc4a2233" its:tool="Claude Opus 5.6">
@@ -20435,10 +20440,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>隱藏<mrk id="m1" translate="no">ICSharpCode.Core</mrk>系統資源</target>
       </segment>
     </unit>
-    <unit id="u-39139a2a2a1c" name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip" lx:written="cf6b3477d891" its:tool="AI (model unknown)">
+    <unit id="u-39139a2a2a1c" name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip" lx:written="4217f906faf4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>When selected, resource keys that are contained in the resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of the <mrk id="m2" translate="no">ICSharpCode.Core</mrk> host application are not listed.</source>
-        <target>選定時，<mrk id="m2" translate="no">ICSharpCode.Core</mrk>的系統資源將不會顯示在清單中。</target>
+        <target>選定時，不會列出 <mrk id="m2" translate="no">ICSharpCode.Core</mrk> 主應用程式的資源<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中所含的資源名稱。</target>
       </segment>
     </unit>
     <unit id="u-499b292ed9ac" name="Hornung.ResourceToolkit.UnusedResourceKeys.NotFound" lx:written="3040232ec31a" its:tool="AI (model unknown)">
@@ -21203,10 +21208,10 @@ Every translation is marked to be checked by you.</source>
         <target>參照<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>：</target>
       </segment>
     </unit>
-    <unit id="u-f806e578103d" name="Translator.NoReference" lx:written="6b62bad92d81" its:tool="Claude Opus 5.5">
+    <unit id="u-f806e578103d" name="Translator.NoReference" lx:written="cf0ea772aef7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>(none)</source>
-        <target>（無）</target>
+        <target>(無)</target>
       </segment>
     </unit>
     <unit id="u-ae9532e55af6" name="Translator.Problem.Terminology" lx:written="11595449ec0c" its:tool="Claude Opus 5.5">
@@ -21801,10 +21806,10 @@ Every translation is marked to be checked by you.</source>
         <target>即使有未合併的提交也要刪除</target>
       </segment>
     </unit>
-    <unit id="u-d6158dc199f1" name="AddIns.Git.Description" lx:written="dc2ba467fc7a" its:tool="Claude Opus 5.6">
+    <unit id="u-d6158dc199f1" name="AddIns.Git.Description" lx:written="6d3c9336bf4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Description</source>
-        <target>描述</target>
+        <target>說明</target>
       </segment>
     </unit>
     <unit id="u-bff04429dbdb" name="AddIns.Git.DetachedAt" lx:written="1434fbd4d1a5" its:tool="Claude Opus 5.6">

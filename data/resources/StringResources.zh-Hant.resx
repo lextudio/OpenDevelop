@@ -178,7 +178,8 @@
     <value>OpenDevelop分析工作階段</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>找不到可執行檔案專案無法啟動，請確認專案和它的相依性是否已建置！</value>
+    <value>找不到可執行檔案，專案無法啟動，請確認專案和它的相依性是否已正確建置！
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>沒有找到啟動專案。正在中止...</value>
@@ -214,7 +215,7 @@
     <value>資料採集</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" xml:space="preserve">
-    <value>臨時檔案的儲存大小</value>
+    <value>臨時檔案的儲存大小：</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" xml:space="preserve">
     <value>追蹤事件</value>
@@ -235,7 +236,7 @@
     <value>命令列參數：</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
-    <value>選擇您要分析的程式。
+    <value>選擇您要分析的可執行檔的路徑。
 可以指定工作目錄和命令列參數。
 </value>
   </data>
@@ -370,7 +371,7 @@
     <value>移至行</value>
   </data>
   <data name="Dialog.Goto.IntroText" xml:space="preserve">
-    <value>請輸入要移至的位置。
+    <value>請輸入運算式以移至該位置。
 您可以輸入行號、類別名稱和檔案名稱。
 範例："120", "MainClass", "Main.cs, 120".</value>
   </data>
@@ -397,10 +398,10 @@
     <value>方案名稱(&amp;M):</value>
   </data>
   <data name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" xml:space="preserve">
-    <value>設定</value>
+    <value>組態</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>參數(&amp;A)</value>
+    <value>引數(&amp;A)</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
     <value>命令(&amp;C)</value>
@@ -481,7 +482,7 @@
     <value>下列選項與語言相關，有些選項僅適用於部分語言。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountAfterNumber" xml:space="preserve">
-    <value>條目</value>
+    <value>個項目</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountBeforeNumber" xml:space="preserve">
     <value>儲存</value>
@@ -550,7 +551,7 @@
     <value>預設檔案編碼(&amp;E):</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" xml:space="preserve">
-    <value>檢測檔案外部變化(&amp;D):</value>
+    <value>檢測檔案外部變化(&amp;D)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>讀取</value>
@@ -643,7 +644,7 @@
     <value>外觀</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" xml:space="preserve">
-    <value>外觀效果</value>
+    <value>外觀</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.CommentTagsGroupBox" xml:space="preserve">
     <value>註解標籤</value>
@@ -685,7 +686,7 @@
     <value>字型</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" xml:space="preserve">
-    <value>尺寸</value>
+    <value>尺寸：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel" xml:space="preserve">
     <value>文字字型：</value>
@@ -706,7 +707,7 @@
     <value>.Net模組</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" xml:space="preserve">
-    <value>Windows應用程式</value>
+    <value>Windows 應用程式</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
     <value>選擇建立組件的目錄。</value>
@@ -829,7 +830,7 @@
     <value>目標框架：</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
-    <value>所有(&amp;L)</value>
+    <value>全部(&amp;L)</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
     <value>無(&amp;N)</value>
@@ -1042,10 +1043,10 @@
     <value>每個組態項前的小按鈕可用於選擇儲存組態的位置。
 '組態相關'表示設定在每種組態（偵錯/發布）都有不同的值。
 '平台相關'表示設定在不同的平台下有不同的值。
-您也可以選擇儲存組態資訊到.user檔案中而不是專案檔案中，以便不同的開發人員即使使用同一個原始碼管理系統也可以有自己的設定。</value>
+您也可以選擇將設定儲存到 .user 檔案而不是專案檔案中，讓每位開發人員都能使用不同的值，而不會在原始碼管理系統中產生衝突。</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
-    <value>儲存在.user-file</value>
+    <value>儲存在 .user 檔案中</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" xml:space="preserve">
     <value>為類別新增介面</value>
@@ -1096,10 +1097,10 @@
     <value>無法讀取檔案${File}。沒有找到檔案。</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
-    <value>載入時出錯</value>
+    <value>載入時發生錯誤</value>
   </data>
   <data name="FileUtilityService.ErrorWhileSaving" xml:space="preserve">
-    <value>儲存時出錯</value>
+    <value>儲存時發生錯誤</value>
   </data>
   <data name="FileUtilityService.FileSizeTooBig" xml:space="preserve">
     <value>檔案過大，無法開啟。</value>
@@ -1150,7 +1151,7 @@
     <value>完成</value>
   </data>
   <data name="Global.Folder" xml:space="preserve">
-    <value>目錄</value>
+    <value>資料夾</value>
   </data>
   <data name="Global.HelpButtonText" xml:space="preserve">
     <value>說明(&amp;H)</value>
@@ -1261,10 +1262,10 @@
     <value>顯示項目(&amp;D):</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>背景色(&amp;K)</value>
+    <value>項目的背景色(&amp;K)：</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>項的前景色(&amp;R)</value>
+    <value>項目的前景色(&amp;R)：</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1288,7 +1289,7 @@
     <value>存取次數</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.DescriptionLabel" xml:space="preserve">
-    <value>描述</value>
+    <value>說明</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ExceptionGotDescription" xml:space="preserve">
     <value>出現例外狀況</value>
@@ -1369,7 +1370,10 @@
     <value>在${Path}無法讀取檔案 ${FileNameWithoutPath}.請確認是否有權限讀取檔案或者該檔案是否存在。</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>無法在 ${Path}儲存檔案${FileNameWithoutPath}。請選擇其他檔案名稱或確認該目錄是否存在以及您是否有權限操作。（可能寫保護？）</value>
+    <value>無法在 ${Path} 儲存檔案 ${FileNameWithoutPath}。
+請選擇其他檔案名稱，或確認該目錄是否存在，
+以及您是否有該路徑和檔案的寫入權限。（可能是寫入保護的問題？）
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>偵錯版面配置</value>
@@ -1832,7 +1836,7 @@
     <value>另存新檔(&amp;S)...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
-    <value>複製完整路徑</value>
+    <value>複製檔案路徑/名稱</value>
   </data>
   <data name="OpenFileTabEventHandler.FileContainingFolderInExplorer" xml:space="preserve">
     <value>開啟所在的資料夾</value>
@@ -1928,7 +1932,7 @@
     <value>圖示檔案(*.ico)</value>
   </data>
   <data name="SharpDevelop.FileFilter.ImageFiles" xml:space="preserve">
-    <value>圖片檔案</value>
+    <value>影像檔案</value>
   </data>
   <data name="SharpDevelop.FileFilter.KeyFiles" xml:space="preserve">
     <value>金鑰檔</value>
@@ -1985,8 +1989,8 @@
     <value>所有已知的專案格式</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
-    <value>目前版本的OpenDevelop無法開啟由Visual Studio .Net 2003（或更舊的VS）建立的專案。
-可以嘗試使用SharpDevelop 3.2進行轉換，或者建立一個新的專案並手動新增現有原始碼。</value>
+    <value>目前版本的 OpenDevelop 無法載入由 Visual Studio .NET 2003（或更舊版本）建立的專案。
+可以嘗試使用 SharpDevelop 3.2 進行轉換，或者建立新的專案並加入現有的原始程式碼檔案。</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>不能儲存{0}:\n{1}</value>
@@ -2010,7 +2014,7 @@
     <value>基本設定</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>檔案名稱</value>
+    <value>檔案名稱：</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>報表模型</value>
@@ -2022,10 +2026,10 @@
     <value>推出資料</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>報表名稱</value>
+    <value>報表名稱：</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>報表型別</value>
+    <value>報表型別：</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>推送資料模型</value>
@@ -2205,7 +2209,7 @@
     <value>ASMX Web Service 的元件框架</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web Service</value>
+    <value>ASP.NET Web 服務</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>一個用於 Windows 應用程式的表單。</value>
@@ -2313,7 +2317,7 @@
     <value>建立ASP.Net Web Service的專案</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web Service</value>
+    <value>ASP.NET Web 服務</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
     <value>建立具有 Windows 應用程式介面的專案</value>
@@ -2394,7 +2398,7 @@
     <value>繼續偵錯(&amp;C)</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue.Description" xml:space="preserve">
-    <value>繼續執行程式。</value>
+    <value>繼續執行處理序。</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Detach" xml:space="preserve">
     <value>分離</value>
@@ -2613,7 +2617,7 @@
     <value>建置目前專案。</value>
   </data>
   <data name="XML.MainMenu.RunMenu.BuildSolution.Description" xml:space="preserve">
-    <value>建置方案</value>
+    <value>建置目前方案中的所有專案。</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" xml:space="preserve">
     <value>您必須停止偵錯器才能建置專案。
@@ -2629,7 +2633,7 @@
     <value>執行已編譯的 exe（會重新編譯）</value>
   </data>
   <data name="XML.MainMenu.SearchMenu" xml:space="preserve">
-    <value>尋找(&amp;S)</value>
+    <value>搜尋(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
     <value>清除所有書籤(&amp;C)</value>
@@ -2672,7 +2676,8 @@
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>執行外部程式失敗。
-執行錯誤：</value>
+啟動時發生錯誤：
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>結束代碼：</value>
@@ -2732,10 +2737,10 @@
     <value>縮排</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
-    <value>新增專案</value>
+    <value>新增專案...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExistingProject" xml:space="preserve">
-    <value>現有專案</value>
+    <value>現有專案...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
     <value>新增方案資料夾</value>
@@ -2750,7 +2755,7 @@
     <value>現有項目...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewItem" xml:space="preserve">
-    <value>新增項目</value>
+    <value>新增項目...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewFolder" xml:space="preserve">
     <value>新增資料夾</value>
@@ -2783,7 +2788,7 @@
     <value>刪除</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>在 OpenDevelop 中刪除的檔案要放到哪裡？您的選擇會被記住，之後可以在選項的「讀取/儲存」頁面中變更。</value>
+    <value>在 OpenDevelop 中刪除的檔案要放到哪裡？您的選擇會被記住，之後可以在「工具 &gt; 選項 &gt; 一般 &gt; 讀取/儲存」中變更。</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>移至資源回收筒</value>
@@ -3044,7 +3049,7 @@
     <value>型別</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
-    <value>並行堆疊</value>
+    <value>平行堆疊</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.TextTooLong" xml:space="preserve">
     <value>&lt;文字因過長已被截斷&gt;</value>
@@ -3134,7 +3139,7 @@
     <value>基本報表設定</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>頁面版面配置</value>
+    <value>頁面版面配置 </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>未選擇專案，請輸入 FieldNames</value>
@@ -3371,7 +3376,7 @@
     <value>正在讀取可用的機型與執行階段…</value>
   </data>
   <data name="Devices.NoModels" xml:space="preserve">
-    <value>沒有安裝任何機型或執行階段；請先在 Xcode 中安裝執行階段。</value>
+    <value>沒有安裝任何裝置機型或執行階段；請先在 Xcode 中安裝執行階段。</value>
   </data>
   <data name="Devices.Creating" xml:space="preserve">
     <value>正在建立 {0}…</value>
@@ -3596,7 +3601,7 @@
     <value>重新整理</value>
   </data>
   <data name="ProjectBrowser.Source" xml:space="preserve">
-    <value>原始程式碼</value>
+    <value>原始碼</value>
   </data>
   <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
     <value>在原始程式碼中顯示</value>
@@ -3857,10 +3862,10 @@
     <value>請輸入長度，例如 40, 2*, 10cm 或 Auto，以半形逗號分隔。</value>
   </data>
   <data name="Designer.Length.Increase" xml:space="preserve">
-    <value>增大</value>
+    <value>增加</value>
   </data>
   <data name="Designer.Length.Decrease" xml:space="preserve">
-    <value>減小</value>
+    <value>減少</value>
   </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>方法名稱必須以字母或 _ 開頭，且只能包含字母、數字和 _。</value>
@@ -3914,7 +3919,7 @@
     <value>檢查失敗：</value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
-    <value>您已是最新版本。</value>
+    <value>您使用的已是最新版本。</value>
   </data>
   <data name="UpdatesOptions.NewVersionAvailable" xml:space="preserve">
     <value>有新版本可用。</value>
@@ -4199,7 +4204,7 @@
     <value>導覽</value>
   </data>
   <data name="Designer.Category.Other" xml:space="preserve">
-    <value>其餘</value>
+    <value>其他</value>
   </data>
   <data name="Designer.Category.PropertyChanged" xml:space="preserve">
     <value>屬性已變更</value>
@@ -4553,7 +4558,7 @@
     <value>所有執行緒</value>
   </data>
   <data name="AddIns.Profiler.Report.Back" xml:space="preserve">
-    <value>返回</value>
+    <value>上一頁</value>
   </data>
   <data name="AddIns.Profiler.Report.CalledFunctions" xml:space="preserve">
     <value>被呼叫的函式</value>
@@ -4754,7 +4759,7 @@
     <value>擷取存放位置（留空：方案資料夾下的 .od/profiling）：</value>
   </data>
   <data name="AddIns.Profiler.Settings.Browse" xml:space="preserve">
-    <value>瀏覽…</value>
+    <value>瀏覽...</value>
   </data>
   <data name="AddIns.Profiler.Settings.Invalid" xml:space="preserve">
     <value>請輸入不小於 1 的整數。</value>
@@ -4826,7 +4831,7 @@
     <value>此擷取沒有執行階段計數器。由目前版本製作的擷取會記錄它們，較舊的擷取則沒有。</value>
   </data>
   <data name="AddIns.Profiler.Report.ExportCsv" xml:space="preserve">
-    <value>匯出為 CSV…</value>
+    <value>匯出為 CSV...</value>
   </data>
   <data name="AddIns.Profiler.FileFilter.Csv" xml:space="preserve">
     <value>CSV 檔案 (*.csv)</value>
@@ -4925,10 +4930,10 @@
     <value>上一個相符項目（Shift+Enter、Shift+F3）</value>
   </data>
   <data name="AddIns.Profiler.Report.FindResults" xml:space="preserve">
-    <value>第 {0} 項，共 {1} 項</value>
+    <value>第 {0} 個，共 {1} 個</value>
   </data>
   <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
-    <value>無結果</value>
+    <value>沒有結果</value>
   </data>
   <data name="AddIns.Profiler.Report.FindTooltip" xml:space="preserve">
     <value>在呼叫樹中尋找 (Ctrl+F)</value>
@@ -5552,7 +5557,7 @@
     <value>在此組件中搜尋</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
-    <value>在此名稱空間中搜尋</value>
+    <value>在此命名空間中搜尋</value>
   </data>
   <data name="ILSpy.CreateDiagram" xml:space="preserve">
     <value>建立圖表...</value>
@@ -5573,7 +5578,7 @@
     <value>重置目標框架</value>
   </data>
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
-    <value>提取所有包條目</value>
+    <value>擷取所有套件項目</value>
   </data>
   <data name="Walkthrough.Title" xml:space="preserve">
     <value>學習導覽</value>
@@ -5698,7 +5703,7 @@ MessageBox.Show("Hello!");</value>
     <value>按 F5，然後在開啟的視窗中按一下您的按鈕。</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>停在中斷點</value>
+    <value>在中斷點停下</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>按一下 MessageBox.Show 那一行左側的邊界以設定中斷點。按 F5 並再次按一下按鈕：程式會停在這一行。F5 繼續執行，F10 執行到下一行。</value>

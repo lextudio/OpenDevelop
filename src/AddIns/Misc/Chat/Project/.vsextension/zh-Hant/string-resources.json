@@ -128,7 +128,7 @@
   "OpenDevelop.Chat.Mcp.Hint": "MCP 伺服器為聊天視窗中的代理提供更多工具。每個代理都會取得此處列出的伺服器。將祕密寫成 ${NAME}，即可從環境變數讀取。",
   "OpenDevelop.Chat.Mcp.Add": "新增",
   "OpenDevelop.Chat.Mcp.Remove": "移除",
-  "OpenDevelop.Chat.Mcp.Enabled": "啟用",
+  "OpenDevelop.Chat.Mcp.Enabled": "已啟用",
   "OpenDevelop.Chat.Mcp.Name": "名稱:",
   "OpenDevelop.Chat.Mcp.Target": "命令列或 URL:",
   "OpenDevelop.Chat.Mcp.Variables": "環境變數或 HTTP 標頭，每行一個 NAME=value:",

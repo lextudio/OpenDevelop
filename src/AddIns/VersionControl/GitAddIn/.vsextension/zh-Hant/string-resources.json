@@ -55,7 +55,7 @@
   "AddIns.Git.DeleteRemoteTagQuestion": "要刪除遠端 \"{1}\" 上的標籤 \"{0}\" 嗎？所有使用者都會受影響。此儲存庫中的標籤會保留。",
   "AddIns.Git.DeleteTagQuestion": "要刪除此儲存庫中的標籤 \"{0}\" 嗎？",
   "AddIns.Git.DeleteUnmerged": "即使有未合併的提交也要刪除",
-  "AddIns.Git.Description": "描述",
+  "AddIns.Git.Description": "說明",
   "AddIns.Git.DetachedAt": "分離於 {0}",
   "AddIns.Git.DiffCount": "變更: {0}",
   "AddIns.Git.DiffNoChanges": "此檔案沒有未暫存的變更。",
