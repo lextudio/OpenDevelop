@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "Szerelvényinformációk",
-  "Dialog.ProjectOptions.DebugOptions": "Nyomkövetés",
-  "Dialog.ProjectOptions.Signing": "Aláírás",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# Projekt Fájlok",
-  "Edit.SendToCSharpInteractive": "Küldés az C# Interactive-nak"
-}

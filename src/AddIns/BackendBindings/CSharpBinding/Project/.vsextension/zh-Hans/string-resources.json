@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "程序集信息",
-  "Dialog.ProjectOptions.DebugOptions": "调试",
-  "Dialog.ProjectOptions.Signing": "签名",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "C#项目文件",
-  "Edit.SendToCSharpInteractive": "发送到 C# 交互窗口"
-}

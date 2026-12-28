@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "Informații despre ansamblu",
-  "Dialog.ProjectOptions.DebugOptions": "Depanare",
-  "Dialog.ProjectOptions.Signing": "Semnare",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "Fișiere de proiect C#",
-  "Edit.SendToCSharpInteractive": "Trimite către C# Interactive"
-}

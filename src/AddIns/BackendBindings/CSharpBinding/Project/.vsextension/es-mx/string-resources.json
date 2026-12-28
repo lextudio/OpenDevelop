@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "Información del ensamblado",
-  "Dialog.ProjectOptions.DebugOptions": "Depurar",
-  "Dialog.ProjectOptions.Signing": "Firmar",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "Archivos de Proyectos C#",
-  "Edit.SendToCSharpInteractive": "Enviar a C# Interactive"
-}

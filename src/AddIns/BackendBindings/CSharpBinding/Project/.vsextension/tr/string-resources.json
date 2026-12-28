@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "Bütünleştirilmiş Kod Bilgisi",
-  "Dialog.ProjectOptions.DebugOptions": "Hata Ayıkla",
-  "Dialog.ProjectOptions.Signing": "İmzalama",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# Proje Dosyaları",
-  "Edit.SendToCSharpInteractive": "C# Interactive'e Gönder"
-}

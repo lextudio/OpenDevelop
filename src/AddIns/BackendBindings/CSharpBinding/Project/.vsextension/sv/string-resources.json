@@ -1,7 +1,0 @@
-{
-  "Dialog.ProjectOptions.AssemblyInfo": "Sammansättningsinformation",
-  "Dialog.ProjectOptions.DebugOptions": "Felsök",
-  "Dialog.ProjectOptions.Signing": "Signering",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# projektfiler",
-  "Edit.SendToCSharpInteractive": "Skicka till C# Interactive"
-}

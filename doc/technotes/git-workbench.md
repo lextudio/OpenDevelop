@@ -125,6 +125,6 @@ Measured on an Apple M1 Pro with a Debug build, in a repository of 77,000 commit
 
 ## Texts
 
-Every text a user sees comes from the entries `AddIns.Git.*` of `data/resources/StringResources*.resx`, through `Texts.L` in code
-and `core:Localize` in XAML. A new one goes into all 22 files. Without the IDE, as in the unit tests, `Texts.L` returns the key and
+Every text a user sees comes from the entries `AddIns.Git.*` of `data/resources/StringResources.resx`, through `Texts.L` in code
+and `core:Localize` in XAML. A new one goes into that file and `translations/xliff` (see `translations.md`). Without the IDE, as in the unit tests, `Texts.L` returns the key and
 its values.

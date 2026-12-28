@@ -20,8 +20,8 @@ Look for issues labeled
 before you start on one. These areas always need help:
 
 - **Everyday use on Windows and Linux.** Open your own projects and report what breaks, with steps to reproduce it.
-- **Translations.** The texts are in `data/resources/StringResources.<language>.resx`; `StringResources.resx` is the
-  English original.
+- **Translations.** The translations of each language are in `translations/xliff/<language>.xlf`. Open
+  `translations/OpenDevelop.transproj` in OpenDevelop and choose **Translate** in its menu, or use another XLIFF 2 editor.
 - **Documentation.** Correct whatever did not match what you saw, starting with the build instructions.
 - **The UI framework below the IDE.** Many problems with windows, text, input and rendering are fixed in LibreWPF,
   LibreWinForms or ProGPU; see [Fixes in the UI framework](#fixes-in-the-ui-framework).
