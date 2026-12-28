@@ -62,6 +62,8 @@ namespace ICSharpCode.Core
 		
 		static string GetPathFromRegistry(string key, string valueName)
 		{
+			if (!OperatingSystem.IsWindows())
+				return null;
 			using (RegistryKey installRootKey = Registry.LocalMachine.OpenSubKey(key)) {
 				if (installRootKey != null) {
 					object o = installRootKey.GetValue(valueName);
@@ -77,6 +79,8 @@ namespace ICSharpCode.Core
 		
 		static string GetPathFromRegistryX86(string key, string valueName)
 		{
+			if (!OperatingSystem.IsWindows())
+				return null;
 			using (RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32)) {
 				using (RegistryKey installRootKey = baseKey.OpenSubKey(key)) {
 					if (installRootKey != null) {

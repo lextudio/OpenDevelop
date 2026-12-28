@@ -32,4 +32,12 @@ public sealed class FileUtilityTests
 		Assert.Equal(root + "a" + s + "b" + s + "c.cs", FileUtility.NormalizePath(root + "a//b/./x/../c.cs"));
 		Assert.False(FileUtility.IsUrl(FileName.Create(root + "a/b.cs")));
 	}
+
+	/// <summary>The External Tools page of the options parses this for its default tools, on every system.</summary>
+	[Fact]
+	public void AToolThatNoSdkHasIsNotFound()
+	{
+		Assert.Null(FileUtility.GetSdkPath("no-such-tool.exe"));
+		Assert.Equal("${SdkToolPath:no-such-tool.exe}", StringParser.Parse("${SdkToolPath:no-such-tool.exe}"));
+	}
 }
