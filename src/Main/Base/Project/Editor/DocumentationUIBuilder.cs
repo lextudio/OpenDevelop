@@ -44,6 +44,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 		{
 			this.symbolFormatter = symbolFormatter;
 			this.flowDocument = new FlowDocument();
+			// The style of the system for a document has a serif font.
+			this.flowDocument.SetResourceReference(FlowDocument.FontFamilyProperty, SystemFonts.MessageFontFamilyKey);
 			this.blockCollection = flowDocument.Blocks;
 			
 			this.ShowSummary = true;

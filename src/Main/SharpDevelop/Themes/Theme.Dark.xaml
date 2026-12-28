@@ -769,6 +769,13 @@
         </Setter>
     </Style>
 
+    <!-- The system's own style has fixed light colours. -->
+    <Style TargetType="{x:Type ToolTip}">
+        <Setter Property="Background" Value="#333337" />
+        <Setter Property="Foreground" Value="#F1F1F1" />
+        <Setter Property="BorderBrush" Value="#686868" />
+    </Style>
+
     <Style TargetType="{x:Type StatusBar}">
         <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />

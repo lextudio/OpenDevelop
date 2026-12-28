@@ -37,6 +37,8 @@ public static class MarkdownRenderer
 			PagePadding = new Thickness(0),
 			FontSize = 13,
 		};
+		// The style of the system for a document has a serif font.
+		document.SetResourceReference(FlowDocument.FontFamilyProperty, SystemFonts.MessageFontFamilyKey);
 		if (string.IsNullOrWhiteSpace(markdown))
 			return document;
 
