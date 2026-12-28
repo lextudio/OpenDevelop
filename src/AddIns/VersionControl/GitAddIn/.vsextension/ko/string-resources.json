@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Git으로 버전 관리하기",
   "Walkthrough.Git.Description": "변경한 내용을 확인하고 커밋한 다음 기록에서 다시 찾아봅니다.",
   "Walkthrough.Git.Open.Title": "리포지토리 열기",
-  "Walkthrough.Git.Open.Text": "폴더가 Git 리포지토리인 솔루션을 엽니다. 새 솔루션이라면 먼저 \"터미널\" 패널에서 이 명령을 실행하세요:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "폴더가 Git 리포지토리인 솔루션을 엽니다. 새 솔루션이라면 먼저 \"터미널\" 패널에서 다음 명령들을 실행하세요:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "파일 변경하기",
   "Walkthrough.Git.Change.Text": "편집기에서 몇 줄을 바꾸고 파일을 저장합니다. 여백에 새 줄과 바뀐 줄이 표시됩니다.",
   "Walkthrough.Git.Changes.Title": "변경 내용 보기",

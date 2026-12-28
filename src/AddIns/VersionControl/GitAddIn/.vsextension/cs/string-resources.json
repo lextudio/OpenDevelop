@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Uchovávejte verze pomocí Gitu",
   "Walkthrough.Git.Description": "Podívejte se, co jste změnili, uložte to jako commit a znovu to najděte v historii.",
   "Walkthrough.Git.Open.Title": "Otevřete repozitář",
-  "Walkthrough.Git.Open.Text": "Otevřete řešení, jehož složka je repozitář Git. U nového řešení nejdřív spusťte v panelu „Terminál“ tento příkaz:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Otevřete řešení, jehož složka je repozitář Git. U nového řešení nejdřív spusťte v panelu „Terminál“ tyto příkazy:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Změňte soubor",
   "Walkthrough.Git.Change.Text": "Změňte v editoru několik řádků a soubor uložte. Okraj ukazuje, které řádky jsou nové nebo změněné.",
   "Walkthrough.Git.Changes.Title": "Prohlédněte si změny",

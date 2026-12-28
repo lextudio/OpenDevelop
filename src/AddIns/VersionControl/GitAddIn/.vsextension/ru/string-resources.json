@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Храните версии в Git",
   "Walkthrough.Git.Description": "Посмотрите, что изменилось, сделайте коммит и найдите его в истории.",
   "Walkthrough.Git.Open.Title": "Откройте репозиторий",
-  "Walkthrough.Git.Open.Text": "Откройте решение, папка которого является репозиторием Git. Для нового решения сначала выполните эту команду на панели «Терминал»:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Откройте решение, папка которого является репозиторием Git. Для нового решения сначала выполните эти команды на панели «Терминал»:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Измените файл",
   "Walkthrough.Git.Change.Text": "Измените несколько строк в редакторе и сохраните файл. Поле показывает новые и изменённые строки.",
   "Walkthrough.Git.Changes.Title": "Просмотрите изменения",

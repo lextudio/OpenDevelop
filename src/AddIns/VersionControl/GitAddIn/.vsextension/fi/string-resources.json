@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Säilytä versiot Gitillä",
   "Walkthrough.Git.Description": "Katso, mitä olet muuttanut, tee siitä commit ja löydä se uudelleen historiasta.",
   "Walkthrough.Git.Open.Title": "Avaa repository",
-  "Walkthrough.Git.Open.Text": "Avaa ratkaisu, jonka kansio on Git-repository. Jos ratkaisu on uusi, suorita ensin tämä komento Terminaali-paneelissa:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Avaa ratkaisu, jonka kansio on Git-repository. Jos ratkaisu on uusi, suorita ensin nämä komennot Terminaali-paneelissa:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Muuta tiedostoa",
   "Walkthrough.Git.Change.Text": "Muuta muutamaa riviä editorissa ja tallenna tiedosto. Marginaali näyttää, mitkä rivit ovat uusia tai muuttuneita.",
   "Walkthrough.Git.Changes.Title": "Katso muutoksiasi",

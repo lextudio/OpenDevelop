@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Git でバージョンを残す",
   "Walkthrough.Git.Description": "変更を確認してコミットし、履歴で見つけ直します。",
   "Walkthrough.Git.Open.Title": "リポジトリを開く",
-  "Walkthrough.Git.Open.Text": "フォルダーが Git リポジトリであるソリューションを開きます。新しいソリューションの場合は、先に「ターミナル」パッドで次のコマンドを実行します:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "フォルダーが Git リポジトリであるソリューションを開きます。新しいソリューションの場合は、先に「ターミナル」パッドで次の 2 つのコマンドを順に実行します:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "ファイルを変更する",
   "Walkthrough.Git.Change.Text": "エディターで数行を変更し、ファイルを保存します。余白に、新しい行と変更された行が示されます。",
   "Walkthrough.Git.Changes.Title": "変更を確認する",

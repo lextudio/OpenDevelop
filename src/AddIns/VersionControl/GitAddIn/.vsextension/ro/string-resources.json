@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Păstrați versiuni cu Git",
   "Walkthrough.Git.Description": "Vedeți ce ați modificat, faceți un commit și regăsiți-l în istoric.",
   "Walkthrough.Git.Open.Title": "Deschideți un depozit",
-  "Walkthrough.Git.Open.Text": "Deschideți o soluție al cărei folder este un depozit Git. Pentru o soluție nouă, rulați întâi această comandă în panoul „Terminal”:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Deschideți o soluție al cărei folder este un depozit Git. Pentru o soluție nouă, rulați întâi aceste comenzi în panoul „Terminal”:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Modificați un fișier",
   "Walkthrough.Git.Change.Text": "Modificați câteva linii în editor și salvați fișierul. Marginea arată ce linii sunt noi sau modificate.",
   "Walkthrough.Git.Changes.Title": "Priviți modificările",

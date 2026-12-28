@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "用 Git 管理版本",
   "Walkthrough.Git.Description": "查看變更，提交它，再從歷史記錄中找到它。",
   "Walkthrough.Git.Open.Title": "開啟存放庫",
-  "Walkthrough.Git.Open.Text": "開啟一個資料夾是 Git 存放庫的方案。如果是新建立的方案，請先在「終端機」面板中執行這個命令：\n\ngit init",
+  "Walkthrough.Git.Open.Text": "開啟一個資料夾是 Git 存放庫的方案。如果是新建立的方案，請先在「終端機」面板中執行這些命令：\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "變更檔案",
   "Walkthrough.Git.Change.Text": "在編輯器中變更幾行並儲存檔案。邊界會標示新增和變更過的行。",
   "Walkthrough.Git.Changes.Title": "查看變更",

@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Versionen mit Git verwalten",
   "Walkthrough.Git.Description": "Sehen Sie, was Sie geändert haben, committen Sie es und finden Sie es im Verlauf wieder.",
   "Walkthrough.Git.Open.Title": "Ein Repository öffnen",
-  "Walkthrough.Git.Open.Text": "Öffnen Sie eine Projektmappe, deren Ordner ein Git-Repository ist. Führen Sie für eine neue Projektmappe zuerst diesen Befehl im Bereich „Terminal“ aus:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Öffnen Sie eine Projektmappe, deren Ordner ein Git-Repository ist. Führen Sie für eine neue Projektmappe zuerst diese Befehle im Bereich „Terminal“ aus:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Eine Datei ändern",
   "Walkthrough.Git.Change.Text": "Ändern Sie einige Zeilen im Editor und speichern Sie die Datei. Der Rand zeigt, welche Zeilen neu oder geändert sind.",
   "Walkthrough.Git.Changes.Title": "Die Änderungen ansehen",

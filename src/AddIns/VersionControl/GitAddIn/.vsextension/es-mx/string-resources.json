@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Guardar versiones con Git",
   "Walkthrough.Git.Description": "Vea lo que ha cambiado, confírmelo y encuéntrelo de nuevo en el historial.",
   "Walkthrough.Git.Open.Title": "Abrir un repositorio",
-  "Walkthrough.Git.Open.Text": "Abra una solución cuya carpeta sea un repositorio Git. Para una solución nueva, ejecute antes este comando en el panel \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Abra una solución cuya carpeta sea un repositorio Git. Para una solución nueva, ejecute antes estos comandos en el panel \"Terminal\":\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Cambiar un archivo",
   "Walkthrough.Git.Change.Text": "Cambie algunas líneas en el editor y guarde el archivo. El margen muestra qué líneas son nuevas o han cambiado.",
   "Walkthrough.Git.Changes.Title": "Ver los cambios",

@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Versies bewaren met Git",
   "Walkthrough.Git.Description": "Bekijk wat u hebt gewijzigd, commit het en vind het terug in de geschiedenis.",
   "Walkthrough.Git.Open.Title": "Een repository openen",
-  "Walkthrough.Git.Open.Text": "Open een oplossing waarvan de map een Git-repository is. Voer voor een nieuwe oplossing eerst deze opdracht uit in het venster \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Open een oplossing waarvan de map een Git-repository is. Voer voor een nieuwe oplossing eerst deze opdrachten uit in het venster \"Terminal\":\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Een bestand wijzigen",
   "Walkthrough.Git.Change.Text": "Wijzig enkele regels in de editor en sla het bestand op. De marge laat zien welke regels nieuw of gewijzigd zijn.",
   "Walkthrough.Git.Changes.Title": "Uw wijzigingen bekijken",

@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Gérer les versions avec Git",
   "Walkthrough.Git.Description": "Voyez ce que vous avez modifié, validez-le et retrouvez-le dans l'historique.",
   "Walkthrough.Git.Open.Title": "Ouvrir un dépôt",
-  "Walkthrough.Git.Open.Text": "Ouvrez une solution dont le dossier est un dépôt Git. Pour une nouvelle solution, exécutez d'abord cette commande dans le volet « Terminal » :\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Ouvrez une solution dont le dossier est un dépôt Git. Pour une nouvelle solution, exécutez d'abord ces commandes dans le volet « Terminal » :\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Modifier un fichier",
   "Walkthrough.Git.Change.Text": "Modifiez quelques lignes dans l'éditeur et enregistrez le fichier. La marge indique les lignes nouvelles ou modifiées.",
   "Walkthrough.Git.Changes.Title": "Examiner vos modifications",

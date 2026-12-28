@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "用 Git 管理版本",
   "Walkthrough.Git.Description": "查看改动，提交它，再从历史中找到它。",
   "Walkthrough.Git.Open.Title": "打开一个存储库",
-  "Walkthrough.Git.Open.Text": "打开一个位于 Git 存储库中的解决方案。如果是新建的解决方案，请先在“终端”面板中运行这条命令：\n\ngit init",
+  "Walkthrough.Git.Open.Text": "打开一个位于 Git 存储库中的解决方案。如果是新建的解决方案，请先在“终端”面板中运行这些命令：\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "修改一个文件",
   "Walkthrough.Git.Change.Text": "在编辑器中修改几行并保存文件。边栏会标出新增和修改过的行。",
   "Walkthrough.Git.Changes.Title": "查看改动",

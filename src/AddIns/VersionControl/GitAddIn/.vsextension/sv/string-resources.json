@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Spara versioner med Git",
   "Walkthrough.Git.Description": "Se vad du har ändrat, committa det och hitta det igen i historiken.",
   "Walkthrough.Git.Open.Title": "Öppna ett repository",
-  "Walkthrough.Git.Open.Text": "Öppna en lösning vars mapp är ett Git-repository. För en ny lösning kör du först det här kommandot i panelen \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Öppna en lösning vars mapp är ett Git-repository. För en ny lösning kör du först de här kommandona i panelen \"Terminal\":\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Ändra en fil",
   "Walkthrough.Git.Change.Text": "Ändra några rader i redigeraren och spara filen. Marginalen visar vilka rader som är nya eller ändrade.",
   "Walkthrough.Git.Changes.Title": "Se dina ändringar",

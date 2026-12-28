@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Git ile sürümleri saklayın",
   "Walkthrough.Git.Description": "Neyi değiştirdiğinizi görün, commit edin ve geçmişte yeniden bulun.",
   "Walkthrough.Git.Open.Title": "Bir depo açın",
-  "Walkthrough.Git.Open.Text": "Klasörü bir Git deposu olan bir çözüm açın. Yeni bir çözüm için önce \"Terminal\" panelinde bu komutu çalıştırın:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Klasörü bir Git deposu olan bir çözüm açın. Yeni bir çözüm için önce \"Terminal\" panelinde bu komutları çalıştırın:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Bir dosyayı değiştirin",
   "Walkthrough.Git.Change.Text": "Düzenleyicide birkaç satırı değiştirin ve dosyayı kaydedin. Kenar boşluğu hangi satırların yeni veya değişmiş olduğunu gösterir.",
   "Walkthrough.Git.Changes.Title": "Değişikliklerinize bakın",

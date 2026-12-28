@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Verziók kezelése Gittel",
   "Walkthrough.Git.Description": "Nézze meg, mit módosított, készítsen belőle commitot, és találja meg újra az előzményekben.",
   "Walkthrough.Git.Open.Title": "Tárház megnyitása",
-  "Walkthrough.Git.Open.Text": "Nyisson meg egy megoldást, amelynek mappája Git-tárház. Új megoldásnál előbb futtassa ezt a parancsot a „Terminál” panelen:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Nyisson meg egy megoldást, amelynek mappája Git-tárház. Új megoldásnál előbb futtassa ezeket a parancsokat a „Terminál” panelen:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Fájl módosítása",
   "Walkthrough.Git.Change.Text": "Módosítson néhány sort a szerkesztőben, és mentse a fájlt. A margó mutatja, mely sorok újak vagy módosultak.",
   "Walkthrough.Git.Changes.Title": "A módosítások megtekintése",

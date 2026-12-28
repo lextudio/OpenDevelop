@@ -217,7 +217,7 @@
   "Walkthrough.Git.Title": "Keep versions with Git",
   "Walkthrough.Git.Description": "See what you changed, commit it, and find it again in the history.",
   "Walkthrough.Git.Open.Title": "Open a repository",
-  "Walkthrough.Git.Open.Text": "Open a solution whose folder is a Git repository. For a new solution, run this command in the Terminal pad first:\n\ngit init",
+  "Walkthrough.Git.Open.Text": "Open a solution whose folder is a Git repository. For a new solution, run these commands in the Terminal pad first:\n\ngit init\ndotnet new gitignore",
   "Walkthrough.Git.Change.Title": "Change a file",
   "Walkthrough.Git.Change.Text": "Change some lines in the editor and save the file. The margin shows which lines are new or changed.",
   "Walkthrough.Git.Changes.Title": "Look at your changes",
