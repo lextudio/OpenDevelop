@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Git ile sürümleri saklayın",
+  "Walkthrough.Git.Description": "Neyi değiştirdiğinizi görün, commit edin ve geçmişte yeniden bulun.",
+  "Walkthrough.Git.Open.Title": "Bir depo açın",
+  "Walkthrough.Git.Open.Text": "Klasörü bir Git deposu olan bir çözüm açın. Yeni bir çözüm için önce \"Terminal\" panelinde bu komutu çalıştırın:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Bir dosyayı değiştirin",
+  "Walkthrough.Git.Change.Text": "Düzenleyicide birkaç satırı değiştirin ve dosyayı kaydedin. Kenar boşluğu hangi satırların yeni veya değişmiş olduğunu gösterir.",
+  "Walkthrough.Git.Changes.Title": "Değişikliklerinize bakın",
+  "Walkthrough.Git.Changes.Text": "\"Git Değişiklikleri\" paneli değiştirdiğiniz dosyaları listeler. Son commit ile karşılaştırmak için birine çift tıklayın.",
+  "Walkthrough.Git.Changes.Button": "Git değişikliklerini göster",
+  "Walkthrough.Git.Commit.Title": "Commit edin",
+  "Walkthrough.Git.Commit.Text": "\"Git Değişiklikleri\" panelinde birbirine ait dosyaları artı düğmesiyle hazırlayın. Ne yaptığınızı birkaç sözcükle yazın ve \"Commit\" düğmesini seçin. Ardından bu adımı tamamlandı olarak işaretleyin.",
+  "Walkthrough.Git.History.Title": "Geçmişi görün",
+  "Walkthrough.Git.History.Text": "Git Workbench tüm commit'leri ve dalları gösterir. Neyi değiştirdiğini görmek için bir commit seçin.",
+  "Walkthrough.Git.History.Button": "Git Workbench'i aç",
+  "Walkthrough.Git.Branch.Title": "Bir dalda çalışın",
+  "Walkthrough.Git.Branch.Text": "Bir dalda, ana sürüme dokunmadan bir şey deneyebilirsiniz. Git Workbench'te en yeni commit'e sağ tıklayın ve bir dal oluşturun. Başka bir dala dönmek için adına çift tıklayın. Ardından bu adımı tamamlandı olarak işaretleyin."
+}

@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Git でバージョンを残す",
+  "Walkthrough.Git.Description": "変更を確認してコミットし、履歴で見つけ直します。",
+  "Walkthrough.Git.Open.Title": "リポジトリを開く",
+  "Walkthrough.Git.Open.Text": "フォルダーが Git リポジトリであるソリューションを開きます。新しいソリューションの場合は、先に「ターミナル」パッドで次のコマンドを実行します:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "ファイルを変更する",
+  "Walkthrough.Git.Change.Text": "エディターで数行を変更し、ファイルを保存します。余白に、新しい行と変更された行が示されます。",
+  "Walkthrough.Git.Changes.Title": "変更を確認する",
+  "Walkthrough.Git.Changes.Text": "「Git 変更」パッドに、変更したファイルが一覧表示されます。ダブルクリックすると、直前のコミットと比較できます。",
+  "Walkthrough.Git.Changes.Button": "Git 変更を表示",
+  "Walkthrough.Git.Commit.Title": "コミットする",
+  "Walkthrough.Git.Commit.Text": "「Git 変更」パッドで、ひとまとまりのファイルをプラス ボタンでステージします。行ったことを短く書き、「コミット」を選びます。その後、このステップを完了にしてください。",
+  "Walkthrough.Git.History.Title": "履歴を見る",
+  "Walkthrough.Git.History.Text": "Git Workbench には、すべてのコミットとブランチが表示されます。コミットを選ぶと、変更内容が分かります。",
+  "Walkthrough.Git.History.Button": "Git Workbench を開く",
+  "Walkthrough.Git.Branch.Title": "ブランチで作業する",
+  "Walkthrough.Git.Branch.Text": "ブランチでは、メインのバージョンに触れずに試せます。Git Workbench で最新のコミットを右クリックし、ブランチを作成します。別のブランチに戻るには、その名前をダブルクリックします。その後、このステップを完了にしてください。"
+}

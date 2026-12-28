@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Spara versioner med Git",
+  "Walkthrough.Git.Description": "Se vad du har ändrat, committa det och hitta det igen i historiken.",
+  "Walkthrough.Git.Open.Title": "Öppna ett repository",
+  "Walkthrough.Git.Open.Text": "Öppna en lösning vars mapp är ett Git-repository. För en ny lösning kör du först det här kommandot i panelen \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Ändra en fil",
+  "Walkthrough.Git.Change.Text": "Ändra några rader i redigeraren och spara filen. Marginalen visar vilka rader som är nya eller ändrade.",
+  "Walkthrough.Git.Changes.Title": "Se dina ändringar",
+  "Walkthrough.Git.Changes.Text": "Panelen \"Git-ändringar\" listar filerna du har ändrat. Dubbelklicka på en fil för att jämföra den med den senaste committen.",
+  "Walkthrough.Git.Changes.Button": "Visa Git-ändringar",
+  "Walkthrough.Git.Commit.Title": "Committa",
+  "Walkthrough.Git.Commit.Text": "Stagea filerna som hör ihop med plusknappen i panelen \"Git-ändringar\". Skriv kort vad du har gjort och välj \"Commit\". Markera sedan steget som klart.",
+  "Walkthrough.Git.History.Title": "Se historiken",
+  "Walkthrough.Git.History.Text": "Git Workbench visar alla commits och grenar. Markera en commit för att se vad den ändrade.",
+  "Walkthrough.Git.History.Button": "Öppna Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Arbeta på en gren",
+  "Walkthrough.Git.Branch.Text": "På en gren kan du prova något utan att röra huvudversionen. Högerklicka på den senaste committen i Git Workbench och skapa en gren. Dubbelklicka på namnet på en annan gren för att gå tillbaka till den. Markera sedan steget som klart."
+}

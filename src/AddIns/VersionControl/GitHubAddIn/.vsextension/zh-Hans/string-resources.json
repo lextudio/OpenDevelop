@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "使用 GitHub",
+  "Walkthrough.GitHub.Description": "打开你的一个存储库，并把改动推送回去。",
+  "Walkthrough.GitHub.SignIn.Title": "登录",
+  "Walkthrough.GitHub.SignIn.Text": "用你的 GitHub 账号登录，OpenDevelop 就能列出并克隆你的存储库。",
+  "Walkthrough.GitHub.Open.Title": "打开一个存储库",
+  "Walkthrough.GitHub.Open.Text": "选择你的一个存储库，或输入 owner/name。OpenDevelop 会克隆它并打开其中的解决方案。",
+  "Walkthrough.GitHub.Commit.Title": "提交改动",
+  "Walkthrough.GitHub.Commit.Text": "修改一个文件并保存。在“Git 更改”面板中暂存它，写下说明并选择“提交”。然后把这一步标记为已完成。",
+  "Walkthrough.GitHub.Push.Title": "推送到 GitHub",
+  "Walkthrough.GitHub.Push.Text": "在“Git 更改”面板的工具栏中选择“推送”。如果 Git 要求登录，请在那里也登录一次。之后你的提交就在 GitHub 上了。把这一步标记为已完成。"
+}

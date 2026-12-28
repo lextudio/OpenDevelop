@@ -9371,6 +9371,206 @@ Každý překlad bude označen k ověření.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Zobrazit položky, jejichž obor názvů ještě není importován</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Průvodci</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Učit se</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Všichni průvodci</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>Hotovo {0} z {1} kroků</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Tohoto průvodce jste dokončili.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Skrýt</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Skrýt tuto část. Vrátí ji „Nápověda &gt; Průvodci“.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Zobrazit na úvodní stránce</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Označit jako hotové</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Označit jako nehotové</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Nové řešení...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Spustit ladění</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>Naučte se C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Napište malý program, spusťte ho a sledujte ho krok za krokem.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Vytvořte konzolový program</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Vyberte „Console App“, zadejte název a vytvořte řešení.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Napište první řádky</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Otevřete Program.cs z panelu „Projekty“ a nahraďte jeho text těmito řádky:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Spusťte program</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Stiskněte F5. Program se v panelu „Terminál“ zeptá na vaše jméno. Klikněte tam, napište jméno a stiskněte Enter.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Něco zopakujte</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Na konec přidejte cyklus a znovu stiskněte F5:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Změňte 3 na jiné číslo a podívejte se, co se stane. Potom tento krok označte jako hotový.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Sledujte program při práci</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Kliknutím na okraj vlevo od řádku v cyklu nastavte zarážku a stiskněte F5. Program se tam zastaví. Ukažte na i nebo name, abyste viděli hodnotu, a stisknutím F5 pokračujte.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Učte se dál</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Prohlídka jazyka C# od Microsoftu vysvětluje jazyk krok za krokem. Příklady si můžete vyzkoušet v tomto projektu.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>Otevřít prohlídku jazyka C#</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Váš první program WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Navrhněte okno, nechte tlačítko něco udělat a odlaďte ho.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Vytvořte projekt WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Vyberte aplikaci WPF, zadejte název a vytvořte řešení. „OpenAvalon WPF Application“ běží ve Windows, macOS i Linuxu.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Navrhněte okno</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Otevřete MainWindow.xaml. Přetáhněte Button z panelu „Panel nástrojů“ do okna a změňte jeho Content v panelu „Vlastnosti“.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Nechte tlačítko něco udělat</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Dvakrát klikněte na tlačítko v návrháři. Editor otevře jeho obsluhu Click. Mezi složené závorky napište tento řádek:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Spusťte program</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Stiskněte F5 a v okně, které se otevře, klikněte na své tlačítko.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Zastavte na zarážce</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Kliknutím na okraj vlevo od řádku s MessageBox.Show nastavte zarážku. Stiskněte F5 a znovu klikněte na tlačítko: program se na tomto řádku zastaví. F5 pokračuje, F10 přejde na další řádek.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Váš první konzolový program</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Napište hru, ve které se hádá číslo, zahrajte si ji a podívejte se dovnitř.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Napište hru</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Otevřete Program.cs z panelu „Projekty“ a nahraďte jeho text těmito řádky:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Číslo od 1 do 10: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Příliš malé" : guess &gt; secret ? "Příliš velké" : "Správně!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Stiskněte F5. Program se v panelu „Terminál“ zeptá na číslo. Klikněte tam, napište číslo a stiskněte Enter, dokud nebude správné.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Kliknutím na okraj vlevo od řádku s int.TryParse nastavte zarážku a stiskněte F5. Program se na tomto řádku zastaví. Ukažte na secret a budete znát číslo dřív, než začnete hádat. F5 pokračuje, F10 přejde na další řádek.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Váš první program Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Vytvořte projekt Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Vyberte aplikaci Windows Forms, zadejte název a vytvořte řešení. „OpenAvalon Windows Forms App“ běží ve Windows, macOS i Linuxu.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Otevřete Form1.cs. Přetáhněte Button z panelu „Panel nástrojů“ na formulář a změňte jeho Text v panelu „Vlastnosti“.</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Vaše první webová stránka</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Napište malý webový server a otevřete jeho stránku v prohlížeči.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Vytvořte webový projekt</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Vyberte „ASP.NET Core Empty“, zadejte název a vytvořte řešení.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Napište stránku</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Otevřete Program.cs z panelu „Projekty“. Řádek s app.MapGet nahraďte tímto:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Stiskněte F5. Webový server se spustí a vaše stránka se otevře v prohlížeči.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Přidejte druhou adresu</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Zastavte program klávesami Shift+F5 a přidejte tento řádek nad app.Run:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Znovu stiskněte F5 a v prohlížeči přidejte k adrese /time. Při každém načtení stránka ukáže nový čas. Potom tento krok označte jako hotový.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Přihlásit se</value>
   </data>

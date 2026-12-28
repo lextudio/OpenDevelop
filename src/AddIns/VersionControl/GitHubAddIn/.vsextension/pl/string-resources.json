@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Pracuj z GitHubem",
+  "Walkthrough.GitHub.Description": "Otwórz jedno ze swoich repozytoriów i odeślij zmianę.",
+  "Walkthrough.GitHub.SignIn.Title": "Zaloguj się",
+  "Walkthrough.GitHub.SignIn.Text": "Zaloguj się na konto GitHub, aby program OpenDevelop mógł wyświetlić i sklonować Twoje repozytoria.",
+  "Walkthrough.GitHub.Open.Title": "Otwórz repozytorium",
+  "Walkthrough.GitHub.Open.Text": "Wybierz jedno ze swoich repozytoriów lub wpisz owner/name. OpenDevelop sklonuje je i otworzy jego rozwiązanie.",
+  "Walkthrough.GitHub.Commit.Title": "Utwórz commit ze zmianą",
+  "Walkthrough.GitHub.Commit.Text": "Zmień plik i zapisz go. W panelu „Zmiany Git” przygotuj go, napisz komunikat i wybierz „Commit”. Następnie oznacz ten krok jako wykonany.",
+  "Walkthrough.GitHub.Push.Title": "Wypchnij do GitHuba",
+  "Walkthrough.GitHub.Push.Text": "Wybierz „Wypchnij” na pasku narzędzi panelu „Zmiany Git”. Jeśli Git o to poprosi, zaloguj się również tam. Twój commit jest wtedy w GitHubie. Następnie oznacz ten krok jako wykonany."
+}

@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Mit GitHub arbeiten",
+  "Walkthrough.GitHub.Description": "Öffnen Sie eines Ihrer Repositorys und schicken Sie eine Änderung zurück.",
+  "Walkthrough.GitHub.SignIn.Title": "Anmelden",
+  "Walkthrough.GitHub.SignIn.Text": "Melden Sie sich mit Ihrem GitHub-Konto an, damit OpenDevelop Ihre Repositorys auflisten und klonen kann.",
+  "Walkthrough.GitHub.Open.Title": "Ein Repository öffnen",
+  "Walkthrough.GitHub.Open.Text": "Wählen Sie eines Ihrer Repositorys aus oder geben Sie owner/name ein. OpenDevelop klont es und öffnet seine Projektmappe.",
+  "Walkthrough.GitHub.Commit.Title": "Eine Änderung committen",
+  "Walkthrough.GitHub.Commit.Text": "Ändern Sie eine Datei und speichern Sie sie. Stagen Sie sie im Bereich „Git-Änderungen“, schreiben Sie eine Nachricht und wählen Sie „Commit“. Markieren Sie diesen Schritt dann als erledigt.",
+  "Walkthrough.GitHub.Push.Title": "Nach GitHub pushen",
+  "Walkthrough.GitHub.Push.Text": "Wählen Sie „Push“ in der Symbolleiste des Bereichs „Git-Änderungen“. Wenn Git danach fragt, melden Sie sich auch dort an. Ihr Commit ist dann auf GitHub. Markieren Sie diesen Schritt dann als erledigt."
+}

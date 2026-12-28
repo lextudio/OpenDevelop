@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Keep versions with Git",
+  "Walkthrough.Git.Description": "See what you changed, commit it, and find it again in the history.",
+  "Walkthrough.Git.Open.Title": "Open a repository",
+  "Walkthrough.Git.Open.Text": "Open a solution whose folder is a Git repository. For a new solution, run this command in the Terminal pad first:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Change a file",
+  "Walkthrough.Git.Change.Text": "Change some lines in the editor and save the file. The margin shows which lines are new or changed.",
+  "Walkthrough.Git.Changes.Title": "Look at your changes",
+  "Walkthrough.Git.Changes.Text": "The Git Changes pad lists the files you changed. Double-click one to compare it with the last commit.",
+  "Walkthrough.Git.Changes.Button": "Show Git Changes",
+  "Walkthrough.Git.Commit.Title": "Commit",
+  "Walkthrough.Git.Commit.Text": "In the Git Changes pad, stage the files that belong together with the plus button. Write in a few words what you did, and choose Commit. Then mark this step as done.",
+  "Walkthrough.Git.History.Title": "See the history",
+  "Walkthrough.Git.History.Text": "The Git Workbench shows all commits and branches. Select a commit to see what it changed.",
+  "Walkthrough.Git.History.Button": "Open the Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Work on a branch",
+  "Walkthrough.Git.Branch.Text": "On a branch you can try something without touching the main version. In the Git Workbench, right-click the newest commit and create a branch. To go back to another branch, double-click its name. Then mark this step as done."
+}

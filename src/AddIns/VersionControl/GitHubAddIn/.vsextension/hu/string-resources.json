@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Munka a GitHubbal",
+  "Walkthrough.GitHub.Description": "Nyissa meg az egyik tárházát, és küldjön vissza egy módosítást.",
+  "Walkthrough.GitHub.SignIn.Title": "Bejelentkezés",
+  "Walkthrough.GitHub.SignIn.Text": "Jelentkezzen be a GitHub-fiókjával, hogy az OpenDevelop felsorolhassa és klónozhassa a tárházait.",
+  "Walkthrough.GitHub.Open.Title": "Tárház megnyitása",
+  "Walkthrough.GitHub.Open.Text": "Válassza ki az egyik tárházát, vagy írja be: owner/name. Az OpenDevelop klónozza, és megnyitja a megoldását.",
+  "Walkthrough.GitHub.Commit.Title": "Módosítás commitolása",
+  "Walkthrough.GitHub.Commit.Text": "Módosítson egy fájlt, és mentse. A „Git-módosítások” panelen készítse elő, írjon hozzá üzenetet, és válassza a „Commit” gombot. Ezután jelölje késznek ezt a lépést.",
+  "Walkthrough.GitHub.Push.Title": "Küldés a GitHubra",
+  "Walkthrough.GitHub.Push.Text": "Válassza a „Push” gombot a „Git-módosítások” panel eszköztárán. Ha a Git kéri, ott is jelentkezzen be. A commit ezután a GitHubon van. Ezután jelölje késznek ezt a lépést."
+}

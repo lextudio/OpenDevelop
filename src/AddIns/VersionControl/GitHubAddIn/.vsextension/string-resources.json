@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Work with GitHub",
+  "Walkthrough.GitHub.Description": "Open one of your repositories and send a change back.",
+  "Walkthrough.GitHub.SignIn.Title": "Sign in",
+  "Walkthrough.GitHub.SignIn.Text": "Sign in with your GitHub account, so that OpenDevelop can list and clone your repositories.",
+  "Walkthrough.GitHub.Open.Title": "Open a repository",
+  "Walkthrough.GitHub.Open.Text": "Choose one of your repositories, or enter owner/name. OpenDevelop clones it and opens its solution.",
+  "Walkthrough.GitHub.Commit.Title": "Commit a change",
+  "Walkthrough.GitHub.Commit.Text": "Change a file and save it. In the Git Changes pad, stage it, write a message and choose Commit. Then mark this step as done.",
+  "Walkthrough.GitHub.Push.Title": "Push it to GitHub",
+  "Walkthrough.GitHub.Push.Text": "Choose Push in the toolbar of the Git Changes pad. If Git asks for it, sign in there too. Your commit is then on GitHub. Mark this step as done."
+}

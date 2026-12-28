@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Werken met GitHub",
+  "Walkthrough.GitHub.Description": "Open een van uw repository's en stuur een wijziging terug.",
+  "Walkthrough.GitHub.SignIn.Title": "Aanmelden",
+  "Walkthrough.GitHub.SignIn.Text": "Meld u aan met uw GitHub-account, zodat OpenDevelop uw repository's kan tonen en klonen.",
+  "Walkthrough.GitHub.Open.Title": "Een repository openen",
+  "Walkthrough.GitHub.Open.Text": "Kies een van uw repository's of voer owner/name in. OpenDevelop kloont deze en opent de oplossing.",
+  "Walkthrough.GitHub.Commit.Title": "Een wijziging committen",
+  "Walkthrough.GitHub.Commit.Text": "Wijzig een bestand en sla het op. Stage het in het venster \"Git-wijzigingen\", schrijf een bericht en kies \"Commit\". Markeer deze stap daarna als voltooid.",
+  "Walkthrough.GitHub.Push.Title": "Naar GitHub pushen",
+  "Walkthrough.GitHub.Push.Text": "Kies \"Push\" op de werkbalk van het venster \"Git-wijzigingen\". Meld u ook daar aan als Git erom vraagt. Uw commit staat dan op GitHub. Markeer deze stap daarna als voltooid."
+}

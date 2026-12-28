@@ -156,5 +156,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// Only the icon: the file dialogs' filters come from the add-ins that open these files.
 		static FileType Icon(string id, string displayName, string icon, params string[] extensions)
 			=> new("OpenDevelop." + id, displayName, extensions) { Icon = icon, InFileDialogs = false };
+
+		// Help > Walkthroughs and the Start Page open it; it is not there until then.
+		[Contribution]
+		public static HostContribution Walkthroughs { get; } =
+			HostContribution.Pad(typeof(ICSharpCode.SharpDevelop.Workbench.WalkthroughPad), "${res:Walkthrough.Title}", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Right, "KnownMonikers.HelpTableOfContents", hidden: true)
+				.WithId("Walkthroughs").WithOrder(300);
 	}
 }

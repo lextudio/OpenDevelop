@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Versies bewaren met Git",
+  "Walkthrough.Git.Description": "Bekijk wat u hebt gewijzigd, commit het en vind het terug in de geschiedenis.",
+  "Walkthrough.Git.Open.Title": "Een repository openen",
+  "Walkthrough.Git.Open.Text": "Open een oplossing waarvan de map een Git-repository is. Voer voor een nieuwe oplossing eerst deze opdracht uit in het venster \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Een bestand wijzigen",
+  "Walkthrough.Git.Change.Text": "Wijzig enkele regels in de editor en sla het bestand op. De marge laat zien welke regels nieuw of gewijzigd zijn.",
+  "Walkthrough.Git.Changes.Title": "Uw wijzigingen bekijken",
+  "Walkthrough.Git.Changes.Text": "Het venster \"Git-wijzigingen\" toont de gewijzigde bestanden. Dubbelklik op een bestand om het met de laatste commit te vergelijken.",
+  "Walkthrough.Git.Changes.Button": "Git-wijzigingen weergeven",
+  "Walkthrough.Git.Commit.Title": "Committen",
+  "Walkthrough.Git.Commit.Text": "Stage in het venster \"Git-wijzigingen\" met de plusknop de bestanden die bij elkaar horen. Schrijf in een paar woorden wat u hebt gedaan en kies \"Commit\". Markeer deze stap daarna als voltooid.",
+  "Walkthrough.Git.History.Title": "De geschiedenis bekijken",
+  "Walkthrough.Git.History.Text": "Git Workbench toont alle commits en branches. Selecteer een commit om te zien wat die heeft gewijzigd.",
+  "Walkthrough.Git.History.Button": "Git Workbench openen",
+  "Walkthrough.Git.Branch.Title": "Op een branch werken",
+  "Walkthrough.Git.Branch.Text": "Op een branch kunt u iets proberen zonder de hoofdversie aan te raken. Klik in Git Workbench met de rechtermuisknop op de nieuwste commit en maak een branch. Dubbelklik op de naam van een andere branch om daarnaar terug te gaan. Markeer deze stap daarna als voltooid."
+}

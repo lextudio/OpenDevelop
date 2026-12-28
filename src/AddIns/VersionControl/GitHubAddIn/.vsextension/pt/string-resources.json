@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Trabalhar com o GitHub",
+  "Walkthrough.GitHub.Description": "Abra um dos seus repositórios e envie uma alteração de volta.",
+  "Walkthrough.GitHub.SignIn.Title": "Iniciar sessão",
+  "Walkthrough.GitHub.SignIn.Text": "Inicie sessão com a sua conta do GitHub para que o OpenDevelop possa listar e clonar os seus repositórios.",
+  "Walkthrough.GitHub.Open.Title": "Abrir um repositório",
+  "Walkthrough.GitHub.Open.Text": "Escolha um dos seus repositórios ou introduza owner/name. O OpenDevelop clona-o e abre a solução.",
+  "Walkthrough.GitHub.Commit.Title": "Fazer o commit de uma alteração",
+  "Walkthrough.GitHub.Commit.Text": "Altere um ficheiro e guarde-o. No painel \"Alterações Git\", prepare-o, escreva uma mensagem e escolha \"Commit\". Depois marque este passo como concluído.",
+  "Walkthrough.GitHub.Push.Title": "Enviar para o GitHub",
+  "Walkthrough.GitHub.Push.Text": "Escolha \"Push\" na barra de ferramentas do painel \"Alterações Git\". Se o Git o pedir, inicie sessão também aí. O seu commit fica então no GitHub. Depois marque este passo como concluído."
+}

@@ -9376,6 +9376,206 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>名前空間がまだインポートされていない項目を表示します</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>チュートリアル</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>学ぶ</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>すべてのチュートリアル</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{1} ステップ中 {0} 完了</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>このチュートリアルは完了しました。</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>このセクションを非表示にします。「ヘルプ &gt; チュートリアル」で再び表示できます。</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>スタート ページに表示</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>完了にする</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>未完了にする</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>新しいソリューション...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>デバッグの開始</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>C# を学ぶ</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>小さなプログラムを書いて実行し、動きを一歩ずつ確かめます。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>コンソール プログラムを作成する</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>「Console App」を選び、名前を入力してソリューションを作成します。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>最初の数行を書く</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>「プロジェクト」パッドから Program.cs を開き、内容を次の行に置き換えます:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>プログラムを実行する</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>F5 キーを押します。プログラムが「ターミナル」パッドで名前を尋ねます。そこをクリックし、名前を入力して Enter キーを押します。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>繰り返す</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>末尾にループを追加し、もう一度 F5 キーを押します:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+3 を別の数に変えて、結果を見てみましょう。その後、このステップを完了にしてください。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>プログラムの動きを見る</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>ループ内の行の左の余白をクリックしてブレークポイントを設定し、F5 キーを押します。プログラムはそこで停止します。i や name をポイントすると値が表示されます。F5 キーで続行します。</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>さらに学ぶ</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Microsoft の C# ツアーは、言語を順を追って説明します。例はこのプロジェクトで試せます。</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>C# ツアーを開く</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>はじめての WPF プログラム</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>ウィンドウをデザインし、ボタンに動作を付けて、デバッグします。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>WPF プロジェクトを作成する</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>WPF アプリケーションを選び、名前を入力してソリューションを作成します。「OpenAvalon WPF Application」は Windows、macOS、Linux で動作します。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>ウィンドウをデザインする</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>MainWindow.xaml を開きます。「ツールボックス」パッドから Button をウィンドウにドラッグし、「プロパティ」パッドで Content を変更します。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>ボタンに動作を付ける</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>デザイナーでボタンをダブルクリックします。エディターで Click ハンドラーが開きます。波かっこの間に次の行を書きます:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>プログラムを実行する</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>F5 キーを押し、開いたウィンドウでボタンをクリックします。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>ブレークポイントで止める</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>MessageBox.Show の行の左の余白をクリックしてブレークポイントを設定します。F5 キーを押してもう一度ボタンをクリックすると、この行で停止します。F5 キーで続行、F10 キーで次の行に進みます。</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>はじめてのコンソール プログラム</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>数当てゲームを書いて遊び、その中をのぞいてみます。</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>ゲームを書く</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>「プロジェクト」パッドから Program.cs を開き、内容を次の行に置き換えます:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("1 から 10 までの数: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "小さすぎます" : guess &gt; secret ? "大きすぎます" : "正解!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>F5 キーを押します。プログラムが「ターミナル」パッドで数を尋ねます。そこをクリックし、数を入力して Enter キーを押します。当たるまで続けます。</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>int.TryParse の行の左の余白をクリックしてブレークポイントを設定し、F5 キーを押します。プログラムはこの行で停止します。secret をポイントすると、当てる前に答えが分かります。F5 キーで続行、F10 キーで次の行に進みます。</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>はじめての Windows Forms プログラム</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Windows Forms プロジェクトを作成する</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Windows Forms アプリケーションを選び、名前を入力してソリューションを作成します。「OpenAvalon Windows Forms App」は Windows、macOS、Linux で動作します。</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Form1.cs を開きます。「ツールボックス」パッドから Button をフォームにドラッグし、「プロパティ」パッドで Text を変更します。</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>はじめての Web ページ</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>小さな Web サーバーを書き、そのページをブラウザーで開きます。</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Web プロジェクトを作成する</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>「ASP.NET Core Empty」を選び、名前を入力してソリューションを作成します。</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>ページを書く</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>「プロジェクト」パッドから Program.cs を開きます。app.MapGet の行を次の行に置き換えます:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>F5 キーを押します。Web サーバーが起動し、ページがブラウザーで開きます。</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>2 つ目のアドレスを追加する</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Shift+F5 キーでプログラムを停止し、app.Run の上に次の行を追加します:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+もう一度 F5 キーを押し、ブラウザーのアドレスの末尾に /time を付けます。ページを読み込むたびに新しい時刻が表示されます。その後、このステップを完了にしてください。</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>サインイン</value>
   </data>

@@ -9369,6 +9369,206 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Ad alanı henüz içeri aktarılmamış öğeleri göster</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Adım adım kılavuzlar</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Öğrenin</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Tüm kılavuzlar</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0}/{1} adım tamamlandı</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Bu kılavuzu tamamladınız.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Gizle</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Bu bölümü gizler. "Yardım &gt; Adım adım kılavuzlar" geri getirir.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Başlangıç sayfasında göster</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Tamamlandı olarak işaretle</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Tamamlanmadı olarak işaretle</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Yeni çözüm...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Hata ayıklamayı başlat</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>C# öğrenin</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Küçük bir program yazın, çalıştırın ve adım adım izleyin.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Bir konsol programı oluşturun</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>"Console App" seçeneğini belirleyin, bir ad girin ve çözümü oluşturun.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>İlk satırlarınızı yazın</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>"Projeler" panelinden Program.cs dosyasını açın ve metnini bu satırlarla değiştirin:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Programı çalıştırın</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>F5 tuşuna basın. Program "Terminal" panelinde adınızı sorar. Oraya tıklayın, adınızı yazın ve Enter tuşuna basın.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Bir şeyi tekrarlayın</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Sona bir döngü ekleyin ve F5 tuşuna yeniden basın:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+3 sayısını başka bir sayıyla değiştirin ve ne olduğunu görün. Ardından bu adımı tamamlandı olarak işaretleyin.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Programı çalışırken izleyin</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Kesme noktası koymak için döngüdeki satırın solundaki kenar boşluğuna tıklayın ve F5 tuşuna basın. Program orada durur. Değerini görmek için i veya name üzerine gelin, devam etmek için F5 tuşuna basın.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Öğrenmeye devam edin</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Microsoft'un C# turu dili adım adım anlatır. Örneklerini bu projede deneyebilirsiniz.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>C# turunu aç</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>İlk WPF programınız</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Bir pencere tasarlayın, bir düğmeye iş yaptırın ve hatalarını ayıklayın.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Bir WPF projesi oluşturun</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Bir WPF uygulaması seçin, bir ad girin ve çözümü oluşturun. "OpenAvalon WPF Application" Windows, macOS ve Linux'ta çalışır.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Pencereyi tasarlayın</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>MainWindow.xaml dosyasını açın. "Araç Kutusu" panelinden pencereye bir Button sürükleyin ve "Özellikler" panelinde Content değerini değiştirin.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Düğmeye iş yaptırın</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Tasarımcıda düğmeye çift tıklayın. Düzenleyici, düğmenin Click işleyicisini açar. Bu satırı süslü ayraçların arasına yazın:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Programı çalıştırın</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>F5 tuşuna basın ve açılan pencerede düğmenize tıklayın.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Bir kesme noktasında durun</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Kesme noktası koymak için MessageBox.Show satırının solundaki kenar boşluğuna tıklayın. F5 tuşuna basın ve düğmeye yeniden tıklayın: program bu satırda durur. F5 devam eder, F10 sonraki satıra geçer.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>İlk konsol programınız</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Sayı tahmin edilen bir oyun yazın, oynayın ve içine bakın.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Oyunu yazın</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>"Projeler" panelinden Program.cs dosyasını açın ve metnini bu satırlarla değiştirin:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("1 ile 10 arasında bir sayı: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Çok küçük" : guess &gt; secret ? "Çok büyük" : "Doğru!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>F5 tuşuna basın. Program "Terminal" panelinde bir sayı sorar. Oraya tıklayın, bir sayı yazıp Enter tuşuna basın ve doğrusunu bulana kadar sürdürün.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Kesme noktası koymak için int.TryParse satırının solundaki kenar boşluğuna tıklayın ve F5 tuşuna basın. Program bu satırda durur. secret üzerine gelin; tahmin etmeden önce sayıyı öğrenirsiniz. F5 devam eder, F10 sonraki satıra geçer.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>İlk Windows Forms programınız</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Bir Windows Forms projesi oluşturun</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Bir Windows Forms uygulaması seçin, bir ad girin ve çözümü oluşturun. "OpenAvalon Windows Forms App" Windows, macOS ve Linux'ta çalışır.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Form1.cs dosyasını açın. "Araç Kutusu" panelinden forma bir Button sürükleyin ve "Özellikler" panelinde Text değerini değiştirin.</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>İlk web sayfanız</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Küçük bir web sunucusu yazın ve sayfasını tarayıcıda açın.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Bir web projesi oluşturun</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>"ASP.NET Core Empty" seçeneğini belirleyin, bir ad girin ve çözümü oluşturun.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Sayfayı yazın</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>"Projeler" panelinden Program.cs dosyasını açın. app.MapGet satırını bununla değiştirin:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>F5 tuşuna basın. Web sunucusu başlar ve sayfanız tarayıcıda açılır.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>İkinci bir adres ekleyin</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Programı Shift+F5 ile durdurun ve app.Run satırının üstüne bu satırı ekleyin:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+F5 tuşuna yeniden basın ve tarayıcıdaki adresin sonuna /time ekleyin. Sayfa her yüklendiğinde yeni saati gösterir. Ardından bu adımı tamamlandı olarak işaretleyin.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Oturum aç</value>
   </data>

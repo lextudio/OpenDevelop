@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Ta vare på versjoner med Git",
+  "Walkthrough.Git.Description": "Se hva du har endret, commit det og finn det igjen i historikken.",
+  "Walkthrough.Git.Open.Title": "Åpne et repository",
+  "Walkthrough.Git.Open.Text": "Åpne en løsning der mappen er et Git-repository. For en ny løsning kjører du først denne kommandoen i panelet \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Endre en fil",
+  "Walkthrough.Git.Change.Text": "Endre noen linjer i redigeringsprogrammet og lagre filen. Margen viser hvilke linjer som er nye eller endret.",
+  "Walkthrough.Git.Changes.Title": "Se på endringene",
+  "Walkthrough.Git.Changes.Text": "Panelet \"Git-endringer\" viser filene du har endret. Dobbeltklikk på en fil for å sammenligne den med siste commit.",
+  "Walkthrough.Git.Changes.Button": "Vis Git-endringer",
+  "Walkthrough.Git.Commit.Title": "Commit",
+  "Walkthrough.Git.Commit.Text": "Stage filene som hører sammen, med plussknappen i panelet \"Git-endringer\". Skriv kort hva du har gjort, og velg \"Commit\". Merk deretter trinnet som fullført.",
+  "Walkthrough.Git.History.Title": "Se historikken",
+  "Walkthrough.Git.History.Text": "Git Workbench viser alle commits og grener. Velg en commit for å se hva den endret.",
+  "Walkthrough.Git.History.Button": "Åpne Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Arbeid på en gren",
+  "Walkthrough.Git.Branch.Text": "På en gren kan du prøve noe uten å røre hovedversjonen. Høyreklikk på den nyeste committen i Git Workbench og opprett en gren. Dobbeltklikk på navnet til en annen gren for å gå tilbake til den. Merk deretter trinnet som fullført."
+}

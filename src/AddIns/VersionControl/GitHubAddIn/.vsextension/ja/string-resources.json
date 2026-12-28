@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "GitHub を使う",
+  "Walkthrough.GitHub.Description": "自分のリポジトリを開き、変更を送り返します。",
+  "Walkthrough.GitHub.SignIn.Title": "サインインする",
+  "Walkthrough.GitHub.SignIn.Text": "GitHub アカウントでサインインすると、OpenDevelop がリポジトリの一覧表示とクローンを行えます。",
+  "Walkthrough.GitHub.Open.Title": "リポジトリを開く",
+  "Walkthrough.GitHub.Open.Text": "自分のリポジトリを選ぶか、owner/name を入力します。OpenDevelop がクローンし、ソリューションを開きます。",
+  "Walkthrough.GitHub.Commit.Title": "変更をコミットする",
+  "Walkthrough.GitHub.Commit.Text": "ファイルを変更して保存します。「Git 変更」パッドでステージし、メッセージを書いて「コミット」を選びます。その後、このステップを完了にしてください。",
+  "Walkthrough.GitHub.Push.Title": "GitHub にプッシュする",
+  "Walkthrough.GitHub.Push.Text": "「Git 変更」パッドのツール バーで「プッシュ」を選びます。Git に求められた場合は、そこでもサインインします。これでコミットが GitHub に届きます。その後、このステップを完了にしてください。"
+}

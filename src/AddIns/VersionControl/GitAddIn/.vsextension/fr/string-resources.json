@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Gérer les versions avec Git",
+  "Walkthrough.Git.Description": "Voyez ce que vous avez modifié, validez-le et retrouvez-le dans l'historique.",
+  "Walkthrough.Git.Open.Title": "Ouvrir un dépôt",
+  "Walkthrough.Git.Open.Text": "Ouvrez une solution dont le dossier est un dépôt Git. Pour une nouvelle solution, exécutez d'abord cette commande dans le volet « Terminal » :\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Modifier un fichier",
+  "Walkthrough.Git.Change.Text": "Modifiez quelques lignes dans l'éditeur et enregistrez le fichier. La marge indique les lignes nouvelles ou modifiées.",
+  "Walkthrough.Git.Changes.Title": "Examiner vos modifications",
+  "Walkthrough.Git.Changes.Text": "Le volet « Modifications Git » liste les fichiers modifiés. Double-cliquez sur l'un d'eux pour le comparer au dernier commit.",
+  "Walkthrough.Git.Changes.Button": "Afficher les modifications Git",
+  "Walkthrough.Git.Commit.Title": "Valider",
+  "Walkthrough.Git.Commit.Text": "Dans le volet « Modifications Git », indexez avec le bouton plus les fichiers qui vont ensemble. Écrivez en quelques mots ce que vous avez fait et choisissez « Commit ». Marquez ensuite cette étape comme terminée.",
+  "Walkthrough.Git.History.Title": "Voir l'historique",
+  "Walkthrough.Git.History.Text": "Git Workbench affiche tous les commits et toutes les branches. Sélectionnez un commit pour voir ce qu'il a modifié.",
+  "Walkthrough.Git.History.Button": "Ouvrir Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Travailler sur une branche",
+  "Walkthrough.Git.Branch.Text": "Sur une branche, vous pouvez faire un essai sans toucher à la version principale. Dans Git Workbench, cliquez avec le bouton droit sur le commit le plus récent et créez une branche. Pour revenir à une autre branche, double-cliquez sur son nom. Marquez ensuite cette étape comme terminée."
+}

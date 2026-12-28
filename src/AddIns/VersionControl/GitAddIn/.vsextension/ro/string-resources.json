@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Păstrați versiuni cu Git",
+  "Walkthrough.Git.Description": "Vedeți ce ați modificat, faceți un commit și regăsiți-l în istoric.",
+  "Walkthrough.Git.Open.Title": "Deschideți un depozit",
+  "Walkthrough.Git.Open.Text": "Deschideți o soluție al cărei folder este un depozit Git. Pentru o soluție nouă, rulați întâi această comandă în panoul „Terminal”:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Modificați un fișier",
+  "Walkthrough.Git.Change.Text": "Modificați câteva linii în editor și salvați fișierul. Marginea arată ce linii sunt noi sau modificate.",
+  "Walkthrough.Git.Changes.Title": "Priviți modificările",
+  "Walkthrough.Git.Changes.Text": "Panoul „Modificări Git” listează fișierele modificate. Faceți dublu clic pe unul pentru a-l compara cu ultimul commit.",
+  "Walkthrough.Git.Changes.Button": "Arată modificările Git",
+  "Walkthrough.Git.Commit.Title": "Faceți un commit",
+  "Walkthrough.Git.Commit.Text": "În panoul „Modificări Git”, pregătiți cu butonul plus fișierele care merg împreună. Scrieți pe scurt ce ați făcut și alegeți „Commit”. Apoi marcați acest pas ca terminat.",
+  "Walkthrough.Git.History.Title": "Vedeți istoricul",
+  "Walkthrough.Git.History.Text": "Git Workbench arată toate commiturile și ramurile. Selectați un commit pentru a vedea ce a modificat.",
+  "Walkthrough.Git.History.Button": "Deschide Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Lucrați pe o ramură",
+  "Walkthrough.Git.Branch.Text": "Pe o ramură puteți încerca ceva fără să atingeți versiunea principală. În Git Workbench, faceți clic dreapta pe cel mai nou commit și creați o ramură. Pentru a reveni la altă ramură, faceți dublu clic pe numele ei. Apoi marcați acest pas ca terminat."
+}

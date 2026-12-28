@@ -83,6 +83,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the IDE runs on Windows.</summary>
 		public static ClientContextKey IsWindows => new("OpenDevelop.IsWindows");
 
+		/// <summary>Whether the IDE runs inside a page of a web browser.</summary>
+		public static ClientContextKey IsBrowser => new("OpenDevelop.IsBrowser");
+
 		/// <summary>A constraint on one of these keys having <paramref name="value"/> among its values.</summary>
 		public static ActivationConstraint Has(ClientContextKey key, string value) => ActivationConstraint.ClientContext(key, "(^|;)" + value + "(;|$)");
 
@@ -133,6 +136,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(Project.StartAfterDesignerBuild.Instance.IsBuilding);
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
+			if (key == IsBrowser.Name)
+				return Flag(OperatingSystem.IsBrowser());
 			return null;
 		}
 

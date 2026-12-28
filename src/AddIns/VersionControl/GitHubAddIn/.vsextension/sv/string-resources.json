@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Arbeta med GitHub",
+  "Walkthrough.GitHub.Description": "Öppna ett av dina repositories och skicka tillbaka en ändring.",
+  "Walkthrough.GitHub.SignIn.Title": "Logga in",
+  "Walkthrough.GitHub.SignIn.Text": "Logga in med ditt GitHub-konto så att OpenDevelop kan lista och klona dina repositories.",
+  "Walkthrough.GitHub.Open.Title": "Öppna ett repository",
+  "Walkthrough.GitHub.Open.Text": "Välj ett av dina repositories eller ange owner/name. OpenDevelop klonar det och öppnar dess lösning.",
+  "Walkthrough.GitHub.Commit.Title": "Committa en ändring",
+  "Walkthrough.GitHub.Commit.Text": "Ändra en fil och spara den. Stagea den i panelen \"Git-ändringar\", skriv ett meddelande och välj \"Commit\". Markera sedan steget som klart.",
+  "Walkthrough.GitHub.Push.Title": "Pusha till GitHub",
+  "Walkthrough.GitHub.Push.Text": "Välj \"Push\" i verktygsfältet i panelen \"Git-ändringar\". Logga in där också om Git ber om det. Din commit finns sedan på GitHub. Markera sedan steget som klart."
+}

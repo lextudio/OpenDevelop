@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Versionen mit Git verwalten",
+  "Walkthrough.Git.Description": "Sehen Sie, was Sie geändert haben, committen Sie es und finden Sie es im Verlauf wieder.",
+  "Walkthrough.Git.Open.Title": "Ein Repository öffnen",
+  "Walkthrough.Git.Open.Text": "Öffnen Sie eine Projektmappe, deren Ordner ein Git-Repository ist. Führen Sie für eine neue Projektmappe zuerst diesen Befehl im Bereich „Terminal“ aus:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Eine Datei ändern",
+  "Walkthrough.Git.Change.Text": "Ändern Sie einige Zeilen im Editor und speichern Sie die Datei. Der Rand zeigt, welche Zeilen neu oder geändert sind.",
+  "Walkthrough.Git.Changes.Title": "Die Änderungen ansehen",
+  "Walkthrough.Git.Changes.Text": "Der Bereich „Git-Änderungen“ listet die geänderten Dateien auf. Doppelklicken Sie auf eine, um sie mit dem letzten Commit zu vergleichen.",
+  "Walkthrough.Git.Changes.Button": "Git-Änderungen anzeigen",
+  "Walkthrough.Git.Commit.Title": "Committen",
+  "Walkthrough.Git.Commit.Text": "Stagen Sie im Bereich „Git-Änderungen“ mit der Plus-Schaltfläche die Dateien, die zusammengehören. Beschreiben Sie kurz, was Sie getan haben, und wählen Sie „Commit“. Markieren Sie diesen Schritt dann als erledigt.",
+  "Walkthrough.Git.History.Title": "Den Verlauf ansehen",
+  "Walkthrough.Git.History.Text": "Die Git Workbench zeigt alle Commits und Branches. Wählen Sie einen Commit aus, um zu sehen, was er geändert hat.",
+  "Walkthrough.Git.History.Button": "Git Workbench öffnen",
+  "Walkthrough.Git.Branch.Title": "In einem Branch arbeiten",
+  "Walkthrough.Git.Branch.Text": "In einem Branch können Sie etwas ausprobieren, ohne die Hauptversion zu berühren. Klicken Sie in der Git Workbench mit der rechten Maustaste auf den neuesten Commit und erstellen Sie einen Branch. Um zu einem anderen Branch zurückzukehren, doppelklicken Sie auf seinen Namen. Markieren Sie diesen Schritt dann als erledigt."
+}

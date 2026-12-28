@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Przechowuj wersje w Git",
+  "Walkthrough.Git.Description": "Zobacz, co zostało zmienione, utwórz commit i odszukaj go w historii.",
+  "Walkthrough.Git.Open.Title": "Otwórz repozytorium",
+  "Walkthrough.Git.Open.Text": "Otwórz rozwiązanie, którego folder jest repozytorium Git. W przypadku nowego rozwiązania najpierw uruchom to polecenie w panelu „Terminal”:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Zmień plik",
+  "Walkthrough.Git.Change.Text": "Zmień kilka wierszy w edytorze i zapisz plik. Margines pokazuje, które wiersze są nowe lub zmienione.",
+  "Walkthrough.Git.Changes.Title": "Obejrzyj zmiany",
+  "Walkthrough.Git.Changes.Text": "Panel „Zmiany Git” zawiera listę zmienionych plików. Kliknij plik dwukrotnie, aby porównać go z ostatnim commitem.",
+  "Walkthrough.Git.Changes.Button": "Pokaż zmiany Git",
+  "Walkthrough.Git.Commit.Title": "Utwórz commit",
+  "Walkthrough.Git.Commit.Text": "W panelu „Zmiany Git” przygotuj przyciskiem plus pliki, które do siebie należą. Napisz krótko, co zostało zrobione, i wybierz „Commit”. Następnie oznacz ten krok jako wykonany.",
+  "Walkthrough.Git.History.Title": "Obejrzyj historię",
+  "Walkthrough.Git.History.Text": "Git Workbench pokazuje wszystkie commity i gałęzie. Zaznacz commit, aby zobaczyć, co zmienił.",
+  "Walkthrough.Git.History.Button": "Otwórz Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Pracuj na gałęzi",
+  "Walkthrough.Git.Branch.Text": "Na gałęzi możesz coś wypróbować bez naruszania głównej wersji. W Git Workbench kliknij prawym przyciskiem najnowszy commit i utwórz gałąź. Aby wrócić do innej gałęzi, kliknij dwukrotnie jej nazwę. Następnie oznacz ten krok jako wykonany."
+}

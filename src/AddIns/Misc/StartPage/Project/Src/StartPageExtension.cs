@@ -170,6 +170,7 @@ namespace ICSharpCode.StartPage
 			          </StackPanel>
 			        </StackPanel>
 			      </Border>
+			      <core:WalkthroughCards x:Name="WalkthroughCards" />
 			    </StackPanel>
 			    <TextBlock Grid.Row="2" Background="{DynamicResource Selection}" Padding="4,0,4,0" TextWrapping="WrapWithOverflow">
 			      <Run Text="{core:Localize StartPage.CopyrightLabel}" /><Run Text=" " /><Run Text="{Binding Copyright, Mode=OneWay}" /><Run Text=" " /><Run Text="{core:Localize StartPage.License}" />

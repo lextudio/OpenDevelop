@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Uchovávejte verze pomocí Gitu",
+  "Walkthrough.Git.Description": "Podívejte se, co jste změnili, uložte to jako commit a znovu to najděte v historii.",
+  "Walkthrough.Git.Open.Title": "Otevřete repozitář",
+  "Walkthrough.Git.Open.Text": "Otevřete řešení, jehož složka je repozitář Git. U nového řešení nejdřív spusťte v panelu „Terminál“ tento příkaz:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Změňte soubor",
+  "Walkthrough.Git.Change.Text": "Změňte v editoru několik řádků a soubor uložte. Okraj ukazuje, které řádky jsou nové nebo změněné.",
+  "Walkthrough.Git.Changes.Title": "Prohlédněte si změny",
+  "Walkthrough.Git.Changes.Text": "Panel „Změny Git“ uvádí změněné soubory. Dvojitým kliknutím soubor porovnáte s posledním commitem.",
+  "Walkthrough.Git.Changes.Button": "Zobrazit změny Git",
+  "Walkthrough.Git.Commit.Title": "Vytvořte commit",
+  "Walkthrough.Git.Commit.Text": "V panelu „Změny Git“ připravte tlačítkem plus soubory, které patří k sobě. Stručně napište, co jste udělali, a zvolte „Commit“. Potom tento krok označte jako hotový.",
+  "Walkthrough.Git.History.Title": "Prohlédněte si historii",
+  "Walkthrough.Git.History.Text": "Git Workbench zobrazuje všechny commity a větve. Vyberte commit a uvidíte, co změnil.",
+  "Walkthrough.Git.History.Button": "Otevřít Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Pracujte ve větvi",
+  "Walkthrough.Git.Branch.Text": "Ve větvi můžete něco vyzkoušet, aniž byste zasáhli do hlavní verze. V Git Workbench klikněte pravým tlačítkem na nejnovější commit a vytvořte větev. Do jiné větve se vrátíte dvojitým kliknutím na její název. Potom tento krok označte jako hotový."
+}

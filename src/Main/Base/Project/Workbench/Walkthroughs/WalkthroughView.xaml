@@ -1,0 +1,101 @@
+<UserControl x:Class="ICSharpCode.SharpDevelop.Workbench.WalkthroughView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+             Background="{DynamicResource ToolWindowBackground}" Foreground="{DynamicResource Foreground}">
+  <UserControl.Resources>
+    <!-- A button that is only its content: the header of a step, and the link back to the list. -->
+    <Style x:Key="PlainButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="back" Background="Transparent" Padding="4">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="back" Property="Background" Value="{DynamicResource HoverBackground}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="back" Property="Background" Value="{DynamicResource HoverBackground}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- The circle of a step, with a check mark when the step is done. -->
+    <Style x:Key="DoneCircle" TargetType="CheckBox">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="18" Height="18" Background="Transparent">
+              <Ellipse x:Name="circle" Fill="Transparent" Stroke="{DynamicResource MutedForeground}" StrokeThickness="1.5" />
+              <Path x:Name="mark" Data="M5,9.5 L8,12.5 L13.5,6" Stroke="{DynamicResource SelectionForeground}" StrokeThickness="1.8" Visibility="Collapsed" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="circle" Property="Fill" Value="{DynamicResource Selection}" />
+                <Setter TargetName="circle" Property="Stroke" Value="{DynamicResource Selection}" />
+                <Setter TargetName="mark" Property="Visibility" Value="Visible" />
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="circle" Property="Stroke" Value="{DynamicResource Selection}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="circle" Property="Stroke" Value="{DynamicResource Foreground}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="StepTemplate">
+      <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="0,4">
+        <DockPanel>
+          <CheckBox DockPanel.Dock="Left" Style="{StaticResource DoneCircle}" IsChecked="{Binding IsDone}" ToolTip="{Binding MarkText}"
+                    AutomationProperties.Name="{Binding MarkText}" VerticalAlignment="Top" Margin="0,3,6,0" />
+          <StackPanel>
+            <Button Style="{StaticResource PlainButton}" Click="StepClick" AutomationProperties.Name="{Binding Title}">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </Button>
+            <StackPanel Margin="4,2,4,8" Visibility="{Binding BodyVisibility}">
+              <!-- A text box, so that the user can copy lines of code from it. -->
+              <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Padding="0" Margin="-2,0,0,0"
+                       Background="Transparent" Foreground="{DynamicResource Foreground}" AutomationProperties.Name="{Binding Title}" />
+              <Image Source="{Binding Picture}" Visibility="{Binding PictureVisibility}" AutomationProperties.Name="{Binding PictureDescription}"
+                     Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,8,0,0" />
+              <Button Style="{DynamicResource {x:Static core:GlobalStyles.ButtonStyleKey}}" Content="{Binding ActionText}" Command="{Binding ActionCommand}"
+                      Visibility="{Binding ActionVisibility}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid>
+    <DockPanel x:Name="listPage" Margin="10">
+      <CheckBox x:Name="showOnStartPage" DockPanel.Dock="Bottom" Content="{core:Localize Walkthrough.ShowOnStartPage}" Click="ShowOnStartPageClick" Margin="0,8,0,0" />
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="cards" />
+      </ScrollViewer>
+    </DockPanel>
+    <DockPanel x:Name="stepsPage" Margin="6,6,6,6" Visibility="Collapsed">
+      <Button x:Name="backButton" DockPanel.Dock="Top" Style="{StaticResource PlainButton}" HorizontalAlignment="Left" Click="BackClick">
+        <TextBlock Foreground="{DynamicResource Selection}"><Run Text="‹ " /><Run Text="{core:Localize Walkthrough.All}" /></TextBlock>
+      </Button>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,4,4,8">
+          <TextBlock x:Name="titleText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="descriptionText" TextWrapping="Wrap" Margin="0,4,0,8" />
+          <ProgressBar x:Name="progressBar" Height="4" BorderThickness="0" Foreground="{DynamicResource Selection}" Background="{DynamicResource Border}" />
+          <TextBlock x:Name="progressText" Foreground="{DynamicResource MutedForeground}" Margin="0,4,0,8" />
+          <ItemsControl x:Name="steps" ItemTemplate="{StaticResource StepTemplate}" Focusable="False" />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -9335,6 +9335,206 @@
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>顯示尚未匯入命名空間的項目</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>學習導覽</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>學習</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>所有導覽</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>已完成 {0}/{1} 個步驟</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>您已完成這份導覽。</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>隱藏</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>隱藏這個區段。可從「說明 &gt; 學習導覽」重新顯示。</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>在起始頁顯示</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>標示為已完成</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>標示為未完成</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>新增方案...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>開始偵錯</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>學習 C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>寫一個小程式，執行它，再一步步觀察它如何運作。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>建立主控台程式</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>選擇「Console App」，輸入名稱並建立方案。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>寫下最初的幾行程式碼</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>從「專案」面板開啟 Program.cs，將內容換成這幾行：
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>執行程式</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>按 F5。程式會在「終端機」面板詢問您的名字。按一下那裡，輸入名字並按 Enter。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>重複執行</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>在結尾加上一個迴圈，再按 F5：
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+把 3 改成別的數字，看看有什麼變化。然後將此步驟標示為已完成。</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>觀察程式的運作</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>按一下迴圈內那一行左側的邊界以設定中斷點，然後按 F5。程式會停在那裡。將滑鼠指向 i 或 name 可查看它的值，按 F5 繼續執行。</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>繼續學習</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Microsoft 的 C# 導覽會一步步說明這個語言。其中的範例可以直接在這個專案裡試。</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>開啟 C# 導覽</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>您的第一個 WPF 程式</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>設計一個視窗，讓按鈕做點事情，再為它偵錯。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>建立 WPF 專案</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>選擇一個 WPF 應用程式範本，輸入名稱並建立方案。「OpenAvalon WPF Application」可在 Windows、macOS 和 Linux 上執行。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>設計視窗</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>開啟 MainWindow.xaml。從「工具箱」面板將一個 Button 拖到視窗上，並在「屬性」面板中變更它的 Content。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>讓按鈕做點事情</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>在設計工具中按兩下按鈕，編輯器會開啟它的 Click 處理常式。在大括號之間寫下這一行：
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>執行程式</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>按 F5，然後在開啟的視窗中按一下您的按鈕。</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>停在中斷點</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>按一下 MessageBox.Show 那一行左側的邊界以設定中斷點。按 F5 並再次按一下按鈕：程式會停在這一行。F5 繼續執行，F10 執行到下一行。</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>您的第一個主控台程式</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>寫一個猜數字遊戲，玩一玩，再看看它的內部。</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>撰寫遊戲</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>從「專案」面板開啟 Program.cs，將內容換成這幾行：
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("1 到 10 之間的數字：");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "太小了" : guess &gt; secret ? "太大了" : "猜對了！");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>按 F5。程式會在「終端機」面板請您輸入一個數字。按一下那裡，輸入數字並按 Enter，直到猜對為止。</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>按一下 int.TryParse 那一行左側的邊界以設定中斷點，然後按 F5。程式會停在這一行。將滑鼠指向 secret，還沒猜就能知道答案。F5 繼續執行，F10 執行到下一行。</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>您的第一個 Windows Forms 程式</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>建立 Windows Forms 專案</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>選擇一個 Windows Forms 應用程式範本，輸入名稱並建立方案。「OpenAvalon Windows Forms App」可在 Windows、macOS 和 Linux 上執行。</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>開啟 Form1.cs。從「工具箱」面板將一個 Button 拖到表單上，並在「屬性」面板中變更它的 Text。</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>您的第一個網頁</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>寫一個小型 Web 伺服器，並在瀏覽器中開啟它的頁面。</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>建立 Web 專案</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>選擇「ASP.NET Core Empty」，輸入名稱並建立方案。</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>撰寫頁面</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>從「專案」面板開啟 Program.cs，將 app.MapGet 那一行換成這一行：
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>按 F5。Web 伺服器會啟動，您的頁面會在瀏覽器中開啟。</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>新增第二個位址</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>按 Shift+F5 停止程式，在 app.Run 上方加入這一行：
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+再按 F5，並在瀏覽器的位址結尾加上 /time。每次載入頁面，都會顯示新的時間。然後將此步驟標示為已完成。</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>登入</value>
   </data>

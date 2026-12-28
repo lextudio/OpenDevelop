@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Travailler avec GitHub",
+  "Walkthrough.GitHub.Description": "Ouvrez l'un de vos dépôts et renvoyez une modification.",
+  "Walkthrough.GitHub.SignIn.Title": "Se connecter",
+  "Walkthrough.GitHub.SignIn.Text": "Connectez-vous avec votre compte GitHub pour qu'OpenDevelop puisse lister et cloner vos dépôts.",
+  "Walkthrough.GitHub.Open.Title": "Ouvrir un dépôt",
+  "Walkthrough.GitHub.Open.Text": "Choisissez l'un de vos dépôts ou entrez owner/name. OpenDevelop le clone et ouvre sa solution.",
+  "Walkthrough.GitHub.Commit.Title": "Valider une modification",
+  "Walkthrough.GitHub.Commit.Text": "Modifiez un fichier et enregistrez-le. Dans le volet « Modifications Git », indexez-le, écrivez un message et choisissez « Commit ». Marquez ensuite cette étape comme terminée.",
+  "Walkthrough.GitHub.Push.Title": "Envoyer vers GitHub",
+  "Walkthrough.GitHub.Push.Text": "Choisissez « Push » dans la barre d'outils du volet « Modifications Git ». Si Git le demande, connectez-vous là aussi. Votre commit est alors sur GitHub. Marquez ensuite cette étape comme terminée."
+}

@@ -9367,6 +9367,206 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Afficher les éléments dont l'espace de noms n'est pas encore importé</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Visites guidées</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Apprendre</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Toutes les visites guidées</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0} étapes terminées sur {1}</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Vous avez terminé cette visite guidée.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Masquer</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Masquer cette section. « Aide &gt; Visites guidées » permet de la retrouver.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Afficher sur la page de démarrage</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Marquer comme terminée</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Marquer comme non terminée</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Nouvelle solution...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Démarrer le débogage</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>Apprendre C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Écrivez un petit programme, exécutez-le et observez-le pas à pas.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Créer un programme console</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Choisissez « Console App », entrez un nom et créez la solution.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Écrire vos premières lignes</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Ouvrez Program.cs depuis le volet « Projets » et remplacez son texte par ces lignes :
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Exécuter le programme</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Appuyez sur F5. Le programme demande votre nom dans le volet « Terminal ». Cliquez-y, tapez votre nom et appuyez sur Entrée.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Répéter une action</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Ajoutez une boucle à la fin et appuyez de nouveau sur F5 :
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Remplacez le 3 par un autre nombre et voyez ce qui se passe. Marquez ensuite cette étape comme terminée.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Observer le programme au travail</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Cliquez dans la marge à gauche de la ligne de la boucle pour placer un point d'arrêt, puis appuyez sur F5. Le programme s'arrête à cet endroit. Pointez sur i ou name pour voir sa valeur, et appuyez sur F5 pour continuer.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Continuer à apprendre</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>La visite guidée de C# par Microsoft explique le langage pas à pas. Vous pouvez essayer ses exemples dans ce projet.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>Ouvrir la visite guidée de C#</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Votre premier programme WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Concevez une fenêtre, faites agir un bouton et déboguez-le.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Créer un projet WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Choisissez une application WPF, entrez un nom et créez la solution. « OpenAvalon WPF Application » fonctionne sous Windows, macOS et Linux.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Concevoir la fenêtre</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Ouvrez MainWindow.xaml. Faites glisser un Button du volet « Boîte à outils » vers la fenêtre, puis modifiez son Content dans le volet « Propriétés ».</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Faire agir le bouton</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Double-cliquez sur le bouton dans le concepteur. L'éditeur ouvre son gestionnaire Click. Écrivez cette ligne entre les accolades :
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Exécuter le programme</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Appuyez sur F5, puis cliquez sur votre bouton dans la fenêtre qui s'ouvre.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>S'arrêter à un point d'arrêt</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Cliquez dans la marge à gauche de la ligne contenant MessageBox.Show pour placer un point d'arrêt. Appuyez sur F5 et cliquez de nouveau sur le bouton : le programme s'arrête à cette ligne. F5 continue, F10 passe à la ligne suivante.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Votre premier programme console</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Écrivez un jeu où il faut deviner un nombre, jouez-y et regardez à l'intérieur.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Écrire le jeu</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Ouvrez Program.cs depuis le volet « Projets » et remplacez son texte par ces lignes :
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Un nombre de 1 à 10 : ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Trop petit" : guess &gt; secret ? "Trop grand" : "Exact !");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Appuyez sur F5. Le programme demande un nombre dans le volet « Terminal ». Cliquez-y, tapez un nombre et appuyez sur Entrée, jusqu'à trouver le bon.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Cliquez dans la marge à gauche de la ligne contenant int.TryParse pour placer un point d'arrêt, puis appuyez sur F5. Le programme s'arrête à cette ligne. Pointez sur secret : vous connaissez le nombre avant de deviner. F5 continue, F10 passe à la ligne suivante.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Votre premier programme Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Créer un projet Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Choisissez une application Windows Forms, entrez un nom et créez la solution. « OpenAvalon Windows Forms App » fonctionne sous Windows, macOS et Linux.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Ouvrez Form1.cs. Faites glisser un Button du volet « Boîte à outils » vers le formulaire, puis modifiez son Text dans le volet « Propriétés ».</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Votre première page web</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Écrivez un petit serveur web et ouvrez sa page dans le navigateur.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Créer un projet web</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Choisissez « ASP.NET Core Empty », entrez un nom et créez la solution.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Écrire la page</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Ouvrez Program.cs depuis le volet « Projets ». Remplacez la ligne contenant app.MapGet par celle-ci :
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Appuyez sur F5. Le serveur web démarre et votre page s'ouvre dans le navigateur.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Ajouter une deuxième adresse</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Arrêtez le programme avec Maj+F5 et ajoutez cette ligne au-dessus de app.Run :
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Appuyez de nouveau sur F5 et ajoutez /time à l'adresse dans le navigateur. Chaque fois que vous chargez la page, elle affiche la nouvelle heure. Marquez ensuite cette étape comme terminée.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Se connecter</value>
   </data>

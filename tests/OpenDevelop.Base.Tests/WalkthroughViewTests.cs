@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using System.Xml.Linq;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using Condition = ICSharpCode.Core.Condition;
+using ICSharpCode.SharpDevelop.Extensibility;
+using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility.Build;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>The Walkthroughs pad, and the walkthroughs the IDE and its add-ins bring.</summary>
+public sealed class WalkthroughViewTests
+{
+	[Fact]
+	public void The_next_step_opens_when_the_condition_of_the_shown_one_was_true()
+		=> WpfTestChild.Run("-method", "*WalkthroughViewChildTests.The_next_step_opens_when_the_condition_of_the_shown_one_was_true");
+
+	/// <summary>The walkthroughs in the manifest the build makes of the IDE's own assembly.</summary>
+	internal static XElement ShellWalkthroughs()
+		=> AddInManifestGenerator.Generate(typeof(WalkthroughService).Assembly).Root!.Elements("Path").Single(p => (string?)p.Attribute("name") == WalkthroughService.Path);
+
+	internal static Dictionary<string, string> Texts(string file)
+	{
+		IEnumerable<KeyValuePair<string, string>> texts = file.EndsWith(".json", StringComparison.Ordinal)
+			? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file))!
+			: XDocument.Load(file).Root!.Elements("data").Select(d => KeyValuePair.Create((string)d.Attribute("name")!, (string)d.Element("value")!));
+		return texts.Where(text => text.Key.StartsWith("Walkthrough.", StringComparison.Ordinal)).ToDictionary();
+	}
+
+	internal static string Resources => Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources");
+
+	/// <summary>The texts of the IDE's walkthroughs are in its own resources, those of an add-in in the add-in.</summary>
+	[Theory]
+	[InlineData("data/resources/StringResources.resx", "src/Main/Base/Project/Extensibility/ShellWalkthroughs.cs", "src/Main/Base/Project/Workbench/Walkthroughs")]
+	[InlineData("src/AddIns/VersionControl/GitAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitAddIn/Src/GitWalkthrough.cs")]
+	[InlineData("src/AddIns/VersionControl/GitHubAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitHubAddIn/Src/GitHubWalkthrough.cs")]
+	public void Every_text_of_the_walkthroughs_is_there_in_every_language(string resources, params string[] sources)
+	{
+		string root = ProductCopyrightTests.RepositoryRoot(), neutral = Path.Combine(root, resources), folder = Path.GetDirectoryName(neutral)!;
+		Dictionary<string, string> english = Texts(neutral);
+		string[] used = sources.Select(source => Path.Combine(root, source)).SelectMany(source => Directory.Exists(source) ? Directory.GetFiles(source) : [source])
+			.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:\$\{res:|Localize )(Walkthrough\.[\w.]+)").Select(m => m.Groups[1].Value)).Distinct().Order().ToArray();
+		Assert.Equal(english.Keys.Order(), used);
+		string[] translations = neutral.EndsWith(".resx", StringComparison.Ordinal) ? Directory.GetFiles(folder, "StringResources.*.resx")
+			: Directory.GetFiles(folder, Path.GetFileName(neutral), SearchOption.AllDirectories).Where(file => file != neutral).ToArray();
+		Assert.Equal(21, translations.Length);
+		foreach (string file in translations) {
+			Dictionary<string, string> texts = Texts(file);
+			Assert.True(english.Keys.ToHashSet().SetEquals(texts.Keys), file + " lacks texts of the walkthroughs, or has some that nothing shows.");
+			foreach (var (key, text) in texts) {
+				Assert.False(string.IsNullOrWhiteSpace(text), file + ": " + key);
+				// The lines of code are the same in every language, but for the texts in quotation marks.
+				static string[] Code(string value) => value.Split('\n').Where(line => line.TrimEnd().EndsWith(';') || line.StartsWith("for ", StringComparison.Ordinal)).Select(line => Regex.Replace(line.Trim(), "\"[^\"]*\"", "\"\"")).ToArray();
+				Assert.Equal(Code(english[key]), Code(text));
+			}
+		}
+	}
+}
+
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class WalkthroughViewChildTests
+{
+	[UIFact]
+	public void The_next_step_opens_when_the_condition_of_the_shown_one_was_true()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by WalkthroughViewTests in a fresh process.");
+		SD.InitializeForUnitTests();
+		var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
+		var facts = new Facts();
+		foreach (string name in new[] { "SolutionOpen", "ExtensionClientContext", "ExtensionCommandState" })
+			Assert.True(tree.ConditionEvaluators.TryAdd(name, facts));
+		// The real walkthroughs with the texts of a language, for a look at them.
+		string culture = Environment.GetEnvironmentVariable("OD_TEST_LANGUAGE") is { Length: > 0 } language ? language + "." : "";
+		Dictionary<string, string> texts = WalkthroughViewTests.Texts(Path.Combine(WalkthroughViewTests.Resources, "StringResources." + culture + "resx"));
+		XElement path = WalkthroughViewTests.ShellWalkthroughs();
+		var container = (System.ComponentModel.Design.IServiceContainer)SD.GetRequiredService<System.ComponentModel.Design.IServiceContainer>();
+		var strings = new ResourceServiceImpl(AppContext.BaseDirectory, SD.PropertyService);
+		strings.RegisterNeutralStrings(new Strings(texts));
+		container.AddService(typeof(IResourceService), strings);
+		var manifest = new XElement("AddIn", new XAttribute("name", "Test"), new XElement("Manifest", new XElement("Identity", new XAttribute("name", "Test"), new XAttribute("version", "1.0"))), path);
+		AddIn addIn = AddIn.Load(tree, new StringReader(manifest.ToString()));
+		addIn.Enabled = true;
+		tree.InsertAddIn(addIn);
+		var service = new WalkthroughService(() => tree.GetTreeNode(WalkthroughService.Path).Codons, codon => tree.GetTreeNode(WalkthroughService.Path + "/" + codon.Id).Codons, new Properties());
+
+		var view = new WalkthroughView(service);
+		string theme = Environment.GetEnvironmentVariable("OD_TEST_THEME") is { Length: > 0 } wanted ? wanted : "Light";
+		view.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + theme + ".xaml", UriKind.Relative) });
+		// Without a window, so that nothing appears on the screen; Loaded needs a source.
+		var source = new NoWindow { RootVisual = view };
+		void Layout()
+		{
+			for (int pass = 0; pass < 5; pass++) {
+				view.Measure(new Size(330, 620));
+				view.Arrange(new Rect(0, 0, 330, 620));
+				view.UpdateLayout();
+				Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+			}
+		}
+		try {
+			Layout();
+			Assert.Null(view.ShownId);
+			Picture(view, "list");
+			WalkthroughItem learn = service.Walkthroughs[0];
+			view.Show(learn);
+			Layout();
+			Assert.Equal(learn.Id, view.ShownId);
+			Assert.Equal([learn.Steps[0].Text], Open(view, learn));
+			Picture(view, "steps");
+
+			facts.Values["Solution.ProjectCapabilities"] = "CSharp";
+			service.Refresh();
+			Layout();
+			Assert.True(learn.Steps[0].IsDone);
+			Assert.Equal([learn.Steps[1].Text], Open(view, learn));
+
+			// The circle is the user's own mark.
+			CheckBox[] circles = All<CheckBox>((DependencyObject)view.FindName("steps")).ToArray();
+			Assert.Equal(learn.Steps.Count, circles.Length);
+			Assert.Equal([true, false], circles.Take(2).Select(c => c.IsChecked == true));
+			facts.Values["Shell.ActiveEditorFileName"] = "Program.cs";
+			facts.Values["OpenDevelop.ActiveDocumentState"] = "dirty";
+			service.Refresh();
+			Layout();
+			// The lines to write stay in sight while the user writes them.
+			Assert.True(learn.Steps[1].IsDone);
+			Assert.Equal([learn.Steps[1].Text, learn.Steps[2].Text], Open(view, learn));
+			facts.Values.Clear();
+			circles[1].IsChecked = false;
+			Layout();
+			view.Show(learn);
+			Layout();
+			Assert.Equal([learn.Steps[1].Text], Open(view, learn));
+			circles = All<CheckBox>((DependencyObject)view.FindName("steps")).ToArray();
+			circles[1].IsChecked = true;
+			Layout();
+			Assert.True(learn.Steps[1].IsDone);
+			Assert.Equal([learn.Steps[2].Text], Open(view, learn));
+			Picture(view, "progress");
+
+			// Finished: no step is open.
+			foreach (WalkthroughStepItem step in learn.Steps)
+				step.IsDone = true;
+			Layout();
+			Assert.Empty(Open(view, learn));
+			view.ShowList();
+			Assert.Null(view.ShownId);
+		} finally {
+			source.RootVisual = null;
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	static string[] Open(WalkthroughView view, WalkthroughItem walkthrough)
+	{
+		string[] visible = All<TextBox>((DependencyObject)view.FindName("steps")).Select(t => t.Text).ToArray();
+		return walkthrough.Steps.Select(s => s.Text).Where(visible.Contains).ToArray();
+	}
+
+	static IEnumerable<T> All<T>(DependencyObject parent) where T : DependencyObject
+	{
+		for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
+			DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+			if (child is UIElement { Visibility: not Visibility.Visible })
+				continue;
+			if (child is T found)
+				yield return found;
+			foreach (T deeper in All<T>(child))
+				yield return deeper;
+		}
+	}
+
+	/// <summary>For a look at it: files in the folder named by OD_TEST_PICTURE.</summary>
+	static void Picture(FrameworkElement element, string name)
+	{
+		if (Environment.GetEnvironmentVariable("OD_TEST_PICTURE") is not { Length: > 0 } folder)
+			return;
+		var bitmap = new RenderTargetBitmap((int)element.ActualWidth * 2, (int)element.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
+		bitmap.Render(element);
+		var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(bitmap) } };
+		using var stream = File.Create(Path.Combine(folder, name + ".png"));
+		encoder.Save(stream);
+	}
+
+	sealed class NoWindow : PresentationSource
+	{
+		Visual? root;
+
+		public NoWindow() => AddSource();
+
+		public override Visual? RootVisual {
+			get => root;
+			set {
+				Visual? old = root;
+				root = value;
+				RootChanged(old, value);
+			}
+		}
+
+		public override bool IsDisposed => false;
+
+		protected override CompositionTarget? GetCompositionTargetCore() => null;
+	}
+
+	sealed class Strings(Dictionary<string, string> texts) : System.Resources.ResourceManager
+	{
+		public override string? GetString(string name) => texts.GetValueOrDefault(name);
+		public override string? GetString(string name, System.Globalization.CultureInfo? culture) => texts.GetValueOrDefault(name);
+	}
+
+	sealed class Facts : IConditionEvaluator
+	{
+		public readonly Dictionary<string, string> Values = [];
+
+		public bool IsValid(object parameter, Condition condition) => condition.Name == "ExtensionClientContext"
+			&& Regex.IsMatch(Values.GetValueOrDefault(condition.Properties["key"], ""), condition.Properties["pattern"]);
+	}
+}

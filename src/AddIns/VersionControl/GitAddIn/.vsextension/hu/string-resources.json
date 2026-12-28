@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Verziók kezelése Gittel",
+  "Walkthrough.Git.Description": "Nézze meg, mit módosított, készítsen belőle commitot, és találja meg újra az előzményekben.",
+  "Walkthrough.Git.Open.Title": "Tárház megnyitása",
+  "Walkthrough.Git.Open.Text": "Nyisson meg egy megoldást, amelynek mappája Git-tárház. Új megoldásnál előbb futtassa ezt a parancsot a „Terminál” panelen:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Fájl módosítása",
+  "Walkthrough.Git.Change.Text": "Módosítson néhány sort a szerkesztőben, és mentse a fájlt. A margó mutatja, mely sorok újak vagy módosultak.",
+  "Walkthrough.Git.Changes.Title": "A módosítások megtekintése",
+  "Walkthrough.Git.Changes.Text": "A „Git-módosítások” panel felsorolja a módosított fájlokat. Kattintson duplán egy fájlra, hogy összehasonlítsa a legutóbbi committal.",
+  "Walkthrough.Git.Changes.Button": "Git-módosítások megjelenítése",
+  "Walkthrough.Git.Commit.Title": "Commit készítése",
+  "Walkthrough.Git.Commit.Text": "A „Git-módosítások” panelen a plusz gombbal készítse elő az összetartozó fájlokat. Írja le röviden, mit végzett, és válassza a „Commit” gombot. Ezután jelölje késznek ezt a lépést.",
+  "Walkthrough.Git.History.Title": "Az előzmények megtekintése",
+  "Walkthrough.Git.History.Text": "A Git Workbench minden commitot és ágat megjelenít. Jelöljön ki egy commitot, hogy lássa, mit módosított.",
+  "Walkthrough.Git.History.Button": "A Git Workbench megnyitása",
+  "Walkthrough.Git.Branch.Title": "Munka egy ágon",
+  "Walkthrough.Git.Branch.Text": "Egy ágon a fő verzió érintése nélkül próbálhat ki valamit. A Git Workbenchben kattintson jobb gombbal a legújabb commitra, és hozzon létre egy ágat. Másik ághoz a nevére duplán kattintva térhet vissza. Ezután jelölje késznek ezt a lépést."
+}

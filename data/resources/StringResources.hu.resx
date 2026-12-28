@@ -9373,6 +9373,206 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>A még nem importált névterű elemek megjelenítése</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Útmutatók</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Tanulás</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Minden útmutató</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0}/{1} lépés kész</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Befejezte ezt az útmutatót.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Elrejtés</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Elrejti ezt a részt. A „Súgó &gt; Útmutatók” visszahozza.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Megjelenítés a kezdőlapon</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Megjelölés készként</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Megjelölés nem készként</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Új megoldás...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Hibakeresés indítása</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>C# tanulása</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Írjon egy kis programot, futtassa, és kövesse lépésről lépésre.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Konzolprogram létrehozása</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Válassza a „Console App” sablont, adjon meg egy nevet, és hozza létre a megoldást.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Az első sorok megírása</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Nyissa meg a Program.cs fájlt a „Projektek” panelről, és cserélje le a szövegét ezekre a sorokra:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>A program futtatása</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Nyomja le az F5 billentyűt. A program a „Terminál” panelen megkérdezi a nevét. Kattintson oda, írja be a nevét, és nyomja le az Entert.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Ismétlés</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Adjon a végére egy ciklust, és nyomja le újra az F5 billentyűt:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Írja át a 3-at más számra, és nézze meg, mi történik. Ezután jelölje késznek ezt a lépést.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>A program működésének követése</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Kattintson a margóra a ciklus sorától balra, hogy töréspontot állítson be, és nyomja le az F5 billentyűt. A program ott megáll. Mutasson az i vagy a name változóra az értékéhez, és folytassa az F5 billentyűvel.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>További tanulás</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>A Microsoft C#-bemutatója lépésről lépésre magyarázza el a nyelvet. A példákat ebben a projektben is kipróbálhatja.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>A C#-bemutató megnyitása</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Az első WPF-program</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Tervezzen egy ablakot, rendeljen műveletet egy gombhoz, és keressen benne hibákat.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>WPF-projekt létrehozása</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Válasszon egy WPF-alkalmazást, adjon meg egy nevet, és hozza létre a megoldást. Az „OpenAvalon WPF Application” Windows, macOS és Linux rendszeren is fut.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Az ablak megtervezése</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Nyissa meg a MainWindow.xaml fájlt. Húzzon egy Button elemet az „Eszközkészlet” panelről az ablakra, és módosítsa a Content értékét a „Tulajdonságok” panelen.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Művelet a gombhoz</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Kattintson duplán a gombra a tervezőben. A szerkesztő megnyitja a Click eseménykezelőjét. Írja ezt a sort a kapcsos zárójelek közé:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>A program futtatása</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Nyomja le az F5 billentyűt, és kattintson a gombra a megnyíló ablakban.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Megállás egy töréspontnál</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Kattintson a margóra a MessageBox.Show sorától balra, hogy töréspontot állítson be. Nyomja le az F5 billentyűt, és kattintson újra a gombra: a program ennél a sornál megáll. Az F5 folytatja, az F10 a következő sorra lép.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Az első konzolprogram</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Írjon egy számkitalálós játékot, játsszon vele, és nézzen bele.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>A játék megírása</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Nyissa meg a Program.cs fájlt a „Projektek” panelről, és cserélje le a szövegét ezekre a sorokra:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Egy szám 1 és 10 között: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Túl kicsi" : guess &gt; secret ? "Túl nagy" : "Helyes!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Nyomja le az F5 billentyűt. A program a „Terminál” panelen egy számot kér. Kattintson oda, írjon be egy számot, és nyomja le az Entert, amíg el nem találja.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Kattintson a margóra az int.TryParse sorától balra, hogy töréspontot állítson be, és nyomja le az F5 billentyűt. A program ennél a sornál megáll. Mutasson a secret változóra, és még a tippelés előtt megtudja a számot. Az F5 folytatja, az F10 a következő sorra lép.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Az első Windows Forms-program</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Windows Forms-projekt létrehozása</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Válasszon egy Windows Forms-alkalmazást, adjon meg egy nevet, és hozza létre a megoldást. Az „OpenAvalon Windows Forms App” Windows, macOS és Linux rendszeren is fut.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Nyissa meg a Form1.cs fájlt. Húzzon egy Button elemet az „Eszközkészlet” panelről az űrlapra, és módosítsa a Text értékét a „Tulajdonságok” panelen.</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Az első weblap</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Írjon egy kis webkiszolgálót, és nyissa meg az oldalát a böngészőben.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Webes projekt létrehozása</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Válassza az „ASP.NET Core Empty” sablont, adjon meg egy nevet, és hozza létre a megoldást.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Az oldal megírása</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Nyissa meg a Program.cs fájlt a „Projektek” panelről. Cserélje le az app.MapGet sorát erre:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Nyomja le az F5 billentyűt. A webkiszolgáló elindul, és az oldal megnyílik a böngészőben.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Második cím hozzáadása</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Állítsa le a programot a Shift+F5 billentyűkkel, és írja be ezt a sort az app.Run fölé:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Nyomja le újra az F5 billentyűt, és írja a böngészőben a cím végére: /time. Az oldal minden betöltéskor az új időt mutatja. Ezután jelölje késznek ezt a lépést.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Bejelentkezés</value>
   </data>

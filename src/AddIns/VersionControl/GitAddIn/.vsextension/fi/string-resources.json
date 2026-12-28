@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Säilytä versiot Gitillä",
+  "Walkthrough.Git.Description": "Katso, mitä olet muuttanut, tee siitä commit ja löydä se uudelleen historiasta.",
+  "Walkthrough.Git.Open.Title": "Avaa repository",
+  "Walkthrough.Git.Open.Text": "Avaa ratkaisu, jonka kansio on Git-repository. Jos ratkaisu on uusi, suorita ensin tämä komento Terminaali-paneelissa:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Muuta tiedostoa",
+  "Walkthrough.Git.Change.Text": "Muuta muutamaa riviä editorissa ja tallenna tiedosto. Marginaali näyttää, mitkä rivit ovat uusia tai muuttuneita.",
+  "Walkthrough.Git.Changes.Title": "Katso muutoksiasi",
+  "Walkthrough.Git.Changes.Text": "Git-muutokset-paneeli luettelee muuttamasi tiedostot. Kaksoisnapsauta tiedostoa verrataksesi sitä viimeisimpään committiin.",
+  "Walkthrough.Git.Changes.Button": "Näytä Git-muutokset",
+  "Walkthrough.Git.Commit.Title": "Tee commit",
+  "Walkthrough.Git.Commit.Text": "Lisää Git-muutokset-paneelissa yhteen kuuluvat tiedostot valmisteltuihin pluspainikkeella. Kirjoita lyhyesti, mitä teit, ja valitse \"Commit\". Merkitse sitten tämä vaihe tehdyksi.",
+  "Walkthrough.Git.History.Title": "Katso historiaa",
+  "Walkthrough.Git.History.Text": "Git Workbench näyttää kaikki commitit ja haarat. Valitse commit nähdäksesi, mitä se muutti.",
+  "Walkthrough.Git.History.Button": "Avaa Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Työskentele haarassa",
+  "Walkthrough.Git.Branch.Text": "Haarassa voit kokeilla jotakin koskematta pääversioon. Napsauta Git Workbenchissä uusinta committia hiiren kakkospainikkeella ja luo haara. Palaa toiseen haaraan kaksoisnapsauttamalla sen nimeä. Merkitse sitten tämä vaihe tehdyksi."
+}

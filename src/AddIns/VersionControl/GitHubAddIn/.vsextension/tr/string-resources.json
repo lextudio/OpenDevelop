@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "GitHub ile çalışın",
+  "Walkthrough.GitHub.Description": "Depolarınızdan birini açın ve bir değişikliği geri gönderin.",
+  "Walkthrough.GitHub.SignIn.Title": "Oturum açın",
+  "Walkthrough.GitHub.SignIn.Text": "OpenDevelop'un depolarınızı listeleyip klonlayabilmesi için GitHub hesabınızla oturum açın.",
+  "Walkthrough.GitHub.Open.Title": "Bir depo açın",
+  "Walkthrough.GitHub.Open.Text": "Depolarınızdan birini seçin veya owner/name girin. OpenDevelop depoyu klonlar ve çözümünü açar.",
+  "Walkthrough.GitHub.Commit.Title": "Bir değişikliği commit edin",
+  "Walkthrough.GitHub.Commit.Text": "Bir dosyayı değiştirip kaydedin. \"Git Değişiklikleri\" panelinde dosyayı hazırlayın, bir ileti yazın ve \"Commit\" düğmesini seçin. Ardından bu adımı tamamlandı olarak işaretleyin.",
+  "Walkthrough.GitHub.Push.Title": "GitHub'a gönderin",
+  "Walkthrough.GitHub.Push.Text": "\"Git Değişiklikleri\" panelinin araç çubuğunda \"Gönder\" düğmesini seçin. Git isterse orada da oturum açın. Commit'iniz artık GitHub'dadır. Ardından bu adımı tamamlandı olarak işaretleyin."
+}

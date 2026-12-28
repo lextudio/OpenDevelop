@@ -9373,6 +9373,206 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Näytä kohteet, joiden nimiavaruutta ei ole vielä tuotu</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Opastukset</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Opi</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Kaikki opastukset</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0}/{1} vaihetta tehty</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Olet suorittanut tämän opastuksen.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Piilota</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Piilota tämä osio. "Ohje &gt; Opastukset" tuo sen takaisin.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Näytä aloitussivulla</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Merkitse tehdyksi</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Merkitse tekemättömäksi</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Uusi ratkaisu...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Aloita virheenkorjaus</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>Opi C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Kirjoita pieni ohjelma, suorita se ja seuraa sitä vaihe vaiheelta.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Luo konsoliohjelma</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Valitse "Console App", anna nimi ja luo ratkaisu.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Kirjoita ensimmäiset rivit</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Avaa Program.cs Projektit-paneelista ja korvaa sen teksti näillä riveillä:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Suorita ohjelma</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Paina F5. Ohjelma kysyy nimeäsi Terminaali-paneelissa. Napsauta sitä, kirjoita nimesi ja paina Enter.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Toista jotakin</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Lisää loppuun silmukka ja paina uudelleen F5:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe tehdyksi.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Seuraa ohjelman toimintaa</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Aseta keskeytyskohta napsauttamalla marginaalia silmukan rivin vasemmalla puolella ja paina F5. Ohjelma pysähtyy siihen. Vie osoitin kohtaan i tai name nähdäksesi sen arvon ja jatka painamalla F5.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Jatka oppimista</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Microsoftin C#-esittely selittää kielen vaihe vaiheelta. Voit kokeilla sen esimerkkejä tässä projektissa.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>Avaa C#-esittely</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Ensimmäinen WPF-ohjelmasi</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Suunnittele ikkuna, pane painike tekemään jotakin ja etsi virheet.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Luo WPF-projekti</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Valitse WPF-sovellus, anna nimi ja luo ratkaisu. "OpenAvalon WPF Application" toimii Windowsissa, macOS:ssä ja Linuxissa.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Suunnittele ikkuna</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Avaa MainWindow.xaml. Vedä Button Työkalupakki-paneelista ikkunaan ja muuta sen Content-arvoa Ominaisuudet-paneelissa.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Pane painike tekemään jotakin</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Kaksoisnapsauta painiketta suunnittelunäkymässä. Editori avaa sen Click-käsittelijän. Kirjoita tämä rivi aaltosulkeiden väliin:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Suorita ohjelma</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Paina F5 ja napsauta painikettasi avautuvassa ikkunassa.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Pysähdy keskeytyskohtaan</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Aseta keskeytyskohta napsauttamalla marginaalia sen rivin vasemmalla puolella, jossa on MessageBox.Show. Paina F5 ja napsauta painiketta uudelleen: ohjelma pysähtyy tälle riville. F5 jatkaa, F10 siirtyy seuraavalle riville.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Ensimmäinen konsoliohjelmasi</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Kirjoita peli, jossa arvataan luku, pelaa sitä ja katso sen sisään.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Kirjoita peli</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Avaa Program.cs Projektit-paneelista ja korvaa sen teksti näillä riveillä:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Luku väliltä 1–10: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Liian pieni" : guess &gt; secret ? "Liian suuri" : "Oikein!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Paina F5. Ohjelma kysyy lukua Terminaali-paneelissa. Napsauta sitä, kirjoita luku ja paina Enter, kunnes luku on oikea.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Aseta keskeytyskohta napsauttamalla marginaalia sen rivin vasemmalla puolella, jossa on int.TryParse, ja paina F5. Ohjelma pysähtyy tälle riville. Vie osoitin kohtaan secret, niin tiedät luvun ennen arvaamista. F5 jatkaa, F10 siirtyy seuraavalle riville.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Ensimmäinen Windows Forms -ohjelmasi</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Luo Windows Forms -projekti</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Valitse Windows Forms -sovellus, anna nimi ja luo ratkaisu. "OpenAvalon Windows Forms App" toimii Windowsissa, macOS:ssä ja Linuxissa.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Avaa Form1.cs. Vedä Button Työkalupakki-paneelista lomakkeelle ja muuta sen Text-arvoa Ominaisuudet-paneelissa.</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Ensimmäinen verkkosivusi</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Kirjoita pieni verkkopalvelin ja avaa sen sivu selaimessa.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Luo verkkoprojekti</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Valitse "ASP.NET Core Empty", anna nimi ja luo ratkaisu.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Kirjoita sivu</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Avaa Program.cs Projektit-paneelista. Korvaa rivi, jossa on app.MapGet, tällä:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Paina F5. Verkkopalvelin käynnistyy, ja sivusi avautuu selaimessa.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Lisää toinen osoite</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Pysäytä ohjelma painamalla Vaihto+F5 ja lisää tämä rivi app.Run-rivin yläpuolelle:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Paina uudelleen F5 ja lisää selaimen osoitteen loppuun /time. Joka kerta kun lataat sivun, se näyttää uuden kellonajan. Merkitse sitten tämä vaihe tehdyksi.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Kirjaudu sisään</value>
   </data>

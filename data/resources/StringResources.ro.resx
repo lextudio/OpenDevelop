@@ -9377,6 +9377,206 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Afișează elementele al căror spațiu de nume nu este încă importat</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Ghiduri pas cu pas</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Învățați</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Toate ghidurile</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0} din {1} pași terminați</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Ați terminat acest ghid.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Ascunde</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Ascunde această secțiune. „Asistenţă &gt; Ghiduri pas cu pas” o readuce.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Afișează pe pagina de start</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Marchează ca terminat</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Marchează ca neterminat</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Soluție nouă...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Pornește depanarea</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>Învățați C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Scrieți un program mic, rulați-l și urmăriți-l pas cu pas.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Creați un program de consolă</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Alegeți „Console App”, introduceți un nume și creați soluția.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Scrieți primele linii</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Deschideți Program.cs din panoul „Proiecte” și înlocuiți textul cu aceste linii:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Rulați programul</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Apăsați F5. Programul vă cere numele în panoul „Terminal”. Faceți clic acolo, scrieți numele și apăsați Enter.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Repetați ceva</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Adăugați o buclă la sfârșit și apăsați din nou F5:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pas ca terminat.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Urmăriți programul la lucru</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Faceți clic pe marginea din stânga liniei din buclă pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește acolo. Indicați i sau name pentru a vedea valoarea și apăsați F5 pentru a continua.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Învățați mai departe</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Turul C# de la Microsoft explică limbajul pas cu pas. Puteți încerca exemplele în acest proiect.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>Deschide turul C#</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Primul dumneavoastră program WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Proiectați o fereastră, faceți un buton să acționeze și depanați programul.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Creați un proiect WPF</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Alegeți o aplicație WPF, introduceți un nume și creați soluția. „OpenAvalon WPF Application” rulează pe Windows, macOS și Linux.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Proiectați fereastra</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Deschideți MainWindow.xaml. Trageți un Button din panoul „Casetă de instrumente” pe fereastră și schimbați Content în panoul „Proprietăţi”.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>Faceți butonul să acționeze</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Faceți dublu clic pe buton în designer. Editorul deschide rutina Click. Scrieți această linie între acolade:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Rulați programul</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Apăsați F5 și faceți clic pe buton în fereastra care se deschide.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Opriți-vă la un punct de întrerupere</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Faceți clic pe marginea din stânga liniei cu MessageBox.Show pentru a pune un punct de întrerupere. Apăsați F5 și faceți din nou clic pe buton: programul se oprește la această linie. F5 continuă, F10 trece la linia următoare.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Primul dumneavoastră program de consolă</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Scrieți un joc în care se ghicește un număr, jucați-l și priviți în interiorul lui.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Scrieți jocul</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Deschideți Program.cs din panoul „Proiecte” și înlocuiți textul cu aceste linii:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Un număr de la 1 la 10: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Prea mic" : guess &gt; secret ? "Prea mare" : "Corect!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Apăsați F5. Programul cere un număr în panoul „Terminal”. Faceți clic acolo, scrieți un număr și apăsați Enter, până când este cel corect.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Faceți clic pe marginea din stânga liniei cu int.TryParse pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește la această linie. Indicați secret și veți ști numărul înainte de a ghici. F5 continuă, F10 trece la linia următoare.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Primul dumneavoastră program Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Creați un proiect Windows Forms</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Alegeți o aplicație Windows Forms, introduceți un nume și creați soluția. „OpenAvalon Windows Forms App” rulează pe Windows, macOS și Linux.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Deschideți Form1.cs. Trageți un Button din panoul „Casetă de instrumente” pe formular și schimbați Text în panoul „Proprietăţi”.</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Prima dumneavoastră pagină web</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Scrieți un mic server web și deschideți pagina lui în browser.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Creați un proiect web</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Alegeți „ASP.NET Core Empty”, introduceți un nume și creați soluția.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Scrieți pagina</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Deschideți Program.cs din panoul „Proiecte”. Înlocuiți linia cu app.MapGet cu aceasta:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Apăsați F5. Serverul web pornește, iar pagina se deschide în browser.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Adăugați o a doua adresă</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Opriți programul cu Shift+F5 și adăugați această linie deasupra app.Run:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Apăsați din nou F5 și adăugați /time la adresa din browser. De fiecare dată când încărcați pagina, ea arată noua oră. Apoi marcați acest pas ca terminat.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Conectare</value>
   </data>

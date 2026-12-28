@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Lavora con GitHub",
+  "Walkthrough.GitHub.Description": "Apri uno dei tuoi repository e rimanda indietro una modifica.",
+  "Walkthrough.GitHub.SignIn.Title": "Accedi",
+  "Walkthrough.GitHub.SignIn.Text": "Accedi con il tuo account GitHub, così OpenDevelop può elencare e clonare i tuoi repository.",
+  "Walkthrough.GitHub.Open.Title": "Apri un repository",
+  "Walkthrough.GitHub.Open.Text": "Scegli uno dei tuoi repository o inserisci owner/name. OpenDevelop lo clona e apre la sua soluzione.",
+  "Walkthrough.GitHub.Commit.Title": "Esegui il commit di una modifica",
+  "Walkthrough.GitHub.Commit.Text": "Modifica un file e salvalo. Nel riquadro \"Modifiche Git\", preparalo, scrivi un messaggio e scegli \"Commit\". Poi segna questo passaggio come completato.",
+  "Walkthrough.GitHub.Push.Title": "Invialo a GitHub",
+  "Walkthrough.GitHub.Push.Text": "Scegli \"Push\" nella barra degli strumenti del riquadro \"Modifiche Git\". Se Git lo chiede, accedi anche lì. Il tuo commit è ora su GitHub. Poi segna questo passaggio come completato."
+}

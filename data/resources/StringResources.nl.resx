@@ -9365,6 +9365,206 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Items weergeven waarvan de naamruimte nog niet is geïmporteerd</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Rondleidingen</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Leren</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Alle rondleidingen</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0} van {1} stappen voltooid</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>U hebt deze rondleiding voltooid.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Verbergen</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Dit onderdeel verbergen. "Help &gt; Rondleidingen" haalt het terug.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Op de startpagina weergeven</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Markeren als voltooid</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Markeren als niet voltooid</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Nieuwe oplossing...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Foutopsporing starten</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>C# leren</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Schrijf een klein programma, voer het uit en volg het stap voor stap.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Een consoleprogramma maken</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Kies "Console App", voer een naam in en maak de oplossing.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Uw eerste regels schrijven</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Open Program.cs vanuit het venster "Projecten" en vervang de tekst door deze regels:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Het programma uitvoeren</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Druk op F5. Het programma vraagt uw naam in het venster "Terminal". Klik daar, typ uw naam en druk op Enter.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Iets herhalen</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Voeg aan het eind een lus toe en druk opnieuw op F5:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Verander de 3 in een ander getal en kijk wat er gebeurt. Markeer deze stap daarna als voltooid.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Het programma aan het werk zien</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Klik in de marge links van de regel in de lus om een onderbrekingspunt in te stellen en druk op F5. Het programma stopt daar. Wijs i of name aan om de waarde te zien en druk op F5 om door te gaan.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Verder leren</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>De rondleiding door C# van Microsoft legt de taal stap voor stap uit. U kunt de voorbeelden in dit project proberen.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>De rondleiding door C# openen</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Uw eerste WPF-programma</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Ontwerp een venster, laat een knop iets doen en spoor fouten op.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Een WPF-project maken</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Kies een WPF-toepassing, voer een naam in en maak de oplossing. "OpenAvalon WPF Application" werkt op Windows, macOS en Linux.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Het venster ontwerpen</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Open MainWindow.xaml. Sleep een Button uit het venster "Werkset" naar uw venster en wijzig de Content in het venster "Eigenschappen".</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>De knop iets laten doen</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Dubbelklik in de ontwerper op de knop. De editor opent de Click-handler. Schrijf deze regel tussen de accolades:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Het programma uitvoeren</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Druk op F5 en klik op uw knop in het venster dat opent.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Stoppen bij een onderbrekingspunt</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Klik in de marge links van de regel met MessageBox.Show om een onderbrekingspunt in te stellen. Druk op F5 en klik opnieuw op de knop: het programma stopt op deze regel. F5 gaat door, F10 gaat naar de volgende regel.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Uw eerste consoleprogramma</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Schrijf een spel waarin u een getal raadt, speel het en kijk erin.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Het spel schrijven</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Open Program.cs vanuit het venster "Projecten" en vervang de tekst door deze regels:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Een getal van 1 tot 10: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "Te klein" : guess &gt; secret ? "Te groot" : "Goed!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Druk op F5. Het programma vraagt een getal in het venster "Terminal". Klik daar, typ een getal en druk op Enter, tot het klopt.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Klik in de marge links van de regel met int.TryParse om een onderbrekingspunt in te stellen en druk op F5. Het programma stopt op deze regel. Wijs secret aan en u kent het getal voordat u raadt. F5 gaat door, F10 gaat naar de volgende regel.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Uw eerste Windows Forms-programma</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Een Windows Forms-project maken</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Kies een Windows Forms-toepassing, voer een naam in en maak de oplossing. "OpenAvalon Windows Forms App" werkt op Windows, macOS en Linux.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Open Form1.cs. Sleep een Button uit het venster "Werkset" naar het formulier en wijzig de Text in het venster "Eigenschappen".</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Uw eerste webpagina</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Schrijf een kleine webserver en open de pagina in de browser.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Een webproject maken</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Kies "ASP.NET Core Empty", voer een naam in en maak de oplossing.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>De pagina schrijven</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Open Program.cs vanuit het venster "Projecten". Vervang de regel met app.MapGet door deze:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Druk op F5. De webserver start en uw pagina opent in de browser.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Een tweede adres toevoegen</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Stop het programma met Shift+F5 en voeg deze regel toe boven app.Run:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Druk opnieuw op F5 en zet /time achter het adres in de browser. Telkens als u de pagina laadt, toont die de nieuwe tijd. Markeer deze stap daarna als voltooid.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Aanmelden</value>
   </data>

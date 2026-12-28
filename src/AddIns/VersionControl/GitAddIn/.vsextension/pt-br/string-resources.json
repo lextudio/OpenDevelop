@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Guardar versões com o Git",
+  "Walkthrough.Git.Description": "Veja o que você alterou, faça o commit e encontre-o de novo no histórico.",
+  "Walkthrough.Git.Open.Title": "Abrir um repositório",
+  "Walkthrough.Git.Open.Text": "Abra uma solução cuja pasta seja um repositório Git. Para uma solução nova, execute antes este comando no painel \"Terminal\":\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Alterar um arquivo",
+  "Walkthrough.Git.Change.Text": "Altere algumas linhas no editor e salve o arquivo. A margem mostra quais linhas são novas ou foram alteradas.",
+  "Walkthrough.Git.Changes.Title": "Ver suas alterações",
+  "Walkthrough.Git.Changes.Text": "O painel \"Alterações do Git\" lista os arquivos alterados. Clique duas vezes em um deles para compará-lo com o último commit.",
+  "Walkthrough.Git.Changes.Button": "Mostrar alterações do Git",
+  "Walkthrough.Git.Commit.Title": "Fazer um commit",
+  "Walkthrough.Git.Commit.Text": "No painel \"Alterações do Git\", prepare com o botão de mais os arquivos que pertencem juntos. Escreva em poucas palavras o que você fez e escolha \"Commit\". Depois marque esta etapa como concluída.",
+  "Walkthrough.Git.History.Title": "Ver o histórico",
+  "Walkthrough.Git.History.Text": "O Git Workbench mostra todos os commits e branches. Selecione um commit para ver o que ele alterou.",
+  "Walkthrough.Git.History.Button": "Abrir o Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Trabalhar em um branch",
+  "Walkthrough.Git.Branch.Text": "Em um branch você pode experimentar sem mexer na versão principal. No Git Workbench, clique com o botão direito no commit mais recente e crie um branch. Para voltar a outro branch, clique duas vezes no nome dele. Depois marque esta etapa como concluída."
+}

@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Pracujte s GitHubem",
+  "Walkthrough.GitHub.Description": "Otevřete jeden ze svých repozitářů a pošlete změnu zpět.",
+  "Walkthrough.GitHub.SignIn.Title": "Přihlaste se",
+  "Walkthrough.GitHub.SignIn.Text": "Přihlaste se účtem GitHub, aby OpenDevelop mohl vypsat a naklonovat vaše repozitáře.",
+  "Walkthrough.GitHub.Open.Title": "Otevřete repozitář",
+  "Walkthrough.GitHub.Open.Text": "Vyberte jeden ze svých repozitářů nebo zadejte owner/name. OpenDevelop ho naklonuje a otevře jeho řešení.",
+  "Walkthrough.GitHub.Commit.Title": "Uložte změnu jako commit",
+  "Walkthrough.GitHub.Commit.Text": "Změňte soubor a uložte ho. V panelu „Změny Git“ ho připravte, napište zprávu a zvolte „Commit“. Potom tento krok označte jako hotový.",
+  "Walkthrough.GitHub.Push.Title": "Odešlete ji na GitHub",
+  "Walkthrough.GitHub.Push.Text": "Na panelu nástrojů „Změny Git“ zvolte „Push“. Pokud si to Git vyžádá, přihlaste se i tam. Váš commit je potom na GitHubu. Potom tento krok označte jako hotový."
+}

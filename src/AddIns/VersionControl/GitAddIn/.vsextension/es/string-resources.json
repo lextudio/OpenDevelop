@@ -1,0 +1,18 @@
+{
+  "Walkthrough.Git.Title": "Guardar versiones con Git",
+  "Walkthrough.Git.Description": "Vea lo que ha cambiado, confírmelo y encuéntrelo de nuevo en el historial.",
+  "Walkthrough.Git.Open.Title": "Abrir un repositorio",
+  "Walkthrough.Git.Open.Text": "Abra una solución cuya carpeta sea un repositorio Git. Para una solución nueva, ejecute antes este comando en el panel «Terminal»:\n\ngit init",
+  "Walkthrough.Git.Change.Title": "Cambiar un archivo",
+  "Walkthrough.Git.Change.Text": "Cambie algunas líneas en el editor y guarde el archivo. El margen muestra qué líneas son nuevas o han cambiado.",
+  "Walkthrough.Git.Changes.Title": "Ver los cambios",
+  "Walkthrough.Git.Changes.Text": "El panel «Cambios de Git» muestra los archivos que ha cambiado. Haga doble clic en uno para compararlo con el último commit.",
+  "Walkthrough.Git.Changes.Button": "Mostrar cambios de Git",
+  "Walkthrough.Git.Commit.Title": "Hacer un commit",
+  "Walkthrough.Git.Commit.Text": "En el panel «Cambios de Git», prepare con el botón más los archivos que van juntos. Escriba en pocas palabras lo que ha hecho y elija «Commit». Después marque este paso como hecho.",
+  "Walkthrough.Git.History.Title": "Ver el historial",
+  "Walkthrough.Git.History.Text": "Git Workbench muestra todos los commits y ramas. Seleccione un commit para ver qué cambió.",
+  "Walkthrough.Git.History.Button": "Abrir Git Workbench",
+  "Walkthrough.Git.Branch.Title": "Trabajar en una rama",
+  "Walkthrough.Git.Branch.Text": "En una rama puede probar algo sin tocar la versión principal. En Git Workbench, haga clic con el botón derecho en el commit más reciente y cree una rama. Para volver a otra rama, haga doble clic en su nombre. Después marque este paso como hecho."
+}

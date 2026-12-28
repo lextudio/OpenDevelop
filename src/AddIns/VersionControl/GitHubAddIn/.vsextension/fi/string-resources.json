@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Käytä GitHubia",
+  "Walkthrough.GitHub.Description": "Avaa jokin repositoryistasi ja lähetä muutos takaisin.",
+  "Walkthrough.GitHub.SignIn.Title": "Kirjaudu sisään",
+  "Walkthrough.GitHub.SignIn.Text": "Kirjaudu sisään GitHub-tililläsi, jotta OpenDevelop voi luetella ja kloonata repositorysi.",
+  "Walkthrough.GitHub.Open.Title": "Avaa repository",
+  "Walkthrough.GitHub.Open.Text": "Valitse jokin repositoryistasi tai kirjoita owner/name. OpenDevelop kloonaa sen ja avaa sen ratkaisun.",
+  "Walkthrough.GitHub.Commit.Title": "Tee muutoksesta commit",
+  "Walkthrough.GitHub.Commit.Text": "Muuta tiedostoa ja tallenna se. Lisää se Git-muutokset-paneelissa valmisteltuihin, kirjoita viesti ja valitse \"Commit\". Merkitse sitten tämä vaihe tehdyksi.",
+  "Walkthrough.GitHub.Push.Title": "Lähetä GitHubiin",
+  "Walkthrough.GitHub.Push.Text": "Valitse \"Push\" Git-muutokset-paneelin työkaluriviltä. Jos Git pyytää, kirjaudu sisään myös siinä. Committisi on sen jälkeen GitHubissa. Merkitse sitten tämä vaihe tehdyksi."
+}

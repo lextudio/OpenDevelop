@@ -1,0 +1,12 @@
+{
+  "Walkthrough.GitHub.Title": "Работайте с GitHub",
+  "Walkthrough.GitHub.Description": "Откройте один из своих репозиториев и отправьте изменение обратно.",
+  "Walkthrough.GitHub.SignIn.Title": "Войдите",
+  "Walkthrough.GitHub.SignIn.Text": "Войдите в учётную запись GitHub, чтобы OpenDevelop мог показать и клонировать ваши репозитории.",
+  "Walkthrough.GitHub.Open.Title": "Откройте репозиторий",
+  "Walkthrough.GitHub.Open.Text": "Выберите один из своих репозиториев или введите owner/name. OpenDevelop клонирует его и откроет решение.",
+  "Walkthrough.GitHub.Commit.Title": "Сделайте коммит с изменением",
+  "Walkthrough.GitHub.Commit.Text": "Измените файл и сохраните его. На панели «Изменения Git» добавьте его, напишите сообщение и выберите «Коммит». Затем отметьте этот шаг как выполненный.",
+  "Walkthrough.GitHub.Push.Title": "Отправьте на GitHub",
+  "Walkthrough.GitHub.Push.Text": "Выберите «Отправить» на панели инструментов «Изменения Git». Если Git попросит, войдите и там. После этого коммит находится на GitHub. Затем отметьте этот шаг как выполненный."
+}

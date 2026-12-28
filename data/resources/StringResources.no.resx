@@ -9364,6 +9364,206 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
     <value>Vis elementer der navneområdet ikke er importert ennå</value>
   </data>
+  <data name="Walkthrough.Title" xml:space="preserve">
+    <value>Gjennomganger</value>
+  </data>
+  <data name="Walkthrough.Learn" xml:space="preserve">
+    <value>Lær</value>
+  </data>
+  <data name="Walkthrough.All" xml:space="preserve">
+    <value>Alle gjennomganger</value>
+  </data>
+  <data name="Walkthrough.Progress" xml:space="preserve">
+    <value>{0} av {1} trinn fullført</value>
+  </data>
+  <data name="Walkthrough.Finished" xml:space="preserve">
+    <value>Du har fullført denne gjennomgangen.</value>
+  </data>
+  <data name="Walkthrough.Hide" xml:space="preserve">
+    <value>Skjul</value>
+  </data>
+  <data name="Walkthrough.Hide.ToolTip" xml:space="preserve">
+    <value>Skjul denne delen. "Hjelp &gt; Gjennomganger" henter den tilbake.</value>
+  </data>
+  <data name="Walkthrough.ShowOnStartPage" xml:space="preserve">
+    <value>Vis på startsiden</value>
+  </data>
+  <data name="Walkthrough.MarkDone" xml:space="preserve">
+    <value>Merk som fullført</value>
+  </data>
+  <data name="Walkthrough.MarkNotDone" xml:space="preserve">
+    <value>Merk som ikke fullført</value>
+  </data>
+  <data name="Walkthrough.NewSolution" xml:space="preserve">
+    <value>Ny løsning...</value>
+  </data>
+  <data name="Walkthrough.StartDebugging" xml:space="preserve">
+    <value>Start feilsøking</value>
+  </data>
+  <data name="Walkthrough.CSharp.Title" xml:space="preserve">
+    <value>Lær C#</value>
+  </data>
+  <data name="Walkthrough.CSharp.Description" xml:space="preserve">
+    <value>Skriv et lite program, kjør det og følg det trinn for trinn.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Title" xml:space="preserve">
+    <value>Opprett et konsollprogram</value>
+  </data>
+  <data name="Walkthrough.CSharp.Create.Text" xml:space="preserve">
+    <value>Velg "Console App", skriv inn et navn og opprett løsningen.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Title" xml:space="preserve">
+    <value>Skriv de første linjene</value>
+  </data>
+  <data name="Walkthrough.CSharp.Write.Text" xml:space="preserve">
+    <value>Åpne Program.cs fra panelet "Prosjekter" og erstatt teksten med disse linjene:
+
+Console.Write("Your name: ");
+string? name = Console.ReadLine();
+Console.WriteLine($"Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Title" xml:space="preserve">
+    <value>Kjør programmet</value>
+  </data>
+  <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
+    <value>Trykk på F5. Programmet spør etter navnet ditt i panelet "Terminal". Klikk der, skriv navnet ditt og trykk på Enter.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
+    <value>Gjenta noe</value>
+  </data>
+  <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
+    <value>Legg til en løkke på slutten og trykk på F5 igjen:
+
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: {name}");
+
+Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullført.</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Title" xml:space="preserve">
+    <value>Se programmet i arbeid</value>
+  </data>
+  <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
+    <value>Klikk i margen til venstre for linjen i løkken for å sette et bruddpunkt, og trykk på F5. Programmet stopper der. Pek på i eller name for å se verdien, og trykk på F5 for å fortsette.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
+    <value>Lær mer</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Text" xml:space="preserve">
+    <value>Microsofts omvisning i C# forklarer språket trinn for trinn. Du kan prøve eksemplene i dette prosjektet.</value>
+  </data>
+  <data name="Walkthrough.CSharp.More.Button" xml:space="preserve">
+    <value>Åpne omvisningen i C#</value>
+  </data>
+  <data name="Walkthrough.Wpf.Title" xml:space="preserve">
+    <value>Ditt første WPF-program</value>
+  </data>
+  <data name="Walkthrough.Wpf.Description" xml:space="preserve">
+    <value>Utform et vindu, la en knapp gjøre noe, og feilsøk det.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Title" xml:space="preserve">
+    <value>Opprett et WPF-prosjekt</value>
+  </data>
+  <data name="Walkthrough.Wpf.Create.Text" xml:space="preserve">
+    <value>Velg et WPF-program, skriv inn et navn og opprett løsningen. "OpenAvalon WPF Application" virker på Windows, macOS og Linux.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Title" xml:space="preserve">
+    <value>Utform vinduet</value>
+  </data>
+  <data name="Walkthrough.Wpf.Design.Text" xml:space="preserve">
+    <value>Åpne MainWindow.xaml. Dra en Button fra panelet "Verktøykasse" til vinduet, og endre dens Content i panelet "Egenskaper".</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Title" xml:space="preserve">
+    <value>La knappen gjøre noe</value>
+  </data>
+  <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
+    <value>Dobbeltklikk på knappen i designeren. Redigeringsprogrammet åpner Click-behandleren. Skriv denne linjen mellom klammeparentesene:
+
+MessageBox.Show("Hello!");</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
+    <value>Kjør programmet</value>
+  </data>
+  <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
+    <value>Trykk på F5, og klikk på knappen din i vinduet som åpnes.</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
+    <value>Stopp ved et bruddpunkt</value>
+  </data>
+  <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
+    <value>Klikk i margen til venstre for linjen med MessageBox.Show for å sette et bruddpunkt. Trykk på F5 og klikk på knappen igjen: programmet stopper på denne linjen. F5 fortsetter, F10 går til neste linje.</value>
+  </data>
+  <data name="Walkthrough.Console.Title" xml:space="preserve">
+    <value>Ditt første konsollprogram</value>
+  </data>
+  <data name="Walkthrough.Console.Description" xml:space="preserve">
+    <value>Skriv et spill der du gjetter et tall, spill det og se inn i det.</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Title" xml:space="preserve">
+    <value>Skriv spillet</value>
+  </data>
+  <data name="Walkthrough.Console.Write.Text" xml:space="preserve">
+    <value>Åpne Program.cs fra panelet "Prosjekter" og erstatt teksten med disse linjene:
+
+int secret = Random.Shared.Next(1, 11);
+int guess = 0;
+while (guess != secret)
+{
+    Console.Write("Et tall fra 1 til 10: ");
+    int.TryParse(Console.ReadLine(), out guess);
+    Console.WriteLine(guess &lt; secret ? "For lite" : guess &gt; secret ? "For stort" : "Riktig!");
+}</value>
+  </data>
+  <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
+    <value>Trykk på F5. Programmet spør etter et tall i panelet "Terminal". Klikk der, skriv et tall og trykk på Enter til det er riktig.</value>
+  </data>
+  <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
+    <value>Klikk i margen til venstre for linjen med int.TryParse for å sette et bruddpunkt, og trykk på F5. Programmet stopper på denne linjen. Pek på secret, så vet du tallet før du gjetter. F5 fortsetter, F10 går til neste linje.</value>
+  </data>
+  <data name="Walkthrough.Forms.Title" xml:space="preserve">
+    <value>Ditt første Windows Forms-program</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Title" xml:space="preserve">
+    <value>Opprett et Windows Forms-prosjekt</value>
+  </data>
+  <data name="Walkthrough.Forms.Create.Text" xml:space="preserve">
+    <value>Velg et Windows Forms-program, skriv inn et navn og opprett løsningen. "OpenAvalon Windows Forms App" virker på Windows, macOS og Linux.</value>
+  </data>
+  <data name="Walkthrough.Forms.Design.Text" xml:space="preserve">
+    <value>Åpne Form1.cs. Dra en Button fra panelet "Verktøykasse" til skjemaet, og endre dens Text i panelet "Egenskaper".</value>
+  </data>
+  <data name="Walkthrough.Web.Title" xml:space="preserve">
+    <value>Din første nettside</value>
+  </data>
+  <data name="Walkthrough.Web.Description" xml:space="preserve">
+    <value>Skriv en liten webserver og åpne siden dens i nettleseren.</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Title" xml:space="preserve">
+    <value>Opprett et webprosjekt</value>
+  </data>
+  <data name="Walkthrough.Web.Create.Text" xml:space="preserve">
+    <value>Velg "ASP.NET Core Empty", skriv inn et navn og opprett løsningen.</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Title" xml:space="preserve">
+    <value>Skriv siden</value>
+  </data>
+  <data name="Walkthrough.Web.Write.Text" xml:space="preserve">
+    <value>Åpne Program.cs fra panelet "Prosjekter". Erstatt linjen med app.MapGet med denne:
+
+app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
+  </data>
+  <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
+    <value>Trykk på F5. Webserveren starter, og siden din åpnes i nettleseren.</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
+    <value>Legg til en adresse til</value>
+  </data>
+  <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
+    <value>Stopp programmet med Shift+F5, og legg til denne linjen over app.Run:
+
+app.MapGet("/time", () =&gt; DateTime.Now.ToString());
+
+Trykk på F5 igjen, og legg til /time i adressen i nettleseren. Hver gang du laster siden, viser den det nye klokkeslettet. Merk deretter trinnet som fullført.</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Logg på</value>
   </data>
