@@ -40,7 +40,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Placements = [CommandPlacement.ToolBar("Debug").WithInsertPosition(insertBefore: "LaunchTarget").WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start") & ShellExtension.StartButtonsVisible,
 		};
 
@@ -55,6 +55,8 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				FolderWorkspace.Start(folderRoot, SD.Workbench.ActiveViewContent?.PrimaryFileName?.ToString(), withDebugger);
 				return;
 			}
+			if (StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, () => Run(context)))
+				return;
 			Build build = new BuildBeforeExecute();
 			build.BuildComplete += delegate {
 				if (build.LastBuildResults.ErrorCount == 0) {
@@ -138,7 +140,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "RunWithoutDebugger",
 			Icon = "Icons.16x16.Debug.StartWithoutDebugging",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug.Description}",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("StartWithoutDebugging"),
 			Shortcut = new CommandShortcut(ModifierKey.Control, "F5"),
 		};
@@ -166,7 +168,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "StartHotReload",
 			Icon = "Icons.16x16.HotReload",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.StartHotReload.Description}",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NoDebugSession & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$") & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NoDebugSession & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$") & ShellExtension.CanStart,
 		};
 
 		protected override void Run(IClientContext context)
@@ -219,7 +221,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
 		};

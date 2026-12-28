@@ -84,7 +84,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				// packaged/injected resources, so request Uno's supported design-time build path instead.
 				if (XamlFrameworkDetector.DetectProjectFile(project.FileName.ToString()).Kind == XamlFrameworkKind.Uno)
 					options.GlobalAdditionalProperties["DesignTimeBuild"] = "true";
-				var results = await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
+				var results = await BuildAsync(project, options).ConfigureAwait(true);
 				var after = CreateStamp(project, requireRuntimeGraph);
 				if (results.Result == BuildResultCode.Success && after.HasOutput)
 				{
@@ -98,6 +98,22 @@ namespace ICSharpCode.SharpDevelop.Project
 				return new DesignerBuildResult(true, false, DescribeBuildFailure(results));
 			}
 			finally { gate.Release(); }
+		}
+
+		static async Task<BuildResults> BuildAsync(IProject project, BuildOptions options)
+		{
+			// The build service refuses a second build; the one that runs is then the user's.
+			if (SD.BuildService.IsBuilding)
+				return await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
+			BuildResults results = null;
+			StartAfterDesignerBuild.Instance.BuildStarts();
+			try {
+				return results = await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
+			} finally {
+				var start = StartAfterDesignerBuild.Instance.BuildEnded(SD.ProjectService.CurrentSolution, results is null or { Result: BuildResultCode.Cancelled });
+				if (start != null)
+					SD.MainThread.InvokeAsyncAndForget(start);
+			}
 		}
 
 		/// <summary>The sentence a designer shows when its build fails: the result code, then the first errors

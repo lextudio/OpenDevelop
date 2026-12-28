@@ -77,6 +77,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the project is a portable class library.</summary>
 		public static ClientContextKey IsPortableLibrary => new("OpenDevelop.IsPortableLibrary");
 
+		/// <summary>Whether the build that runs is one a designer started for its page.</summary>
+		public static ClientContextKey IsDesignerBuilding => new("OpenDevelop.IsDesignerBuilding");
+
 		/// <summary>Whether the IDE runs on Windows.</summary>
 		public static ClientContextKey IsWindows => new("OpenDevelop.IsWindows");
 
@@ -126,6 +129,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return string.Join(";", (owner as IMenuOwnerActions)?.AvailableActions ?? []);
 			if (key == IsPortableLibrary.Name)
 				return Flag((owner as IProject ?? SD.ProjectService.CurrentProject)?.HasProjectType(ProjectTypeGuids.PortableLibrary) == true);
+			if (key == IsDesignerBuilding.Name)
+				return Flag(Project.StartAfterDesignerBuild.Instance.IsBuilding);
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
 			return null;
