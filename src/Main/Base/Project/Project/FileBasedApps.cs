@@ -199,6 +199,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				SessionKey = SessionKey(file),
 				Environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk),
 			};
+			// The run builds the file again, so the errors of its last build are out of date
+			if (Building == null)
+				TaskService.ClearExceptCommentTasks();
 			terminal.OpenTerminalAsync(request).FireAndForget();
 			Extensibility.WalkthroughService.OnActionDone(typeof(Commands.RunFileBasedApp));
 			return true;
