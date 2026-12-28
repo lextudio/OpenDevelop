@@ -53,6 +53,11 @@ public sealed class ThemeControlTemplateTests
 	public void TheMenuOfATextBoxFollowsTheTheme(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.TextBoxMenu_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void TheIosSigningWindowsFollowTheTheme(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.IosSigningWindows_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void ACheckedToggleButtonIsReadableInTheDarkTheme()
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToggleButton_Child", ("LIBREWPF_THEME", "Dark"));
@@ -325,6 +330,102 @@ public sealed class ThemeControlTemplateChildTests
 		static object Create(string name) => Activator.CreateInstance(typeof(TextBox).Assembly.GetType("System.Windows.Documents.TextEditorContextMenu+" + name)!, true)!;
 	}
 
+	/// <summary>Every page of the wizard and the dialog load and are drawn with the colours of the theme. For a look at them: a folder named by OD_TEST_PICTURES.</summary>
+	[UIFact]
+	public void IosSigningWindows_Child()
+	{
+		string theme = ChildTheme();
+		var dictionary = Load(theme);
+		string language = Environment.GetEnvironmentVariable("OD_TEST_LANGUAGE") is { Length: > 0 } culture ? "." + culture : "";
+		foreach (var text in XDocument.Load(Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", $"StringResources{language}.resx")).Root!.Elements("data"))
+			AddInTestSupport.KeyEchoingResourceService.Overrides[text.Attribute("name")!.Value] = text.Element("value")!.Value;
+		AddInTestSupport.InitializeServices();
+		var device = new Debugger.AddIn.Ios.IosDevice("00008132-0000000000000001", "iPad", "27.0", true);
+		var wizardWindow = Create(typeof(Debugger.AddIn.Ios.Signing.AddSigningTeamWindow));
+		var wizard = (Wizard)wizardWindow.Content;
+		foreach (WizardPage page in wizard.Items.Cast<WizardPage>().ToArray()) {
+			// The two pages that ask Apple or Xcode would do so when they are shown
+			if (page.Name is "checkPage" or "personalPage")
+				continue;
+			wizard.CurrentPage = page;
+			Lay(wizard, new Size(600, 440));
+			Assert.Equal(dictionary[SystemColors.ControlBrushKey].ToString(), page.Background.ToString());
+			Assert.Equal(dictionary[SystemColors.WindowBrushKey].ToString(), page.HeaderBackground.ToString());
+			Assert.Equal(page.Name != "kindPage", WizardCommands.PreviousPage.CanExecute(null, wizard));
+			Picture(wizard, theme + "-" + page.Name);
+		}
+		var macWizard = (Wizard)Create(typeof(Debugger.AddIn.Ios.Signing.MacNotarizationWindow)).Content;
+		// The last page would sign an application when it is shown
+		foreach (WizardPage page in macWizard.Items.Cast<WizardPage>().Where(page => page.Name != "runPage").ToArray()) {
+			macWizard.CurrentPage = page;
+			Lay(macWizard, new Size(620, 500));
+			Assert.False(WizardCommands.NextPage.CanExecute(null, macWizard));
+			Picture(macWizard, theme + "-mac-" + page.Name);
+		}
+		var publishWizard = (Wizard)Create(typeof(ICSharpCode.Publishing.PublishWindow), null!, new ICSharpCode.SharpDevelop.Project.Publishing.PublishFormat[] { new SampleFormat("macOS", null), new SampleFormat("Windows", "Only on Windows.") }).Content;
+		foreach (WizardPage page in publishWizard.Items.Cast<WizardPage>().ToArray()) {
+			publishWizard.CurrentPage = page;
+			Lay(publishWizard, new Size(620, 520));
+			Picture(publishWizard, theme + "-publish-" + page.Name);
+		}
+		foreach (bool isAndroid in new[] { true, false }) {
+			var keyDialog = (FrameworkElement)Create(typeof(ICSharpCode.Publishing.Signing.SigningKeyWindow), isAndroid).Content;
+			Lay(keyDialog, new Size(504, isAndroid ? 500 : 200));
+			Picture(keyDialog, theme + "-key-" + (isAndroid ? "android" : "windows"));
+		}
+		var dialog = (FrameworkElement)Create(typeof(Debugger.AddIn.Ios.Signing.SignForDeviceWindow), "MyApp", "com.companyname.MyApp", device).Content;
+		Lay(dialog, new Size(520, 360));
+		Picture(dialog, theme + "-dialog");
+		var options = (FrameworkElement)XamlReader.Parse((string)typeof(Debugger.AddIn.Options.IosSigningOptionsPage).GetField("Xaml", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetRawConstantValue()!);
+		options.Resources.MergedDictionaries.Add(dictionary);
+		var team = new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false, "KEY0000001", "issuer");
+		var model = (Debugger.AddIn.Options.IosSigningOptionsModel)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningOptionsModel), true)!;
+		foreach (var row in new[] { team, new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000002", "A Person", true) })
+			model.Teams.Add((Debugger.AddIn.Options.IosSigningTeamRow)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningTeamRow), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { row, row == team, row == team ? "com.example" : "me.person", null! }, null)!);
+		model.Profiles.Add(new Debugger.AddIn.Options.IosSigningProfileRow("com.example.app", "Example"));
+		options.DataContext = model;
+		Lay(options, new Size(560, 480));
+		Picture(options, theme + "-options");
+		var prefix = (TextBox)options.FindName("IosSigningPrefix");
+		Assert.Equal("com.example", prefix.Text);
+		// As the radio buttons do it: the old one goes off, the new one on
+		model.Teams[0].IsDefault = false;
+		model.Teams[1].IsDefault = true;
+		Assert.Equal("me.person", prefix.Text);
+		model.Teams[1].IsDefault = false;
+		model.Teams[0].IsDefault = true;
+		Assert.Equal("com.example", prefix.Text);
+
+		Window Create(Type type, params object[] arguments)
+		{
+			var window = (Window)Activator.CreateInstance(type, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, arguments, null)!;
+			window.Resources.MergedDictionaries.Add(dictionary);
+			return window;
+		}
+
+		static void Lay(FrameworkElement element, Size size)
+		{
+			element.Measure(size);
+			element.Arrange(new Rect(size));
+			element.UpdateLayout();
+		}
+
+		static void Picture(FrameworkElement element, string name)
+		{
+			if (Environment.GetEnvironmentVariable("OD_TEST_PICTURES") is not { Length: > 0 } folder)
+				return;
+			var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)element.ActualWidth * 2, (int)element.ActualHeight * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+			var background = new System.Windows.Media.DrawingVisual();
+			using (var context = background.RenderOpen())
+				context.DrawRectangle((System.Windows.Media.Brush)element.FindResource(SystemColors.WindowBrushKey), null, new Rect(element.RenderSize));
+			bitmap.Render(background);
+			bitmap.Render(element);
+			var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder { Frames = { System.Windows.Media.Imaging.BitmapFrame.Create(bitmap) } };
+			using var stream = File.Create(Path.Combine(folder, name + ".png"));
+			encoder.Save(stream);
+		}
+	}
+
 	static string ChildTheme()
 	{
 		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
@@ -347,5 +448,24 @@ public sealed class ThemeControlTemplateChildTests
 	{
 		Assert.True(themeDictionary.Contains(target), $"The theme has no implicit style for {target.Name}.");
 		return Assert.IsType<Style>(themeDictionary[target]);
+	}
+
+	/// <summary>A format with every kind of field.</summary>
+	sealed class SampleFormat(string title, string? problem) : ICSharpCode.SharpDevelop.Project.Publishing.PublishFormat
+	{
+		public override string Id => title;
+		public override string Title => title;
+		public override string? Problem => problem;
+		public override bool CanCustomize => true;
+		public override IReadOnlyList<ICSharpCode.SharpDevelop.Project.Publishing.PublishField> CreateFields() => new ICSharpCode.SharpDevelop.Project.Publishing.PublishField[] {
+			new("Name", "${res:Publishing.Field.Title}") { Property = "ApplicationTitle", Value = "My App" },
+			new("Id", "${res:Publishing.Field.Id}") { Property = "ApplicationId", Value = "App", Check = _ => "${res:Publishing.Error.BadId}" },
+			new("Zip", "${res:Debugger.MacSigning.Result.Zip}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.Flag),
+			ICSharpCode.SharpDevelop.Project.Publishing.PublishFields.CreateRuntime("linux"),
+			new("Key", "${res:Publishing.Android.KeyStore}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.File) { Hint = "${res:Publishing.Android.KeyStoreHint}" },
+			new("Password", "${res:Publishing.Android.StorePassword}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.Secret),
+			new("Hidden", "Hidden") { IsUsed = _ => false, Check = _ => "Hidden" },
+		};
+		public override Task<IReadOnlyList<string>> PublishAsync(ICSharpCode.SharpDevelop.Project.Publishing.PublishRun run, CancellationToken cancellationToken) => throw new NotSupportedException();
 	}
 }

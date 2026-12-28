@@ -38,16 +38,26 @@ namespace Debugger.AddIn.Ios
 		public string Token { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 		public int HostPort { get; private set; }
 
-		/// <summary>An MSBuild import that puts the agent into the app bundle, where the iOS SDK signs it with the app.</summary>
-		public static string WriteBuildInjection(string directory, string agent, string existingTargets)
+		/// <summary>An MSBuild import that puts the agent into the app bundle, where the iOS SDK signs it with the app, and says how to sign.</summary>
+		/// <param name="agent">Null to build without the agent.</param>
+		public static string WriteBuildInjection(string directory, string agent, string existingTargets, Signing.IosBuildSigning signing = null)
 		{
-			if (!File.Exists(agent))
+			if (agent != null && !File.Exists(agent))
 				throw new FileNotFoundException("This build of OpenDevelop has no debugger agent for iOS devices. The app can still be started without debugging.", agent);
 			Directory.CreateDirectory(directory);
 			string targets = Path.Combine(directory, "ios-debug.targets");
+			string manifest = null;
+			if (signing?.ApplicationId != null) {
+				// The id in an Info.plist wins over the ApplicationId property; a partial manifest wins over both
+				manifest = Path.Combine(directory, "signing.plist");
+				new XDocument(new XElement("plist", new XAttribute("version", "1.0"), new XElement("dict",
+					new XElement("key", "CFBundleIdentifier"), new XElement("string", signing.ApplicationId)))).Save(manifest);
+			}
 			new XDocument(new XElement("Project",
 				string.IsNullOrWhiteSpace(existingTargets) || !File.Exists(existingTargets) ? null : new XElement("Import", new XAttribute("Project", existingTargets)),
-				new XElement("ItemGroup", new XElement("ResolvedFileToPublish", new XAttribute("Include", agent), new XAttribute("RelativePath", AgentFileName),
+				signing?.ProfileUuid == null ? null : new XElement("PropertyGroup", new XElement("CodesignProvision", signing.ProfileUuid)),
+				manifest == null ? null : new XElement("ItemGroup", new XElement("PartialAppManifest", new XAttribute("Include", manifest), new XAttribute("Overwrite", "true"))),
+				agent == null ? null : new XElement("ItemGroup", new XElement("ResolvedFileToPublish", new XAttribute("Include", agent), new XAttribute("RelativePath", AgentFileName),
 					new XAttribute("PublishFolderType", "DynamicLibrary"), new XAttribute("CopyToPublishDirectory", "Always"))))).Save(targets);
 			return targets;
 		}

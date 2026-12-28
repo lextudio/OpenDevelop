@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Debugger.AddIn.Ios.Signing;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -97,10 +98,11 @@ namespace Debugger.AddIn.Ios
 
 			var projectDirectory = Project.Directory.ToString();
 			var chosen = Project.Preferences.Get(SimulatorPreferenceKey, string.Empty);
-			if (IosDevice.IsDeviceUdid(chosen)) {
-				await StartOnDeviceAsync(chosen, targetFramework, configuration, assemblyName, withDebugging, cancellationToken).ConfigureAwait(false);
+			if (IosDevice.IsDeviceUdid(chosen)
+				&& !await StartOnDeviceAsync(chosen, targetFramework, configuration, assemblyName, withDebugging, cancellationToken).ConfigureAwait(false))
+				chosen = string.Empty;
+			if (IosDevice.IsDeviceUdid(chosen))
 				return;
-			}
 			var builtBundle = IosSimulatorDebugSupport.FindAppBundle(projectDirectory, configuration, targetFramework, assemblyName);
 			if (successfulBuilds.TryGetValue(Project.FileName.ToString(), out var build)
 				&& IosSimulatorDebugSupport.IsFreshBuild(builtBundle, build.Started, build.Finished, DateTime.UtcNow, RecentBuild)) {
@@ -146,21 +148,29 @@ namespace Debugger.AddIn.Ios
 			});
 		}
 
-		/// <summary>Never falls back to a simulator: the user chose a device, which may only have to be plugged in.</summary>
-		async Task StartOnDeviceAsync(string udid, string targetFramework, string configuration, string assemblyName, bool withDebugging, CancellationToken cancellationToken)
+		/// <summary>Never falls back to a simulator by itself: the user chose a device, which may only have to be plugged in.</summary>
+		/// <returns>False when the user wants a simulator this time, because the app cannot be signed for the device yet.</returns>
+		async Task<bool> StartOnDeviceAsync(string udid, string targetFramework, string configuration, string assemblyName, bool withDebugging, CancellationToken cancellationToken)
 		{
 			var device = (await IosDevices.RefreshAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(d => string.Equals(d.Udid, udid, StringComparison.OrdinalIgnoreCase));
 			if (device is not { IsConnected: true })
 				throw new InvalidOperationException((device?.Name ?? "The chosen iOS device") + " is not connected. Connect it with a USB cable or to the same Wi-Fi network and unlock it, or choose another one in the Debug menu.");
+			var signing = await IosSigning.PrepareAsync(Project, device, BaseDebuggerService.PrintDebugMessage, cancellationToken).ConfigureAwait(false);
+			if (signing == null) {
+				BaseDebuggerService.PrintDebugMessage("> Cancelled: " + Project.Name + " is not signed for " + device.Name + ".\n");
+				return true;
+			}
+			if (signing.UsesSimulator)
+				return false;
 			string temporary = Path.Combine(Path.GetTempPath(), "opendevelop-ios-" + Guid.NewGuid().ToString("N"));
 			try {
 				string injection = null;
-				if (withDebugging) {
-					string agent = Path.Combine(Path.GetDirectoryName(typeof(IosSimulatorProjectBehavior).Assembly.Location), "ios", IosDeviceDebugSession.AgentFileName);
+				if (withDebugging || signing.ProfileUuid != null) {
+					string agent = withDebugging ? Path.Combine(Path.GetDirectoryName(typeof(IosSimulatorProjectBehavior).Assembly.Location), "ios", IosDeviceDebugSession.AgentFileName) : null;
 					string existing = (Project as MSBuildBasedProject)?.GetEvaluatedProperty("CustomAfterMicrosoftCommonTargets");
 					if (!string.IsNullOrWhiteSpace(existing))
 						existing = Path.GetFullPath(existing, Project.Directory.ToString());
-					injection = IosDeviceDebugSession.WriteBuildInjection(temporary, agent, existing);
+					injection = IosDeviceDebugSession.WriteBuildInjection(temporary, agent, existing, signing);
 				}
 				BaseDebuggerService.PrintDebugMessage("> Building " + Project.Name + " (" + targetFramework + ", " + IosDeviceDebugSession.RuntimeIdentifier + ")...\n");
 				await BuildAsync(targetFramework, IosDeviceDebugSession.RuntimeIdentifier, configuration, injection, cancellationToken).ConfigureAwait(false);
@@ -175,13 +185,14 @@ namespace Debugger.AddIn.Ios
 			if (!withDebugging) {
 				await IosDeviceDebugSession.RunAsync(udid, appBundle, bundleId, cancellationToken).ConfigureAwait(false);
 				BaseDebuggerService.PrintDebugMessage("> Started " + bundleId + ".\n");
-				return;
+				return true;
 			}
 			var session = await IosDeviceDebugSession.StartAsync(udid, appBundle, bundleId, line => BaseDebuggerService.PrintDebugMessage(line + "\n"), cancellationToken).ConfigureAwait(false);
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session, () => Start(true)))
 					Task.Run(async () => await session.DisposeAsync().ConfigureAwait(false)).FireAndForget();
 			});
+			return true;
 		}
 
 		async Task<Device> SelectSimulatorAsync(CancellationToken cancellationToken)
