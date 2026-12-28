@@ -1464,9 +1464,9 @@ all" as the actual open question, independent of any particular RPC or client co
 
 ## Smart-tag glyph: real icon + Ctrl+. keyboard shortcut (2026-09-05, later same day)
 
-Superseded on 2026-12-28: the glyph is drawn in `SmartTagGlyph.cs`, after the icons that Windows Forms does have for it
-(`Behavior/Close_left.ico` and `Open_left.ico`): a small white box whose arrow points right, and left while the box is open.
-The Image Library's "SmartTag" is a price tag with a mouse pointer; it is removed.
+Superseded on 2026-12-28: the glyph is drawn in `SmartTagGlyph.cs`: the plain tag of the Visual Studio 2026 icons
+(`Resources/VS2026/SmartTag`) on a small white box, tinted while the task box is open. Its colors are fixed, because the form
+beside it does not follow the theme. The Image Library's older "SmartTag" has a mouse pointer; it is removed.
 
 Two follow-ups from the Add Tab/Remove Tab work above, both prompted by user feedback:
 

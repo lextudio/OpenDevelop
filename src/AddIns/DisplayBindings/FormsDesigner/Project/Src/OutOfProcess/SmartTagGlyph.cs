@@ -8,34 +8,37 @@ using System.Windows.Shapes;
 
 namespace ICSharpCode.FormsDesigner.OutOfProcess
 {
-	/// <summary>Opens the tasks of a component: a small box with an arrow, as Windows Forms draws it, in a larger area for the mouse.
-	/// Its colors do not follow the theme, as those of the form beside it do not.</summary>
+	/// <summary>Opens the tasks of a component: the tag of the Visual Studio 2026 icons (VS2026/SmartTag) on a white box. The box is tinted under
+	/// the mouse and while the tasks are open. The colors do not follow the theme, as those of the form beside it do not.</summary>
 	sealed class SmartTagGlyph : Border
 	{
-		static readonly Brush Line = Frozen(0x71, 0x6F, 0x65), Arrow = Frozen(0x42, 0x42, 0x42), Hover = Frozen(0xC9, 0xDE, 0xF5);
-		static readonly Geometry Closed = Geometry.Parse("M 3 1 L 6.5 4.5 L 3 8 Z"), Open = Geometry.Parse("M 6 1 L 2.5 4.5 L 6 8 Z");
+		static readonly Brush Line = Frozen(0x71, 0x6F, 0x65), Tag = Frozen(0x20, 0x20, 0x20), Hover = Frozen(0xC9, 0xDE, 0xF5);
+		static readonly Geometry TagShape = Geometry.Parse("M11 6C10.4477 6 10 5.55228 10 5C10 4.44772 10.4477 4 11 4C11.5523 4 12 4.44772 12 5C12 5.55228 11.5523 6 11 6ZM2.58722 10.1357C1.80426 9.3566 1.80426 8.0934 2.58722 7.31428L7.32688 2.59785C7.70082 2.22574 8.20735 2.01572 8.73617 2.01353L11.9867 2.00002C13.1029 1.99538 14.008 2.89877 13.9999 4.00947L13.9755 7.3725C13.9717 7.89662 13.7608 8.3982 13.3884 8.76882L8.71865 13.4157C7.93569 14.1948 6.66627 14.1948 5.88331 13.4157L2.58722 10.1357ZM3.29605 8.01964C2.90458 8.4092 2.90458 9.0408 3.29606 9.43036L6.59214 12.7103C6.98362 13.0999 7.61834 13.0999 8.00982 12.7103L12.6795 8.06346C12.8658 7.87815 12.9712 7.62736 12.9731 7.3653L12.9975 4.00227C13.0016 3.44692 12.549 2.99522 11.9909 2.99754L8.74036 3.01105C8.47595 3.01215 8.22268 3.11716 8.03571 3.30321L3.29605 8.01964Z");
 
-		readonly Path arrow = new() { Fill = Arrow, Data = Closed };
+		bool isOpen;
 
 		public SmartTagGlyph()
 		{
 			Width = Height = 16;
-			Background = Brushes.Transparent;
+			BorderBrush = Line;
+			BorderThickness = new Thickness(1);
 			Cursor = Cursors.Hand;
 			SnapsToDevicePixels = true;
-			var box = new Border {
-				Width = 11, Height = 11, Background = Brushes.White, BorderBrush = Line, BorderThickness = new Thickness(1),
-				// On whole pixels, which the middle is not.
-				Margin = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = arrow
-			};
-			Child = box;
-			MouseEnter += (_, _) => box.Background = Hover;
-			MouseLeave += (_, _) => box.Background = Brushes.White;
+			// The drawing has the size of the whole box, and the content begins inside the line.
+			Child = new Canvas { Children = { new Path { Fill = Tag, Data = TagShape, Margin = new Thickness(-1, -1, 0, 0) } } };
+			MouseEnter += (_, _) => Tint();
+			MouseLeave += (_, _) => Tint();
+			Tint();
 		}
 
 		public bool IsOpen {
-			set => arrow.Data = value ? Open : Closed;
+			set {
+				isOpen = value;
+				Tint();
+			}
 		}
+
+		void Tint() => Background = isOpen || IsMouseOver ? Hover : Brushes.White;
 
 		static Brush Frozen(byte red, byte green, byte blue)
 		{
