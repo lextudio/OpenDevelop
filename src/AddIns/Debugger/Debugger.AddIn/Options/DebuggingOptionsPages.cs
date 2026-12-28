@@ -26,14 +26,14 @@ namespace Debugger.AddIn.Options
 						new ArraySettingItemProperty.String("expression", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression}", ""),
 						new ArraySettingItemProperty.String("modules", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules}", ""),
 					}) {
-						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}. Write the full type name, such as System.IO.IOException; * and ? are wildcards. System.Exception stands for every exception, and a cleared entry never pauses. Modules limits an entry to exceptions thrown there, such as MyApp.* or !System.*.",
+						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}. ${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterHelp}",
 						InitialFocusProperty = "expression",
 						EnabledWhen = SettingRule.Equal("pauseOnHandledExceptions", true),
 					}.BoundTo(ReadFilter, WriteFilter),
 				}),
-				new ExternalSetting.Category("hotReload", "Hot Reload", new ExternalSetting[] {
-					InProcessSettings.Boolean("enableHotReload", "Enable Hot Reload", () => Options.EnableHotReload, value => Options.EnableHotReload = value),
-					InProcessSettings.Boolean("hotReloadOnFileSave", "Apply Hot Reload changes when a file is saved", () => Options.HotReloadOnFileSave, value => Options.HotReloadOnFileSave = value),
+				new ExternalSetting.Category("hotReload", "${res:Dialog.Options.IDEOptions.Debugging.HotReload}", new ExternalSetting[] {
+					InProcessSettings.Boolean("enableHotReload", "${res:Dialog.Options.IDEOptions.Debugging.EnableHotReload}", () => Options.EnableHotReload, value => Options.EnableHotReload = value),
+					InProcessSettings.Boolean("hotReloadOnFileSave", "${res:Dialog.Options.IDEOptions.Debugging.HotReloadOnFileSave}", () => Options.HotReloadOnFileSave, value => Options.HotReloadOnFileSave = value),
 				}),
 				new ExternalSetting.Category("advanced", "${res:Global.Advanced}", new ExternalSetting[] {
 					InProcessSettings.Boolean("suppressJitOptimization", "${res:Dialog.Options.IDEOptions.Debugging.SuppressJITOptimization}", () => Options.SuppressJITOptimization, value => Options.SuppressJITOptimization = value),
