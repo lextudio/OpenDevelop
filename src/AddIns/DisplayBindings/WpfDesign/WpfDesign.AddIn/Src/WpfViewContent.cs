@@ -98,7 +98,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 		long documentVersion;
 		bool hasLoadedOnce;
 		bool wasChangedInDesigner;
-		MemoryStream? _stream;
+		// The text that was loaded last, with the encoding of the file.
+		EncodedText? loaded;
 		// Guards a superseded async load from applying stale state, and lets LoadInternal skip
 		// the acquire/open/update round-trip entirely when nothing changed since the last
 		// successful load - see doc/technotes/designer-common.md's Design-tab-activation
@@ -193,15 +194,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 			Debug.Assert(file == this.PrimaryFile);
 			SD.AnalyticsMonitor.TrackFeature(typeof(WpfViewContent), "Load");
 
-			_stream = new MemoryStream();
-			stream.CopyTo(_stream);
+			loaded = EncodedText.Read(stream, FileEncoding);
 			stream.Position = 0;
-
-			string sourceText;
-			_stream.Position = 0;
-			using (var reader = new StreamReader(new UnclosableStream(_stream)))
-				sourceText = reader.ReadToEnd();
-			_stream.Position = 0;
+			var sourceText = loaded.Text;
 			savedText.Exchanged(sourceText);
 
 			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
@@ -272,6 +267,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			_ = LoadDesignerAsync(myGeneration, sourceText, backend);
 		}
 
+		System.Text.Encoding FileEncoding => loaded?.Encoding ?? SD.FileService.DefaultFileEncoding;
+
 		// Later, when the other listeners know the new project, too.
 		void OnProjectChanged(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(ReloadForOtherRuntime);
 
@@ -279,7 +276,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		void ReloadForOtherRuntime()
 		{
 			// Not loaded yet: the first load asks the project.
-			if (IsDisposed || _stream == null)
+			if (IsDisposed || loaded == null)
 				return;
 			var runtime = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString()).Runtime;
 			if (runtime == shownRuntime && UsesManagedRenderer(runtime) == shownManagedRenderer || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
@@ -295,8 +292,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (PrimaryFile.CurrentView == this) {
 					Save(PrimaryFile, text);
 				} else if ((PrimaryFile.CurrentView?.GetService(typeof(IFileDocumentProvider)) as IFileDocumentProvider)?.GetDocumentForFile(PrimaryFile) is { } document) {
-					using var writer = new StreamWriter(text, leaveOpen: true);
-					writer.Write(document.Text);
+					new EncodedText(document.Text, FileEncoding).Write(text);
 				} else {
 					using var stored = PrimaryFile.OpenRead();
 					stored.CopyTo(text);
@@ -571,7 +567,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (generation != loadGeneration || IsDisposed)
 					return true;
 				// From here on this is the text that was loaded last, as after a change to the design and back.
-				_stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text));
+				loaded = new EncodedText(text, FileEncoding);
 				lastLoadedSourceText = text;
 				lastKnownGoodXaml = baseline;
 				missingTextError = null;
@@ -648,13 +644,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 			shownBuild = BuildOf(snapshot);
 
-			_stream!.Position = 0;
-			using (var reader = new StreamReader(new UnclosableStream(_stream)))
-			{
-				snapshot.Files.Add(new DesignerSourceFileSnapshot {
-					FileName = snapshot.PrimaryFileName, Kind = "Source", Text = reader.ReadToEnd()
-				});
-			}
+			snapshot.Files.Add(new DesignerSourceFileSnapshot {
+				FileName = snapshot.PrimaryFileName, Kind = "Source", Text = loaded!.Text
+			});
 
 			if (WpfEditorOptions.EnableAppXamlParsing && project != null)
 			{
@@ -741,18 +733,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				// Every edit brings this text up to date before it counts as done, so there is nothing to ask the host for.
 				var text = missingTextError == null && lastKnownGoodXaml != null ? lastKnownGoodXaml
 					: throw new InvalidOperationException("The WPF designer does not have the text of the last change. " + missingTextError);
-				using var writer = new StreamWriter(stream, leaveOpen: true);
-				writer.Write(text);
+				new EncodedText(text, FileEncoding).Write(stream);
 				savedText.Exchanged(text);
 			}
 			else
 			{
-				_stream!.Position = 0;
-				using var reader = new StreamReader(new UnclosableStream(_stream));
-				using var writer = new StreamWriter(stream, leaveOpen: true);
-				var text = reader.ReadToEnd();
-				writer.Write(text);
-				savedText.Exchanged(text);
+				loaded!.Write(stream);
+				savedText.Exchanged(loaded.Text);
 			}
 		}
 
