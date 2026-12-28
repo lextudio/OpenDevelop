@@ -44,6 +44,13 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
         // The box in a row ends its edit itself. Should it not have the keyboard, the row must not stay without its name.
         treeView.Tree.KeyDown += (_, e) => e.Handled = e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.CancelEdit();
+        // Enter opens what is selected, as a double click does; in a name that is edited it ends the edit
+        treeView.Tree.KeyDown += (_, e) => {
+            if (e.Handled || e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject))
+                return;
+            ViewModel.OpenSelected();
+            e.Handled = true;
+        };
         BindKeys();
         treeView.AllowDrop = true;
         treeView.DragEnter += TreeViewOnDragOver;

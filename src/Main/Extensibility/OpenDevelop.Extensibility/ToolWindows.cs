@@ -400,7 +400,8 @@ namespace OpenDevelop.Extensibility.ToolWindows
 				return;
 			CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 			try {
-				await execute(parameter, cancellationToken).ConfigureAwait(false);
+				// Back to where it was started: a button in the IDE's process asks for CanExecute at once, and only on its own thread
+				await execute(parameter, cancellationToken).ConfigureAwait(true);
 			} catch (Exception ex) {
 				if (Faulted is null)
 					throw;

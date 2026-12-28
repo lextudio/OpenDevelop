@@ -356,6 +356,18 @@ public class ExtensionToolWindowTests
 		Assert.Equal(2, sink.Commands.Count);
 	}
 
+	[UIFact]
+	public async Task AsyncCommand_EndsOnTheThreadThatStartedIt()
+	{
+		// A button asks CanExecute in the event; elsewhere that fails and the button stays disabled
+		var threads = new List<int>();
+		var command = new AsyncCommand(async (_, _) => await Task.Delay(20).ConfigureAwait(false));
+		command.CanExecuteChanged += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
+		int started = Environment.CurrentManagedThreadId;
+		await command.ExecuteAsync(null, CancellationToken.None);
+		Assert.Equal(new[] { started, started }, threads);
+	}
+
 	[Fact]
 	public void RemoteObject_ExposesItsValuesToBindingThroughTypeDescriptor()
 	{
