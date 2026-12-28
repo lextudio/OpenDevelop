@@ -21565,6 +21565,126 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
         <target>Importált szakkifejezések innen: <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="9e38c5c93b28" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hide reviewed</source>
+        <target>Ellenőrzöttek elrejtése</target>
+      </segment>
+    </unit>
+    <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="f4bd45b1d82f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Related entries</source>
+        <target>Kapcsolódó bejegyzések</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a8b4020495" name="Translator.Related.SameText" lx:written="9575c3937f77" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Same text</source>
+        <target>Azonos szöveg</target>
+      </segment>
+    </unit>
+    <unit id="u-7998ae15ffe7" name="Translator.Related.SimilarText" lx:written="c9851d280cad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Similar text</source>
+        <target>Hasonló szöveg</target>
+      </segment>
+    </unit>
+    <unit id="u-c8b9097b5faa" name="Translator.Related.SameTerm" lx:written="84b6fdbb2037" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Term: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Szakkifejezés: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-428f2f6fb986" name="Translator.Related.Nearby" lx:written="8dbe426621b9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Same area</source>
+        <target>Azonos terület</target>
+      </segment>
+    </unit>
+    <unit id="u-f8e7f29ccf2b" name="Translator.Related.Go" lx:written="37e68310f6f7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to this entry</source>
+        <target>Ugrás erre a bejegyzésre</target>
+      </segment>
+    </unit>
+    <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="2fc1f8b2fcf8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Back to the previous entry</source>
+        <target>Vissza az előző bejegyzéshez</target>
+      </segment>
+    </unit>
+    <unit id="u-6989dc8189c1" name="Translator.Related.Diagram" lx:written="fa62230b24c1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show as diagram</source>
+        <target>Megjelenítés diagramként</target>
+      </segment>
+    </unit>
+    <unit id="u-f2358e1e5503" name="Translator.Related.Differs" lx:written="1928f580b190" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The same text is translated differently here.</source>
+        <target>Ugyanaz a szöveg itt másképp van lefordítva.</target>
+      </segment>
+    </unit>
+    <unit id="u-311bceb695b8" name="Translator.Related.Other" lx:written="794483212798" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Other translation</source>
+        <target>Eltérő fordítás</target>
+      </segment>
+    </unit>
+    <unit id="u-72cec0d2330d" name="Translator.Related.Hint" lx:written="ea99a88767dc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Point at a card to see how it is related. Click it to go to the entry.</source>
+        <target>Mutasson egy kártyára a kapcsolat megtekintéséhez. Kattintással a bejegyzésre ugrik.</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ace3618637" name="Translator.Related.Why.SameText" lx:written="1320673cadf6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both have the same text.</source>
+        <target>Mindkettőnek azonos a szövege.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb4d06f1c98a" name="Translator.Related.Why.SimilarText" lx:written="88a62365956a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words in common: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Közös szavak: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-939a1db0a5b2" name="Translator.Related.Why.SameTerm" lx:written="6aa2ed91dc1a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both have the term: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Mindkettőben szerepel a szakkifejezés: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb56ec1e9e7c" name="Translator.Related.Why.Nearby" lx:written="cd9c152d9940" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both belong to the same area: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Mindkettő ugyanahhoz a területhez tartozik: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-487e008fd1fc" name="Translator.Places" lx:written="eab33220e065" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Where it appears:</source>
+        <target>Hol jelenik meg:</target>
+      </segment>
+    </unit>
+    <unit id="u-79a4a7545ba1" name="Translator.Places.Searching" lx:written="e10663164131" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Searching the source code...</source>
+        <target>Keresés a forráskódban...</target>
+      </segment>
+    </unit>
+    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="4ec02fb54809" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No place was found in the source code.</source>
+        <target>Nem található hely a forráskódban.</target>
+      </segment>
+    </unit>
+    <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="8fd43f964c30" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the source code</source>
+        <target>Forráskód megnyitása</target>
+      </segment>
+    </unit>
     <unit id="u-c0b435d32c80" name="Translator.Origin" lx:written="f995c0b7d886" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Origin</source>

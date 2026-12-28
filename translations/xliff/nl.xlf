@@ -21560,6 +21560,126 @@ Elke vertaling wordt gemarkeerd als te controleren.</target>
         <target>Uit <mrk id="m1" translate="no">{1}</mrk> geïmporteerde termen: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="e77b62080912" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hide reviewed</source>
+        <target>Gecontroleerde verbergen</target>
+      </segment>
+    </unit>
+    <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="9f26a8369b48" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Related entries</source>
+        <target>Verwante items</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a8b4020495" name="Translator.Related.SameText" lx:written="97a03e55e2f9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Same text</source>
+        <target>Zelfde tekst</target>
+      </segment>
+    </unit>
+    <unit id="u-7998ae15ffe7" name="Translator.Related.SimilarText" lx:written="df7207da9d79" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Similar text</source>
+        <target>Vergelijkbare tekst</target>
+      </segment>
+    </unit>
+    <unit id="u-c8b9097b5faa" name="Translator.Related.SameTerm" lx:written="dbd8a51224c1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Term: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Term: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-428f2f6fb986" name="Translator.Related.Nearby" lx:written="d13f661b7141" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Same area</source>
+        <target>Zelfde gebied</target>
+      </segment>
+    </unit>
+    <unit id="u-f8e7f29ccf2b" name="Translator.Related.Go" lx:written="f11732de5fb1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to this entry</source>
+        <target>Naar dit item gaan</target>
+      </segment>
+    </unit>
+    <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="9412a9a13803" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Back to the previous entry</source>
+        <target>Terug naar het vorige item</target>
+      </segment>
+    </unit>
+    <unit id="u-6989dc8189c1" name="Translator.Related.Diagram" lx:written="7d7602b743dc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show as diagram</source>
+        <target>Weergeven als diagram</target>
+      </segment>
+    </unit>
+    <unit id="u-f2358e1e5503" name="Translator.Related.Differs" lx:written="79ac83147094" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The same text is translated differently here.</source>
+        <target>Dezelfde tekst is hier anders vertaald.</target>
+      </segment>
+    </unit>
+    <unit id="u-311bceb695b8" name="Translator.Related.Other" lx:written="5ec8a284bc8b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Other translation</source>
+        <target>Andere vertaling</target>
+      </segment>
+    </unit>
+    <unit id="u-72cec0d2330d" name="Translator.Related.Hint" lx:written="61fa2c2d456c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Point at a card to see how it is related. Click it to go to the entry.</source>
+        <target>Wijs een kaart aan om het verband te zien. Klik om naar het item te gaan.</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ace3618637" name="Translator.Related.Why.SameText" lx:written="245c97926ee3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both have the same text.</source>
+        <target>Beide hebben dezelfde tekst.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb4d06f1c98a" name="Translator.Related.Why.SimilarText" lx:written="a65347407d3a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words in common: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Gemeenschappelijke woorden: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-939a1db0a5b2" name="Translator.Related.Why.SameTerm" lx:written="8f6d3266b6e7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both have the term: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Beide bevatten de term: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb56ec1e9e7c" name="Translator.Related.Why.Nearby" lx:written="f731f0133bb0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Both belong to the same area: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Beide horen bij hetzelfde gebied: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-487e008fd1fc" name="Translator.Places" lx:written="1b7b1c5d26e9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Where it appears:</source>
+        <target>Waar het verschijnt:</target>
+      </segment>
+    </unit>
+    <unit id="u-79a4a7545ba1" name="Translator.Places.Searching" lx:written="e0f368d42442" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Searching the source code...</source>
+        <target>Broncode wordt doorzocht...</target>
+      </segment>
+    </unit>
+    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="70e76bc7600e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No place was found in the source code.</source>
+        <target>Er is geen plaats gevonden in de broncode.</target>
+      </segment>
+    </unit>
+    <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="2e0b9658f6a1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the source code</source>
+        <target>De broncode openen</target>
+      </segment>
+    </unit>
     <unit id="u-c0b435d32c80" name="Translator.Origin" lx:written="52d278abb77a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Origin</source>

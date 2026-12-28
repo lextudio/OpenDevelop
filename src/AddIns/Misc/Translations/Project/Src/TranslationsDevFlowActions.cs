@@ -252,15 +252,35 @@ public static class TranslationsDevFlowActions
 		});
 	}
 
-	[DevFlowAction("od.translation-project.select", Description = "Choose a file ('' for all) and select an entry by its name in the active language of a translation project, which lists the entry's terms")]
-	public static string SelectEntry(string file = "", string context = "")
+	[DevFlowAction("od.translation-project.select", Description = "Choose a file ('' for all), hide the reviewed entries or not, and select an entry by its name in the active language of a translation project, which lists the entry's terms")]
+	public static string SelectEntry(string file = "", string context = "", bool hideReviewed = false)
 	{
 		if (ProjectModel() is not { } model) return JsonSerializer.Serialize(new { success = false });
 		var index = file.Length == 0 ? 0 : Array.IndexOf(model.FileNames, file, 1);
 		if (index >= 0) model.FileIndex = index;
+		model.HidesReviewed = hideReviewed;
 		var row = context.Length == 0 ? null : model.Rows.FirstOrDefault(r => r.Context == context);
 		model.SelectedRow = row;
 		return JsonSerializer.Serialize(new { success = index >= 0 && (row != null || context.Length == 0), rows = model.Rows.Count, translation = row?.Translation, terms = model.Terms.Select(t => t.Source) });
+	}
+
+	[DevFlowAction("od.translation-project.related", Description = "The related entries and the places of the selected entry of the active language of a translation project, as the part below its list shows them. goTo selects the related entry of that name, back returns to the entry before, diagram draws them or lists them; the answer is then for the new entry")]
+	public static async Task<string> RelatedEntriesOf(string goTo = "", bool back = false, bool diagram = true)
+	{
+		if (ProjectModel() is not { SelectedRow: not null } model) return JsonSerializer.Serialize(new { success = false });
+		model.ShowsDiagram = diagram;
+		model.ListRelated();
+		if (goTo.Length > 0) {
+			if (model.Related.FirstOrDefault(r => r.Row.Context == goTo) is not { } related) return JsonSerializer.Serialize(new { success = false });
+			model.GoTo(related.Row);
+		}
+		if (back) model.Back();
+		model.ListRelated();
+		await model.PlacesFound;
+		model.ListRelated();
+		return JsonSerializer.Serialize(new { success = true, entry = model.SelectedRow?.Context, listedRows = model.Rows.Count, shown = model.ShowsRelated, message = model.PlacesMessage,
+			places = model.Places.Select(p => new { text = p.Text, source = p.Source }),
+			related = model.Related.Select(r => new { relation = r.Relation, file = r.Row.File.Name, context = r.Row.Context, source = r.Row.Source, translation = r.Row.Translation, review = r.Row.ReviewText }) });
 	}
 
 	[DevFlowAction("od.translation-project.term", Description = "Add or select a term in the active language of a translation project and set its parts, several words separated with '|'; null leaves one as it is. Another preferred translation previews the replacements. entries lists only the entries with the term, remove removes it")]

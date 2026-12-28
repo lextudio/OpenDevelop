@@ -93,12 +93,16 @@
     <Compile Include="..\..\src\AddIns\VersionControl\GitAddIn\Src\Repositories\*.cs" Link="Git\Repositories\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\CmdCommandLine.cs" Link="Terminal\CmdCommandLine.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\CellTextEditing.cs" Link="Translations\CellTextEditing.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedEntries.cs" Link="Translations\RelatedEntries.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedDiagram.cs" Link="Translations\RelatedDiagram.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\TextPlaces.cs" Link="Translations\TextPlaces.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- The font tests look for data/fonts from AppContext.BaseDirectory first. The font packages copy their files
          to data/fonts/<Family> in this output folder, so the tests do not depend on the host having been built or
          on the repo layout a CI archive preserves. -->
+    <PackageReference Include="LeXtudio.Translation" />
     <PackageReference Include="LeXtudio.Fonts.OpenMono" />
     <PackageReference Include="LeXtudio.Fonts.OpenMonoNerd" />
     <PackageReference Include="LeXtudio.Fonts.MapleMonoCN" />

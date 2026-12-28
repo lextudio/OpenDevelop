@@ -175,6 +175,38 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <Setter Property="Width" Value="16" />
 		      <Setter Property="Height" Value="16" />
 		    </Style>
+		    <!-- A coloured label. The tint is translucent and the text has the usual colour, so that it is readable in every theme. -->
+		    <Style x:Key="Label" TargetType="{x:Type Border}">
+		      <Setter Property="CornerRadius" Value="3" />
+		      <Setter Property="BorderThickness" Value="1" />
+		      <Setter Property="Padding" Value="5,0,5,1" />
+		      <Setter Property="Margin" Value="4,2,4,2" />
+		      <Setter Property="HorizontalAlignment" Value="Left" />
+		      <Setter Property="VerticalAlignment" Value="Top" />
+		      <Setter Property="Background" Value="#20808080" />
+		      <Setter Property="BorderBrush" Value="#50808080" />
+		    </Style>
+		    <Style x:Key="StateLabel" TargetType="{x:Type Border}" BasedOn="{StaticResource Label}">
+		      <Style.Triggers>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Translated"><Setter Property="Background" Value="#383399FF" /><Setter Property="BorderBrush" Value="#903399FF" /></DataTrigger>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Fuzzy"><Setter Property="Background" Value="#38E3A008" /><Setter Property="BorderBrush" Value="#90E3A008" /></DataTrigger>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Untranslated"><Setter Property="Background" Value="#38E5534B" /><Setter Property="BorderBrush" Value="#90E5534B" /></DataTrigger>
+		      </Style.Triggers>
+		    </Style>
+		    <Style x:Key="ReviewLabel" TargetType="{x:Type Border}" BasedOn="{StaticResource Label}">
+		      <Style.Triggers>
+		        <DataTrigger Binding="{Binding Level, Mode=OneWay}" Value="Done"><Setter Property="Background" Value="#382EA043" /><Setter Property="BorderBrush" Value="#902EA043" /></DataTrigger>
+		        <DataTrigger Binding="{Binding Level, Mode=OneWay}" Value="Partly"><Setter Property="Background" Value="#38E3A008" /><Setter Property="BorderBrush" Value="#90E3A008" /></DataTrigger>
+		      </Style.Triggers>
+		    </Style>
+		    <Style x:Key="RelationLabel" TargetType="{x:Type Border}" BasedOn="{StaticResource Label}">
+		      <Style.Triggers>
+		        <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="SameText"><Setter Property="Background" Value="#382EA043" /><Setter Property="BorderBrush" Value="#902EA043" /></DataTrigger>
+		        <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="SimilarText"><Setter Property="Background" Value="#383399FF" /><Setter Property="BorderBrush" Value="#903399FF" /></DataTrigger>
+		        <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="SameTerm"><Setter Property="Background" Value="#38A371F7" /><Setter Property="BorderBrush" Value="#90A371F7" /></DataTrigger>
+		        <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="Nearby"><Setter Property="Background" Value="#3817A2A2" /><Setter Property="BorderBrush" Value="#9017A2A2" /></DataTrigger>
+		      </Style.Triggers>
+		    </Style>
 		  </DockPanel.Resources>
 		  <FrameworkElement x:Name="ColumnSettings" DockPanel.Dock="Top" Visibility="Collapsed" />
 		  <!-- Wrapping: between two tool windows there is room for half of it. -->
@@ -240,8 +272,9 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="{DynamicResource ErrorForeground}" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
 		  <!-- project: panel -->
 		  <Grid>
+		  <!-- project: rows -->
 		  <DataGrid x:Name="LanguagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
-		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}" Visibility="{Binding LanguagesVisibility}">
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Languages}" Visibility="{Binding LanguagesVisibility}">
 		    <DataGrid.Columns>
 		      <DataGridTextColumn Header="${res:Translator.Language}" Width="*" MinWidth="170" Binding="{Binding Progress.DisplayName, Mode=OneWay}" />
 		      <DataGridTemplateColumn Width="40" MinWidth="40">
@@ -258,12 +291,12 @@ public sealed class TranslatorEditor : DocumentEditor
 		    </DataGrid.Columns>
 		  </DataGrid>
 		  <DataGrid x:Name="TranslatorGrid" Visibility="{Binding RowsVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
-		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
 		    <DataGrid.Columns>
 		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" MinWidth="90" IsReadOnly="True" SortMemberPath="StateText"
 		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><Border Style="{StaticResource StateLabel}"><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <!-- project: column -->
@@ -282,7 +315,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridTemplateColumn Width="*" MinWidth="110" IsReadOnly="True" Header="{Binding DataContext.ReferenceHeader, Source={x:Reference ColumnSettings}}"
 		                              Visibility="{Binding DataContext.ReferenceVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding Reference, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><TextBlock Text="{Binding Reference, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.4*" MinWidth="130">
@@ -335,11 +368,12 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridTemplateColumn Header="${res:Translator.Notes}" Width="0.8*" MinWidth="60" IsReadOnly="True"
 		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding Notes, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><TextBlock Text="{Binding Notes, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		    </DataGrid.Columns>
 		  </DataGrid>
+		  <!-- project: below -->
 		  </Grid>
 		</DockPanel>
 		""";
@@ -716,7 +750,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	protected virtual bool KeepsCapital => false;
 
 	/// <summary>Lists the replacements in the translations listed now, for <see cref="Apply"/>.</summary>
-	internal void Preview()
+	internal virtual void Preview()
 	{
 		model.PreviewReplacements(Find, ReplaceWith, MatchCase, KeepsCapital);
 		Refresh();
@@ -932,10 +966,13 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 		}
 	}
 
+	/// <summary>Whether an entry that the filters let through is listed.</summary>
+	protected virtual bool IsListed(TranslatorRow row) => true;
+
 	protected void Refresh()
 	{
 		Rows.Clear();
-		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows)
+		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows.Where(IsListed))
 			Rows.Add(row);
 		NotifyReplace();
 		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })

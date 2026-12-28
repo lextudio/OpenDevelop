@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Markup;
@@ -76,7 +77,20 @@ public sealed class TranslationProjectView : AbstractViewContent
 			if (root == null) {
 				root = (FrameworkElement)XamlReader.Parse(TranslatorEditor.Localize(ProjectTranslatorModel.Xaml));
 				root.DataContext = model;
-				CellTextEditing.Attach((System.Windows.Controls.DataGrid)root.FindName("TranslatorGrid"));
+				var grid = (System.Windows.Controls.DataGrid)root.FindName("TranslatorGrid");
+				CellTextEditing.Attach(grid);
+				var diagram = new RelatedDiagram(new RelatedDiagramTexts {
+					Name = (relation, term) => StringParser.Format("${res:Translator.Related." + relation + "}", term),
+					Why = (relation, common) => StringParser.Format("${res:Translator.Related.Why." + relation + "}", common),
+					Term = model.TranslationOfTerm,
+					Other = StringParser.Parse("${res:Translator.Related.Other}"),
+					Differs = StringParser.Parse("${res:Translator.Related.Differs}"),
+					Hint = StringParser.Parse("${res:Translator.Related.Hint}"),
+				}) { Go = model.GoTo, ShowAll = () => model.ShowsDiagram = false };
+				((System.Windows.Controls.ContentControl)root.FindName("DiagramHost")).Content = diagram;
+				model.RelatedListed += (_, _) => diagram.Show(model.SelectedRow, model.Related.Select(r => r.Entry));
+				// Another entry can be chosen from outside the list.
+				grid.SelectionChanged += (_, _) => { if (grid.SelectedItem is { } row) grid.ScrollIntoView(row); };
 			}
 			return root;
 		}
@@ -313,6 +327,46 @@ public sealed class TermRow : NotifyPropertyChangedObject
 	}
 }
 
+/// <summary>A line of the related entries.</summary>
+public sealed class RelatedRow
+{
+	internal RelatedRow(RelatedEntry entry, Action<TranslatorRow> goTo)
+	{
+		Entry = entry;
+		Go = new AsyncCommand((_, _) => {
+			goTo(entry.Row);
+			return Task.CompletedTask;
+		});
+	}
+
+	internal RelatedEntry Entry { get; }
+	/// <summary>The entry itself, so that what is changed in it shows here at once.</summary>
+	public TranslatorRow Row => Entry.Row;
+	public string Kind => Entry.Relation.ToString();
+	public string Relation => StringParser.Format("${res:Translator.Related." + Entry.Relation + "}", Entry.Term);
+	public AsyncCommand Go { get; }
+}
+
+/// <summary>A place where the program shows the selected entry.</summary>
+public sealed class PlaceRow
+{
+	internal PlaceRow(TextPlace place, IReadOnlyDictionary<string, string> texts)
+	{
+		var parts = place.Parts.Select(p => Regex.Replace(p, @"\$\{res:([^}]+)\}", m => texts.TryGetValue(m.Groups[1].Value, out var text) ? text : m.Groups[1].Value)).Select(RelatedEntries.WithoutAccessKey);
+		Source = Path.GetFileName(place.Path) + ":" + place.Line;
+		Text = place.Parts.Count == 0 ? Source : string.Join(" \u203A ", parts);
+		Open = new AsyncCommand((_, _) => {
+			SD.FileService.JumpToFilePosition(FileName.Create(place.Path), place.Line, 1);
+			return Task.CompletedTask;
+		});
+	}
+
+	public string Text { get; }
+	/// <summary>The source file and the line.</summary>
+	public string Source { get; }
+	public AsyncCommand Open { get; }
+}
+
 /// <summary>The data context of <see cref="TranslationProjectView"/>: the translator's, with a file to choose and the terms.</summary>
 public sealed class ProjectTranslatorModel : TranslatorEditorModel
 {
@@ -345,6 +399,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			if (SelectedTerm is { } term) Remove(term);
 			return Task.CompletedTask;
 		});
+		GoBack = new AsyncCommand((_, _) => {
+			Back();
+			return Task.CompletedTask;
+		});
+		PropertyChanged += (_, e) => {
+			if (e.PropertyName == nameof(RowsVisibility)) NotifyRelated();
+		};
 		ImportTerms = new AsyncCommand((_, _) => {
 			var dialog = new OpenFileDialog { Filter = "TBX (*.tbx;*.xml)|*.tbx;*.xml" };
 			if (dialog.ShowDialog(SD.Workbench.MainWindow) == true) Import(dialog.FileName);
@@ -383,6 +444,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		var file = Model.FileName;
 		SelectedRow = null;
 		Model.Load(files);
+		(related, places) = (null, null);
+		visited.Clear();
+		RaiseNotifyPropertyChangedEvent(nameof(BackVisibility));
 		FileNames = [StringParser.Parse("${res:Translator.AllFiles}"), .. files.Select(f => f.Name)];
 		RaiseNotifyPropertyChangedEvent(nameof(FileNames));
 		FileIndex = Math.Max(0, files.ToList().FindIndex(f => f.Name == file) + 1);
@@ -399,6 +463,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	{
 		view.OnTranslationsEdited();
 		QueueUses();
+		QueueRelated();
 	}
 
 	protected override void SaveSettledReviews() => view.SaveSettledReviews();
@@ -422,6 +487,30 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	{
 		Model.Glossary = view.Termbase?.GlossaryFor(view.Language) ?? new TranslationGlossary("");
 		UpdateTerms();
+	}
+
+	bool hidesReviewed;
+
+	/// <summary>Whether the entries that a person has checked are left out of the list, together with every filter. One that needs to be
+	/// checked again, because its source was changed, stays. An entry that is marked as reviewed goes with the next filter, not under the mouse.</summary>
+	public bool HidesReviewed {
+		get => hidesReviewed;
+		set {
+			if (!SetProperty(ref hidesReviewed, value)) return;
+			Model.CancelReplacements();
+			var row = SelectedRow;
+			Refresh();
+			if (row != null && Rows.Contains(row)) SelectedRow = row;
+		}
+	}
+
+	protected override bool IsListed(TranslatorRow row) => !hidesReviewed || row.Level != ReviewLevel.Done || row.State != TranslationState.Translated;
+
+	// What is hidden is replaced only when the user says so.
+	internal override void Preview()
+	{
+		base.Preview();
+		foreach (var row in Model.Replacements ?? []) if (!IsListed(row)) row.IsReplacementSelected = false;
 	}
 
 	public string[] FileNames { get; private set; } = [];
@@ -448,7 +537,154 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			selectedRow = value;
 			RaiseNotifyPropertyChangedEvent(nameof(SelectedRow));
 			if (onlyTermsOfEntry) ListTerms();
+			QueueRelated();
 		}
+	}
+
+	RelatedEntries? related;
+	Task<TextPlaces>? places;
+	bool showsRelated = true, relatedQueued;
+	GridLength relatedHeight = new(320);
+	readonly Stack<(TranslatorRow Row, int File, int Filter, string Search, string? Concept, bool HidesReviewed)> visited = new();
+
+	/// <summary>The entries whose translations help to judge that of the selected one.</summary>
+	public ObservableCollection<RelatedRow> Related { get; } = new();
+
+	/// <summary>Where the program shows the selected entry; empty while <see cref="PlacesMessage"/> says why.</summary>
+	public ObservableCollection<PlaceRow> Places { get; } = new();
+	public string PlacesMessage { get; private set; } = "";
+	public string PlacesMessageVisibility => PlacesMessage.Length > 0 ? "Visible" : "Collapsed";
+
+	/// <summary>Whether the related entries and the places of the selected entry are shown below the list.</summary>
+	public bool ShowsRelated {
+		get => showsRelated;
+		set {
+			if (!SetProperty(ref showsRelated, value)) return;
+			NotifyRelated();
+			QueueRelated();
+		}
+	}
+
+	bool showsDiagram = true;
+
+	/// <summary>Whether the related entries are drawn as a diagram, and not listed.</summary>
+	public bool ShowsDiagram {
+		get => showsDiagram;
+		set {
+			if (!SetProperty(ref showsDiagram, value)) return;
+			RaiseNotifyPropertyChangedEvent(nameof(DiagramVisibility));
+			RaiseNotifyPropertyChangedEvent(nameof(RelatedListVisibility));
+		}
+	}
+
+	public string DiagramVisibility => showsDiagram ? "Visible" : "Collapsed";
+	public string RelatedListVisibility => showsDiagram ? "Collapsed" : "Visible";
+
+	/// <summary>The related entries, or a text of them, are other ones now.</summary>
+	internal event EventHandler? RelatedListed;
+
+	/// <summary>The preferred translation of a term of the selected entry, or "".</summary>
+	internal string TranslationOfTerm(string term)
+		=> selectedRow?.Terms.FirstOrDefault(t => t.Source == term) is { } found && termRows.TryGetValue(found.ConceptId, out var row) ? row.Preferred : "";
+
+	void NotifyRelated()
+	{
+		RaiseNotifyPropertyChangedEvent(nameof(RelatedVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(RelatedHeight));
+	}
+
+	public string RelatedVisibility => showsRelated && !ShowsLanguages ? "Visible" : "Collapsed";
+
+	/// <summary>The height of the part below the list, which the user can change.</summary>
+	public GridLength RelatedHeight {
+		get => showsRelated && !ShowsLanguages ? relatedHeight : new GridLength(0);
+		set { if (showsRelated && !ShowsLanguages && value.IsAbsolute && value.Value > 0) relatedHeight = value; }
+	}
+
+	// Moving through the list with a held key does not look for each entry on the way.
+	void QueueRelated()
+	{
+		if (relatedQueued) return;
+		relatedQueued = true;
+		Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
+			relatedQueued = false;
+			ListRelated();
+		}));
+	}
+
+	internal void ListRelated()
+	{
+		Related.Clear();
+		if (showsRelated && selectedRow != null) {
+			related ??= new RelatedEntries(Model.AllRows);
+			foreach (var entry in related.Of(selectedRow)) Related.Add(new RelatedRow(entry, GoTo));
+		}
+		RelatedListed?.Invoke(this, EventArgs.Empty);
+		ListPlaces();
+	}
+
+	void ListPlaces()
+	{
+		Places.Clear();
+		PlacesMessage = "";
+		if (showsRelated && selectedRow != null) {
+			places ??= FindPlacesAsync();
+			if (places.IsCompletedSuccessfully) {
+				var texts = Model.AllRows.GroupBy(r => r.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Source, StringComparer.Ordinal);
+				foreach (var place in places.Result.Of(selectedRow.Context).Take(3)) Places.Add(new PlaceRow(place, texts));
+				if (Places.Count == 0) PlacesMessage = StringParser.Parse("${res:Translator.Places.None}");
+			} else {
+				PlacesMessage = places.IsFaulted ? places.Exception!.GetBaseException().Message : StringParser.Parse("${res:Translator.Places.Searching}");
+			}
+		}
+		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessage));
+		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessageVisibility));
+	}
+
+	/// <summary>The search in the sources, for the actions of DevFlow to wait for.</summary>
+	internal Task PlacesFound => places ?? Task.CompletedTask;
+
+	sealed record PlaceSearch(string Root, HashSet<string> Names, Task<TextPlaces> Task);
+	static PlaceSearch? lastSearch;
+
+	Task<TextPlaces> FindPlacesAsync()
+	{
+		var names = Model.AllRows.Select(r => r.Context).ToHashSet(StringComparer.Ordinal);
+		var root = TextPlaces.RootOf(view.Workspace.ProjectFile, view.Workspace.Sources.Select(s => s.Path));
+		// The other languages of the project have the same texts.
+		if (lastSearch is not { Task.IsFaulted: false } last || last.Root != root || !last.Names.SetEquals(names)) lastSearch = last = new(root, names, Task.Run(() => TextPlaces.Find(root, names)));
+		var search = last.Task;
+		search.ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => { if (places == search) ListPlaces(); }), TaskScheduler.Default);
+		return search;
+	}
+
+	public AsyncCommand GoBack { get; }
+	public string BackVisibility => visited.Count > 0 ? "Visible" : "Collapsed";
+
+	/// <summary>Selects an entry. When the list does not have it, the list shows all entries; <see cref="Back"/> brings back what it showed.</summary>
+	internal void GoTo(TranslatorRow row)
+	{
+		if (selectedRow != null) visited.Push((selectedRow, FileIndex, FilterIndex, Search, Model.ConceptId, HidesReviewed));
+		if (!Rows.Contains(row)) {
+			Show(TranslationFilter.All, "");
+			FileIndex = 0;
+			if (ShowsTermEntries) ListEntries(null);
+			if (!IsListed(row)) HidesReviewed = false;
+		}
+		SelectedRow = row;
+		RaiseNotifyPropertyChangedEvent(nameof(BackVisibility));
+	}
+
+	internal void Back()
+	{
+		if (!visited.TryPop(out var last)) return;
+		(Search, FilterIndex, FileIndex) = (last.Search, last.Filter, last.File);
+		if (Model.ConceptId != last.Concept) ListEntries(last.Concept);
+		HidesReviewed = last.HidesReviewed && (last.Row.Level != ReviewLevel.Done || last.Row.State != TranslationState.Translated);
+		// It may have been done since then.
+		if (!Rows.Contains(last.Row)) Show(TranslationFilter.All, "");
+		SelectedRow = last.Row;
+		RaiseNotifyPropertyChangedEvent(nameof(BackVisibility));
 	}
 
 	public ObservableCollection<TermRow> Terms { get; } = new();
@@ -555,6 +791,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	void PreviewTerm(TermRow term, string old, string preferred)
 	{
 		SelectedTerm = term;
+		HidesReviewed = false;
 		Show(TranslationFilter.All, "");
 		FileIndex = 0;
 		ListEntries(term.Concept.Id);
@@ -635,6 +872,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			          ToolTip="${res:Translator.File}" AutomationProperties.Name="${res:Translator.File}" />
 			""")
 		.Replace("<!-- project: buttons -->", """
+			<CheckBox x:Name="HideReviewedBox" Content="${res:Translator.HideReviewed}" IsChecked="{Binding HidesReviewed}" VerticalAlignment="Center" Margin="4,0,12,4" Visibility="{Binding OriginVisibility}" />
+			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Related}" IsChecked="{Binding ShowsRelated}">
+			  <Image Source="{core:GetBitmap Icons.16x16.Relationship}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			<Button x:Name="BackButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Related.Back}" Command="{Binding GoBack}" Visibility="{Binding BackVisibility}">
+			  <Image Source="{core:GetBitmap Icons.16x16.Backwards}" Style="{StaticResource Icon}" />
+			</Button>
 			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
 			</ToggleButton>
@@ -652,21 +896,89 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
 			                        Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
-			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="60" IsReadOnly="True" SortMemberPath="OriginText"
 			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
-			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
-			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="60" IsReadOnly="True" SortMemberPath="ReviewText"
+			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="92" IsReadOnly="True" SortMemberPath="ReviewText"
 			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
-			    <DataTemplate><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+			    <DataTemplate><Border Style="{StaticResource ReviewLabel}"><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
+			""")
+		.Replace("<!-- project: rows -->", """
+			<Grid.RowDefinitions>
+			  <RowDefinition MinHeight="100" />
+			  <RowDefinition Height="Auto" />
+			  <RowDefinition Height="{Binding RelatedHeight, Mode=TwoWay}" />
+			</Grid.RowDefinitions>
+			""")
+		.Replace("<!-- project: below -->", """
+			<GridSplitter x:Name="RelatedSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" Visibility="{Binding RelatedVisibility}" />
+			<DockPanel x:Name="RelatedPanel" Grid.Row="2" Visibility="{Binding RelatedVisibility}">
+			  <Border DockPanel.Dock="Top" Margin="8,2,8,6" Padding="8,4,8,4" CornerRadius="4" Background="#223399FF" BorderBrush="#603399FF" BorderThickness="1">
+			  <DockPanel>
+			    <ToggleButton x:Name="DiagramButton" DockPanel.Dock="Right" Style="{StaticResource IconToggle}" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="${res:Translator.Related.Diagram}" IsChecked="{Binding ShowsDiagram}">
+			      <Image Source="{core:GetBitmap Icons.16x16.Diagram}" Style="{StaticResource Icon}" />
+			    </ToggleButton>
+			    <TextBlock Text="${res:Translator.Places}" FontWeight="SemiBold" Margin="0,2,8,0" />
+			    <StackPanel>
+			      <TextBlock x:Name="PlacesText" Text="{Binding PlacesMessage}" Margin="0,2,0,0" Visibility="{Binding PlacesMessageVisibility}" />
+			      <ItemsControl x:Name="PlacesList" ItemsSource="{Binding Places}" Focusable="False">
+			        <ItemsControl.ItemTemplate>
+			          <DataTemplate>
+			            <DockPanel>
+			              <Button Style="{StaticResource IconButton}" Margin="0,0,4,0" ToolTip="${res:Translator.Places.Open}" Command="{Binding Open}">
+			                <Image Source="{core:GetBitmap Icons.16x16.OpenFile}" Style="{StaticResource Icon}" />
+			              </Button>
+			              <TextBlock Text="{Binding Text, Mode=OneWay}" ToolTip="{Binding Source, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" />
+			            </DockPanel>
+			          </DataTemplate>
+			        </ItemsControl.ItemTemplate>
+			      </ItemsControl>
+			    </StackPanel>
+			  </DockPanel>
+			  </Border>
+			  <Grid>
+			  <ContentControl x:Name="DiagramHost" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="{Binding DiagramVisibility}" />
+			  <DataGrid x:Name="RelatedGrid" Visibility="{Binding RelatedListVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+			            HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Related}">
+			    <DataGrid.Columns>
+			      <DataGridTemplateColumn Width="32" MinWidth="32">
+			        <DataGridTemplateColumn.CellTemplate>
+			          <DataTemplate><Button Style="{StaticResource IconButton}" Margin="2,1,2,1" ToolTip="${res:Translator.Related.Go}" Command="{Binding Go}"><Image Source="{core:GetBitmap Icons.16x16.GoToDefinition}" Style="{StaticResource Icon}" /></Button></DataTemplate>
+			        </DataGridTemplateColumn.CellTemplate>
+			      </DataGridTemplateColumn>
+			      <DataGridTemplateColumn Header="${res:Translator.Related}" Width="0.5*" MinWidth="90" SortMemberPath="Relation">
+			        <DataGridTemplateColumn.CellTemplate>
+			          <DataTemplate><Border Style="{StaticResource RelationLabel}"><TextBlock Text="{Binding Relation, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
+			        </DataGridTemplateColumn.CellTemplate>
+			      </DataGridTemplateColumn>
+			      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" MinWidth="110" SortMemberPath="Row.Source">
+			        <DataGridTemplateColumn.CellTemplate>
+			          <DataTemplate><TextBlock Text="{Binding Row.Source, Mode=OneWay}" ToolTip="{Binding Row.Context, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+			        </DataGridTemplateColumn.CellTemplate>
+			      </DataGridTemplateColumn>
+			      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.2*" MinWidth="110" SortMemberPath="Row.Translation">
+			        <DataGridTemplateColumn.CellTemplate>
+			          <DataTemplate><TextBlock Text="{Binding Row.Translation, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+			        </DataGridTemplateColumn.CellTemplate>
+			      </DataGridTemplateColumn>
+			      <DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.5*" MinWidth="80" SortMemberPath="Row.ReviewText">
+			        <DataGridTemplateColumn.CellTemplate>
+			          <DataTemplate><Border DataContext="{Binding Row}" Style="{StaticResource ReviewLabel}"><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
+			        </DataGridTemplateColumn.CellTemplate>
+			      </DataGridTemplateColumn>
+			    </DataGrid.Columns>
+			  </DataGrid>
+			  </Grid>
+			</DockPanel>
 			""")
 		.Replace("<!-- project: panel -->", """
 			<DockPanel x:Name="TermsPanel" DockPanel.Dock="Right" Width="330" Margin="8,0,0,0" Visibility="{Binding TermsVisibility}">
@@ -709,7 +1021,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			  </StackPanel>
 			  <TextBlock x:Name="TermText" DockPanel.Dock="Bottom" Margin="0,4,8,0" TextWrapping="Wrap" Text="{Binding TermMessage}" />
 			  <DataGrid x:Name="TermsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
-			            HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Terms}" SelectedItem="{Binding SelectedTerm}">
+			            HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Terms}" SelectedItem="{Binding SelectedTerm}">
 			    <DataGrid.Columns>
 			      <DataGridTextColumn Header="${res:Translator.Terms.Term}" Width="*" MinWidth="80" Binding="{Binding Source, Mode=OneWay}" />
 			      <DataGridTextColumn Header="${res:Translator.Translation}" Width="*" MinWidth="80" Binding="{Binding Preferred, Mode=OneWay}" />
@@ -789,7 +1101,7 @@ public sealed class TranslationOverviewView : AbstractViewContent
 		    <TextBlock Text="${res:Translator.Languages}" FontWeight="Bold" VerticalAlignment="Center" />
 		  </DockPanel>
 		  <DataGrid x:Name="LanguagesGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
-		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}">
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Languages}">
 		    <DataGrid.Columns>
 		      <DataGridTextColumn Header="${res:Translator.Language}" Width="*" MinWidth="170" Binding="{Binding Progress.DisplayName, Mode=OneWay}" />
 		      <DataGridTemplateColumn Width="40" MinWidth="40">
@@ -808,7 +1120,7 @@ public sealed class TranslationOverviewView : AbstractViewContent
 		  </DataGrid>
 		  <TextBlock Grid.Row="2" Text="${res:Translator.Files}" FontWeight="Bold" Margin="0,10,0,4" />
 		  <DataGrid x:Name="SourcesGrid" Grid.Row="3" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
-		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Sources}">
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Sources}">
 		    <DataGrid.Columns>
 		      <DataGridTextColumn Header="${res:Translator.File}" Width="*" MinWidth="170" Binding="{Binding Name, Mode=OneWay}" />
 		      <DataGridTextColumn Header="${res:Translator.Entries}" Width="80" MinWidth="80" Binding="{Binding Entries, Mode=OneWay}" />

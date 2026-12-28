@@ -19,6 +19,10 @@ public sealed class TranslatorLayoutTests
 	[InlineData("Dark")]
 	public void The_columns_fit_and_problems_are_readable(string theme)
 		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_columns_fit_and_problems_are_readable_" + theme);
+
+	[Fact]
+	public void The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry()
+		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry");
 }
 
 public sealed class TranslatorLayoutChildTests
@@ -30,10 +34,23 @@ public sealed class TranslatorLayoutChildTests
 		public bool IsFuzzy { get; set; }
 		public bool IsAccepted { get; set; }
 		public bool CanAccept => false;
+		public LeXtudio.Translation.TranslationState State => LeXtudio.Translation.TranslationState.Translated;
+		public LeXtudio.Translation.ReviewLevel Level { get; init; } = LeXtudio.Translation.ReviewLevel.Done;
 		public bool IsReplacementSelected { get; set; } = true;
 	}
 
+	public sealed record RelatedRow(string Relation, string Kind, Row Row);
+
+	public sealed record PlaceRow(string Text, string Source);
+
 	public sealed record Data(Row[] Rows, bool IsPreviewing) {
+		public RelatedRow[] Related => [new("Same text", "SameText", Rows[0]), new("Similar text", "SimilarText", Rows[1]), new("Term: folder", "SameTerm", Rows[1]), new("Same area", "Nearby", Rows[0])];
+		public PlaceRow[] Places => [new("Options \u203A Text Editor \u203A General \u203A Check Box", "GeneralEditorOptions.xaml:12")];
+		public string RelatedVisibility => "Visible";
+		public string DiagramVisibility => "Collapsed";
+		public string RelatedListVisibility => "Visible";
+		public string PlacesMessageVisibility => "Collapsed";
+		public GridLength RelatedHeight { get; set; } = new(220);
 		static string Shown(bool value) => value ? "Visible" : "Collapsed";
 		public string DetailsVisibility => Shown(!IsPreviewing);
 		public string OriginColumnVisibility => Shown(!IsPreviewing);
@@ -66,13 +83,13 @@ public sealed class TranslatorLayoutChildTests
 		xaml = Regex.Replace(Regex.Replace(xaml, @"Source=""\{core:GetBitmap [^}]+\}""", ""), @"\$\{res:[\w.]*?(\w+)\}", "$1");
 		var view = (FrameworkElement)XamlReader.Parse(xaml);
 		view.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + theme + ".xaml", UriKind.Relative) });
-		var row = new Row("Translated", new("StringResources.resx"), "Machine", "Not reviewed", "Dialog.NewProject.Browse", "Choose the folder of the new project.",
+		var row = new Row("Translated", new("StringResources.resx"), "Machine", "Reviewed", "Dialog.NewProject.Browse", "Choose the folder of the new project.",
 			"Choisissez le dossier du nouveau projet.", "Projektverzeichnis auswählen", "The full stop at the end is missing.", "", "Button", "Projektordner auswählen.", "The term is not the preferred one.");
 		var grid = (DataGrid)view.FindName("TranslatorGrid");
 		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
 		try {
 			foreach (bool preview in new[] { false, true }) {
-				view.DataContext = new Data([row, row with { ProblemText = "" }], preview);
+				view.DataContext = new Data([row, row with { ProblemText = "", ReviewText = "Not reviewed", Level = LeXtudio.Translation.ReviewLevel.None }], preview);
 				const int width = 1150; // a window of 1600 with the Projects pad and a pad at the right
 				for (int pass = 0; pass < 5; pass++) {
 					view.Measure(new Size(width, 500));
@@ -89,11 +106,74 @@ public sealed class TranslatorLayoutChildTests
 				Assert.Equal(preview, pressed.IsChecked);
 				Assert.Same(preview ? view.FindResource("ToolBarCheckedBackground") : Brushes.Transparent, ((Border)pressed.Template.FindName("Frame", pressed)).Background);
 
+				var below = (FrameworkElement)view.FindName("RelatedPanel");
+				Assert.Equal(220, below.ActualHeight, 1.0);
+				var related = (DataGrid)view.FindName("RelatedGrid");
+				Assert.InRange(related.Columns.Sum(c => c.ActualWidth), width - 40, width + 1);
+				Assert.InRange(related.ActualHeight, 150, 220);
+				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(below), t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100);
+
+				// Each relation and each review state has its colour.
+				Color Tint(string text) => ((SolidColorBrush)((Border)VisualTreeHelper.GetParent(WalkthroughViewChildTests.All<TextBlock>(below).First(t => t.Text == text))).Background).Color;
+				Assert.Equal(6, new[] { "Same text", "Similar text", "Term: folder", "Same area", "Not reviewed" }.Select(Tint).Append(Colors.Transparent).Distinct().Count());
+				Assert.Equal(Tint("Same text"), Tint("Reviewed"));
+
 				TextBlock problem = WalkthroughViewChildTests.All<TextBlock>(grid).First(t => t.Text == row.ProblemText);
 				Assert.Same(view.FindResource("ErrorForeground"), problem.Foreground);
 				Assert.InRange(problem.TransformToAncestor(view).TransformBounds(new Rect(problem.RenderSize)).Right, 0, width);
 				Assert.InRange(Contrast(((SolidColorBrush)problem.Foreground).Color, ((SolidColorBrush)view.FindResource("WindowBackground")).Color), 4.5, 21);
 			}
+		} finally {
+			window.RootVisual = null;
+		}
+	}
+
+	[UIFact]
+	public void The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by TranslatorLayoutTests in a fresh process.");
+		var model = TranslatorHelpTests.Model(("Dialog.None", "None", "Keine Aktion"), ("A.None", "&None", "Kei&ne"), ("B.None", "None", "Keine"), ("C.None", "(none)", "(keine)"), ("D.None", "None:", "Keine Aktion:"),
+			("Dialog.Folder", "Choose the folder of the new project", "Projektordner auswählen"), ("Dialog.Save", "Save", "Speichern"));
+		var entry = model.AllRows.First(r => r.Context == "Dialog.None");
+		var related = new ICSharpCode.Translations.RelatedEntries(model.AllRows).Of(entry);
+		LeXtudio.Translation.TranslatorRow gone = null;
+		var diagram = new ICSharpCode.Translations.RelatedDiagram(new() {
+			Name = (relation, _) => relation == ICSharpCode.Translations.EntryRelation.SameText ? "Same text" : relation == ICSharpCode.Translations.EntryRelation.Nearby ? "Same area" : relation.ToString(),
+			Why = (relation, common) => relation == ICSharpCode.Translations.EntryRelation.SameText ? "Both have the same text." : "Words in common: " + common,
+			Differs = "The same text is translated differently here.", Hint = "Point at a card to see how it is related.",
+		}) { Go = row => gone = row };
+		var view = new Border { Background = Brushes.White, Child = diagram };
+		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
+		try {
+			diagram.Show(entry, related);
+			view.Measure(new Size(1150, 300));
+			view.Arrange(new Rect(0, 0, 1150, 300));
+			view.UpdateLayout();
+			WalkthroughViewChildTests.Picture(view, "diagram");
+			var cards = diagram.Cards.ToArray();
+			// "Keine" of A and B, "(keine)" of C, the one that agrees, and the two entries beside it.
+			Assert.Equal(5, cards.Length);
+			Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(cards[0]), t => t.Text == "\u00D72");
+			Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(cards[0]), t => t.Text.StartsWith("\u2260 ", StringComparison.Ordinal));
+			Assert.All(cards, c => Assert.InRange(Canvas.GetLeft(c) + c.ActualWidth, 0, 1150));
+			// The card under the mouse says why, and what is not on the way to it fades.
+			cards[0].RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent });
+			Assert.Equal("Both have the same text. The same text is translated differently here.", diagram.Explanation);
+			var frame = new System.Windows.Threading.DispatcherFrame();
+			new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(400), System.Windows.Threading.DispatcherPriority.Background, (s, _) => { ((System.Windows.Threading.DispatcherTimer)s).Stop(); frame.Continue = false; }, diagram.Dispatcher).Start();
+			System.Windows.Threading.Dispatcher.PushFrame(frame);
+			view.UpdateLayout();
+			WalkthroughViewChildTests.Picture(view, "diagram-over");
+			view.Background = new SolidColorBrush(Color.FromRgb(0x2D, 0x2D, 0x30));
+			System.Windows.Documents.TextElement.SetForeground(view, Brushes.White);
+			view.UpdateLayout();
+			WalkthroughViewChildTests.Picture(view, "diagram-over-dark");
+			Assert.Contains(WalkthroughViewChildTests.All<System.Windows.Shapes.Path>(diagram), p => p.StrokeThickness == 3);
+			cards[0].RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseLeaveEvent });
+			Assert.DoesNotContain(WalkthroughViewChildTests.All<System.Windows.Shapes.Path>(diagram), p => p.StrokeThickness == 3);
+			cards[0].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			Assert.Equal("A.None", gone?.Context);
 		} finally {
 			window.RootVisual = null;
 		}
