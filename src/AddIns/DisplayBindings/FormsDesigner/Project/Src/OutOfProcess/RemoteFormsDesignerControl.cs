@@ -219,6 +219,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// the WPF analogue of ToolStripTemplateNode swapping _centerLabel for _centerTextBox.</summary>
 		readonly TextBox typeHereEditor;
 		bool typeHereEditing;
+		DesignerComponentInfo typeHereTarget;
 		/// <summary>Placeholder text of the "Type Here" cell, matching
 		/// SR.ToolStripDesignerTemplateNodeEnterText.</summary>
 		const string TypeHereText = "Type Here";
@@ -351,7 +352,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			};
 			// handledEventsToo: true - see the popup-level editor's own AddHandler for why.
 			typeHereEditor.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnTypeHereEditorKeyDown), true);
-			typeHereEditor.LostKeyboardFocus += (sender, args) => CommitTypeHere(TypeHereCommit.Cancel);
+			typeHereEditor.LostKeyboardFocus += (sender, args) => CommitTypeHere(TypeHereCommit.FocusLost);
 			renameEditor = new TextBox {
 				FontSize = 11, BorderThickness = new Thickness(1), BorderBrush = SelectionBrush,
 				Background = Brushes.White, Padding = new Thickness(2, 0, 2, 0), Visibility = Visibility.Collapsed
@@ -360,7 +361,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// enough once an IME is active (it marks IME-routed keydowns Handled before a plain
 			// instance handler ever sees them).
 			renameEditor.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnRenameEditorKeyDown), true);
-			renameEditor.LostKeyboardFocus += (sender, args) => CancelRename();
+			renameEditor.LostKeyboardFocus += (sender, args) => LeaveRename();
 			adorners.Children.Add(smartTagChevron);
 			adorners.Children.Add(toolStripInsertChevron);
 			adorners.Children.Add(typeHereCell);
@@ -904,8 +905,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// ToolStripTemplateNode.Commit's own enterKeyPressed/tabKeyPressed pair.</summary>
 		enum TypeHereCommit
 		{
-			/// <summary>Esc, or focus lost: discard the text, add nothing.</summary>
+			/// <summary>Esc: discard the text, add nothing.</summary>
 			Cancel,
+			/// <summary>The user went elsewhere: add the item, as Visual Studio does.</summary>
+			FocusLost,
 			/// <summary>Enter: add the item and re-arm the cell so the next item can be typed
 			/// straight away.</summary>
 			EnterKey,
@@ -949,6 +952,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			if (typeHereEditing || toolStripHost == null)
 				return;
 			typeHereEditing = true;
+			typeHereTarget = toolStripHost;
 			typeHereLabel.Visibility = Visibility.Collapsed;
 			typeHereEditor.Text = "";
 			typeHereEditor.Visibility = Visibility.Visible;
@@ -988,7 +992,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			if (!typeHereEditing)
 				return;
 			var text = typeHereEditor.Text?.Trim() ?? "";
-			var host = toolStripHost;
+			// The strip that the text was typed for: another one can be selected by now.
+			var host = typeHereTarget;
 			typeHereEditing = false;
 			typeHereEditor.Visibility = Visibility.Collapsed;
 			typeHereEditor.Text = "";
@@ -1031,15 +1036,24 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			renameEditor.Text = "";
 		}
 
+		/// <summary>The user went elsewhere: as in Visual Studio the text counts, but an empty one does not.</summary>
+		void LeaveRename()
+		{
+			if (String.IsNullOrWhiteSpace(renameEditor.Text)) CancelRename();
+			else CommitRename();
+		}
+
 		void CommitRename()
 		{
-			if (!renaming || selectedComponent == null) { CancelRename(); return; }
+			// The component that the text was typed for: another one can be selected by now.
+			var component = state?.Components?.FirstOrDefault(item => item.Name == renameComponentName);
+			if (!renaming || component == null) { CancelRename(); return; }
 			var newName = renameEditor.Text?.Trim() ?? "";
-			var oldName = selectedComponent.Name;
+			var oldName = component.Name;
 			renaming = false;
 			renameEditor.Visibility = Visibility.Collapsed;
-			if (!selectedComponent.IsControl) {
-				if (newName != selectedComponent.Text)
+			if (!component.IsControl) {
+				if (newName != component.Text)
 					ItemTextCommitted?.Invoke(this, new RemoteRenameRequestedEventArgs(oldName, newName));
 				return;
 			}
@@ -2009,7 +2023,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		{
 			// Selection just changed (a fresh call to Show/a new click) - any in-progress F2 edit
 			// belongs to the PREVIOUS selection and must not be left dangling over the new one.
-			if (renaming && renameComponentName != selectedComponent?.Name) CancelRename();
+			if (renaming && renameComponentName != selectedComponent?.Name) LeaveRename();
 			insertionLine.Visibility = Visibility.Collapsed;
 			var isPart = selectedComponent != null && selectedComponentNames.Count <= 1 && FormsDropContainer.IsPart(selectedComponent);
 			selectedPart.Visibility = isPart ? Visibility.Visible : Visibility.Collapsed;
@@ -2028,7 +2042,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				reorderThumb.Visibility = popupReorderThumb.Visibility =
 					smartTagChevron.Visibility = toolStripInsertChevron.Visibility = typeHereCell.Visibility = Visibility.Collapsed;
 				toolStripHost = null;
-				CommitTypeHere(TypeHereCommit.Cancel);
+				CommitTypeHere(TypeHereCommit.FocusLost);
 				RefreshTrayHighlight();
 				return;
 			}
@@ -2063,8 +2077,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			typeHereCell.Visibility = toolStripHost != null
 				&& toolStripHost.ItemInsertionStyle == DesignerItemInsertionStyles.TypeHere
 				? Visibility.Visible : Visibility.Collapsed;
-			if (typeHereEditing)
-				CommitTypeHere(TypeHereCommit.Cancel);
+			// A new picture of the same strip, such as after Enter, leaves the text that is being typed alone.
+			if (typeHereEditing && (typeHereCell.Visibility != Visibility.Visible || toolStripHost.Name != typeHereTarget.Name))
+				CommitTypeHere(TypeHereCommit.FocusLost);
 			var locked = visible && IsLocked(selectedComponent.Name);
 			reorderThumb.IsEnabled = popupReorderThumb.IsEnabled = !locked;
 			// A panel of another control stays where it is, but nobody has locked it.
@@ -2407,7 +2422,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// handledEventsToo: true - with an IME active, TextBox's own class handler marks
 			// KeyDown Handled while routing composition, before a plain += handler would see it.
 			editor.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown), true);
-			editor.LostKeyboardFocus += (_, _) => Commit(commitOnEnter: false, keepEditing: false);
+			editor.LostKeyboardFocus += (_, _) => Commit(keepEditing: false);
 		}
 
 		/// <summary>The real template node's own bounds within its popup, local to that popup - see
@@ -2468,8 +2483,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		void OnKeyDown(object sender, KeyEventArgs e)
 		{
 			switch (InlineTextEditKeys.KeyOf(e.Key, e.ImeProcessedKey, OperatingSystem.IsWindows())) {
-				case Key.Enter: e.Handled = true; Commit(commitOnEnter: true, keepEditing: true); break;
-				case Key.Tab: e.Handled = true; Commit(commitOnEnter: true, keepEditing: false); break;
+				case Key.Enter: e.Handled = true; Commit(keepEditing: true); break;
+				case Key.Tab: e.Handled = true; Commit(keepEditing: false); break;
 				case Key.Escape: e.Handled = true; Cancel(); break;
 				default: e.Handled = !InlineTextEditKeys.CanBringText(e.Key, Keyboard.Modifiers); break;
 			}
@@ -2482,7 +2497,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// owning item until a real Control (a ToolStripItem never is one) - that Control is the
 		/// strip that owns the whole dropdown chain, while <paramref name="ownerElementId"/> stays
 		/// the immediate parent whose own DropDownItems the new item is inserted into.</summary>
-		void Commit(bool commitOnEnter, bool keepEditing)
+		void Commit(bool keepEditing)
 		{
 			if (!editing) return;
 			var text = editor.Text?.Trim() ?? "";
@@ -2490,7 +2505,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			editor.Visibility = Visibility.Collapsed;
 			editor.Text = "";
 			label.Visibility = Visibility.Visible;
-			if (!commitOnEnter || text.Length == 0)
+			if (text.Length == 0)
 				return;
 			var ownerInfo = owner.state?.Components?.FirstOrDefault(item => item.Name == ownerElementId);
 			if (ownerInfo == null)

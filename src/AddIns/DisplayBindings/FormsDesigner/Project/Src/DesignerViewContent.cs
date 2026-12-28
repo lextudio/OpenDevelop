@@ -1465,7 +1465,8 @@ namespace ICSharpCode.FormsDesigner
 						System.Threading.CancellationToken.None)));
 				};
 				remoteControl.RenameRequested += (sender, e) => {
-					ReportRemoteErrors(RenameRemoteComponentAsync(e.ComponentName, e.NewName));
+					if (TakesTypedText(sender))
+						ReportRemoteErrors(RenameRemoteComponentAsync(e.ComponentName, e.NewName));
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
@@ -1490,7 +1491,10 @@ namespace ICSharpCode.FormsDesigner
 				BindHostedViewCommands(remoteControl);
 				remoteControl.ToolStripInsertRequested += RemoteToolStripInsertRequested;
 				remoteControl.ToolStripTypeHereCommitted += RemoteToolStripTypeHereCommitted;
-				remoteControl.ItemTextCommitted += (sender, e) => SetRemoteProperty(e.ComponentName, "Text", e.NewName);
+				remoteControl.ItemTextCommitted += (sender, e) => {
+					if (TakesTypedText(sender))
+						SetRemoteProperty(e.ComponentName, "Text", e.NewName);
+				};
 				outline.SelectionCommitted += OnOutlineSelectionCommitted;
 				remoteControl.Show(state);
 				UpdateOutline(state);
@@ -2454,7 +2458,16 @@ namespace ICSharpCode.FormsDesigner
 		/// that text. Both RPCs run inside one edit so the pair is a single undo step,
 		/// the way committing the real template node is.</summary>
 		void RemoteToolStripTypeHereCommitted(object sender, RemoteToolStripTypeHereEventArgs e)
-			=> ReportRemoteErrors(ExecuteRemoteEditAsync(async () => {
+		{
+			if (TakesTypedText(sender))
+				ReportRemoteErrors(AddTypedToolStripItemAsync(e));
+		}
+
+		/// <summary>An editor on the canvas commits when it loses the focus, which it also does when the closed design goes off the screen.</summary>
+		bool TakesTypedText(object sender) => !disposing && ReferenceEquals(sender, remoteControl);
+
+		System.Threading.Tasks.Task AddTypedToolStripItemAsync(RemoteToolStripTypeHereEventArgs e)
+			=> ExecuteRemoteEditAsync(async () => {
 				var client = remoteClient;
 				var newItemId = NewComponentName.FromText(e.Text ?? "", e.ItemTypeName, IsVisualBasicForm, UsedRemoteNames(RemoteDesignerState))
 					?? NextRemoteComponentName(e.ItemTypeName);
@@ -2462,7 +2475,7 @@ namespace ICSharpCode.FormsDesigner
 					newItemId, System.Threading.CancellationToken.None);
 				return await client.SetPropertyAsync(remoteDocumentVersion, newItemId, "Text", e.Text,
 					System.Threading.CancellationToken.None);
-			}));
+			});
 
 		/// <summary>The names that a new component cannot have: those of the components and of the members in the user's code.</summary>
 		HashSet<string> UsedRemoteNames(DesignerSessionState state)
