@@ -2,6 +2,6 @@
   "Dialog.ProjectOptions.AssemblyInfo": "Informações do assembly",
   "Dialog.ProjectOptions.DebugOptions": "Depurar",
   "Dialog.ProjectOptions.Signing": "Assinatura",
-  "SharpDevelop.FileFilter.CSharpPrjFiles": "Ficheiros de Projecto C#",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "Ficheiros de Projeto C#",
   "Edit.SendToCSharpInteractive": "Enviar para o C# Interactive"
 }
