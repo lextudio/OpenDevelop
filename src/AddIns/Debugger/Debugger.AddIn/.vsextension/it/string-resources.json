@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Guarda thread e attività",
   "Walkthrough.Debugging.Threads.Text": "Mentre un programma è in pausa, Visualizza > Debug offre dei riquadri apposta: \"Stack in parallelo\" disegna le chiamate di tutti i thread in un unico schema, \"Attività\" elenca il lavoro asincrono non terminato e \"Threads\" permette di passare a un thread o di bloccarlo.",
   "Walkthrough.Debugging.HotReload.Title": "Cambia il codice durante l'esecuzione",
-  "Walkthrough.Debugging.HotReload.Text": "Arresta il programma e sostituisci le righe sopra Square con queste:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nScegli Debug > Avvia Hot Reload. Poi cambia n * n in n + n e scegli Debug > Applica modifiche Hot Reload. Il programma in esecuzione stampa il nuovo risultato.",
+  "Walkthrough.Debugging.HotReload.Text": "Arresta il programma e sostituisci le righe sopra Square con queste:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPremi F5. Poi cambia n * n in n + n e scegli Debug > Applica modifiche Hot Reload. Il programma in esecuzione stampa il nuovo risultato.",
   "Walkthrough.Debugging.Attach.Title": "Debug di un programma già in esecuzione",
   "Walkthrough.Debugging.Attach.Text": "Debug > Collega al processo si connette a un programma .NET in esecuzione, e \"Scollega\" lo lascia proseguire. Debug > Salva dump con nome conserva in un file lo stato di un programma in pausa, che \"Debug di un dump di memoria\" apre in seguito.",
   "Walkthrough.Debugging.More.Title": "Vai avanti",

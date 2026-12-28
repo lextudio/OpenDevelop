@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "启动向导",
   "Walkthrough.Publish.Wizard.Text": "在“项目”面板中选中项目并按此按钮，或右键单击项目并选择“发布”。选择交给别人的形式：.msix 包在 Windows 上制作，.app 或 .dmg 在 macOS 上制作，.deb 包在 Linux 和 macOS 上制作。",
   "Walkthrough.Publish.About.Title": "描述应用程序",
-  "Walkthrough.Publish.About.Text": "输入名称、应用程序 ID 和版本。ID 在所有版本中保持不变，例如 com.example.myapp。这些值保存在项目文件中。",
+  "Walkthrough.Publish.About.Text": "输入名称、应用程序 ID 和版本。ID 在所有版本中保持不变，例如 com.example.myapp。这些值保存在项目文件中。如果是 Linux 包，还要输入维护者。",
   "Walkthrough.Publish.Sign.Title": "决定是否签名",
   "Walkthrough.Publish.Sign.Text": "经过签名的包安装时不会出现警告。为此，Windows 需要证书，macOS 需要 Apple 的 Developer ID。试用向导时可以不签名。",
   "Walkthrough.Publish.Result.Title": "获取安装包",

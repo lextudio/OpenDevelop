@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Inicie o assistente",
   "Walkthrough.Publish.Wizard.Text": "Selecione o projeto no painel \"Projetos\" e pressione este botão, ou clique com o botão direito no projeto e escolha \"Publicar\". Escolha o que os outros recebem: um pacote .msix é gerado no Windows, um .app ou .dmg no macOS, um pacote .deb no Linux e no macOS.",
   "Walkthrough.Publish.About.Title": "Descreva o aplicativo",
-  "Walkthrough.Publish.About.Text": "Digite o nome, o ID do aplicativo e a versão. O ID permanece o mesmo em todas as versões, por exemplo com.example.myapp. Esses valores são salvos no arquivo de projeto.",
+  "Walkthrough.Publish.About.Text": "Digite o nome, o ID do aplicativo e a versão. O ID permanece o mesmo em todas as versões, por exemplo com.example.myapp. Esses valores são salvos no arquivo de projeto. Para um pacote Linux, digite também o mantenedor.",
   "Walkthrough.Publish.Sign.Title": "Decida sobre a assinatura",
   "Walkthrough.Publish.Sign.Text": "Um pacote assinado é instalado sem aviso. Para isso você precisa de um certificado para Windows, ou de um Developer ID da Apple para macOS. Você pode deixar a assinatura de fora enquanto experimenta o assistente.",
   "Walkthrough.Publish.Result.Title": "Obtenha o pacote",

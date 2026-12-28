@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "啟動精靈",
   "Walkthrough.Publish.Wizard.Text": "在「專案」面板中選取專案並按這個按鈕，或在專案上按右鍵並選擇「發佈」。選擇要提供給他人的形式：.msix 套件在 Windows 上製作，.app 或 .dmg 在 macOS 上製作，.deb 套件在 Linux 和 macOS 上製作。",
   "Walkthrough.Publish.About.Title": "描述應用程式",
-  "Walkthrough.Publish.About.Text": "輸入名稱、應用程式 ID 和版本。ID 在所有版本中保持不變，例如 com.example.myapp。這些值會儲存在專案檔中。",
+  "Walkthrough.Publish.About.Text": "輸入名稱、應用程式 ID 和版本。ID 在所有版本中保持不變，例如 com.example.myapp。這些值會儲存在專案檔中。如果是 Linux 套件，還要輸入維護者。",
   "Walkthrough.Publish.Sign.Title": "決定是否簽署",
   "Walkthrough.Publish.Sign.Text": "經過簽署的套件安裝時不會出現警告。為此，Windows 需要憑證，macOS 需要 Apple 的 Developer ID。試用精靈時可以先不簽署。",
   "Walkthrough.Publish.Result.Title": "取得套件",

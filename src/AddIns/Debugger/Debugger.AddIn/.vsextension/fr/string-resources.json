@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Examiner les threads et les tâches",
   "Walkthrough.Debugging.Threads.Text": "Quand un programme est en pause, Affichage > Déboguer propose des volets pour cela : « Piles parallèles » dessine les appels de tous les threads en une seule image, « Tâches » liste les travaux asynchrones non terminés et « Threads » permet de passer à un thread ou de le figer.",
   "Walkthrough.Debugging.HotReload.Title": "Modifier le code pendant l'exécution",
-  "Walkthrough.Debugging.HotReload.Text": "Arrêtez le programme et remplacez les lignes situées au-dessus de Square par celles-ci :\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nChoisissez Déboguer > Démarrer Hot Reload. Remplacez ensuite n * n par n + n et choisissez Déboguer > Appliquer les modifications Hot Reload. Le programme en cours d'exécution affiche le nouveau résultat.",
+  "Walkthrough.Debugging.HotReload.Text": "Arrêtez le programme et remplacez les lignes situées au-dessus de Square par celles-ci :\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nAppuyez sur F5. Remplacez ensuite n * n par n + n et choisissez Déboguer > Appliquer les modifications Hot Reload. Le programme en cours d'exécution affiche le nouveau résultat.",
   "Walkthrough.Debugging.Attach.Title": "Déboguer un programme déjà en cours",
   "Walkthrough.Debugging.Attach.Text": "Déboguer > Attacher au processus se connecte à un programme .NET en cours d'exécution, et « Détacher » le laisse continuer. Déboguer > Enregistrer le dump sous conserve l'état d'un programme en pause dans un fichier, que « Déboguer une image mémoire » ouvre plus tard.",
   "Walkthrough.Debugging.More.Title": "Aller plus loin",

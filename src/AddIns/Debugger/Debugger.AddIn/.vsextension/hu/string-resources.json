@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Nézze meg a szálakat és feladatokat",
   "Walkthrough.Debugging.Threads.Text": "Amíg a program szünetel, a Nézet > Nyomkövetés menüben panelek vannak ehhez: a „Párhuzamos vermek” egy képen rajzolja ki az összes szál hívásait, a „Feladatok” a be nem fejezett aszinkron munkákat sorolja fel, a „Szálak” panelen pedig átválthat egy szálra, vagy befagyaszthatja.",
   "Walkthrough.Debugging.HotReload.Title": "Módosítsa a kódot futás közben",
-  "Walkthrough.Debugging.HotReload.Text": "Állítsa le a programot, és cserélje le a Square fölötti sorokat ezekre:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nVálassza a Nyomkövetés > Hot Reload indítása parancsot. Ezután írja át az n * n kifejezést n + n-re, és válassza a Nyomkövetés > Hot Reload-módosítások alkalmazása parancsot. A futó program kiírja az új eredményt.",
+  "Walkthrough.Debugging.HotReload.Text": "Állítsa le a programot, és cserélje le a Square fölötti sorokat ezekre:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nNyomja le az F5 billentyűt. Ezután írja át az n * n kifejezést n + n-re, és válassza a Nyomkövetés > Hot Reload-módosítások alkalmazása parancsot. A futó program kiírja az új eredményt.",
   "Walkthrough.Debugging.Attach.Title": "Hibakeresés egy már futó programban",
   "Walkthrough.Debugging.Attach.Text": "A Nyomkövetés > Csatlakozás folyamathoz egy futó .NET-programhoz kapcsolódik, a „Leválasztás” pedig hagyja tovább futni. A Nyomkövetés > Memóriakép mentése másként egy fájlban őrzi meg a szüneteltetett program állapotát, amelyet később a „Memóriakép hibakeresése” nyit meg.",
   "Walkthrough.Debugging.More.Title": "Hogyan tovább",

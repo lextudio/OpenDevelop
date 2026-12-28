@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "스레드와 작업 살펴보기",
   "Walkthrough.Debugging.Threads.Text": "프로그램이 일시 중지된 동안 \"보기 > 디버그\"에 전용 패널이 있습니다. \"병렬 스택\"은 모든 스레드의 호출을 한 그림으로 그리고, \"작업\"은 끝나지 않은 비동기 작업을 나열하며, \"스레드\"에서는 스레드로 전환하거나 고정할 수 있습니다.",
   "Walkthrough.Debugging.HotReload.Title": "실행 중에 코드 바꾸기",
-  "Walkthrough.Debugging.HotReload.Text": "프로그램을 중지하고 Square 위의 줄을 다음 줄로 바꿉니다:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\n\"디버그 > 핫 리로드 시작\"을 선택합니다. 그런 다음 n * n을 n + n으로 바꾸고 \"디버그 > 핫 리로드 변경 내용 적용\"을 선택합니다. 실행 중인 프로그램이 새 결과를 출력합니다.",
+  "Walkthrough.Debugging.HotReload.Text": "프로그램을 중지하고 Square 위의 줄을 다음 줄로 바꿉니다:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nF5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 \"디버그 > 핫 리로드 변경 내용 적용\"을 선택합니다. 실행 중인 프로그램이 새 결과를 출력합니다.",
   "Walkthrough.Debugging.Attach.Title": "이미 실행 중인 프로그램 디버깅",
   "Walkthrough.Debugging.Attach.Text": "\"디버그 > 프로세스에 연결\"은 실행 중인 .NET 프로그램에 연결하고, \"떼기\"는 연결을 끊고 계속 실행되게 합니다. \"디버그 > 덤프를 다른 이름으로 저장\"은 일시 중지된 프로그램의 상태를 파일에 저장하며, 이 파일은 나중에 \"메모리 덤프 디버그\"로 엽니다.",
   "Walkthrough.Debugging.More.Title": "다음 단계",

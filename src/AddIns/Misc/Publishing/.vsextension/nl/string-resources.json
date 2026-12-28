@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Start de wizard",
   "Walkthrough.Publish.Wizard.Text": "Selecteer het project in het venster \"Projecten\" en druk op deze knop, of klik met de rechtermuisknop op het project en kies \"Publiceren\". Kies wat anderen krijgen: een .msix-pakket wordt op Windows gemaakt, een .app of .dmg op macOS, een .deb-pakket op Linux en macOS.",
   "Walkthrough.Publish.About.Title": "Beschrijf de toepassing",
-  "Walkthrough.Publish.About.Text": "Voer de naam, de toepassings-ID en de versie in. De ID blijft voor alle versies gelijk, bijvoorbeeld com.example.myapp. Deze waarden worden in het projectbestand opgeslagen.",
+  "Walkthrough.Publish.About.Text": "Voer de naam, de toepassings-ID en de versie in. De ID blijft voor alle versies gelijk, bijvoorbeeld com.example.myapp. Deze waarden worden in het projectbestand opgeslagen. Voer voor een Linux-pakket ook de beheerder in.",
   "Walkthrough.Publish.Sign.Title": "Beslis over de ondertekening",
   "Walkthrough.Publish.Sign.Text": "Een ondertekend pakket wordt zonder waarschuwing geïnstalleerd. Daarvoor hebt u een certificaat voor Windows nodig, of een Developer ID van Apple voor macOS. U kunt de ondertekening weglaten terwijl u de wizard uitprobeert.",
   "Walkthrough.Publish.Result.Title": "Haal het pakket op",

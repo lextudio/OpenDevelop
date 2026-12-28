@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "마법사 시작",
   "Walkthrough.Publish.Wizard.Text": "\"프로젝트\" 패널에서 프로젝트를 선택하고 이 단추를 누르거나, 프로젝트를 마우스 오른쪽 단추로 클릭해 \"게시\"를 선택합니다. 다른 사람에게 줄 형식을 고릅니다. .msix 패키지는 Windows에서, .app이나 .dmg는 macOS에서, .deb 패키지는 Linux와 macOS에서 만듭니다.",
   "Walkthrough.Publish.About.Title": "응용 프로그램 정보 입력",
-  "Walkthrough.Publish.About.Text": "이름, 응용 프로그램 ID, 버전을 입력합니다. ID는 com.example.myapp처럼 지정하며 모든 버전에서 같게 유지합니다. 이 값들은 프로젝트 파일에 저장됩니다.",
+  "Walkthrough.Publish.About.Text": "이름, 응용 프로그램 ID, 버전을 입력합니다. ID는 com.example.myapp처럼 지정하며 모든 버전에서 같게 유지합니다. 이 값들은 프로젝트 파일에 저장됩니다. Linux 패키지에는 관리자도 입력합니다.",
   "Walkthrough.Publish.Sign.Title": "서명 결정",
   "Walkthrough.Publish.Sign.Text": "서명된 패키지는 경고 없이 설치됩니다. 그러려면 Windows용 인증서나 macOS용 Apple Developer ID가 필요합니다. 마법사를 시험하는 동안에는 서명을 생략할 수 있습니다.",
   "Walkthrough.Publish.Result.Title": "패키지 받기",

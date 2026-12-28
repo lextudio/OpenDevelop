@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Sihirbazı başlatın",
   "Walkthrough.Publish.Wizard.Text": "\"Projeler\" panelinde projeyi seçip bu düğmeye basın veya projeye sağ tıklayıp \"Yayımla\" seçeneğini belirleyin. Başkalarının ne alacağını seçin: .msix paketi Windows'ta, .app veya .dmg macOS'ta, .deb paketi Linux ve macOS'ta yapılır.",
   "Walkthrough.Publish.About.Title": "Uygulamayı tanımlayın",
-  "Walkthrough.Publish.About.Text": "Adı, Uygulama Kimliği'ni ve sürümü girin. Kimlik tüm sürümlerde aynı kalır, örneğin com.example.myapp. Bu değerler proje dosyasına kaydedilir.",
+  "Walkthrough.Publish.About.Text": "Adı, Uygulama Kimliği'ni ve sürümü girin. Kimlik tüm sürümlerde aynı kalır, örneğin com.example.myapp. Bu değerler proje dosyasına kaydedilir. Linux paketi için paket sorumlusunu da girin.",
   "Walkthrough.Publish.Sign.Title": "İmzaya karar verin",
   "Walkthrough.Publish.Sign.Text": "İmzalı bir paket uyarı vermeden yüklenir. Bunun için Windows'ta bir sertifika, macOS'ta ise Apple'ın Developer ID'si gerekir. Sihirbazı denerken imzayı atlayabilirsiniz.",
   "Walkthrough.Publish.Result.Title": "Paketi alın",

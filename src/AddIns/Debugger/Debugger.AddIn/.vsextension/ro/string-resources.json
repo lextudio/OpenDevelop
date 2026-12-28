@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Priviți firele de execuție și activitățile",
   "Walkthrough.Debugging.Threads.Text": "Cât timp un program este în pauză, Vizualizare > Depanare are panouri pentru aceasta: „Stive paralele” desenează apelurile tuturor firelor într-o singură imagine, „Activități” listează lucrul asincron neterminat, iar „Fire de execuţie” vă permite să treceți la un fir sau să îl înghețați.",
   "Walkthrough.Debugging.HotReload.Title": "Schimbați codul în timp ce rulează",
-  "Walkthrough.Debugging.HotReload.Text": "Opriți programul și înlocuiți liniile de deasupra lui Square cu acestea:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nAlegeți Depanare > Pornește Hot Reload. Apoi schimbați n * n în n + n și alegeți Depanare > Aplică modificările Hot Reload. Programul care rulează afișează noul rezultat.",
+  "Walkthrough.Debugging.HotReload.Text": "Opriți programul și înlocuiți liniile de deasupra lui Square cu acestea:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nApăsați F5. Apoi schimbați n * n în n + n și alegeți Depanare > Aplică modificările Hot Reload. Programul care rulează afișează noul rezultat.",
   "Walkthrough.Debugging.Attach.Title": "Depanați un program care rulează deja",
   "Walkthrough.Debugging.Attach.Text": "Depanare > Atașează la proces se conectează la un program .NET care rulează, iar „Detașează” îl lasă să ruleze mai departe. Depanare > Salvare imagine memorie ca păstrează într-un fișier starea unui program în pauză, pe care „Depanează imaginea de memorie” o deschide mai târziu.",
   "Walkthrough.Debugging.More.Title": "Mergeți mai departe",

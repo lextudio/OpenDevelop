@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Vea los hilos y las tareas",
   "Walkthrough.Debugging.Threads.Text": "Mientras un programa está en pausa, Ver > Depurar tiene paneles para ello: «Pilas paralelas» dibuja las llamadas de todos los hilos en una sola imagen, «Tareas» enumera el trabajo asincrónico sin terminar e «Hilos» permite cambiar a un hilo o inmovilizarlo.",
   "Walkthrough.Debugging.HotReload.Title": "Cambie el código mientras se ejecuta",
-  "Walkthrough.Debugging.HotReload.Text": "Detenga el programa y sustituya las líneas que están encima de Square por estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nElija Depurar > Iniciar Hot Reload. Después cambie n * n por n + n y elija Depurar > Aplicar cambios de Hot Reload. El programa en ejecución muestra el nuevo resultado.",
+  "Walkthrough.Debugging.HotReload.Text": "Detenga el programa y sustituya las líneas que están encima de Square por estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPulse F5. Después cambie n * n por n + n y elija Depurar > Aplicar cambios de Hot Reload. El programa en ejecución muestra el nuevo resultado.",
   "Walkthrough.Debugging.Attach.Title": "Depure un programa que ya se ejecuta",
   "Walkthrough.Debugging.Attach.Text": "Depurar > Asociar al proceso se conecta a un programa .NET en ejecución, y «Desasociar» deja que siga. Depurar > Guardar volcado como conserva el estado de un programa en pausa en un archivo, que «Depurar volcado de memoria» abre más tarde.",
   "Walkthrough.Debugging.More.Title": "Siga adelante",

@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Käynnistä ohjattu toiminto",
   "Walkthrough.Publish.Wizard.Text": "Valitse projekti Projektit-paneelista ja paina tätä painiketta, tai napsauta projektia hiiren kakkospainikkeella ja valitse \"Julkaise\". Valitse, mitä muut saavat: .msix-paketti tehdään Windowsissa, .app tai .dmg macOS:ssä ja .deb-paketti Linuxissa ja macOS:ssä.",
   "Walkthrough.Publish.About.Title": "Kuvaile sovellus",
-  "Walkthrough.Publish.About.Text": "Anna nimi, sovellustunnus ja versio. Tunnus pysyy samana kaikissa versioissa, esimerkiksi com.example.myapp. Nämä arvot tallennetaan projektitiedostoon.",
+  "Walkthrough.Publish.About.Text": "Anna nimi, sovellustunnus ja versio. Tunnus pysyy samana kaikissa versioissa, esimerkiksi com.example.myapp. Nämä arvot tallennetaan projektitiedostoon. Anna Linux-paketille myös ylläpitäjä.",
   "Walkthrough.Publish.Sign.Title": "Päätä allekirjoituksesta",
   "Walkthrough.Publish.Sign.Text": "Allekirjoitettu paketti asentuu ilman varoitusta. Siihen tarvitset Windows-varmenteen tai Applen Developer ID:n macOS:ää varten. Voit jättää allekirjoituksen pois, kun kokeilet ohjattua toimintoa.",
   "Walkthrough.Publish.Result.Title": "Hae paketti",

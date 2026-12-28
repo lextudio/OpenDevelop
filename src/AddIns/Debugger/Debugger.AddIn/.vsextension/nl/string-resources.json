@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Threads en taken bekijken",
   "Walkthrough.Debugging.Threads.Text": "Terwijl een programma is onderbroken, biedt Weergave > Foutopsporing hiervoor vensters: \"Parallelle stacks\" tekent de aanroepen van alle threads in één beeld, \"Taken\" toont het asynchrone werk dat nog niet klaar is en met \"Threads\" kunt u naar een thread overschakelen of deze blokkeren.",
   "Walkthrough.Debugging.HotReload.Title": "Code wijzigen terwijl die draait",
-  "Walkthrough.Debugging.HotReload.Text": "Stop het programma en vervang de regels boven Square door deze:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nKies Foutopsporing > Hot Reload starten. Wijzig daarna n * n in n + n en kies Foutopsporing > Hot Reload-wijzigingen toepassen. Het draaiende programma toont het nieuwe resultaat.",
+  "Walkthrough.Debugging.HotReload.Text": "Stop het programma en vervang de regels boven Square door deze:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nDruk op F5. Wijzig daarna n * n in n + n en kies Foutopsporing > Hot Reload-wijzigingen toepassen. Het draaiende programma toont het nieuwe resultaat.",
   "Walkthrough.Debugging.Attach.Title": "Een programma debuggen dat al draait",
   "Walkthrough.Debugging.Attach.Text": "Foutopsporing > Koppelen aan proces maakt verbinding met een draaiend .NET-programma en \"Ontkoppel\" laat het verder lopen. Foutopsporing > Dump opslaan als bewaart de toestand van een onderbroken programma in een bestand, dat u later opent met \"Geheugendump debuggen\".",
   "Walkthrough.Debugging.More.Title": "Verder",

@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Ver threads e tarefas",
   "Walkthrough.Debugging.Threads.Text": "Com um programa em pausa, Ver > Depurar tem painéis para isto: \"Pilhas paralelas\" desenha as chamadas de todos os threads numa só imagem, \"Tarefas\" lista o trabalho assíncrono ainda não terminado e \"Threads\" permite mudar para um thread ou congelá-lo.",
   "Walkthrough.Debugging.HotReload.Title": "Alterar código em execução",
-  "Walkthrough.Debugging.HotReload.Text": "Pare o programa e substitua as linhas acima de Square por estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nEscolha Depurar > Iniciar o Hot Reload. Depois altere n * n para n + n e escolha Depurar > Aplicar alterações do Hot Reload. O programa em execução escreve o novo resultado.",
+  "Walkthrough.Debugging.HotReload.Text": "Pare o programa e substitua as linhas acima de Square por estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPrima F5. Depois altere n * n para n + n e escolha Depurar > Aplicar alterações do Hot Reload. O programa em execução escreve o novo resultado.",
   "Walkthrough.Debugging.Attach.Title": "Depurar um programa já em execução",
   "Walkthrough.Debugging.Attach.Text": "Depurar > Anexar ao processo liga-se a um programa .NET em execução, e \"Desanexar\" deixa-o continuar. Depurar > Guardar captura como conserva num ficheiro o estado de um programa em pausa, que \"Depurar imagem de memória\" abre mais tarde.",
   "Walkthrough.Debugging.More.Title": "Continuar",

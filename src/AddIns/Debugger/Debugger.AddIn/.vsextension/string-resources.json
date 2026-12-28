@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Look at threads and tasks",
   "Walkthrough.Debugging.Threads.Text": "While a program is paused, View > Debug has pads for this: Parallel Stacks draws the calls of all threads in one picture, Tasks lists the asynchronous work that is not finished, and Threads lets you switch to a thread or freeze it.",
   "Walkthrough.Debugging.HotReload.Title": "Change code while it runs",
-  "Walkthrough.Debugging.HotReload.Text": "Stop the program and replace the lines above Square with these:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nChoose Debug > Start Hot Reload. Then change n * n to n + n and choose Debug > Apply Hot Reload Changes. The running program prints the new result.",
+  "Walkthrough.Debugging.HotReload.Text": "Stop the program and replace the lines above Square with these:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPress F5. Then change n * n to n + n and choose Debug > Apply Hot Reload Changes. The running program prints the new result.",
   "Walkthrough.Debugging.Attach.Title": "Debug a program that already runs",
   "Walkthrough.Debugging.Attach.Text": "Debug > Attach to Process connects to a running .NET program, and Detach lets it run on. Debug > Save Dump As keeps the state of a paused program in a file, which Debug Memory Dump opens later.",
   "Walkthrough.Debugging.More.Title": "Go on",

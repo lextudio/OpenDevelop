@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "スレッドとタスクを調べる",
   "Walkthrough.Debugging.Threads.Text": "プログラムの一時停止中は、「表示 > デバッグ」に専用のパッドがあります。「並列スタック」は全スレッドの呼び出しを 1 つの図にまとめ、「タスク」は完了していない非同期処理を一覧表示し、「スレッド」ではスレッドの切り替えや凍結ができます。",
   "Walkthrough.Debugging.HotReload.Title": "実行中にコードを変更する",
-  "Walkthrough.Debugging.HotReload.Text": "プログラムを停止し、Square より上の行を次の行に置き換えます:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\n「デバッグ > ホット リロードを開始」を選びます。次に n * n を n + n に変更し、「デバッグ > コード変更の適用」を選びます。実行中のプログラムが新しい結果を出力します。",
+  "Walkthrough.Debugging.HotReload.Text": "プログラムを停止し、Square より上の行を次の行に置き換えます:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nF5 キーを押します。次に n * n を n + n に変更し、「デバッグ > コード変更の適用」を選びます。実行中のプログラムが新しい結果を出力します。",
   "Walkthrough.Debugging.Attach.Title": "実行中のプログラムをデバッグする",
   "Walkthrough.Debugging.Attach.Text": "「デバッグ > プロセスにアタッチ」で実行中の .NET プログラムに接続し、「デタッチ」で接続を切ってそのまま実行させます。「デバッグ > ダンプに名前を付けて保存」は一時停止中のプログラムの状態をファイルに保存し、そのファイルは後で「メモリ ダンプをデバッグ」で開けます。",
   "Walkthrough.Debugging.More.Title": "次のステップ",

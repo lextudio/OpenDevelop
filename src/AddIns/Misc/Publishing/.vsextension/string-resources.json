@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Start the wizard",
   "Walkthrough.Publish.Wizard.Text": "Select the project in the Projects pad and press this button, or right-click the project and choose Publish. Choose what others get: a .msix package is made on Windows, an .app or .dmg on macOS, a .deb package on Linux and macOS.",
   "Walkthrough.Publish.About.Title": "Describe the application",
-  "Walkthrough.Publish.About.Text": "Enter the name, the application ID and the version. The ID stays the same for all versions, for example com.example.myapp. These values are saved in the project file.",
+  "Walkthrough.Publish.About.Text": "Enter the name, the application ID and the version. The ID stays the same for all versions, for example com.example.myapp. These values are saved in the project file. For a Linux package, enter the maintainer too.",
   "Walkthrough.Publish.Sign.Title": "Decide on the signature",
   "Walkthrough.Publish.Sign.Text": "A signed package installs without a warning. For that you need a certificate for Windows, or a Developer ID of Apple for macOS. You can leave the signature out while you try the wizard.",
   "Walkthrough.Publish.Result.Title": "Get the package",

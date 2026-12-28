@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Spusťte průvodce",
   "Walkthrough.Publish.Wizard.Text": "Vyberte projekt v panelu „Projekty“ a stiskněte toto tlačítko, nebo na projekt klikněte pravým tlačítkem a vyberte „Publikovat“. Zvolte, co ostatní dostanou: balíček .msix se vytváří ve Windows, .app nebo .dmg v macOS, balíček .deb v Linuxu a macOS.",
   "Walkthrough.Publish.About.Title": "Popište aplikaci",
-  "Walkthrough.Publish.About.Text": "Zadejte název, ID aplikace a verzi. ID zůstává pro všechny verze stejné, například com.example.myapp. Tyto hodnoty se ukládají do souboru projektu.",
+  "Walkthrough.Publish.About.Text": "Zadejte název, ID aplikace a verzi. ID zůstává pro všechny verze stejné, například com.example.myapp. Tyto hodnoty se ukládají do souboru projektu. U balíčku pro Linux zadejte i správce balíčku.",
   "Walkthrough.Publish.Sign.Title": "Rozhodněte o podpisu",
   "Walkthrough.Publish.Sign.Text": "Podepsaný balíček se nainstaluje bez varování. K tomu potřebujete certifikát pro Windows nebo Developer ID od Applu pro macOS. Dokud průvodce zkoušíte, můžete podpis vynechat.",
   "Walkthrough.Publish.Result.Title": "Získejte balíček",

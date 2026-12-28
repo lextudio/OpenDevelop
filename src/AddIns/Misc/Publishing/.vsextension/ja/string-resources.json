@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "ウィザードを開始する",
   "Walkthrough.Publish.Wizard.Text": "「プロジェクト」パッドでプロジェクトを選択してこのボタンを押すか、プロジェクトを右クリックして「発行」を選びます。配布する形式を選びます。.msix パッケージは Windows で、.app と .dmg は macOS で、.deb パッケージは Linux と macOS で作成されます。",
   "Walkthrough.Publish.About.Title": "アプリケーションの情報を入力する",
-  "Walkthrough.Publish.About.Text": "名前、アプリケーション ID、バージョンを入力します。ID は com.example.myapp のようなもので、すべてのバージョンで同じにします。これらの値はプロジェクト ファイルに保存されます。",
+  "Walkthrough.Publish.About.Text": "名前、アプリケーション ID、バージョンを入力します。ID は com.example.myapp のようなもので、すべてのバージョンで同じにします。これらの値はプロジェクト ファイルに保存されます。Linux パッケージの場合は、メンテナーも入力します。",
   "Walkthrough.Publish.Sign.Title": "署名を決める",
   "Walkthrough.Publish.Sign.Text": "署名されたパッケージは警告なしでインストールできます。そのためには、Windows では証明書、macOS では Apple の Developer ID が必要です。ウィザードを試す間は署名を省略できます。",
   "Walkthrough.Publish.Result.Title": "パッケージを受け取る",

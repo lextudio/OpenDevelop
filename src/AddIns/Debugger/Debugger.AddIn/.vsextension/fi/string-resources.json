@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Tarkastele säikeitä ja tehtäviä",
   "Walkthrough.Debugging.Threads.Text": "Kun ohjelma on keskeytetty, Näytä > Aja Koodi sisältää paneelit tähän: Rinnakkaiset pinot piirtää kaikkien säikeiden kutsut yhteen kuvaan, Tehtävät luettelee keskeneräiset asynkroniset työt ja Kierteet antaa vaihtaa säikeeseen tai jäädyttää sen.",
   "Walkthrough.Debugging.HotReload.Title": "Muuta koodia ohjelman ollessa käynnissä",
-  "Walkthrough.Debugging.HotReload.Text": "Lopeta ohjelma ja korvaa Square-metodin yläpuolella olevat rivit näillä:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nValitse Aja Koodi > Käynnistä Hot Reload. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi > Ota Hot Reload -muutokset käyttöön. Käynnissä oleva ohjelma tulostaa uuden tuloksen.",
+  "Walkthrough.Debugging.HotReload.Text": "Lopeta ohjelma ja korvaa Square-metodin yläpuolella olevat rivit näillä:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPaina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi > Ota Hot Reload -muutokset käyttöön. Käynnissä oleva ohjelma tulostaa uuden tuloksen.",
   "Walkthrough.Debugging.Attach.Title": "Virheenkorjaa jo käynnissä oleva ohjelma",
   "Walkthrough.Debugging.Attach.Text": "Aja Koodi > Liity prosessiin yhdistää käynnissä olevaan .NET-ohjelmaan, ja \"Irrota\" antaa sen jatkaa. Aja Koodi > Tallenna vedos nimellä säilyttää keskeytetyn ohjelman tilan tiedostoon, jonka \"Virheenkorjaa muistivedos\" avaa myöhemmin.",
   "Walkthrough.Debugging.More.Title": "Jatka tästä",

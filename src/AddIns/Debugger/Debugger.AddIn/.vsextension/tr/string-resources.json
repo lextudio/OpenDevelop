@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Yürütme birimlerine ve görevlere bakın",
   "Walkthrough.Debugging.Threads.Text": "Program duraklatılmışken \"Görünüm > Hata Ayıkla\" altında bunun için paneller vardır: \"Paralel yığınlar\" tüm yürütme birimlerinin çağrılarını tek bir resimde çizer, \"Görevler\" bitmemiş zaman uyumsuz işleri listeler, \"Yürütme birimleri\" ise bir birime geçmenizi veya onu dondurmanızı sağlar.",
   "Walkthrough.Debugging.HotReload.Title": "Çalışırken kodu değiştirin",
-  "Walkthrough.Debugging.HotReload.Text": "Programı durdurun ve Square üzerindeki satırları şunlarla değiştirin:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\n\"Hata Ayıkla > Hot Reload'u Başlat\" komutunu seçin. Sonra n * n ifadesini n + n yapın ve \"Hata Ayıkla > Hot Reload Değişikliklerini Uygula\" komutunu seçin. Çalışan program yeni sonucu yazdırır.",
+  "Walkthrough.Debugging.HotReload.Text": "Programı durdurun ve Square üzerindeki satırları şunlarla değiştirin:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nF5 tuşuna basın. Sonra n * n ifadesini n + n yapın ve \"Hata Ayıkla > Hot Reload Değişikliklerini Uygula\" komutunu seçin. Çalışan program yeni sonucu yazdırır.",
   "Walkthrough.Debugging.Attach.Title": "Zaten çalışan bir programda hata ayıklayın",
   "Walkthrough.Debugging.Attach.Text": "\"Hata Ayıkla > İşleme Ekle\" çalışan bir .NET programına bağlanır, \"Bırak\" ise onun çalışmaya devam etmesini sağlar. \"Hata Ayıkla > Dökümü Farklı Kaydet\" duraklatılmış programın durumunu bir dosyada saklar; bu dosyayı sonra \"Bellek dökümünde hata ayıkla\" açar.",
   "Walkthrough.Debugging.More.Title": "Devam edin",

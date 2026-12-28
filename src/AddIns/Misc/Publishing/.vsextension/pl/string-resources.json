@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Uruchom kreatora",
   "Walkthrough.Publish.Wizard.Text": "Zaznacz projekt w panelu „Projekty” i naciśnij ten przycisk albo kliknij projekt prawym przyciskiem myszy i wybierz „Publikuj”. Wybierz, co dostaną inni: pakiet .msix powstaje w Windows, .app lub .dmg w macOS, a pakiet .deb w systemach Linux i macOS.",
   "Walkthrough.Publish.About.Title": "Opisz aplikację",
-  "Walkthrough.Publish.About.Text": "Wpisz nazwę, identyfikator aplikacji i wersję. Identyfikator pozostaje taki sam we wszystkich wersjach, na przykład com.example.myapp. Te wartości są zapisywane w pliku projektu.",
+  "Walkthrough.Publish.About.Text": "Wpisz nazwę, identyfikator aplikacji i wersję. Identyfikator pozostaje taki sam we wszystkich wersjach, na przykład com.example.myapp. Te wartości są zapisywane w pliku projektu. W przypadku pakietu dla Linuksa wpisz też opiekuna pakietu.",
   "Walkthrough.Publish.Sign.Title": "Zdecyduj o podpisie",
   "Walkthrough.Publish.Sign.Text": "Podpisany pakiet instaluje się bez ostrzeżenia. Potrzebujesz do tego certyfikatu dla Windows albo Developer ID firmy Apple dla macOS. Podczas wypróbowywania kreatora możesz pominąć podpis.",
   "Walkthrough.Publish.Result.Title": "Odbierz pakiet",

@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Vea los subprocesos y las tareas",
   "Walkthrough.Debugging.Threads.Text": "Mientras un programa está en pausa, Ver > Depurar tiene paneles para ello: \"Pilas paralelas\" dibuja las llamadas de todos los subprocesos en una sola imagen, \"Tareas\" enumera el trabajo asincrónico sin terminar y \"Sub-Procesos\" permite cambiar a un subproceso o congelarlo.",
   "Walkthrough.Debugging.HotReload.Title": "Cambie el código mientras se ejecuta",
-  "Walkthrough.Debugging.HotReload.Text": "Detenga el programa y reemplace las líneas que están arriba de Square con estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nElija Depurar > Iniciar Hot Reload. Luego cambie n * n por n + n y elija Depurar > Aplicar cambios de Hot Reload. El programa en ejecución muestra el nuevo resultado.",
+  "Walkthrough.Debugging.HotReload.Text": "Detenga el programa y reemplace las líneas que están arriba de Square con estas:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nPresione F5. Luego cambie n * n por n + n y elija Depurar > Aplicar cambios de Hot Reload. El programa en ejecución muestra el nuevo resultado.",
   "Walkthrough.Debugging.Attach.Title": "Depure un programa que ya se ejecuta",
   "Walkthrough.Debugging.Attach.Text": "Depurar > Asociar al proceso se conecta a un programa .NET en ejecución, y \"Desasociar\" deja que siga. Depurar > Guardar volcado como conserva el estado de un programa en pausa en un archivo, que \"Depurar volcado de memoria\" abre después.",
   "Walkthrough.Debugging.More.Title": "Siga adelante",

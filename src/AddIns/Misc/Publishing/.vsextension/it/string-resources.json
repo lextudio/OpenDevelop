@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Avvia la procedura guidata",
   "Walkthrough.Publish.Wizard.Text": "Seleziona il progetto nel riquadro \"Progetti\" e premi questo pulsante, oppure fai clic con il pulsante destro sul progetto e scegli \"Pubblica\". Scegli che cosa ricevono gli altri: un pacchetto .msix si crea su Windows, un .app o .dmg su macOS, un pacchetto .deb su Linux e macOS.",
   "Walkthrough.Publish.About.Title": "Descrivi l'applicazione",
-  "Walkthrough.Publish.About.Text": "Inserisci il nome, l'ID applicazione e la versione. L'ID resta lo stesso per tutte le versioni, per esempio com.example.myapp. Questi valori vengono salvati nel file di progetto.",
+  "Walkthrough.Publish.About.Text": "Inserisci il nome, l'ID applicazione e la versione. L'ID resta lo stesso per tutte le versioni, per esempio com.example.myapp. Questi valori vengono salvati nel file di progetto. Per un pacchetto Linux inserisci anche il manutentore.",
   "Walkthrough.Publish.Sign.Title": "Decidi sulla firma",
   "Walkthrough.Publish.Sign.Text": "Un pacchetto firmato si installa senza avvisi. Serve un certificato per Windows o un Developer ID di Apple per macOS. Puoi omettere la firma mentre provi la procedura guidata.",
   "Walkthrough.Publish.Result.Title": "Ottieni il pacchetto",

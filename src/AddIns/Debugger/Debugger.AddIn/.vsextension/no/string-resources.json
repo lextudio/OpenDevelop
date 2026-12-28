@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Se på tråder og oppgaver",
   "Walkthrough.Debugging.Threads.Text": "Mens et program er satt på pause, har Vis > Feilsøking paneler for dette: \"Parallelle stabler\" tegner kallene i alle tråder i ett bilde, \"Oppgaver\" viser asynkront arbeid som ikke er ferdig, og \"Tråder\" lar deg bytte til en tråd eller fryse den.",
   "Walkthrough.Debugging.HotReload.Title": "Endre kode mens den kjører",
-  "Walkthrough.Debugging.HotReload.Text": "Stopp programmet og erstatt linjene over Square med disse:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nVelg Feilsøking > Start Hot Reload. Endre så n * n til n + n og velg Feilsøking > Bruk Hot Reload-endringer. Programmet som kjører, skriver ut det nye resultatet.",
+  "Walkthrough.Debugging.HotReload.Text": "Stopp programmet og erstatt linjene over Square med disse:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nTrykk på F5. Endre så n * n til n + n og velg Feilsøking > Bruk Hot Reload-endringer. Programmet som kjører, skriver ut det nye resultatet.",
   "Walkthrough.Debugging.Attach.Title": "Feilsøk et program som allerede kjører",
   "Walkthrough.Debugging.Attach.Text": "Feilsøking > Koble til prosess kobler til et .NET-program som kjører, og \"Koble fra\" lar det kjøre videre. Feilsøking > Lagre dump som bevarer tilstanden til et program på pause i en fil, som \"Feilsøk minnedump\" åpner senere.",
   "Walkthrough.Debugging.More.Title": "Gå videre",

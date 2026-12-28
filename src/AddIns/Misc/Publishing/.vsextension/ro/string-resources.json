@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Porniți expertul",
   "Walkthrough.Publish.Wizard.Text": "Selectați proiectul în panoul „Proiecte” și apăsați acest buton sau faceți clic dreapta pe proiect și alegeți „Publică”. Alegeți ce primesc ceilalți: un pachet .msix se face pe Windows, un .app sau .dmg pe macOS, un pachet .deb pe Linux și macOS.",
   "Walkthrough.Publish.About.Title": "Descrieți aplicația",
-  "Walkthrough.Publish.About.Text": "Introduceți numele, ID-ul aplicației și versiunea. ID-ul rămâne același pentru toate versiunile, de exemplu com.example.myapp. Aceste valori se salvează în fișierul de proiect.",
+  "Walkthrough.Publish.About.Text": "Introduceți numele, ID-ul aplicației și versiunea. ID-ul rămâne același pentru toate versiunile, de exemplu com.example.myapp. Aceste valori se salvează în fișierul de proiect. Pentru un pachet Linux, introduceți și responsabilul pachetului.",
   "Walkthrough.Publish.Sign.Title": "Hotărâți asupra semnăturii",
   "Walkthrough.Publish.Sign.Text": "Un pachet semnat se instalează fără avertisment. Pentru aceasta aveți nevoie de un certificat pentru Windows sau de un Developer ID de la Apple pentru macOS. Puteți omite semnătura cât timp încercați expertul.",
   "Walkthrough.Publish.Result.Title": "Obțineți pachetul",

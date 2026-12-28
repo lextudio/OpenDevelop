@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "查看线程和任务",
   "Walkthrough.Debugging.Threads.Text": "程序暂停时，“查看 > 调试”中有相应的面板：“并行堆栈”把所有线程的调用画在一张图中，“任务”列出尚未完成的异步工作，“线程”可以让你切换到某个线程或冻结它。",
   "Walkthrough.Debugging.HotReload.Title": "运行时修改代码",
-  "Walkthrough.Debugging.HotReload.Text": "停止程序，用下面这些行替换 Square 上面的行：\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\n选择“调试 > 启动热重载”。然后把 n * n 改成 n + n，再选择“调试 > 应用热重载更改”。正在运行的程序会输出新结果。",
+  "Walkthrough.Debugging.HotReload.Text": "停止程序，用下面这些行替换 Square 上面的行：\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\n按 F5。然后把 n * n 改成 n + n，再选择“调试 > 应用热重载更改”。正在运行的程序会输出新结果。",
   "Walkthrough.Debugging.Attach.Title": "调试已在运行的程序",
   "Walkthrough.Debugging.Attach.Text": "“调试 > 附加到进程”连接到正在运行的 .NET 程序，“分离”让它继续运行。“调试 > 将转储另存为”把暂停中程序的状态保存到文件，之后可用“调试内存转储”打开。",
   "Walkthrough.Debugging.More.Title": "继续深入",

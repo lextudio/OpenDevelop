@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Start veiviseren",
   "Walkthrough.Publish.Wizard.Text": "Velg prosjektet i panelet \"Prosjekter\" og trykk på denne knappen, eller høyreklikk på prosjektet og velg \"Publiser\". Velg hva andre skal få: en .msix-pakke lages på Windows, en .app eller .dmg på macOS, en .deb-pakke på Linux og macOS.",
   "Walkthrough.Publish.About.Title": "Beskriv programmet",
-  "Walkthrough.Publish.About.Text": "Skriv inn navnet, program-ID-en og versjonen. ID-en er den samme for alle versjoner, for eksempel com.example.myapp. Disse verdiene lagres i prosjektfilen.",
+  "Walkthrough.Publish.About.Text": "Skriv inn navnet, program-ID-en og versjonen. ID-en er den samme for alle versjoner, for eksempel com.example.myapp. Disse verdiene lagres i prosjektfilen. For en Linux-pakke må du også skrive inn vedlikeholderen.",
   "Walkthrough.Publish.Sign.Title": "Bestem om pakken skal signeres",
   "Walkthrough.Publish.Sign.Text": "En signert pakke installeres uten advarsel. Til det trenger du et sertifikat for Windows, eller en Developer ID fra Apple for macOS. Du kan utelate signaturen mens du prøver veiviseren.",
   "Walkthrough.Publish.Result.Title": "Hent pakken",

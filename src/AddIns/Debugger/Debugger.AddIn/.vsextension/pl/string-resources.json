@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Przeglądaj wątki i zadania",
   "Walkthrough.Debugging.Threads.Text": "Gdy program jest wstrzymany, Widok > Debug ma do tego panele: „Stosy równoległe” rysują wywołania wszystkich wątków na jednym obrazie, „Zadania” wymieniają niezakończone prace asynchroniczne, a „Wątki” pozwalają przełączyć się na wątek lub go zamrozić.",
   "Walkthrough.Debugging.HotReload.Title": "Zmieniaj kod podczas działania",
-  "Walkthrough.Debugging.HotReload.Text": "Zatrzymaj program i zastąp wiersze nad Square tymi:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nWybierz Debug > Uruchom Hot Reload. Następnie zmień n * n na n + n i wybierz Debug > Zastosuj zmiany Hot Reload. Działający program wypisze nowy wynik.",
+  "Walkthrough.Debugging.HotReload.Text": "Zatrzymaj program i zastąp wiersze nad Square tymi:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nNaciśnij F5. Następnie zmień n * n na n + n i wybierz Debug > Zastosuj zmiany Hot Reload. Działający program wypisze nowy wynik.",
   "Walkthrough.Debugging.Attach.Title": "Debuguj program, który już działa",
   "Walkthrough.Debugging.Attach.Text": "Debug > Dołącz do procesu łączy się z działającym programem .NET, a „Odłącz” pozwala mu działać dalej. Debug > Zapisz zrzut jako zachowuje stan wstrzymanego programu w pliku, który później otwiera „Debuguj zrzut pamięci”.",
   "Walkthrough.Debugging.More.Title": "Co dalej",

@@ -101,7 +101,7 @@
   "Walkthrough.Publish.Wizard.Title": "Indítsa el a varázslót",
   "Walkthrough.Publish.Wizard.Text": "Jelölje ki a projektet a „Projektek” panelen, és nyomja meg ezt a gombot, vagy kattintson a projektre a jobb gombbal, és válassza a „Közzététel” parancsot. Válassza ki, mit kapnak mások: .msix csomag Windowson, .app vagy .dmg macOS-en, .deb csomag Linuxon és macOS-en készül.",
   "Walkthrough.Publish.About.Title": "Írja le az alkalmazást",
-  "Walkthrough.Publish.About.Text": "Adja meg a nevet, az alkalmazásazonosítót és a verziót. Az azonosító minden verzióban ugyanaz marad, például com.example.myapp. Ezek az értékek a projektfájlba kerülnek.",
+  "Walkthrough.Publish.About.Text": "Adja meg a nevet, az alkalmazásazonosítót és a verziót. Az azonosító minden verzióban ugyanaz marad, például com.example.myapp. Ezek az értékek a projektfájlba kerülnek. Linux-csomaghoz a karbantartót is adja meg.",
   "Walkthrough.Publish.Sign.Title": "Döntsön az aláírásról",
   "Walkthrough.Publish.Sign.Text": "Az aláírt csomag figyelmeztetés nélkül telepíthető. Ehhez Windowshoz tanúsítványra, macOS-hez Apple Developer ID-re van szükség. Amíg a varázslót próbálgatja, az aláírást elhagyhatja.",
   "Walkthrough.Publish.Result.Title": "Szerezze meg a csomagot",

@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Prohlédněte si vlákna a úlohy",
   "Walkthrough.Debugging.Threads.Text": "Když je program pozastavený, v Zobrazení > Ladění jsou k tomu panely: „Paralelní zásobníky“ nakreslí volání všech vláken do jednoho obrázku, „Úlohy“ vypíše nedokončenou asynchronní práci a „Vlákna“ umožní přepnout na vlákno nebo ho zmrazit.",
   "Walkthrough.Debugging.HotReload.Title": "Měňte kód za běhu",
-  "Walkthrough.Debugging.HotReload.Text": "Zastavte program a nahraďte řádky nad Square těmito:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nVyberte Ladění > Spustit Hot Reload. Potom změňte n * n na n + n a vyberte Ladění > Použít změny Hot Reload. Běžící program vypíše nový výsledek.",
+  "Walkthrough.Debugging.HotReload.Text": "Zastavte program a nahraďte řádky nad Square těmito:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nStiskněte F5. Potom změňte n * n na n + n a vyberte Ladění > Použít změny Hot Reload. Běžící program vypíše nový výsledek.",
   "Walkthrough.Debugging.Attach.Title": "Laďte už běžící program",
   "Walkthrough.Debugging.Attach.Text": "Ladění > Připojit k procesu se připojí k běžícímu programu .NET a „Odpojit“ ho nechá běžet dál. Ladění > Uložit výpis jako uloží stav pozastaveného programu do souboru, který později otevře „Ladit výpis paměti“.",
   "Walkthrough.Debugging.More.Title": "Pokračujte dál",

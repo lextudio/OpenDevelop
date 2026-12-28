@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Titta på trådar och uppgifter",
   "Walkthrough.Debugging.Threads.Text": "När ett program är pausat finns det paneler för detta under \"Visa > Debug\": \"Parallella stackar\" ritar alla trådars anrop i en bild, \"Uppgifter\" listar asynkront arbete som inte är klart och \"Trådar\" låter dig byta till en tråd eller frysa den.",
   "Walkthrough.Debugging.HotReload.Title": "Ändra koden medan programmet körs",
-  "Walkthrough.Debugging.HotReload.Text": "Stoppa programmet och ersätt raderna ovanför Square med dessa:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nVälj \"Debug > Starta Hot Reload\". Ändra sedan n * n till n + n och välj \"Debug > Tillämpa Hot Reload-ändringar\". Programmet som körs skriver ut det nya resultatet.",
+  "Walkthrough.Debugging.HotReload.Text": "Stoppa programmet och ersätt raderna ovanför Square med dessa:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nTryck på F5. Ändra sedan n * n till n + n och välj \"Debug > Tillämpa Hot Reload-ändringar\". Programmet som körs skriver ut det nya resultatet.",
   "Walkthrough.Debugging.Attach.Title": "Felsök ett program som redan körs",
   "Walkthrough.Debugging.Attach.Text": "\"Debug > Anslut till process\" ansluter till ett .NET-program som körs, och \"Koppla från\" låter det köra vidare. \"Debug > Spara dump som\" sparar tillståndet för ett pausat program i en fil, som du senare öppnar med \"Felsök minnesdump\".",
   "Walkthrough.Debugging.More.Title": "Gå vidare",

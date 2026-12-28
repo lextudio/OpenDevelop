@@ -397,7 +397,7 @@
   "Walkthrough.Debugging.Threads.Title": "Threads und Aufgaben ansehen",
   "Walkthrough.Debugging.Threads.Text": "Während ein Programm angehalten ist, gibt es unter Ansicht > Debuggen Bereiche dafür: „Parallele Stapel“ zeichnet die Aufrufe aller Threads in ein Bild, „Aufgaben“ listet die noch nicht abgeschlossene asynchrone Arbeit auf, und unter „Threads“ können Sie zu einem Thread wechseln oder ihn einfrieren.",
   "Walkthrough.Debugging.HotReload.Title": "Code während der Ausführung ändern",
-  "Walkthrough.Debugging.HotReload.Text": "Beenden Sie das Programm und ersetzen Sie die Zeilen über Square durch diese:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nWählen Sie Debuggen > Hot Reload starten. Ändern Sie dann n * n in n + n und wählen Sie Debuggen > Hot Reload-Änderungen anwenden. Das laufende Programm gibt das neue Ergebnis aus.",
+  "Walkthrough.Debugging.HotReload.Text": "Beenden Sie das Programm und ersetzen Sie die Zeilen über Square durch diese:\n\nwhile (true)\n{\n    Console.WriteLine(Square(3));\n    Thread.Sleep(1000);\n}\n\nDrücken Sie F5. Ändern Sie dann n * n in n + n und wählen Sie Debuggen > Hot Reload-Änderungen anwenden. Das laufende Programm gibt das neue Ergebnis aus.",
   "Walkthrough.Debugging.Attach.Title": "Ein bereits laufendes Programm debuggen",
   "Walkthrough.Debugging.Attach.Text": "Debuggen > An Prozess anhängen verbindet sich mit einem laufenden .NET-Programm, und „Trennen“ lässt es weiterlaufen. Debuggen > Speicherabbild speichern unter hält den Zustand eines angehaltenen Programms in einer Datei fest, die „Speicherabbild debuggen“ später öffnet.",
   "Walkthrough.Debugging.More.Title": "Wie es weitergeht",
