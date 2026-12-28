@@ -133,7 +133,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static string Flag(bool? value) => value == null ? string.Empty : value.Value ? "true" : "false";
 
-		static IProject ProjectOf(object parameter)
+		internal static IProject ProjectOf(object parameter)
 		{
 			if (parameter is IProject project)
 				return project;

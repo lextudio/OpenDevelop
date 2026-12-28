@@ -38,6 +38,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>A project is the menu's owner, or the current one.</summary>
 		internal static ActivationConstraint ProjectActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, ".");
 
+		/// <summary>The project can have packages, references and a program to run: all but one that uses no SDK and imports nothing, such as a translation project.</summary>
+		public static ActivationConstraint ProjectHasProgram { get; } = !ActivationConstraint.ClientContext(ShellContextKey.IsStandaloneProject, "^true$");
+
 		internal static ActivationConstraint OwnerIsWriteable { get; } = ActivationConstraint.ClientContext(ShellContextKey.OwnerIsWriteable, "^true$");
 
 		/// <summary>The active document can be saved and has something to save.</summary>

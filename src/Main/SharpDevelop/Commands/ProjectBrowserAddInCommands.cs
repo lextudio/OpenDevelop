@@ -506,6 +506,7 @@ internal sealed class AddReferenceProjectBrowserCommand : ProjectBrowserCommandB
             CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "ProjectOptions", insertAfter: "Add").WithPriority(1060),
         ],
         ItemId = "AddReference",
+        VisibleWhen = ShellExtension.ProjectHasProgram,
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddReference(node);
@@ -517,6 +518,7 @@ internal sealed class RunProjectProjectBrowserCommand : ProjectBrowserCommandBas
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.RunProject}") {
         Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithInsertPosition(insertAfter: "OpenProjectOutputFolder").WithPriority(30)],
         ItemId = "Run",
+        VisibleWhen = ShellExtension.ProjectHasProgram,
         Icon = "Icons.16x16.RunProgramIcon",
         EnabledWhen = !ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
     };
@@ -530,6 +532,7 @@ internal sealed class RunProjectWithoutDebuggerProjectBrowserCommand : ProjectBr
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.RunProjectWithoutDebugger}") {
         Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(40)],
         ItemId = "RunWithoutDebugger",
+        VisibleWhen = ShellExtension.ProjectHasProgram,
         Icon = "Icons.16x16.Debug.StartWithoutDebugging",
     };
 
@@ -596,6 +599,7 @@ internal sealed class SetStartupProjectProjectBrowserCommand : ProjectBrowserCom
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.SetAsStartupProject}") {
         Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(50)],
         ItemId = "SetAsStartupProject",
+        VisibleWhen = ShellExtension.ProjectHasProgram,
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.SetStartupProject(node);

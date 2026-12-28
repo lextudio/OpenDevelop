@@ -48,6 +48,7 @@ namespace ICSharpCode.PackageManagement
 			InsertAfter = "AddWebReference",
 			InsertBefore = "AddSeparator",
 			EnabledWhen = PackageManagementExtension.ProjectIsWritable,
+			VisibleWhen = ICSharpCode.SharpDevelop.Extensibility.ShellExtension.ProjectHasProgram,
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
@@ -66,6 +67,7 @@ namespace ICSharpCode.PackageManagement
 			InsertAfter = "AddWebReference",
 			InsertBefore = "AddSeparator",
 			EnabledWhen = PackageManagementExtension.ProjectIsWritable,
+			VisibleWhen = ICSharpCode.SharpDevelop.Extensibility.ShellExtension.ProjectHasProgram,
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)

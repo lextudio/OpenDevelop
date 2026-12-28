@@ -273,6 +273,7 @@ namespace Debugger.AddIn
 
 		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.StartNewInstance}") {
 			Placements = [ICSharpCode.SharpDevelop.Extensibility.ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(25)],
+			VisibleWhen = ICSharpCode.SharpDevelop.Extensibility.ShellExtension.ProjectHasProgram,
 			Icon = "Icons.16x16.RunProgramIcon",
 		};
 	}
@@ -284,6 +285,7 @@ namespace Debugger.AddIn
 
 		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.StepIntoNewInstance}") {
 			Placements = [ICSharpCode.SharpDevelop.Extensibility.ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(26)],
+			VisibleWhen = ICSharpCode.SharpDevelop.Extensibility.ShellExtension.ProjectHasProgram,
 			Icon = "Icons.16x16.Debug.StepInto",
 		};
 	}

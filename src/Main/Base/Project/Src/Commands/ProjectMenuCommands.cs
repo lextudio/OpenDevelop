@@ -105,6 +105,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.OpenProjectOutputFolder}") {
 			Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithInsertPosition(insertBefore: "Run").WithPriority(20)],
 			ItemId = "OpenProjectOutputFolder",
+			VisibleWhen = ShellExtension.ProjectHasProgram,
 		};
 
 		protected override void Run(IClientContext context)

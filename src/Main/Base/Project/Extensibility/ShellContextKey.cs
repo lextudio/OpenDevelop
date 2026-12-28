@@ -77,6 +77,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the project is a portable class library.</summary>
 		public static ClientContextKey IsPortableLibrary => new("OpenDevelop.IsPortableLibrary");
 
+		/// <summary>Whether the project uses no SDK and imports nothing (<see cref="StandaloneProjectFile"/>), such as a translation project.</summary>
+		public static ClientContextKey IsStandaloneProject => new("OpenDevelop.IsStandaloneProject");
+
 		/// <summary>Whether the build that runs is one a designer started for its page.</summary>
 		public static ClientContextKey IsDesignerBuilding => new("OpenDevelop.IsDesignerBuilding");
 
@@ -132,6 +135,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return string.Join(";", (owner as IMenuOwnerActions)?.AvailableActions ?? []);
 			if (key == IsPortableLibrary.Name)
 				return Flag((owner as IProject ?? SD.ProjectService.CurrentProject)?.HasProjectType(ProjectTypeGuids.PortableLibrary) == true);
+			if (key == IsStandaloneProject.Name)
+				return Flag(ExtensionClientContextConditionEvaluator.ProjectOf(owner)?.FileName is { } projectFile && StandaloneProjectFile.Is(projectFile));
 			if (key == IsDesignerBuilding.Name)
 				return Flag(Project.StartAfterDesignerBuild.Instance.IsBuilding);
 			if (key == IsWindows.Name)

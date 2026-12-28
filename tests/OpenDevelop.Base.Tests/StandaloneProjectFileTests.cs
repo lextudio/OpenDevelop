@@ -1,6 +1,10 @@
 using System.IO;
 
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project;
+
+using OpenDevelop.Extensibility;
 
 using Xunit;
 
@@ -26,5 +30,23 @@ public sealed class StandaloneProjectFileTests
 			File.Delete(file);
 		}
 		Assert.False(StandaloneProjectFile.Is(file));
+	}
+
+	/// <summary>The commands for packages, references and running show for every other project.</summary>
+	[Theory]
+	[InlineData("<Project />", "true")]
+	[InlineData("<Project Sdk='Microsoft.NET.Sdk' />", "false")]
+	public void ItsMenuHasNoCommandsForAProgram(string xml, string standalone)
+	{
+		var file = Path.GetTempFileName();
+		try {
+			File.WriteAllText(file, xml);
+			var project = FileChangeWatcherTests.Answering<IProject>.Create((name, _) => name == "get_FileName" ? FileName.Create(file) : null);
+			Assert.Equal(standalone, ShellContextKey.GetValue(ShellContextKey.IsStandaloneProject.Name, project));
+		} finally {
+			File.Delete(file);
+		}
+		var hidden = Assert.Single(ShellExtension.ProjectHasProgram.Operands);
+		Assert.Equal((ActivationConstraintKind.Not, ShellContextKey.IsStandaloneProject.Name, "^true$"), (ShellExtension.ProjectHasProgram.Kind, hidden.Key, hidden.Pattern));
 	}
 }
