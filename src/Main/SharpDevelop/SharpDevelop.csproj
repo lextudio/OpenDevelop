@@ -129,14 +129,7 @@
     <EmbeddedResource Include="..\..\..\data\resources\StringResources.resx">
       <Link>Resources\StringResources.resx</Link>
     </EmbeddedResource>
-    <!-- The 20 translated StringResources packs. Without these the chosen UI language had
-         nothing to load: ResourceService falls back to the neutral English manager and the
-         option appears to do nothing. Naming each file StringResources.<culture>.resx is what
-         makes MSBuild build a satellite assembly (zh/OpenDevelop.resources.dll) that
-         ResourceService.TrySatellite looks for. -->
-    <EmbeddedResource Include="..\..\..\data\resources\StringResources.*.resx">
-      <Link>Resources\%(Filename)%(Extension)</Link>
-    </EmbeddedResource>
+    <!-- The 21 translated StringResources files are added by AddOpenDevelopCultureResources. -->
     <!-- BitmapResources.resources was removed in favour of the pngResourceMap
          in ICSharpCode.Core.Presentation/PresentationResourceService.cs, which
          resolves icons via pack: URIs from Resources/VS2026/*.png -->
@@ -294,6 +287,16 @@
     <Copy SourceFiles="@(_ExtensibilityHostRuntime)"
           DestinationFiles="@(_ExtensibilityHostRuntime->'$(PublishDir)ExtensibilityHost\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
+  </Target>
+  <!-- The translated StringResources files, written from the XLIFF files of translations/OpenDevelop.transproj. Naming each file
+       StringResources.<culture>.resx is what makes MSBuild build a satellite assembly (de/OpenDevelop.resources.dll) that
+       ResourceService.TrySatellite looks for; without one the IDE stays in English. -->
+  <Target Name="AddOpenDevelopCultureResources" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences;GenerateOpenDevelopCultureFiles">
+    <ItemGroup>
+      <_OpenDevelopCultureResource Include="$(OpenDevelopCultureRoot)data/resources/StringResources.*.resx" />
+      <_OpenDevelopCultureResource Include="..\..\..\data\resources\StringResources.*.resx" Condition="'@(_OpenDevelopCultureResource)' == ''" />
+      <EmbeddedResource Include="@(_OpenDevelopCultureResource)" Link="Resources\%(Filename)%(Extension)" />
+    </ItemGroup>
   </Target>
   <!-- The add-in manifest generator and its targets, carried by the installed IDE in ExtensibilityBuild/: the Addin SDK
        (Sdk.targets, OpenDevelopUseExtensibility) runs it for an add-in written against OpenDevelop.Extensibility. -->

@@ -1,0 +1,16 @@
+<Project>
+  <!-- Imported by the projects whose translations are in OpenDevelop.transproj: SharpDevelop.csproj, and every add-in through
+       OpenDevelop.Extensibility.Build.targets. GenerateOpenDevelopCultureFiles builds OpenDevelop.transproj, which writes the
+       culture files below OpenDevelopCultureRoot, in the folders of their neutral files.
+       All projects ask for the same build of OpenDevelop.transproj, so it runs once in a build of the solution. The generator is a
+       project reference of OpenDevelop.Extensibility.Build.csproj, which all these projects have. -->
+  <PropertyGroup>
+    <OpenDevelopCultureRoot>$(MSBuildThisFileDirectory)obj/culture/</OpenDevelopCultureRoot>
+    <_OpenDevelopTranslationTool>$(MSBuildThisFileDirectory)../externals/translation-sdk/src/LeXtudio.Translation.Sdk/bin/$([MSBuild]::ValueOrDefault('$(Configuration)', 'Debug'))/net10.0/LeXtudio.Translation.Build.dll</_OpenDevelopTranslationTool>
+    <_OpenDevelopTranslationRemovedProperties>OutputPath;OutDir;BaseOutputPath;IntermediateOutputPath;BaseIntermediateOutputPath;TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishDir;NoBuild;Platform;BuildProjectReferences;SolutionDir;SolutionExt;SolutionFileName;SolutionName;SolutionPath;CurrentSolutionConfigurationContents</_OpenDevelopTranslationRemovedProperties>
+  </PropertyGroup>
+  <Target Name="GenerateOpenDevelopCultureFiles">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)OpenDevelop.transproj" Targets="Build" RemoveProperties="$(_OpenDevelopTranslationRemovedProperties)"
+             Properties="Configuration=$([MSBuild]::ValueOrDefault('$(Configuration)', 'Debug'));TranslationBuildToolProject=;TranslationBuildTool=$(_OpenDevelopTranslationTool)" />
+  </Target>
+</Project>

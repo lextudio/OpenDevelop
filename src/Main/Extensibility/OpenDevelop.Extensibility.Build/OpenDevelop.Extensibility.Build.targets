@@ -13,7 +13,27 @@
     <!-- Whether the neutral file exists decides the manifest's StringResources element. -->
     <_OpenDevelopStringResources Include=".vsextension/string-resources.json" Condition="Exists('.vsextension/string-resources.json')" />
   </ItemGroup>
-  <Target Name="_OpenDevelopCopyStringResources" AfterTargets="CopyFilesToOutputDirectory">
+  <!-- In this repository the culture folders of an add-in are generated from the XLIFF files of translations/OpenDevelop.transproj.
+       An installed IDE has no such file, and an extension outside of the repository keeps its own culture folders. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../../../translations/OpenDevelop.CultureFiles.targets" Condition="Exists('$(MSBuildThisFileDirectory)../../../../translations/OpenDevelop.CultureFiles.targets')" />
+  <PropertyGroup Condition="'$(OpenDevelopCultureRoot)' != ''">
+    <_OpenDevelopProjectInRepository>$([MSBuild]::MakeRelative('$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../'))', '$(MSBuildProjectDirectory)/').Replace('\', '/'))</_OpenDevelopProjectInRepository>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_OpenDevelopProjectInRepository)' != '' and !$(_OpenDevelopProjectInRepository.StartsWith('..')) and Exists('$(MSBuildProjectDirectory)/.vsextension/string-resources.json')">
+    <_OpenDevelopCultureStringsDependsOn>ResolveProjectReferences;GenerateOpenDevelopCultureFiles</_OpenDevelopCultureStringsDependsOn>
+  </PropertyGroup>
+  <Target Name="_OpenDevelopCultureStrings" DependsOnTargets="$(_OpenDevelopCultureStringsDependsOn)" Condition="'$(_OpenDevelopCultureStringsDependsOn)' != ''">
+    <ItemGroup>
+      <_OpenDevelopCultureStringResources Include="$(OpenDevelopCultureRoot)$(_OpenDevelopProjectInRepository).vsextension/**/string-resources.json" />
+      <!-- Those in the sources are not used then. -->
+      <_OpenDevelopStringResourcesToCopy Remove="@(_OpenDevelopStringResourcesToCopy)" Condition="'@(_OpenDevelopCultureStringResources)' != ''" />
+      <_OpenDevelopStringResourcesToCopy Include="@(_OpenDevelopStringResources)" Condition="'@(_OpenDevelopCultureStringResources)' != ''" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_OpenDevelopCopyStringResources" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="_OpenDevelopCultureStrings">
+    <Copy SourceFiles="@(_OpenDevelopCultureStringResources)" DestinationFiles="@(_OpenDevelopCultureStringResources->'$(OutDir).vsextension/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true">
+      <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
+    </Copy>
     <Copy SourceFiles="@(_OpenDevelopStringResourcesToCopy)" DestinationFiles="@(_OpenDevelopStringResourcesToCopy->'$(OutDir)%(Identity)')" SkipUnchangedFiles="true">
       <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
     </Copy>

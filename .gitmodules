@@ -7,3 +7,6 @@
 [submodule "externals/WpfDesigner"]
 	path = externals/WpfDesigner
 	url = https://github.com/lextudio/WpfDesigner.git
+[submodule "externals/translation-sdk"]
+	path = externals/translation-sdk
+	url = https://github.com/lextudio/translation-sdk.git
