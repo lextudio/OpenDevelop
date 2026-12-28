@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Surface;
@@ -16,6 +20,85 @@ public sealed class SharedToolboxTests : IClassFixture<SharedToolboxThreadFixtur
 	public SharedToolboxTests(SharedToolboxThreadFixture toolboxThread)
 	{
 		this.toolboxThread = toolboxThread;
+	}
+
+	/// <summary>Only the common controls are open at first; the headers fold and open the groups, and a search shows all that it finds.</summary>
+	[Fact]
+	public void Groups_Fold_AndOnlyTheCommonOneIsOpenAtFirst()
+	{
+		toolboxThread.Invoke(() => {
+		var toolbox = SharedToolbox.Instance;
+		const string scope = "base-test-fold";
+		var (button, panel) = (new SharedToolboxItem("Fold common", "Button", scope, payload: "Button"), new SharedToolboxItem("Fold containers", "Panel", scope, payload: "Panel"));
+		toolbox.AddItems(new[] {
+			new SharedToolboxItem("Fold all", "Pointer", scope), new SharedToolboxItem("Fold all", "Panel", scope, payload: "Panel"),
+			new SharedToolboxItem("Fold common", "Pointer", scope), button, new SharedToolboxItem("Fold containers", "Pointer", scope), panel
+		});
+		var list = (ListBox)toolbox.ToolboxControl;
+		// There is no theme here.
+		list.Template = new ControlTemplate(typeof(ListBox)) { VisualTree = new FrameworkElementFactory(typeof(ItemsPresenter)) };
+		string[] Rows()
+		{
+			list.Measure(new Size(300, 600));
+			list.Arrange(new Rect(0, 0, 300, 600));
+			list.UpdateLayout();
+			return Descendants(list).OfType<ListBoxItem>().Where(row => IsShown(row)).Select(row => ((SharedToolboxItem)row.DataContext).CategoryName + " " + row.DataContext).ToArray();
+		}
+		ToggleButton Header(string name) => Descendants(list).OfType<ToggleButton>().Single(header => header.Content as string == name);
+		try {
+			// No group is named yet: the first one is open.
+			toolbox.SetActiveScopes(owner: new object(), selectFirst: true, scopes: new[] { scope });
+			Assert.Equal(["Fold all Pointer", "Fold all Panel"], Rows());
+
+			toolbox.OpenAtFirst("Fold common");
+			toolbox.SetActiveScopes(owner: new object(), selectFirst: true, scopes: new[] { scope });
+			Assert.Equal(["Fold common Pointer", "Fold common Button"], Rows());
+			Assert.Equal((false, true, false), (Header("Fold all").IsChecked, Header("Fold common").IsChecked, Header("Fold containers").IsChecked));
+			// The Pointer that can be seen, not that of the folded first group.
+			Assert.Equal("Fold common", toolbox.SelectedItem.CategoryName);
+
+			Header("Fold containers").IsChecked = true;
+			Header("Fold common").IsChecked = false;
+			Assert.Equal(["Fold containers Pointer", "Fold containers Panel"], Rows());
+			// The list makes its rows anew, for another document too.
+			toolbox.SetActiveScopes(owner: new object(), selectFirst: false, scopes: new[] { scope });
+			Assert.Equal(["Fold containers Pointer", "Fold containers Panel"], Rows());
+
+			toolbox.Filter("butt");
+			Assert.Equal(["Fold common Pointer", "Fold common Button"], Rows());
+			Header("Fold common").IsChecked = false;
+			Assert.Empty(Rows());
+			toolbox.Filter("panel");
+			Assert.Equal(["Fold all Panel", "Fold all Pointer", "Fold containers Panel", "Fold containers Pointer"], Rows().Order(StringComparer.Ordinal));
+			toolbox.Filter("");
+			Assert.Equal(["Fold containers Pointer", "Fold containers Panel"], Rows());
+
+			// What is chosen without the mouse is shown.
+			toolbox.Select(button);
+			Assert.Equal(["Fold common Pointer", "Fold common Button", "Fold containers Pointer", "Fold containers Panel"], Rows());
+		} finally {
+			toolbox.Filter("");
+			toolbox.RemoveItems(item => item.Scope == scope);
+			list.ClearValue(Control.TemplateProperty);
+		}
+		});
+	}
+
+	/// <summary>Without a window IsVisible is always false.</summary>
+	static bool IsShown(DependencyObject node)
+	{
+		for (; node != null; node = VisualTreeHelper.GetParent(node))
+			if (node is UIElement { Visibility: not Visibility.Visible }) return false;
+		return true;
+	}
+
+	static IEnumerable<DependencyObject> Descendants(DependencyObject node)
+	{
+		for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++) {
+			var child = VisualTreeHelper.GetChild(node, index);
+			yield return child;
+			foreach (var inner in Descendants(child)) yield return inner;
+		}
 	}
 
 	[Fact]

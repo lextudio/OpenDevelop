@@ -98,6 +98,8 @@ public sealed class WpfToolboxChildTests
 			Assert.Contains("SplitContainer", groups[3].Select(item => item.DisplayName));
 			Assert.Contains("SerialPort", groups[6].Select(item => item.DisplayName));
 			Assert.Equal("Pointer", SharedToolbox.Instance.SelectedItem.DisplayName);
+			Assert.Equal(["Common Controls"], groups.Select(group => group.Key).Where(SharedToolbox.Instance.IsGroupOpen));
+			Assert.Equal("Common Controls", SharedToolbox.Instance.SelectedItem.CategoryName);
 
 			toolbox.ShowFor(firstPage, firstScopes);
 			Assert.Contains(SharedToolbox.Instance.VisibleItems, item => item.DisplayName == "StackPanel");

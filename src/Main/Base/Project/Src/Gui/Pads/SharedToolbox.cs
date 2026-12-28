@@ -87,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 	/// <summary>The merged Toolbox pad engine - see this file's own header comment for why this
 	/// exists and how scoping keeps today's per-designer filtering behavior unchanged.</summary>
-	public sealed class SharedToolbox : IFilterableToolbox, INotifyPropertyChanged
+	public sealed partial class SharedToolbox : IFilterableToolbox, INotifyPropertyChanged
 	{
 		static SharedToolbox instance;
 
@@ -229,6 +229,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			// List<T> raises no collection-change notification, so the CollectionViewSource.View
 			// bound as the ListBox's ItemsSource won't pick up these .Add()s on its own.
 			itemsView.View.Refresh();
+			UpdateGroups();
 		}
 
 		/// <summary>Removes rows owned by a caller. This deliberately uses a predicate instead of
@@ -239,6 +240,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			if (predicate == null) throw new ArgumentNullException(nameof(predicate));
 			items.RemoveAll(item => predicate(item));
 			itemsView.View.Refresh();
+			UpdateGroups();
 		}
 
 		/// <summary>Registers a context-menu command visible only while its scope is active. The
@@ -278,9 +280,11 @@ namespace ICSharpCode.SharpDevelop.Gui
 			var next = text?.Trim() ?? String.Empty;
 			var changed = filterText != next;
 			filterText = next;
+			if (changed) foldedInSearch.Clear();
 			itemsView.View.Refresh();
 			if (toolbox.SelectedItem is SharedToolboxItem selected && !itemsView.View.Contains(selected))
 				toolbox.SelectedItem = null;
+			UpdateGroups();
 			if (changed) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FilterText)));
 		}
 
@@ -364,6 +368,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			activeCustomFilterEvaluator = customFilterEvaluator;
 			RebuildContextMenu();
 			itemsView.View.Refresh();
+			UpdateGroups();
 			resetSelectsFirst = selectFirst;
 			if (selectFirst)
 				SelectFirstInActiveScope();
@@ -453,7 +458,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 		void SelectFirstInActiveScope()
 		{
-			var first = items.FirstOrDefault(item => activeScopes.Contains(item.Scope));
+			// A Pointer that can be seen, where there is one.
+			var first = VisibleItems.FirstOrDefault(item => !item.IsDraggable && IsGroupOpen(item.CategoryName))
+				?? items.FirstOrDefault(item => activeScopes.Contains(item.Scope));
 			// A ListBox ignores a row that the filter hides, and the control chosen before would stay chosen.
 			toolbox.SelectedItem = first == null || itemsView.View.Contains(first) ? first : VisibleItems.FirstOrDefault(item => !item.IsDraggable);
 		}
@@ -489,18 +496,6 @@ namespace ICSharpCode.SharpDevelop.Gui
 			return new DataTemplate(typeof(SharedToolboxItem)) { VisualTree = panel };
 		}
 
-		static GroupStyle CreateGroupStyle()
-		{
-			var header = new FrameworkElementFactory(typeof(TextBlock));
-			header.SetBinding(TextBlock.TextProperty, new Binding("Name"));
-			header.SetValue(TextBlock.FontWeightProperty, FontWeights.Bold);
-			header.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 4, 0, 2));
-
-			return new GroupStyle {
-				HeaderTemplate = new DataTemplate { VisualTree = header }
-			};
-		}
-
 		void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
 			// ListBox's own built-in Selector keeps tracking MouseMove and updating SelectedItem
@@ -530,6 +525,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 			if (restoringDragSelection)
 				return;
+			// Chosen by its first letter, by a probe or by the designer: it must be seen.
+			if (toolbox.SelectedItem is SharedToolboxItem { IsDraggable: true } chosen && !IsGroupOpen(chosen.CategoryName))
+				SetGroupOpen(chosen.CategoryName, true);
 			(toolbox.SelectedItem as SharedToolboxItem)?.OnActivated?.Invoke();
 			SelectionChanged?.Invoke(this, toolbox.SelectedItem as SharedToolboxItem);
 		}
@@ -546,7 +544,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 			// SelectedItem when the press did not land on a draggable row at all (the "Pointer"
 			// row, a group header, or the empty area below the last item).
 			var pressedItem = ResolveItemFromEventSource(e.OriginalSource);
-			dragStartItem = pressedItem?.IsDraggable == true ? pressedItem : toolbox.SelectedItem as SharedToolboxItem;
+			dragStartItem = pressedItem?.IsDraggable == true ? pressedItem
+				// The header of a group folds it, and drags nothing.
+				: IsInGroupHeader(e.OriginalSource) ? null : toolbox.SelectedItem as SharedToolboxItem;
 			DragDiagnostic = "down: item=" + (dragStartItem?.DisplayName ?? "<none>");
 		}
 

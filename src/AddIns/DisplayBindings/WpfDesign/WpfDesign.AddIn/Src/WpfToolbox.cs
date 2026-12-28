@@ -132,7 +132,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		public WpfToolbox()
 		{
-			AddGroup(DesignerText.Get("WpfDesign.Toolbox.CommonControls", "Common WPF Controls"), CommonControls);
+			var common = DesignerText.Get("WpfDesign.Toolbox.CommonControls", "Common WPF Controls");
+			AddGroup(common, CommonControls);
+			SharedToolbox.Instance.OpenAtFirst(common);
 			AddGroup(DesignerText.Get("WpfDesign.Toolbox.AllControls", "All WPF Controls"), AllControls);
 
 			// Registered here (not by FormsDesigner) so neither AddIn needs a compile-time
@@ -381,6 +383,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				tools.Add(typeName, (toolboxItem, WinFormsToolboxIconSource(typeName)));
 			}
 			var winFormsItems = new List<SharedToolboxItem>();
+			SharedToolbox.Instance.OpenAtFirst(WinFormsGroupName("CommonControls", "Common Controls"));
 			foreach (var (key, englishName, typeNames) in WinFormsGroups) {
 				var category = WinFormsGroupName(key, englishName);
 				winFormsItems.Add(new SharedToolboxItem(category, "Pointer", WinFormsScope,
