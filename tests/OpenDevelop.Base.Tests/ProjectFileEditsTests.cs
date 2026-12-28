@@ -76,6 +76,23 @@ public class ProjectFileEditsTests
 		Assert.Equal(before, Saved(project, file));
 	}
 
+	/// <summary>OpenAvalon.Sdk adds pictures as Resource after the project file, where no Remove of the project file reaches them.</summary>
+	[Fact]
+	public void AnExclusionWithoutEffectIsNotWritten()
+	{
+		var (file, project) = Open("<ItemGroup><None Include=\"*.png\" /></ItemGroup>\n  <Import Project=\"later.txt\" Condition=\"Exists('later.txt')\" />", "a.png");
+		using var directory = new TemporaryFolder(Path.GetDirectoryName(file)!);
+		File.WriteAllText(Path.Combine(directory.Path, "later.txt"), "<Project><ItemGroup><Resource Include=\"*.png\" /></ItemGroup></Project>");
+		project = new Microsoft.Build.Evaluation.Project(file, null, null, new Microsoft.Build.Evaluation.ProjectCollection());
+		string before = Items(project);
+		Assert.Equal(["None", "Resource"], project.AllEvaluatedItems.Select(item => item.ItemType));
+
+		MSBuildBasedProject.SetItemType(project.Xml, project.GetItems("None").Single(), "Resource", () => Evaluated(project));
+		Assert.Equal(before + " None Remove=a.png", Items(project));
+		SetType(project, "a.png", "None");
+		Assert.Equal(before, Items(project));
+	}
+
 	[Fact]
 	public void AFileThatNoWildcardBringsStaysIncluded()
 	{
@@ -103,6 +120,7 @@ public class ProjectFileEditsTests
 
 	sealed class TemporaryFolder(string path) : System.IDisposable
 	{
+		public string Path => path;
 		public void Dispose() => Directory.Delete(path, recursive: true);
 	}
 

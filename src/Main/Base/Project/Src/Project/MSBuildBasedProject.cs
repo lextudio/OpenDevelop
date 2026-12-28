@@ -1620,12 +1620,12 @@ namespace ICSharpCode.SharpDevelop.Project
 			var metadata = sources.SelectMany(source => source.Metadata).Select(m => (m.Name, m.Value, m.Condition)).ToArray();
 			foreach (var source in sources)
 				RemoveWithEmptyGroup(source);
-			foreach (var exclusion in exclusions) {
-				string others = string.Join(";", exclusion.Remove.Split(';').Where(path => !IsSamePath(path.Trim(), include)));
+			foreach (var old in exclusions) {
+				string others = string.Join(";", old.Remove.Split(';').Where(path => !IsSamePath(path.Trim(), include)));
 				if (string.IsNullOrWhiteSpace(others))
-					RemoveWithEmptyGroup(exclusion);
+					RemoveWithEmptyGroup(old);
 				else
-					exclusion.Remove = others;
+					old.Remove = others;
 			}
 
 			var project = evaluate();
@@ -1634,8 +1634,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!isExcluded && comesBack && metadata.Length == 0)
 				return;
 			var group = root.AddItemGroup();
+			ProjectItemElement exclusion = null;
 			if (isExcluded) {
-				var exclusion = root.CreateItemElement(oldType);
+				exclusion = root.CreateItemElement(oldType);
 				exclusion.Remove = MSBuildInternals.Escape(include);
 				group.AppendChild(exclusion);
 			}
@@ -1649,6 +1650,12 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			foreach (var (name, value, condition) in metadata)
 				element.AddMetadata(name, value).Condition = condition;
+			if (exclusion != null) {
+				// Targets that add the file after the project file do not see the exclusion, as OpenAvalon.Sdk does with pictures as Resource.
+				project = evaluate();
+				if (IsThere(oldType))
+					RemoveWithEmptyGroup(exclusion);
+			}
 		}
 
 		static bool IsUnconditional(ProjectItemElement item) => string.IsNullOrEmpty(item.Condition) && string.IsNullOrEmpty(item.Parent.Condition);
