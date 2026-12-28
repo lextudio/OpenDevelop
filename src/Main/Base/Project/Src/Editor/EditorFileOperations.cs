@@ -1,4 +1,5 @@
 using System.IO;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 
@@ -15,10 +16,22 @@ public static class EditorFileOperations
 		var viewContent = SD.FileService.OpenFile(FileName.Create(filePath));
 		var editor = viewContent?.GetService<ITextEditor>();
 		if (editor != null) {
-			using (editor.Document.OpenUndoGroup())
-				editor.Document.Text = newText;
+			ReplaceText(editor, newText);
 		} else {
 			File.WriteAllText(filePath, newText);
+		}
+	}
+
+	/// <summary>Gives the editor another text as one step for Undo. Only what differs is replaced: a breakpoint or a bookmark inside a
+	/// replaced text is deleted, so a replacement of the whole text would take all of them away.</summary>
+	public static void ReplaceText(ITextEditor editor, string newText)
+	{
+		using (editor.Document.OpenUndoGroup()) {
+			if (editor.Document is TextDocument document)
+				// As when a file of this size is loaded again: finding the places of the marks in a larger one takes too long.
+				DocumentReload.ReplaceChangedPart(document, newText, moveAnchors: newText.Length <= 3_000_000 && document.TextLength <= 3_000_000);
+			else
+				editor.Document.Text = newText;
 		}
 	}
 }

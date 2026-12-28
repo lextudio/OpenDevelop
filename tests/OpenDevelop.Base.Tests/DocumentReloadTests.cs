@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using ICSharpCode.AvalonEdit.AddIn;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.WpfDesign.AddIn;
 using Xunit;

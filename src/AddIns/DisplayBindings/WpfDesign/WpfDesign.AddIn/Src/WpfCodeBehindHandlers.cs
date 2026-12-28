@@ -346,8 +346,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			if (SD.FileService.OpenFile(FileName.Create(codePath), switchToOpenedView: false)?.GetService(typeof(ITextEditor)) is not ITextEditor editor)
 				throw new IOException("The editor could not open " + Path.GetFileName(codePath) + ".");
-			using (editor.Document.OpenUndoGroup())
-				editor.Document.Text = text;
+			EditorFileOperations.ReplaceText(editor, text);
 		}
 
 		/// <summary>Where the method is, and its name as the code spells it. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it

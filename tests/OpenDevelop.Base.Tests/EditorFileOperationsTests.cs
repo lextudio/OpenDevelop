@@ -6,6 +6,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Editor.Commands;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Workbench;
@@ -13,7 +14,7 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-/// <summary>What a refactoring does to code that is open in an editor.</summary>
+/// <summary>What a refactoring or a designer does to code that is open in an editor.</summary>
 [Collection(ProcessWideStateCollection.Name)]
 public sealed class EditorFileOperationsTests : IDisposable
 {
@@ -54,7 +55,7 @@ public sealed class EditorFileOperationsTests : IDisposable
 	}
 
 	[UIFact]
-	public void AnEditOfARefactoring_KeepsUnsavedText()
+	public void AnEditOfARefactoring_KeepsUnsavedTextAndTheMarks()
 	{
 		File.WriteAllText(path, Saved);
 		var document = new TextDocument(Saved);
@@ -62,6 +63,7 @@ public sealed class EditorFileOperationsTests : IDisposable
 		var files = DispatchProxy.Create<IFileService, OpenFiles>();
 		((OpenFiles)(object)files).Editor = editor;
 		SD.Services.AddService(typeof(IFileService), files);
+		var mark = new BookmarkBase { Location = new TextLocation(5, 3), Document = document };
 		document.Insert(0, "// typed\n");
 		document.UndoStack.ClearAll();
 
@@ -70,8 +72,21 @@ public sealed class EditorFileOperationsTests : IDisposable
 		RenameSymbolCommand.ApplyEdits(path, new[] { new TextEdit(new TextSpan(place, place), " : IA") });
 
 		Assert.Equal("// typed\n" + Saved.Replace("class A", "class A : IA"), document.Text);
+		Assert.Equal(6, mark.Location.Line);
+		Assert.NotNull(mark.Anchor);
 		document.UndoStack.Undo();
 		Assert.Equal("// typed\n" + Saved, document.Text);
 		Assert.False(document.UndoStack.CanUndo);
+	}
+
+	[UIFact]
+	public void AHandlerPutIntoTheCode_LeavesTheBreakpoints()
+	{
+		var document = new TextDocument(Saved);
+		var mark = new BookmarkBase { Location = new TextLocation(5, 3), Document = document };
+		EditorFileOperations.ReplaceText(new AvalonEditTextEditorAdapter(new TextEditor { Document = document }),
+			Saved.Replace("{\n\tvoid F", "{\n\tvoid button1_Click()\n\t{\n\t}\n\n\tvoid F"));
+		Assert.NotNull(mark.Anchor);
+		Assert.Equal(9, mark.Location.Line);
 	}
 }

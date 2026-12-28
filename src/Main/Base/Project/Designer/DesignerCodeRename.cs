@@ -83,8 +83,7 @@ namespace ICSharpCode.SharpDevelop.Designer
 			// The designer stays the active view.
 			if (SD.FileService.OpenFile(FileName.Create(path), switchToOpenedView: false)?.GetService(typeof(ITextEditor)) is not ITextEditor editor)
 				throw new InvalidOperationException("The editor could not open " + Path.GetFileName(path) + ".");
-			using (editor.Document.OpenUndoGroup())
-				editor.Document.Text = text;
+			EditorFileOperations.ReplaceText(editor, text);
 		}
 	}
 }

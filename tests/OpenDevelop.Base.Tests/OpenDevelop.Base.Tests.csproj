@@ -86,7 +86,6 @@
     <!-- Which lines new semantic tokens, links and hints redraw (doc/technotes/avalonedit-performance.md). -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\RedrawnLines.cs" Link="Editor\RedrawnLines.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\LargeFileMode.cs" Link="Editor\LargeFileMode.cs" />
-    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\DocumentReload.cs" Link="Editor\DocumentReload.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\FrameReadback.cs" Link="Designer\FrameReadback.cs" />
     <Compile Include="..\..\src\AddIns\VersionControl\GitHubAddIn\Src\Services\*.cs" Link="GitHub\%(Filename)%(Extension)" />

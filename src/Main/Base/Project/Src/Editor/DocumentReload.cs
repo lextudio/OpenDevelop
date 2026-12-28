@@ -4,7 +4,7 @@ using System.Diagnostics;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop.Widgets.MyersDiff;
 
-namespace ICSharpCode.AvalonEdit.AddIn
+namespace ICSharpCode.SharpDevelop.Editor
 {
 	/// <summary>Gives a document that is open already another text.</summary>
 	public static class DocumentReload

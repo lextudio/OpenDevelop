@@ -2603,7 +2603,7 @@ namespace ICSharpCode.FormsDesigner
 					// serializes its stale editor text and silently loses the new method.
 					var editor = LiveEditor(source.Key);
 					if (editor != null && !String.Equals(editor.Document.Text, edit.Text, StringComparison.Ordinal))
-						editor.Document.Text = edit.Text;
+						EditorFileOperations.ReplaceText(editor, edit.Text);
 				}
 			}
 		}
