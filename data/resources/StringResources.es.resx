@@ -145,7 +145,7 @@
     <value>Datos</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Offset" xml:space="preserve">
-    <value>Offset</value>
+    <value>Desplazamiento</value>
   </data>
   <data name="AddIns.HexEditor.NumeralSystem" xml:space="preserve">
     <value>Sistema numérico</value>
@@ -181,7 +181,8 @@
     <value>Sesión de Análisis de OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Este proyecto no puede ser iniciado debido a que el archivo ejecutable no fue encontrado, por favor asegúrese de que el proyecto y todas sus dependencias hallan sido generadas correctamente!</value>
+    <value>Este proyecto no puede ser iniciado debido a que el archivo ejecutable no fue encontrado, por favor asegúrese de que el proyecto y todas sus dependencias hayan sido generadas correctamente!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>No se encontró ningún proyecto iniciable. Abortando...</value>
@@ -239,7 +240,8 @@
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
     <value>Seleccione la ruta del ejecutable que quiere analizar.
-Opcionalmente puede especificar un directorio de trabajo y argumentos de línea de comandos.</value>
+Opcionalmente puede especificar un directorio de trabajo y argumentos de línea de comandos.
+</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
     <value>Ruta del ejecutable:</value>
@@ -335,7 +337,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Analizador de Sesión del Analizador</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.Top20TabText" xml:space="preserve">
-    <value>Top 20</value>
+    <value>Los 20 principales</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.WaitBarText" xml:space="preserve">
     <value>Refrescando vista, por favor espere...</value>
@@ -344,7 +346,8 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Ejecutar con el analizador</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>El proyecto está configurado como una dll y  no se especificó un comando ejecutable. Puede especificar un comando ejecutable desde las opciones del proyecto.</value>
+    <value>Este proyecto genera una biblioteca de clases (.dll), que no se puede iniciar por sí sola.
+Para ejecutarla o depurarla, elija Opciones del proyecto &gt; Depurar y establezca Acción de inicio en "Iniciar programa externo", o establezca un proyecto ejecutable como proyecto de inicio.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>¡La compilación de archivos individuales no esta soportada, cree un proyecto por favor!</value>
@@ -444,10 +447,10 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Nombre de archivo del proyecto</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
-    <value>Carpeta de Inicio de OpenDevelop</value>
+    <value>Directorio de inicio de OpenDevelop</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
-    <value>Directorio de destino</value>
+    <value>Directorio de des&amp;tino</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" xml:space="preserve">
     <value>Extensión de destino</value>
@@ -612,7 +615,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Ubicación de proyecto por defecto:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SelectDefaultProjectLocationDialog.Title" xml:space="preserve">
-    <value>Seleccionar ubicación del proyecto por defecto:</value>
+    <value>Seleccionar ubicación del proyecto por defecto</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" xml:space="preserve">
     <value>Opciones</value>
@@ -765,13 +768,13 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Tipo de &amp;salida:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>&amp;Archivo:</value>
+    <value>&amp;Archivo de proyecto:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
-    <value>Directorio:</value>
+    <value>Carpeta del proyecto:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectInformation" xml:space="preserve">
-    <value>Información de Proyecto:</value>
+    <value>Información del proyecto</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" xml:space="preserve">
     <value>&amp;Espacio de nombres de la raíz:</value>
@@ -810,7 +813,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Ruta de Salida Intermedia:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Off" xml:space="preserve">
-    <value>Inactivo</value>
+    <value>Desactivado</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.On" xml:space="preserve">
     <value>Activo</value>
@@ -912,7 +915,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Línea de comandos del evento &amp;posterior a la generación:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Línea de comandos del evento p&amp;revio a la generación</value>
+    <value>Línea de comandos del evento p&amp;revio a la generación:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
     <value>&amp;Ejecutar el evento posterior a la generación:</value>
@@ -1008,7 +1011,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Por favor ingrese un número válido.</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Importa</value>
+    <value>Importaciones</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>Rutas de referencia</value>
@@ -1023,7 +1026,7 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de línea 
     <value>Cuando la generación termine correctamente</value>
   </data>
   <data name="Dialog.ProjectOptions.SelectFolderTitle" xml:space="preserve">
-    <value>Seleccione un directorio</value>
+    <value>Seleccione una carpeta</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
     <value>Cambiar Contra&amp;seña...</value>
@@ -1110,10 +1113,10 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>&lt; Atrás</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Explorar</value>
+    <value>E&amp;xaminar...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>Explorar</value>
+    <value>Examinar</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
     <value>Cancelar</value>
@@ -1134,7 +1137,7 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>Eliminar</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
-    <value>&amp;Borrar</value>
+    <value>Eli&amp;minar</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
     <value>&amp;Editar</value>
@@ -1149,10 +1152,10 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>Completado</value>
   </data>
   <data name="Global.Folder" xml:space="preserve">
-    <value>Directorio</value>
+    <value>Carpeta</value>
   </data>
   <data name="Global.HelpButtonText" xml:space="preserve">
-    <value>Ayuda</value>
+    <value>A&amp;yuda</value>
   </data>
   <data name="Global.ID" xml:space="preserve">
     <value>ID</value>
@@ -1176,19 +1179,19 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>No</value>
   </data>
   <data name="Global.OKButtonText" xml:space="preserve">
-    <value>Ok</value>
+    <value>Aceptar</value>
   </data>
   <data name="Global.Path" xml:space="preserve">
     <value>Ruta</value>
   </data>
   <data name="Global.Preview" xml:space="preserve">
-    <value>Vista Previa</value>
+    <value>Vista previa</value>
   </data>
   <data name="Global.QuestionText" xml:space="preserve">
     <value>Pregunta</value>
   </data>
   <data name="Global.Refresh" xml:space="preserve">
-    <value>Refrescar</value>
+    <value>Actualizar</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
     <value>Q&amp;uitar</value>
@@ -1209,10 +1212,10 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>&amp;Actualizar</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
-    <value>Aviso</value>
+    <value>Advertencia</value>
   </data>
   <data name="Global.Yes" xml:space="preserve">
-    <value>Si</value>
+    <value>Sí</value>
   </data>
   <data name="Gui.ProjectBrowser.FileInUseError" xml:space="preserve">
     <value>El archivo o directorio está en uso, escoja otro.</value>
@@ -1266,10 +1269,10 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>&amp;Mostrar Elementos:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Color de &amp;fondo:</value>
+    <value>Color de &amp;fondo del elemento:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Color de &amp;texto:</value>
+    <value>Color de &amp;texto del elemento:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1374,7 +1377,10 @@ También puede escoger almacenar el parámetro de configuración en el archivo .
     <value>No se puede cargar el archivo ${FileNameWithoutPath} en la ubicación ${Path}. revise los permisos y la existencia de ese archivo.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>No se puede guardar el archivo ${FileNameWithoutPath} en ${Path}. Escoja otro nombre de archivo o verifique que el directorio exista y que tiene los permisos de escritura en ésa ubicación y archivo. (¿quizá sea un problema de protección de escritura?)</value>
+    <value>No se puede guardar el archivo ${FileNameWithoutPath} en ${Path}.
+Elija otro nombre de archivo o compruebe si el directorio existe y si
+tiene permiso de escritura en esa ruta y archivo. (¿quizá sea un problema de protección contra escritura?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Depurar</value>
@@ -1428,7 +1434,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Verdadero</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>Seleccione las extensiones que desea asociar a OpenDevelop:</value>
+    <value>Seleccione los tipos de archivo que desea asociar a OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Tipos de Archivo</value>
@@ -1458,10 +1464,10 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Determina la herramienta que convierte el archivo.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" xml:space="preserve">
-    <value>Namespace de la Herramienta Personalizada</value>
+    <value>Espacio de nombres de la herramienta personalizada</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" xml:space="preserve">
-    <value>Determina el namespace para el cual la herramienta generará su salida.</value>
+    <value>Especifica el espacio de nombres en el que la herramienta personalizada coloca su salida.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.FileName.Description" xml:space="preserve">
     <value>La ruta completa al archivo.</value>
@@ -1494,7 +1500,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Copia local</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Si está activo el ensamblado referido se copia al path de salida</value>
+    <value>Si está activo, el ensamblado al que se hace referencia se copia en la ruta de salida</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>(Nombre)</value>
@@ -1512,8 +1518,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Ensamblado referenciado</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" xml:space="preserve">
-    <value>Si se establece en falso, esta referencia especifica solo una dependencia de orden de generación y no causa una referencia al ensamblado.
-</value>
+    <value>Si se establece en falso, esta referencia especifica solo una dependencia de orden de generación y no causa una referencia al ensamblado.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion" xml:space="preserve">
     <value>Versión Específica</value>
@@ -1525,7 +1530,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
     <value>Comportamiento de la URL</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.UrlBehaviour.Description" xml:space="preserve">
-    <value>Comportamiento de la URL</value>
+    <value>Comportamiento de la URL de la referencia web</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version" xml:space="preserve">
     <value>Versión</value>
@@ -1589,8 +1594,7 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
     <value>Esta solución fue creada usando una versión previa de OpenDevelop.
-Quizás quiera actualizarlo para poder usar nuevas características del lenguaje o del framework.
-</value>
+Quizás quiera actualizarla para poder usar nuevas características del lenguaje o del framework.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.CodeCoverage" xml:space="preserve">
     <value>Cobertura de Código</value>
@@ -1695,7 +1699,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Condicional</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
-    <value>Pausar</value>
+    <value>Interrumpir</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title" xml:space="preserve">
     <value>Excepción</value>
@@ -1710,7 +1714,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Tipo</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
-    <value>Stacks Paralelos</value>
+    <value>Pilas paralelas</value>
   </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>¿Quiere detener la depuración?</value>
@@ -1740,7 +1744,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Muestra/Oculta advertencias en la lista.</value>
   </data>
   <data name="MainWindow.Windows.OutlinePad" xml:space="preserve">
-    <value>Resaltar</value>
+    <value>Esquema</value>
   </data>
   <data name="MainWindow.Windows.OutlinePad.NoContentAvailable" xml:space="preserve">
     <value>No hay contenido de resalte para este documento.</value>
@@ -1803,10 +1807,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Mostrar las últimas búsquedas</value>
   </data>
   <data name="MainWindow.Windows.SearchResultsLabel" xml:space="preserve">
-    <value>Resultados de la Búsqueda</value>
+    <value>Resultados de la búsqueda</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
-    <value>Lista de Tareas</value>
+    <value>Lista de tareas</value>
   </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Se ha producido un error:</value>
@@ -1824,7 +1828,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>&amp;Guardar</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Guardar como...</value>
+    <value>Guardar co&amp;mo...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Copiar ruta/nombre del archivo</value>
@@ -1842,7 +1846,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>No se pudieron encontrar Herramientas de Bibliotecas de Clases Portables.</value>
   </data>
   <data name="PortableLibrary.PortableSubset" xml:space="preserve">
-    <value>.NET Portable Subset</value>
+    <value>Subconjunto portable de .NET</value>
   </data>
   <data name="PortableLibrary.SelectAtLeastTwoFrameworks" xml:space="preserve">
     <value>Dos a más frameworks deben ser seleccionados.</value>
@@ -1851,7 +1855,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Perfil seleccionado:</value>
   </data>
   <data name="PortableLibrary.SelectProfileDialog.Title" xml:space="preserve">
-    <value>Seleccione Portable Library Profile</value>
+    <value>Seleccionar perfil de biblioteca portable</value>
   </data>
   <data name="PortableLibrary.ToolsInstallationHelp" xml:space="preserve">
     <value>Para instalar las Herramientas de Bibliotecas de Clases Portables sin instalar Visual Studio, descargue el archivo (PortableLibraryTools.exe) en su computadora, y ejecute la instalación desde una ventana de línea de comandos. Incluya el operador /buildmachine.</value>
@@ -1872,7 +1876,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Li&amp;mpiar</value>
   </data>
   <data name="ProjectComponent.ContextMenu.CollapseAll" xml:space="preserve">
-    <value>Colapsar todo.</value>
+    <value>Contraer todo</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Open" xml:space="preserve">
     <value>A&amp;brir</value>
@@ -1911,7 +1915,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>Contenido</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddFiles" xml:space="preserve">
-    <value>Agregar Archi&amp;vos</value>
+    <value>Agregar archi&amp;vos...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
     <value>Agregar cade&amp;na de texto</value>
@@ -2013,7 +2017,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del lenguaje
     <value>XSL-T</value>
   </data>
   <data name="SharpDevelop.Solution.AllKnownProjectFormats" xml:space="preserve">
-    <value>Todos los formatos conocidos</value>
+    <value>Todos los formatos de proyecto conocidos</value>
   </data>
   <data name="SharpDevelop.Solution.CannotLoadOldSolution" xml:space="preserve">
     <value>Esta versión de OpenDevelop no puede cargar proyectos creados usando Visual Studio .NET 2003 (o anterior).
@@ -2023,8 +2027,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>No se pudo salvar {0}:\n{1}</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.ReadOnly" xml:space="preserve">
-    <value>No se puede salvar el archivo de solución {0}. Es de solo lectura.
-</value>
+    <value>No se puede guardar el archivo de solución {0}. Es de solo lectura.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>No se pudo salvar {0}:\n{1}\n\nAsegurese de que el archivo tiene permisos de escritura.</value>
@@ -2042,7 +2045,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Configuración base</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Nombre de Archivo</value>
+    <value>Nombre de archivo:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Modelo de Reporte</value>
@@ -2054,10 +2057,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Modelo Push Data</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Nombre del Reporte</value>
+    <value>Nombre del informe:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Tipo de Reporte</value>
+    <value>Tipo de informe:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Establecer Modelo de Datos</value>
@@ -2081,7 +2084,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>len ${Length}</value>
   </data>
   <data name="Templates.File.Categories.Misc" xml:space="preserve">
-    <value>Misceláneo</value>
+    <value>Varios</value>
   </data>
   <data name="Templates.File.Categories.WindowsApplications" xml:space="preserve">
     <value>Aplicaciones de Windows</value>
@@ -2303,7 +2306,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Biblioteca de Clases</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
-    <value>Un proyecto que crea una aplicación de consola.</value>
+    <value>Un proyecto que crea una aplicación de línea de comandos.</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Name" xml:space="preserve">
     <value>Aplicación de Consola</value>
@@ -2360,7 +2363,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Un proyecto que crea una aplicación con interfase Windows.</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Name" xml:space="preserve">
-    <value>Aplicación Windows</value>
+    <value>Aplicación de Windows</value>
   </data>
   <data name="Templates.Project.WindowsService.Description" xml:space="preserve">
     <value>Un proyecto para crear un servicio de windows.</value>
@@ -2414,7 +2417,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>&amp;Re-generar Solución</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetConfiguration" xml:space="preserve">
-    <value>Ajustar configuración:</value>
+    <value>Ajustar configuración</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetPlatform" xml:space="preserve">
     <value>Establecer Plataforma</value>
@@ -2426,7 +2429,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Asociar al Proceso...</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>&amp;Pausar</value>
+    <value>&amp;Interrumpir</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Detiene el proceso de depuración</value>
@@ -2453,13 +2456,13 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Ejecuta el programa sin el depurador incluido.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
-    <value>Paso a paso por i&amp;nstrucciones</value>
+    <value>Paso a paso por instrucciones</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto.Description" xml:space="preserve">
     <value>Paso a paso por instrucciones</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut" xml:space="preserve">
-    <value>Paso a paso para sa&amp;lir</value>
+    <value>Paso a paso para salir</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut.Description" xml:space="preserve">
     <value>Paso a paso para salir</value>
@@ -2495,13 +2498,13 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Cortar selección al portapapeles</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>&amp;Borrar</value>
+    <value>&amp;Eliminar</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
-    <value>Borrar</value>
+    <value>Eliminar</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
-    <value>&amp;Formatear</value>
+    <value>&amp;Formato</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
     <value>&amp;Insertar</value>
@@ -2549,7 +2552,7 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>&amp;Cerrar</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.File" xml:space="preserve">
-    <value>&amp;Archivo...</value>
+    <value>&amp;Archivo</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.Project" xml:space="preserve">
     <value>&amp;Solución</value>
@@ -2690,13 +2693,13 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
     <value>Pró&amp;ximo Marcador</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
-    <value>Ir a marcador siguiente</value>
+    <value>Ir al siguiente marcador</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
     <value>Marcador &amp;Previo</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>Ir a marcador previo</value>
+    <value>Ir al marcador anterior</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>&amp;Alternar marcador</value>
@@ -2712,7 +2715,8 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo proyecto y ag
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>Falló la ejecución de la herramienta externa.
-Error mientras se iniciaba:</value>
+Error mientras se iniciaba:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Finalizado con código:</value>
@@ -3160,7 +3164,7 @@ Error mientras se iniciaba:</value>
     <value>Clases del proyecto seleccionado</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>Diseño de página</value>
+    <value>Diseño de página </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>Ningún proyecto seleccionado, escriba los nombres de campo</value>
@@ -3217,7 +3221,7 @@ Error mientras se iniciaba:</value>
     <value>Eliminar</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>¿Adónde deben ir los archivos que elimine en OpenDevelop? La respuesta se guarda. Puede cambiarla más tarde en las opciones de carga y guardado.</value>
+    <value>¿Adónde deben ir los archivos que elimine en OpenDevelop? La respuesta se guarda. Puede cambiarla más tarde en Herramientas &gt; Opciones &gt; General &gt; Cargar/Guardar.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Mover a la papelera</value>
@@ -3472,7 +3476,7 @@ Error mientras se iniciaba:</value>
     <value>Kit de herramientas de expresiones regulares</value>
   </data>
   <data name="RegExpTk.Regex" xml:space="preserve">
-    <value>Regex:</value>
+    <value>Expresión regular:</value>
   </data>
   <data name="RegExpTk.IgnoreCase" xml:space="preserve">
     <value>Omitir mayúsculas y minúsculas</value>
@@ -3844,10 +3848,10 @@ Error mientras se iniciaba:</value>
     <value>Seleccionar proyecto</value>
   </data>
   <data name="Reporting.PushData.ColumnName" xml:space="preserve">
-    <value>ColumnName</value>
+    <value>Nombre de columna</value>
   </data>
   <data name="Reporting.PushData.DataType" xml:space="preserve">
-    <value>DataType</value>
+    <value>Tipo de datos</value>
   </data>
   <data name="Profiler.Timeline.PerformanceCounters" xml:space="preserve">
     <value>Contadores de rendimiento</value>
@@ -3886,7 +3890,7 @@ Error mientras se iniciaba:</value>
     <value>Cadena de conexión</value>
   </data>
   <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
-    <value>ReportType :</value>
+    <value>Tipo de informe:</value>
   </data>
   <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
     <value>Vertical</value>
@@ -4084,7 +4088,7 @@ Error mientras se iniciaba:</value>
     <value>Especifique un nombre y una ubicación del proyecto para ver la ruta de creación.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Crear en:</value>
+    <value>Crear en: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Escriba una ubicación de proyecto válida.</value>
@@ -4093,7 +4097,7 @@ Error mientras se iniciaba:</value>
     <value>Seleccione una plantilla para ver su descripción.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Nombre corto:</value>
+    <value>Nombre corto: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Escriba un nombre de elemento válido. No puede contener signos de puntuación de nombres de archivo.</value>
@@ -4102,7 +4106,7 @@ Error mientras se iniciaba:</value>
     <value>Comprobando...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Error en la comprobación:</value>
+    <value>Error en la comprobación: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>Tiene la última versión.</value>
@@ -5119,7 +5123,7 @@ Error mientras se iniciaba:</value>
     <value>{0} de {1}</value>
   </data>
   <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
-    <value>Sin resultados</value>
+    <value>No hay resultados</value>
   </data>
   <data name="AddIns.Profiler.Report.FindTooltip" xml:space="preserve">
     <value>Buscar en el árbol de llamadas (Ctrl+F)</value>

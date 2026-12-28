@@ -40,7 +40,7 @@
   "Translator.GlossaryLines": "No hay un término en {0}, línea {1}",
   "Translator.Replace": "Reemplazar",
   "Translator.Replace.Find": "Buscar:",
-  "Translator.Replace.With": "Reemplazar por:",
+  "Translator.Replace.With": "Reemplazar con:",
   "Translator.Replace.MatchCase": "Coincidir mayúsculas y minúsculas",
   "Translator.Replace.Preview": "Vista previa",
   "Translator.Replace.Apply": "Reemplazar seleccionados",
