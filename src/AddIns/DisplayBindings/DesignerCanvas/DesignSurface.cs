@@ -994,7 +994,7 @@ public class DesignSurface : DesignerCanvas
 
 	static bool TryGetBrushHandle(object source, out string name)
 	{
-		for (var element = source as DependencyObject; element != null; element = VisualTreeHelper.GetParent(element))
+		for (var element = source as DependencyObject; element != null; element = ParentOf(element))
 		{
 			if (element is FrameworkElement { Tag: BrushHandleTag tag })
 			{
@@ -1784,10 +1784,14 @@ public class DesignSurface : DesignerCanvas
 				var designPoint = ToDesignPoint(position);
 				return HasRender && (HandleAt(designPoint) != null || PageResizeEnabled && FrameResizeEdgeAt(designPoint) != null);
 			}
-			source = VisualTreeHelper.GetParent(source);
+			source = ParentOf(source);
 		}
 		return false;
 	}
+
+	/// <summary>The parent, also of a text: a press in a RichTextBox comes from a Run or the FlowDocument, which are no visuals.</summary>
+	static DependencyObject? ParentOf(DependencyObject element)
+		=> element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
 
 	void OnScrollChanged(object sender, ScrollChangedEventArgs e) => ApplyViewport();
 
@@ -2484,7 +2488,7 @@ public class DesignSurface : DesignerCanvas
 
 	static bool TryGetLayoutInsetLabel(object source, out string edge, out double value)
 	{
-		for (var element = source as DependencyObject; element != null; element = VisualTreeHelper.GetParent(element))
+		for (var element = source as DependencyObject; element != null; element = ParentOf(element))
 		{
 			if (element is FrameworkElement { Tag: ValueTuple<string, double> tag })
 			{

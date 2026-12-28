@@ -53,6 +53,13 @@ public sealed class DesignerCanvasToolChildTests
 				if (IsTaken(content, new Point(x, y))) corner = new Point(x, y);
 		Assert.True(corner != null, viewport.ToString());
 		Assert.False(IsTaken(glyph, corner.Value));
+
+		// A click into the text of a RichTextBox, such as the one that edits formatted text, comes from the text itself.
+		var run = new System.Windows.Documents.Run("text");
+		var document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(run));
+		surface.ExtensionLayer.Children.Add(new System.Windows.Controls.RichTextBox { Document = document });
+		Assert.False(IsTaken(run, corner.Value));
+		Assert.False(IsTaken(document, corner.Value));
 	}
 
 	[UIFact]
