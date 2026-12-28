@@ -57,11 +57,13 @@ public sealed class StartPageLayoutChildTests
 		string source = File.ReadAllText(Path.Combine(project, "Src", "StartPageExtension.cs")), start = "const string Xaml = \"\"\"";
 		int from = source.IndexOf(start, StringComparison.Ordinal) + start.Length;
 		var page = (FrameworkElement)XamlReader.Parse(source[from..source.IndexOf("\"\"\"", from, StringComparison.Ordinal)]);
-		page.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme.Light.xaml", UriKind.Relative) });
+		page.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + (Environment.GetEnvironmentVariable("OD_TEST_THEME") ?? "Light") + ".xaml", UriKind.Relative) });
 		page.DataContext = new Data("OpenDevelop 6.0.0", "2026", [
 			new("Shop", "12/27/2026", "/Users/someone/Projects/Shop/Shop.slnx"),
 			new("A.Solution.With.A.Long.Name", "11/2/2026", "/Users/someone/Projects/Customers/2026/Northwind/A.Solution.With.A.Long.Name/A.Solution.With.A.Long.Name.sln"),
-		], true);
+		], true, new Uri(Path.Combine(project, "Resources", "opendevelop.png")).AbsoluteUri);
+		// The theme styles only lists with columns by itself.
+		Assert.Same(page.FindResource("WindowBackground"), ((ListView)page.FindName("RecentList")).Background);
 		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = page };
 		try {
 			foreach (int width in new[] { 320, 560, 800, 1100, 1700, 320 }) {

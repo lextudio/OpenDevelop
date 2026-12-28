@@ -84,23 +84,16 @@ namespace ICSharpCode.StartPage
 			      <RowDefinition Height="*" />
 			      <RowDefinition Height="Auto" />
 			    </Grid.RowDefinitions>
-			    <!-- The colors of the product's artwork (images/social.png), the same in every theme. -->
-			    <Border Grid.Row="0" Height="72" Margin="0,0,0,4">
-			      <Border.Background>
-			        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-			          <GradientStop Color="#FF0F0C38" Offset="0" />
-			          <GradientStop Color="#FF2F2791" Offset="0.6" />
-			          <GradientStop Color="#FF5B50E0" Offset="1" />
-			        </LinearGradientBrush>
-			      </Border.Background>
+			    <Border Grid.Row="0" Height="72" Margin="0,0,0,4" Background="{DynamicResource ToolWindowBackground}"
+			            BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
 			      <DockPanel LastChildFill="False">
 			        <Image x:Name="LogoImage" DockPanel.Dock="Left" Width="56" Height="56" Margin="16,0,12,0" VerticalAlignment="Center"
 			               Source="{Binding Logo}" RenderOptions.BitmapScalingMode="HighQuality" />
 			        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-			          <TextBlock FontSize="24" Foreground="White"><Run Text="Open" /><Run Text="Develop" FontWeight="Bold" Foreground="#FFB9B0FF" /></TextBlock>
-			          <TextBlock Text="The .NET Workbench" Foreground="#FFCFC9FF" />
+			          <TextBlock FontSize="24" Foreground="{DynamicResource Foreground}"><Run Text="Open" /><Run Text="Develop" FontWeight="Bold" Foreground="{DynamicResource Selection}" /></TextBlock>
+			          <TextBlock Text="The .NET Workbench" Foreground="{DynamicResource MutedForeground}" />
 			        </StackPanel>
-			        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="4,4,12,8" Foreground="White" TextTrimming="CharacterEllipsis" Text="{Binding Version}" ToolTip="{Binding Version}" />
+			        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="4,4,12,8" Foreground="{DynamicResource MutedForeground}" TextTrimming="CharacterEllipsis" Text="{Binding Version}" ToolTip="{Binding Version}" />
 			      </DockPanel>
 			    </Border>
 			    <core:SideBySidePanel Grid.Row="1">
@@ -112,6 +105,7 @@ namespace ICSharpCode.StartPage
 			      <Border Background="{DynamicResource ToolWindowBackground}" Margin="4,0,4,4" CornerRadius="0,0,15,15" Padding="15">
 			        <StackPanel Orientation="Vertical">
 			          <ListView x:Name="RecentList" ItemsSource="{Binding Recent}" SelectionMode="Single" Margin="0,0,0,12"
+			                    Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource Foreground}" BorderBrush="{DynamicResource Border}"
 			                    HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 			            <ListView.Style>
 			              <Style TargetType="ListView">
@@ -181,7 +175,7 @@ namespace ICSharpCode.StartPage
 			      </StackPanel>
 			      <core:WalkthroughCards x:Name="WalkthroughCards" />
 			    </core:SideBySidePanel>
-			    <TextBlock Grid.Row="2" Background="{DynamicResource Selection}" Padding="4,0,4,0" TextWrapping="WrapWithOverflow">
+			    <TextBlock Grid.Row="2" Background="{DynamicResource Selection}" Foreground="{DynamicResource SelectionForeground}" Padding="4,0,4,0" TextWrapping="WrapWithOverflow">
 			      <Run Text="{core:Localize StartPage.CopyrightLabel}" /><Run Text=" " /><Run Text="{Binding Copyright, Mode=OneWay}" /><Run Text=" " /><Run Text="{core:Localize StartPage.License}" />
 			    </TextBlock>
 			  </Grid>
