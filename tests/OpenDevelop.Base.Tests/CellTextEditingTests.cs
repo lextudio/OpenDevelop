@@ -68,6 +68,15 @@ public sealed class CellTextEditingChildTests
 			LeaveBox(grid);
 			Assert.Equal("old text", rows[0].Translation);
 
+			// Backspace empties the text, once: the text event of the key starts nothing. Escape brings the text back.
+			Assert.False(Type(cell, "\b"));
+			Assert.False(cell.IsEditing);
+			Assert.True(Press(window, cell, Key.Back));
+			Assert.Equal("", Box(grid, cell).Text);
+			Assert.True(grid.CancelEdit(DataGridEditingUnit.Cell));
+			LeaveBox(grid);
+			Assert.Equal("old text", rows[0].Translation);
+
 			// Several letters of an input method arrive at once; what Escape or Enter send as text starts nothing.
 			Assert.False(Type(cell, "\u001b"));
 			Assert.False(cell.IsEditing);
@@ -81,6 +90,10 @@ public sealed class CellTextEditingChildTests
 			// A row that cannot be translated keeps its text.
 			cell = Select(grid, 1);
 			Type(cell, "x");
+			Assert.Equal("old text", Box(grid, cell).Text);
+			Assert.True(grid.CancelEdit());
+			LeaveBox(grid);
+			Press(window, cell, Key.Back);
 			Assert.Equal("old text", Box(grid, cell).Text);
 		} finally {
 			window.RootVisual = null;
@@ -97,6 +110,13 @@ public sealed class CellTextEditingChildTests
 	static bool Type(DataGridCell cell, string text)
 	{
 		var e = new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, cell, text)) { RoutedEvent = UIElement.TextInputEvent };
+		cell.RaiseEvent(e);
+		return e.Handled;
+	}
+
+	static bool Press(PresentationSource source, DataGridCell cell, Key key)
+	{
+		var e = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = UIElement.PreviewKeyDownEvent };
 		cell.RaiseEvent(e);
 		return e.Handled;
 	}

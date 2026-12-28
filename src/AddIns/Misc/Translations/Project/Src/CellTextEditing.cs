@@ -26,11 +26,14 @@ static class CellTextEditing
 				BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateTarget();
 		};
 		grid.TextInput += (_, e) => {
-			if (!e.Handled && e.Text.Any(c => c == '\b' || !char.IsControl(c)) && CanBegin(grid, e.OriginalSource))
+			if (!e.Handled && e.Text.Any(c => !char.IsControl(c)) && CanBegin(grid, e.OriginalSource))
 				e.Handled = grid.BeginEdit(e);
 		};
-		// An input method begins with this key: the box must have the focus before it composes the first letter.
 		grid.PreviewKeyDown += (_, e) => {
+			// Backspace empties the text. Not every system sends it as text; Windows sends none for a key that is handled here.
+			if (e.Key == Key.Back && (e.KeyboardDevice.Modifiers & ~ModifierKeys.Shift) == 0 && CanBegin(grid, e.OriginalSource))
+				e.Handled = grid.BeginEdit(e);
+			// An input method begins with this key: the box must have the focus before it composes the first letter.
 			if (e.Key == Key.ImeProcessed && CanBegin(grid, e.OriginalSource) && grid.BeginEdit(e))
 				grid.Dispatcher.Invoke(() => { }, DispatcherPriority.Background); // the box meets the input method at this priority
 		};
@@ -44,9 +47,11 @@ static class CellTextEditing
 	{
 		box.Focus();
 		if (start is TextCompositionEventArgs typed && !box.IsReadOnly) {
-			box.Text = typed.Text == "\b" ? "" : typed.Text;
+			box.Text = typed.Text;
 			box.CaretIndex = box.Text.Length;
-		} else if (start is KeyEventArgs { Key: Key.ImeProcessed })
+		} else if (start is KeyEventArgs { Key: Key.Back } && !box.IsReadOnly)
+			box.Text = "";
+		else if (start is KeyEventArgs { Key: Key.ImeProcessed })
 			box.SelectAll(); // what is composed replaces the text, as typing does
 		else {
 			int index = start is MouseButtonEventArgs ? box.GetCharacterIndexFromPoint(Mouse.GetPosition(box), false) : -1;
