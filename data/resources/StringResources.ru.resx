@@ -9501,4 +9501,747 @@
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Нет</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>Подписание для iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Приложения для устройств iOS подписываются на компьютере Mac с Xcode. Откройте эту страницу на нем.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Команда</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Команды</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (бесплатная)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (платная)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Добавить команду</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Удалить команду</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Удалить {0}? Ключ этой команды будет удален из связки ключей этого Mac. В учетной записи Apple ничего не изменится.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Проверить подключение</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Использовать эту команду для новых проектов</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Выбранная команда предлагается для новых проектов. Команды из Xcode настраиваются в Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Команд пока нет. Добавьте команду, чтобы запускать приложения на iPhone или iPad.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>Ключ App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Выполнен вход через Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Подключено</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Новые проекты</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Префикс идентификатора приложения</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Например, com.example. Он заменяет com.companyname из шаблонов проектов. У каждой команды свой префикс.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Профили обеспечения</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Спрашивать перед созданием профиля для проекта</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Создавать и продлевать автоматически, когда у проекта есть команда</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Использовать только существующие</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Профили обеспечения на этом Mac</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Просроченный профиль продлевается, когда вы снова запускаете проект на устройстве.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>действует до {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>срок действия истек {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Далее &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Какую учетную запись вы хотите использовать?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple разрешает запускать приложение на устройстве, только если его подписала команда.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Команда Apple Developer Program (платная)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Для компаний и платных личных участий. Вы один раз создаете ключ на сайте Apple и импортируете его сюда. Открывать Xcode не нужно.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Моя учетная запись Apple (бесплатная)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Чтобы попробовать. Вы один раз входите в учетную запись в Xcode. Профиль действует 7 дней, и на устройстве может быть не более 3 таких приложений.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Создайте ключ на сайте Apple</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Не закрывайте это окно и выполните шаги в браузере.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Откройте страницу и войдите с учетной записью Apple компании. Она ведет в раздел «Пользователи и доступ» &gt; «Интеграции» &gt; «App Store Connect API».</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Открыть страницу</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Выберите «Ключи команды», а не «Индивидуальные ключи». Если вместо этого страница предлагает «Запросить доступ», владелец учетной записи должен один раз нажать эту кнопку.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Нажмите знак «плюс». Введите имя, например OpenDevelop, в поле «Доступ» выберите «Администратор» и нажмите «Сгенерировать».</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Нажмите «Загрузить» рядом с новым ключом. Apple предлагает файл AuthKey_….p8 только один раз, поэтому храните его в надежном месте.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Не закрывайте страницу: для следующего шага нужен Issuer ID, указанный над списком ключей.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Уже есть файл ключа? Нажмите «Далее».</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Импортируйте ключ</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Выберите загруженный файл и скопируйте Issuer ID со страницы.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Файл ключа (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>Ключи App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Идентификатор ключа</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Он находится над списком ключей, рядом есть кнопка «Скопировать», и выглядит так: 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Ключ хранится в связке ключей этого Mac. Он никогда не записывается в проект.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Это не файл ключа App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Идентификатор ключа состоит из 10 букв и цифр. Он входит в имя файла.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>Issuer ID указан не полностью.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Проверка подключения</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop спрашивает у Apple, работает ли ключ. В учетной записи ничего не меняется.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Запрос к Apple…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Ключ работает. Он принадлежит: {0} (команда {1}). Нажмите «Готово», чтобы добавить команду.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Ключ работает, но по учетной записи пока нельзя определить, какой команде он принадлежит. Введите идентификатор команды.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Идентификатор команды</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 букв и цифр, на сайте Apple в разделе «Сведения об участии».</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Открыть сведения об участии</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Вход через Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Войти в бесплатную учетную запись Apple разрешает только через Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Откройте Xcode и выберите «Xcode &gt; Settings &gt; Apple Accounts».</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Открыть Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Нажмите знак «плюс», выберите «Apple Account» и выполните вход. Затем вернитесь сюда.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Выберите команду. Если ее нет в списке, нажмите «Обновить».</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>В Xcode еще не выполнен вход в учетную запись.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Подписание для устройства iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>Для {0} пока нет действующего профиля обеспечения для {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>Идентификатор приложения</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Устройство</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Сначала добавьте команду с помощью кнопки рядом со списком.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Будут созданы идентификатор приложения и профиль разработки в учетной записи {0}, а также, если их нет, сертификат разработки и регистрация устройства.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Будут созданы идентификатор приложения и профиль на 7 дней в учетной записи {0}. На устройстве может быть не более 3 таких приложений.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Продлевать автоматически по истечении срока</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Идентификатор приложения состоит из частей из букв, цифр и дефисов, разделенных точками, например com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Создать и продолжить</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Использовать симулятор</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple не принимает ключ. Проверьте идентификатор ключа и Issuer ID, а также не отозван ли ключ.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>У ключа недостаточно прав, или новое соглашение Apple ожидает владельца учетной записи. Создайте ключ с доступом «Администратор».</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Сервер Apple ответил ошибкой {0}. Повторите попытку позже.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Сервер Apple недоступен. Проверьте сетевое подключение.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Не удалось сохранить ключ в связке ключей. Ничего не добавлено.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Ключа этой команды больше нет в связке ключей. Добавьте команду снова в меню «Инструменты &gt; Параметры &gt; Подписание для iOS».</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>В Xcode не выполнен вход в эту команду, и ключа для нее нет. Добавьте команду снова.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>Идентификатор приложения {0} уже принадлежит другой команде. Выберите другой.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Нет действующего профиля обеспечения для {0} на {1}. Создание профилей отключено в меню «Инструменты &gt; Параметры &gt; Подписание для iOS».</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode не удалось создать профиль обеспечения:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Подписать приложение для Mac…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Подписание приложения для Mac</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Выберите приложение</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Само приложение не изменяется.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>В списке показаны команды с ключом App Store Connect. Бесплатной команде это недоступно.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Получите сертификат</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>У команды пока нет сертификата «Developer ID Application» на этом Mac. Он нужен один раз и действует несколько лет.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Нажмите кнопку. Запрос на сертификат будет сохранен в папке «Загрузки», и откроется страница Apple. Войдите там как владелец учетной записи команды.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Сохранить запрос и открыть страницу</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Сохранено: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. На странице выберите «Developer ID Application» и продолжите. Если Apple спросит о промежуточном центре сертификации, выберите «G2 Sub-CA». Отправьте сохраненный запрос.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Загрузите сертификат и выберите его здесь или перетащите его в поле.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Сертификат</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Закрытый ключ создан на этом Mac и остается в его связке ключей. Apple его не получает. Сохраните резервную копию: утерянный ключ нельзя восстановить.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Создание и проверка</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>При наличии сертификата результат отправляется в службу нотариального заверения Apple, которая ищет вредоносный код. Это занимает несколько минут. macOS может запросить пароль связки ключей.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Подписание приложения…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Создание образа диска…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Ожидание проверки Apple…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Прикрепление подтверждения Apple и проверка результата…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Готово. Подписано и нотариально заверено:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Показать в папке</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Это не приложение для Mac.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Этот файл не является сертификатом.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Это сертификат другого типа. Создайте сертификат типа «Developer ID Application».</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Этот сертификат принадлежит другой команде, а не {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Срок действия этого сертификата истек.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Ключа этого сертификата нет на этом Mac. Создайте сертификат с помощью запроса, сохраненного здесь.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS не доверяет этому сертификату, так как отсутствует промежуточный сертификат Apple. Установите «Developer ID - G2» со страницы https://www.apple.com/certificateauthority/ и повторите попытку.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Не удалось выполнить:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple не приняла приложение:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Опубликовать…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Публикация</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Далее &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Что создать</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Выберите, что получат другие.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>О приложении</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Эти значения сохраняются в файле проекта.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Это ваши личные настройки, они не изменяют проект.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Папка для результата</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Настроить…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>При настройке это окно закрывается и открываются файлы проекта, в которые можно добавить дополнительные сведения. С этого момента используются они.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Идентификатор приложения</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Номер сборки</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Процессор</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Публикация</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Подробности указаны на панели «Вывод».</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Готово:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Показать в папке</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Команда для собственных скриптов:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Сборка проекта для выпуска</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Проект не собран. Причина указана на панели «Вывод».</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Сборка не создала ожидаемый результат. Подробнее см. на панели «Вывод».</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Этот проект нельзя опубликовать с установленными надстройками.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Пакет SDK для .NET не найден. Выберите его в параметрах.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Введите полный путь к папке.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Файл {0} не существует.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Введите имя.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Идентификатор приложения должен состоять не менее чем из двух частей, разделенных точкой, например com.example.app. Он может содержать буквы и цифры.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Введите версию, например 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Номер сборки — это целое число, например 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Можно создать только в Windows.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Можно создать только в Linux и macOS.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Для проекта нужна более новая версия OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Сертификат больше недоступен. Выберите другой.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Введите издателя так, как он указан в сертификате, например CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Введите веб-адрес или оставьте поле пустым.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Введите имя и адрес в виде Name &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: пакет (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Издатель</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Для Microsoft Store — тот, который показывает Центр партнеров. При наличии сертификата используется имя из него.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Подпись</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Без подписи, для Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>В списке показаны ваши сертификаты для подписывания кода. Windows устанавливает пакет, только если доверяет сертификату; Store подписывает пакеты самостоятельно.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Сервер меток времени</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>С меткой времени подпись остается действительной после истечения срока действия сертификата.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: пакет для Debian и Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Сопровождающий</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Эти данные может прочитать каждый, кто получит пакет.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: приложение (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Пакет</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>App Bundle для Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Файл для прямой установки (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Хранилище ключей</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Имя ключа (псевдоним)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Пароль хранилища ключей</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Пароль ключа</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Оставьте поле пустым, если пароль тот же. Пароли не сохраняются.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Веб-браузер: папка для веб-сервера</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Подписание для Android</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Тестовый ключ подходит только для проб, и ни один магазин его не примет. Для обновлений приложения нужен тот же ключ, что и раньше.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Тестовый ключ</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Ваши ключи для приложений Android. При удалении ключа из списка его файл не удаляется.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Подписание для Windows</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Сертификатами для пакетов Windows можно управлять только в Windows.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>для тестов, только там, где ему доверяют</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Ваши сертификаты для подписывания кода, которые хранит Windows. Чтобы установить пакет, подписанный для тестов, сохраните сертификат и самостоятельно сделайте его доверенным на том компьютере.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Ключи и сертификаты</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Добавить ключ Android…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Создать тестовый сертификат…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Новый ключ</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Ключ в файле</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Ваше имя или компания</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Повторите пароль</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Хранить пароль в хранилище учетных данных этой системы</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Ваше имя или название компании станет частью ключа, где его может прочитать каждый.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Файл остается на своем месте. Оставьте пароль ключа пустым, если он тот же.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Действует один год. Windows устанавливает подписанный им пакет только там, где вы сделали сертификат доверенным; это окно этого не делает.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Ключ находится в файле {0}.
+
+Храните копию этого файла и его пароль в надежном месте. Без них вы, возможно, не сможете обновить уже опубликованное приложение.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>В этой системе нет хранилища учетных данных, или оно не приняло пароль. Пароль будет запрашиваться каждый раз.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>В файле несколько ключей. Выберите один.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Сохранить копию…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Сохранить сертификат…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Удалить {0} из списка? Пароль будет забыт, файл останется.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>файл отсутствует</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>пароль не сохранен</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>действует до {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>срок действия истек {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Введите пароль хранилища ключей.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Пароль должен содержать не менее шести букв, цифр или знаков английской клавиатуры.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>Пароли не совпадают.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Неверный пароль.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Этот файл не является хранилищем ключей.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>В этом хранилище ключей нет ключа.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Файл {0} уже существует. Выберите другое имя.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Ключа больше нет в списке. Выберите другой.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Пароля больше нет в хранилище учетных данных. Добавьте ключ снова в разделе «Параметры», «Подписание для Android».</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: образ диска (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: приложение (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Можно создать только в macOS.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Нет действующего сертификата команды {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Подпись</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Без сертификата macOS сначала блокирует загруженный файл; пользователи разрешают его в разделе Системные настройки &gt; Конфиденциальность и безопасность. Для сертификата нужна платная команда Apple с ключом App Store Connect.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Выберите, что получат другие и как это будет подписано.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Образ диска (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Приложение (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Также создать .zip для загрузки</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Без сертификата</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Учетная запись Apple не нужна. macOS сначала блокирует загруженный файл; пользователи разрешают его в разделе Системные настройки &gt; Конфиденциальность и безопасность.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Подписано и нотариально заверено Apple</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Готово, без сертификата:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Сборка не создала приложение для macOS.</value>
+  </data>
 </root>

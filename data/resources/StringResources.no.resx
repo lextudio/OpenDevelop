@@ -9496,4 +9496,747 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nei</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-signering</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Apper for iOS-enheter signeres på en Mac med Xcode. Åpne denne siden der.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (betalt)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Legg til team</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Fjern team</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Vil du fjerne {0}? Nøkkelen slettes fra nøkkelringen på denne Mac-maskinen. Ingenting endres i Apple-kontoen.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Kontroller tilkoblingen</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Bruk dette teamet for nye prosjekter</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Det valgte teamet foreslås for nye prosjekter. Team fra Xcode administreres i Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Det finnes ikke noe team ennå. Legg til et for å kjøre apper på en iPhone eller iPad.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect-nøkkel</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Logget på med Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Tilkoblet</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Nye prosjekter</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Prefiks for app-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>For eksempel com.example. Det erstatter com.companyname i prosjektmalene. Hvert team har sitt eget prefiks.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Klargjøringsprofiler</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Spør før det opprettes en for et prosjekt</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Opprett og forny automatisk når et prosjekt har et team</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Bruk bare eksisterende</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Klargjøringsprofiler på denne Mac-maskinen</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>En utløpt profil fornyes når du starter prosjektet på enheten igjen.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Oppdater</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>gyldig til {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>utløp {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Neste &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Fullfør</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Hvilken konto vil du bruke?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple lar en app kjøre på en enhet bare når et team har signert den.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Et team i Apple Developer Program (betalt)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>For bedrifter og betalte personlige medlemskap. Du oppretter en nøkkel én gang på Apples nettsted og importerer den her. Du trenger ikke å åpne Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Min egen Apple-konto (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>For å prøve ut. Du logger på én gang i Xcode. En profil er gyldig i 7 dager, og det kan være høyst 3 slike apper på en enhet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Opprett en nøkkel på Apples nettsted</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>La dette vinduet stå åpent, og følg trinnene i nettleseren.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Åpne siden og logg på med bedriftens Apple-konto. Den fører til "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Åpne siden</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Velg "Team Keys", ikke "Individual Keys". Hvis siden i stedet viser "Request Access", må kontoinnehaveren klikke på den én gang.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klikk på plusstegnet. Skriv inn et navn, for eksempel OpenDevelop, velg "Admin" under "Access", og klikk på "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klikk på "Download" ved siden av den nye nøkkelen. Apple tilbyr filen AuthKey_….p8 bare én gang, så oppbevar den på et trygt sted.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. La siden stå åpen: neste trinn trenger "Issuer ID" over listen med nøkler.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Har du allerede en nøkkelfil? Klikk på "Neste".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Importer nøkkelen</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Velg filen du lastet ned, og kopier "Issuer ID" fra siden.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Nøkkelfil (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Bla gjennom</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect-nøkler</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Nøkkel-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Den står over listen med nøkler, med knappen "Copy", og ser ut som 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Nøkkelen oppbevares i nøkkelringen på denne Mac-maskinen. Den skrives aldri inn i et prosjekt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Dette er ikke en nøkkelfil fra App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>En nøkkel-ID har 10 bokstaver og sifre. Den er en del av filnavnet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" er ikke fullstendig.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Kontroller tilkoblingen</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop spør Apple om nøkkelen virker. Ingenting endres i kontoen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Spør Apple…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Nøkkelen virker. Den tilhører {0} (team {1}). Klikk på "Fullfør" for å legge til teamet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Nøkkelen virker, men kontoen sier ennå ikke hvilket team den tilhører. Skriv inn team-ID-en.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Team-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 bokstaver og sifre, på Apples nettsted under "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Åpne medlemskapsdetaljer</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Logg på med Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple lar bare Xcode logge på en gratiskonto.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Åpne Xcode og velg "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Åpne Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klikk på plusstegnet, velg "Apple Account" og logg på. Kom så tilbake hit.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Velg teamet. Hvis det ikke står i listen, klikker du på "Oppdater".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Oppdater</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode er ikke logget på noen konto ennå.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Signer for en iOS-enhet</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} har ennå ingen gyldig klargjøringsprofil for {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>App-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Enhet</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Legg først til et team med knappen ved siden av listen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Dette oppretter app-ID-en og en utviklingsprofil i kontoen til {0}, og også et utviklingssertifikat og registrering av enheten hvis de mangler.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Dette oppretter app-ID-en og en profil for 7 dager i kontoen til {0}. Det kan være høyst 3 slike apper på en enhet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Forny automatisk når den utløper</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>En app-ID består av deler med bokstaver, sifre og bindestreker med punktum mellom, for eksempel com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Opprett og fortsett</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Bruk en simulator</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple godtar ikke nøkkelen. Kontroller nøkkel-ID-en og "Issuer ID", og om nøkkelen er tilbakekalt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Nøkkelen har for få rettigheter, eller en ny avtale fra Apple venter på kontoinnehaveren. Opprett nøkkelen med "Admin"-tilgang.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Apples server svarte med feil {0}. Prøv igjen senere.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Apples server kan ikke nås. Kontroller nettverkstilkoblingen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Nøkkelen kunne ikke arkiveres i nøkkelringen. Ingenting ble lagt til.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Nøkkelen til dette teamet finnes ikke lenger i nøkkelringen. Legg til teamet på nytt i "Verktøy &gt; Alternativer &gt; iOS-signering".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode er ikke logget på dette teamet, og det finnes ingen nøkkel for det. Legg til teamet på nytt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>App-ID-en {0} tilhører allerede et annet team. Velg en annen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Det finnes ingen gyldig klargjøringsprofil for {0} på {1}. Oppretting av profiler er slått av i "Verktøy &gt; Alternativer &gt; iOS-signering".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode kunne ikke opprette klargjøringsprofilen:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Signer Mac-program…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Signer Mac-program</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Velg programmet</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Selve programmet endres ikke.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Team med en App Store Connect-nøkkel vises. Dette er ikke mulig med et gratis team.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Skaff sertifikatet</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Teamet har ennå ikke noe sertifikat "Developer ID Application" på denne Mac-maskinen. Du trenger det bare én gang; det er gyldig i flere år.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klikk på knappen. En sertifikatforespørsel lagres i Nedlastinger-mappen, og Apples side åpnes. Logg på der som kontoinnehaveren for teamet.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Lagre forespørsel og åpne siden</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Lagret: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Velg "Developer ID Application" på siden, og fortsett. Hvis Apple spør etter en mellomliggende utsteder, velger du "G2 Sub-CA". Last opp den lagrede forespørselen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Last ned sertifikatet og velg det her, eller dra det til feltet.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Sertifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Privatnøkkelen ble laget på denne Mac-maskinen og blir værende i nøkkelringen der. Apple får den ikke. Ta vare på en sikkerhetskopi: en tapt nøkkel kan ikke gjenopprettes.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Opprett og kontroller</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Med et sertifikat sendes resultatet til Apples notariseringstjeneste, som ser etter skadelig kode. Det tar noen minutter. macOS kan be om passordet til nøkkelringen din.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Signerer programmet…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Lager diskfilen…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Venter på Apples kontroll…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Legger ved Apples billett og kontrollerer resultatet…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Ferdig. Signert og notarisert:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Vis i mappe</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Dette er ikke et Mac-program.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Denne filen er ikke et sertifikat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Dette er en annen type sertifikat. Opprett et av typen "Developer ID Application".</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Dette sertifikatet tilhører et annet team enn {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Dette sertifikatet er utløpt.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Nøkkelen til dette sertifikatet finnes ikke på denne Mac-maskinen. Opprett sertifikatet med forespørselen som ble lagret her.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS stoler ikke på dette sertifikatet, fordi Apples mellomliggende sertifikat mangler. Installer "Developer ID - G2" fra https://www.apple.com/certificateauthority/ og prøv igjen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Dette virket ikke:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple godtok ikke programmet:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Publiser…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Publiser</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Neste &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Fullfør</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Bla gjennom…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Hva som skal lages</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Velg hva andre får.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Om programmet</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Disse verdiene lagres i prosjektfilen.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Alternativer</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Disse valgene er dine og endrer ikke prosjektet.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Mappe for resultatet</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Tilpass…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Tilpass lukker dette vinduet og åpner filer i prosjektet der du legger til mer informasjon. De brukes fra da av.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Navn</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Program-ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Versjon</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Byggnummer</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Prosessor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Publiser</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Du finner detaljer i resultatvinduet.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Ferdig:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Vis i mappe</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Kommandoen, for dine egne skript:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Bygger prosjektet for utgivelse</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Prosjektet ble ikke bygd. Resultatvinduet viser hvorfor.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Byggingen ga ikke det forventede resultatet. Resultatvinduet viser mer.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Dette prosjektet kan ikke publiseres med de installerte tilleggene.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Fant ingen .NET SDK. Velg en i Alternativer.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Skriv inn den fullstendige banen til en mappe.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Filen {0} finnes ikke.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Skriv inn et navn.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Program-ID-en må ha minst to deler med punktum mellom, for eksempel com.example.app. Den kan inneholde bokstaver og sifre.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Skriv inn en versjon, for eksempel 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Byggnummeret er et heltall, for eksempel 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Kan bare lages i Windows.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Kan bare lages i Linux og macOS.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Prosjektet trenger en nyere versjon av OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Sertifikatet finnes ikke lenger. Velg et annet.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Skriv inn utgiveren slik den står i et sertifikat, for eksempel CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Skriv inn en nettadresse, eller ingenting.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Skriv inn navn og adresse som Navn &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: pakke (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Utgiver</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>For Microsoft Store: utgiveren som Partner Center viser. Med et sertifikat brukes navnet i det.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Ikke signert, for Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Sertifikatene dine for kodesignering vises. Windows installerer en pakke bare når sertifikatet er klarert; Store signerer selv.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Tidsstempelserver</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Med et tidsstempel forblir signaturen gyldig når sertifikatet er utløpt.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: pakke for Debian og Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Vedlikeholder</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Alle som får pakken, kan lese dette.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: app (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Pakke</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Pakke for Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Fil for direkte installasjon (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Nøkkellager</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Navn på nøkkelen (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Passord for nøkkellageret</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Passord for nøkkelen</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>La det stå tomt hvis det er det samme. Passord lagres ikke.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Nettleser: mappe for en nettserver</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-signering</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Testnøkkelen egner seg bare til utprøving, og ingen butikk godtar den. Oppdateringer av en app trenger samme nøkkel som før.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testnøkkel</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Nøklene dine for Android-apper. Filen slettes ikke når du fjerner en nøkkel fra listen.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-signering</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Sertifikater for Windows-pakker administreres i Windows.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>for testing, bare der det er klarert</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Sertifikatene dine for kodesignering, slik Windows oppbevarer dem. For å installere en pakke som er signert for testing, lagrer du sertifikatet og klarerer det selv på den aktuelle datamaskinen.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Nøkler og sertifikater</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Legg til Android-nøkkel…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Opprett testsertifikat…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Ny nøkkel</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Nøkkel i en fil</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Navnet ditt eller bedriften</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Gjenta passordet</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Oppbevar passordet i passordlageret på dette systemet</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Navnet ditt eller bedriften blir en del av nøkkelen, der alle kan lese det.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Filen blir liggende der den er. La passordet for nøkkelen stå tomt hvis det er det samme.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Gyldig i ett år. Windows installerer en pakke som er signert med det, bare der du klarerer sertifikatet; dette vinduet gjør ikke det.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Nøkkelen ligger i {0}.
+
+Oppbevar en kopi av denne filen og passordet på et trygt sted. Uten dem kan du kanskje ikke oppdatere en app som allerede er publisert.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Dette systemet har ikke noe passordlager, eller det tok ikke imot passordet. Du blir spurt om det hver gang.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Filen inneholder flere nøkler. Velg en.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Lagre en kopi…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Lagre sertifikat…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Vil du fjerne {0} fra listen? Passordet glemmes, filen beholdes.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>filen mangler</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>passordet er ikke lagret</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>gyldig til {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>utløp {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Skriv inn passordet for nøkkellageret.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Passordet må ha minst seks bokstaver, sifre eller tegn fra det engelske tastaturet.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>De to passordene er ikke like.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Passordet er feil.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Denne filen er ikke et nøkkellager.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Dette nøkkellageret inneholder ingen nøkkel.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Filen {0} finnes allerede. Velg et annet navn.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Nøkkelen finnes ikke lenger i listen. Velg en annen.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Passordet finnes ikke lenger i passordlageret. Legg til nøkkelen på nytt i Alternativer, Android-signering.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: diskfil (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: program (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Kan bare lages i macOS.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Det finnes ikke noe gyldig sertifikat for teamet {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Uten sertifikat blokkerer macOS en nedlasting først; brukerne tillater den i "Systeminnstillinger &gt; Personvern og sikkerhet". Et sertifikat krever et betalt Apple-team med en App Store Connect-nøkkel.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Resultat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Velg hva andre får, og hvordan det signeres.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Diskfil (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Program (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Lag også en .zip for nedlasting</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Uten sertifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Ingen Apple-konto er nødvendig. macOS blokkerer en nedlasting først; brukerne tillater den i "Systeminnstillinger &gt; Personvern og sikkerhet".</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Signert og notarisert av Apple</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Ferdig, uten sertifikat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Byggingen ga ikke noe program for macOS.</value>
+  </data>
 </root>

@@ -9513,4 +9513,747 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nein</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-Signierung</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Apps für iOS-Geräte werden auf einem Mac mit Xcode signiert. Öffnen Sie diese Seite dort.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (kostenlos)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (kostenpflichtig)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Team hinzufügen</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Team entfernen</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>{0} entfernen? Der zugehörige Schlüssel wird aus dem Schlüsselbund dieses Mac gelöscht. Im Apple-Account ändert sich nichts.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Verbindung prüfen</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Dieses Team für neue Projekte verwenden</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Das ausgewählte Team wird für neue Projekte vorgeschlagen. Teams aus Xcode werden in Xcode verwaltet.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Es gibt noch kein Team. Fügen Sie eines hinzu, um Apps auf einem iPhone oder iPad auszuführen.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect-Schlüssel</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Mit Xcode angemeldet</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Neue Projekte</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Präfix der App-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Zum Beispiel com.example. Es ersetzt com.companyname aus den Projektvorlagen. Jedes Team hat ein eigenes Präfix.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Bereitstellungsprofile</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Vor dem Erstellen für ein Projekt nachfragen</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Automatisch erstellen und erneuern, sobald ein Projekt ein Team hat</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Nur vorhandene verwenden</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Bereitstellungsprofile auf diesem Mac</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Ein abgelaufenes Profil wird erneuert, wenn Sie das Projekt wieder auf dem Gerät starten.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>gültig bis {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>abgelaufen am {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Weiter &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Fertigstellen</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Welchen Account möchten Sie verwenden?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple lässt eine App nur dann auf einem Gerät laufen, wenn ein Team sie signiert hat.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Ein Team des Apple Developer Program (kostenpflichtig)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Für Unternehmen und kostenpflichtige Einzelmitgliedschaften. Sie erstellen einmalig einen Schlüssel auf der Website von Apple und importieren ihn hier. Xcode muss nicht geöffnet werden.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Mein eigener Apple-Account (kostenlos)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Zum Ausprobieren. Sie melden sich einmal in Xcode an. Ein Profil ist 7 Tage gültig, und höchstens 3 solcher Apps können auf einem Gerät sein.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Schlüssel auf der Website von Apple erstellen</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Lassen Sie dieses Fenster geöffnet und folgen Sie den Schritten im Browser.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Öffnen Sie die Seite und melden Sie sich mit dem Apple-Account des Unternehmens an. Sie führt zu „Benutzer und Zugriff“ &gt; „Integrationen“ &gt; „App Store Connect API“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Seite öffnen</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Wählen Sie „Teamschlüssel“, nicht „Einzelschlüssel“. Falls die Seite stattdessen „Zugriff anfordern“ anbietet, muss der Account-Inhaber einmal darauf klicken.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klicken Sie auf das Pluszeichen. Geben Sie einen Namen ein, etwa OpenDevelop, wählen Sie unter „Zugriff“ die Option „Admin“ und klicken Sie auf „Generieren“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klicken Sie neben dem neuen Schlüssel auf „Laden“. Apple bietet die Datei AuthKey_….p8 nur einmal an, bewahren Sie sie daher sicher auf.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Lassen Sie die Seite geöffnet: Der nächste Schritt benötigt die Issuer-ID über der Liste der Schlüssel.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Sie haben bereits eine Schlüsseldatei? Klicken Sie auf „Weiter“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Schlüssel importieren</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Wählen Sie die geladene Datei aus und kopieren Sie die Issuer-ID von der Seite.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Schlüsseldatei (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Durchsuchen</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect-Schlüssel</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Schlüssel-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Sie steht über der Liste der Schlüssel, mit einer Taste „Kopieren“, und sieht so aus: 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Der Schlüssel wird im Schlüsselbund dieses Mac aufbewahrt. Er wird nie in ein Projekt geschrieben.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Dies ist keine Schlüsseldatei von App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Eine Schlüssel-ID besteht aus 10 Buchstaben und Ziffern. Sie ist Teil des Dateinamens.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>Die Issuer-ID ist unvollständig.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Verbindung prüfen</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop fragt bei Apple nach, ob der Schlüssel funktioniert. Im Account wird nichts geändert.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Apple wird gefragt…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Der Schlüssel funktioniert. Er gehört zu {0} (Team {1}). Klicken Sie auf „Fertigstellen“, um das Team hinzuzufügen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Der Schlüssel funktioniert, aber der Account gibt noch nicht an, zu welchem Team er gehört. Geben Sie die Team-ID ein.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Team-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 Buchstaben und Ziffern, auf der Website von Apple unter „Details zur Mitgliedschaft“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Details zur Mitgliedschaft öffnen</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Mit Xcode anmelden</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Bei einem kostenlosen Account lässt Apple die Anmeldung nur über Xcode zu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Öffnen Sie Xcode und wählen Sie „Xcode &gt; Settings &gt; Apple Accounts“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Xcode öffnen</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klicken Sie auf das Pluszeichen, wählen Sie „Apple Account“ und melden Sie sich an. Kommen Sie dann hierher zurück.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Wählen Sie das Team. Wenn es nicht in der Liste steht, klicken Sie auf „Aktualisieren“.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode ist noch bei keinem Account angemeldet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Für ein iOS-Gerät signieren</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} hat noch kein gültiges Bereitstellungsprofil für {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>App-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Gerät</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Fügen Sie zuerst mit der Taste neben der Liste ein Team hinzu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Dadurch werden die App-ID und ein Entwicklungsprofil im Account von {0} erstellt, außerdem ein Entwicklungszertifikat und die Registrierung des Geräts, falls diese fehlen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Dadurch werden die App-ID und ein Profil für 7 Tage im Account von {0} erstellt. Höchstens 3 solcher Apps können auf einem Gerät sein.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Nach Ablauf automatisch erneuern</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Eine App-ID besteht aus Teilen aus Buchstaben, Ziffern und Bindestrichen, die durch Punkte getrennt sind, z. B. com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Erstellen und fortfahren</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Simulator verwenden</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple akzeptiert den Schlüssel nicht. Prüfen Sie die Schlüssel-ID und die Issuer-ID und ob der Schlüssel widerrufen wurde.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Der Schlüssel hat zu wenige Rechte, oder eine neue Vereinbarung von Apple wartet auf den Account-Inhaber. Erstellen Sie den Schlüssel mit Admin-Zugriff.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Der Server von Apple hat mit Fehler {0} geantwortet. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Der Server von Apple ist nicht erreichbar. Prüfen Sie die Netzwerkverbindung.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Der Schlüssel konnte nicht im Schlüsselbund gesichert werden. Es wurde nichts hinzugefügt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Der Schlüssel dieses Teams ist nicht mehr im Schlüsselbund. Fügen Sie das Team unter „Extras &gt; Optionen &gt; iOS-Signierung“ erneut hinzu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode ist bei diesem Team nicht angemeldet, und es gibt keinen Schlüssel dafür. Fügen Sie das Team erneut hinzu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>Die App-ID {0} gehört bereits zu einem anderen Team. Wählen Sie eine andere.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Es gibt kein gültiges Bereitstellungsprofil für {0} auf {1}. Das Erstellen von Profilen ist unter „Extras &gt; Optionen &gt; iOS-Signierung“ deaktiviert.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode konnte das Bereitstellungsprofil nicht erstellen:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Mac-Anwendung signieren…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Mac-Anwendung signieren</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Anwendung auswählen</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Die Anwendung selbst wird nicht geändert.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Anwendung</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Aufgeführt sind Teams mit einem App Store Connect-Schlüssel. Mit einem kostenlosen Team ist dies nicht möglich.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Zertifikat beschaffen</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Das Team hat auf diesem Mac noch kein Zertifikat „Developer ID Application“. Sie benötigen es nur einmal; es ist mehrere Jahre gültig.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klicken Sie auf die Taste. Dadurch wird eine Zertifikatsanforderung in Ihrem Ordner „Downloads“ gespeichert und die Seite von Apple geöffnet. Melden Sie sich dort als Account-Inhaber des Teams an.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Anforderung speichern und Seite öffnen</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Gespeichert: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Wählen Sie auf der Seite „Developer ID Application“ aus und fahren Sie fort. Falls Apple nach einer Zwischenzertifizierungsstelle fragt, wählen Sie „G2 Sub-CA“. Laden Sie die gespeicherte Anforderung hoch.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Laden Sie das Zertifikat herunter und wählen Sie es hier aus, oder ziehen Sie es auf das Feld.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Zertifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Der private Schlüssel wurde auf diesem Mac erstellt und bleibt in dessen Schlüsselbund. Apple erhält ihn nicht. Bewahren Sie eine Sicherungskopie auf: Ein verlorener Schlüssel kann nicht wiederhergestellt werden.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Erstellen und prüfen</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Mit einem Zertifikat wird das Ergebnis an den Notarisierungsdienst von Apple gesendet, der nach Schadsoftware sucht. Das dauert einige Minuten. macOS fragt möglicherweise nach dem Kennwort Ihres Schlüsselbunds.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Anwendung wird signiert…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Disk-Image wird erstellt…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Warten auf die Prüfung durch Apple…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Ticket von Apple wird angefügt und das Ergebnis geprüft…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Fertig. Signiert und notarisiert:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Im Ordner anzeigen</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Dies ist keine Mac-Anwendung.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Diese Datei ist kein Zertifikat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Dies ist eine andere Art von Zertifikat. Erstellen Sie eines der Art „Developer ID Application“.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Dieses Zertifikat gehört zu einem anderen Team als {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Dieses Zertifikat ist abgelaufen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Der Schlüssel dieses Zertifikats ist nicht auf diesem Mac. Erstellen Sie das Zertifikat mit der Anforderung, die hier gespeichert wurde.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS vertraut diesem Zertifikat nicht, weil das Zwischenzertifikat von Apple fehlt. Installieren Sie „Developer ID - G2“ von https://www.apple.com/certificateauthority/ und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Dies hat nicht funktioniert:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple hat die Anwendung nicht akzeptiert:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Veröffentlichen…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Veröffentlichen</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Weiter &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Fertigstellen</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Durchsuchen…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Was erstellt werden soll</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Wählen Sie aus, was andere erhalten.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Über die Anwendung</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Diese Werte werden in der Projektdatei gespeichert.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Diese Auswahl gilt nur für Sie und ändert das Projekt nicht.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Ordner für das Ergebnis</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Anpassen…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>„Anpassen“ schließt dieses Fenster und öffnet Dateien des Projekts, in denen Sie weitere Angaben hinzufügen. Sie werden von da an verwendet.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Anwendungs-ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Buildnummer</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Prozessor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Veröffentlichen</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Einzelheiten finden Sie im Ausgabefenster.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Fertig:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Im Ordner anzeigen</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Der Befehl für Ihre eigenen Skripts:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Projekt wird für die Veröffentlichung erstellt</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Das Projekt wurde nicht erstellt. Den Grund finden Sie im Ausgabefenster.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Beim Erstellen ist nicht das erwartete Ergebnis entstanden. Mehr dazu finden Sie im Ausgabefenster.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Dieses Projekt kann mit den installierten Add-Ins nicht veröffentlicht werden.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Es wurde kein .NET SDK gefunden. Wählen Sie eines in den Optionen aus.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Geben Sie den vollständigen Pfad eines Ordners ein.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Die Datei {0} ist nicht vorhanden.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Geben Sie einen Namen ein.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Die Anwendungs-ID benötigt mindestens zwei durch einen Punkt getrennte Teile, z. B. com.example.app. Sie darf Buchstaben und Ziffern enthalten.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Geben Sie eine Version wie 1.2.0 ein.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Die Buildnummer ist eine ganze Zahl, z. B. 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Kann nur unter Windows erstellt werden.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Kann nur unter Linux und macOS erstellt werden.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Das Projekt benötigt eine neuere Version von OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Das Zertifikat ist nicht mehr vorhanden. Wählen Sie ein anderes aus.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Geben Sie den Herausgeber so ein, wie er in einem Zertifikat steht, z. B. CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Geben Sie eine Webadresse oder nichts ein.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Geben Sie Name und Adresse in der Form Name &lt;name@example.com&gt; ein.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: Paket (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Herausgeber</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Für den Microsoft Store der Herausgeber, den Partner Center anzeigt. Mit einem Zertifikat wird dessen Name verwendet.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Nicht signiert, für den Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Aufgeführt sind Ihre Zertifikate für die Codesignatur. Windows installiert ein Paket nur, wenn es dem Zertifikat vertraut; der Store signiert selbst.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Zeitstempelserver</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Mit einem Zeitstempel bleibt die Signatur gültig, auch wenn das Zertifikat abgelaufen ist.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: Paket für Debian und Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Betreuer</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Alle, die das Paket erhalten, können dies lesen.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: App (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Paket</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Bundle für Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Datei für die direkte Installation (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Keystore</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Name des Schlüssels (Alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Kennwort des Keystores</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Kennwort des Schlüssels</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Lassen Sie es leer, wenn es identisch ist. Kennwörter werden nicht gespeichert.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Webbrowser: Ordner für einen Webserver</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-Signierung</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Der Testschlüssel eignet sich nur zum Ausprobieren und wird von keinem Store akzeptiert. Updates einer App benötigen denselben Schlüssel wie zuvor.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testschlüssel</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Ihre Schlüssel für Android-Apps. Wenn Sie einen Schlüssel aus der Liste entfernen, wird seine Datei nicht gelöscht.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-Signierung</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Zertifikate für Windows-Pakete werden unter Windows verwaltet.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>für Tests, nur wo ihm vertraut wird</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Ihre Zertifikate für die Codesignatur, wie Windows sie verwahrt. Um ein für Tests signiertes Paket zu installieren, speichern Sie das Zertifikat und stufen Sie es auf dem betreffenden Computer selbst als vertrauenswürdig ein.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Schlüssel und Zertifikate</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Android-Schlüssel hinzufügen…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Testzertifikat erstellen…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Neuer Schlüssel</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Schlüssel in einer Datei</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Ihr Name oder Unternehmen</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Kennwort wiederholen</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Kennwort im Kennwortspeicher dieses Systems aufbewahren</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Ihr Name oder Unternehmen wird Teil des Schlüssels und ist dort für alle lesbar.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Die Datei bleibt, wo sie ist. Lassen Sie das Kennwort des Schlüssels leer, wenn es identisch ist.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Ein Jahr gültig. Windows installiert ein damit signiertes Paket nur dort, wo Sie dem Zertifikat vertrauen; dieses Fenster richtet das nicht ein.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Der Schlüssel befindet sich in {0}.
+
+Bewahren Sie eine Kopie dieser Datei und ihr Kennwort an einem sicheren Ort auf. Ohne sie können Sie eine bereits veröffentlichte App möglicherweise nicht mehr aktualisieren.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Dieses System hat keinen Kennwortspeicher, oder er hat das Kennwort nicht angenommen. Sie werden jedes Mal danach gefragt.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Die Datei enthält mehrere Schlüssel. Wählen Sie einen aus.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Kopie speichern…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Zertifikat speichern…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>{0} aus der Liste entfernen? Das Kennwort wird vergessen, die Datei bleibt erhalten.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>Datei fehlt</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>Kennwort ist nicht gespeichert</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>gültig bis {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>abgelaufen am {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Geben Sie das Kennwort des Keystores ein.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Das Kennwort benötigt mindestens sechs Buchstaben, Ziffern oder Zeichen der englischen Tastatur.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>Die beiden Kennwörter stimmen nicht überein.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Das Kennwort ist falsch.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Diese Datei ist kein Keystore.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Dieser Keystore enthält keinen Schlüssel.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Die Datei {0} ist bereits vorhanden. Wählen Sie einen anderen Namen.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Der Schlüssel ist nicht mehr in der Liste. Wählen Sie einen anderen aus.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Das Kennwort ist nicht mehr im Kennwortspeicher. Fügen Sie den Schlüssel in den Optionen unter „Android-Signierung“ erneut hinzu.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: Disk-Image (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: Anwendung (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Kann nur unter macOS erstellt werden.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Es gibt kein gültiges Zertifikat des Teams {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Ohne Zertifikat blockiert macOS einen Download zunächst; Benutzer erlauben ihn unter „Systemeinstellungen &gt; Datenschutz &amp; Sicherheit“. Ein Zertifikat erfordert ein kostenpflichtiges Apple-Team mit einem App Store Connect-Schlüssel.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Wählen Sie aus, was andere erhalten und wie es signiert wird.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Disk-Image (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Anwendung (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Auch eine .zip-Datei für Downloads erstellen</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Ohne Zertifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Kein Apple-Account erforderlich. macOS blockiert einen Download zunächst; Benutzer erlauben ihn unter „Systemeinstellungen &gt; Datenschutz &amp; Sicherheit“.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Signiert und von Apple notarisiert</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Fertig, ohne Zertifikat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Beim Erstellen ist keine Anwendung für macOS entstanden.</value>
+  </data>
 </root>

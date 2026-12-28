@@ -9509,4 +9509,747 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nu</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>Semnare iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Aplicațiile pentru dispozitive iOS se semnează pe un Mac cu Xcode. Deschideți această pagină acolo.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Echipă</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Echipe</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (gratuită)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (cu plată)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Adaugă echipă</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Elimină echipa</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Eliminați {0}? Cheia echipei este ștearsă din portcheiul acestui Mac. În contul Apple nu se schimbă nimic.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Verifică conexiunea</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Folosește această echipă pentru proiectele noi</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Echipa selectată este propusă pentru proiectele noi. Echipele din Xcode se gestionează în Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Nu există încă nicio echipă. Adăugați una pentru a rula aplicații pe un iPhone sau iPad.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>Cheie App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Autentificat cu Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Conectat</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Proiecte noi</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Prefixul ID-ului aplicației</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>De exemplu com.example. Înlocuiește com.companyname din șabloanele de proiect. Fiecare echipă are propriul prefix.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Profiluri de aprovizionare</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Întreabă înainte de a crea unul pentru un proiect</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Creează și reînnoiește automat după ce un proiect are o echipă</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Folosește doar profilurile existente</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Profiluri de aprovizionare pe acest Mac</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Un profil expirat este reînnoit când porniți din nou proiectul pe dispozitiv.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Reîncărcare</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>valabil până la {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>a expirat la {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Următorul &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Finalizare</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Ce cont doriți să folosiți?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple permite rularea unei aplicații pe un dispozitiv doar dacă o echipă a semnat-o.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>O echipă din Apple Developer Program (cu plată)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Pentru companii și abonamente personale cu plată. Creați o singură dată o cheie pe site-ul Apple și o importați aici. Nu este nevoie să deschideți Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Propriul meu cont Apple (gratuit)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Pentru a încerca. Vă autentificați o dată în Xcode. Un profil este valabil 7 zile, iar pe un dispozitiv pot fi cel mult 3 astfel de aplicații.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Creați o cheie pe site-ul Apple</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Lăsați această fereastră deschisă și urmați pașii în browser.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Deschideți pagina și autentificați-vă cu contul Apple al companiei. Pagina duce la "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Deschide pagina</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Alegeți "Team Keys", nu "Individual Keys". Dacă pagina oferă în schimb "Request Access", titularul contului trebuie să facă clic o dată.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Faceți clic pe semnul plus. Introduceți un nume, de exemplu OpenDevelop, alegeți "Admin" la "Access" și faceți clic pe "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Faceți clic pe "Download" lângă cheia nouă. Apple oferă fișierul AuthKey_….p8 o singură dată, așa că păstrați-l într-un loc sigur.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Lăsați pagina deschisă: pasul următor are nevoie de "Issuer ID" de deasupra listei de chei.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Aveți deja un fișier cu cheia? Faceți clic pe "Următorul".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Importați cheia</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Alegeți fișierul descărcat și copiați "Issuer ID" din pagină.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Fișier cheie (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Răsfoiește</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>Chei App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>ID cheie</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Se află deasupra listei de chei, cu un buton "Copy", și arată ca 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Cheia este păstrată în portcheiul acestui Mac. Nu este scrisă niciodată într-un proiect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Acesta nu este un fișier cheie App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Un ID de cheie are 10 litere și cifre. Face parte din numele fișierului.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" nu este complet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Verificați conexiunea</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop întreabă Apple dacă cheia funcționează. Nimic nu se modifică în cont.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Se întreabă Apple…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Cheia funcționează. Aparține: {0} (echipa {1}). Faceți clic pe "Finalizare" pentru a adăuga echipa.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Cheia funcționează, dar contul nu indică încă echipa căreia îi aparține. Introduceți ID-ul echipei.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>ID echipă</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 litere și cifre, pe site-ul Apple, la "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Deschide detaliile abonamentului</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Autentificare cu Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple permite autentificarea într-un cont gratuit numai din Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Deschideți Xcode și alegeți "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Deschide Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Faceți clic pe semnul plus, alegeți "Apple Account" și autentificați-vă. Apoi reveniți aici.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Alegeți echipa. Dacă nu este în listă, faceți clic pe "Reîncărcare".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Reîncărcare</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode nu este încă autentificat în niciun cont.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Semnare pentru un dispozitiv iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} nu are încă un profil de aprovizionare valabil pentru {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>ID aplicație</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Dispozitiv</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Adăugați mai întâi o echipă cu butonul de lângă listă.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Aceasta creează ID-ul aplicației și un profil de dezvoltare în contul {0}, precum și un certificat de dezvoltare și înregistrarea dispozitivului, dacă lipsesc.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Aceasta creează ID-ul aplicației și un profil pentru 7 zile în contul {0}. Pe un dispozitiv pot fi cel mult 3 astfel de aplicații.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Reînnoiește automat la expirare</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Un ID de aplicație este format din părți cu litere, cifre și cratime, separate prin puncte, de exemplu com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Creează și continuă</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Folosește un simulator</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple nu acceptă cheia. Verificați ID-ul cheii și "Issuer ID" și dacă cheia a fost revocată.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Cheia are prea puține drepturi sau un nou acord Apple îl așteaptă pe titularul contului. Creați cheia cu acces "Admin".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Serverul Apple a răspuns cu eroarea {0}. Încercați din nou mai târziu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Serverul Apple nu poate fi contactat. Verificați conexiunea la rețea.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Cheia nu a putut fi salvată în portchei. Nu s-a adăugat nimic.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Cheia acestei echipe nu mai este în portchei. Adăugați din nou echipa din "Unelte &gt; Opţiuni &gt; Semnare iOS".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode nu este autentificat în această echipă și nu există nicio cheie pentru ea. Adăugați din nou echipa.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>ID-ul de aplicație {0} aparține deja altei echipe. Alegeți altul.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Nu există un profil de aprovizionare valabil pentru {0} pe {1}. Crearea profilurilor este dezactivată în "Unelte &gt; Opţiuni &gt; Semnare iOS".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode nu a putut crea profilul de aprovizionare:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Semnează aplicația Mac…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Semnarea aplicației Mac</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Alegeți aplicația</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Aplicația în sine nu este modificată.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Aplicație</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Sunt afișate echipele cu o cheie App Store Connect. O echipă gratuită nu poate face acest lucru.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Obțineți certificatul</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Echipa nu are încă un certificat „Developer ID Application” pe acest Mac. Aveți nevoie de el o singură dată; este valabil mai mulți ani.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Faceți clic pe buton. Acesta salvează o cerere de certificat în folderul Descărcări și deschide pagina Apple. Autentificați-vă acolo ca titular al contului echipei.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Salvează cererea și deschide pagina</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Salvat: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. În pagină, selectați „Developer ID Application” și continuați. Dacă Apple cere o autoritate intermediară, selectați „G2 Sub-CA”. Încărcați cererea salvată.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Descărcați certificatul și alegeți-l aici sau trageți-l peste casetă.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Certificat</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Cheia privată a fost creată pe acest Mac și rămâne în portcheiul lui. Apple nu o primește. Păstrați o copie de rezervă: o cheie pierdută nu poate fi recuperată.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Creare și verificare</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Cu un certificat, rezultatul este trimis la serviciul de notarizare Apple, care caută cod rău intenționat. Durează câteva minute. macOS poate cere parola portcheiului.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Se semnează aplicația…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Se creează imaginea de disc…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Se așteaptă verificarea Apple…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Se atașează confirmarea Apple și se verifică rezultatul…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Gata. Semnat și notarizat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Afișează în folder</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Aceasta nu este o aplicație Mac.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Acest fișier nu este un certificat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Acesta este un alt tip de certificat. Creați unul de tipul „Developer ID Application”.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Acest certificat aparține altei echipe decât {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Acest certificat a expirat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Cheia acestui certificat nu este pe acest Mac. Creați certificatul cu cererea salvată aici.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS nu are încredere în acest certificat, deoarece lipsește certificatul intermediar Apple. Instalați „Developer ID - G2” de la https://www.apple.com/certificateauthority/ și încercați din nou.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Operația nu a reușit:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple nu a acceptat aplicația:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Publică…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Publicare</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Următorul &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Finalizare</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Răsfoiește…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Ce se creează</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Alegeți ce primesc ceilalți.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Despre aplicație</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Aceste valori sunt salvate în fișierul proiectului.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Opţiuni</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Aceste alegeri sunt ale dvs. și nu modifică proiectul.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Folder pentru rezultat</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Personalizează…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Personalizarea închide această fereastră și deschide fișiere ale proiectului în care adăugați mai multe informații. Ele sunt folosite de atunci înainte.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>ID aplicație</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Versiune</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Număr de build</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Procesor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Publicare</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Detaliile sunt în panoul Jurnal Ieşiri.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Gata:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Afișează în folder</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Comanda, pentru scripturile proprii:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Se compilează proiectul pentru lansare</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Proiectul nu a fost compilat. Motivul se află în panoul Jurnal Ieşiri.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Compilarea nu a produs rezultatul așteptat. Mai multe detalii se află în panoul Jurnal Ieşiri.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Acest proiect nu poate fi publicat cu add-in-urile instalate.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Nu s-a găsit niciun SDK .NET. Alegeți unul în Opţiuni.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Introduceți calea completă a unui folder.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Fișierul {0} nu există.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Introduceți un nume.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>ID-ul aplicației trebuie să aibă cel puțin două părți separate printr-un punct, de exemplu com.example.app. Poate conține litere și cifre.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Introduceți o versiune, de exemplu 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Numărul de build este un număr întreg, de exemplu 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Se poate crea numai pe Windows.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Se poate crea numai pe Linux și macOS.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Proiectul necesită o versiune mai nouă de OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Certificatul nu mai există. Alegeți altul.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Introduceți editorul așa cum apare într-un certificat, de exemplu CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Introduceți o adresă web sau lăsați câmpul gol.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Introduceți numele și adresa sub forma Name &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: pachet (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Pentru Microsoft Store, cel afișat de Centrul pentru parteneri. Cu un certificat, se folosește numele din acesta.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Semnătură</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Nesemnat, pentru Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Sunt afișate certificatele dvs. pentru semnarea codului. Windows instalează un pachet numai dacă are încredere în certificat; Store semnează singur.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Server de marcă temporală</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Cu o marcă temporală, semnătura rămâne valabilă după expirarea certificatului.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: pachet pentru Debian și Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Responsabil pachet</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Oricine primește pachetul poate citi această informație.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: aplicație (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Pachet</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>App Bundle pentru Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Fișier pentru instalare directă (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Depozit de chei</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Numele cheii (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Parola depozitului de chei</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Parola cheii</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Lăsați câmpul gol dacă este aceeași. Parolele nu sunt salvate.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Browser web: folder pentru un server web</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Semnare Android</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Cheia de test este bună numai pentru încercări și niciun magazin nu o acceptă. Actualizările unei aplicații necesită aceeași cheie ca înainte.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Cheie de test</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Cheile dvs. pentru aplicații Android. Eliminarea unei chei din listă nu șterge fișierul ei.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Semnare Windows</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Certificatele pentru pachetele Windows se gestionează pe Windows.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>pentru teste, numai unde este de încredere</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Certificatele dvs. pentru semnarea codului, așa cum le păstrează Windows. Pentru a instala un pachet semnat pentru teste, salvați certificatul și marcați-l chiar dvs. ca fiind de încredere pe computerul respectiv.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Chei și certificate</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Adaugă cheie Android…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Creează certificat de test…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Cheie nouă</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Cheie dintr-un fișier</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Numele sau compania dvs.</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Repetați parola</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Păstrează parola în depozitul de acreditări al acestui sistem</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Numele sau compania dvs. devine parte din cheie, unde oricine îl poate citi.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Fișierul rămâne unde este. Lăsați parola cheii goală dacă este aceeași.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Valabil un an. Windows instalează un pachet semnat cu el numai acolo unde marcați certificatul ca fiind de încredere; această fereastră nu face acest lucru.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Cheia este în {0}.
+
+Păstrați o copie a acestui fișier și parola lui într-un loc sigur. Fără ele este posibil să nu puteți actualiza o aplicație deja publicată.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Acest sistem nu are un depozit de acreditări sau acesta nu a acceptat parola. Vi se va cere de fiecare dată.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Fișierul conține mai multe chei. Alegeți una.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Salvează o copie…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Salvează certificatul…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Elimină</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Eliminați {0} din listă? Parola este uitată, fișierul rămâne.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>fișierul lipsește</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>parola nu este păstrată</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>valabil până la {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>a expirat la {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Introduceți parola depozitului de chei.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Parola trebuie să aibă cel puțin șase litere, cifre sau semne de pe tastatura engleză.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>Cele două parole nu sunt identice.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Parola este greșită.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Acest fișier nu este un depozit de chei.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Acest depozit de chei nu conține nicio cheie.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Fișierul {0} există deja. Alegeți alt nume.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Cheia nu mai este în listă. Alegeți alta.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Parola nu mai este în depozitul de acreditări. Adăugați din nou cheia în Opţiuni, Semnare Android.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: imagine de disc (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: aplicație (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Se poate crea numai pe macOS.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Nu există un certificat valabil al echipei {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Semnătură</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Fără certificat, macOS blochează inițial fișierul descărcat; utilizatorii îl permit în Configurări sistem &gt; Intimitate și securitate. Un certificat necesită o echipă Apple cu plată și o cheie App Store Connect.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Rezultat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Alegeți ce primesc ceilalți și cum este semnat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Imagine de disc (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Aplicație (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Creează și un .zip pentru descărcări</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Fără certificat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Nu este nevoie de un cont Apple. macOS blochează inițial fișierul descărcat; utilizatorii îl permit în Configurări sistem &gt; Intimitate și securitate.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Semnat și notarizat de Apple</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Gata, fără certificat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Compilarea nu a produs nicio aplicație pentru macOS.</value>
+  </data>
 </root>

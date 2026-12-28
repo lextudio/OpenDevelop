@@ -9508,4 +9508,747 @@
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>いいえ</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS の署名</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>iOS デバイス用のアプリケーションは、Xcode がある Mac で署名します。その Mac でこのページを開いてください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>チーム</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>チーム</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (無料)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (有料)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>チームを追加</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>チームを削除</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>{0} を削除しますか? このチームのキーは、この Mac のキーチェーンから削除されます。Apple のアカウントは何も変わりません。</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>接続を確認</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>新しいプロジェクトでこのチームを使う</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>選択したチームは、新しいプロジェクトの候補になります。Xcode のチームは Xcode で管理します。</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>チームがまだありません。iPhone や iPad でアプリケーションを実行するには、チームを追加してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect のキー</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Xcode でサインイン済み</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>新しいプロジェクト</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>アプリケーション ID の接頭辞</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>例: com.example。プロジェクト テンプレートの com.companyname の代わりに使われます。プレフィックスはチームごとに設定できます。</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>プロビジョニングプロファイル</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>プロジェクト用に作成する前に確認する</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>プロジェクトにチームが設定されたら自動的に作成して更新する</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>既存のものだけを使う</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>この Mac のプロビジョニングプロファイル</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>期限切れのプロファイルは、デバイスでプロジェクトを再度開始すると更新されます。</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>{0} まで有効</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>{0} に期限切れ</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>次へ &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>どのアカウントを使いますか?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple では、チームが署名したアプリケーションだけをデバイスで実行できます。</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Apple Developer Program のチーム (有料)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>会社と有料の個人メンバーシップ向けです。Apple の Web サイトでキーを一度作成して、ここに読み込みます。Xcode を開く必要はありません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>自分の Apple アカウント (無料)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>お試し向けです。Xcode で一度サインインします。プロファイルの有効期間は 7 日で、1 台のデバイスに入れられるこの種のアプリケーションは 3 つまでです。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Apple の Web サイトでキーを作成する</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>このウインドウを開いたまま、ブラウザーで手順を進めてください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. ページを開き、会社の Apple アカウントでサインインします。「ユーザとアクセス」&gt;「統合」&gt;「App Store Connect API」が表示されます。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>ページを開く</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. 「個人キー」ではなく「チームキー」を選びます。代わりに「アクセスをリクエスト」が表示される場合は、Account Holder が一度クリックする必要があります。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. プラス記号をクリックします。OpenDevelop などの名前を入力し、「アクセス」で「Admin」を選んで「生成」をクリックします。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. 新しいキーの横にある「ダウンロード」をクリックします。ファイル AuthKey_….p8 は一度しかダウンロードできないため、安全な場所に保管してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. ページは開いたままにします。次の手順で、キーの一覧の上にある Issuer ID が必要です。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>キーファイルをすでにお持ちの場合は、「次へ」をクリックしてください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>キーを読み込む</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>ダウンロードしたファイルを選び、ページから Issuer ID をコピーします。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>キーファイル (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect のキー</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>キー ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>キーの一覧の上に「コピー」ボタンと一緒に表示され、12345678-90ab-cdef-1234-567890abcdef のような形式です。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>キーはこの Mac のキーチェーンに保管されます。プロジェクトに書き込まれることはありません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>これは App Store Connect のキーファイルではありません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>キー ID は 10 文字の英数字です。ファイル名に含まれています。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>Issuer ID が不完全です。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>接続を確認する</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop はキーが使えるかどうかを Apple に問い合わせます。アカウントは何も変更されません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Apple に問い合わせています…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>キーは有効です。{0} (チーム {1}) のキーです。「完了」をクリックするとチームが追加されます。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>キーは有効ですが、どのチームのキーかはアカウントからまだ分かりません。チーム ID を入力してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>チーム ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 文字の英数字で、Apple の Web サイトの「メンバーシップの詳細」にあります。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>メンバーシップの詳細を開く</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Xcode でサインインする</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>無料アカウントへのサインインは、Apple では Xcode からのみ可能です。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Xcode を開き、「Xcode &gt; Settings &gt; Apple Accounts」を選びます。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Xcode を開く</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. プラス記号をクリックし、「Apple Account」を選んでサインインします。その後、ここに戻ってください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. チームを選びます。一覧にない場合は「更新」をクリックしてください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode はまだアカウントにサインインしていません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>iOS デバイス用に署名</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} には、{1} で使える有効なプロビジョニングプロファイルがまだありません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>アプリケーション ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>まず、一覧の横のボタンでチームを追加してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>{0} のアカウントにアプリケーション ID と開発用プロファイルを作成します。開発用証明書やデバイスの登録がない場合は、それらも作成します。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>{0} のアカウントにアプリケーション ID と 7 日間有効のプロファイルを作成します。1 台のデバイスに入れられるこの種のアプリケーションは 3 つまでです。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>期限が切れたら自動的に更新する</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>アプリケーション ID は、英数字とハイフンからなる部分をピリオドで区切ったものです (例: com.example.app)。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>作成して続行</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>シミュレーターを使う</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple がキーを受け付けません。キー ID と Issuer ID、およびキーが取り消されていないかを確認してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>キーの権限が不足しているか、Apple の新しい契約が Account Holder の同意を待っています。「Admin」アクセスでキーを作成してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Apple のサーバーがエラー {0} を返しました。後でもう一度お試しください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Apple のサーバーに接続できません。ネットワーク接続を確認してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>キーをキーチェーンに保存できませんでした。何も追加されていません。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>このチームのキーはキーチェーンにありません。「ツール &gt; オプション &gt; iOS の署名」でチームを追加し直してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode はこのチームにサインインしておらず、このチームのキーもありません。チームを追加し直してください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>アプリケーション ID {0} はすでに別のチームが使用しています。別の ID を選んでください。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>{1} で {0} に使える有効なプロビジョニングプロファイルがありません。プロファイルの作成は「ツール &gt; オプション &gt; iOS の署名」で無効になっています。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode はプロビジョニングプロファイルを作成できませんでした:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Mac アプリケーションに署名…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Mac アプリケーションに署名</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>アプリケーションを選択する</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>アプリケーション自体は変更されません。</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>App Store Connect のキーがあるチームが表示されます。無料のチームではこの操作はできません。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>証明書を取得する</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>このチームの証明書「Developer ID Application」は、この Mac にまだありません。必要なのは一度だけで、数年間有効です。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. ボタンをクリックします。証明書要求が「ダウンロード」フォルダーに保存され、Apple のページが開きます。チームの Account Holder としてサインインしてください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>要求を保存してページを開く</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>保存しました: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. ページで「Developer ID Application」を選んで続行します。中間証明書の選択を求められたら「G2 Sub-CA」を選びます。保存した要求をアップロードします。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. 証明書をダウンロードしてここで選ぶか、ボックスにドラッグします。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>証明書</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>秘密キーはこの Mac で作成され、この Mac のキーチェーンに保管されます。Apple には渡されません。失ったキーは復元できないため、バックアップを保管してください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>作成と確認</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>証明書がある場合、結果は Apple の公証サービスに送信され、悪意のあるコードがないか検査されます。これには数分かかります。macOS がキーチェーンのパスワードを求めることがあります。</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>アプリケーションに署名しています…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>ディスクイメージを作成しています…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Apple の検査を待っています…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Apple のチケットを添付して結果を確認しています…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>完了しました。署名と公証が済んでいます:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>フォルダーに表示</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>これは Mac アプリケーションではありません。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>このファイルは証明書ではありません。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>これは別の種類の証明書です。「Developer ID Application」の種類で作成してください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>この証明書は {0} とは別のチームのものです。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>この証明書は期限切れです。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>この証明書のキーはこの Mac にありません。ここで保存した要求を使って証明書を作成してください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>Apple の中間証明書がないため、macOS はこの証明書を信頼しません。https://www.apple.com/certificateauthority/ から「Developer ID - G2」をインストールして、もう一度お試しください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>実行できませんでした:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple はアプリケーションを受け付けませんでした:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>発行…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>発行</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>次へ &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>参照…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>作成するもの</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>配布する形式を選びます。</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>アプリケーションについて</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>これらの値はプロジェクト ファイルに保存されます。</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>これらの選択は自分用のもので、プロジェクトは変更されません。</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>結果のフォルダー</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>カスタマイズ…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>「カスタマイズ」をクリックすると、このウインドウが閉じ、詳しい情報を追加できるプロジェクトのファイルが開きます。以後はそれらのファイルが使われます。</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>アプリケーション ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>ビルド番号</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>プロセッサ</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>発行</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>詳細は「出力」パッドにあります。</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>完了しました:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>フォルダーに表示</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>自分のスクリプトで使えるコマンド:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>プロジェクトをリリース用にビルドしています</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>プロジェクトをビルドできませんでした。理由は「出力」パッドに表示されています。</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>ビルドで予期した結果が作成されませんでした。詳細は「出力」パッドに表示されています。</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>インストールされているアドインでは、このプロジェクトを発行できません。</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>.NET SDK が見つかりませんでした。「オプション」で選んでください。</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>フォルダーの完全なパスを入力してください。</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>ファイル {0} は存在しません。</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>名前を入力してください。</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>アプリケーション ID には、com.example.app のように、ピリオドで区切った 2 つ以上の部分が必要です。英数字を使用できます。</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>1.2.0 のようなバージョンを入力してください。</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>ビルド番号は 7 のような整数です。</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Windows でのみ作成できます。</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Linux と macOS でのみ作成できます。</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>このプロジェクトには、より新しいバージョンの OpenAvalon.Sdk が必要です。</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>証明書はもうありません。別の証明書を選んでください。</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>発行元を、CN=Example のように証明書の記載どおりに入力してください。</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Web アドレスを入力するか、空のままにしてください。</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>名前とアドレスを Name &lt;name@example.com&gt; の形式で入力してください。</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: パッケージ (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>発行元</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Microsoft Store 向けの場合は、パートナー センターに表示される発行元です。証明書がある場合は、証明書の名前が使われます。</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>署名</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>署名なし (Microsoft Store 用)</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>コード署名用の証明書が表示されます。Windows は、証明書を信頼している場合にのみパッケージをインストールします。Microsoft Store では、ストア側で署名されます。</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>タイムスタンプ サーバー</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>タイムスタンプがあると、証明書の期限が切れた後も署名は有効です。</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: Debian および Ubuntu 用パッケージ (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>メンテナー</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>パッケージを入手した人は誰でも読むことができます。</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: アプリ (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>パッケージ</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Google Play 用バンドル (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>直接インストール用ファイル (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>キーストア</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>キーの名前 (エイリアス)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>キーストアのパスワード</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>キーのパスワード</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>同じ場合は空のままにします。パスワードは保存されません。</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Web ブラウザー: Web サーバー用フォルダー</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android の署名</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>テスト用のキーは試用専用で、ストアでは受け付けられません。アプリの更新には、以前と同じキーが必要です。</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>テスト用のキー</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Android アプリ用のキーです。一覧からキーを削除しても、ファイルは削除されません。</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows の署名</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Windows パッケージ用の証明書は Windows で管理します。</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>テスト用、信頼済みの環境のみ</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Windows に保管されているコード署名用の証明書です。テスト用に署名したパッケージをインストールするには、証明書を保存し、インストール先のコンピューターで自分で信頼してください。</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>キーと証明書</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Android のキーを追加…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>テスト用の証明書を作成…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>新しいキー</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>ファイル内のキー</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>自分の名前または会社名</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>パスワードの再入力</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>パスワードをこのシステムの資格情報ストアに保管する</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>名前または会社名はキーの一部になり、誰でも読むことができます。</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>ファイルは今の場所に残ります。キーのパスワードが同じ場合は空のままにします。</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>有効期間は 1 年です。この証明書で署名したパッケージは、証明書を信頼している Windows にのみインストールできます。このウインドウでは信頼の設定は行いません。</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>キーは {0} にあります。
+
+このファイルのコピーとパスワードを安全な場所に保管してください。これらがないと、発行済みのアプリを更新できなくなることがあります。</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>このシステムには資格情報ストアがないか、パスワードを保存できませんでした。パスワードは毎回入力する必要があります。</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>ファイルに複数のキーがあります。1 つ選んでください。</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>コピーを保存…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>証明書を保存…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>{0} を一覧から削除しますか? パスワードは破棄されますが、ファイルは残ります。</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>ファイルがありません</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>パスワードは保管されていません</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>{0} まで有効</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>{0} に期限切れ</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>キーストアのパスワードを入力してください。</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>パスワードには、英語キーボードの文字、数字、記号が 6 文字以上必要です。</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>2 つのパスワードが一致しません。</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>パスワードが正しくありません。</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>このファイルはキーストアではありません。</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>このキーストアにはキーがありません。</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>ファイル {0} は既に存在します。別の名前を選んでください。</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>キーはもう一覧にありません。別のキーを選んでください。</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>パスワードはもう資格情報ストアにありません。「オプション」の「Android の署名」でキーを追加し直してください。</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: ディスクイメージ (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: アプリケーション (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>macOS でのみ作成できます。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>チーム {0} の有効な証明書がありません。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>署名</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>証明書がない場合、macOS はダウンロードしたアプリケーションを最初にブロックします。ユーザーは「システム設定 &gt; プライバシーとセキュリティ」で許可します。証明書には、App Store Connect のキーがある有料の Apple チームが必要です。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>配布する形式と署名の方法を選びます。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>ディスクイメージ (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>アプリケーション (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>ダウンロード用の .zip も作成する</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>証明書なし</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Apple のアカウントは不要です。macOS はダウンロードしたアプリケーションを最初にブロックします。ユーザーは「システム設定 &gt; プライバシーとセキュリティ」で許可します。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>署名して Apple の公証を受ける</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>完了しました (証明書なし):
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>ビルドで macOS 用のアプリケーションが作成されませんでした。</value>
+  </data>
 </root>

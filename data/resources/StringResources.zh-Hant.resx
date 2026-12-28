@@ -9467,4 +9467,747 @@
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>不可以</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS 簽署</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>iOS 裝置的應用程式需在裝有 Xcode 的 Mac 上簽署。請在該台 Mac 上開啟此頁面。</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>團隊</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>團隊</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0}（免費）</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0}（付費）</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>加入團隊</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>移除團隊</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>要移除 {0} 嗎？它的金鑰會從這台 Mac 的鑰匙圈中刪除，Apple 帳號中的內容不受影響。</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>檢查連線</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>新專案使用此團隊</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>所選的團隊會建議用於新專案。來自 Xcode 的團隊請在 Xcode 中管理。</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>尚無團隊。加入一個團隊後，才能在 iPhone 或 iPad 上執行應用程式。</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect 金鑰</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>透過 Xcode 登入</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>已連線</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>新專案</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>應用程式 ID 前置詞</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>例如 com.example。用來取代專案範本中的 com.companyname。每個團隊有自己的前置字串。</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>佈建描述檔</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>為專案建立前先詢問</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>專案選定團隊後自動建立及更新</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>僅使用現有的描述檔</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>這台 Mac 上的佈建描述檔</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>過期的描述檔會在您下次於裝置上啟動專案時更新。</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>有效期限至 {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>已於 {0} 過期</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>下一步 &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>要使用哪一種帳號？</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple 規定應用程式必須由團隊簽署後，才能在裝置上執行。</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Apple Developer Program 的團隊（付費）</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>適用於公司和付費的個人會員資格。只需在 Apple 網站上建立一次金鑰，再匯入到這裡，不必開啟 Xcode。</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>我自己的 Apple 帳號（免費）</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>適合試用。需在 Xcode 中登入一次。描述檔有效期限為 7 天，每部裝置最多只能有 3 個這類應用程式。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>在 Apple 網站上建立金鑰</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>請讓此視窗保持開啟，並依照步驟在瀏覽器中操作。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. 開啟網頁，使用公司的 Apple 帳號登入。網頁會前往「使用者與存取權限」&gt;「整合」&gt;「App Store Connect API」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>開啟網頁</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. 選擇「團隊金鑰」，不要選「個人金鑰」。如果頁面上顯示的是「要求存取權限」，需由帳號持有人按一下。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. 按加號。輸入名稱（例如 OpenDevelop），在「存取權限」中選擇「管理」，然後按「產生」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. 按新金鑰旁的「下載」。檔案 AuthKey_….p8 只能下載一次，請妥善保存。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. 請勿關閉網頁：下一步需要金鑰列表上方的 Issuer ID。</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>已經有金鑰檔案？請按「下一步」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>匯入金鑰</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>選擇您下載的檔案，並從網頁拷貝 Issuer ID。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>金鑰檔案 (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>瀏覽</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect 金鑰</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>金鑰 ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>位於金鑰列表上方，旁邊有「拷貝」按鈕，格式如 12345678-90ab-cdef-1234-567890abcdef。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>金鑰會保存在這台 Mac 的鑰匙圈中，絕不會寫入專案。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>這不是 App Store Connect 的金鑰檔案。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>金鑰 ID 由 10 個字母和數字組成，包含在檔案名稱中。</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>Issuer ID 不完整。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>檢查連線</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop 會向 Apple 確認金鑰是否可用，不會變更帳號中的任何內容。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>正在詢問 Apple…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>金鑰可用，屬於 {0}（團隊 {1}）。按「完成」即可加入此團隊。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>金鑰可用，但帳號尚未顯示它屬於哪個團隊。請輸入團隊 ID。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>團隊 ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 個字母和數字，位於 Apple 網站的「會員資格詳細資訊」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>開啟會員資格詳細資訊</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>使用 Xcode 登入</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple 只允許透過 Xcode 登入免費帳號。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. 開啟 Xcode，選擇「Xcode &gt; Settings &gt; Apple Accounts」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>開啟 Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. 按加號，選擇「Apple Account」並登入，然後回到這裡。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. 選擇團隊。如果列表中沒有，請按「重新整理」。</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode 尚未登入任何帳號。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>為 iOS 裝置簽署</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} 尚無可用於 {1} 的有效佈建描述檔。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>應用程式 ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>裝置</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>請先使用列表旁的按鈕加入團隊。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>這會在 {0} 的帳號中建立應用程式 ID 和開發描述檔；如果缺少開發憑證或裝置尚未註冊，也會一併建立和註冊。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>這會在 {0} 的帳號中建立應用程式 ID 和有效期限 7 天的描述檔。每部裝置最多只能有 3 個這類應用程式。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>過期時自動更新</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>應用程式 ID 由字母、數字和連字號組成的部分構成，各部分以句點分隔，例如 com.example.app。</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>建立並繼續</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>使用模擬器</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple 不接受此金鑰。請檢查金鑰 ID 和 Issuer ID，並確認金鑰是否已撤銷。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>金鑰權限不足，或有新的 Apple 協議等待帳號持有人同意。請建立具有「管理」存取權限的金鑰。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Apple 伺服器回應錯誤 {0}。請稍後再試。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>無法連接 Apple 伺服器。請檢查網路連線。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>無法將金鑰儲存到鑰匙圈，未加入任何內容。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>鑰匙圈中已沒有此團隊的金鑰。請在「工具 &gt; 選項 &gt; iOS 簽署」中重新加入團隊。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode 未登入此團隊，也沒有它的金鑰。請重新加入團隊。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>應用程式 ID {0} 已屬於其他團隊。請選擇其他 ID。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>沒有可用於 {1} 上 {0} 的有效佈建描述檔。「工具 &gt; 選項 &gt; iOS 簽署」中已關閉建立描述檔功能。</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode 無法建立佈建描述檔：
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>簽署 Mac 應用程式…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>簽署 Mac 應用程式</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>選擇應用程式</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>應用程式本身不會變更。</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>應用程式</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>這裡列出已新增 App Store Connect 金鑰的團隊。免費團隊無法使用此功能。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>取得憑證</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>這部 Mac 上還沒有該團隊的「Developer ID Application」憑證。只需要做一次，憑證的有效期有好幾年。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. 按一下下面的按鈕。它會把憑證要求存到「下載項目」檔案夾，並開啟 Apple 的網頁。請以團隊的帳號持有人（Account Holder）登入。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>儲存要求並開啟網頁</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>已儲存：{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. 在網頁上選擇「Developer ID Application」並繼續。如果 Apple 詢問中繼憑證，請選擇「G2 Sub-CA」。然後上傳剛才儲存的要求。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. 下載憑證，然後在這裡選擇它，或把它拖到輸入框上。</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>憑證</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>私密金鑰在這部 Mac 上產生，只儲存在它的鑰匙圈裡，不會傳給 Apple。請做好備份：私密金鑰遺失後無法復原。</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>產生並檢查</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>使用憑證時，結果會傳送到 Apple 的公證服務，由它檢查是否含有惡意程式碼，需要幾分鐘。macOS 可能會要求輸入鑰匙圈的密碼。</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>正在簽署應用程式…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>正在製作磁碟映像檔…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>正在等待 Apple 檢查…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>正在附加 Apple 的票證並檢查結果…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>完成。已簽署並通過公證：
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>在檔案夾中顯示</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>這不是 Mac 應用程式。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>這個檔案不是憑證。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>這是另一種憑證。請建立「Developer ID Application」類型的憑證。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>這個憑證不屬於團隊 {0}。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>這個憑證已過期。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>這部 Mac 上沒有這個憑證的私密金鑰。請用在這裡儲存的要求建立憑證。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS 不信任這個憑證，因為缺少 Apple 的中繼憑證。請從 https://www.apple.com/certificateauthority/ 安裝「Developer ID - G2」，然後再試一次。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>操作失敗：
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple 沒有接受這個應用程式：
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>發佈…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>發佈</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>下一步 &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>瀏覽…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>選擇格式</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>選擇提供給使用者的檔案形式。</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>應用程式資訊</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>這些值會儲存到專案檔中。</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>這些是您的個人選擇，不會變更專案。</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>結果資料夾</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>自訂…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>「自訂」會關閉此視窗，並開啟專案中的檔案供您加入其他資訊。之後發佈時會使用這些檔案。</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>應用程式 ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>組建編號</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>處理器</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>發佈</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>詳細資訊請見「輸出」面板。</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>完成：
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>在資料夾中顯示</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>所用的命令，可用於您自己的指令碼：</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>正在以 Release 組態建置專案</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>專案建置失敗。原因請見「輸出」面板。</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>建置過程沒有產生預期的結果。詳細資訊請見「輸出」面板。</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>已安裝的增益集無法發佈此專案。</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>找不到 .NET SDK。請在「選項」中選擇一個。</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>請輸入資料夾的完整路徑。</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>檔案 {0} 不存在。</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>請輸入名稱。</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>應用程式 ID 至少包含兩個部分，中間以點分隔，例如 com.example.app。可以使用字母和數字。</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>請輸入版本，例如 1.2.0。</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>組建編號是整數，例如 7。</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>只能在 Windows 上產生。</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>只能在 Linux 和 macOS 上產生。</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>專案需要較新版本的 OpenAvalon.Sdk。</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>該憑證已不存在。請選擇其他憑證。</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>請按憑證中的形式輸入發行者，例如 CN=Example。</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>請輸入網址，或留空。</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>請按「姓名 &lt;name@example.com&gt;」的形式輸入。</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows：安裝套件 (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>發行者</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>用於 Microsoft Store 時，填寫合作夥伴中心顯示的發行者。使用憑證時採用憑證中的名稱。</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>簽章</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>不簽署，用於 Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>這裡列出您的程式碼簽署憑證。Windows 只安裝憑證受信任的套件；Store 會自行簽署。</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>時間戳記伺服器</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>有時間戳記時，憑證到期後簽章仍然有效。</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux：Debian 和 Ubuntu 安裝套件 (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>維護者</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>取得此套件的任何人都能看到。</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android：應用程式 (.aab、.apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>套件</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>用於 Google Play 的應用程式套件 (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>用於直接安裝的檔案 (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>金鑰儲存區</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>金鑰別名</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>金鑰儲存區密碼</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>金鑰密碼</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>如果相同可以留空。密碼不會儲存。</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>網頁瀏覽器：用於網頁伺服器的資料夾</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android 簽署</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>測試金鑰僅供試用，應用程式商店不會接受。更新應用程式時必須使用原來的金鑰。</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>測試金鑰</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>用於 Android 應用程式的金鑰。從清單中移除金鑰不會刪除檔案。</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows 簽署</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Windows 安裝套件的憑證在 Windows 上管理。</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>供測試，僅在信任它的電腦上有效</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Windows 中儲存的您的程式碼簽署憑證。若要安裝以測試憑證簽署的套件，請儲存憑證，並在該電腦上自行設為受信任。</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>金鑰和憑證</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>新增 Android 金鑰…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>建立測試憑證…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>新增金鑰</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>檔案中的金鑰</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>您的姓名或公司</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>再次輸入密碼</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>將密碼儲存在系統的安全儲存區中</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>您的姓名或公司會寫入金鑰，任何人都能看到。</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>檔案保留在原位置。如果金鑰密碼相同，可以留空。</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>有效期一年。只有在信任該憑證的電腦上，Windows 才會安裝用它簽署的套件；此視窗不會設定信任。</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>金鑰儲存在 {0}。
+
+請將此檔案的副本和密碼存放在安全的地方。遺失後可能無法更新已經發佈的應用程式。</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>此系統沒有安全儲存區，或無法儲存密碼。之後每次都需要輸入。</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>檔案中有多個金鑰，請選擇一個。</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>儲存副本…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>儲存憑證…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>要從清單中移除 {0} 嗎？儲存的密碼會被刪除，檔案會保留。</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>檔案遺失</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>未儲存密碼</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>有效期至 {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>已於 {0} 到期</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>請輸入金鑰儲存區密碼。</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>密碼至少需要六個字元，只能使用英文字母、數字和英文符號。</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>兩次輸入的密碼不一致。</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>密碼錯誤。</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>此檔案不是金鑰儲存區。</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>此金鑰儲存區中沒有金鑰。</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>檔案 {0} 已存在。請使用其他名稱。</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>該金鑰已不在清單中。請選擇其他金鑰。</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>安全儲存區中已沒有該密碼。請在「選項」的「Android 簽署」中重新新增金鑰。</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS：磁碟映像檔 (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS：應用程式 (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>只能在 macOS 上產生。</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>找不到團隊 {0} 的有效憑證。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>簽章</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>不使用憑證時，macOS 起初會阻擋下載的應用程式，使用者需要在「系統設定」&gt;「隱私權與安全性」中允許打開。使用憑證需要付費的 Apple 團隊和 App Store Connect 金鑰。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>發佈結果</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>選擇提供給使用者的檔案形式和簽署方式。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>磁碟映像檔 (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>應用程式 (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>同時產生供下載的 .zip</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>不使用憑證</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>不需要 Apple 帳號。macOS 起初會阻擋下載的應用程式，使用者需要在「系統設定」&gt;「隱私權與安全性」中允許打開。</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>簽署並通過 Apple 公證</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>完成，未使用憑證：
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>建置過程沒有產生 macOS 應用程式。</value>
+  </data>
 </root>

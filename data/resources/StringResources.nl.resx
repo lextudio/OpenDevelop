@@ -9497,4 +9497,747 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nee</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-ondertekening</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Apps voor iOS-apparaten worden ondertekend op een Mac met Xcode. Open deze pagina daar.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (betaald)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Team toevoegen</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Team verwijderen</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>{0} verwijderen? De sleutel wordt uit de sleutelhanger van deze Mac verwijderd. In het Apple-account verandert niets.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Verbinding controleren</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Dit team gebruiken voor nieuwe projecten</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Het geselecteerde team wordt voorgesteld voor nieuwe projecten. Teams uit Xcode worden in Xcode beheerd.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Er is nog geen team. Voeg er een toe om apps op een iPhone of iPad uit te voeren.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect-sleutel</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Ingelogd met Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Nieuwe projecten</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Voorvoegsel van de app-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Zoals com.example. Het vervangt com.companyname uit de projectsjablonen. Elk team heeft een eigen voorvoegsel.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Inrichtingsprofielen</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Vragen voordat er een voor een project wordt aangemaakt</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Automatisch aanmaken en vernieuwen zodra een project een team heeft</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Alleen bestaande gebruiken</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Inrichtingsprofielen op deze Mac</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Een verlopen profiel wordt vernieuwd wanneer u het project opnieuw op het apparaat start.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>geldig tot {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>verlopen op {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Volgende &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Voltooien</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Welk account wilt u gebruiken?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple laat een app alleen op een apparaat draaien als een team die heeft ondertekend.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Een team van het Apple Developer Program (betaald)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Voor bedrijven en betaalde persoonlijke lidmaatschappen. U maakt eenmalig een sleutel aan op de website van Apple en importeert die hier. Xcode hoeft niet geopend te worden.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Mijn eigen Apple Account (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Om dingen uit te proberen. U logt eenmaal in bij Xcode. Een profiel is 7 dagen geldig en er kunnen hoogstens 3 van zulke apps op een apparaat staan.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Een sleutel aanmaken op de website van Apple</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Laat dit venster open en volg de stappen in de browser.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Open de pagina en log in met het Apple Account van het bedrijf. De pagina leidt naar "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Pagina openen</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Kies "Team Keys", niet "Individual Keys". Als de pagina in plaats daarvan "Request Access" aanbiedt, moet de accounthouder daar eenmaal op klikken.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klik op het plusteken. Voer een naam in, zoals OpenDevelop, kies "Admin" onder "Access" en klik op "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klik op "Download" naast de nieuwe sleutel. Apple biedt het bestand AuthKey_….p8 maar één keer aan, dus bewaar het op een veilige plek.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Laat de pagina open: voor de volgende stap is de "Issuer ID" boven de lijst met sleutels nodig.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Hebt u al een sleutelbestand? Klik op "Volgende".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>De sleutel importeren</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Kies het gedownloade bestand en kopieer de "Issuer ID" van de pagina.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Sleutelbestand (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Bladeren</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect-sleutels</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Sleutel-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Deze staat boven de lijst met sleutels, met een knop "Copy", en ziet eruit als 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>De sleutel wordt bewaard in de sleutelhanger van deze Mac. Hij wordt nooit in een project geschreven.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Dit is geen sleutelbestand van App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Een sleutel-ID bestaat uit 10 letters en cijfers. Het is onderdeel van de bestandsnaam.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>De "Issuer ID" is niet volledig.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>De verbinding controleren</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop vraagt aan Apple of de sleutel werkt. In het account wordt niets gewijzigd.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Apple wordt gevraagd…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>De sleutel werkt. Hij hoort bij {0} (team {1}). Klik op "Voltooien" om het team toe te voegen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>De sleutel werkt, maar het account geeft nog niet aan bij welk team hij hoort. Voer de team-ID in.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Team-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 letters en cijfers, op de website van Apple onder "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Lidmaatschapsgegevens openen</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Inloggen met Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple laat alleen Xcode inloggen bij een gratis account.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Open Xcode en kies "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Xcode openen</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klik op het plusteken, kies "Apple Account" en log in. Kom dan hier terug.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Kies het team. Als het niet in de lijst staat, klikt u op "Vernieuwen".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode is nog niet bij een account ingelogd.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Ondertekenen voor een iOS-apparaat</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} heeft nog geen geldig inrichtingsprofiel voor {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>App-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Apparaat</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Voeg eerst een team toe met de knop naast de lijst.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Hiermee worden de app-ID en een ontwikkelprofiel aangemaakt in het account van {0}, en ook een ontwikkelcertificaat en de registratie van het apparaat als die ontbreken.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Hiermee worden de app-ID en een profiel voor 7 dagen aangemaakt in het account van {0}. Er kunnen hoogstens 3 van zulke apps op een apparaat staan.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Automatisch vernieuwen na het verlopen</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Een app-ID bestaat uit delen met letters, cijfers en koppeltekens, gescheiden door punten, zoals com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Aanmaken en doorgaan</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Een simulator gebruiken</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple accepteert de sleutel niet. Controleer de sleutel-ID en de "Issuer ID", en of de sleutel is ingetrokken.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>De sleutel heeft te weinig rechten, of een nieuwe overeenkomst van Apple wacht op de accounthouder. Maak de sleutel aan met "Admin"-toegang.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>De server van Apple antwoordde met fout {0}. Probeer het later opnieuw.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>De server van Apple is niet bereikbaar. Controleer de netwerkverbinding.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>De sleutel kon niet in de sleutelhanger worden bewaard. Er is niets toegevoegd.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>De sleutel van dit team staat niet meer in de sleutelhanger. Voeg het team opnieuw toe via "Extra &gt; Opties &gt; iOS-ondertekening".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode is niet ingelogd bij dit team en er is geen sleutel voor. Voeg het team opnieuw toe.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>De app-ID {0} is al van een ander team. Kies een andere.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Er is geen geldig inrichtingsprofiel voor {0} op {1}. Het aanmaken van profielen is uitgeschakeld in "Extra &gt; Opties &gt; iOS-ondertekening".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode kon het inrichtingsprofiel niet aanmaken:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Mac-toepassing ondertekenen…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Mac-toepassing ondertekenen</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Kies de toepassing</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>De toepassing zelf wordt niet gewijzigd.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Toepassing</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Teams met een App Store Connect-sleutel worden weergegeven. Met een gratis team is dit niet mogelijk.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Het certificaat ophalen</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Het team heeft op deze Mac nog geen certificaat "Developer ID Application". U hebt het maar één keer nodig; het is meerdere jaren geldig.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klik op de knop. Er wordt een certificaataanvraag in uw map Downloads opgeslagen en de pagina van Apple wordt geopend. Log daar in als accounthouder van het team.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Aanvraag opslaan en pagina openen</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Opgeslagen: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Selecteer op de pagina "Developer ID Application" en ga verder. Als Apple om een tussenliggende instantie vraagt, selecteert u "G2 Sub-CA". Upload de opgeslagen aanvraag.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Download het certificaat en kies het hier, of sleep het naar het vak.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Certificaat</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>De privésleutel is op deze Mac gemaakt en blijft in de sleutelhanger ervan. Apple krijgt hem niet. Bewaar een reservekopie: een verloren sleutel kan niet worden hersteld.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Maken en controleren</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Met een certificaat wordt het resultaat naar de notarisatieservice van Apple gestuurd, die naar schadelijke code zoekt. Dat duurt enkele minuten. macOS kan om het wachtwoord van uw sleutelhanger vragen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>De toepassing wordt ondertekend…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>De schijfkopie wordt gemaakt…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Wachten op de controle door Apple…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Het ticket van Apple wordt toegevoegd en het resultaat wordt gecontroleerd…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Gereed. Ondertekend en genotariseerd:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>In map tonen</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Dit is geen Mac-toepassing.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Dit bestand is geen certificaat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Dit is een ander soort certificaat. Maak er een van het soort "Developer ID Application".</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Dit certificaat hoort bij een ander team dan {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Dit certificaat is verlopen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>De sleutel van dit certificaat staat niet op deze Mac. Maak het certificaat met de aanvraag die hier is opgeslagen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS vertrouwt dit certificaat niet, omdat het tussenliggende certificaat van Apple ontbreekt. Installeer "Developer ID - G2" vanaf https://www.apple.com/certificateauthority/ en probeer het opnieuw.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Dit is niet gelukt:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple heeft de toepassing niet geaccepteerd:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Publiceren…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Publiceren</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Volgende &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Voltooien</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Bladeren…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Wat er wordt gemaakt</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Kies wat anderen krijgen.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Over de toepassing</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Deze waarden worden in het projectbestand opgeslagen.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Opties</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Deze keuzes zijn van u en veranderen het project niet.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Map voor het resultaat</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Aanpassen…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Met Aanpassen wordt dit venster gesloten en worden bestanden van het project geopend waarin u meer gegevens toevoegt. Vanaf dan worden ze gebruikt.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Toepassings-ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Buildnummer</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Processor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Publiceren</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Details staan in het uitvoervenster.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Gereed:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>In map tonen</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>De opdracht, voor uw eigen scripts:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Het project wordt gebouwd voor release</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Het project is niet gebouwd. In het uitvoervenster staat waarom.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Het bouwen heeft niet het verwachte resultaat opgeleverd. In het uitvoervenster staat meer.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Dit project kan met de geïnstalleerde invoegtoepassingen niet worden gepubliceerd.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Er is geen .NET SDK gevonden. Kies er een in Opties.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Voer het volledige pad van een map in.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Het bestand {0} bestaat niet.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Voer een naam in.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>De toepassings-ID heeft minstens twee delen met een punt ertussen nodig, zoals com.example.app. De ID mag letters en cijfers bevatten.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Voer een versie in, zoals 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Het buildnummer is een geheel getal, zoals 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Kan alleen in Windows worden gemaakt.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Kan alleen in Linux en macOS worden gemaakt.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Het project heeft een nieuwere versie van OpenAvalon.Sdk nodig.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Het certificaat is er niet meer. Kies een ander.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Voer de uitgever in zoals die in een certificaat staat, bijvoorbeeld CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Voer een webadres in, of niets.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Voer naam en adres in als Naam &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: pakket (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Voor de Microsoft Store de uitgever die Partner Center toont. Met een certificaat wordt de naam daarvan gebruikt.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Handtekening</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Niet ondertekend, voor de Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Uw certificaten voor ondertekening van code worden weergegeven. Windows installeert een pakket alleen als het certificaat wordt vertrouwd; de Store ondertekent zelf.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Tijdstempelserver</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Met een tijdstempel blijft de handtekening geldig als het certificaat is verlopen.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: pakket voor Debian en Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Beheerder</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Iedereen die het pakket krijgt, kan dit lezen.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: app (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Pakket</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Bundel voor Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Bestand voor directe installatie (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Keystore</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Naam van de sleutel (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Wachtwoord van de keystore</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Wachtwoord van de sleutel</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Laat dit leeg als het hetzelfde is. Wachtwoorden worden niet opgeslagen.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Webbrowser: map voor een webserver</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-ondertekening</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>De testsleutel is alleen geschikt om dingen uit te proberen en wordt door geen enkele store geaccepteerd. Voor updates van een app is dezelfde sleutel nodig als eerder.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testsleutel</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Uw sleutels voor Android-apps. Als u een sleutel uit de lijst verwijdert, wordt het bestand ervan niet verwijderd.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-ondertekening</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Certificaten voor Windows-pakketten worden in Windows beheerd.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>voor tests, alleen waar het wordt vertrouwd</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Uw certificaten voor ondertekening van code, zoals Windows ze bewaart. Als u een voor tests ondertekend pakket wilt installeren, slaat u het certificaat op en stelt u het op die computer zelf in als vertrouwd.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Sleutels en certificaten</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Android-sleutel toevoegen…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Testcertificaat maken…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Nieuwe sleutel</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Sleutel in een bestand</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Uw naam of bedrijf</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Wachtwoord herhalen</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Het wachtwoord bewaren in de wachtwoordopslag van dit systeem</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Uw naam of bedrijf wordt onderdeel van de sleutel, waar iedereen het kan lezen.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Het bestand blijft waar het is. Laat het wachtwoord van de sleutel leeg als het hetzelfde is.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Eén jaar geldig. Windows installeert een hiermee ondertekend pakket alleen waar u het certificaat vertrouwt; dit venster regelt dat niet.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>De sleutel staat in {0}.
+
+Bewaar een kopie van dit bestand en het wachtwoord ervan op een veilige plek. Zonder deze kunt u een app die al is gepubliceerd mogelijk niet meer bijwerken.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Dit systeem heeft geen wachtwoordopslag, of het wachtwoord is daarin niet geaccepteerd. Er wordt elke keer om gevraagd.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Het bestand bevat meerdere sleutels. Kies er een.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Kopie opslaan…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Certificaat opslaan…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>{0} uit de lijst verwijderen? Het wachtwoord wordt vergeten, het bestand blijft bestaan.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>bestand ontbreekt</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>wachtwoord is niet bewaard</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>geldig tot {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>verlopen op {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Voer het wachtwoord van de keystore in.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Het wachtwoord moet minstens zes letters, cijfers of tekens van het Engelse toetsenbord bevatten.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>De twee wachtwoorden zijn niet gelijk.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Het wachtwoord is onjuist.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Dit bestand is geen keystore.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Deze keystore bevat geen sleutel.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Het bestand {0} bestaat al. Kies een andere naam.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>De sleutel staat niet meer in de lijst. Kies een andere.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Het wachtwoord staat niet meer in de wachtwoordopslag. Voeg de sleutel opnieuw toe in Opties, Android-ondertekening.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: schijfkopie (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: toepassing (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Kan alleen in macOS worden gemaakt.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Er is geen geldig certificaat van het team {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Handtekening</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Zonder certificaat blokkeert macOS een download eerst; gebruikers staan die toe in "Systeeminstellingen &gt; Privacy en beveiliging". Voor een certificaat is een betaald Apple-team met een App Store Connect-sleutel nodig.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Resultaat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Kies wat anderen krijgen en hoe het wordt ondertekend.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Schijfkopie (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Toepassing (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Ook een .zip voor downloads maken</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Zonder certificaat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Geen Apple-account nodig. macOS blokkeert een download eerst; gebruikers staan die toe in "Systeeminstellingen &gt; Privacy en beveiliging".</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Ondertekend en genotariseerd door Apple</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Gereed, zonder certificaat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Het bouwen heeft geen toepassing voor macOS opgeleverd.</value>
+  </data>
 </root>

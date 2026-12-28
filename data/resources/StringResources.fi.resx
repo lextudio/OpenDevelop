@@ -9505,4 +9505,747 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Ei</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-allekirjoitus</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>iOS-laitteiden sovellukset allekirjoitetaan Macilla, jossa on Xcode. Avaa tämä sivu siellä.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Tiimi</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Tiimit</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (maksuton)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (maksullinen)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Lisää tiimi</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Poista tiimi</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Poistetaanko {0}? Sen avain poistetaan tämän Macin avainnipusta. Apple-tilillä mikään ei muutu.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Tarkista yhteys</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Käytä tätä tiimiä uusissa projekteissa</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Valittua tiimiä ehdotetaan uusiin projekteihin. Xcoden tiimejä hallitaan Xcodessa.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Tiimiä ei vielä ole. Lisää tiimi, jotta voit suorittaa sovelluksia iPhonessa tai iPadissa.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect -avain</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Kirjauduttu Xcodella</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Yhdistetty</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Uudet projektit</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Sovellustunnuksen etuliite</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Esimerkiksi com.example. Se korvaa projektimallien com.companyname-osan. Jokaisella tiimillä on oma etuliitteensä.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Käyttöönottoprofiilit</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Kysy ennen profiilin luomista projektille</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Luo ja uusi automaattisesti, kun projektilla on tiimi</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Käytä vain olemassa olevia</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Käyttöönottoprofiilit tällä Macilla</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Vanhentunut profiili uusitaan, kun käynnistät projektin laitteessa uudelleen.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Päivitä</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>voimassa {0} asti</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>vanhentunut {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Seuraava &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Valmis</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Mitä tiliä haluat käyttää?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple sallii sovelluksen suorittamisen laitteessa vain, kun tiimi on allekirjoittanut sen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Apple Developer Program -ohjelman tiimi (maksullinen)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Yrityksille ja maksullisille henkilökohtaisille jäsenyyksille. Luot avaimen kerran Applen verkkosivustolla ja tuot sen tänne. Xcodea ei tarvitse avata.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Oma Apple-tilini (maksuton)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Kokeilemiseen. Kirjaudut kerran sisään Xcodessa. Profiili on voimassa 7 päivää, ja laitteessa voi olla enintään 3 tällaista sovellusta.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Luo avain Applen verkkosivustolla</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Jätä tämä ikkuna auki ja seuraa ohjeita selaimessa.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Avaa sivu ja kirjaudu sisään yrityksen Apple-tilillä. Sivu vie kohtaan "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Avaa sivu</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Valitse "Team Keys", älä "Individual Keys". Jos sivulla näkyy sen sijaan "Request Access", tilin haltijan on klikattava sitä kerran.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klikkaa plusmerkkiä. Anna nimi, esimerkiksi OpenDevelop, valitse kohdasta "Access" arvo "Admin" ja klikkaa "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klikkaa "Download" uuden avaimen vieressä. Apple tarjoaa tiedoston AuthKey_….p8 vain kerran, joten säilytä se turvallisessa paikassa.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Jätä sivu auki: seuraavassa vaiheessa tarvitaan avainluettelon yläpuolella oleva "Issuer ID".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Onko sinulla jo avaintiedosto? Klikkaa "Seuraava".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Tuo avain</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Valitse lataamasi tiedosto ja kopioi "Issuer ID" sivulta.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Avaintiedosto (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Selaa</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect -avaimet</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Avaintunnus</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Se on avainluettelon yläpuolella, vieressä "Copy"-painike, ja näyttää tältä: 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Avain säilytetään tämän Macin avainnipussa. Sitä ei koskaan kirjoiteta projektiin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Tämä ei ole App Store Connectin avaintiedosto.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Avaintunnuksessa on 10 kirjainta ja numeroa. Se on osa tiedoston nimeä.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" on puutteellinen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Tarkista yhteys</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop kysyy Applelta, toimiiko avain. Tilillä ei muuteta mitään.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Kysytään Applelta…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Avain toimii. Se kuuluu: {0} (tiimi {1}). Lisää tiimi klikkaamalla "Valmis".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Avain toimii, mutta tili ei vielä kerro, mille tiimille se kuuluu. Anna tiimin tunnus.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Tiimin tunnus</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 kirjainta ja numeroa, Applen verkkosivuston kohdassa "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Avaa jäsenyystiedot</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Kirjaudu Xcodella</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple sallii maksuttomalle tilille kirjautumisen vain Xcodella.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Avaa Xcode ja valitse "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Avaa Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klikkaa plusmerkkiä, valitse "Apple Account" ja kirjaudu sisään. Palaa sitten tänne.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Valitse tiimi. Jos se ei ole luettelossa, klikkaa "Päivitä".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Päivitä</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode ei ole vielä kirjautunut millekään tilille.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Allekirjoita iOS-laitetta varten</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>Kohteella {0} ei vielä ole voimassa olevaa käyttöönottoprofiilia laitteelle {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>Sovellustunnus</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Laite</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Lisää ensin tiimi luettelon vieressä olevalla painikkeella.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Tämä luo sovellustunnuksen ja kehitysprofiilin tilille {0} sekä tarvittaessa myös kehitysvarmenteen ja laitteen rekisteröinnin, jos ne puuttuvat.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Tämä luo sovellustunnuksen ja 7 päivän profiilin tilille {0}. Laitteessa voi olla enintään 3 tällaista sovellusta.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Uusi automaattisesti vanhentuessa</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Sovellustunnus koostuu kirjaimia, numeroita ja yhdysmerkkejä sisältävistä osista, jotka erotetaan pisteillä, esimerkiksi com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Luo ja jatka</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Käytä simulaattoria</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple ei hyväksy avainta. Tarkista avaintunnus ja "Issuer ID" sekä se, onko avain peruutettu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Avaimella on liian vähän oikeuksia, tai Applen uusi sopimus odottaa tilin haltijaa. Luo avain "Admin"-käyttöoikeudella.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Applen palvelin vastasi virheellä {0}. Yritä myöhemmin uudelleen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Applen palvelimeen ei saada yhteyttä. Tarkista verkkoyhteys.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Avainta ei voitu tallentaa avainnippuun. Mitään ei lisätty.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Tämän tiimin avain ei ole enää avainnipussa. Lisää tiimi uudelleen kohdassa "Työkalut &gt; Asetukset &gt; iOS-allekirjoitus".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode ei ole kirjautunut tähän tiimiin, eikä sille ole avainta. Lisää tiimi uudelleen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>Sovellustunnus {0} kuuluu jo toiselle tiimille. Valitse toinen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Kohteelle {0} ei ole voimassa olevaa käyttöönottoprofiilia laitteessa {1}. Profiilien luonti on poistettu käytöstä kohdassa "Työkalut &gt; Asetukset &gt; iOS-allekirjoitus".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode ei voinut luoda käyttöönottoprofiilia:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Allekirjoita Mac-sovellus…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Allekirjoita Mac-sovellus</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Valitse sovellus</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Itse sovellusta ei muuteta.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Sovellus</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Luettelossa ovat tiimit, joilla on App Store Connect -avain. Maksuton tiimi ei voi tehdä tätä.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Hanki varmenne</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Tiimillä ei ole vielä "Developer ID Application" -varmennetta tällä Macilla. Tarvitset sen vain kerran; se on voimassa useita vuosia.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klikkaa painiketta. Varmennepyyntö tallennetaan Lataukset-kansioon ja Applen sivu avataan. Kirjaudu siellä sisään tiimin tilin haltijana.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Tallenna pyyntö ja avaa sivu</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Tallennettu: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Valitse sivulla "Developer ID Application" ja jatka. Jos Apple kysyy välivarmentajaa, valitse "G2 Sub-CA". Lähetä tallennettu pyyntö sivulle.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Lataa varmenne ja valitse se tässä tai vedä se ruutuun.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Varmenne</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Yksityinen avain luotiin tällä Macilla ja pysyy sen avainnipussa. Apple ei saa sitä. Säilytä varmuuskopio: kadonnutta avainta ei voi palauttaa.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Luo ja tarkista</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Jos varmenne on käytössä, tulos lähetetään Applen notarisointipalveluun, joka etsii haittakoodia. Se kestää muutaman minuutin. macOS voi pyytää avainnippusi salasanaa.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Allekirjoitetaan sovellusta…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Luodaan levytiedostoa…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Odotetaan Applen tarkistusta…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Liitetään Applen tiketti ja tarkistetaan tulos…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Valmis. Allekirjoitettu ja notarisoitu:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Näytä kansiossa</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Tämä ei ole Mac-sovellus.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Tämä tiedosto ei ole varmenne.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Tämä on toisenlainen varmenne. Luo varmenne, jonka tyyppi on "Developer ID Application".</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Tämä varmenne kuuluu toiselle tiimille kuin {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Tämä varmenne on vanhentunut.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Tämän varmenteen avain ei ole tällä Macilla. Luo varmenne tässä tallennetulla pyynnöllä.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS ei luota tähän varmenteeseen, koska Applen välivarmenne puuttuu. Asenna "Developer ID - G2" osoitteesta https://www.apple.com/certificateauthority/ ja yritä uudelleen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Tämä ei onnistunut:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple ei hyväksynyt sovellusta:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Julkaise…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Julkaise</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Seuraava &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Valmis</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Selaa…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Mitä luodaan</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Valitse, mitä muut saavat.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Tietoja sovelluksesta</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Nämä arvot tallennetaan projektitiedostoon.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Nämä valinnat ovat omiasi eivätkä muuta projektia.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Tuloksen kansio</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Mukauta…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Mukauta sulkee tämän ikkunan ja avaa projektin tiedostoja, joihin lisäät tietoja. Niitä käytetään siitä lähtien.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Nimi</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Sovellustunnus</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Versio</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Koontiversion numero</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Suoritin</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Julkaise</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Lisätietoja on Ulostulo-paneelissa.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Valmis:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Näytä kansiossa</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Komento omia komentosarjojasi varten:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Koostetaan projektin julkaisuversiota</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Projektia ei koostettu. Syy näkyy Ulostulo-paneelissa.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Koostaminen ei tuottanut odotettua tulosta. Lisätietoja on Ulostulo-paneelissa.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Tätä projektia ei voi julkaista asennetuilla lisäosilla.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>.NET SDK:ta ei löytynyt. Valitse se Asetuksissa.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Anna kansion täydellinen polku.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Tiedostoa {0} ei ole.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Anna nimi.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Sovellustunnuksessa on oltava vähintään kaksi osaa, joiden välissä on piste, esimerkiksi com.example.app. Siinä voi olla kirjaimia ja numeroita.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Anna versio, esimerkiksi 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Koontiversion numero on kokonaisluku, esimerkiksi 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Voidaan luoda vain Windowsissa.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Voidaan luoda vain Linuxissa ja macOS:ssä.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Projekti tarvitsee uudemman OpenAvalon.Sdk-version.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Varmennetta ei enää ole. Valitse toinen.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Anna julkaisija siinä muodossa kuin se on varmenteessa, esimerkiksi CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Anna verkko-osoite tai jätä tyhjäksi.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Anna nimi ja osoite muodossa Nimi &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: paketti (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Julkaisija</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Microsoft Storea varten Partner Centerissä näkyvä julkaisija. Jos varmenne on valittu, käytetään sen nimeä.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Allekirjoitus</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Ei allekirjoitettu, Microsoft Storea varten</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Luettelossa ovat koodin allekirjoitukseen tarkoitetut varmenteesi. Windows asentaa paketin vain, jos se luottaa varmenteeseen; Store allekirjoittaa itse.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Aikaleimapalvelin</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Aikaleiman ansiosta allekirjoitus pysyy voimassa, vaikka varmenne on vanhentunut.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: paketti Debianille ja Ubuntulle (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Ylläpitäjä</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Kaikki paketin saajat voivat lukea tämän.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: sovellus (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Paketti</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Sovelluspaketti Google Playhin (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Tiedosto suoraan asennukseen (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Avainsäilö</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Avaimen nimi (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Avainsäilön salasana</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Avaimen salasana</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Jätä tyhjäksi, jos se on sama. Salasanoja ei tallenneta.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Verkkoselain: kansio verkkopalvelimelle</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-allekirjoitus</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Testiavain sopii vain kokeiluun, eikä mikään sovelluskauppa hyväksy sitä. Sovelluksen päivitykset tarvitsevat saman avaimen kuin aiemmin.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testiavain</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Android-sovellusten avaimesi. Avaimen poistaminen luettelosta ei poista sen tiedostoa.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-allekirjoitus</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Windows-pakettien varmenteita hallitaan Windowsissa.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>testaukseen, vain missä siihen luotetaan</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Koodin allekirjoitukseen tarkoitetut varmenteesi sellaisina kuin Windows säilyttää ne. Jos haluat asentaa testausta varten allekirjoitetun paketin, tallenna varmenne ja määritä se itse luotetuksi kyseisessä tietokoneessa.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Avaimet ja varmenteet</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Lisää Android-avain…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Luo testivarmenne…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Uusi avain</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Avain tiedostossa</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Nimesi tai yrityksesi</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Salasana uudelleen</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Säilytä salasana tämän järjestelmän salasanasäilössä</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Nimestäsi tai yrityksestäsi tulee osa avainta, josta kaikki voivat lukea sen.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Tiedosto pysyy paikallaan. Jätä avaimen salasana tyhjäksi, jos se on sama.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Voimassa vuoden. Windows asentaa sillä allekirjoitetun paketin vain siellä, missä luotat varmenteeseen; tämä ikkuna ei tee sitä puolestasi.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Avain on tiedostossa {0}.
+
+Säilytä tämän tiedoston kopio ja sen salasana turvallisessa paikassa. Ilman niitä et ehkä voi päivittää jo julkaistua sovellusta.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Tässä järjestelmässä ei ole salasanasäilöä, tai se ei ottanut salasanaa vastaan. Salasanaa kysytään joka kerta.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Tiedostossa on useita avaimia. Valitse yksi.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Tallenna kopio…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Tallenna varmenne…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Poistetaanko {0} luettelosta? Sen salasana unohdetaan, mutta tiedosto säilyy.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>tiedosto puuttuu</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>salasanaa ei ole tallennettu</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>voimassa {0} asti</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>vanhentunut {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Anna avainsäilön salasana.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Salasanassa on oltava vähintään kuusi englantilaisen näppäimistön kirjainta, numeroa tai merkkiä.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>Salasanat eivät ole samat.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Salasana on väärä.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Tämä tiedosto ei ole avainsäilö.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Tässä avainsäilössä ei ole avainta.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Tiedosto {0} on jo olemassa. Valitse toinen nimi.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Avain ei ole enää luettelossa. Valitse toinen.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Salasana ei ole enää salasanasäilössä. Lisää avain uudelleen Asetusten kohdassa Android-allekirjoitus.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: levytiedosto (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: sovellus (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Voidaan luoda vain macOS:ssä.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Tiimillä {0} ei ole voimassa olevaa varmennetta.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Allekirjoitus</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Ilman varmennetta macOS estää latauksen aluksi; käyttäjät sallivat sen kohdassa "Järjestelmäasetukset &gt; Tietosuoja ja suojaus". Varmenne edellyttää maksullista Apple-tiimiä, jolla on App Store Connect -avain.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Tulos</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Valitse, mitä muut saavat ja miten se allekirjoitetaan.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Levytiedosto (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Sovellus (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Luo myös .zip latauksia varten</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Ilman varmennetta</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Apple-tiliä ei tarvita. macOS estää latauksen aluksi; käyttäjät sallivat sen kohdassa "Järjestelmäasetukset &gt; Tietosuoja ja suojaus".</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Allekirjoitettu ja Applen notarisoima</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Kansio</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Valmis, ilman varmennetta:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Koostaminen ei tuottanut macOS-sovellusta.</value>
+  </data>
 </root>

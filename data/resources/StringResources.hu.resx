@@ -9505,4 +9505,747 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nem</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-aláírás</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Az iOS-eszközökre szánt alkalmazásokat Xcode-dal ellátott Macen kell aláírni. Ott nyissa meg ezt az oldalt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Csapat</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Csapatok</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (ingyenes)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (fizetős)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Csapat hozzáadása</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Csapat eltávolítása</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Eltávolítja a következőt: {0}? A kulcsa törlődik ennek a Macnek a kulcskarikájából. Az Apple-fiókban semmi sem változik.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Kapcsolat ellenőrzése</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Ezt a csapatot használja az új projektekhez</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>A kijelölt csapatot ajánlja fel a program az új projektekhez. Az Xcode-ból származó csapatok az Xcode-ban kezelhetők.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Még nincs csapat. Adjon hozzá egyet, hogy alkalmazásokat futtathasson iPhone-on vagy iPaden.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect-kulcs</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Bejelentkezve az Xcode-dal</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Csatlakoztatva</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Új projektek</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Az alkalmazásazonosító előtagja</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Például com.example. A projektsablonok com.companyname részét váltja fel. Minden csapatnak saját előtagja van.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Kiépítési profilok</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Kérdezzen rá, mielőtt egy projekthez létrehoz egyet</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Automatikus létrehozás és megújítás, amint a projektnek van csapata</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Csak a meglévők használata</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Kiépítési profilok ezen a Macen</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>A lejárt profil megújul, amikor újra elindítja a projektet az eszközön.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>érvényes eddig: {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>lejárt: {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Tovább &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Befejezés</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Melyik fiókot szeretné használni?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Az Apple csak akkor engedi futtatni az alkalmazást egy eszközön, ha egy csapat aláírta.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Az Apple Developer Program egy csapata (fizetős)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Cégeknek és fizetős személyes tagságokhoz. Egyszer létrehoz egy kulcsot az Apple webhelyén, és itt importálja. Az Xcode-ot nem kell megnyitni.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>A saját Apple-fiókom (ingyenes)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Kipróbáláshoz. Egyszer bejelentkezik az Xcode-ban. A profil 7 napig érvényes, és egy eszközön legfeljebb 3 ilyen alkalmazás lehet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Kulcs létrehozása az Apple webhelyén</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Hagyja nyitva ezt az ablakot, és kövesse a lépéseket a böngészőben.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Nyissa meg az oldalt, és jelentkezzen be a cég Apple-fiókjával. Az oldal ide vezet: "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Oldal megnyitása</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. A "Team Keys" lehetőséget válassza, ne az "Individual Keys" lehetőséget. Ha az oldal ehelyett a "Request Access" gombot kínálja, a fiók tulajdonosának egyszer rá kell kattintania.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Kattintson a pluszjelre. Adjon meg egy nevet, például OpenDevelop, az "Access" alatt válassza az "Admin" lehetőséget, majd kattintson a "Generate" gombra.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Kattintson az új kulcs melletti "Download" gombra. Az Apple az AuthKey_….p8 fájlt csak egyszer kínálja fel, ezért őrizze biztonságos helyen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Hagyja nyitva az oldalt: a következő lépéshez a kulcsok listája fölötti "Issuer ID" szükséges.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Már van kulcsfájlja? Kattintson a "Tovább" gombra.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>A kulcs importálása</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Válassza ki a letöltött fájlt, és másolja ki az "Issuer ID" értéket az oldalról.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Kulcsfájl (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Tallózás</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect-kulcsok</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Kulcsazonosító</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>A kulcsok listája fölött található egy "Copy" gombbal, és így néz ki: 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>A kulcs ennek a Macnek a kulcskarikájában marad. Soha nem kerül be projektbe.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Ez nem App Store Connect-kulcsfájl.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>A kulcsazonosító 10 betűből és számjegyből áll. A fájl nevének része.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>Az "Issuer ID" nem teljes.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>A kapcsolat ellenőrzése</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>Az OpenDevelop megkérdezi az Apple-t, hogy működik-e a kulcs. A fiókban semmi sem módosul.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Az Apple lekérdezése…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>A kulcs működik. Tulajdonosa: {0} (csapat: {1}). A csapat hozzáadásához kattintson a "Befejezés" gombra.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>A kulcs működik, de a fiókból még nem derül ki, melyik csapathoz tartozik. Adja meg a csapatazonosítót.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Csapatazonosító</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 betű és számjegy, az Apple webhelyén a "Membership details" alatt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Tagsági adatok megnyitása</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Bejelentkezés az Xcode-dal</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Ingyenes fiókba az Apple csak az Xcode-on keresztül enged bejelentkezni.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Nyissa meg az Xcode-ot, és válassza: "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Xcode megnyitása</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Kattintson a pluszjelre, válassza az "Apple Account" lehetőséget, és jelentkezzen be. Utána térjen vissza ide.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Válassza ki a csapatot. Ha nincs a listában, kattintson a "Frissítés" gombra.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Az Xcode még nincs bejelentkezve egyetlen fiókba sem.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Aláírás iOS-eszközhöz</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>A(z) {0} még nem rendelkezik érvényes kiépítési profillal ehhez: {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>Alkalmazásazonosító</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Eszköz</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Először adjon hozzá egy csapatot a lista melletti gombbal.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Ez létrehozza az alkalmazásazonosítót és egy fejlesztői profilt a(z) {0} fiókjában, valamint a fejlesztői tanúsítványt és az eszköz regisztrációját is, ha hiányoznak.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Ez létrehozza az alkalmazásazonosítót és egy 7 napos profilt a(z) {0} fiókjában. Egy eszközön legfeljebb 3 ilyen alkalmazás lehet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Automatikus megújítás lejáratkor</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Az alkalmazásazonosító betűkből, számjegyekből és kötőjelekből álló, pontokkal elválasztott részekből áll, például com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Létrehozás és folytatás</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Szimulátor használata</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Az Apple nem fogadja el a kulcsot. Ellenőrizze a kulcsazonosítót és az "Issuer ID" értéket, és azt, hogy nem vonták-e vissza a kulcsot.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>A kulcsnak túl kevés jogosultsága van, vagy az Apple egy új megállapodása a fiók tulajdonosára vár. Hozza létre a kulcsot "Admin" hozzáféréssel.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Az Apple kiszolgálója {0} hibával válaszolt. Próbálja újra később.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Az Apple kiszolgálója nem érhető el. Ellenőrizze a hálózati kapcsolatot.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>A kulcsot nem sikerült a kulcskarikába menteni. Semmi sem lett hozzáadva.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>A csapat kulcsa már nincs a kulcskarikában. Adja hozzá újra a csapatot itt: "Eszközök &gt; Beállítások &gt; iOS-aláírás".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Az Xcode nincs bejelentkezve ebbe a csapatba, és kulcs sincs hozzá. Adja hozzá újra a csapatot.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>A(z) {0} alkalmazásazonosító már egy másik csapaté. Válasszon másikat.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Nincs érvényes kiépítési profil ehhez: {0}, ezen: {1}. A profilok létrehozása ki van kapcsolva itt: "Eszközök &gt; Beállítások &gt; iOS-aláírás".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Az Xcode nem tudta létrehozni a kiépítési profilt:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Mac-alkalmazás aláírása…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Mac-alkalmazás aláírása</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Az alkalmazás kiválasztása</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Maga az alkalmazás nem változik.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Alkalmazás</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>A listában az App Store Connect-kulccsal rendelkező csapatok szerepelnek. Ingyenes csapattal ez nem lehetséges.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>A tanúsítvány beszerzése</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>A csapatnak még nincs „Developer ID Application” tanúsítványa ezen a Macen. Csak egyszer kell beszerezni, és több évig érvényes.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Kattintson a gombra. Ez tanúsítványkérelmet ment a Letöltések mappába, és megnyitja az Apple oldalát. Ott a csapat fióktulajdonosaként jelentkezzen be.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Kérelem mentése és oldal megnyitása</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Mentve: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Az oldalon válassza a „Developer ID Application” lehetőséget, és lépjen tovább. Ha az Apple köztes hitelesítésszolgáltatót kér, válassza a „G2 Sub-CA” lehetőséget. Töltse fel a mentett kérelmet.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Töltse le a tanúsítványt, és válassza ki itt, vagy húzza a mezőre.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Tanúsítvány</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>A titkos kulcs ezen a Macen készült, és a kulcskarikájában marad. Az Apple nem kapja meg. Készítsen róla biztonsági másolatot: az elveszett kulcs nem állítható helyre.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Létrehozás és ellenőrzés</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Tanúsítvánnyal az eredmény az Apple hitelesítő szolgáltatásához kerül, amely kártékony kódot keres. Ez néhány percig tart. A macOS kérheti a kulcskarika jelszavát.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Az alkalmazás aláírása…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>A lemezkép létrehozása…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Várakozás az Apple ellenőrzésére…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Az Apple igazolásának csatolása és az eredmény ellenőrzése…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Kész. Aláírva és az Apple által hitelesítve:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Megjelenítés mappában</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Ez nem Mac-alkalmazás.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Ez a fájl nem tanúsítvány.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Ez másfajta tanúsítvány. Hozzon létre egy „Developer ID Application” típusút.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Ez a tanúsítvány nem ehhez a csapathoz tartozik: {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Ez a tanúsítvány lejárt.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>A tanúsítvány kulcsa nincs ezen a Macen. A tanúsítványt az itt mentett kérelemmel hozza létre.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>A macOS nem bízik meg ebben a tanúsítványban, mert hiányzik az Apple köztes tanúsítványa. Telepítse a „Developer ID - G2” tanúsítványt innen: https://www.apple.com/certificateauthority/, majd próbálja újra.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Ez nem sikerült:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Az Apple nem fogadta el az alkalmazást:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Közzététel…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Közzététel</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Tovább &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Befejezés</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Tallózás…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Mi készüljön</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Válassza ki, mit kapnak mások.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Az alkalmazás adatai</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Ezek az értékek a projektfájlba kerülnek.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Ezek a saját beállításai, és nem módosítják a projektet.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Az eredmény mappája</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Testreszabás…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>A testreszabás bezárja ezt az ablakot, és megnyitja a projekt azon fájljait, amelyekben további adatokat adhat meg. Ettől kezdve a program ezeket használja.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Alkalmazásazonosító</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Verzió</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Buildszám</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Processzor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Közzététel</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>A részletek a Kimenet panelen olvashatók.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Kész:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Megjelenítés mappában</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>A parancs saját szkriptekhez:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>A projekt buildelése kiadáshoz</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>A projekt buildelése nem sikerült. Az ok a Kimenet panelen olvasható.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>A build nem hozta létre a várt eredményt. További részletek a Kimenet panelen olvashatók.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Ez a projekt a telepített bővítményekkel nem tehető közzé.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Nem található .NET SDK. Válasszon egyet a Beállításokban.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Adja meg egy mappa teljes elérési útját.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>A fájl nem létezik: {0}.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Adjon meg egy nevet.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Az alkalmazásazonosítónak legalább két, ponttal elválasztott részből kell állnia, például com.example.app. Betűket és számjegyeket tartalmazhat.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Adjon meg egy verziót, például 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>A buildszám egész szám, például 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Csak Windows rendszeren hozható létre.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Csak Linux és macOS rendszeren hozható létre.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>A projekthez az OpenAvalon.Sdk újabb verziója szükséges.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>A tanúsítvány már nem érhető el. Válasszon másikat.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Úgy adja meg a közzétevőt, ahogyan a tanúsítványban szerepel, például CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Adjon meg egy webcímet, vagy hagyja üresen.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>A nevet és a címet így adja meg: Name &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: csomag (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Közzétevő</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>A Microsoft Store-hoz az, amelyet a Partnerközpont mutat. Tanúsítvány esetén a program az abban szereplő nevet használja.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Aláírás</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Aláírás nélkül, a Microsoft Store-hoz</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>A listában az Ön kódaláíró tanúsítványai szerepelnek. A Windows csak akkor telepíti a csomagot, ha megbízik a tanúsítványban; a Store maga végzi az aláírást.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Időbélyeg-kiszolgáló</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Időbélyeggel az aláírás a tanúsítvány lejárta után is érvényes marad.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: csomag Debianhoz és Ubuntuhoz (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Karbantartó</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Mindenki elolvashatja, aki megkapja a csomagot.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: alkalmazás (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Csomag</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>App Bundle a Google Playhez (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Fájl közvetlen telepítéshez (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Kulcstároló</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>A kulcs neve (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>A kulcstároló jelszava</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>A kulcs jelszava</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Hagyja üresen, ha ugyanaz. A program nem menti a jelszavakat.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Webböngésző: mappa webkiszolgálóhoz</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-aláírás</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>A tesztkulcs csak kipróbálásra jó, egyetlen áruház sem fogadja el. Egy alkalmazás frissítéseihez ugyanaz a kulcs kell, mint korábban.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Tesztkulcs</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Az Android-alkalmazásokhoz használt kulcsai. Ha eltávolít egy kulcsot a listából, a fájlja nem törlődik.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-aláírás</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>A Windows-csomagok tanúsítványai Windows rendszeren kezelhetők.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>teszteléshez, csak ott, ahol megbízható</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>A kódaláíró tanúsítványai, ahogyan a Windows tárolja őket. Teszteléshez aláírt csomag telepítéséhez mentse a tanúsítványt, és az adott számítógépen Ön jelölje megbízhatónak.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Kulcsok és tanúsítványok</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Android-kulcs hozzáadása…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Teszttanúsítvány létrehozása…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Új kulcs</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Fájlban lévő kulcs</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Az Ön neve vagy cége</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Jelszó újra</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>A jelszó megőrzése a rendszer hitelesítőadat-tárolójában</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>A neve vagy a cége a kulcs részévé válik, ahol bárki elolvashatja.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>A fájl a helyén marad. Hagyja üresen a kulcs jelszavát, ha ugyanaz.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Egy évig érvényes. A Windows csak ott telepíti az ezzel aláírt csomagot, ahol Ön megbízhatónak jelöli a tanúsítványt; ez az ablak ezt nem végzi el.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>A kulcs helye: {0}.
+
+Őrizze biztonságos helyen a fájl másolatát és a jelszavát. Ezek nélkül előfordulhat, hogy nem tud frissíteni egy már közzétett alkalmazást.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>A rendszernek nincs hitelesítőadat-tárolója, vagy az nem fogadta el a jelszót. A program minden alkalommal kérni fogja.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>A fájlban több kulcs van. Válasszon egyet.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Másolat mentése…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Tanúsítvány mentése…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Eltávolítja a listából a következőt: {0}? A program elfelejti a jelszavát, a fájl megmarad.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>a fájl hiányzik</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>a jelszó nincs megőrizve</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>érvényes eddig: {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>lejárt: {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Adja meg a kulcstároló jelszavát.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>A jelszónak legalább hat betűből, számjegyből vagy az angol billentyűzeten lévő írásjelből kell állnia.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>A két jelszó nem egyezik.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>A jelszó helytelen.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Ez a fájl nem kulcstároló.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Ebben a kulcstárolóban nincs kulcs.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>A fájl már létezik: {0}. Válasszon másik nevet.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>A kulcs már nincs a listában. Válasszon másikat.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>A jelszó már nincs a hitelesítőadat-tárolóban. Adja hozzá újra a kulcsot itt: Beállítások, Android-aláírás.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: lemezkép (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: alkalmazás (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Csak macOS rendszeren hozható létre.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Ennek a csapatnak nincs érvényes tanúsítványa: {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Aláírás</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Tanúsítvány nélkül a macOS először letiltja a letöltött fájlt; a felhasználók itt engedélyezhetik: Rendszerbeállítások &gt; Adatvédelem és biztonság. A tanúsítványhoz fizetős Apple-csapat és App Store Connect-kulcs szükséges.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Eredmény</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Válassza ki, mit kapnak mások, és hogyan legyen aláírva.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Lemezkép (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Alkalmazás (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Letölthető .zip is készüljön</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Tanúsítvány nélkül</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Nincs szükség Apple-fiókra. A macOS először letiltja a letöltött fájlt; a felhasználók itt engedélyezhetik: Rendszerbeállítások &gt; Adatvédelem és biztonság.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Aláírva és az Apple által hitelesítve</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Mappa</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Kész, tanúsítvány nélkül:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>A build nem hozott létre macOS-alkalmazást.</value>
+  </data>
 </root>

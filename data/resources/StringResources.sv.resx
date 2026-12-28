@@ -9503,4 +9503,747 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Nej</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS-signering</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Appar för iOS-enheter signeras på en Mac med Xcode. Öppna den här sidan där.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (betalt)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Lägg till team</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Ta bort team</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Vill du ta bort {0}? Dess nyckel raderas från nyckelringen på den här Mac-datorn. Inget ändras i Apple-kontot.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Kontrollera anslutning</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Använd det här teamet för nya projekt</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Det markerade teamet föreslås för nya projekt. Team från Xcode hanteras i Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Det finns inget team än. Lägg till ett för att köra appar på en iPhone eller iPad.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect-nyckel</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Inloggad med Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Ansluten</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Nya projekt</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Prefix för app-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Till exempel com.example. Det ersätter com.companyname i projektmallarna. Varje team har sitt eget prefix.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Provisioneringsprofiler</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Fråga innan en profil skapas för ett projekt</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Skapa och förnya automatiskt när ett projekt har ett team</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Använd bara befintliga</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Provisioneringsprofiler på den här Mac-datorn</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>En utgången profil förnyas när du startar projektet på enheten igen.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Uppdatera</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>giltig till {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>gick ut {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Nästa &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Slutför</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Vilket konto vill du använda?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple låter en app köras på en enhet först när ett team har signerat den.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Ett team i Apple Developer Program (betalt)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>För företag och betalda personliga medlemskap. Du skapar en nyckel en gång på Apples webbplats och importerar den här. Xcode behöver inte öppnas.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Mitt eget Apple-konto (gratis)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>För att prova. Du loggar in en gång i Xcode. En profil gäller i 7 dagar, och högst 3 sådana appar kan finnas på en enhet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Skapa en nyckel på Apples webbplats</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Låt det här fönstret vara öppet och följ stegen i webbläsaren.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Öppna sidan och logga in med företagets Apple-konto. Den leder till "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Öppna sidan</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Välj "Team Keys", inte "Individual Keys". Om sidan i stället visar "Request Access" måste kontoinnehavaren klicka på den en gång.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klicka på plustecknet. Ange ett namn, till exempel OpenDevelop, välj "Admin" under "Access" och klicka på "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klicka på "Download" bredvid den nya nyckeln. Apple erbjuder filen AuthKey_….p8 bara en gång, så förvara den på ett säkert ställe.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Låt sidan vara öppen: nästa steg behöver "Issuer ID" ovanför listan med nycklar.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Har du redan en nyckelfil? Klicka på "Nästa".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Importera nyckeln</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Välj den hämtade filen och kopiera "Issuer ID" från sidan.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Nyckelfil (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Bläddra</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect-nycklar</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Nyckel-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Det står ovanför listan med nycklar, med knappen "Copy", och ser ut som 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Nyckeln sparas i nyckelringen på den här Mac-datorn. Den skrivs aldrig in i ett projekt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Det här är inte en nyckelfil från App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Ett nyckel-ID har 10 bokstäver och siffror. Det ingår i filens namn.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" är inte fullständigt.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Kontrollera anslutningen</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop frågar Apple om nyckeln fungerar. Inget ändras i kontot.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Frågar Apple…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Nyckeln fungerar. Den tillhör {0} (team {1}). Klicka på "Slutför" för att lägga till teamet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Nyckeln fungerar, men kontot anger ännu inte vilket team den tillhör. Ange team-ID.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Team-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 bokstäver och siffror, på Apples webbplats under "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Öppna medlemskapsuppgifter</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Logga in med Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple låter bara Xcode logga in på ett gratiskonto.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Öppna Xcode och välj "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Öppna Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klicka på plustecknet, välj "Apple Account" och logga in. Kom sedan tillbaka hit.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Välj team. Om det inte finns i listan klickar du på "Uppdatera".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Uppdatera</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode är inte inloggat på något konto än.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Signera för en iOS-enhet</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} har ännu ingen giltig provisioneringsprofil för {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>App-ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Enhet</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Lägg först till ett team med knappen bredvid listan.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Detta skapar app-ID och en utvecklingsprofil i kontot för {0}, och även ett utvecklingscertifikat och en registrering av enheten om de saknas.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Detta skapar app-ID och en profil för 7 dagar i kontot för {0}. Högst 3 sådana appar kan finnas på en enhet.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Förnya automatiskt när den går ut</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Ett app-ID består av delar med bokstäver, siffror och bindestreck med punkter emellan, till exempel com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Skapa och fortsätt</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Använd en simulator</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple godtar inte nyckeln. Kontrollera nyckel-ID och "Issuer ID" samt om nyckeln har återkallats.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Nyckeln har för få rättigheter, eller så väntar ett nytt avtal från Apple på kontoinnehavaren. Skapa nyckeln med "Admin"-åtkomst.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Apples server svarade med fel {0}. Försök igen senare.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Apples server kan inte nås. Kontrollera nätverksanslutningen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Nyckeln kunde inte sparas i nyckelringen. Inget lades till.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Nyckeln för det här teamet finns inte längre i nyckelringen. Lägg till teamet igen i "Verktyg &gt; Inställningar &gt; iOS-signering".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode är inte inloggat på det här teamet och det finns ingen nyckel för det. Lägg till teamet igen.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>App-ID {0} tillhör redan ett annat team. Välj ett annat.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Det finns ingen giltig provisioneringsprofil för {0} på {1}. Skapande av profiler är avstängt i "Verktyg &gt; Inställningar &gt; iOS-signering".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode kunde inte skapa provisioneringsprofilen:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Signera Mac-program…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Signera Mac-program</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Välj programmet</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Själva programmet ändras inte.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Team med en App Store Connect-nyckel visas. Det går inte med ett gratisteam.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Skaffa certifikatet</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Teamet har ännu inget certifikat "Developer ID Application" på den här Mac-datorn. Du behöver det bara en gång; det gäller i flera år.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klicka på knappen. En certifikatbegäran sparas i mappen Hämtade filer och Apples sida öppnas. Logga in där som teamets kontoinnehavare.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Spara begäran och öppna sidan</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Sparad: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Välj "Developer ID Application" på sidan och fortsätt. Om Apple frågar efter en mellanliggande utfärdare väljer du "G2 Sub-CA". Ladda upp den sparade begäran.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Hämta certifikatet och välj det här, eller dra det till rutan.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Certifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Den privata nyckeln skapades på den här Mac-datorn och stannar i dess nyckelring. Apple får den inte. Behåll en säkerhetskopia: en förlorad nyckel kan inte återställas.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Skapa och kontrollera</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Med ett certifikat skickas resultatet till Apples notariseringstjänst, som letar efter skadlig kod. Det tar några minuter. macOS kan fråga efter lösenordet till din nyckelring.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Signerar programmet…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Skapar skivavbilden…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Väntar på Apples kontroll…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Bifogar Apples biljett och kontrollerar resultatet…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Klart. Signerat och notariserat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Visa i mapp</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Det här är inte ett Mac-program.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Den här filen är inte ett certifikat.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Det här är en annan typ av certifikat. Skapa ett av typen "Developer ID Application".</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Det här certifikatet tillhör ett annat team än {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Det här certifikatet har gått ut.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Certifikatets nyckel finns inte på den här Mac-datorn. Skapa certifikatet med den begäran som sparades här.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS litar inte på det här certifikatet, eftersom Apples mellanliggande certifikat saknas. Installera "Developer ID - G2" från https://www.apple.com/certificateauthority/ och försök igen.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Det här fungerade inte:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple godtog inte programmet:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Publicera…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Publicera</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Nästa &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Slutför</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Bläddra…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Vad som ska skapas</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Välj vad andra får.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Om programmet</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>De här värdena sparas i projektfilen.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Alternativ</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>De här valen är dina och ändrar inte projektet.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Mapp för resultatet</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Anpassa…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Anpassa stänger det här fönstret och öppnar filer i projektet där du lägger till mer information. De används från och med då.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Program-ID</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Byggnummer</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Processor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Publicera</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Detaljer finns i utdatafönstret.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Klart:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Visa i mapp</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Kommandot, för dina egna skript:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Bygger projektet för utgivning</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Projektet byggdes inte. Utdatafönstret visar varför.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Bygget gav inte det förväntade resultatet. Utdatafönstret visar mer.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Det här projektet kan inte publiceras med de installerade tilläggen.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Ingen .NET SDK hittades. Välj en i Inställningar.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Ange den fullständiga sökvägen till en mapp.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Filen {0} finns inte.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Ange ett namn.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Program-ID måste ha minst två delar med en punkt emellan, till exempel com.example.app. Det får innehålla bokstäver och siffror.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Ange en version, till exempel 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Byggnumret är ett heltal, till exempel 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Kan bara skapas i Windows.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Kan bara skapas i Linux och macOS.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Projektet behöver en nyare version av OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Certifikatet finns inte längre. Välj ett annat.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Ange utgivaren så som den står i ett certifikat, till exempel CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Ange en webbadress, eller ingenting.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Ange namn och adress som Namn &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: paket (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Utgivare</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>För Microsoft Store den utgivare som Partner Center visar. Med ett certifikat används dess namn.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Inte signerat, för Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Dina certifikat för kodsignering visas. Windows installerar ett paket bara när certifikatet är betrott; Store signerar själv.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Tidsstämpelserver</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Med en tidsstämpel förblir signaturen giltig när certifikatet har gått ut.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: paket för Debian och Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Paketansvarig</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Alla som får paketet kan läsa detta.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: app (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Paket</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Paket för Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Fil för direktinstallation (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Nyckellager</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Nyckelns namn (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Nyckellagrets lösenord</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Nyckelns lösenord</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Lämna det tomt om det är samma. Lösenord sparas inte.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Webbläsare: mapp för en webbserver</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android-signering</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Testnyckeln duger bara för att prova, och ingen butik godtar den. Uppdateringar av en app behöver samma nyckel som tidigare.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testnyckel</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Dina nycklar för Android-appar. När du tar bort en nyckel från listan raderas inte dess fil.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows-signering</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Certifikat för Windows-paket hanteras i Windows.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>för test, bara där det är betrott</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Dina certifikat för kodsignering, så som Windows förvarar dem. För att installera ett paket som signerats för test sparar du certifikatet och gör det själv betrott på den datorn.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Nycklar och certifikat</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Lägg till Android-nyckel…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Skapa testcertifikat…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Ny nyckel</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Nyckel i en fil</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Ditt namn eller företag</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Upprepa lösenordet</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Spara lösenordet i systemets lösenordslager</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Ditt namn eller företag blir en del av nyckeln, där alla kan läsa det.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Filen ligger kvar där den är. Lämna nyckelns lösenord tomt om det är samma.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Giltigt i ett år. Windows installerar ett paket som signerats med det bara där du litar på certifikatet; det här fönstret ordnar inte det.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Nyckeln finns i {0}.
+
+Förvara en kopia av filen och dess lösenord på ett säkert ställe. Utan dem kan du kanske inte uppdatera en app som redan är publicerad.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Systemet har inget lösenordslager, eller så tog det inte emot lösenordet. Du får ange det varje gång.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Filen innehåller flera nycklar. Välj en.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Spara en kopia…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Spara certifikat…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Vill du ta bort {0} från listan? Lösenordet glöms, filen finns kvar.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>filen saknas</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>lösenordet är inte sparat</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>giltig till {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>gick ut {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Ange nyckellagrets lösenord.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Lösenordet måste ha minst sex bokstäver, siffror eller tecken från det engelska tangentbordet.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>De två lösenorden är inte likadana.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Lösenordet är fel.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Den här filen är inte ett nyckellager.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Det här nyckellagret innehåller ingen nyckel.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Filen {0} finns redan. Välj ett annat namn.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Nyckeln finns inte längre i listan. Välj en annan.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Lösenordet finns inte längre i lösenordslagret. Lägg till nyckeln igen i Inställningar, Android-signering.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: skivavbild (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: program (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Kan bara skapas i macOS.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Det finns inget giltigt certifikat för teamet {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Signatur</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Utan certifikat blockerar macOS först en hämtning; användarna tillåter den i "Systeminställningar &gt; Integritet och säkerhet". Ett certifikat kräver ett betalt Apple-team med en App Store Connect-nyckel.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Resultat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Välj vad andra får och hur det signeras.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Skivavbild (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Program (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Skapa även en .zip för hämtning</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Utan certifikat</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Inget Apple-konto behövs. macOS blockerar först en hämtning; användarna tillåter den i "Systeminställningar &gt; Integritet och säkerhet".</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Signerat och notariserat av Apple</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Mapp</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Klart, utan certifikat:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Bygget gav inget program för macOS.</value>
+  </data>
 </root>

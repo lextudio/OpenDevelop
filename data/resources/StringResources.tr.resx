@@ -9501,4 +9501,747 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Hayır</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>iOS İmzalama</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>iOS cihaz uygulamaları Xcode yüklü bir Mac'te imzalanır. Bu sayfayı orada açın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Takım</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Takımlar</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (ücretsiz)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (ücretli)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Takım Ekle</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Takımı Kaldır</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>{0} kaldırılsın mı? Anahtarı bu Mac'in anahtar zincirinden silinir. Apple hesabında hiçbir şey değişmez.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Bağlantıyı Denetle</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Yeni projelerde bu takımı kullan</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Seçili takım yeni projeler için önerilir. Xcode'dan gelen takımlar Xcode'da yönetilir.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Henüz takım yok. Uygulamaları bir iPhone veya iPad'de çalıştırmak için takım ekleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>App Store Connect anahtarı</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Xcode ile oturum açıldı</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Bağlandı</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Yeni projeler</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Uygulama kimliği öneki</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Örneğin com.example. Proje şablonlarındaki com.companyname yerine geçer. Her takımın kendi ön eki vardır.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Provizyon profilleri</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Bir proje için oluşturmadan önce sor</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Projenin takımı olduğunda otomatik olarak oluştur ve yenile</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Yalnızca mevcut olanları kullan</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Bu Mac'teki provizyon profilleri</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Süresi dolan profil, projeyi cihazda yeniden başlattığınızda yenilenir.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>{0} tarihine kadar geçerli</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>{0} tarihinde süresi doldu</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>İleri &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Hangi hesabı kullanmak istiyorsunuz?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple, bir uygulamanın cihazda çalışmasına yalnızca bir takım onu imzaladıysa izin verir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Apple Developer Program takımı (ücretli)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Şirketler ve ücretli kişisel üyelikler için. Apple'ın web sitesinde bir kez anahtar oluşturup buraya aktarırsınız. Xcode'un açılması gerekmez.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Kendi Apple Hesabım (ücretsiz)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Denemek için. Xcode'da bir kez oturum açarsınız. Profil 7 gün geçerlidir ve bir cihazda bu tür en fazla 3 uygulama bulunabilir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Apple'ın web sitesinde anahtar oluşturun</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Bu pencereyi açık bırakın ve tarayıcıda adımları izleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Sayfayı açın ve şirketin Apple Hesabı ile oturum açın. Sayfa "Users and Access" &gt; "Integrations" &gt; "App Store Connect API" bölümüne götürür.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Sayfayı Aç</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. "Individual Keys" değil, "Team Keys" seçeneğini seçin. Sayfa bunun yerine "Request Access" sunuyorsa hesap sahibinin bir kez tıklaması gerekir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Artı işaretine tıklayın. OpenDevelop gibi bir ad girin, "Access" altında "Admin" seçin ve "Generate" düğmesine tıklayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Yeni anahtarın yanındaki "Download" düğmesine tıklayın. Apple AuthKey_….p8 dosyasını yalnızca bir kez sunar, bu yüzden güvenli bir yerde saklayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Sayfayı açık bırakın: sonraki adımda anahtar listesinin üstündeki "Issuer ID" gerekir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Zaten bir anahtar dosyanız var mı? "İleri" düğmesine tıklayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Anahtarı içe aktarın</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>İndirdiğiniz dosyayı seçin ve sayfadan "Issuer ID" değerini kopyalayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Anahtar dosyası (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Gözat</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>App Store Connect anahtarları</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>Anahtar Kimliği</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Anahtar listesinin üstünde, "Copy" düğmesiyle birlikte bulunur ve 12345678-90ab-cdef-1234-567890abcdef biçimindedir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Anahtar bu Mac'in anahtar zincirinde saklanır. Hiçbir zaman bir projeye yazılmaz.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Bu bir App Store Connect anahtar dosyası değil.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>Anahtar kimliği 10 harf ve rakamdan oluşur. Dosya adının bir parçasıdır.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" eksik.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Bağlantıyı denetleyin</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop, anahtarın çalışıp çalışmadığını Apple'a sorar. Hesapta hiçbir şey değiştirilmez.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Apple'a soruluyor…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Anahtar çalışıyor. Sahibi: {0} (takım {1}). Takımı eklemek için "Bitir" düğmesine tıklayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Anahtar çalışıyor, ancak hesap henüz hangi takıma ait olduğunu göstermiyor. Takım kimliğini girin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>Takım Kimliği</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 harf ve rakam; Apple'ın web sitesinde "Membership details" altındadır.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Üyelik Ayrıntılarını Aç</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Xcode ile oturum açın</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>Apple, ücretsiz hesapta yalnızca Xcode üzerinden oturum açılmasına izin verir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Xcode'u açın ve "Xcode &gt; Settings &gt; Apple Accounts" seçeneğini seçin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Xcode'u Aç</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Artı işaretine tıklayın, "Apple Account" seçeneğini seçip oturum açın. Sonra buraya dönün.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Takımı seçin. Listede yoksa "Yenile" düğmesine tıklayın.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode'da henüz bir hesapta oturum açılmamış.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>iOS Cihazı için İmzala</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} için henüz {1} üzerinde geçerli bir provizyon profili yok.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>Uygulama Kimliği</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Cihaz</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Önce listenin yanındaki düğmeyle bir takım ekleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Bu işlem {0} hesabında uygulama kimliğini ve bir geliştirme profilini, eksikse geliştirme sertifikasını ve cihaz kaydını da oluşturur.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Bu işlem {0} hesabında uygulama kimliğini ve 7 günlük bir profil oluşturur. Bir cihazda bu tür en fazla 3 uygulama bulunabilir.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Süresi dolunca otomatik olarak yenile</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>Uygulama kimliği, noktalarla ayrılmış harf, rakam ve kısa çizgilerden oluşan bölümlerden oluşur; örneğin com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Oluştur ve Devam Et</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Simülatör Kullan</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple anahtarı kabul etmiyor. Anahtar kimliğini ve "Issuer ID" değerini, ayrıca anahtarın iptal edilip edilmediğini denetleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Anahtarın yetkileri yetersiz veya Apple'ın yeni bir sözleşmesi hesap sahibini bekliyor. Anahtarı "Admin" erişimiyle oluşturun.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Apple sunucusu {0} hatasıyla yanıt verdi. Daha sonra yeniden deneyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Apple sunucusuna ulaşılamıyor. Ağ bağlantısını denetleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Anahtar, anahtar zincirine kaydedilemedi. Hiçbir şey eklenmedi.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Bu takımın anahtarı artık anahtar zincirinde değil. Takımı "Araçlar &gt; Seçenekler &gt; iOS İmzalama" bölümünden yeniden ekleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode'da bu takım için oturum açılmamış ve takımın anahtarı yok. Takımı yeniden ekleyin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>{0} uygulama kimliği zaten başka bir takıma ait. Başka bir tane seçin.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>{1} üzerinde {0} için geçerli bir provizyon profili yok. Profil oluşturma "Araçlar &gt; Seçenekler &gt; iOS İmzalama" bölümünde kapatılmış.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode provizyon profilini oluşturamadı:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Mac Uygulamasını İmzala…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Mac Uygulamasını İmzala</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Uygulamayı seçin</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Uygulamanın kendisi değiştirilmez.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>App Store Connect anahtarı olan takımlar listelenir. Ücretsiz bir takım bunu yapamaz.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Sertifikayı alın</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Takımın bu Mac'te henüz "Developer ID Application" sertifikası yok. Bir kez almanız yeterlidir; birkaç yıl geçerlidir.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Düğmeye tıklayın. İndirilenler klasörünüze bir sertifika isteği kaydedilir ve Apple'ın sayfası açılır. Orada takımın hesap sahibi olarak oturum açın.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>İsteği Kaydet ve Sayfayı Aç</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Kaydedildi: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Sayfada "Developer ID Application" seçeneğini seçip devam edin. Apple ara sertifika yetkilisini sorarsa "G2 Sub-CA" seçeneğini seçin. Kaydedilen isteği yükleyin.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Sertifikayı indirip burada seçin veya kutunun üzerine sürükleyin.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Sertifika</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Özel anahtar bu Mac'te oluşturuldu ve bu Mac'in anahtar zincirinde kalır. Apple'a verilmez. Bir yedeğini saklayın: kaybolan anahtar geri getirilemez.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Oluşturun ve denetleyin</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>Sertifika varsa sonuç, kötü amaçlı kod arayan Apple noter onayı hizmetine gönderilir. Bu birkaç dakika sürer. macOS, anahtar zincirinizin parolasını sorabilir.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Uygulama imzalanıyor…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Disk görüntüsü oluşturuluyor…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Apple'ın denetimi bekleniyor…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Apple'ın bileti ekleniyor ve sonuç denetleniyor…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Bitti. İmzalandı ve Apple tarafından onaylandı:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Klasörde Göster</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Bu bir Mac uygulaması değil.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Bu dosya bir sertifika değil.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Bu başka türde bir sertifika. "Developer ID Application" türünde bir sertifika oluşturun.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Bu sertifika {0} takımına değil, başka bir takıma ait.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Bu sertifikanın süresi doldu.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Bu sertifikanın anahtarı bu Mac'te değil. Sertifikayı burada kaydedilen istekle oluşturun.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>Apple'ın ara sertifikası eksik olduğu için macOS bu sertifikaya güvenmiyor. https://www.apple.com/certificateauthority/ adresinden "Developer ID - G2" sertifikasını yükleyip yeniden deneyin.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Bu işlem başarısız oldu:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple uygulamayı kabul etmedi:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Yayımla…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Yayımla</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>İleri &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Ne oluşturulacak</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Başkalarına ne vereceğinizi seçin.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>Uygulama hakkında</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Bu değerler proje dosyasına kaydedilir.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Seçenekler</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Bu seçimler size özeldir ve projeyi değiştirmez.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Sonuç klasörü</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Özelleştir…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>"Özelleştir" bu pencereyi kapatır ve daha fazla bilgi ekleyebileceğiniz proje dosyalarını açar. Bundan sonra bu dosyalar kullanılır.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>Uygulama Kimliği</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Sürüm</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Derleme numarası</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>İşlemci</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Yayımla</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Ayrıntılar Çıktı bölmesindedir.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Bitti:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Klasörde Göster</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Kendi betikleriniz için komut:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Proje yayın için derleniyor</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Proje derlenemedi. Nedeni Çıktı bölmesinde yazar.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Derleme beklenen sonucu oluşturmadı. Ayrıntılar Çıktı bölmesindedir.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Bu proje, yüklü eklentilerle yayımlanamaz.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>.NET SDK bulunamadı. "Seçenekler" bölümünde bir tane seçin.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Bir klasörün tam yolunu girin.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>{0} dosyası yok.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Bir ad girin.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>Uygulama kimliği, com.example.app gibi noktayla ayrılmış en az iki bölümden oluşmalıdır. Harf ve rakam içerebilir.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>1.2.0 gibi bir sürüm girin.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Derleme numarası 7 gibi bir tam sayıdır.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Yalnızca Windows'ta oluşturulabilir.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Yalnızca Linux ve macOS'te oluşturulabilir.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Proje, OpenAvalon.Sdk'nin daha yeni bir sürümünü gerektiriyor.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Sertifika artık yok. Başka bir tane seçin.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Yayımcıyı sertifikada yazdığı gibi girin; örneğin CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Bir web adresi girin veya boş bırakın.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Adı ve adresi Name &lt;name@example.com&gt; biçiminde girin.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: paket (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Yayımcı</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Microsoft Store için, İş Ortağı Merkezi'nde gösterilen yayımcı. Sertifika varsa sertifikadaki ad kullanılır.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>İmza</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>İmzasız, Microsoft Store için</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Kod imzalama sertifikalarınız listelenir. Windows bir paketi yalnızca sertifikaya güveniyorsa yükler; Microsoft Store ise paketi kendisi imzalar.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Zaman damgası sunucusu</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>Zaman damgası varsa imza, sertifikanın süresi dolduktan sonra da geçerli kalır.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: Debian ve Ubuntu için paket (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Paket sorumlusu</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Paketi alan herkes bunu okuyabilir.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: uygulama (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Paket</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Google Play için paket (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Doğrudan yükleme için dosya (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Anahtar deposu</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Anahtarın adı (diğer ad)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Anahtar deposunun parolası</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Anahtarın parolası</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Aynıysa boş bırakın. Parolalar kaydedilmez.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Web tarayıcısı: web sunucusu için klasör</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Android İmzalama</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Test anahtarı yalnızca denemeler içindir ve hiçbir mağaza onu kabul etmez. Bir uygulamanın güncellemeleri için öncekiyle aynı anahtar gerekir.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Test anahtarı</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Android uygulamaları için anahtarlarınız. Bir anahtarı listeden kaldırmak dosyasını silmez.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Windows İmzalama</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Windows paketlerinin sertifikaları Windows'ta yönetilir.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>test için, yalnızca güvenilen yerlerde</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Windows'un sakladığı kod imzalama sertifikalarınız. Test için imzalanmış bir paketi yüklemek için sertifikayı kaydedin ve o bilgisayarda kendiniz güvenilir olarak ayarlayın.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Anahtarlar ve sertifikalar</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Android Anahtarı Ekle…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Test Sertifikası Oluştur…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Yeni anahtar</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Dosyadaki anahtar</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Adınız veya şirketiniz</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Parola (yeniden)</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Parolayı bu sistemin kimlik bilgisi deposunda sakla</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Adınız veya şirketiniz anahtarın bir parçası olur ve herkes tarafından okunabilir.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Dosya olduğu yerde kalır. Aynıysa anahtarın parolasını boş bırakın.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Bir yıl geçerlidir. Windows, bununla imzalanmış bir paketi yalnızca sertifikayı güvenilir olarak ayarladığınız yerde yükler; bu pencere o ayarı yapmaz.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Anahtar {0} içinde.
+
+Bu dosyanın bir kopyasını ve parolasını güvenli bir yerde saklayın. Bunlar olmadan, yayımlanmış bir uygulamayı güncelleyemeyebilirsiniz.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Bu sistemde kimlik bilgisi deposu yok veya depo parolayı kabul etmedi. Parola her seferinde sorulacak.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Dosyada birden çok anahtar var. Birini seçin.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Kopyasını Kaydet…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Sertifikayı Kaydet…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>{0} listeden kaldırılsın mı? Parolası unutulur, dosyası kalır.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>dosya eksik</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>parola saklanmıyor</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>{0} tarihine kadar geçerli</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>{0} tarihinde süresi doldu</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Anahtar deposunun parolasını girin.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Parola, İngilizce klavyedeki harf, rakam veya işaretlerden en az altı karakter içermelidir.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>İki parola aynı değil.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Parola yanlış.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Bu dosya bir anahtar deposu değil.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Bu anahtar deposunda anahtar yok.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>{0} dosyası zaten var. Başka bir ad seçin.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Anahtar artık listede değil. Başka bir tane seçin.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Parola artık kimlik bilgisi deposunda değil. Anahtarı "Seçenekler" içindeki "Android İmzalama" bölümünden yeniden ekleyin.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: disk görüntüsü (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: uygulama (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Yalnızca macOS'te oluşturulabilir.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>{0} takımının geçerli bir sertifikası yok.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>İmza</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Sertifika yoksa macOS, indirilen uygulamayı başta engeller; kullanıcılar buna "Sistem Ayarları &gt; Gizlilik ve Güvenlik" bölümünde izin verir. Sertifika için App Store Connect anahtarı olan ücretli bir Apple takımı gerekir.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Sonuç</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Başkalarına ne vereceğinizi ve nasıl imzalanacağını seçin.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Disk görüntüsü (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Uygulama (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>İndirmeler için .zip de oluştur</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Sertifikasız</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Apple hesabı gerekmez. macOS, indirilen uygulamayı başta engeller; kullanıcılar buna "Sistem Ayarları &gt; Gizlilik ve Güvenlik" bölümünde izin verir.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>İmzalı ve Apple tarafından onaylı</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Bitti, sertifikasız:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Derleme, macOS için bir uygulama oluşturmadı.</value>
+  </data>
 </root>

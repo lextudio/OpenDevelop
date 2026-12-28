@@ -9503,4 +9503,747 @@ Každý překlad bude označen k ověření.</value>
   <data name="GitHub.Compare.No" xml:space="preserve">
     <value>Ne</value>
   </data>
+  <data name="Debugger.IosSigning.Title" xml:space="preserve">
+    <value>Podepisování pro iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
+    <value>Aplikace pro zařízení iOS se podepisují na Macu s Xcode. Otevřete tuto stránku tam.</value>
+  </data>
+  <data name="Debugger.IosSigning.Team" xml:space="preserve">
+    <value>Tým</value>
+  </data>
+  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
+    <value>Týmy</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
+    <value>{0} (bezplatný)</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
+    <value>{0} (placený)</value>
+  </data>
+  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
+    <value>Přidat tým</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
+    <value>Odebrat tým</value>
+  </data>
+  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
+    <value>Odebrat {0}? Jeho klíč se smaže z klíčenky tohoto Macu. V účtu Apple se nic nezmění.</value>
+  </data>
+  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
+    <value>Zkontrolovat připojení</value>
+  </data>
+  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
+    <value>Používat tento tým pro nové projekty</value>
+  </data>
+  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
+    <value>Vybraný tým se nabízí pro nové projekty. Týmy z Xcode se spravují v Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
+    <value>Zatím tu není žádný tým. Přidejte ho, abyste mohli spouštět aplikace na iPhonu nebo iPadu.</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
+    <value>Klíč App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
+    <value>Přihlášeno pomocí Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
+    <value>Připojeno</value>
+  </data>
+  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
+    <value>Nové projekty</value>
+  </data>
+  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
+    <value>Předpona ID aplikace</value>
+  </data>
+  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
+    <value>Například com.example. Nahrazuje com.companyname ze šablon projektů. Každý tým má vlastní předponu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
+    <value>Zřizovací profily</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
+    <value>Před vytvořením profilu pro projekt se zeptat</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
+    <value>Vytvářet a obnovovat automaticky, jakmile má projekt tým</value>
+  </data>
+  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
+    <value>Používat jen existující</value>
+  </data>
+  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
+    <value>Zřizovací profily na tomto Macu</value>
+  </data>
+  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
+    <value>Profil s prošlou platností se obnoví, když projekt znovu spustíte na zařízení.</value>
+  </data>
+  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
+    <value>platí do {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
+    <value>platnost skončila {0}</value>
+  </data>
+  <data name="Debugger.IosSigning.Next" xml:space="preserve">
+    <value>Další &gt;</value>
+  </data>
+  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
+    <value>Dokončit</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
+    <value>Který účet chcete použít?</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
+    <value>Apple umožňuje spustit aplikaci na zařízení jen tehdy, když ji podepsal tým.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
+    <value>Tým programu Apple Developer Program (placený)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
+    <value>Pro firmy a placená osobní členství. Jednou vytvoříte klíč na webu Apple a naimportujete ho sem. Xcode není třeba otevírat.</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
+    <value>Můj vlastní účet Apple (zdarma)</value>
+  </data>
+  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
+    <value>Na vyzkoušení. Jednou se přihlásíte v Xcode. Profil platí 7 dní a na zařízení mohou být nejvýše 3 takové aplikace.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
+    <value>Vytvoření klíče na webu Apple</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
+    <value>Nechte toto okno otevřené a postupujte podle kroků v prohlížeči.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
+    <value>1. Otevřete stránku a přihlaste se účtem Apple dané firmy. Vede na "Users and Access" &gt; "Integrations" &gt; "App Store Connect API".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
+    <value>Otevřít stránku</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
+    <value>2. Zvolte "Team Keys", ne "Individual Keys". Pokud stránka místo toho nabízí "Request Access", musí na to jednou kliknout držitel účtu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
+    <value>3. Klikněte na znaménko plus. Zadejte název, například OpenDevelop, v části "Access" zvolte "Admin" a klikněte na "Generate".</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
+    <value>4. Klikněte na "Download" vedle nového klíče. Apple nabídne soubor AuthKey_….p8 jen jednou, uložte si ho proto na bezpečné místo.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
+    <value>5. Nechte stránku otevřenou: v dalším kroku bude potřeba "Issuer ID" nad seznamem klíčů.</value>
+  </data>
+  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
+    <value>Už soubor s klíčem máte? Klikněte na "Další".</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
+    <value>Import klíče</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
+    <value>Vyberte stažený soubor a zkopírujte "Issuer ID" ze stránky.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
+    <value>Soubor s klíčem (.p8)</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
+    <value>Procházet</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
+    <value>Klíče App Store Connect</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
+    <value>ID klíče</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
+    <value>Issuer ID</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
+    <value>Je nad seznamem klíčů, s tlačítkem "Copy", a vypadá jako 12345678-90ab-cdef-1234-567890abcdef.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
+    <value>Klíč je uložen v klíčence tohoto Macu. Nikdy se nezapisuje do projektu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
+    <value>Toto není soubor s klíčem App Store Connect.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
+    <value>ID klíče má 10 písmen a číslic. Je součástí názvu souboru.</value>
+  </data>
+  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
+    <value>"Issuer ID" není úplné.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
+    <value>Kontrola připojení</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
+    <value>OpenDevelop se zeptá Applu, zda klíč funguje. V účtu se nic nemění.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
+    <value>Dotazování Applu…</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
+    <value>Klíč funguje. Patří: {0} (tým {1}). Kliknutím na "Dokončit" tým přidáte.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
+    <value>Klíč funguje, ale účet zatím neuvádí, ke kterému týmu patří. Zadejte ID týmu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
+    <value>ID týmu</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
+    <value>10 písmen a číslic, na webu Apple v části "Membership details".</value>
+  </data>
+  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
+    <value>Otevřít podrobnosti o členství</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
+    <value>Přihlášení pomocí Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
+    <value>K bezplatnému účtu umožňuje Apple přihlášení jen z Xcode.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
+    <value>1. Otevřete Xcode a zvolte "Xcode &gt; Settings &gt; Apple Accounts".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
+    <value>Otevřít Xcode</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
+    <value>2. Klikněte na znaménko plus, zvolte "Apple Account" a přihlaste se. Pak se vraťte sem.</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
+    <value>3. Vyberte tým. Pokud v seznamu není, klikněte na "Obnovit".</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
+    <value>Xcode zatím není přihlášen k žádnému účtu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
+    <value>Podepsání pro zařízení iOS</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
+    <value>{0} zatím nemá platný zřizovací profil pro {1}.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
+    <value>ID aplikace</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
+    <value>Zařízení</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
+    <value>Nejprve přidejte tým tlačítkem vedle seznamu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
+    <value>Tím se v účtu týmu {0} vytvoří ID aplikace a vývojový profil a také vývojový certifikát a registrace zařízení, pokud chybí.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
+    <value>Tím se v účtu týmu {0} vytvoří ID aplikace a profil na 7 dní. Na zařízení mohou být nejvýše 3 takové aplikace.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
+    <value>Po skončení platnosti automaticky obnovit</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
+    <value>ID aplikace se skládá z částí z písmen, číslic a spojovníků oddělených tečkami, například com.example.app.</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
+    <value>Vytvořit a pokračovat</value>
+  </data>
+  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
+    <value>Použít simulátor</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
+    <value>Apple klíč nepřijímá. Zkontrolujte ID klíče a "Issuer ID" a zda nebyl klíč odvolán.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
+    <value>Klíč má příliš málo oprávnění, nebo nová smlouva Apple čeká na držitele účtu. Vytvořte klíč s přístupem "Admin".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
+    <value>Server Apple odpověděl chybou {0}. Zkuste to později.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
+    <value>Server Apple není dostupný. Zkontrolujte síťové připojení.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
+    <value>Klíč se nepodařilo uložit do klíčenky. Nic nebylo přidáno.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
+    <value>Klíč tohoto týmu už v klíčence není. Přidejte tým znovu v "Nástroje &gt; Možnosti &gt; Podepisování pro iOS".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
+    <value>Xcode není k tomuto týmu přihlášen a není pro něj žádný klíč. Přidejte tým znovu.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
+    <value>ID aplikace {0} už patří jinému týmu. Zvolte jiné.</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
+    <value>Pro {0} na {1} není žádný platný zřizovací profil. Vytváření profilů je vypnuto v "Nástroje &gt; Možnosti &gt; Podepisování pro iOS".</value>
+  </data>
+  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
+    <value>Xcode nemohl vytvořit zřizovací profil:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Command" xml:space="preserve">
+    <value>Podepsat aplikaci pro Mac…</value>
+  </data>
+  <data name="Debugger.MacSigning.Title" xml:space="preserve">
+    <value>Podepsání aplikace pro Mac</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
+    <value>Výběr aplikace</value>
+  </data>
+  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
+    <value>Samotná aplikace se nezmění.</value>
+  </data>
+  <data name="Debugger.MacSigning.Application" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
+    <value>Uvedeny jsou týmy s klíčem App Store Connect. Bezplatný tým to neumožňuje.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
+    <value>Získání certifikátu</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
+    <value>Tým zatím nemá na tomto Macu certifikát „Developer ID Application“. Potřebujete ho jen jednou, platí několik let.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
+    <value>1. Klikněte na tlačítko. Uloží žádost o certifikát do složky Stahování a otevře stránku Applu. Přihlaste se tam jako držitel účtu týmu.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
+    <value>Uložit žádost a otevřít stránku</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
+    <value>Uloženo: {0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
+    <value>2. Na stránce vyberte „Developer ID Application“ a pokračujte. Pokud se Apple zeptá na zprostředkující autoritu, vyberte „G2 Sub-CA“. Nahrajte uloženou žádost.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
+    <value>3. Stáhněte certifikát a vyberte ho tady, nebo ho přetáhněte na pole.</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
+    <value>Certifikát</value>
+  </data>
+  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
+    <value>Soukromý klíč byl vytvořen na tomto Macu a zůstává v jeho klíčence. Apple ho nedostane. Uschovejte si zálohu: ztracený klíč nelze obnovit.</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
+    <value>Vytvoření a kontrola</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
+    <value>S certifikátem se výsledek odešle notářské službě Applu, která hledá škodlivý kód. Trvá to několik minut. macOS se může zeptat na heslo ke klíčence.</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
+    <value>Podepisování aplikace…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
+    <value>Vytváření obrazu disku…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
+    <value>Čekání na kontrolu Applem…</value>
+  </data>
+  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
+    <value>Připojování potvrzení od Applu a kontrola výsledku…</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
+    <value>Hotovo. Podepsáno a notářsky ověřeno:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
+    <value>Zobrazit ve složce</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
+    <value>Toto není aplikace pro Mac.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
+    <value>Tento soubor není certifikát.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
+    <value>Toto je jiný druh certifikátu. Vytvořte certifikát druhu „Developer ID Application“.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
+    <value>Tento certifikát patří jinému týmu než {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
+    <value>Platnost tohoto certifikátu skončila.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
+    <value>Klíč tohoto certifikátu není na tomto Macu. Vytvořte certifikát pomocí žádosti, která byla uložena tady.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
+    <value>macOS tomuto certifikátu nedůvěřuje, protože chybí zprostředkující certifikát Applu. Nainstalujte „Developer ID - G2“ z https://www.apple.com/certificateauthority/ a zkuste to znovu.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
+    <value>Tohle se nezdařilo:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
+    <value>Apple aplikaci nepřijal:
+{0}</value>
+  </data>
+  <data name="Publishing.Command" xml:space="preserve">
+    <value>Publikovat…</value>
+  </data>
+  <data name="Publishing.Title" xml:space="preserve">
+    <value>Publikování</value>
+  </data>
+  <data name="Publishing.Next" xml:space="preserve">
+    <value>Další &gt;</value>
+  </data>
+  <data name="Publishing.Finish" xml:space="preserve">
+    <value>Dokončit</value>
+  </data>
+  <data name="Publishing.Browse" xml:space="preserve">
+    <value>Procházet…</value>
+  </data>
+  <data name="Publishing.Format.Title" xml:space="preserve">
+    <value>Co vytvořit</value>
+  </data>
+  <data name="Publishing.Format.Description" xml:space="preserve">
+    <value>Vyberte, co dostanou ostatní.</value>
+  </data>
+  <data name="Publishing.Project.Title" xml:space="preserve">
+    <value>O aplikaci</value>
+  </data>
+  <data name="Publishing.Project.Description" xml:space="preserve">
+    <value>Tyto hodnoty se ukládají do souboru projektu.</value>
+  </data>
+  <data name="Publishing.Options.Title" xml:space="preserve">
+    <value>Možnosti</value>
+  </data>
+  <data name="Publishing.Options.Description" xml:space="preserve">
+    <value>Tyto volby jsou jen vaše a projekt nemění.</value>
+  </data>
+  <data name="Publishing.Folder" xml:space="preserve">
+    <value>Složka pro výsledek</value>
+  </data>
+  <data name="Publishing.Customize" xml:space="preserve">
+    <value>Přizpůsobit…</value>
+  </data>
+  <data name="Publishing.CustomizeHint" xml:space="preserve">
+    <value>Přizpůsobení zavře toto okno a otevře soubory projektu, do kterých doplníte další údaje. Od té chvíle se budou používat.</value>
+  </data>
+  <data name="Publishing.Field.Title" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Publishing.Field.Id" xml:space="preserve">
+    <value>ID aplikace</value>
+  </data>
+  <data name="Publishing.Field.Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="Publishing.Field.Build" xml:space="preserve">
+    <value>Číslo sestavení</value>
+  </data>
+  <data name="Publishing.Field.Processor" xml:space="preserve">
+    <value>Procesor</value>
+  </data>
+  <data name="Publishing.Run.Title" xml:space="preserve">
+    <value>Publikování</value>
+  </data>
+  <data name="Publishing.Run.Description" xml:space="preserve">
+    <value>Podrobnosti jsou v panelu Výstup.</value>
+  </data>
+  <data name="Publishing.Run.Done" xml:space="preserve">
+    <value>Hotovo:
+{0}</value>
+  </data>
+  <data name="Publishing.Run.Show" xml:space="preserve">
+    <value>Zobrazit ve složce</value>
+  </data>
+  <data name="Publishing.Run.Command" xml:space="preserve">
+    <value>Příkaz pro vaše vlastní skripty:</value>
+  </data>
+  <data name="Publishing.Step.Build" xml:space="preserve">
+    <value>Sestavování projektu pro vydání</value>
+  </data>
+  <data name="Publishing.Error.Build" xml:space="preserve">
+    <value>Projekt nebyl sestaven. Důvod najdete v panelu Výstup.</value>
+  </data>
+  <data name="Publishing.Error.NoResult" xml:space="preserve">
+    <value>Sestavení nevytvořilo očekávaný výsledek. Více najdete v panelu Výstup.</value>
+  </data>
+  <data name="Publishing.Error.NoFormat" xml:space="preserve">
+    <value>Tento projekt nelze s nainstalovanými doplňky publikovat.</value>
+  </data>
+  <data name="Publishing.Error.NoSdk" xml:space="preserve">
+    <value>Nebyla nalezena žádná sada .NET SDK. Vyberte ji v Možnostech.</value>
+  </data>
+  <data name="Publishing.Error.NoFolder" xml:space="preserve">
+    <value>Zadejte úplnou cestu ke složce.</value>
+  </data>
+  <data name="Publishing.Error.NoFile" xml:space="preserve">
+    <value>Soubor {0} neexistuje.</value>
+  </data>
+  <data name="Publishing.Error.NoName" xml:space="preserve">
+    <value>Zadejte název.</value>
+  </data>
+  <data name="Publishing.Error.BadId" xml:space="preserve">
+    <value>ID aplikace musí mít alespoň dvě části oddělené tečkou, například com.example.app. Může obsahovat písmena a číslice.</value>
+  </data>
+  <data name="Publishing.Error.BadVersion" xml:space="preserve">
+    <value>Zadejte verzi, například 1.2.0.</value>
+  </data>
+  <data name="Publishing.Error.BadBuild" xml:space="preserve">
+    <value>Číslo sestavení je celé číslo, například 7.</value>
+  </data>
+  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
+    <value>Lze vytvořit jen ve Windows.</value>
+  </data>
+  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
+    <value>Lze vytvořit jen v Linuxu a macOS.</value>
+  </data>
+  <data name="Publishing.Error.OldSdk" xml:space="preserve">
+    <value>Projekt vyžaduje novější verzi OpenAvalon.Sdk.</value>
+  </data>
+  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
+    <value>Certifikát už není k dispozici. Vyberte jiný.</value>
+  </data>
+  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
+    <value>Zadejte vydavatele tak, jak je uveden v certifikátu, například CN=Example.</value>
+  </data>
+  <data name="Publishing.Error.BadAddress" xml:space="preserve">
+    <value>Zadejte webovou adresu, nebo nechte pole prázdné.</value>
+  </data>
+  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
+    <value>Zadejte jméno a adresu ve tvaru Name &lt;name@example.com&gt;.</value>
+  </data>
+  <data name="Publishing.Msix.Title" xml:space="preserve">
+    <value>Windows: balíček (.msix)</value>
+  </data>
+  <data name="Publishing.Msix.Publisher" xml:space="preserve">
+    <value>Vydavatel</value>
+  </data>
+  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
+    <value>Pro Microsoft Store ten, který uvádí Partnerské centrum. S certifikátem se použije název z něj.</value>
+  </data>
+  <data name="Publishing.Msix.Certificate" xml:space="preserve">
+    <value>Podpis</value>
+  </data>
+  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
+    <value>Nepodepsáno, pro Microsoft Store</value>
+  </data>
+  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
+    <value>Uvedeny jsou vaše certifikáty pro podepisování kódu. Windows nainstaluje balíček, jen když certifikátu důvěřuje; Store podepisuje sám.</value>
+  </data>
+  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
+    <value>Server časových razítek</value>
+  </data>
+  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
+    <value>S časovým razítkem zůstane podpis platný i po skončení platnosti certifikátu.</value>
+  </data>
+  <data name="Publishing.Deb.Title" xml:space="preserve">
+    <value>Linux: balíček pro Debian a Ubuntu (.deb)</value>
+  </data>
+  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
+    <value>Správce balíčku</value>
+  </data>
+  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
+    <value>Může si to přečíst každý, kdo balíček dostane.</value>
+  </data>
+  <data name="Publishing.Android.Title" xml:space="preserve">
+    <value>Android: aplikace (.aab, .apk)</value>
+  </data>
+  <data name="Publishing.Android.Package" xml:space="preserve">
+    <value>Balíček</value>
+  </data>
+  <data name="Publishing.Android.Aab" xml:space="preserve">
+    <value>Sada App Bundle pro Google Play (.aab)</value>
+  </data>
+  <data name="Publishing.Android.Apk" xml:space="preserve">
+    <value>Soubor pro přímou instalaci (.apk)</value>
+  </data>
+  <data name="Publishing.Android.KeyStore" xml:space="preserve">
+    <value>Úložiště klíčů</value>
+  </data>
+  <data name="Publishing.Android.Alias" xml:space="preserve">
+    <value>Název klíče (alias)</value>
+  </data>
+  <data name="Publishing.Android.StorePassword" xml:space="preserve">
+    <value>Heslo k úložišti klíčů</value>
+  </data>
+  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
+    <value>Heslo ke klíči</value>
+  </data>
+  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
+    <value>Pokud je stejné, nechte pole prázdné. Hesla se neukládají.</value>
+  </data>
+  <data name="Publishing.Browser.Title" xml:space="preserve">
+    <value>Webový prohlížeč: složka pro webový server</value>
+  </data>
+  <data name="Publishing.Android.Signing" xml:space="preserve">
+    <value>Podepisování pro Android</value>
+  </data>
+  <data name="Publishing.Android.KeyHint" xml:space="preserve">
+    <value>Testovací klíč se hodí jen na zkoušení a žádný obchod ho nepřijme. Aktualizace aplikace vyžadují stejný klíč jako dříve.</value>
+  </data>
+  <data name="Publishing.Android.TestKey" xml:space="preserve">
+    <value>Testovací klíč</value>
+  </data>
+  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
+    <value>Vaše klíče pro aplikace pro Android. Odebráním klíče ze seznamu se jeho soubor nesmaže.</value>
+  </data>
+  <data name="Publishing.Msix.Signing" xml:space="preserve">
+    <value>Podepisování pro Windows</value>
+  </data>
+  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
+    <value>Certifikáty pro balíčky Windows se spravují ve Windows.</value>
+  </data>
+  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
+    <value>pro testy, jen tam, kde je důvěryhodný</value>
+  </data>
+  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
+    <value>Vaše certifikáty pro podepisování kódu, jak je uchovává Windows. Chcete-li nainstalovat balíček podepsaný pro testy, uložte certifikát a na daném počítači ho sami označte jako důvěryhodný.</value>
+  </data>
+  <data name="Publishing.Key.List" xml:space="preserve">
+    <value>Klíče a certifikáty</value>
+  </data>
+  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
+    <value>Přidat klíč pro Android…</value>
+  </data>
+  <data name="Publishing.Key.AddWindows" xml:space="preserve">
+    <value>Vytvořit testovací certifikát…</value>
+  </data>
+  <data name="Publishing.Key.New" xml:space="preserve">
+    <value>Nový klíč</value>
+  </data>
+  <data name="Publishing.Key.Existing" xml:space="preserve">
+    <value>Klíč v souboru</value>
+  </data>
+  <data name="Publishing.Key.Owner" xml:space="preserve">
+    <value>Vaše jméno nebo firma</value>
+  </data>
+  <data name="Publishing.Key.Repeat" xml:space="preserve">
+    <value>Heslo znovu</value>
+  </data>
+  <data name="Publishing.Key.Keep" xml:space="preserve">
+    <value>Uchovat heslo v úložišti přihlašovacích údajů tohoto systému</value>
+  </data>
+  <data name="Publishing.Key.NewHint" xml:space="preserve">
+    <value>Vaše jméno nebo firma se stane součástí klíče, kde si je může každý přečíst.</value>
+  </data>
+  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
+    <value>Soubor zůstane tam, kde je. Pokud je heslo ke klíči stejné, nechte ho prázdné.</value>
+  </data>
+  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
+    <value>Platí jeden rok. Windows nainstaluje balíček jím podepsaný jen tam, kde certifikát označíte jako důvěryhodný; toto okno to neudělá.</value>
+  </data>
+  <data name="Publishing.Key.BackUp" xml:space="preserve">
+    <value>Klíč je v souboru {0}.
+
+Uschovejte si kopii tohoto souboru a jeho heslo na bezpečném místě. Bez nich možná nebudete moci aktualizovat už publikovanou aplikaci.</value>
+  </data>
+  <data name="Publishing.Key.NoStore" xml:space="preserve">
+    <value>Tento systém nemá úložiště přihlašovacích údajů, nebo heslo nepřijal. Budete na něj pokaždé dotázáni.</value>
+  </data>
+  <data name="Publishing.Key.Choose" xml:space="preserve">
+    <value>Soubor obsahuje několik klíčů. Vyberte jeden.</value>
+  </data>
+  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
+    <value>Uložit kopii…</value>
+  </data>
+  <data name="Publishing.Key.SavePublic" xml:space="preserve">
+    <value>Uložit certifikát…</value>
+  </data>
+  <data name="Publishing.Key.Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
+  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
+    <value>Odebrat {0} ze seznamu? Heslo se zapomene, soubor zůstane.</value>
+  </data>
+  <data name="Publishing.Key.FileMissing" xml:space="preserve">
+    <value>soubor chybí</value>
+  </data>
+  <data name="Publishing.Key.NotKept" xml:space="preserve">
+    <value>heslo není uloženo</value>
+  </data>
+  <data name="Publishing.Key.Expires" xml:space="preserve">
+    <value>platí do {0}</value>
+  </data>
+  <data name="Publishing.Key.Expired" xml:space="preserve">
+    <value>platnost skončila {0}</value>
+  </data>
+  <data name="Publishing.Error.NoPassword" xml:space="preserve">
+    <value>Zadejte heslo k úložišti klíčů.</value>
+  </data>
+  <data name="Publishing.Error.BadPassword" xml:space="preserve">
+    <value>Heslo musí mít alespoň šest písmen, číslic nebo znaků anglické klávesnice.</value>
+  </data>
+  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
+    <value>Hesla se neshodují.</value>
+  </data>
+  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
+    <value>Heslo je nesprávné.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
+    <value>Tento soubor není úložiště klíčů.</value>
+  </data>
+  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
+    <value>Toto úložiště klíčů neobsahuje žádný klíč.</value>
+  </data>
+  <data name="Publishing.Error.FileExists" xml:space="preserve">
+    <value>Soubor {0} už existuje. Zvolte jiný název.</value>
+  </data>
+  <data name="Publishing.Error.KeyGone" xml:space="preserve">
+    <value>Klíč už není v seznamu. Vyberte jiný.</value>
+  </data>
+  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
+    <value>Heslo už není v úložišti přihlašovacích údajů. Přidejte klíč znovu v části Možnosti, Podepisování pro Android.</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
+    <value>macOS: obraz disku (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
+    <value>macOS: aplikace (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
+    <value>Lze vytvořit jen v macOS.</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
+    <value>Neexistuje žádný platný certifikát týmu {0}.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
+    <value>Podpis</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
+    <value>Bez certifikátu macOS stažený soubor nejprve zablokuje; uživatelé ho povolí v Nastavení systému &gt; Soukromí a zabezpečení. Certifikát vyžaduje placený tým Apple s klíčem App Store Connect.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
+    <value>Výsledek</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
+    <value>Vyberte, co dostanou ostatní a jak se to podepíše.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
+    <value>Obraz disku (.dmg)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
+    <value>Aplikace (.app)</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
+    <value>Vytvořit také .zip ke stažení</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
+    <value>Bez certifikátu</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
+    <value>Účet Apple není potřeba. macOS stažený soubor nejprve zablokuje; uživatelé ho povolí v Nastavení systému &gt; Soukromí a zabezpečení.</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
+    <value>Podepsáno a notářsky ověřeno Applem</value>
+  </data>
+  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
+    <value>Složka</value>
+  </data>
+  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
+    <value>Hotovo, bez certifikátu:
+{0}</value>
+  </data>
+  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
+    <value>Sestavení nevytvořilo žádnou aplikaci pro macOS.</value>
+  </data>
 </root>
