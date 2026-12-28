@@ -149,14 +149,10 @@
     <StartProgram Condition="'$(StartProgram)' == '' And '$(OpenDevelopDebugHost)' != ''">$(OpenDevelopDebugHost)</StartProgram>
     <!-- No trailing separator on either path: SplashScreenForm.SetCommandLineArgs rewrites a
          trailing quote into a backslash, which would corrupt the directory. -->
-    <!-- OutputPath is conventionally project-relative (and MSBuild evaluates relative paths in
-         property functions against the project's own directory), but the child instance's working
-         directory is OpenDevelopHostBin, not this project's directory - a relative -addindir: value
-         resolved a plain HintPath-style OutputPath (no explicit absolute OutputPath, e.g. a
-         freshly-generated addin from the project template) against the WRONG base and pointed at a
-         directory that doesn't exist. GetFullPath is a no-op on the Stride-addin-style case where
-         OutputPath is already absolute. -->
-    <StartArguments Condition="'$(StartArguments)' == '' And '$(OpenDevelopDebugHost)' != ''">-addindir:"$([System.IO.Path]::GetFullPath('$(OutputPath)').TrimEnd('\/'))" -configdir:"$(OpenDevelopDebugConfigDir.TrimEnd('\/'))" $(OpenDevelopDebugDevFlowArgument)</StartArguments>
+    <!-- OutputPath is usually relative to the project. The child runs in OpenDevelopHostBin, so it needs the full path; and the
+         IDE evaluates the project with its own current directory, so GetFullPath alone gave a folder there. An absolute
+         OutputPath, as the Stride add-in has, stays as it is. -->
+    <StartArguments Condition="'$(StartArguments)' == '' And '$(OpenDevelopDebugHost)' != ''">-addindir:"$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(OutputPath)').TrimEnd('\/'))" -configdir:"$(OpenDevelopDebugConfigDir.TrimEnd('\/'))" $(OpenDevelopDebugDevFlowArgument)</StartArguments>
     <StartWorkingDirectory Condition="'$(StartWorkingDirectory)' == '' And '$(OpenDevelopHostBin)' != ''">$(OpenDevelopHostBin)</StartWorkingDirectory>
   </PropertyGroup>
   <ItemGroup Condition="'$(OpenDevelopAddin)' == 'true' And '@(OpenDevelopAddinManifest)' == ''">
