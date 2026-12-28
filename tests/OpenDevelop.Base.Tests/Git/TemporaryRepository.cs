@@ -11,12 +11,13 @@ public sealed class TemporaryRepository : IDisposable
 {
     static int clock = 1_700_000_000;
 
-    /// <summary>The configuration of the user who runs the tests must not matter.</summary>
+    /// <summary>The configuration of the user who runs the tests must not matter. The embedded git also reads that of the machine,
+    /// where Git for Windows sets core.autocrlf.</summary>
     [ModuleInitializer]
     internal static void IsolateGit()
     {
         string config = Path.Combine(Path.GetTempPath(), "git-workbench-tests-" + Environment.ProcessId + ".gitconfig");
-        File.WriteAllText(config, "[user]\n\tname = Tester\n\temail = tester@example.com\n[init]\n\tdefaultBranch = main\n[protocol \"file\"]\n\tallow = always\n");
+        File.WriteAllText(config, "[user]\n\tname = Tester\n\temail = tester@example.com\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n[protocol \"file\"]\n\tallow = always\n");
         Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", config);
         Environment.SetEnvironmentVariable("GIT_CONFIG_NOSYSTEM", "1");
         AppDomain.CurrentDomain.ProcessExit += (_, _) => File.Delete(config);
