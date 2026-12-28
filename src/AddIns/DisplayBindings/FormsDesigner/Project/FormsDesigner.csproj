@@ -24,6 +24,7 @@
   <ItemGroup>
     <Compile Remove="Src\OutOfProcess\*.cs" />
     <Compile Include="Src\OutOfProcess\RemoteFormsDesignerControl.cs" />
+    <Compile Include="Src\OutOfProcess\SmartTagGlyph.cs" />
     <!-- The WinForms designer has been exclusively out-of-process since 2026-08
          (doc/technotes/winforms-designer.md): the parent side only detects designable files
          (CSharpFormsClaim/VbFormsClaim), ships the source over JSON-RPC to FormsDesigner.Host,
@@ -77,17 +78,6 @@
           SkipUnchangedFiles="true"
           Condition="'@(_MicrosoftFormsHostFiles)' != ''" />
   </Target>
-
-  <ItemGroup>
-    <!-- The real VS "SmartTag" glyph (VS2017 Image Library) for the out-of-process designer's
-         smart-tag chevron - see CreateChevronGlyph's own note on why this is a plain manifest
-         resource loaded via XamlReader at runtime rather than a WPF Page/Resource build item
-         (avoids the markup compiler treating this loose Viewbox as a navigable Page). -->
-    <Page Remove="Resources\SmartTagGlyph.xaml" />
-    <EmbeddedResource Include="Resources\SmartTagGlyph.xaml">
-      <LogicalName>SmartTagGlyph.xaml</LogicalName>
-    </EmbeddedResource>
-  </ItemGroup>
 
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

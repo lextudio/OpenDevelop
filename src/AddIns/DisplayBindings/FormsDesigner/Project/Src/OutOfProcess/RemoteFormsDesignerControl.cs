@@ -11,7 +11,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -124,7 +123,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		// MenuStrip "insert new item" chevron. Both are plain Borders (not Button - a Button's
 		// default theme chrome is exactly the opaque-rectangle trap CreateTransparentThumbTemplate
 		// describes) positioned by PositionAdorners in the canvas's extension layer.
-		readonly Border smartTagChevron;
+		readonly SmartTagGlyph smartTagChevron;
 		readonly Border toolStripInsertChevron;
 		// The MenuStrip flavour of the same affordance. ToolStripTemplateNode.SetupNewEditNode
 		// branches exactly this way: a MenuStrip (and any dropdown) gets SetUpMenuTemplateNode's
@@ -321,7 +320,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(insertionLine);
 			adorners.Children.Add(selectedPart);
 			adorners.Children.Add(dropArea);
-			smartTagChevron = CreateSmartTagGlyph();
+			smartTagChevron = new SmartTagGlyph { Visibility = Visibility.Collapsed };
 			RequestSmartTagOnClick(smartTagChevron);
 			toolStripInsertChevron = CreateToolStripInsertGlyph();
 			// The native template node supplies the pixels; this border supplies input only.
@@ -873,6 +872,16 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		/// <summary>Closes the box that <see cref="SmartTagRequested"/> opened; false when none is open. The keyboard stays here while it is.</summary>
 		public Func<bool> CloseTaskBox { get; set; }
+
+		bool isTaskBoxOpen;
+		/// <summary>Whether the box is open: the arrow of the glyph then points back at the control.</summary>
+		public bool IsTaskBoxOpen {
+			set {
+				isTaskBoxOpen = smartTagChevron.IsOpen = value;
+				foreach (var glyph in trayItems.Children.OfType<Border>().Select(entry => entry.Child).OfType<Grid>().SelectMany(content => content.Children.OfType<SmartTagGlyph>()))
+					glyph.IsOpen = value;
+			}
+		}
 		/// <summary>The ToolStrip/StatusStrip/MenuStrip "insert new item" chevron was clicked.</summary>
 		public event EventHandler<RemoteToolStripInsertRequestedEventArgs> ToolStripInsertRequested;
 		public event EventHandler<RemoteToolStripTypeHereEventArgs> ToolStripTypeHereCommitted;
@@ -880,50 +889,6 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// PopupTypeHereEditor: an event can only be raised from within its declaring type, even
 		/// when public, so that same-file/same-assembly sibling class needs this forwarder.</summary>
 		internal void RaiseToolStripTypeHereCommitted(RemoteToolStripTypeHereEventArgs e) => ToolStripTypeHereCommitted?.Invoke(this, e);
-
-		/// <summary>A small clickable glyph, drawn as a plain Border rather than a Button - see
-		/// CreateTransparentThumbTemplate on why a real Button/Thumb's default theme chrome cannot
-		/// be trusted to stay transparent under this app's dark theme.</summary>
-		static Border CreateChevronGlyph(string glyph, Brush foreground) => new Border {
-			Width = 9, Height = 9,
-			Background = Brushes.White,
-			BorderBrush = foreground,
-			BorderThickness = new Thickness(1),
-			Cursor = Cursors.Hand,
-			Visibility = Visibility.Collapsed,
-			Child = new TextBlock {
-				Text = glyph, FontSize = 7, Foreground = foreground,
-				HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-				Margin = new Thickness(0, -2, 0, 0)
-			}
-		};
-
-		/// <summary>The smart-tag chevron, using the real VS "SmartTag" glyph (VS2017 Image
-		/// Library - the same source CLAUDE.md documents for this repo's VS chrome icons)
-		/// rather than a hand-drawn text glyph. Sized 16x16 (real VS's own DesignerActionGlyph
-		/// paints its chevron procedurally via GDI+, not from an embedded bitmap resource - checked
-		/// System.Windows.Forms.Design.dll's manifest resources directly, no such resource exists
-		/// there - so this Image Library icon is the closest available "real" asset, just larger
-		/// and more legible than the previous 9x9 hand-drawn one).</summary>
-		static Border CreateSmartTagGlyph()
-		{
-			FrameworkElement icon;
-			try {
-				using var stream = typeof(RemoteFormsDesignerControl).Assembly.GetManifestResourceStream("SmartTagGlyph.xaml")
-					?? throw new InvalidOperationException("SmartTagGlyph.xaml resource not found.");
-				icon = (FrameworkElement)XamlReader.Load(stream);
-			} catch {
-				// Fall back to the old hand-drawn glyph rather than leave the chevron entirely
-				// missing if the embedded resource is ever unavailable.
-				return CreateChevronGlyph("»", Brushes.Goldenrod);
-			}
-			return new Border {
-				Width = 16, Height = 16,
-				Cursor = Cursors.Hand,
-				Visibility = Visibility.Collapsed,
-				Child = icon
-			};
-		}
 
 		/// <summary>Mimics the real WinForms designer's "insert new item" affordance
 		/// (LibreWinForms/dotnet-winforms <c>ToolStripTemplateNode.SetUpToolTemplateNode</c>):
@@ -1476,11 +1441,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// <summary>The glyph for the tasks at the end of a tray entry, where a control on the surface has it beside itself.</summary>
 		void ShowTrayTag(Grid content, bool show)
 		{
-			var glyph = content.Children.OfType<Border>().FirstOrDefault();
+			var glyph = content.Children.OfType<SmartTagGlyph>().FirstOrDefault();
 			if (show && glyph == null) {
-				glyph = CreateSmartTagGlyph();
-				glyph.Visibility = Visibility.Visible;
-				glyph.Margin = new Thickness(4, 0, 0, 0);
+				glyph = new SmartTagGlyph { IsOpen = isTaskBoxOpen, Margin = new Thickness(4, 0, 0, 0) };
 				RequestSmartTagOnClick(glyph);
 				Grid.SetColumn(glyph, 2);
 				content.Children.Add(glyph);

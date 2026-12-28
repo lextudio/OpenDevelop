@@ -1937,9 +1937,14 @@ namespace ICSharpCode.FormsDesigner
 				};
 				panel.Children.Add(button);
 			}
-			popup.Closed += (popupSender, popupArgs) => { if (activeDesignerPopup == popup) activeDesignerPopup = null; };
+			var designer = remoteControl;
+			popup.Closed += (popupSender, popupArgs) => {
+				if (activeDesignerPopup == popup) activeDesignerPopup = null;
+				if (activeDesignerPopup == null && designer != null) designer.IsTaskBoxOpen = false; // not when the next box is open already
+			};
 			activeDesignerPopup = popup;
 			popup.IsOpen = true;
+			if (designer != null) designer.IsTaskBoxOpen = popup.IsOpen;
 		}
 
 		/// <summary>Opens the editor that the Properties pad has for the property.</summary>
