@@ -267,6 +267,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
+        if (File.Exists(target.FullPath) && PictureFiles.HasNoEditor(FileName.Create(target.FullPath)))
+        {
+            ShellOpener.OpenOrTell(opener => opener.OpenFile(target.FullPath));
+            return;
+        }
+
         Host?.OpenFileInWorkbench(target.FullPath);
     }
 

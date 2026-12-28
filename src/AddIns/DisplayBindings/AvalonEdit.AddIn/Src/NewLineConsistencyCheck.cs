@@ -49,6 +49,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void CheckNewLinesForConsistency(object state)
 		{
+			// Not text: other line ends would destroy the file.
+			if (snapshot.IndexOf('\0', 0, snapshot.TextLength) >= 0)
+				return;
+
 			int numCRLF = 0;
 			int numCR = 0;
 			int numLF = 0;

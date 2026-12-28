@@ -546,7 +546,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     void IProjectBrowserHost.OpenFileInWorkbench(string filePath)
     {
-        if (File.Exists(filePath)) {
+        if (File.Exists(filePath) && !PictureFiles.HasNoEditor(FileName.Create(filePath))) {
             var viewContent = SD.FileService.OpenFile(FileName.Create(filePath));
             // Opening a file that is only being previewed keeps it open.
             if (viewContent?.WorkbenchWindow != null)
@@ -561,8 +561,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         var fileName = FileName.Create(filePath);
         var viewContent = SD.FileService.GetOpenFile(fileName);
         if (viewContent == null) {
-            // Nothing shows a picture, and as text it is of no use.
-            if (IsPicture(filePath) && SD.DisplayBindingService.GetDefaultCodonPerFileName(fileName)?.Binding is null or ICSharpCode.SharpDevelop.Workbench.AutoDetectDisplayBinding)
+            if (PictureFiles.HasNoEditor(fileName))
                 return;
             // A Delete or F2 after the click must still go to the node, not into the document: do not switch to the
             // view here, and see below for what the docking layout does on its own.
@@ -595,9 +594,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             }
         }
     }
-
-    private static bool IsPicture(string filePath) => Path.GetExtension(filePath).ToLowerInvariant()
-        is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".ico" or ".icns" or ".tif" or ".tiff" or ".webp";
 
     bool IProjectBrowserHost.ConfirmDelete(string name, IReadOnlyList<string> dependentNames)
     {
