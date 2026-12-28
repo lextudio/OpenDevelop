@@ -45,7 +45,7 @@ namespace ICSharpCode.Core.Presentation
 		/// <summary>The heading the page groups the command under (a main menu, "Toolbars", "Pads", a control's name).</summary>
 		public string Group { get; private set; }
 
-		/// <summary>The heading to show: the label of the main menu when the model knows it (translated), else <see cref="Group"/>.</summary>
+		/// <summary>The heading to show: the label of the main menu or the title of the pad when the model knows it (translated), else <see cref="Group"/>.</summary>
 		public string GroupName { get; private set; }
 	}
 
@@ -308,7 +308,11 @@ namespace ICSharpCode.Core.Presentation
 				return "Pads";
 			if (list.Any(p => p != null && p.StartsWith("/SharpDevelop/Workbench/Tools", StringComparison.Ordinal)))
 				return "Tools";
-			string scope = ControlScope(list.FirstOrDefault());
+			const string pads = "/SharpDevelop/Pads/";
+			string first = list.FirstOrDefault();
+			if (first != null && first.StartsWith(pads, StringComparison.Ordinal))
+				return first.Substring(pads.Length).Split('/')[0];
+			string scope = ControlScope(first);
 			return scope.Substring(scope.LastIndexOf('/') + 1);
 		}
 

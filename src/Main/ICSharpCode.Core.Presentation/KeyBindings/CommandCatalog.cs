@@ -9,7 +9,7 @@ namespace ICSharpCode.Core.Presentation
 	{
 		public string Key { get; internal set; }
 
-		/// <summary>The label of the first item that runs the command, mnemonics removed; the key when no item has a label.</summary>
+		/// <summary>The label of the first item that runs the command, mnemonics removed; without a label the title of its pad or the tool tip of its button, else the key.</summary>
 		public string DisplayName { get; internal set; }
 
 		/// <summary>The manifest shortcut of the command (null for none): the one any item carries; the first when items disagree.</summary>
@@ -107,7 +107,7 @@ namespace ICSharpCode.Core.Presentation
 		static CommandCatalogEntry Create(string key, List<KeyValuePair<string, Codon>> pairs)
 		{
 			List<Codon> items = pairs.Select(p => p.Value).ToList();
-			string label = items.Select(c => c.Properties["label"]).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l));
+			string label = new[] { "label", "title", "tooltip" }.SelectMany(name => items.Select(c => c.Properties[name])).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l));
 			string shortcut = items.Select(c => c.Properties["shortcut"]).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s));
 			return new CommandCatalogEntry {
 				Key = key,
@@ -136,6 +136,35 @@ namespace ICSharpCode.Core.Presentation
 			}
 			return result;
 		}
+
+		/// <summary>
+		/// The titles of the pads, for naming the groups of the commands in their toolbars and context menus. Such a group is a segment of
+		/// a path (/SharpDevelop/Pads/BookmarkPad/Toolbar), which is the pad's id, the name of its class, or one of three older names.
+		/// </summary>
+		public static IReadOnlyDictionary<string, string> PadTitles(IEnumerable<AddIn> addIns)
+		{
+			var result = new Dictionary<string, string>();
+			foreach (AddIn addIn in addIns) {
+				if (addIn.Action != AddInAction.Enable || addIn.Suspended)
+					continue;
+				foreach (Codon codon in addIn.Paths.Values.SelectMany(path => path.Codons)) {
+					string title = codon.Properties["title"];
+					if (codon.Name != "Pad" || string.IsNullOrWhiteSpace(title))
+						continue;
+					string type = codon.Properties["class"] ?? "";
+					type = type.Substring(type.LastIndexOf('.') + 1);
+					title = StripMnemonic(StringParser.Parse(title));
+					foreach (string name in new[] { codon.Id, type, OlderPadNames.TryGetValue(type, out string older) ? older : null })
+						if (!string.IsNullOrEmpty(name) && !result.ContainsKey(name))
+							result[name] = title;
+				}
+			}
+			return result;
+		}
+
+		static readonly Dictionary<string, string> OlderPadNames = new Dictionary<string, string> {
+			{ "BreakPointsPad", "BreakpointPad" }, { "SearchResultsPad", "SearchResultPad" }, { "ConsolePad", "CommonConsole" }
+		};
 
 		public const string MainMenuPath = "/SharpDevelop/Workbench/MainMenu";
 

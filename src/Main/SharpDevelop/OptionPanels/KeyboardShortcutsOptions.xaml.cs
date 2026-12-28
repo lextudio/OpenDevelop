@@ -39,6 +39,8 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 						case "Toolbars": return Text("Group.Toolbars}");
 						case "Pads": return Text("Group.Pads}");
 						case "Tools": return Text("Group.Tools}");
+						case "TextEditor":
+						case "AvalonEdit": return StringParser.Parse("${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
 						default: return Row.GroupName;
 					}
 				}
@@ -70,7 +72,8 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		{
 			InitializeComponent();
 			var addIns = SD.AddInTree.AddIns;
-			model = new KeyboardShortcutsModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default.Overrides, CommandCatalog.MainMenuLabels(addIns));
+			model = new KeyboardShortcutsModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default.Overrides,
+				CommandCatalog.MainMenuLabels(addIns).Concat(CommandCatalog.PadTitles(addIns)).DistinctBy(label => label.Key).ToDictionary(label => label.Key, label => label.Value));
 			views = model.Rows.Select(r => new RowView(model, r)).ToList();
 			collection = CollectionViewSource.GetDefaultView(views);
 			collection.GroupDescriptions.Add(new PropertyGroupDescription("GroupName"));

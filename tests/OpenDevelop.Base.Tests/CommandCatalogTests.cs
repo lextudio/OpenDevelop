@@ -85,6 +85,31 @@ public sealed class CommandCatalogTests
 	}
 
 	[Fact]
+	public void WithoutALabel_AnEntryHasTheTitleOfItsPadOrTheToolTipOfItsButton_AndAPadNamesItsGroup()
+	{
+		var addIn = AddIn.Load(new AddInTreeImpl(null), new StringReader("""
+			<AddIn name='Titles.Test'>
+			  <Manifest><Identity name='Titles.Test'/></Manifest>
+			  <Path name='/SharpDevelop/Workbench/Pads'>
+			    <Pad id='Bookmarks' title='Lesezeichen' class='Foo.BookmarkPad'/>
+			    <Pad id='Foo.BreakPointsPad' title='Haltepunkte' class='Foo.BreakPointsPad'/>
+			  </Path>
+			  <Path name='/SharpDevelop/Pads/BookmarkPad/Toolbar'><ToolbarItem id='A' tooltip='Alle entfernen' class='Foo.DeleteAllMarks'/></Path>
+			  <Path name='/SharpDevelop/Pads/BreakpointPad/TaskContextMenu'><MenuItem id='B' label='&amp;Kopieren' tooltip='Tip' class='Foo.Copy'/></Path>
+			  <Path name='/SharpDevelop/Pads/Unknown/Toolbar'><ToolbarItem id='C' class='Foo.Nameless'/></Path>
+			</AddIn>
+			"""));
+		addIn.Enabled = true;
+		var model = new KeyboardShortcutsModel(CommandCatalog.Build(new[] { addIn }), new Dictionary<string, string>(), CommandCatalog.PadTitles(new[] { addIn }));
+		(string, string) Shown(string key) => (model.Find(key)!.Name, model.Find(key)!.GroupName);
+
+		Assert.Equal(("Lesezeichen", "Pads"), Shown("pad:Bookmarks"));
+		Assert.Equal(("Alle entfernen", "Lesezeichen"), Shown("class:Foo.DeleteAllMarks"));
+		Assert.Equal(("Kopieren", "Haltepunkte"), Shown("class:Foo.Copy"));
+		Assert.Equal(("class:Foo.Nameless", "Unknown"), Shown("class:Foo.Nameless"));
+	}
+
+	[Fact]
 	public void ADisabledOrSuspendedAddIn_ContributesNothing()
 	{
 		Assert.Empty(CommandCatalog.Build(new[] { Load(enabled: false) }));
