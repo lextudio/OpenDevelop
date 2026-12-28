@@ -154,14 +154,14 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new { success = row.IsAccepted == accepted, state = row.State.ToString() });
 	}
 
-	[DevFlowAction("od.translator.confirm-listed", Description = "Confirm every listed translation of a culture .resx for the source as it is now")]
+	[DevFlowAction("od.translator.confirm-listed", Description = "Confirm every listed translation of a culture .resx or string-resources.json for the source as it is now")]
 	public static string ConfirmListed()
 	{
 		var view = Translator();
 		return JsonSerializer.Serialize(new { success = view?.Model.Reviews != null, confirmed = view?.Model.ConfirmListed() ?? 0 });
 	}
 
-	[DevFlowAction("od.translator.open-glossary", Description = "Open the glossary of the active translator view's culture .resx in the editor, creating it the first time")]
+	[DevFlowAction("od.translator.open-glossary", Description = "Open the glossary of the active translator view's culture .resx or string-resources.json in the editor, creating it the first time")]
 	public static string OpenGlossary()
 	{
 		var view = Translator();

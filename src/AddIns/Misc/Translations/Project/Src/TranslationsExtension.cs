@@ -79,15 +79,15 @@ public sealed class UpdateTranslationsCommand : Command
 
 /// <summary>
 /// The translator: a Translator tab beside the source of a <c>.po</c> file, or of a culture <c>.resx</c> (<c>Form1.fr.resx</c>)
-/// translated against its neutral file (<c>Form1.resx</c>): a filter and search box, one row per entry and the progress line.
+/// or <c>fr/string-resources.json</c> translated against its neutral file (<c>Form1.resx</c>, <c>string-resources.json</c>): a filter and search box, one row per entry and the progress line.
 /// </summary>
 [Contribution]
 public sealed class TranslatorEditor : DocumentEditor
 {
-	public override DocumentEditorConfiguration DocumentEditorConfiguration => new("${res:Translator.Title}", ".po", ".resx") {
+	public override DocumentEditorConfiguration DocumentEditorConfiguration => new("${res:Translator.Title}", ".po", ".resx", ".json") {
 		Secondary = true,
 		// Only culture resource files have a neutral file to translate against; the model checks the culture itself.
-		FileNamePattern = @"(?i)(\.po|\.[a-z]{2,3}(-[a-z0-9]+)*\.resx)$",
+		FileNamePattern = @"(?i)(\.po|\.[a-z]{2,3}(-[a-z0-9]+)*\.resx|[\\/][a-z]{2,3}(-[a-z0-9]+)*[\\/]string-resources\.json)$",
 	};
 
 	public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
@@ -272,7 +272,8 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><CheckBox IsChecked="{Binding IsAccepted, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanAccept, Mode=OneWay}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*" MinWidth="100">
+		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*" MinWidth="100"
+		                              Visibility="{Binding DataContext.CommentVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding TranslatorComment, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -530,7 +531,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		TranslatorModel? other = null;
 		try {
 			if (index > 0) other = TranslationLanguages.Open(referenceFiles[index - 1]);
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
 			Error = ex.Message;
 		}
 		model.SetReference(other);
@@ -730,6 +731,8 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public string ContextVisibility => model.HasContexts ? "Visible" : "Collapsed";
 
+	public string CommentVisibility => model.SupportsComments ? "Visible" : "Collapsed";
+
 	public string FuzzyVisibility => model.SupportsFuzzy ? "Visible" : "Collapsed";
 
 	public string ReviewVisibility => model.Reviews != null ? "Visible" : "Collapsed";
@@ -782,20 +785,24 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	// A resource file is translated against its neutral file, read again on every load so a change there shows up.
 	void Load()
 	{
-		if (ResxFormat.CultureOf(FilePath) is { } culture) {
-			string neutral = ResxFormat.NeutralPathOf(FilePath);
+		if (ResourceFormat.CultureOf(FilePath) is { } culture) {
+			string neutral = ResourceFormat.NeutralPathOf(FilePath);
 			if (!File.Exists(neutral)) {
 				Error = StringParser.Format("${res:Translator.NoNeutralFile}", Path.GetFileName(neutral));
-				model.SetFormat(new ResxFormat(""));
+				model.SetFormat(ResourceFormat.For(FilePath, ""));
 			} else {
 				Error = "";
 				string text;
 				try { text = File.ReadAllText(neutral); } catch (IOException) { text = ""; }
-				model.SetFormat(new ResxFormat(text, culture, LoadReviews()));
+				model.SetFormat(ResourceFormat.For(FilePath, text, culture, LoadReviews()));
+				if (JsonStringsFormat.IsStringsFile(FilePath)) {
+					if (JsonStringsFormat.ErrorOf(text) is { Length: > 0 } neutralError) Error = Path.GetFileName(neutral) + ": " + neutralError;
+					else if (JsonStringsFormat.ErrorOf(Text) is { Length: > 0 } error) Error = error;
+				}
 			}
-		} else if (string.Equals(Path.GetExtension(FilePath), ".resx", StringComparison.OrdinalIgnoreCase)) {
+		} else if (JsonStringsFormat.IsStringsFile(FilePath) || string.Equals(Path.GetExtension(FilePath), ".resx", StringComparison.OrdinalIgnoreCase)) {
 			Error = StringParser.Parse("${res:Translator.NotACultureFile}");
-			model.SetFormat(new ResxFormat(""));
+			model.SetFormat(ResourceFormat.For(FilePath, ""));
 		} else {
 			Error = "";
 			model.SetFormat(new PoFormat());
@@ -841,7 +848,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows)
 			Rows.Add(row);
 		NotifyReplace();
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }

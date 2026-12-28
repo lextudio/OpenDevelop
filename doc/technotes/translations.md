@@ -16,7 +16,7 @@ says which of its files carry translatable text.
 | Translator view: the Design view of a `.po` or a culture `.resx` (state, name/context, source, translation, fuzzy, comment, notes columns; All / Needs work / Untranslated / Fuzzy / Translated / Obsolete filters; search; progress line) | `Project/Src/TranslatorView.cs`, `TranslatorViewContent.cs` | implemented |
 | `PoAnalyzer`: the problems, hover, completion, `#:` references and outline of a `.po` text, as pure functions | `Project/Src/PoAnalyzer.cs` | implemented |
 | `PoLanguageService` (`ILanguageService` for ".po") with its registration, completion binding and syntax highlighting | `Project/Src/PoLanguageService.cs`, `PoLanguageServiceRegistration.cs`, `Resources/Po.xshd` | implemented |
-| `ITranslationFormat`: how a file maps to entries and back (`PoFormat`, `ResxFormat`) | `Project/Src/TranslationFormats.cs` | implemented |
+| `ITranslationFormat`: how a file maps to entries and back (`PoFormat`, `ResxFormat`, `JsonStringsFormat`) | `Project/Src/TranslationFormats.cs` | implemented |
 | `.resx` adapter: `X.resx` is the source, `X.<culture>.resx` the translations, keyed by resource name rather than by msgid | `Project/Src/TranslationFormats.cs` (`ResxFormat`) | implemented for editing a culture file; Update Translations does not generate culture files |
 | Compiling `.po` to `.mo` (`msgfmt`) | - | not planned: it is a build step of the project that ships the catalogues, not editor behaviour |
 
@@ -92,6 +92,17 @@ read again on every load, so a change there shows up. `ResxFormat` maps the two 
   resources and layout stay. An empty or unreadable culture file is started from the standard resource headers.
 - Creating a culture file is still done by adding `Form1.fr.resx` to the project; the view then lists every neutral
   string as untranslated.
+
+### Culture `string-resources.json` files
+
+The texts an add-in brings itself: `.vsextension/fr/string-resources.json` opens with the Translator tab and is translated
+against `.vsextension/string-resources.json`. `JsonStringsFormat` treats keys as the `.resx` adapter treats names, except:
+
+- Saving changes only the texts that were edited; every other byte of the file stays (order, layout, escapes, comments). A new
+  key goes after the one that precedes it in the neutral file. An emptied one leaves the file, so the IDE shows the neutral text.
+- The file has no place for the translator's comments, so that column is hidden.
+- A file that is not valid JSON has no entries and shows the reason, so that nothing can be edited and lost.
+- A key that is there twice counts as the IDE reads it: the last one.
 
 Model and view are separate on purpose: the model is pure (unit-tested, no WPF), so the `.resx` adapter feeds the
 same view with rows keyed by resource name.

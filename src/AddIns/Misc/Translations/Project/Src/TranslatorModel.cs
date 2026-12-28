@@ -233,7 +233,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		get => string.Join("\n", Entry.TranslatorComments);
 		set
 		{
-			if (Entry.Obsolete || value == null || value == TranslatorComment) return;
+			if (Entry.Obsolete || !owner.SupportsComments || value == null || value == TranslatorComment) return;
 			Entry.TranslatorComments.Clear();
 			if (value.Length > 0) Entry.TranslatorComments.AddRange(value.Replace("\r", "").Split('\n'));
 			Notify(nameof(TranslatorComment));
@@ -274,6 +274,8 @@ public sealed class TranslatorModel
 
 	/// <summary>Whether translations can be fuzzy: gettext has a flag for it, a resource file only its <see cref="Reviews"/>.</summary>
 	public bool SupportsFuzzy => format.SupportsFuzzy;
+	/// <summary>Whether the file has a place for the translator's comments.</summary>
+	public bool SupportsComments => format.SupportsComments;
 	/// <summary>The review state kept beside the file, or null when the format keeps it in the file.</summary>
 	public TranslationReviews? Reviews => format.Reviews;
 	/// <summary>What the context column is called: "Context" for gettext, "Name" for a resource key.</summary>

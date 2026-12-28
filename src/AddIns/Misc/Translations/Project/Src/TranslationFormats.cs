@@ -11,8 +11,8 @@ namespace ICSharpCode.Translations;
 
 /// <summary>
 /// How one translation file maps to the translator's entries and back: <c>.po</c> is a catalogue already, while a culture
-/// <c>.resx</c> is translated against its neutral <c>.resx</c> and keyed by resource name. The translator model and view see
-/// only <see cref="PoEntry"/> rows, so both formats share the grid, the filters and the progress line.
+/// <c>.resx</c> or <c>string-resources.json</c> is translated against its neutral file and keyed by resource name. The translator
+/// model and view see only <see cref="PoEntry"/> rows, so all formats share the grid, the filters and the progress line.
 /// </summary>
 public interface ITranslationFormat
 {
@@ -22,6 +22,8 @@ public interface ITranslationFormat
 	string Write(PoCatalog catalog, string originalText);
 	/// <summary>Whether the format records a fuzzy state; the view hides the Fuzzy column when it does not.</summary>
 	bool SupportsFuzzy { get; }
+	/// <summary>Whether the file has a place for the translator's comments; the view hides their column when it has not.</summary>
+	bool SupportsComments { get; }
 	/// <summary>What an entry's <see cref="PoEntry.Context"/> is called in the view: "Context" for gettext, "Name" for a resource key.</summary>
 	string ContextHeader { get; }
 	/// <summary>Whether entries are checked against the glossary and each other. Gettext tells entries with the same source
@@ -39,11 +41,86 @@ public sealed class PoFormat : ITranslationFormat
 	public PoCatalog Parse(string text) => PoCatalog.Parse(text);
 	public string Write(PoCatalog catalog, string originalText) => catalog.Write();
 	public bool SupportsFuzzy => true;
+	public bool SupportsComments => true;
 	public string ContextHeader => "Context";
 	public TranslationReviews? Reviews => null;
 	public bool ComparesEntries => false;
 	/// <summary>Nothing: gettext has its own rules, and <see cref="PoAnalyzer"/> reports them in the error list.</summary>
 	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => Array.Empty<TranslationProblem>();
+}
+
+/// <summary>
+/// A file of one culture translated against its neutral file. An entry is keyed by its resource name (the entry's
+/// <see cref="PoEntry.Context"/>), shows the neutral text as its source and is untranslated until the culture file has a text
+/// for the name. A name the culture file has but the neutral file no longer does is kept as an obsolete entry.
+/// </summary>
+public abstract class ResourceFormat : ITranslationFormat
+{
+	readonly string neutralText;
+	readonly string culture;
+
+	/// <param name="culture">The culture of the file, which its path has and its text does not.</param>
+	/// <param name="reviews">The review state kept beside the file; without it a resource file has no fuzzy state.</param>
+	protected ResourceFormat(string neutralText, string? culture, TranslationReviews? reviews)
+	{
+		this.neutralText = neutralText ?? "";
+		this.culture = culture ?? "";
+		Reviews = reviews;
+	}
+
+	public bool SupportsFuzzy => Reviews != null;
+	public abstract bool SupportsComments { get; }
+	public string ContextHeader => "Name";
+	public bool ComparesEntries => true;
+	public TranslationReviews? Reviews { get; }
+	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => TranslationChecker.Check(entry.MsgId, entry.MsgStr);
+
+	/// <summary>The culture of a <c>.resx</c> or JSON file, or null when its path names none.</summary>
+	public static string? CultureOf(string path) => ResxFormat.CultureOf(path) ?? JsonStringsFormat.CultureOf(path);
+
+	/// <summary>The file that a culture file is translated against.</summary>
+	public static string NeutralPathOf(string culturePath)
+		=> JsonStringsFormat.IsStringsFile(culturePath) ? JsonStringsFormat.NeutralPathOf(culturePath) : ResxFormat.NeutralPathOf(culturePath);
+
+	/// <summary>The format of the culture file at <paramref name="path"/>.</summary>
+	public static ResourceFormat For(string path, string neutralText, string? culture = null, TranslationReviews? reviews = null)
+		=> JsonStringsFormat.IsStringsFile(path) ? new JsonStringsFormat(neutralText, culture, reviews) : new ResxFormat(neutralText, culture, reviews);
+
+	/// <summary>The name as it is when it is a culture .NET knows, else null.</summary>
+	protected static string? PredefinedCulture(string name)
+	{
+		// predefinedOnly: otherwise any word ("Designer") would be accepted as a custom culture.
+		try { return CultureInfo.GetCultureInfo(name, true).Name.Length > 0 ? name : null; }
+		catch (CultureNotFoundException) { return null; }
+	}
+
+	/// <summary>The translatable strings of a file, in its order; none when it cannot be read.</summary>
+	protected abstract IEnumerable<(string Name, string Value, string Comment)> Read(string text);
+
+	public abstract string Write(PoCatalog catalog, string originalText);
+
+	public virtual PoCatalog Parse(string cultureText)
+	{
+		var catalog = new PoCatalog();
+		if (culture.Length > 0) catalog.Header = new PoEntry { MsgStr = "Language: " + culture + "\n" };
+		// A name that is there twice is an error for the compiler to report; the first one is also the one Write changes.
+		var translated = Read(cultureText).GroupBy(s => s.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var (name, value, comment) in Read(neutralText)) {
+			if (!seen.Add(name)) continue;
+			var entry = new PoEntry { Context = name, MsgId = value };
+			if (comment.Length > 0) entry.ExtractedComments.Add(comment);
+			if (translated.TryGetValue(name, out var existing)) {
+				entry.MsgStr = existing.Value;
+				if (existing.Comment.Length > 0) entry.TranslatorComments.AddRange(existing.Comment.Replace("\r", "").Split('\n'));
+			}
+			catalog.Entries.Add(entry);
+		}
+		// A translation of a name the neutral file lost: kept, shown as obsolete, never written away.
+		foreach (var (name, value, comment) in translated.Values.OrderBy(s => s.Name, StringComparer.Ordinal))
+			if (!seen.Contains(name)) catalog.Entries.Add(new PoEntry { Context = name, MsgId = name, MsgStr = value, Obsolete = true });
+		return catalog;
+	}
 }
 
 /// <summary>
@@ -56,40 +133,23 @@ public sealed class PoFormat : ITranslationFormat
 /// culture file's own XML (headers, non-string resources and layout untouched): a translated name gets or updates its
 /// <c>&lt;data&gt;</c>, an emptied one loses it.
 /// </summary>
-public sealed class ResxFormat : ITranslationFormat
+public sealed class ResxFormat : ResourceFormat
 {
-	readonly string neutralText;
-	readonly string culture;
+	public ResxFormat(string neutralText, string? culture = null, TranslationReviews? reviews = null) : base(neutralText, culture, reviews) { }
 
-	/// <param name="culture">The culture of the file, which its name has and its text does not.</param>
-	/// <param name="reviews">The review state kept beside the file; without it a resource file has no fuzzy state.</param>
-	public ResxFormat(string neutralText, string? culture = null, TranslationReviews? reviews = null)
-	{
-		this.neutralText = neutralText ?? "";
-		this.culture = culture ?? "";
-		Reviews = reviews;
-	}
-
-	public bool SupportsFuzzy => Reviews != null;
-	public string ContextHeader => "Name";
-	public bool ComparesEntries => true;
-	public TranslationReviews? Reviews { get; }
-	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => TranslationChecker.Check(entry.MsgId, entry.MsgStr);
+	public override bool SupportsComments => true;
 
 	/// <summary>The culture code of <c>Form1.fr.resx</c> ("fr", "zh-Hans"), or null when the name is not a culture resource.</summary>
-	public static string? CultureOf(string path)
+	public static new string? CultureOf(string path)
 	{
 		if (!string.Equals(Path.GetExtension(path), ".resx", StringComparison.OrdinalIgnoreCase)) return null;
 		var culture = Path.GetExtension(Path.GetFileNameWithoutExtension(path));
 		if (culture.Length < 2) return null;
-		culture = culture.Substring(1);
-		// predefinedOnly: otherwise any word ("Designer") would be accepted as a custom culture.
-		try { return CultureInfo.GetCultureInfo(culture, true).Name.Length > 0 ? culture : null; }
-		catch (CultureNotFoundException) { return null; }
+		return PredefinedCulture(culture.Substring(1));
 	}
 
 	/// <summary>The neutral file of a culture resource: <c>Form1.fr.resx</c> -&gt; <c>Form1.resx</c> in the same folder.</summary>
-	public static string NeutralPathOf(string culturePath)
+	public static new string NeutralPathOf(string culturePath)
 		=> Path.Combine(Path.GetDirectoryName(culturePath) ?? "", Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(culturePath)) + ".resx");
 
 	/// <summary>The translatable strings of a resource file: name -&gt; (value, comment), in file order.</summary>
@@ -108,30 +168,9 @@ public sealed class ResxFormat : ITranslationFormat
 		return result;
 	}
 
-	public PoCatalog Parse(string cultureText)
-	{
-		var catalog = new PoCatalog();
-		if (culture.Length > 0) catalog.Header = new PoEntry { MsgStr = "Language: " + culture + "\n" };
-		// A name that is there twice is an error for the compiler to report; the first one is also the one Write changes.
-		var translated = Strings(cultureText).GroupBy(s => s.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-		var seen = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var (name, value, comment) in Strings(neutralText)) {
-			if (!seen.Add(name)) continue;
-			var entry = new PoEntry { Context = name, MsgId = value };
-			if (comment.Length > 0) entry.ExtractedComments.Add(comment);
-			if (translated.TryGetValue(name, out var existing)) {
-				entry.MsgStr = existing.Value;
-				if (existing.Comment.Length > 0) entry.TranslatorComments.AddRange(existing.Comment.Replace("\r", "").Split('\n'));
-			}
-			catalog.Entries.Add(entry);
-		}
-		// A translation of a name the neutral file lost: kept, shown as obsolete, never written away.
-		foreach (var (name, value, comment) in translated.Values.OrderBy(s => s.Name, StringComparer.Ordinal))
-			if (!seen.Contains(name)) catalog.Entries.Add(new PoEntry { Context = name, MsgId = name, MsgStr = value, Obsolete = true });
-		return catalog;
-	}
+	protected override IEnumerable<(string Name, string Value, string Comment)> Read(string text) => Strings(text);
 
-	public string Write(PoCatalog catalog, string originalText)
+	public override string Write(PoCatalog catalog, string originalText)
 	{
 		XDocument document;
 		try { document = XDocument.Parse(originalText, LoadOptions.PreserveWhitespace); }
