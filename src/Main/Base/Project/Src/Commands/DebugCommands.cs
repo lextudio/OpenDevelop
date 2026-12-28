@@ -36,11 +36,14 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	[Obsolete("Use Extensibility.Workspaces().DebugAsync or RunAsync instead, or SD.Debugger in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class Execute : MainThreadCommand
 	{
+		/// <summary>There is something to run: a solution, a folder, or a file opened alone that runs by itself.</summary>
+		internal static ActivationConstraint CanRun => ShellExtension.CanRunWorkspace | ShellExtension.RunnableFileActive;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.RunMenu.Run.Description}") {
 			Placements = [CommandPlacement.ToolBar("Debug").WithInsertPosition(insertBefore: "LaunchTarget").WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
+			EnabledWhen = Execute.CanRun & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start") & ShellExtension.StartButtonsVisible,
 		};
 
@@ -145,7 +148,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "RunWithoutDebugger",
 			Icon = "Icons.16x16.Debug.StartWithoutDebugging",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug.Description}",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
+			EnabledWhen = Execute.CanRun & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("StartWithoutDebugging"),
 			Shortcut = new CommandShortcut(ModifierKey.Control, "F5"),
 		};
@@ -226,7 +229,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.CanStart,
+			EnabledWhen = Execute.CanRun & ShellExtension.NoDebugSession & ShellExtension.CanStart,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
 		};
