@@ -751,6 +751,23 @@ public sealed class TranslationOverviewView : AbstractViewContent
 		      <Setter Property="BorderBrush" Value="Transparent" />
 		      <Setter Property="VerticalAlignment" Value="Center" />
 		      <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+		      <!-- The usual hover and disabled looks are light in every theme, and hide the icon in a dark one. -->
+		      <Setter Property="Template">
+		        <Setter.Value>
+		          <ControlTemplate TargetType="{x:Type ButtonBase}">
+		            <Border x:Name="Frame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}">
+		              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+		            </Border>
+		            <ControlTemplate.Triggers>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#30808080" /></Trigger>
+		              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="#60808080" /></Trigger>
+		            </ControlTemplate.Triggers>
+		          </ControlTemplate>
+		        </Setter.Value>
+		      </Setter>
+		      <Style.Triggers>
+		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+		      </Style.Triggers>
 		    </Style>
 		  </Grid.Resources>
 		  <Grid.RowDefinitions>
