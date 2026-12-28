@@ -996,10 +996,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>建置和執行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk></target>
       </segment>
     </unit>
-    <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="eb3c556c7f9e" its:tool="AI (model unknown)">
+    <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="0654495918d5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Invalid <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> specified.</source>
-        <target>指定的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>不合法。</target>
+        <target>指定的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>無效。</target>
       </segment>
     </unit>
     <unit id="u-6a5a989393de" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.LoadPrevProjectCheckBox" lx:written="a8a7b477510d" its:tool="AI (model unknown)">
@@ -1434,10 +1434,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">組件</mrk>名稱(&amp;N):</target>
       </segment>
     </unit>
-    <unit id="u-ee2687924dd6" name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" lx:written="708a8d8f66dc" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+    <unit id="u-ee2687924dd6" name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" lx:written="3dae0d69bc67" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.zh-Hant.xlf#L207</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" translate="no">{0}</mrk> is not a valid icon <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
-        <target><mrk id="m1" translate="no">{0}</mrk>不是合法的圖示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。</target>
+        <target><mrk id="m1" translate="no">{0}</mrk> 不是有效的圖示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-854d4152036a" name="Dialog.ProjectOptions.ApplicationSettings.Manifest" lx:written="21423dd90b80" its:tool="AI (model unknown)">
@@ -1872,10 +1875,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>檢查算法上溢/下溢(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-3c42332b778e" name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" lx:written="e7a2b8b8aa4d" its:tool="AI (model unknown)">
-      <segment state="translated">
+    <unit id="u-3c42332b778e" name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" lx:written="b2bb3ad828b8" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hant.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>Con&amp;ditional Compilation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbols</mrk>:</source>
-        <target>附加建置<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符號</mrk>(&amp;D):</target>
+        <target>條件式編譯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符號</mrk>(&amp;D):</target>
       </segment>
     </unit>
     <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="91e25f4ddc6f" its:tool="Claude Opus 5.5">
@@ -7698,10 +7704,10 @@ Do you want to stop debugging?</source>
         <target>OpenDevelop 正以系統管理員身分執行。</target>
       </segment>
     </unit>
-    <unit id="u-594b791b139c" name="ILSpy.OpenFromProcess" lx:written="86e7c68a288d" its:tool="Claude Opus 5.6">
+    <unit id="u-594b791b139c" name="ILSpy.OpenFromProcess" lx:written="fc0bf37b6f70" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open from Running <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>從正在執行的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">程序</mrk>開啟...</target>
+        <target>從正在執行的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">處理序</mrk>開啟...</target>
       </segment>
     </unit>
     <unit id="u-a6769cc65825" name="ILSpy.OpenFromProcess.Title" lx:written="826683ec7907" its:tool="AI (model unknown)">
@@ -11391,10 +11397,10 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>設定目標框架...</target>
       </segment>
     </unit>
-    <unit id="u-97bc0e424fb9" name="ILSpy.ResetTargetFramework" lx:written="e9a5b6b3d501" its:tool="Claude Opus 5.6">
+    <unit id="u-97bc0e424fb9" name="ILSpy.ResetTargetFramework" lx:written="ab9ef922d491" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reset Target Framework</source>
-        <target>重置目標框架</target>
+        <target>重設目標框架</target>
       </segment>
     </unit>
     <unit id="u-5a8c4c60960e" name="ILSpy.ExtractAllPackageEntries" lx:written="9fb11b52ee51" its:tool="Claude Opus 5.6">
@@ -12648,10 +12654,13 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>將<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>視為<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk></target>
       </segment>
     </unit>
-    <unit id="u-76f2f3525e63" name="Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks" lx:written="0b059dbc8a48" its:tool="AI (model unknown)">
-      <segment state="translated">
+    <unit id="u-76f2f3525e63" name="Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks" lx:written="8d3335e9ff0d" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.VisualBasic.xaml.zh-Hant.xlf#L91</note>
+      </notes>
+      <segment state="reviewed">
         <source>Remove integer overflow &amp;checks</source>
-        <target>去除整數溢出檢查(&amp;C)</target>
+        <target>移除整數的溢位檢查(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="ddd8e464cb51" its:tool="AI (model unknown)">
@@ -15337,10 +15346,10 @@ while (true)
         <target>始終使用大括號</target>
       </segment>
     </unit>
-    <unit id="u-92890ee08a8c" name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" lx:written="e25d9adf461a" its:tool="Claude Opus 5.6">
+    <unit id="u-92890ee08a8c" name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" lx:written="fee05572ef05" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Always qualify <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>始終限定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>引用</target>
+        <target>始終限定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>參考</target>
       </segment>
     </unit>
     <unit id="u-b5ce8ced25e0" name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" lx:written="3ad4643e3d45" its:tool="Claude Opus 5.6">
@@ -16837,10 +16846,13 @@ while (true)
         <target>均勻分布(&amp;E)</target>
       </segment>
     </unit>
-    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="45d8c00ece76" its:tool="AI (model unknown)">
-      <segment state="translated">
+    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="a3d6ced1db6c" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hant.xlf#L590</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Lock Controls</source>
-        <target>鎖定控制(&amp;L)</target>
+        <target>鎖定控制項(&amp;L)</target>
       </segment>
     </unit>
     <unit id="u-eb69bce8cc7c" name="XML.MainMenu.FormatMenu.OrderMenu" lx:written="79cbacf3335c" its:tool="AI (model unknown)">
