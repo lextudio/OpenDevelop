@@ -178,19 +178,20 @@
     <value>{0} için tüm fonksiyonlar</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Seçili OpenDevelop profili yeni bir OpenDevelop sürümü ile oluşturulmuş ve açılamıyor.</value>
+    <value>Seçili OpenDevelop profil oluşturma oturumu, daha yeni bir OpenDevelop sürümü ile oluşturulmuş ve bu nedenle açılamıyor.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
     <value>OpenDevelop Profil Oturumu</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Çalıştırılabilir dosya bulunamadığı için proje başlatılamadı, lütfen projenin kendisinin ve tüm bağlantılarının doğruluğundan emin olunuz!</value>
+    <value>Çalıştırılabilir dosya bulunamadığı için proje başlatılamadı, lütfen projenin kendisinin ve tüm bağlantılarının doğruluğundan emin olunuz!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>Başlatılabilir proje bulunamadı. Durduruluyor...</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectWantToProfileStartupProject" xml:space="preserve">
-    <value>Bu proje başlatılamıyor.Yerine Çözüm Başlangıç &amp;#8203;&amp;#8203;projesi profili istiyor musunuz?</value>
+    <value>Bu proje başlatılamıyor. Bunun yerine çözümün başlangıç projesinin profilini oluşturmak istiyor musunuz?</value>
   </data>
   <data name="AddIns.Profiler.Messages.PreparingForAnalysis" xml:space="preserve">
     <value>Analiz için hazırlanıyor...</value>
@@ -241,7 +242,9 @@
     <value>Komut satırı argümanları:</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
-    <value>İstediğiniz profildeki çalıştırılabilir yolu seçin. İsteğe bağlı olarak, çalışan bir dizin ve komut satırı argümanlarını da belirtebilirsiniz.</value>
+    <value>Profilini oluşturmak istediğiniz çalıştırılabilir dosyanın yolunu seçin.
+İsteğe bağlı olarak bir çalışma dizini ve komut satırı argümanları da belirtebilirsiniz.
+</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
     <value>Çalıştırılabilir yol:</value>
@@ -304,7 +307,7 @@
     <value>Ad</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.OverviewTabText" xml:space="preserve">
-    <value>Genel bakış</value>
+    <value>Genel Bakış</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.QueryHistoryText" xml:space="preserve">
     <value>Sorgu Geçmişi</value>
@@ -346,13 +349,14 @@
     <value>Profilci ile çalıştır</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Proje dll olarak yapılandırılmış ve yürütme komutu belirtilmemiş. Proje seçeneklerinden bir yürütme komutu belirtebilirsiniz.</value>
+    <value>Bu proje bir sınıf kitaplığı (.dll) oluşturur ve tek başına başlatılamaz.
+Çalıştırmak veya hatalarını ayıklamak için Proje Seçenekleri &gt; Hata Ayıkla bölümünde "Harici program çalıştır" eylemini seçin ya da çalıştırılabilir bir projeyi başlangıç projesi olarak ayarlayın.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Tek dosyayı derleme desteklenmiyor,lütfen bir proje oluşturun!</value>
   </data>
   <data name="CompilerResultView.DescriptionText" xml:space="preserve">
-    <value>Tanımlama</value>
+    <value>Açıklama</value>
   </data>
   <data name="CompilerResultView.FileText" xml:space="preserve">
     <value>Dosya</value>
@@ -394,25 +398,25 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Seçilen {0} proje dosyası salt okunur özellikte. Yeni dosya projeye eklenmeyecek.</value>
   </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
-    <value>Çözüm için dizin oluştur</value>
+    <value>Çözüm için &amp;dizin oluştur</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
-    <value>Çözüm Adı:</value>
+    <value>Çözüm &amp;Adı:</value>
   </data>
   <data name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" xml:space="preserve">
     <value>Yapılandırma</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>Argümanlar</value>
+    <value>&amp;Argümanlar</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
-    <value>Komut</value>
+    <value>&amp;Komut</value>
   </data>
   <data name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" xml:space="preserve">
-    <value>Argümanlar için Sor</value>
+    <value>Argümanlar için &amp;Sor</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" xml:space="preserve">
-    <value>Çözüm dizini</value>
+    <value>&amp;Çözüm dizini</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" xml:space="preserve">
     <value>Çözüm dosyası adı</value>
@@ -427,7 +431,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Geçerli metin</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" xml:space="preserve">
-    <value>Öğe dizini</value>
+    <value>&amp;Öğe dizini</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" xml:space="preserve">
     <value>Öğe Yolu</value>
@@ -442,7 +446,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Öğe dosya adı</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" xml:space="preserve">
-    <value>Proje dizini</value>
+    <value>&amp;Proje dizini</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" xml:space="preserve">
     <value>Proje dosya adı</value>
@@ -451,7 +455,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>OpenDevelop Başlangıç Dizini</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
-    <value>Hedef dizin</value>
+    <value>&amp;Hedef dizin</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" xml:space="preserve">
     <value>Hedef uzantı</value>
@@ -460,16 +464,16 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Hedef Ad</value>
   </data>
   <data name="Dialog.Options.ExternalTool.TitleLabel" xml:space="preserve">
-    <value>Başlık</value>
+    <value>&amp;Başlık</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ToolsLabel" xml:space="preserve">
-    <value>Araçlar</value>
+    <value>Ara&amp;çlar</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
-    <value>Çıktı Penceresi Kullan</value>
+    <value>Çıktı &amp;Penceresi Kullan</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
-    <value>Çalışılan dizin</value>
+    <value>Çalışma &amp;dizini</value>
   </data>
   <data name="Dialog.Options.ExternalToolsText" xml:space="preserve">
     <value>Harici Araçlar</value>
@@ -520,7 +524,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Fare, ifadenin üstüne gelince ipucunu göster</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" xml:space="preserve">
-    <value>Üyeler arasına boş satırlar ekle</value>
+    <value>Üyeler arasına &amp;boş satırlar ekle</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" xml:space="preserve">
     <value>Kod üretme seçenekleri</value>
@@ -529,31 +533,31 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Yorum üretme seçenekleri</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
-    <value>Else kapama paranteziyle aynı satırda</value>
+    <value>&amp;Else kapama paranteziyle aynı satırda</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" xml:space="preserve">
-    <value>Ek yorumlar üret</value>
+    <value>Ek &amp;yorumlar üret</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" xml:space="preserve">
-    <value>Belgeleme yorumlarını üret</value>
+    <value>Belgeleme yorumlarını ü&amp;ret</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" xml:space="preserve">
-    <value>Aynı satırda kod bloğu başlat</value>
+    <value>Aynı satırda &amp;kod bloğu başlat</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title" xml:space="preserve">
     <value>Kod Üretimi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.UseFullTypeNamesCheckBox" xml:space="preserve">
-    <value>Tam tür adlarını kullan</value>
+    <value>&amp;Tam tür adlarını kullan</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodingOptionsText" xml:space="preserve">
     <value>Kodlama</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
-    <value>Başlık</value>
+    <value>&amp;Başlık</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.LanguageLabel" xml:space="preserve">
-    <value>Dil</value>
+    <value>&amp;Dil</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.Title" xml:space="preserve">
     <value>Standart Başlıkları Düzenle</value>
@@ -562,22 +566,22 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Genel</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" xml:space="preserve">
-    <value>Kaydedildiyse kendiliğinden yüklerken değiştir</value>
+    <value>Kaydedildiyse değişiklikleri kendiliğinden &amp;yükle</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>Kayıt için geçici dosyaları kullan</value>
+    <value>Kayıt için &amp;geçici dosyaları kullan</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" xml:space="preserve">
-    <value>Varsayılan dosya kodlama:</value>
+    <value>Varsayılan dosya &amp;kodlama:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" xml:space="preserve">
-    <value>Dosyalardaki harici değişiklikleri algıla</value>
+    <value>Dosyalardaki harici değişiklikleri &amp;algıla</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Yükle</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Bu belge için kullanıcı-bazlı ayarları yükle</value>
+    <value>Bu belge için k&amp;ullanıcı-bazlı ayarları yükle</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Yükle/Kaydet</value>
@@ -586,7 +590,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Kaydet</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
-    <value>Dosyaları silerken geridönüşüm kutusu kullan</value>
+    <value>Dosyaları silerken geri &amp;dönüşüm kutusu kullan</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
     <value>Biçim</value>
@@ -649,13 +653,13 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Arabirim Dili</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
-    <value>Proje izleyicide dosya uzantılarını göster</value>
+    <value>Proje izleyicide dosya u&amp;zantılarını göster</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
-    <value>Durum çubuğunu göster</value>
+    <value>Duru&amp;m çubuğunu göster</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowToolBarCheckBox" xml:space="preserve">
-    <value>Araç çubuğunu göster.</value>
+    <value>&amp;Araç çubuğunu göster</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" xml:space="preserve">
     <value>Menü ve araç çubukları için mavi stili(Ofis 2003 benzeri) kullan</value>
@@ -670,13 +674,13 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Yorum Etiketleri</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.NameLabel" xml:space="preserve">
-    <value>Ad</value>
+    <value>&amp;Ad</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.PanelName" xml:space="preserve">
     <value>Görev listesi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
-    <value>Simge listesi</value>
+    <value>&amp;Simge listesi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Kod Tamamlama</value>
@@ -700,7 +704,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Henüz hiçbir uzantı sınıflandırması gösterilmedi. Listelemek için bir uzantının sınıflandırdığı bir dosyayı açın.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
-    <value>Kod tamamlamayı etkinleştir</value>
+    <value>Kod &amp;tamamlamayı etkinleştir</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
     <value>Yazıtipi</value>
@@ -721,7 +725,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Konsol Uygulaması</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>Sınıf Kütüphanesi</value>
+    <value>Sınıf Kitaplığı</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>.Net Modül</value>
@@ -745,16 +749,16 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Uygulama</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>Uygulama simgesi:</value>
+    <value>Uygulama &amp;simgesi:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
-    <value>Derleme adı:</value>
+    <value>&amp;Derleme adı:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" xml:space="preserve">
     <value>{0} geçerli bir simge dosyası değil.</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest" xml:space="preserve">
-    <value>Uygulama bildirimi</value>
+    <value>Uygulama &amp;bildirimi:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest.DoNotEmbedManifest" xml:space="preserve">
     <value>Bildirim uygulanamıyor</value>
@@ -769,10 +773,10 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Çıktı adı:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.OutputType" xml:space="preserve">
-    <value>Çıktı türü:</value>
+    <value>Çıktı &amp;türü:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>Proje dosyası:</value>
+    <value>&amp;Proje dosyası:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
     <value>Proje klasörü:</value>
@@ -781,13 +785,13 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Proje Bilgisi</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" xml:space="preserve">
-    <value>Root ad alanı:</value>
+    <value>&amp;Kök ad alanı:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" xml:space="preserve">
-    <value>Başlangıç öğesi:</value>
+    <value>B&amp;aşlangıç öğesi:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" xml:space="preserve">
-    <value>Win32 Kaynak Dosyası:</value>
+    <value>&amp;Win32 Kaynak Dosyası:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
     <value>Gelişmiş</value>
@@ -796,10 +800,10 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Otomatik</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" xml:space="preserve">
-    <value>Temel Ara Çıktı Dizini:</value>
+    <value>Temel Ara Çıktı Yolu:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DebugInfo" xml:space="preserve">
-    <value>Hata Ayıklama Bilgisi:</value>
+    <value>Hata Ayıklama &amp;Bilgisi:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DLLBaseAddress" xml:space="preserve">
     <value>DLL Temel Adresi:</value>
@@ -808,10 +812,10 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Hatalar ve Uyarılar</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.FileAlignment" xml:space="preserve">
-    <value>Dosya Hizalaması:</value>
+    <value>Dosya &amp;Hizalaması:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
-    <value>Serileştirilmiş derleme üret:</value>
+    <value>&amp;Serileştirilmiş derleme üret:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.IntermediateOutputPath" xml:space="preserve">
     <value>Ara Çıktı Yolu:</value>
@@ -826,16 +830,16 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Çıktı</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Çıktı Yolu:</value>
+    <value>Çıktı &amp;Yolu:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
-    <value>COM Çalışabilirliği İçin Kaydet</value>
+    <value>&amp;COM Çalışabilirliği İçin Kaydet</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Uyarıları Yoksay:</value>
+    <value>&amp;Uyarıları Yoksay:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>Hedef İşlemci:</value>
+    <value>Hede&amp;f İşlemci:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Herhangi bir işlemci</value>
@@ -859,19 +863,19 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Hedef Çalışma Çerçevesi:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
-    <value>Hepsi</value>
+    <value>&amp;Tümü</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>Hiçbiri</value>
+    <value>H&amp;içbiri</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
-    <value>Duruma Özel Uyarılar:</value>
+    <value>Duruma &amp;Özel Uyarılar:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
-    <value>Uyarı Seviyesi:</value>
+    <value>Uyarı Se&amp;viyesi:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.XmlDocumentationFile" xml:space="preserve">
-    <value>XML belgeleme</value>
+    <value>&amp;XML belgeleme:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>Derleme Olayları</value>
@@ -916,31 +920,31 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Değerler projenin kaynak kodundadır (GenerateAssemblyInfo true değil). Bu sayfa hiçbir şeyi değiştirmez.</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
-    <value>Derleme-sonrası komut satırı olayı:</value>
+    <value>Derleme-&amp;sonrası komut satırı olayı:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Derleme-öncesi komut satırı olayı:</value>
+    <value>Derleme-&amp;öncesi komut satırı olayı:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
-    <value>Derleme-sonrası olayını çalıştır:</value>
+    <value>Derleme-sonrası olayını ça&amp;lıştır:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Derleme</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
-    <value>Güvensiz koda izin ver</value>
+    <value>&amp;Güvensiz koda izin ver</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
-    <value>Aritmetik taşmayı/yetersizliği kontrol et</value>
+    <value>A&amp;ritmetik taşmayı/yetersizliği kontrol et</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
-    <value>Koşullu Derleme Sembolleri:</value>
+    <value>&amp;Koşullu Derleme Sembolleri:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Genel</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
-    <value>mscorlib.dll referansını reddet</value>
+    <value>&amp;mscorlib.dll referansını reddet</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
     <value>Kuyruk çağrıları oluştur</value>
@@ -955,10 +959,10 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Diğer bayraklar:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
-    <value>Kodu eniyile</value>
+    <value>Kodu &amp;eniyile</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>Yapılandırma</value>
+    <value>Yapıla&amp;ndırma</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Özel yapılandırma</value>
@@ -973,7 +977,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Derledikten sonra çalıştır.</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Komut Satırı argümanları:</value>
+    <value>Komut satırı a&amp;rgümanları:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Yerel kodda da hata ayıkla (C++, Windows x64)</value>
@@ -985,19 +989,19 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Eyleme Başla</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartBrowser" xml:space="preserve">
-    <value>URL yi görüntüle:</value>
+    <value>Tarayıcıyı şu &amp;URL'de başlat:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartOptions" xml:space="preserve">
     <value>Başlama Seçenekleri</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProgram" xml:space="preserve">
-    <value>Harici program çalıştır:</value>
+    <value>&amp;Harici program çalıştır:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProject" xml:space="preserve">
-    <value>Başlangıç projesi</value>
+    <value>&amp;Projeyi başlat</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>Çalışılan dizin:</value>
+    <value>Çalışma &amp;dizini:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Tam hata ayıklama bilgisi</value>
@@ -1012,16 +1016,16 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Bu proje türü için yüklenmiş proje seçenekleri panelleri yok.</value>
   </data>
   <data name="Dialog.ProjectOptions.Platform" xml:space="preserve">
-    <value>Ortam</value>
+    <value>Platform</value>
   </data>
   <data name="Dialog.ProjectOptions.PlatformSpecific" xml:space="preserve">
-    <value>Ortama özel</value>
+    <value>Platforma özel</value>
   </data>
   <data name="Dialog.ProjectOptions.PleaseEnterValidNumber" xml:space="preserve">
     <value>Lütfen geçerli bir sayı giriniz.</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Dahil edilenler</value>
+    <value>İçeri Aktarmalar</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>Referans Yolları</value>
@@ -1039,7 +1043,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Klasör Seç</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>Şifre Değiştir...</value>
+    <value>&amp;Parola Değiştir...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
     <value>Güçlü bir ad anahtar dosyası seç:</value>
@@ -1051,13 +1055,13 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Tek Tıklamada imzalama şu anda desteklenmiyor.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.KeyName" xml:space="preserve">
-    <value>Anahtar dosya adı:</value>
+    <value>Anahtar dosya &amp;adı:</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.Title" xml:space="preserve">
     <value>Güçlü İsim Anahtarı Oluştur</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Sadece Gecikme İmzası</value>
+    <value>Sadece &amp;Gecikme İmzası</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>Gecikme imzalaması yapıldığında, proje çalışmaz yada üzerinde hata ayıklama yapılamaz.</value>
@@ -1066,7 +1070,7 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Anahtar dosyayı oluştururken bir hata oluştu.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SignAssembly" xml:space="preserve">
-    <value>Derlemeyi imzala</value>
+    <value>De&amp;rlemeyi imzala</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SNnotFound" xml:space="preserve">
     <value>sn.exe bulunamadı. .NET Framework SDK' nın bilgisayarınıza yüklü olduğundan emin olun.</value>
@@ -1075,13 +1079,13 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
     <value>Güçlü ad imzalama</value>
   </data>
   <data name="Dialog.ProjectOptions.StorageLocationHelp" xml:space="preserve">
-    <value>Bütün yapılandırma ayarlarının önündeki küçük tuşla, ayarın nerede saklanacağını seçebilirsiniz.
-Özel yapılandırma, farklı yapılandırma seçenekleri(Hata Ayıklama/Yayınlama) için farklı değerlerle ayarlayabilmedir.
-Ortama özel, her bir ortam için farklı değer alabilen ayar demektir.
-Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içinde saklayabilirsiniz; böylelikle bütün geliştiriciler kaynak kontrol sistemlerinde herhangi bir çakışmaya neden olmaksızın farklı değerler kullanabilir.</value>
+    <value>Bütün yapılandırma ayarlarının önündeki küçük düğmeyle, ayarın nerede saklanacağını seçebilirsiniz.
+Yapılandırmaya özel, ayarın her yapılandırmada (Hata Ayıklama/Yayınlama) farklı bir değeri olabileceği anlamına gelir.
+Platforma özel, ayarın her platformda farklı bir değeri olabileceği anlamına gelir.
+Ayrıca bir ayarı proje dosyası yerine .user dosyasında saklayabilirsiniz; böylelikle bütün geliştiriciler kaynak kontrol sistemlerinde herhangi bir çakışmaya neden olmaksızın farklı değerler kullanabilir.</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
-    <value>.user-file'de sakla</value>
+    <value>.user dosyasında sakla</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" xml:space="preserve">
     <value>Sınıfa Arayüz Ekle</value>
@@ -1111,7 +1115,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Dosya, açmak için çok büyük.</value>
   </data>
   <data name="Global.AddButtonText" xml:space="preserve">
-    <value>Ekle</value>
+    <value>&amp;Ekle</value>
   </data>
   <data name="Global.Advanced" xml:space="preserve">
     <value>Gelişmiş</value>
@@ -1120,7 +1124,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>&lt; Geri</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>Gözat...</value>
+    <value>&amp;Gözat...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
     <value>Gözat</value>
@@ -1129,13 +1133,13 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>İptal</value>
   </data>
   <data name="Global.ChangeButtonText" xml:space="preserve">
-    <value>Değiştir</value>
+    <value>De&amp;ğiştir</value>
   </data>
   <data name="Global.ChooseLocationButtonText" xml:space="preserve">
     <value>Konum seç</value>
   </data>
   <data name="Global.CloseButtonText" xml:space="preserve">
-    <value>Kapat</value>
+    <value>&amp;Kapat</value>
   </data>
   <data name="Global.CreateButtonText" xml:space="preserve">
     <value>Oluştur</value>
@@ -1144,10 +1148,10 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Sil</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
-    <value>Sil</value>
+    <value>&amp;Sil</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
-    <value>Düzenle</value>
+    <value>&amp;Düzenle</value>
   </data>
   <data name="Global.ErrorText" xml:space="preserve">
     <value>Hata</value>
@@ -1162,7 +1166,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Klasör</value>
   </data>
   <data name="Global.HelpButtonText" xml:space="preserve">
-    <value>Yardım</value>
+    <value>&amp;Yardım</value>
   </data>
   <data name="Global.ID" xml:space="preserve">
     <value>ID</value>
@@ -1171,13 +1175,13 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Yoksay</value>
   </data>
   <data name="Global.MoveDown" xml:space="preserve">
-    <value>Aşağıya Taşı</value>
+    <value>A&amp;şağıya Taşı</value>
   </data>
   <data name="Global.MoveUp" xml:space="preserve">
-    <value>Yukarıya Taşı</value>
+    <value>Y&amp;ukarıya Taşı</value>
   </data>
   <data name="Global.NA" xml:space="preserve">
-    <value>N/A</value>
+    <value>Yok</value>
   </data>
   <data name="Global.Name" xml:space="preserve">
     <value>Ad</value>
@@ -1201,25 +1205,25 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Yenile</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
-    <value>Kaldır</value>
+    <value>Ka&amp;ldır</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
-    <value>Yeniden Adlandır</value>
+    <value>Yeniden &amp;Adlandır</value>
   </data>
   <data name="Global.Reset" xml:space="preserve">
-    <value>Yeniden başlat</value>
+    <value>Sıfırla</value>
   </data>
   <data name="Global.RetryButtonText" xml:space="preserve">
     <value>Yeniden Dene</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>Hepsini Seç</value>
+    <value>&amp;Tümünü Seç</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>Satır</value>
   </data>
   <data name="Global.UpdateButtonText" xml:space="preserve">
-    <value>Güncelle</value>
+    <value>Gün&amp;celle</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
     <value>Uyarı</value>
@@ -1255,7 +1259,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Kod Kısmen Kapalı</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.Column" xml:space="preserve">
-    <value>Kolon</value>
+    <value>Sütun</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.Content" xml:space="preserve">
     <value>İçerik</value>
@@ -1276,13 +1280,13 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Kod Kapsama Renkleri</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>Öğeleri Göster:</value>
+    <value>Öğeleri &amp;Göster:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Öğe arkaplanı:</value>
+    <value>Öğe &amp;arkaplanı:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Öğe önplanı:</value>
+    <value>Öğe ö&amp;nplanı:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1306,7 +1310,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Ziyaret Sayısı</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.DescriptionLabel" xml:space="preserve">
-    <value>Tanımlama</value>
+    <value>Açıklama</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ExceptionGotDescription" xml:space="preserve">
     <value>İstisna yap</value>
@@ -1330,7 +1334,7 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>Hata ayıklama bilgisi üret</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker.Library" xml:space="preserve">
-    <value>Kütüphane dosyaları konumları</value>
+    <value>Kitaplık dosyalarının konumları</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker.ManagedResourceFile" xml:space="preserve">
     <value>Gömülü .NET kaynak dosyası</value>
@@ -1378,10 +1382,10 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
     <value>VB.NET Kaynak Dosyası</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" xml:space="preserve">
-    <value>XML Dokümanı</value>
+    <value>XML Belgesi</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>Tanıma Git</value>
+    <value>&amp;Tanıma Git</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
     <value>${Path} yolundaki ${FileNameWithoutPath} dosyası yüklenemiyor.
@@ -1389,7 +1393,9 @@ Dosya varlığını ve izinlerini kontrol edin.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
     <value>${Path} yolundaki ${FileNameWithoutPath} dosyası kaydedilemiyor.
-Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazmaya izniniz olduğundan emin olun.(belki yazma-koruma problemi olabilir?)</value>
+Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma
+dosya yazmaya izniniz olduğundan emin olun. (belki yazma-koruma problemi olabilir?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Hata ayıklama düzeni</value>
@@ -1575,10 +1581,10 @@ Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazm
     <value>Bu çözüm dışarıdan değiştirildi.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeCompilerVersionLabel" xml:space="preserve">
-    <value>Seçilen projeleri dönüştür:</value>
+    <value>Seçilen &amp;projeleri dönüştür:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
-    <value>Seçilen çalışma çerçevesini değiştir:</value>
+    <value>&amp;Hedef çalışma çerçevesini değiştir:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeVersionGroupBoxHeader" xml:space="preserve">
     <value>Seçilen projenin sürümünü değiştir</value>
@@ -1587,7 +1593,7 @@ Başka bir dosya adı seçin veya dizinin var olduğundan ve o konuma dosya yazm
     <value>Derleyici Sürümü</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ConvertButton" xml:space="preserve">
-    <value>Dönüştür</value>
+    <value>&amp;Dönüştür</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.DoNotChange" xml:space="preserve">
     <value>&lt;değiştirmeyin&gt;</value>
@@ -1681,19 +1687,19 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Tümü etkin/etkisiz</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>Sonraki sık kullanılana git</value>
+    <value>Sonraki yer imine gider</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>Önceki sık kullanılana git</value>
+    <value>Önceki yer imine gider</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LineText" xml:space="preserve">
-    <value>{0} @line {1}</value>
+    <value>{0} @satır {1}</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LocationText" xml:space="preserve">
     <value>Konum</value>
   </data>
   <data name="MainWindow.Windows.BookmarksLabel" xml:space="preserve">
-    <value>Sık Kullanılanlar</value>
+    <value>Yer İmleri</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.OpenAssemblyFromGAC" xml:space="preserve">
     <value>GAC'dan derleme aç...</value>
@@ -1777,7 +1783,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>&lt;Geçmişi Temizle&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>Hepsini göster</value>
+    <value>Tümünü daralt</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
     <value>Tümünü genişlet</value>
@@ -1819,7 +1825,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Son aramaları göster</value>
   </data>
   <data name="MainWindow.Windows.SearchResultsLabel" xml:space="preserve">
-    <value>Sonuçlarda Ara</value>
+    <value>Arama Sonuçları</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Görev Listesi</value>
@@ -1849,16 +1855,16 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Bilinmeyen bir hata oluştu.</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
-    <value>Kapat</value>
+    <value>&amp;Kapat</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>Bu hariç hepsini kapat</value>
+    <value>Bu &amp;hariç hepsini kapat</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
-    <value>Kaydet</value>
+    <value>Kay&amp;det</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Farklı Kaydet...</value>
+    <value>&amp;Farklı Kaydet...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Dosya yolunu/adını kopyala</value>
@@ -1900,31 +1906,31 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Ekle</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>Derle</value>
+    <value>De&amp;rle</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
-    <value>Temizle</value>
+    <value>&amp;Temizle</value>
   </data>
   <data name="ProjectComponent.ContextMenu.CollapseAll" xml:space="preserve">
     <value>Tümünü daralt</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Open" xml:space="preserve">
-    <value>Aç</value>
+    <value>&amp;Aç</value>
   </data>
   <data name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" xml:space="preserve">
     <value>Çıktı Klasörü Aç</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
-    <value>Yeniden derle</value>
+    <value>Y&amp;eniden derle</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
-    <value>Projeyi Çalıştır</value>
+    <value>Projeyi &amp;Çalıştır</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" xml:space="preserve">
-    <value>Projeyi Hata Ayıklamadan Çalıştır</value>
+    <value>Projeyi Hata Ayıklayıcı Olmadan Çalıştır</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
-    <value>Başlangıç Projesi olarak Ata</value>
+    <value>&amp;Başlangıç Projesi olarak Ata</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateBitmap" xml:space="preserve">
     <value>Resmi güncelle...</value>
@@ -1957,13 +1963,13 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>İçerik</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddBooleanEntry" xml:space="preserve">
-    <value>Boolean giriş &amp; ekle</value>
+    <value>&amp;Boolean girişi ekle</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddFiles" xml:space="preserve">
-    <value>Dosyaları ekle...</value>
+    <value>&amp;Dosyaları ekle...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
-    <value>String girişi ekle</value>
+    <value>&amp;String girişi ekle</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" xml:space="preserve">
     <value>Kaynak adı kopyala</value>
@@ -1975,7 +1981,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Kaynak yorumunuz için yeni metin giriniz:</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.Rename" xml:space="preserve">
-    <value>Yeniden adlandır</value>
+    <value>Yeniden &amp;Adlandır</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ShowAsHexDump" xml:space="preserve">
     <value>Onaltılı Yığın Olarak Göster</value>
@@ -2017,7 +2023,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Çözümler (*.sln)</value>
   </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
-    <value>Kodu Göster</value>
+    <value>&amp;Kodu Göster</value>
   </data>
   <data name="SharpDevelop.Refactoring.DeclaringType" xml:space="preserve">
     <value>Tanımlama türü</value>
@@ -2029,7 +2035,7 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>Referansları bul</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferencesCommand" xml:space="preserve">
-    <value>Referansları bul</value>
+    <value>&amp;Referansları bul</value>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidName" xml:space="preserve">
     <value>İsimler sadece harf,rakam yada alt tire içerebilir.</value>
@@ -2038,10 +2044,10 @@ Eğer yükseltmek isterseniz, yeni bir dil veya yeni çalışmaçerçevesi özel
     <value>${Name} parçaları</value>
   </data>
   <data name="SharpDevelop.Refactoring.Rename" xml:space="preserve">
-    <value>Yeniden adlandır</value>
+    <value>Yeniden Adlandır</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
-    <value>Yeniden adlandır</value>
+    <value>Yeniden &amp;Adlandır</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
     <value>Üyenin yeni adını girin</value>
@@ -2093,7 +2099,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Temel rapor ayarları</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Dosya Adı</value>
+    <value>Dosya Adı :</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Rapor Modeli</value>
@@ -2105,13 +2111,13 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Verileri Bas</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Rapor Adı</value>
+    <value>Rapor Adı :</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Rapor Türü</value>
+    <value>Rapor Türü :</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>Sayfa düzeni</value>
+    <value>Sayfa düzeni </value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Veri Modeli Bas</value>
@@ -2291,7 +2297,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Web Form: arka kod ile .aspx sayfası</value>
   </data>
   <data name="Templates.File.WebForm.Name" xml:space="preserve">
-    <value>ASP.NET Web Form</value>
+    <value>ASP.NET Web Formu</value>
   </data>
   <data name="Templates.File.WebHandler.Description" xml:space="preserve">
     <value>Arka kod ile ASP.NET Web İşleyici Oluştur.</value>
@@ -2318,7 +2324,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Kullanıcı Kontrolü</value>
   </data>
   <data name="Templates.File.WinFXFlowDocument.Name" xml:space="preserve">
-    <value>WPF Akış Dökümanı</value>
+    <value>WPF Akış Belgesi</value>
   </data>
   <data name="Templates.File.WinFXPage.Name" xml:space="preserve">
     <value>WPF Sayfası</value>
@@ -2405,7 +2411,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Windows uygulamalarında kullanılan kullanıcı kontrollerini oluşturan bir proje.</value>
   </data>
   <data name="Templates.Project.UserControlLibrary.Name" xml:space="preserve">
-    <value>Windows Kullanıcı Kontrolleri Kütüphanesi</value>
+    <value>Windows Kullanıcı Kontrolleri Kitaplığı</value>
   </data>
   <data name="Templates.Project.WebPage.Description" xml:space="preserve">
     <value>ASP.net web uygulaması</value>
@@ -2447,34 +2453,34 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Rapor Sihirbazını kullanarak yeni rapor oluştur</value>
   </data>
   <data name="XML.MainMenu.Analysis" xml:space="preserve">
-    <value>Analiz</value>
+    <value>A&amp;naliz</value>
   </data>
   <data name="XML.MainMenu.BuildMenu" xml:space="preserve">
-    <value>Derle</value>
+    <value>De&amp;rle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.AbortBuild" xml:space="preserve">
     <value>Derlemeyi İptal Et</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildProject" xml:space="preserve">
-    <value>${CurrentProjectName} Derle</value>
+    <value>${CurrentProjectName} &amp;Derle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildSolution" xml:space="preserve">
-    <value>Çözümü Derle</value>
+    <value>&amp;Çözümü Derle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanProject" xml:space="preserve">
-    <value>${CurrentProjectName} Temizle</value>
+    <value>${CurrentProjectName} &amp;Temizle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanSolution" xml:space="preserve">
-    <value>Çözümü Temizle</value>
+    <value>Çözümü Te&amp;mizle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.EditConfigurationsPlatforms" xml:space="preserve">
     <value>Yapılandırmalar/platformlar düzenle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>${CurrentProjectName} Yeniden derle</value>
+    <value>${CurrentProjectName} &amp;Yeniden derle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
-    <value>Çözümü Yeniden Derle</value>
+    <value>Çözümü Yeniden D&amp;erle</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetConfiguration" xml:space="preserve">
     <value>Yapılandırmayı ayarla</value>
@@ -2483,19 +2489,19 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Platform belirle</value>
   </data>
   <data name="XML.MainMenu.DebugMenu" xml:space="preserve">
-    <value>Hata Ayıkla</value>
+    <value>&amp;Hata Ayıkla</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Attach" xml:space="preserve">
     <value>İşleme Ekle...</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>Duraksat</value>
+    <value>Dura&amp;ksat</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Hata ayıklama işlemini duraksat</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue" xml:space="preserve">
-    <value>Hata ayıklamaya devam et</value>
+    <value>Hata ayıklamaya &amp;devam et</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue.Description" xml:space="preserve">
     <value>İşlemin yürütülmesine devam edilir.</value>
@@ -2510,10 +2516,10 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Önceki derlemeyi çalıştır</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug" xml:space="preserve">
-    <value>Hata ayıklamadan çalıştır</value>
+    <value>Hata ayıklayıcı &amp;olmadan çalıştır</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
-    <value>Programı normal olarak çalıştırır.</value>
+    <value>Programı hata ayıklayıcı olmadan çalıştırır.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>İçeri gir</value>
@@ -2528,7 +2534,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Dışarı çık</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>Üstünden Atla</value>
+    <value>&amp;Üstünden Atla</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
     <value>Üstünden Atla</value>
@@ -2543,34 +2549,34 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Kesme noktası İşareti</value>
   </data>
   <data name="XML.MainMenu.EditMenu" xml:space="preserve">
-    <value>Düzen</value>
+    <value>Düz&amp;en</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy" xml:space="preserve">
-    <value>Kopyala</value>
+    <value>&amp;Kopyala</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy.Description" xml:space="preserve">
     <value>Seçimi panoya kopyala</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut" xml:space="preserve">
-    <value>Kes</value>
+    <value>Ke&amp;s</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut.Description" xml:space="preserve">
     <value>Seçimi panoya taşı</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>Sil</value>
+    <value>Si&amp;l</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
     <value>Sil</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
-    <value>Biçimlendir</value>
+    <value>&amp;Biçimlendir</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
-    <value>Yerleştir</value>
+    <value>Yerleşti&amp;r</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste" xml:space="preserve">
-    <value>Yapıştır</value>
+    <value>&amp;Yapıştır</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste.AsComment" xml:space="preserve">
     <value>Yorum olarak kopyala</value>
@@ -2582,25 +2588,25 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Panodan metni yapıştır</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Redo" xml:space="preserve">
-    <value>Yinele</value>
+    <value>Yi&amp;nele</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Redo.Description" xml:space="preserve">
     <value>Son geri alma işlemini yinele</value>
   </data>
   <data name="XML.MainMenu.EditMenu.SelectAll" xml:space="preserve">
-    <value>Tümünü Seç</value>
+    <value>&amp;Tümünü Seç</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo" xml:space="preserve">
-    <value>Geri al</value>
+    <value>&amp;Geri al</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo.Description" xml:space="preserve">
     <value>Son işlemi geri al</value>
   </data>
   <data name="XML.MainMenu.EditMenu.WordCount" xml:space="preserve">
-    <value>Sözcük Sayısı…</value>
+    <value>Sö&amp;zcük Sayısı…</value>
   </data>
   <data name="XML.MainMenu.FileMenu" xml:space="preserve">
-    <value>Dosya</value>
+    <value>&amp;Dosya</value>
   </data>
   <data name="XML.MainMenu.FileMenu.ClearRecentFiles" xml:space="preserve">
     <value>Son dosyaların listesini sil</value>
@@ -2609,94 +2615,94 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Son projeler listesini sil</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close" xml:space="preserve">
-    <value>Kapat</value>
+    <value>&amp;Kapat</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.File" xml:space="preserve">
-    <value>Dosya</value>
+    <value>&amp;Dosya</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.Project" xml:space="preserve">
-    <value>Çözüm</value>
+    <value>&amp;Çözüm</value>
   </data>
   <data name="XML.MainMenu.FileMenu.CloseAll" xml:space="preserve">
-    <value>Tüm Belgeleri Kapat</value>
+    <value>Tüm &amp;Belgeleri Kapat</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>Çık</value>
+    <value>&amp;Çık</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
-    <value>Yeni</value>
+    <value>&amp;Yeni</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File" xml:space="preserve">
-    <value>Dosya...</value>
+    <value>&amp;Dosya...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File.Description" xml:space="preserve">
     <value>Yeni dosya aç</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.Project" xml:space="preserve">
-    <value>Proje...</value>
+    <value>&amp;Proje...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.Solution" xml:space="preserve">
-    <value>Çözüm...</value>
+    <value>&amp;Çözüm...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open" xml:space="preserve">
-    <value>Aç</value>
+    <value>&amp;Aç</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.File" xml:space="preserve">
-    <value>Dosya</value>
+    <value>&amp;Dosya...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.File.Description" xml:space="preserve">
     <value>Disk'ten aç</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project" xml:space="preserve">
-    <value>Proje/Çözüm...</value>
+    <value>&amp;Proje/Çözüm...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project.Description" xml:space="preserve">
     <value>Proje/Çözüm Aç</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Print" xml:space="preserve">
-    <value>Yazdır</value>
+    <value>Ya&amp;zdır</value>
   </data>
   <data name="XML.MainMenu.FileMenu.PrintPreview" xml:space="preserve">
-    <value>Baskı Önizleme</value>
+    <value>Baskı &amp;Önizleme</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentFiles" xml:space="preserve">
-    <value>En Son Dosyalar</value>
+    <value>&amp;En Son Dosyalar</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentProjects" xml:space="preserve">
-    <value>En Son Projeler</value>
+    <value>En Son &amp;Projeler</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Dosyayı tekrar yükle</value>
+    <value>Do&amp;syayı tekrar yükle</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
-    <value>Kaydet</value>
+    <value>Kay&amp;det</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save.Description" xml:space="preserve">
     <value>Son değişikliği kaydet</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll" xml:space="preserve">
-    <value>Tümünü Kaydet</value>
+    <value>&amp;Tümünü Kaydet</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll.Description" xml:space="preserve">
     <value>Hepsindeki değişiklikleri kaydet</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
-    <value>Farklı Kaydet</value>
+    <value>&amp;Farklı Kaydet...</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
-    <value>Özellikler</value>
+    <value>Ö&amp;zellikler</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
-    <value>Yardım</value>
+    <value>&amp;Yardım</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.About" xml:space="preserve">
-    <value>Hakkında...</value>
+    <value>&amp;Hakkında...</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.ContextHelp" xml:space="preserve">
     <value>Yardım içeriği</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.Topics" xml:space="preserve">
-    <value>Yardım Konuları</value>
+    <value>&amp;Yardım Konuları</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.WebMenu" xml:space="preserve">
     <value>Web</value>
@@ -2711,7 +2717,7 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Sonrakine Git</value>
   </data>
   <data name="XML.MainMenu.ProjectMenu" xml:space="preserve">
-    <value>Proje</value>
+    <value>&amp;Proje</value>
   </data>
   <data name="XML.MainMenu.RunMenu.BuildProject.Description" xml:space="preserve">
     <value>Mevcut projeyi derler.</value>
@@ -2726,56 +2732,57 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
     <value>Hata Ayıklamayı Durdur</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run" xml:space="preserve">
-    <value>Çalıştır</value>
+    <value>&amp;Çalıştır</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run.Description" xml:space="preserve">
     <value>Derlenmiş exe'yi çalıştırır(yeniden derler)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu" xml:space="preserve">
-    <value>Ara</value>
+    <value>&amp;Ara</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
-    <value>Tüm Yer İmlerini Temizle</value>
+    <value>&amp;Tüm Yer İmlerini Temizle</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark.Description" xml:space="preserve">
     <value>Arabellekteki tüm yer imlerini temizler</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Find" xml:space="preserve">
-    <value>Bul...</value>
+    <value>&amp;Bul...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
-    <value>Git...</value>
+    <value>&amp;Git...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>Eşleşen Paranteze Git</value>
+    <value>&amp;Eşleşen Paranteze Git</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
-    <value>Sonraki Yer İmi</value>
+    <value>S&amp;onraki Yer İmi</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
     <value>Sonraki yer imine gider</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
-    <value>Önceki Yer İmi</value>
+    <value>Ö&amp;nceki Yer İmi</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
     <value>Önceki yer imine gider</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
-    <value>Yer imlerini ters çevir</value>
+    <value>&amp;Yer imlerini ters çevir</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" xml:space="preserve">
     <value>Satıra yer imi koyar/kaldırır</value>
   </data>
   <data name="XML.MainMenu.ToolMenu" xml:space="preserve">
-    <value>Araçlar</value>
+    <value>Ara&amp;çlar</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.EnterArguments" xml:space="preserve">
     <value>Araç argümanlarını giriniz:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>Harici program çalıştırma başarısız.
-Başlatma hatası:</value>
+Başlatma hatası:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Çıkış Kodu:</value>
@@ -2784,34 +2791,34 @@ Başlatma hatası:</value>
     <value>Renk Ekle...</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsGUID" xml:space="preserve">
-    <value>Yeni GUID ekle</value>
+    <value>Yeni &amp;GUID ekle</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.Options" xml:space="preserve">
-    <value>Seçenekler...</value>
+    <value>&amp;Seçenekler...</value>
   </data>
   <data name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" xml:space="preserve">
     <value>Düzenli İfadeler Araçseti</value>
   </data>
   <data name="XML.MainMenu.ViewMenu" xml:space="preserve">
-    <value>Görünüm</value>
+    <value>&amp;Görünüm</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>Hata Ayıklama</value>
+    <value>&amp;Hata Ayıklama</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
-    <value>Tam ekran</value>
+    <value>&amp;Tam ekran</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.ToolsMenu" xml:space="preserve">
-    <value>Araçlar</value>
+    <value>&amp;Araçlar</value>
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
-    <value>Pencere</value>
+    <value>Pen&amp;cere</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.NxtWindow" xml:space="preserve">
-    <value>Sonraki Pencere</value>
+    <value>S&amp;onraki Pencere</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.PrvWindow" xml:space="preserve">
-    <value>Önceki Pencere</value>
+    <value>Ö&amp;nceki Pencere</value>
   </data>
   <data name="XML.StandardHeader.CreatedBySharpDevelop" xml:space="preserve">
     <value>SharpDevelop tarafından düzenlendi.</value>
@@ -3169,7 +3176,7 @@ Başlatma hatası:</value>
     <value>Yeni Çözüm Klasörü</value>
   </data>
   <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
-    <value>Yeni klasör</value>
+    <value>Yeni Klasör</value>
   </data>
   <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
     <value>Çözüm klasörü oluşturulamadı.</value>
@@ -3211,7 +3218,7 @@ Başlatma hatası:</value>
     <value>Sil</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>OpenDevelop'ta sildiğiniz dosyalar nereye gitsin? Yanıt saklanır. Daha sonra yükleme ve kaydetme seçeneklerinden değiştirebilirsiniz.</value>
+    <value>OpenDevelop'ta sildiğiniz dosyalar nereye gitsin? Yanıt saklanır. Daha sonra Araçlar &gt; Seçenekler &gt; Genel &gt; Yükle/Kaydet altında değiştirebilirsiniz.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Geri Dönüşüm Kutusuna Taşı</value>
@@ -3226,7 +3233,7 @@ Başlatma hatası:</value>
     <value>'${FileName}' adında bir dosya zaten var, üzerine yazmak ister misiniz?</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title" xml:space="preserve">
-    <value>Üzerine yaz</value>
+    <value>Var olan dosyayı değiştir</value>
   </data>
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>'{0}' öğesini ve ona bağımlı dosyaları silmek istediğinizden emin misiniz?</value>
@@ -3790,7 +3797,7 @@ Başlatma hatası:</value>
     <value>Projeler yükleniyor…</value>
   </data>
   <data name="ExceptionBox.Title" xml:space="preserve">
-    <value>Özel durum işlenmedi</value>
+    <value>Yakalanmayan istisna</value>
   </data>
   <data name="ExceptionBox.Copy" xml:space="preserve">
     <value>Panoya Kopyala</value>
@@ -3985,7 +3992,7 @@ Başlatma hatası:</value>
     <value>Hata Listesi</value>
   </data>
   <data name="Pad.Outline.Title" xml:space="preserve">
-    <value>Ana Hat</value>
+    <value>Taslak</value>
   </data>
   <data name="Pad.Output.Title" xml:space="preserve">
     <value>Çıktı</value>
@@ -4057,7 +4064,7 @@ Başlatma hatası:</value>
     <value>Arama Sonuçları</value>
   </data>
   <data name="Pad.Bookmarks.Title" xml:space="preserve">
-    <value>Yer İşaretleri</value>
+    <value>Yer İmleri</value>
   </data>
   <data name="Pad.DefinitionView.Title" xml:space="preserve">
     <value>Tanım Görünümü</value>
@@ -4078,7 +4085,7 @@ Başlatma hatası:</value>
     <value>Oluşturma yolunu önizlemek için bir proje adı ve konumu belirtin.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Oluşturulacak yer:</value>
+    <value>Oluşturulacak yer: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Geçerli bir proje konumu girin.</value>
@@ -4087,7 +4094,7 @@ Başlatma hatası:</value>
     <value>Açıklamasını görmek için bir şablon seçin.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Kısa ad:</value>
+    <value>Kısa ad: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Geçerli bir öğe adı girin. Dosya adı noktalama işaretleri içeremez.</value>
@@ -4096,7 +4103,7 @@ Başlatma hatası:</value>
     <value>Denetleniyor...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Denetim başarısız:</value>
+    <value>Denetim başarısız: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>En son sürüme sahipsiniz.</value>
@@ -4867,7 +4874,7 @@ Başlatma hatası:</value>
     <value>Durum</value>
   </data>
   <data name="AddIns.Profiler.Report.Exception" xml:space="preserve">
-    <value>Özel Durum</value>
+    <value>İstisna</value>
   </data>
   <data name="AddIns.Profiler.Report.Stack" xml:space="preserve">
     <value>Yığın (en üstteki çerçeve önce)</value>
@@ -5527,7 +5534,7 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
     <value>(Başlatma profili yok)</value>
   </data>
   <data name="ProjectBrowser.Assemblies" xml:space="preserve">
-    <value>Derlemeler</value>
+    <value>Bütünleştirilmiş Kodlar</value>
   </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Klasör Görünümü</value>
@@ -5727,7 +5734,7 @@ MessageBox.Show("Hello!");</value>
     <value>F5 tuşuna basın ve açılan pencerede düğmenize tıklayın.</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>Bir kesme noktasında durun</value>
+    <value>Kesme noktasında durun</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>Kesme noktası koymak için MessageBox.Show satırının solundaki kenar boşluğuna tıklayın. F5 tuşuna basın ve düğmeye yeniden tıklayın: program bu satırda durur. F5 devam eder, F10 sonraki satıra geçer.</value>

@@ -40,7 +40,7 @@
   "Translator.GlossaryLines": "{0} dosyasında terim değil, satır {1}",
   "Translator.Replace": "Değiştir",
   "Translator.Replace.Find": "Aranan:",
-  "Translator.Replace.With": "Yeni değer:",
+  "Translator.Replace.With": "Şununla değiştir:",
   "Translator.Replace.MatchCase": "Büyük/küçük harf eşleştir",
   "Translator.Replace.Preview": "Önizleme",
   "Translator.Replace.Apply": "Seçilenleri değiştir",

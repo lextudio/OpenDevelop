@@ -112,7 +112,7 @@
   "OpenDevelop.Chat.Options.Agent": "Ajan:",
   "OpenDevelop.Chat.Options.Model": "Model:",
   "OpenDevelop.Chat.Options.Model.ToolTip": "Ajanın kendi komut satırının listelediği modeller; bir model adı da yazabilirsiniz",
-  "OpenDevelop.Chat.Options.Test": "Test",
+  "OpenDevelop.Chat.Options.Test": "Test et",
   "OpenDevelop.Chat.Options.Test.ToolTip": "Bu ayarlarla küçük bir örneği tamamla ve ne kadar sürdüğünü göster",
   "OpenDevelop.Chat.Options.Hint": "Tamamlamayı açıp kapatmak ve yazarken istenip istenmeyeceğini seçmek için Metin Düzenleyicisi > Genel'e gidin. Öneri istemek için Alt+\\, kabul etmek için Tab, kapatmak için Esc tuşuna basın.",
   "OpenDevelop.Chat.Options.Summary": "Şu an: {0} · {1}. Çok mu yavaş, yoksa kotanızın çok fazlasını mı kullanıyor? Bu onay kutusunun işaretini kaldırıp aşağıdan daha hızlı bir model seçin.",

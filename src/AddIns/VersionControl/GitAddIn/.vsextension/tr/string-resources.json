@@ -1,5 +1,5 @@
 {
-  "AddIns.Subversion.Commit": "İşle",
+  "AddIns.Subversion.Commit": "Commit",
   "AddIns.Subversion.Diff": "Fark",
   "AddIns.Subversion.ShowLog": "Kayıtları Göster",
   "AddIns.Git.Abort": "Durdur",
@@ -37,7 +37,7 @@
   "AddIns.Git.Committer": "Commit eden",
   "AddIns.Git.Comparison": "Karşılaştırma",
   "AddIns.Git.ConflictsLeft": "Kalan çakışmalar: {0}",
-  "AddIns.Git.Continue": "Sürdür",
+  "AddIns.Git.Continue": "Devam",
   "AddIns.Git.Copy": "Kopyala",
   "AddIns.Git.CopyHash": "Commit Hash'ini Kopyala",
   "AddIns.Git.CopyName": "Adı Kopyala",

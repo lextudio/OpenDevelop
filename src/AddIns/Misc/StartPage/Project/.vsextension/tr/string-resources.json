@@ -8,5 +8,5 @@
   "StartPage.StartPageContentName": "Başlangıç Sayfası",
   "StartPage.CopyrightLabel": "Telif Hakkı",
   "StartPage.License": "OpenDevelop, MIT Lisansı ile lisanslanmıştır.",
-  "XML.MainMenu.ViewMenu.ShowStartPage": "Başlangıç sayfasını göster"
+  "XML.MainMenu.ViewMenu.ShowStartPage": "&Başlangıç sayfasını göster"
 }

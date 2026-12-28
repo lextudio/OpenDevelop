@@ -1,10 +1,10 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Uyarıları hata gibi değerlendir",
-  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Sayısal taşma kontrollerini kaldır",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Sayısal taşma kontrollerini ka&ldır",
   "Dialog.ProjectOptions.DebugOptions": "Hata Ayıkla",
-  "Dialog.ProjectOptions.ProjectImports.AddImport": "Dahil et",
-  "Dialog.ProjectOptions.ProjectImports.Namespace": "Ad alanı:",
-  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Dahil edilenleri kaldır",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "İçeri aktarma &ekle",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Ad alanı:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "İçeri aktarmayı &kaldır",
   "Dialog.ProjectOptions.ProjectImports.Title": "Proje genelinde Dahil Edilenler",
   "Dialog.ProjectOptions.Signing": "İmzalama",
   "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic Proje Dosyaları"
