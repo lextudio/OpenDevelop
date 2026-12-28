@@ -100,7 +100,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly DocumentId documentId;
 		readonly OpenLensProviderRegistry registry;
 		// The file is in no project: only extensions' taggers and CodeLens providers are asked.
-		readonly bool extensionsOnly;
+		// Asked again before each discovery: a file that is renamed while open gets its new name, and with it a new
+		// renderer, before the project knows that name.
+		bool extensionsOnly;
 		readonly List<(int Offset, int Length)> pendingEdits = new();
 
 		// Cache of resolved items, keyed by (AnchorId, LensId) - survives across discovery passes so
@@ -217,7 +219,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// service is not asked about one. A file on disk (of an open folder, or on its own) still shows the
 			// lenses of extensions, such as those of a Dockerfile. ILSpy's decompiled "ilspy://..." documents,
 			// ILSpyParser.cs/ILSpyDisplayBinding.cs's own synthetic scheme, get no renderer at all.
-			bool inProject = SD.ProjectService.FindProjectContainingFile(FileName.Create(fileName)) != null;
+			bool inProject = IsInProject(fileName);
 			if (!inProject && !System.IO.File.Exists(fileName))
 				return null;
 			var registry = SD.GetService<OpenLensProviderRegistry>();
@@ -225,6 +227,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return null;
 			return new OpenLensRenderer(document, textView, fileName, registry, extensionsOnly: !inProject);
 		}
+
+		static bool IsInProject(string fileName) => SD.ProjectService.FindProjectContainingFile(FileName.Create(fileName)) != null;
 
 		OpenLensDocumentContext CreateContext()
 		{
@@ -313,6 +317,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		async Task DiscoverAsync(IReadOnlyList<(int Offset, int Length)> editsSinceLastDiscovery, CancellationToken cancellationToken)
 		{
 			long trustEpoch = WorkspaceTrust.CaptureEpoch();
+			extensionsOnly = !IsInProject(fileName);
 			var context = CreateContext();
 			var registeredLanguage = SD.GetService<LanguageServiceRegistry>();
 			if (!extensionsOnly && registeredLanguage != null && registeredLanguage.TryGetService(fileName, out var languageService))
