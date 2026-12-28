@@ -48,6 +48,11 @@ public sealed class ThemeControlTemplateTests
 	public void EditorLinksAndGridHeadersFollowTheTheme(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.LinksAndGridHeaders_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void TheMenuOfATextBoxFollowsTheTheme(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.TextBoxMenu_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void ACheckedToggleButtonIsReadableInTheDarkTheme()
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToggleButton_Child", ("LIBREWPF_THEME", "Dark"));
@@ -296,6 +301,28 @@ public sealed class ThemeControlTemplateChildTests
 		Assert.True(header.ApplyTemplate());
 		Assert.Same(theme["ToolWindowBackground"], Assert.IsType<Border>(header.Template.FindName("HeaderBorder", header)).Background);
 		Assert.IsType<System.Windows.Controls.Primitives.Thumb>(header.Template.FindName("PART_RightHeaderGripper", header));
+	}
+
+	[UIFact]
+	public void TextBoxMenu_Child()
+	{
+		var dictionary = ICSharpCode.SharpDevelop.Workbench.TextBoxMenuStyles.AddTo(Load(ChildTheme()));
+		foreach (string name in new[] { "EditorContextMenu", "EditorMenuItem", "ReconversionMenuItem" })
+			Assert.NotNull(typeof(TextBox).Assembly.GetType("System.Windows.Documents.TextEditorContextMenu+" + name));
+
+		var menu = (ContextMenu)Create("EditorContextMenu");
+		var item = (MenuItem)Create("EditorMenuItem");
+		menu.Resources.MergedDictionaries.Add(dictionary);
+		menu.Items.Add(item);
+		menu.ApplyTemplate();
+		item.ApplyTemplate();
+
+		Assert.Same(dictionary[typeof(ContextMenu)], menu.Style);
+		Assert.Same(dictionary[typeof(MenuItem)], item.Style);
+		Assert.Equal(dictionary["PopupBackground"].ToString(), menu.Background.ToString());
+		Assert.Equal(dictionary["Foreground"].ToString(), menu.Foreground.ToString());
+
+		static object Create(string name) => Activator.CreateInstance(typeof(TextBox).Assembly.GetType("System.Windows.Documents.TextEditorContextMenu+" + name)!, true)!;
 	}
 
 	static string ChildTheme()

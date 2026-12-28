@@ -119,7 +119,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (currentSemanticTheme != null)
 				return;
 			bool dark = SD.GetService<ICSharpCode.Core.IPropertyService>() != null && CurrentTheme == Dark;
-			resources.MergedDictionaries.Add(new ResourceDictionary { Source = dark ? DarkSemanticThemeUri : LightSemanticThemeUri });
+			resources.MergedDictionaries.Add(TextBoxMenuStyles.AddTo(new ResourceDictionary { Source = dark ? DarkSemanticThemeUri : LightSemanticThemeUri }));
 		}
 
 		// "Blue" maps to the Light semantic dictionary for now - the doc only asks for Light/Dark
@@ -131,7 +131,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				return;
 			if (currentSemanticTheme != null)
 				resources.MergedDictionaries.Remove(currentSemanticTheme);
-			currentSemanticTheme = new ResourceDictionary { Source = themeUri };
+			currentSemanticTheme = TextBoxMenuStyles.AddTo(new ResourceDictionary { Source = themeUri });
 			resources.MergedDictionaries.Add(currentSemanticTheme);
 		}
 	}
