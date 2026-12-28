@@ -51,7 +51,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		const string ResolverName = "OpenDevelop.Addin.SdkResolver";
+		internal const string ResolverName = "OpenDevelop.Addin.SdkResolver";
 
 		/// <summary>
 		/// Writes, below <paramref name="parent"/>, a resolvers folder whose one manifest names <paramref name="resolverAssembly"/> by its

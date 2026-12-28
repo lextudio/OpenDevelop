@@ -107,8 +107,9 @@ cleanup() {
 trap cleanup EXIT
 
 [[ -d "$app_path" ]] || fail "bundle does not exist: $app_path"
-[[ -f "$app_path/Contents/MacOS/OpenDevelop.dll" ]] || fail "bundle has no OpenDevelop.dll"
-pwsh -NoProfile -File "$repo_root/build/verify-typography-payload.ps1" -PayloadRoot "$app_path/Contents/MacOS" || fail 'bundle is missing typography files or licences'
+payload="$app_path/Contents/Resources/app"
+[[ -f "$payload/OpenDevelop.dll" ]] || fail "bundle has no OpenDevelop.dll"
+pwsh -NoProfile -File "$repo_root/build/verify-typography-payload.ps1" -PayloadRoot "$payload" || fail 'bundle is missing typography files or licences'
 command -v curl >/dev/null || fail 'curl is required'
 command -v jq >/dev/null || fail 'jq is required'
 
@@ -137,8 +138,8 @@ app_pid=$(pgrep -nf "${app_path}/Contents/MacOS/OpenDevelop.*-devflow:$port" || 
 verify_solution_build
 verify_roslyn
 verify_terminal
-verify_decompiler "$app_path/Contents/MacOS/OpenDevelop.dll"
-verify_extensibility_host "$app_path/Contents/MacOS"
+verify_decompiler "$payload/OpenDevelop.dll"
+verify_extensibility_host "$payload"
 verify_wpf_designer
 
 # macOS 27 presently regresses CoreCLR's debugger-startup semaphore handshake, so a developer on that host only gets the
@@ -147,6 +148,6 @@ verify_wpf_designer
 darwin_major=$(uname -r | cut -d. -f1)
 require_debugger=${OD_VERIFY_REQUIRE_DEBUGGER:-${OD_BUNDLE_VERIFY_REQUIRE_DEBUGGER:-0}}
 if [[ "$darwin_major" -lt 27 ]]; then require_debugger=1; fi
-verify_debugger "$app_path/Contents/MacOS/AddIns/Debugger" "$require_debugger"
+verify_debugger "$payload/AddIns/Debugger" "$require_debugger"
 
 echo 'Packaged macOS feature verification passed.'

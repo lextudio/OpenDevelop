@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# -ne 1 || ! -d "$1" ]]; then
-  echo "Usage: $0 <bundle-Contents/MacOS-directory>" >&2
+  echo "Usage: $0 <payload-directory>" >&2
   exit 1
 fi
 

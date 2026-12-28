@@ -437,7 +437,8 @@ release only; every other push is asked for as before.
 2. **Notes.** Write and commit `doc/releases/<tag>.md`, and show it to the user, who may correct it until step 9.
 3. **Push `master`.** Its push run of `ci.yml` is the release's CI run. Do not start another one for the same commit.
 4. **Tag locally** on that commit (`git tag -a <tag> -m <tag>`); do not push the tag yet.
-5. **Package macOS on this Mac** from a clean checkout of the tag (`./dist.macos.sh`), while CI runs. Put the resulting
+5. **Package macOS on this Mac** from a clean checkout of the tag (`./dist.macos.sh`), while CI runs. For a signed and notarized
+   DMG set `OD_MAC_SIGN_TEAM` (Team ID) and `OD_MAC_NOTARY_PROFILE` (`build/macos/sign-application.ps1` says what they need). Put the resulting
    `OpenDevelop.app` into `/Applications` and check the DMG with the packaged-app checks.
 6. **Documentation.** The docs session checks the app in `/Applications` and updates the manual for this version.
 7. **Push the tag**, only when the local checks and CI have both passed. This starts `release.yml`, which builds and

@@ -1143,13 +1143,13 @@ function Invoke-MacPayload {
     # Out-Host for the same reason as Invoke-MacArchive: this function's output is its return value.
     & bash (Join-Path $repoRoot 'build/macos/build-application-bundle.sh') | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "build-application-bundle.sh exited with code $LASTEXITCODE" }
-    Write-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
-    Test-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
+    Write-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app')
+    Test-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app')
 
     # Same as the Windows payload: out-of-process hosts resolve only from their own deps.json,
     # which declares some packages (System.Windows.Extensions, ...) only under runtimes/win.
     # Without the patch the host cannot load them on macOS even though the file is present.
-    $bundleAddIns = Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS/AddIns'
+    $bundleAddIns = Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app/AddIns'
     # `dotnet nuget locals global-packages --list` is process startup plus SDK resolution. All
     # child manifests use the same cache, so resolve it once rather than repeating it for every
     # out-of-process host manifest in the bundle.
@@ -1162,16 +1162,16 @@ function Invoke-MacPayload {
     }
     # Dependency manifest patching can replace runtime DLLs inside child-host folders. Run the
     # byte-identical-file pass afterwards so those copies do not undo the bundle's space saving.
-    & bash (Join-Path $repoRoot 'build/macos/deduplicate-runtime-files.sh') (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS') | Out-Host
+    & bash (Join-Path $repoRoot 'build/macos/deduplicate-runtime-files.sh') (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app') | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "deduplicate-runtime-files.sh exited with code $LASTEXITCODE" }
 
     & (Join-Path $repoRoot 'build/verify-own-process-closure.ps1') $bundleAddIns
-    Test-AddinOwnSdksInPayload -PayloadRoot (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
+    Test-AddinOwnSdksInPayload -PayloadRoot (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app')
 
     # Hot Reload is offered only when its addin finds the agent beside itself, so a missing agent
     # fails no build of its own - it just quietly disables the feature. Check for every one.
     foreach ($hotReloadFile in Get-ExpectedHotReloadFiles) {
-        if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "OpenDevelop.app/Contents/MacOS/$hotReloadFile"))) {
+        if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "OpenDevelop.app/Contents/Resources/app/$hotReloadFile"))) {
             throw "App bundle is missing a Hot Reload agent file: $hotReloadFile. The WPF designer addin builds and deploys it."
         }
     }
@@ -1180,20 +1180,24 @@ function Invoke-MacPayload {
 
 function Invoke-MacSmoke {
     Write-Host '==> Smoke-testing packaged app...'
-    Test-PackagedAppStartup -FilePath $dotnet -ArgumentList @((Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS/OpenDevelop.dll'))
+    Test-PackagedAppStartup -FilePath $dotnet -ArgumentList @((Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app/OpenDevelop.dll'))
 }
 
 function Invoke-MacArchive {
     Write-Host '==> Building .dmg...'
-    RemoveRuntimeWrittenSdkResolverManifest -PayloadRoot (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
-    Test-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
+    RemoveRuntimeWrittenSdkResolverManifest -PayloadRoot (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app')
+    Test-DistributionLegalFiles -Destination (Join-Path $repoRoot 'OpenDevelop.app/Contents/Resources/app')
     Push-Location $repoRoot
     try {
         # Out-Host: this function's pipeline output is its return value ($artifact), so without it
         # the script's progress and retry lines were swallowed - a failure showed only hdiutil's
         # final stderr line - and $artifact became those lines plus the .dmg path.
+        $sign = Join-Path $repoRoot 'build/macos/sign-application.ps1'
+        if ($env:OD_MAC_SIGN_TEAM) { & $sign -Application OpenDevelop.app -Team $env:OD_MAC_SIGN_TEAM | Out-Host }
         & bash (Join-Path $repoRoot 'build/macos/build-dmg.sh') OpenDevelop.app OpenDevelop-macos.dmg | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "build-dmg.sh exited with code $LASTEXITCODE" }
+        if ($env:OD_MAC_SIGN_TEAM) { & $sign -DiskImage OpenDevelop-macos.dmg -Team $env:OD_MAC_SIGN_TEAM -NotaryProfile $env:OD_MAC_NOTARY_PROFILE | Out-Host }
+        else { Write-Warning 'The disk image is not signed: set OD_MAC_SIGN_TEAM and OD_MAC_NOTARY_PROFILE for a release (build/macos/sign-application.ps1).' }
     }
     finally {
         Pop-Location

@@ -168,7 +168,20 @@ namespace ICSharpCode.SharpDevelop.Project
 			// replaced whenever the deployed copy is not loadable here - that is the actual bug
 			// this whole code path exists to fix.
 			string binDir = Path.GetDirectoryName(typeof(MSBuildInternals).Assembly.Location);
-			if (!string.IsNullOrEmpty(binDir)) {
+			if (IsInMacBundle(binDir)) {
+				// A file that is new in the application makes its signature invalid. MSBuild reads this folder beside the application's own.
+				string resolvers = null;
+				try {
+					resolvers = AddInMSBuildSdks.WriteResolverManifest(Path.Combine(binDir, "SdkResolvers", AddInMSBuildSdks.ResolverName, AddInMSBuildSdks.ResolverName + ".dll"),
+						Path.Combine(Path.GetTempPath(), "OpenDevelop-SdkResolvers-IDE"));
+				} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+					LoggingService.Warn("Could not write the SDK resolver manifests outside the application.", ex);
+				}
+				if (resolvers != null) {
+					PointNuGetSdkResolverManifestAtSdk(latestSdk, resolvers);
+					Environment.SetEnvironmentVariable("MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", resolvers);
+				}
+			} else if (!string.IsNullOrEmpty(binDir)) {
 				// A packaged payload can be extracted somewhere the user cannot write (Program Files,
 				// /usr/lib, a read-only image). None of these writes is required for the app to work:
 				// a released payload already ships the NuGet.* closure, and the manifest is a cache
@@ -192,9 +205,12 @@ namespace ICSharpCode.SharpDevelop.Project
 						LoggingService.Warn($"Could not deploy {dependency} beside the application: {ex.Message}");
 					}
 				}
-				PointNuGetSdkResolverManifestAtSdk(latestSdk, binDir);
+				PointNuGetSdkResolverManifestAtSdk(latestSdk, Path.Combine(binDir, "SdkResolvers"));
 			}
 		}
+
+		/// <summary>Whether this is a folder of an application for macOS, OpenDevelop.app/Contents/...</summary>
+		public static bool IsInMacBundle(string folder) => folder != null && folder.Contains(".app/Contents/", StringComparison.Ordinal);
 
 		/// <summary>
 		/// Points this app's own NuGet SDK-resolver manifest at the resolver inside
@@ -220,7 +236,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// this process already established is architecture-compatible, with its own matching
 		/// dependencies beside it, and nothing about the app's own payload changes.
 		/// </summary>
-		static void PointNuGetSdkResolverManifestAtSdk(string latestSdk, string binDir)
+		static void PointNuGetSdkResolverManifestAtSdk(string latestSdk, string resolversFolder)
 		{
 			const string resolverName = "Microsoft.Build.NuGetSdkResolver";
 			string resolverAssembly = Path.Combine(latestSdk, resolverName + ".dll");
@@ -228,11 +244,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				LoggingService.Warn($"{resolverName}.dll not found in {latestSdk}; NuGet-based MSBuild Sdks will not resolve.");
 				// An older manifest still names some other SDK's copy, which MSBuild reports as a
 				// missing DLL rather than as the SDK problem it is.
-				RemoveStaleNuGetSdkResolverManifest(binDir);
+				RemoveStaleManifest(resolversFolder);
 				return;
 			}
 
-			string manifestPath = Path.Combine(binDir, "SdkResolvers", resolverName, resolverName + ".xml");
+			string manifestPath = Path.Combine(resolversFolder, resolverName, resolverName + ".xml");
 			string manifest = "<SdkResolver>" + Environment.NewLine
 				+ "  <Path>" + System.Security.SecurityElement.Escape(resolverAssembly) + "</Path>" + Environment.NewLine
 				+ "</SdkResolver>" + Environment.NewLine;
@@ -271,10 +287,14 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public static void RemoveStaleNuGetSdkResolverManifest(string binDir)
 		{
-			if (string.IsNullOrEmpty(binDir))
-				return;
+			if (!string.IsNullOrEmpty(binDir))
+				RemoveStaleManifest(Path.Combine(binDir, "SdkResolvers"));
+		}
+
+		static void RemoveStaleManifest(string resolversFolder)
+		{
 			const string resolverName = "Microsoft.Build.NuGetSdkResolver";
-			string manifestPath = Path.Combine(binDir, "SdkResolvers", resolverName, resolverName + ".xml");
+			string manifestPath = Path.Combine(resolversFolder, resolverName, resolverName + ".xml");
 			if (!File.Exists(manifestPath))
 				return;
 			try {

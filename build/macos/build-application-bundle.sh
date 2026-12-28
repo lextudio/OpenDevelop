@@ -12,7 +12,12 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$script_dir/../.." && pwd)"
 base_dir="$repo_root/src/Main/SharpDevelop/bin/${config}/net11.0-windows"
 bundle_root="$repo_root/OpenDevelop.app"
+# codesign takes a folder with a dot in its name for a bundle and refuses the application when one lies in Contents/MacOS,
+# and there are many (Sdks/OpenDevelop.Addin.Sdk, .vsextension, net11.0). So everything lies in Contents/Resources/app, and
+# Contents/MacOS has the program, with links to the rest: .NET follows the one to OpenDevelop.dll, and extensions built with an
+# older Addin SDK look for the host in Contents/MacOS.
 bundle_macos="$bundle_root/Contents/MacOS"
+payload="$bundle_root/Contents/Resources/app"
 
 if ! command -v rsync >/dev/null 2>&1; then
   echo "build-application-bundle.sh: rsync is required to assemble an incremental bundle" >&2
@@ -23,7 +28,7 @@ fi
 # AddIns alone can contain several gigabytes of dependency closures. rsync --delete retains the
 # exact-payload guarantee (stale files still disappear) while reusing unchanged host, SDK, data and
 # filtered AddIn files from the previous bundle.
-mkdir -p "$bundle_root/Contents/Resources" "$bundle_macos"
+mkdir -p "$payload"
 cp "$script_dir/Info.plist" "$bundle_root/Contents"
 
 # Info.plist ships a placeholder version; stamp the real one so Finder, Spotlight and
@@ -58,7 +63,7 @@ fi
 # executable looking for data/resources/languages/LanguageDefinition.xml
 # (SharpDevelopMain.FindApplicationRootPath), then loading *.addin from
 # <root>/AddIns. The payload must therefore contain data/ and AddIns/ next to
-# the executable — put them in Contents/MacOS so the walk resolves on the
+# OpenDevelop.dll — put them beside it so the walk resolves on the
 # first step and never escapes the bundle.
 populate_repo_payload() {
   local macos="$1"
@@ -196,13 +201,13 @@ rsync -a --delete \
   --exclude '/runtimes/linux*/***' \
   --exclude '/runtimes/unix*/***' \
   --exclude '**/*.a' \
-  "$src/" "$bundle_macos/"
+  "$src/" "$payload/"
 # --delete leaves excluded paths alone (and --delete-excluded would also wipe the payload roots
 # above), so remove trees an older bundle already carries. That includes the NuGet SDK-resolver
 # manifest the app writes into its own SdkResolvers folder when the bundle is launched: it names
 # this machine's SDK by absolute path, so a rebuilt bundle must not keep it (issue #21).
-rm -rf "$bundle_macos"/runtimes/win* "$bundle_macos"/runtimes/linux* "$bundle_macos"/runtimes/unix* \
-       "$bundle_macos/SdkResolvers/Microsoft.Build.NuGetSdkResolver"
+rm -rf "$payload"/runtimes/win* "$payload"/runtimes/linux* "$payload"/runtimes/unix* \
+       "$payload/SdkResolvers/Microsoft.Build.NuGetSdkResolver"
 
 # Make the Addin SDK part of the installed IDE rather than a separately published
 # NuGet package. The resolver is built as part of SharpDevelop's project graph.
@@ -212,10 +217,10 @@ if [[ ! -d "$sdk_source" || ! -f "$resolver_source/OpenDevelop.Addin.SdkResolver
   echo "OpenDevelop Addin SDK/resolver output was not built" >&2
   exit 1
 fi
-mkdir -p "$bundle_macos/Sdks/OpenDevelop.Addin.Sdk/Sdk" "$bundle_macos/SdkResolvers/OpenDevelop.Addin.SdkResolver"
-rsync -a --delete "$sdk_source/" "$bundle_macos/Sdks/OpenDevelop.Addin.Sdk/Sdk/"
-rsync -a --delete --include '*.dll' --exclude '*' "$resolver_source/" "$bundle_macos/SdkResolvers/OpenDevelop.Addin.SdkResolver/"
-cat > "$bundle_macos/SdkResolvers/OpenDevelop.Addin.SdkResolver/OpenDevelop.Addin.SdkResolver.xml" <<'EOF'
+mkdir -p "$payload/Sdks/OpenDevelop.Addin.Sdk/Sdk" "$payload/SdkResolvers/OpenDevelop.Addin.SdkResolver"
+rsync -a --delete "$sdk_source/" "$payload/Sdks/OpenDevelop.Addin.Sdk/Sdk/"
+rsync -a --delete --include '*.dll' --exclude '*' "$resolver_source/" "$payload/SdkResolvers/OpenDevelop.Addin.SdkResolver/"
+cat > "$payload/SdkResolvers/OpenDevelop.Addin.SdkResolver/OpenDevelop.Addin.SdkResolver.xml" <<'EOF'
 <SdkResolver><Path>OpenDevelop.Addin.SdkResolver.dll</Path></SdkResolver>
 EOF
 
@@ -230,12 +235,12 @@ for name in "${win32_shims[@]}"; do
     echo "build-application-bundle.sh: required OpenAvalon shim not found: $shim" >&2
     exit 1
   fi
-  cp -p "$shim" "$bundle_macos/$name.dll"
+  cp -p "$shim" "$payload/$name.dll"
 done
 
 # Build the AddIn filter from only current host-owned files.  Do this after the
 # shim copy, because those DLLs are also resolved from the application base
-# directory, but never derive it from bundle_macos: an existing incremental
+# directory, but never derive it from the payload: an existing incremental
 # bundle includes prior AddIns, data and SDK files that do not belong in this
 # ownership set.
 host_exclude_file="$(mktemp "${TMPDIR:-/tmp}/opendevelop-addin-excludes.XXXXXX")"
@@ -249,20 +254,27 @@ trap 'rm -f "$host_exclude_file"' EXIT
   done
 } | LC_ALL=C sort -u > "$host_exclude_file"
 
-populate_repo_payload "$bundle_macos" "$host_exclude_file"
+populate_repo_payload "$payload" "$host_exclude_file"
 rm -f "$host_exclude_file"
 trap - EXIT
 
 # A prior incremental bundle can retain an excluded file because the host rsync cannot use
 # --delete-excluded without deleting payload roots copied above. This final, bundle-scoped pass
 # also protects future copy paths: static archives are never runtime-loadable in a macOS .app.
-find "$bundle_macos" -type f -name '*.a' -delete
+find "$payload" -type f -name '*.a' -delete
 
 # The host assembly list the Addin SDK reads (Sdk.targets, OpenDevelop.host-assemblies.txt next to Sdks/): the file
 # names of the host's own assemblies, as the dev build writes them from SharpDevelop's TargetDir *.dll. An add-in built
 # against this installed IDE drops exactly these from its output instead of carrying a second copy.
-find "$bundle_macos" -maxdepth 1 -type f -name '*.dll' -exec basename {} \; | LC_ALL=C sort -u > "$bundle_macos/OpenDevelop.host-assemblies.txt"
+find "$payload" -maxdepth 1 -type f -name '*.dll' -exec basename {} \; | LC_ALL=C sort -u > "$payload/OpenDevelop.host-assemblies.txt"
 
-"$script_dir/deduplicate-runtime-files.sh" "$bundle_macos"
+"$script_dir/deduplicate-runtime-files.sh" "$payload"
+
+rm -rf "$bundle_macos"
+mkdir "$bundle_macos"
+mv "$payload/OpenDevelop" "$bundle_macos/OpenDevelop"
+for entry in "$payload"/*; do
+  ln -s "../Resources/app/$(basename "$entry")" "$bundle_macos/$(basename "$entry")"
+done
 
 echo "Bundle ready: $bundle_root"
