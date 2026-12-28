@@ -99,7 +99,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		static bool HasLocal(DependencyObject value, DependencyProperty property) => value.ReadLocalValue(property) != DependencyProperty.UnsetValue;
 		static bool HasUnsupportedLocalValue(Run run) {
 			var locals = run.GetLocalValueEnumerator();
-			while (locals.MoveNext()) if (locals.Current.Property.Name is not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize") return true;
+			while (locals.MoveNext()) if (locals.Current.Property.Name is not "Language" and not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize") return true;
 			return false;
 		}
 	}

@@ -222,7 +222,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					}
 					else if (ci < children.Count && (bi >= baseChildren.Count || lcs[bi, ci + 1] >= lcs[bi + 1, ci]))
 					{
-						AddEdit(anchor, anchor, children[ci] is XmlText or XmlCDataSection
+						AddEdit(anchor, anchor, children[ci] is XmlText or XmlCDataSection || InlineText.IsJoined(children[ci])
 							? SerializeNode(children[ci], childIndent)
 							: newline + childIndent + SerializeNode(children[ci], childIndent));
 						ci++;
@@ -263,8 +263,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				else
 				{
 					foreach (var child in children)
-						body.Append(newline).Append(indent).Append(indentUnit).Append(SerializeNode(child, indent + indentUnit));
-					body.Append(newline).Append(indent);
+						body.Append(Before(child, indent + indentUnit)).Append(SerializeNode(child, indent + indentUnit));
+					body.Append(Before(children[^1], indent));
 				}
 				if (source.SelfClosing)
 				{
@@ -324,11 +324,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				{
 					var inner = indent + indentUnit;
 					foreach (var node in children)
-						builder.Append(newline).Append(inner).Append(SerializeNode(node, inner));
-					builder.Append(newline).Append(indent);
+						builder.Append(Before(node, inner)).Append(SerializeNode(node, inner));
+					builder.Append(Before(children[^1], indent));
 				}
 				return builder.Append("</").Append(element.Name).Append('>').ToString();
 			}
+
+			string Before(XmlNode node, string indent) => InlineText.IsJoined(node) ? "" : newline + indent;
 
 			string SerializeNode(XmlNode node, string indent) => node switch {
 				XmlElement element => Serialize(element, indent),

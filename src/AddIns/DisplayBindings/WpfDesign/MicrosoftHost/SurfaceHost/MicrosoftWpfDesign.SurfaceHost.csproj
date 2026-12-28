@@ -29,6 +29,7 @@
     <Compile Include="..\..\WpfDesign.SurfaceHost\ThemeTemplates.cs" Link="ThemeTemplates.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MultiDocumentWpfSurfaceHostService.cs" Link="MultiDocumentWpfSurfaceHostService.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\SurfaceTypeFinder.cs" Link="SurfaceTypeFinder.cs" />
+    <Compile Include="..\..\WpfDesign.SurfaceHost\InlineText.cs" Link="InlineText.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MinimalXamlTextPatcher.cs" Link="MinimalXamlTextPatcher.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="ImplicitXamlNamespaceReader.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\FrameReadback.cs" Link="FrameReadback.cs" />

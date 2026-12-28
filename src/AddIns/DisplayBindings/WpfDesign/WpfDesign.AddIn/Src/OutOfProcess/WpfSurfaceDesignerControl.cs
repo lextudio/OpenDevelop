@@ -104,6 +104,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		bool richTextEditing;
 		Rect richTextEditRect;
 		string? richTextElementId;
+		/// <summary>What the editor was opened with, as it gives it back.</summary>
+		List<DesignerRichTextRun>? richTextBefore;
 		DesignerElementReference richTextTarget;
 		bool textEditing;
 		/// <summary>Whether the open edit is multi-line text (a TextBlock's Text), where
@@ -116,6 +118,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>Changes when the editor opens or closes, so that a late answer does not touch another edit.</summary>
 		int textEditSession;
 		string? textEditPropertyName;
+		string textEditBefore = "";
 		/// <summary>True when <see cref="anchoredTextEditRect"/> (extension-layer coordinates of a
 		/// tray row or hotspot) places the editor, rather than a design rect.</summary>
 		bool textEditIsAnchored;
@@ -254,7 +257,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			richTextPanel.Children.Add(richTextTools);
 			richTextPanel.Children.Add(richTextEditor);
 			richTextOverlay.Child = richTextPanel;
-			richTextEditor.KeyDown += OnRichTextEditorKeyDown;
+			// Before the editor, which makes a paragraph of Enter.
+			richTextEditor.PreviewKeyDown += OnRichTextEditorKeyDown;
 			richTextEditor.LostKeyboardFocus += OnRichTextEditorLostFocus;
 			ExtensionLayer.Children.Add(richTextOverlay);
 			ViewportChanged += (_, _) => LayoutExtensions();
@@ -1396,7 +1400,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			textEditing = true;
 			textEditSession++;
 			textEditTarget = elements.Take(textEditNewItemParentId ?? textEditElementId ?? RootElementId);
-			textEditor.Text = text ?? "";
+			textEditor.Text = textEditBefore = text ?? "";
 			textEditor.Visibility = Visibility.Visible;
 			LayoutTextEditor();
 			textEditor.Focus();
@@ -1416,6 +1420,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			richTextEditor.Document.Blocks.Add(paragraph);
 			foreach (var value in runs)
 				paragraph.Inlines.Add(CreateRichTextRun(value));
+			richTextBefore = ExtractRichTextRuns();
 			richTextOverlay.ToolTip = "Enter commits; Shift+Enter inserts a line break; Esc cancels.";
 			richTextOverlay.Visibility = Visibility.Visible;
 			LayoutRichTextEditor();
@@ -1462,9 +1467,6 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			} else if (e.Key == Key.Enter && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) {
 				EndRichTextEdit(commit: true);
 				e.Handled = true;
-			} else if (e.Key == Key.Enter) {
-				richTextEditor.Selection.Text += Environment.NewLine;
-				e.Handled = true;
 			}
 		}
 
@@ -1509,7 +1511,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			richTextEditing = false;
 			richTextElementId = null;
 			richTextOverlay.Visibility = Visibility.Collapsed;
-			if (!commit || state == null || elementId == null || runs == null)
+			if (!commit || state == null || elementId == null || runs == null || richTextBefore != null && RichTextRuns.AreEqual(runs, richTextBefore))
 				return;
 			Report(EditElementsAsync(new[] { target }, async (version, ids) => await client.SetRichTextAsync(version, ids[0], runs)));
 		}
@@ -1566,7 +1568,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			var locals = run.GetLocalValueEnumerator();
 			while (locals.MoveNext())
-				if (locals.Current.Property.Name is not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
+				// Typing marks the text with the language of the keyboard, which the page does not need.
+				if (locals.Current.Property.Name is not "Language" and not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
 					return true;
 			return false;
 		}
@@ -1697,7 +1700,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			textEditNewItemParentId = null;
 			textEditNewItemContainerType = null;
 			textEditor.Visibility = Visibility.Collapsed;
-			if (!commit || state == null)
+			if (!commit || state == null || newItemParentId == null && text == textEditBefore)
 				return;
 			if (newItemParentId == null)
 				Report(EditElementsAsync(new[] { target }, async (version, ids) => await client.SetPropertyAsync(version, ids[0], propertyName, text), beforeShow: beforeShow));

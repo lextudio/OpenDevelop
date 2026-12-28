@@ -305,6 +305,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				openSnapshot = snapshot;
 				parsedText = xaml;
 				parsedPositionsValid = true;
+				if ((current.RootItem as XamlDesignItem)?.XamlObject.XmlElement.OwnerDocument is { } parsedDocument)
+					InlineText.Remember(parsedDocument, xaml);
 				// A fresh document parse means a fresh root FrameworkElement - the previous root's
 				// MergedDictionaries (and whatever theme dictionary this field used to point at)
 				// no longer exist, so re-applying design/theme (if the IDE asks again) must start
@@ -1093,6 +1095,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (item.ComponentType != null && TypeDescriptor.GetProperties(item.ComponentType)[propertyName] is { } descriptor
 					&& (!CanBeWritten(descriptor) || IsMisplacedItemsHost(item, propertyName)))
 					return NotFound(state, "The property cannot be set in XAML: " + propertyName);
+				if (propertyName == "Text" && item.Component is TextBlock && item.Properties["Inlines"] is { IsCollection: true } content)
+				{
+					if (HasElements(content))
+						return NotFound(state, "The text has parts of its own, which one text cannot replace.");
+					// <TextBlock>text</TextBlock>: with the attribute beside it, both would be shown.
+					content.CollectionElements.Clear();
+				}
 				try
 				{
 					// An image URI is written as the authored text: converting it here, without the
@@ -1277,6 +1286,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						paragraph.Inlines.Add(new Run());
 					FormatedTextEditor.SetTextBlockTextFromRichTextBlox(item, editor);
 					changeGroup.Commit();
+					// The runs hold their spaces themselves.
+					foreach (var inline in item.Properties["Inlines"].CollectionElements.OfType<XamlDesignItem>())
+						InlineText.Join(inline.XamlObject.XmlElement);
 				}
 				catch (Exception e) { return NotFound(state, e.GetBaseException().Message); }
 				return null;
@@ -4590,7 +4602,19 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					RichTextRuns = runs, ShouldSerialize = true
 				});
 			}
+			// SetProperty refuses it, so that the parts are not lost.
+			if (item.Component is TextBlock && item.Properties["Inlines"] is { IsCollection: true } parts && HasElements(parts)
+				&& result.Find(info => info.Name == "Text") is { } textInfo)
+				textInfo.IsReadOnly = true;
 			return result;
+		}
+
+		/// <summary>Whether there is more than plain text, which Count, and with it Any(), counts too.</summary>
+		static bool HasElements(DesignItemProperty collection)
+		{
+			foreach (var _ in collection.CollectionElements)
+				return true;
+			return false;
 		}
 
 		static bool TryGetEditableRichText(DesignItem item, out List<DesignerRichTextRun> runs)
@@ -4616,8 +4640,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			var inlines = item.Properties["Inlines"];
 			if (inlines?.IsCollection != true || !inlines.CollectionElements.Any())
 				return false;
+			// Saving replaces the whole content. Text that cannot be read must not be lost with it.
+			if ((item as XamlDesignItem)?.XamlObject.XmlElement is not { } element || InlineText.Around(element) is not { } around)
+				return false;
+			var index = 0;
 			foreach (var child in inlines.CollectionElements)
 			{
+				if (index == around.Length - 1)
+					return false;
+				if (around[index++] is { Length: > 0 } before)
+					runs.Add(new DesignerRichTextRun { Text = before });
 				if (child.Component is not Run run || child.Properties["Text"]?.Value is DesignItem || child.Properties["Text"]?.ValueOnInstance is not string text)
 					return false;
 				// The helper reconstructs a fresh Run. Permit only the properties represented
@@ -4652,6 +4684,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					FontSize = size?.IsSet == true ? run.FontSize : Double.NaN
 				});
 			}
+			if (index != around.Length - 1)
+				return false;
+			if (around[index].Length > 0)
+				runs.Add(new DesignerRichTextRun { Text = around[index] });
 			return runs.Count > 0;
 		}
 
