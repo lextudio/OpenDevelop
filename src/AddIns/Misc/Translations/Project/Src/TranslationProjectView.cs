@@ -494,7 +494,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			if (NoteLink.Length > 0) SD.FileService.OpenFile(FileName.Create(NoteLink));
 			return Task.CompletedTask;
 		});
-		startHere = new NamePatterns(TranslationProjects.Find(view.Workspace.ProjectFile)?.GetEvaluatedProperty(NamePatterns.StartHereProperty));
+		OpenHelp = new AsyncCommand((_, _) => {
+			SD.FileService.OpenFile(FileName.Create("https://opendevelop.net/manual/translation-projects"));
+			return Task.CompletedTask;
+		});
+		var project = TranslationProjects.Find(view.Workspace.ProjectFile);
+		settings = project?.Preferences;
+		startHere = new NamePatterns(project?.GetEvaluatedProperty(NamePatterns.StartHereProperty));
 		showsAllColumns = PropertyService.Get(AllColumnsProperty, false);
 		AddTerm = new AsyncCommand((_, _) => {
 			Add(NewTerm);
@@ -510,6 +516,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		});
 		PropertyChanged += (_, e) => {
 			if (e.PropertyName == nameof(RowsVisibility)) NotifyRelated();
+			else if (e.PropertyName is nameof(SelectedRow) or nameof(FilterIndex) or nameof(FileIndex) or nameof(HidesReviewed) or nameof(StartsHere)) KeepPlace();
 		};
 		ImportTerms = new AsyncCommand((_, _) => {
 			var dialog = new OpenFileDialog { Filter = "TBX (*.tbx;*.xml)|*.tbx;*.xml" };
@@ -519,6 +526,30 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	}
 
 	const string UserNameProperty = "Translator.UserName", UserNameSourceProperty = "Translator.UserName.Source", AllColumnsProperty = "Translator.AllColumns";
+
+	/// <summary>The user's settings of the project; null when it is not open.</summary>
+	readonly Properties? settings;
+	bool showsPlace;
+
+	void KeepPlace()
+	{
+		// Loading selects nothing for a moment.
+		if (!showsPlace || settings == null || selectedRow == null) return;
+		new LastPlace(selectedRow.File.Name, selectedRow.Context, Model.FileName ?? "", FilterIndex, HidesReviewed, StartsHere).Keep(settings, view.Language);
+	}
+
+	/// <summary>Lists what was listed when the language was open last, and selects the entry of that time.</summary>
+	void ShowLastPlace()
+	{
+		if (showsPlace || Model.AllRows.Count == 0) return;
+		if (settings != null && LastPlace.Of(settings, view.Language) is { } last) {
+			FilterIndex = last.Filter;
+			FileIndex = Math.Max(0, Array.IndexOf(FileNames, last.File, 1));
+			(HidesReviewed, StartsHere) = (last.HidesReviewed, last.StartsHere && !startHere.IsEmpty);
+			SelectedRow = last.FindIn(Model.AllRows, Rows);
+		}
+		showsPlace = true;
+	}
 
 	// Where the name comes from, the best last. A name is kept, and only a better one replaces it.
 	enum NameSource { None, Git, GitHub, User }
@@ -634,10 +665,22 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	public string EntryText => selectedRow == null ? "" : selectedRow.File.Name + " \u203A " + selectedRow.Context;
 	public string NoteText => selectedRow == null ? "" : Link.Replace(selectedRow.Notes, "").Trim().TrimEnd(':');
 	public string NoteVisibility => NoteText.Length > 0 ? "Visible" : "Collapsed";
+	/// <summary>What the selected entry has that is no ordinary text: an access key and placeholders. Null when it has neither.</summary>
+	public string? SpecialTip {
+		get {
+			if (selectedRow == null) return null;
+			var tips = new List<string>();
+			if (RelatedEntries.WithoutAccessKey(selectedRow.Source) != selectedRow.Source) tips.Add(StringParser.Parse("${res:Translator.Tip.AccessKey}"));
+			if (RelatedEntries.PlaceholdersOf(selectedRow.Source) is { Count: > 0 } placeholders) tips.Add(StringParser.Format("${res:Translator.Tip.Placeholder}", string.Join(" ", placeholders)));
+			return tips.Count == 0 ? null : string.Join("\n", tips);
+		}
+	}
 	/// <summary>The page that the note refers to, such as Microsoft's text.</summary>
 	public string NoteLink => selectedRow == null ? "" : Link.Match(selectedRow.Notes).Value;
 	public string NoteLinkVisibility => NoteLink.Length > 0 ? "Visible" : "Collapsed";
 	public AsyncCommand OpenNoteLink { get; }
+	/// <summary>Opens the manual's page about translation projects, which says how a translation is sent.</summary>
+	public AsyncCommand OpenHelp { get; }
 	static readonly Regex Link = new(@"https://\S+", RegexOptions.Compiled);
 	public string OriginVisibility => Model.HasOrigins ? "Visible" : "Collapsed";
 	public string WorkflowVisibility => Model.HasOrigins && !ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
@@ -672,6 +715,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
 		RaiseNotifyPropertyChangedEvent(nameof(OriginVisibility));
 		RaiseNotifyPropertyChangedEvent(nameof(MarkVisibility));
+		ShowLastPlace();
 	}
 
 	internal void ShowError(string message) => Error = message;
@@ -768,7 +812,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			if (selectedRow != null) selectedRow.PropertyChanged -= SelectedRowChanged;
 			selectedRow = value;
 			if (selectedRow != null) selectedRow.PropertyChanged += SelectedRowChanged;
-			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility), nameof(CanGoOn) }) RaiseNotifyPropertyChangedEvent(name);
+			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility), nameof(SpecialTip), nameof(CanGoOn) }) RaiseNotifyPropertyChangedEvent(name);
 			if (onlyTermsOfEntry) ListTerms();
 			QueueRelated();
 		}
@@ -790,10 +834,11 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// <summary>The entries whose translations help to judge that of the selected one.</summary>
 	public ObservableCollection<RelatedRow> Related { get; } = new();
 
-	/// <summary>Where the program shows the selected entry; empty while <see cref="PlacesMessage"/> says why.</summary>
+	/// <summary>Where the program shows the selected entry; empty when no place is known, and while <see cref="PlacesMessage"/> says why.</summary>
 	public ObservableCollection<PlaceRow> Places { get; } = new();
 	public string PlacesMessage { get; private set; } = "";
 	public string PlacesMessageVisibility => PlacesMessage.Length > 0 ? "Visible" : "Collapsed";
+	public string PlacesVisibility => Places.Count > 0 || PlacesMessage.Length > 0 ? "Visible" : "Collapsed";
 
 	/// <summary>Whether the related entries and the places of the selected entry are shown below the list.</summary>
 	public bool ShowsRelated {
@@ -812,13 +857,18 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		get => showsDiagram;
 		set {
 			if (!SetProperty(ref showsDiagram, value)) return;
-			RaiseNotifyPropertyChangedEvent(nameof(DiagramVisibility));
-			RaiseNotifyPropertyChangedEvent(nameof(RelatedListVisibility));
+			NotifyDiagram();
 		}
 	}
 
-	public string DiagramVisibility => showsDiagram ? "Visible" : "Collapsed";
-	public string RelatedListVisibility => showsDiagram ? "Collapsed" : "Visible";
+	// Without a related entry neither is shown.
+	public string DiagramVisibility => showsDiagram && Related.Count > 0 ? "Visible" : "Collapsed";
+	public string RelatedListVisibility => !showsDiagram && Related.Count > 0 ? "Visible" : "Collapsed";
+	void NotifyDiagram()
+	{
+		RaiseNotifyPropertyChangedEvent(nameof(DiagramVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(RelatedListVisibility));
+	}
 
 	/// <summary>The related entries, or a text of them, are other ones now.</summary>
 	internal event EventHandler? RelatedListed;
@@ -862,6 +912,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			related ??= new RelatedEntries(Model.AllRows);
 			foreach (var entry in related.Of(selectedRow)) Related.Add(new RelatedRow(entry, GoTo, Use));
 		}
+		NotifyDiagram();
 		RelatedListed?.Invoke(this, EventArgs.Empty);
 		ListPlaces();
 	}
@@ -877,13 +928,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 				var texts = Model.AllRows.GroupBy(r => r.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Source, StringComparer.Ordinal);
 				MenuOfEntry = places.Result.MenuOf(selectedRow.Context);
 				foreach (var place in places.Result.Of(selectedRow.Context).Take(3)) Places.Add(new PlaceRow(place, texts));
-				if (Places.Count == 0) PlacesMessage = StringParser.Parse("${res:Translator.Places.None}");
 			} else {
 				PlacesMessage = places.IsFaulted ? places.Exception!.GetBaseException().Message : StringParser.Parse("${res:Translator.Places.Searching}");
 			}
 		}
 		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessage));
 		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessageVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(PlacesVisibility));
 		PlacesListed?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -1180,16 +1231,26 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Details}" IsChecked="{Binding ShowsRelated}">
 			  <Image Source="{core:GetBitmap Icons.16x16.ShowDetailsPane}" Style="{StaticResource Icon}" />
 			</ToggleButton>
+			<ToggleButton x:Name="DiagramButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Related.Diagram}" IsChecked="{Binding ShowsDiagram}" Visibility="{Binding RelatedVisibility}">
+			  <Image Source="{core:GetBitmap Icons.16x16.Diagram}" Style="{StaticResource Icon}" />
+			</ToggleButton>
 			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
-			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+			  <StackPanel Orientation="Horizontal">
+			    <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+			    <TextBlock Text="${res:Translator.Terms}" Style="{StaticResource Caption}" />
+			  </StackPanel>
 			</ToggleButton>
 			""")
-		.Replace("<!-- project: user -->", """
-			<Grid x:Name="UserNamePanel" Margin="4,0,1,0" VerticalAlignment="Center" Visibility="{Binding OriginVisibility}">
-			  <TextBox x:Name="UserNameBox" Width="120" Padding="20,1,2,1" VerticalContentAlignment="Center" Text="{Binding UserName, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding UserNameTip, Mode=OneWay}"
-			           AutomationProperties.Name="${res:Translator.YourName}" />
-			  <Image Source="{core:GetBitmap Icons.16x16.User}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.8" IsHitTestVisible="False" />
-			</Grid>
+		.Replace("<!-- project: hint -->", """
+			<DockPanel x:Name="HintPanel" DockPanel.Dock="Top" Margin="8,2,8,4" Visibility="{Binding OriginVisibility}">
+			  <Grid x:Name="UserNamePanel" DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+			    <TextBox x:Name="UserNameBox" Width="120" Padding="20,1,2,1" VerticalContentAlignment="Center" Text="{Binding UserName, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding UserNameTip, Mode=OneWay}"
+			             AutomationProperties.Name="${res:Translator.YourName}" />
+			    <Image Source="{core:GetBitmap Icons.16x16.User}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.8" IsHitTestVisible="False" />
+			  </Grid>
+			  <TextBlock x:Name="HelpText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"><Hyperlink Command="{Binding OpenHelp}" Foreground="{DynamicResource EditorHyperlinkForeground}"><Run Text="${res:Translator.Hint.Send}" /></Hyperlink></TextBlock>
+			  <TextBlock x:Name="HintText" Text="${res:Translator.State.Next.ToReview}" TextTrimming="CharacterEllipsis" ToolTip="${res:Translator.State.Next.ToReview}" Opacity="0.85" VerticalAlignment="Center" />
+			</DockPanel>
 			""")
 		.Replace("<!-- project: column -->", """
 			<DataGridTemplateColumn x:Name="WorkflowColumn" Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="120" MinWidth="98" IsReadOnly="True" CanUserSort="True" SortMemberPath="State"
@@ -1197,7 +1258,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
 			                        Visibility="{Binding DataContext.MoreVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
-			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
+			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding File.Name, Mode=OneWay}" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="60" IsReadOnly="True" SortMemberPath="OriginText"
@@ -1247,9 +1308,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			      <TextBlock x:Name="ProgressText" Text="{Binding Progress}" Opacity="0.75" TextTrimming="CharacterEllipsis" ToolTip="{Binding Progress}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,10,0" />
 			    </DockPanel>
 			    <TextBox x:Name="SourceBox" Grid.Row="1" Text="{Binding SelectedRow.Source, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto"
-			             AutomationProperties.Name="${res:Translator.Source}" />
+			             ToolTip="{Binding SpecialTip, Mode=OneWay}" AutomationProperties.Name="${res:Translator.Source}" />
 			    <TextBox x:Name="TranslationBox" Grid.Row="1" Grid.Column="2" Text="{Binding SelectedRow.Translation, UpdateSourceTrigger=PropertyChanged, Delay=500}" IsReadOnly="{Binding SelectedRow.IsReadOnly, Mode=OneWay, FallbackValue=True}"
-			             AcceptsReturn="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="${res:Translator.Translation}" />
+			             ToolTip="{Binding SpecialTip, Mode=OneWay}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="${res:Translator.Translation}" />
 			    <StackPanel Grid.Row="2" Margin="0,3,0,0">
 			      <TextBlock x:Name="EntryText" Text="{Binding EntryText, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" />
 			      <TextBlock x:Name="NoteText" Text="{Binding NoteText, Mode=OneWay}" TextWrapping="Wrap" Visibility="{Binding NoteVisibility}" />
@@ -1257,11 +1318,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    </StackPanel>
 			    <TextBlock x:Name="ProblemText" Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" DataContext="{Binding SelectedRow}" Text="{Binding ProblemText, Mode=OneWay}" Style="{StaticResource ProblemText}" />
 			  </Grid>
-			  <Border DockPanel.Dock="Top" Margin="8,2,8,6" Padding="8,4,8,4" CornerRadius="4" Background="#223399FF" BorderBrush="#603399FF" BorderThickness="1">
+			  <Border x:Name="PlacesPanel" DockPanel.Dock="Top" Visibility="{Binding PlacesVisibility}" Margin="8,2,8,6" Padding="8,4,8,4" CornerRadius="4" Background="#223399FF" BorderBrush="#603399FF" BorderThickness="1">
 			  <DockPanel>
-			    <ToggleButton x:Name="DiagramButton" DockPanel.Dock="Right" Style="{StaticResource IconToggle}" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="${res:Translator.Related.Diagram}" IsChecked="{Binding ShowsDiagram}">
-			      <Image Source="{core:GetBitmap Icons.16x16.Diagram}" Style="{StaticResource Icon}" />
-			    </ToggleButton>
 			    <TextBlock Text="${res:Translator.Places}" FontWeight="SemiBold" Margin="0,4,8,0" />
 			    <StackPanel>
 			      <TextBlock x:Name="PlacesText" Text="{Binding PlacesMessage}" Margin="0,4,0,0" Visibility="{Binding PlacesMessageVisibility}" />

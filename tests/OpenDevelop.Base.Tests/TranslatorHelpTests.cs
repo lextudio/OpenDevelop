@@ -157,6 +157,33 @@ public sealed class TranslatorHelpTests : IDisposable
 		Assert.Equal(folder, TextPlaces.RootOf(project, files));
 	}
 
+	[Theory]
+	[InlineData("Copied {0} of {1:N0}, {0} left", "{0} {1:N0}")]
+	[InlineData("${AppName} {{0}}", "${AppName}")]
+	[InlineData("Find & Replace", "")]
+	public void The_placeholders_of_a_text_are_found(string text, string expected) => Assert.Equal(expected, string.Join(" ", RelatedEntries.PlaceholdersOf(text)));
+
+	[Fact]
+	public void The_work_goes_on_where_it_was_left()
+	{
+		var settings = new ICSharpCode.Core.Properties();
+		Assert.Null(LastPlace.Of(settings, "de"));
+		Assert.Equal("", LastPlace.LanguageOf(settings));
+		var rows = Model(("A", "Open", "Auf"), ("B", "Close", "Zu"), ("C", "Save", "")).AllRows;
+		new LastPlace(rows[1].File.Name, "B", "", 2, true, false).Keep(settings, "de");
+		new LastPlace(rows[1].File.Name, "Gone", "Strings.resx", 0, false, true).Keep(settings, "zh-Hans");
+
+		var path = Path.Combine(folder, "settings.xml");
+		settings.Save(ICSharpCode.Core.FileName.Create(path));
+		settings = ICSharpCode.Core.Properties.Load(ICSharpCode.Core.FileName.Create(path));
+		Assert.Equal("zh-Hans", LastPlace.LanguageOf(settings));
+		var last = LastPlace.Of(settings, "de");
+		Assert.Equal(new LastPlace(rows[1].File.Name, "B", "", 2, true, false), last);
+		Assert.Same(rows[1], last.FindIn(rows, rows));
+		Assert.Same(rows[2], last.FindIn(rows, [rows[0], rows[2]])); // it was reviewed and is hidden now
+		Assert.Null(LastPlace.Of(settings, "zh-Hans").FindIn(rows, rows));
+	}
+
 	void Write(string path, string text)
 	{
 		path = Path.Combine(folder, path);

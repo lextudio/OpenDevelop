@@ -22482,12 +22482,6 @@ Every translation is marked to be checked by you.</source>
         <target>正在搜索源代码...</target>
       </segment>
     </unit>
-    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="4307ff7dda94" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>No place was found in the source code.</source>
-        <target>在源代码中未找到位置。</target>
-      </segment>
-    </unit>
     <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="d910111612c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open the source code</source>
@@ -22624,6 +22618,24 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Nothing to do. A changed translation has to be reviewed again.</source>
         <target>无需操作。译文修改后需要重新审阅。</target>
+      </segment>
+    </unit>
+    <unit id="u-abc7a1f875ef" name="Translator.Hint.Send" lx:written="ba8a755b7690" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>How to send your translation</source>
+        <target>如何提交译文</target>
+      </segment>
+    </unit>
+    <unit id="u-26b97f9543fa" name="Translator.Tip.AccessKey" lx:written="6e99fe536c05" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The letter after &amp; is the access key, which is pressed together with Alt. Put &amp; before a fitting letter of the translation.</source>
+        <target>&amp; 后面的字母是访问键，与 Alt 一起按。请将 &amp; 放在译文中合适的字母之前。</target>
+      </segment>
+    </unit>
+    <unit id="u-8c8e16181715" name="Translator.Tip.Placeholder" lx:written="8057c98e9985" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program puts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> here: <mrk id="m2" translate="no">{0}</mrk>. Keep this in the translation exactly as it is.</source>
+        <target>程序会在此处填入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>: <mrk id="m2" translate="no">{0}</mrk>。请在译文中原样保留。</target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="62510f65d53a" its:tool="Claude Opus 5.6">

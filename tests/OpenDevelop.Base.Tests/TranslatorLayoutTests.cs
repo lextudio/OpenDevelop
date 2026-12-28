@@ -67,6 +67,8 @@ public sealed class TranslatorLayoutChildTests
 		public string DiagramVisibility => "Collapsed";
 		public string RelatedListVisibility => "Visible";
 		public string PlacesMessageVisibility => "Collapsed";
+		public string PlacesVisibility => Shown(!AllColumns); // unknown for the entry with all columns
+		public string OriginVisibility => "Visible";
 		public GridLength RelatedHeight { get; set; } = new(400);
 		public Row SelectedRow { get; set; } = Rows[0];
 		public string EntryText => "StringResources.resx \u203A Dialog.NewProject.Browse";
@@ -130,6 +132,7 @@ public sealed class TranslatorLayoutChildTests
 		foreach (Match part in Regex.Matches(File.ReadAllText(Path.Combine(sources, "TranslationProjectView.cs")), "\\.Replace\\(\"(<!-- project: \\w+ -->)\", \"\"\"(.*?)\"\"\"\\)", RegexOptions.Singleline))
 			xaml = xaml.Replace(part.Groups[1].Value, part.Groups[2].Value);
 		xaml = Regex.Replace(Regex.Replace(xaml, @"Source=""\{core:GetBitmap Icons\.16x16\.([^}]+)\}""", "Tag=\"$1\""), @"\$\{res:[\w.]*?(\w+)\}", "$1");
+		xaml = xaml.Replace("assembly=ICSharpCode.Translations", "assembly=" + typeof(ICSharpCode.Translations.NameConverter).Assembly.GetName().Name);
 		var view = (FrameworkElement)XamlReader.Parse(xaml);
 		view.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + theme + ".xaml", UriKind.Relative) });
 		var row = new Row("Translated", new("StringResources.resx"), "Machine", "Reviewed", "Dialog.NewProject.Browse", "Choose the folder of the new project.",
@@ -154,7 +157,7 @@ public sealed class TranslatorLayoutChildTests
 
 				// Nothing that is needed all the time is in the overflow.
 				var bar = (ToolBar)view.FindName("MainToolBar");
-				Assert.All(new[] { "FileBox", "HideReviewedBox", "StartHereBox", "RelatedButton", "ReplaceButton", "UserNamePanel" }, name => Assert.False(ToolBar.GetIsOverflowItem((DependencyObject)view.FindName(name)), name));
+				Assert.All(new[] { "FileBox", "HideReviewedBox", "StartHereBox", "RelatedButton", "DiagramButton", "TermsButton", "ReplaceButton", "ReferenceBox" }, name => Assert.False(ToolBar.GetIsOverflowItem((DependencyObject)view.FindName(name)), name));
 				Assert.InRange(bar.ActualHeight, 22, 36);
 
 				var pressed = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("ReplaceButton");
@@ -175,7 +178,8 @@ public sealed class TranslatorLayoutChildTests
 				Assert.InRange(related.Columns.Sum(c => c.ActualWidth), width - 40, width + 1);
 				Assert.Equal(grid.ActualWidth, related.ActualWidth, 1.0); // both lists have the same edges
 				Assert.InRange(related.ActualHeight, 120, 300);
-				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(below), t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100);
+				Assert.Equal(!all, WalkthroughViewChildTests.All<TextBlock>(below).Any(t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100));
+				Assert.True(((FrameworkElement)view.FindName("HelpText")).ActualWidth > 0);
 
 				// Each relation has its colour, and so has each state, which is in another column.
 				Color Tint(string text) => ((SolidColorBrush)((Border)VisualTreeHelper.GetParent(WalkthroughViewChildTests.All<TextBlock>(below).First(t => t.Text == text))).Background).Color;

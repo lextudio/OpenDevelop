@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
@@ -33,10 +34,30 @@ public static class TranslationProjects
 	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.Templates Templates { get; } = new("ICSharpCode.Translations.Templates", "Templates");
 
-	static IDisposable? fileListRegistration;
+	static IDisposable? fileListRegistration, openedRegistration;
 
 	/// <summary>Shows the neutral files in the Projects pad; called once at startup.</summary>
 	internal static void RegisterFileList() => fileListRegistration ??= ProjectFileNestingProviderRegistry.Register(new SourceFileList());
+
+	/// <summary>Shows a translation project that was opened on its own, and the language that was open last; called once at startup.</summary>
+	internal static void ShowWhenOpened()
+	{
+		if (openedRegistration != null) return;
+		openedRegistration = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe((_, e) => Queue(e.Solution));
+		if (SD.ProjectService.CurrentSolution is { } open) Queue(open);
+
+		static void Queue(ISolution solution) => SD.MainThread.InvokeAsyncAndForget(() => { if (SD.ProjectService.CurrentSolution == solution) ShowOnlyProject(solution); });
+	}
+
+	// A solution that has other projects too is opened for them.
+	static void ShowOnlyProject(ISolution solution)
+	{
+		if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild) || solution.Projects.Count() != 1 || solution.Projects.First() is not MSBuildBasedProject project || !IsTranslationProject(project.FileName)) return;
+		var workspace = WorkspaceOf(project);
+		if (workspace.Sources.Count == 0) return;
+		ShowOverview(project);
+		if (LastPlace.LanguageOf(project.Preferences) is { Length: > 0 } language && workspace.Languages.Contains(language, StringComparer.OrdinalIgnoreCase)) ShowLanguage(workspace, language);
+	}
 
 	sealed class SourceFileList : IProjectFileNestingProvider
 	{

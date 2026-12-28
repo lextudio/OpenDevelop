@@ -98,6 +98,8 @@
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedEntries.cs" Link="Translations\RelatedEntries.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedDiagram.cs" Link="Translations\RelatedDiagram.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\WorkflowTip.cs" Link="Translations\WorkflowTip.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\LastPlace.cs" Link="Translations\LastPlace.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\NameConverter.cs" Link="Translations\NameConverter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\TextPlaces.cs" Link="Translations\TextPlaces.cs" />
   </ItemGroup>
 

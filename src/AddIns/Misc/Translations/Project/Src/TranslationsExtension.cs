@@ -55,6 +55,7 @@ public sealed class TranslationsStartupCommand : Command
 	{
 		TranslationsService.Extensibility = Extensibility;
 		TranslationProjects.RegisterFileList();
+		TranslationProjects.ShowWhenOpened();
 		return Task.CompletedTask;
 	}
 }
@@ -123,6 +124,7 @@ public sealed class TranslatorEditor : DocumentEditor
 	internal const string Xaml = """
 		<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 		           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		           xmlns:t="clr-namespace:ICSharpCode.Translations;assembly=ICSharpCode.Translations"
 		           xmlns:core="http://icsharpcode.net/sharpdevelop/core"
 		           Background="{DynamicResource ToolWindowBackground}" TextElement.Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
 		  <DockPanel.Resources>
@@ -287,7 +289,10 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <Separator />
 		      <!-- project: actions -->
 		      <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
-		        <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
+		        <StackPanel Orientation="Horizontal">
+		          <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
+		          <TextBlock Text="${res:Translator.Replace}" Style="{StaticResource Caption}" />
+		        </StackPanel>
 		      </ToggleButton>
 		      <Button x:Name="ConfirmListedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.ConfirmListed}"
 		              Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}">
@@ -314,7 +319,6 @@ public sealed class TranslatorEditor : DocumentEditor
 		        <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="0,0,4,0" />
 		        <ComboBox x:Name="ReferenceBox" VerticalAlignment="Center" MinWidth="90" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
 		      </StackPanel>
-		      <!-- project: user -->
 		    </ToolBar>
 		  </ToolBarTray>
 		  <ToolBarTray x:Name="ReplacePanel" DockPanel.Dock="Top" IsLocked="True" Background="Transparent" Margin="4,0,4,2" Visibility="{Binding ReplaceVisibility}">
@@ -346,6 +350,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="TranslateText" DockPanel.Dock="Bottom" Margin="8,4,8,0" TextWrapping="Wrap" Text="{Binding TranslateMessage}" Visibility="{Binding TranslateMessageVisibility}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="{DynamicResource ErrorForeground}" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
+		  <!-- project: hint -->
 		  <!-- project: panel -->
 		  <Grid>
 		  <!-- project: rows -->
@@ -380,7 +385,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		                          Header="{Binding DataContext.ContextHeader, Source={x:Reference ColumnSettings}}"
 		                          Visibility="{Binding DataContext.ContextVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding Context, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><TextBlock Text="{Binding Context, Mode=OneWay, Converter={x:Static t:NameConverter.Instance}}" TextWrapping="Wrap" ToolTip="{Binding Context, Mode=OneWay}" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" MinWidth="110" IsReadOnly="True">

@@ -22416,12 +22416,6 @@ Every translation is marked to be checked by you.</source>
         <target>소스 코드를 검색하는 중...</target>
       </segment>
     </unit>
-    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="0840ff44feb3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>No place was found in the source code.</source>
-        <target>소스 코드에서 위치를 찾지 못했습니다.</target>
-      </segment>
-    </unit>
     <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="6f80668dcc14" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open the source code</source>
@@ -22558,6 +22552,24 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Nothing to do. A changed translation has to be reviewed again.</source>
         <target>할 일이 없습니다. 변경된 번역은 다시 검토해야 합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-abc7a1f875ef" name="Translator.Hint.Send" lx:written="f344f5e7cf19" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>How to send your translation</source>
+        <target>번역을 보내는 방법</target>
+      </segment>
+    </unit>
+    <unit id="u-26b97f9543fa" name="Translator.Tip.AccessKey" lx:written="f1b8649c18b5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The letter after &amp; is the access key, which is pressed together with Alt. Put &amp; before a fitting letter of the translation.</source>
+        <target>&amp; 뒤의 문자는 Alt와 함께 누르는 선택키입니다. 번역의 알맞은 문자 앞에 &amp; 기호를 넣으십시오.</target>
+      </segment>
+    </unit>
+    <unit id="u-8c8e16181715" name="Translator.Tip.Placeholder" lx:written="8fc94693b994" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program puts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> here: <mrk id="m2" translate="no">{0}</mrk>. Keep this in the translation exactly as it is.</source>
+        <target>프로그램이 여기에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 넣습니다: <mrk id="m2" translate="no">{0}</mrk>. 번역에서도 그대로 유지하십시오.</target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="2dd859f951a0" its:tool="Claude Opus 5.6">

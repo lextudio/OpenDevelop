@@ -21834,12 +21834,6 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
         <target>Haetaan lähdekoodista...</target>
       </segment>
     </unit>
-    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="50bae689f785" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>No place was found in the source code.</source>
-        <target>Lähdekoodista ei löytynyt paikkaa.</target>
-      </segment>
-    </unit>
     <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="f1978ea0cc0e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open the source code</source>
@@ -21976,6 +21970,24 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
       <segment state="translated">
         <source>Nothing to do. A changed translation has to be reviewed again.</source>
         <target>Ei tehtävää. Muutettu käännös on tarkistettava uudelleen.</target>
+      </segment>
+    </unit>
+    <unit id="u-abc7a1f875ef" name="Translator.Hint.Send" lx:written="818c5c30b9a4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>How to send your translation</source>
+        <target>Käännöksen lähettäminen</target>
+      </segment>
+    </unit>
+    <unit id="u-26b97f9543fa" name="Translator.Tip.AccessKey" lx:written="9b0627523a45" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The letter after &amp; is the access key, which is pressed together with Alt. Put &amp; before a fitting letter of the translation.</source>
+        <target>Merkin &amp; jälkeinen kirjain on pikavalintanäppäin, jota painetaan yhdessä Alt-näppäimen kanssa. Aseta &amp; käännöksen sopivan kirjaimen eteen.</target>
+      </segment>
+    </unit>
+    <unit id="u-8c8e16181715" name="Translator.Tip.Placeholder" lx:written="49fad677862d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program puts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> here: <mrk id="m2" translate="no">{0}</mrk>. Keep this in the translation exactly as it is.</source>
+        <target>Ohjelma lisää tähän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n: <mrk id="m2" translate="no">{0}</mrk>. Säilytä tämä käännöksessä täsmälleen sellaisenaan.</target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0b5f4205664e" its:tool="Claude Opus 5.6">

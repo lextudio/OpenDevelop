@@ -22296,12 +22296,6 @@ Ogni traduzione viene contrassegnata come da verificare.</target>
         <target>Ricerca nel codice sorgente...</target>
       </segment>
     </unit>
-    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="7094c6150a7a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>No place was found in the source code.</source>
-        <target>Nessuna posizione trovata nel codice sorgente.</target>
-      </segment>
-    </unit>
     <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="6959ddc2a0ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open the source code</source>
@@ -22438,6 +22432,24 @@ Ogni traduzione viene contrassegnata come da verificare.</target>
       <segment state="translated">
         <source>Nothing to do. A changed translation has to be reviewed again.</source>
         <target>Niente da fare. Una traduzione modificata deve essere revisionata di nuovo.</target>
+      </segment>
+    </unit>
+    <unit id="u-abc7a1f875ef" name="Translator.Hint.Send" lx:written="76ffae42891b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>How to send your translation</source>
+        <target>Come inviare la traduzione</target>
+      </segment>
+    </unit>
+    <unit id="u-26b97f9543fa" name="Translator.Tip.AccessKey" lx:written="f375ab852614" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The letter after &amp; is the access key, which is pressed together with Alt. Put &amp; before a fitting letter of the translation.</source>
+        <target>La lettera dopo &amp; è il tasto di scelta, che si preme insieme ad ALT. Inserire &amp; prima di una lettera adatta della traduzione.</target>
+      </segment>
+    </unit>
+    <unit id="u-8c8e16181715" name="Translator.Tip.Placeholder" lx:written="1b3a16d72b1b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program puts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> here: <mrk id="m2" translate="no">{0}</mrk>. Keep this in the translation exactly as it is.</source>
+        <target>Il programma inserisce qui un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valore</mrk>: <mrk id="m2" translate="no">{0}</mrk>. Mantenerlo nella traduzione esattamente com'è.</target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0939548aea0f" its:tool="Claude Opus 5.6">

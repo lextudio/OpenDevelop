@@ -66,6 +66,11 @@ public sealed class RelatedEntries
 	/// <summary>A text without its access key: "Save &As" is "Save As", and "保存(&S)" is "保存".</summary>
 	internal static string WithoutAccessKey(string text) => AccessKey.Replace(text, "");
 
+	static readonly Regex Placeholder = new(@"\$\{[^{}]+\}|\{\d+[^{}]*\}", RegexOptions.Compiled);
+
+	/// <summary>The parts of a text that the program replaces, each one once.</summary>
+	internal static IReadOnlyList<string> PlaceholdersOf(string text) => Placeholder.Matches(text.Replace("{{", "").Replace("}}", "")).Select(m => m.Value).Distinct().ToList();
+
 	internal static IReadOnlyList<string> WordsOf(string text) => Word.Matches(WithoutAccessKey(text)).Select(m => m.Value).ToList();
 
 	/// <summary>The words of a text that the other one has too.</summary>

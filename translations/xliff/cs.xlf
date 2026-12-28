@@ -22342,12 +22342,6 @@ Každý překlad bude označen k ověření.</target>
         <target>Prohledává se zdrojový kód...</target>
       </segment>
     </unit>
-    <unit id="u-d97b4a5d8f9d" name="Translator.Places.None" lx:written="157bdd524612" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>No place was found in the source code.</source>
-        <target>Ve zdrojovém kódu nebylo nalezeno žádné místo.</target>
-      </segment>
-    </unit>
     <unit id="u-53c97d18b509" name="Translator.Places.Open" lx:written="fa97b1105a40" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open the source code</source>
@@ -22484,6 +22478,24 @@ Každý překlad bude označen k ověření.</target>
       <segment state="translated">
         <source>Nothing to do. A changed translation has to be reviewed again.</source>
         <target>Není třeba nic dělat. Změněný překlad je nutné znovu zkontrolovat.</target>
+      </segment>
+    </unit>
+    <unit id="u-abc7a1f875ef" name="Translator.Hint.Send" lx:written="786572b0ddcd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>How to send your translation</source>
+        <target>Jak odeslat překlad</target>
+      </segment>
+    </unit>
+    <unit id="u-26b97f9543fa" name="Translator.Tip.AccessKey" lx:written="a9000b85e321" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The letter after &amp; is the access key, which is pressed together with Alt. Put &amp; before a fitting letter of the translation.</source>
+        <target>Písmeno za znakem &amp; je přístupová klávesa, která se stiskne společně s klávesou Alt. Umístěte &amp; před vhodné písmeno překladu.</target>
+      </segment>
+    </unit>
+    <unit id="u-8c8e16181715" name="Translator.Tip.Placeholder" lx:written="4b17c074a28d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program puts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> here: <mrk id="m2" translate="no">{0}</mrk>. Keep this in the translation exactly as it is.</source>
+        <target>Program sem vloží <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">hodnot</mrk>u: <mrk id="m2" translate="no">{0}</mrk>. Ponechte to v překladu přesně tak, jak to je.</target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0952254b4390" its:tool="Claude Opus 5.6">
