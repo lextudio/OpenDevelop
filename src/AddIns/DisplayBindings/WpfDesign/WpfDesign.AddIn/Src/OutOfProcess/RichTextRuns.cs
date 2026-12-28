@@ -20,6 +20,18 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public static List<DesignerRichTextRun> WithoutEmpty(IEnumerable<DesignerRichTextRun> runs)
 			=> runs.Where(run => !string.IsNullOrEmpty(run.Text)).DefaultIfEmpty(new DesignerRichTextRun()).ToList();
 
+		/// <summary>Whether the run has a property set that a <see cref="DesignerRichTextRun"/> cannot carry.</summary>
+		public static bool HasUnsupportedLocalValue(Run run)
+		{
+			var locals = run.GetLocalValueEnumerator();
+			while (locals.MoveNext())
+				// Nobody can write a read-only one: Microsoft WPF leaves IsMouseDirectlyOver on the text that the mouse was over.
+				// Typing marks the text with the language of the keyboard, which the page does not need.
+				if (!locals.Current.Property.ReadOnly && locals.Current.Property.Name is not "Language" and not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
+					return true;
+			return false;
+		}
+
 		/// <summary>Whether both show the same text in the same format, however it is cut into runs.</summary>
 		public static bool AreEqual(IEnumerable<DesignerRichTextRun> first, IEnumerable<DesignerRichTextRun> second)
 			=> Characters(first).SequenceEqual(Characters(second));

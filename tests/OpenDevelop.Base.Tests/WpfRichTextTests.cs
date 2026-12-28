@@ -54,6 +54,18 @@ public sealed class WpfRichTextTests
 		Assert.Single(RichTextRuns.WithoutEmpty([new DesignerRichTextRun()]));
 	}
 
+	static readonly DependencyPropertyKey stateKey = DependencyProperty.RegisterAttachedReadOnly("StateOfTheMouse", typeof(bool), typeof(WpfRichTextTests), new PropertyMetadata(false));
+
+	/// <summary>Microsoft WPF keeps such a value on the text that the mouse was over.</summary>
+	[Fact]
+	public void AReadOnlyValue_DoesNotKeepATextFromBeingSaved() => RunSta(() => {
+		var run = new Run("a") { FontWeight = FontWeights.Bold };
+		run.SetValue(stateKey, true);
+		Assert.False(RichTextRuns.HasUnsupportedLocalValue(run));
+		run.Background = System.Windows.Media.Brushes.Red;
+		Assert.True(RichTextRuns.HasUnsupportedLocalValue(run));
+	});
+
 	/// <summary>The designer shows the same text as the program, which WPF's own reader loads.</summary>
 	[Theory]
 	[InlineData("Hello <Run FontWeight='Bold'>World</Run>", "Hello World")]

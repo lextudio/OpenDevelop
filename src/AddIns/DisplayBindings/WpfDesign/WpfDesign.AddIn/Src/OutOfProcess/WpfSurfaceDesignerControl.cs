@@ -1540,7 +1540,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 						continue;
 					}
 					if (inline is not Run run) return null;
-					if (HasUnsupportedRichTextLocalValue(run) || HasLocalValue(run, TextElement.ForegroundProperty) && run.Foreground is not SolidColorBrush)
+					if (RichTextRuns.HasUnsupportedLocalValue(run) || HasLocalValue(run, TextElement.ForegroundProperty) && run.Foreground is not SolidColorBrush)
 						return null;
 					var hasWeight = HasLocalValue(run, TextElement.FontWeightProperty);
 					var hasStyle = HasLocalValue(run, TextElement.FontStyleProperty);
@@ -1568,16 +1568,6 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		static bool HasLocalValue(DependencyObject element, DependencyProperty property)
 			=> element.ReadLocalValue(property) != DependencyProperty.UnsetValue;
-
-		static bool HasUnsupportedRichTextLocalValue(Run run)
-		{
-			var locals = run.GetLocalValueEnumerator();
-			while (locals.MoveNext())
-				// Typing marks the text with the language of the keyboard, which the page does not need.
-				if (locals.Current.Property.Name is not "Language" and not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize")
-					return true;
-			return false;
-		}
 
 		void LayoutTextEditor()
 		{

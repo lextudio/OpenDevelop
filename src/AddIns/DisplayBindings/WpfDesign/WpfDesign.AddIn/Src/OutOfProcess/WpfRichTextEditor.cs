@@ -88,7 +88,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					continue;
 				}
 				var run = (Run)inline;
-				if (HasUnsupportedLocalValue(run) || HasLocal(run, TextElement.ForegroundProperty) && run.Foreground is not SolidColorBrush) return false;
+				if (RichTextRuns.HasUnsupportedLocalValue(run) || HasLocal(run, TextElement.ForegroundProperty) && run.Foreground is not SolidColorBrush) return false;
 				var decorations = run.TextDecorations;
 				if (HasLocal(run, Inline.TextDecorationsProperty) && decorations?.Any(value => value.Location is not TextDecorationLocation.Underline and not TextDecorationLocation.Strikethrough || value.Pen != null) == true) return false;
 				if (HasLocal(run, TextElement.FontWeightProperty) && run.FontWeight != FontWeights.Bold || HasLocal(run, TextElement.FontStyleProperty) && run.FontStyle != FontStyles.Italic) return false;
@@ -98,10 +98,5 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			return true;
 		}
 		static bool HasLocal(DependencyObject value, DependencyProperty property) => value.ReadLocalValue(property) != DependencyProperty.UnsetValue;
-		static bool HasUnsupportedLocalValue(Run run) {
-			var locals = run.GetLocalValueEnumerator();
-			while (locals.MoveNext()) if (locals.Current.Property.Name is not "Language" and not "Text" and not "FontWeight" and not "FontStyle" and not "TextDecorations" and not "Foreground" and not "FontFamily" and not "FontSize") return true;
-			return false;
-		}
 	}
 }
