@@ -384,6 +384,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			mainMenu.Items.Clear();
 			foreach (var item in MenuService.CreateMenuItems(this, this, mainMenuPath, activationMethod: "MainMenu", immediatelyExpandMenuBuildersForShortcuts: true)) {
 				mainMenu.Items.Add(item);
+				// macOS knows these menus by their English titles only.
+				var role = MenuService.GetMenuItemId(item) switch {
+					"Edit" => MacMenuRole.Edit,
+					"Window" => MacMenuRole.Window,
+					"Help" => MacMenuRole.Help,
+					_ => MacMenuRole.None
+				};
+				if (role != MacMenuRole.None)
+					MacMenu.SetRole((MenuItem)item, role);
 			}
 			ApplyMacWindowIntegration();
 			

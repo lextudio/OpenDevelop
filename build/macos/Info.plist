@@ -16,6 +16,34 @@
         <string>1.0.0</string>
         <key>CFBundleExecutable</key>
         <string>OpenDevelop</string>
+        <key>CFBundleDevelopmentRegion</key>
+        <string>en</string>
+        <!-- The languages of data/resources: the system's own panels, such as Open and Save, are shown in one of these only. -->
+        <key>CFBundleLocalizations</key>
+        <array>
+            <string>en</string>
+            <string>cs</string>
+            <string>de</string>
+            <string>es</string>
+            <string>es-MX</string>
+            <string>fi</string>
+            <string>fr</string>
+            <string>hu</string>
+            <string>it</string>
+            <string>ja</string>
+            <string>ko</string>
+            <string>nl</string>
+            <string>nb</string>
+            <string>pl</string>
+            <string>pt-PT</string>
+            <string>pt-BR</string>
+            <string>ro</string>
+            <string>ru</string>
+            <string>sv</string>
+            <string>tr</string>
+            <string>zh-Hans</string>
+            <string>zh-Hant</string>
+        </array>
         <key>CFBundleInfoDictionaryVersion</key>
         <string>6.0</string>
         <key>CFBundlePackageType</key>

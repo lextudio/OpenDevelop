@@ -321,6 +321,11 @@ namespace ICSharpCode.Core.Presentation
 		}
 		
 		/// <summary>
+		/// The id an item made by <see cref="CreateMenuItems"/> has in the AddInTree, the same in every language; null for any other item.
+		/// </summary>
+		public static string GetMenuItemId(object item) => (item as CoreMenuItem)?.CodonId;
+
+		/// <summary>
 		/// Converts from the Windows-Forms style label format (accessor key marked with '&amp;')
 		/// to a WPF label format (accessor key marked with '_').
 		/// </summary>

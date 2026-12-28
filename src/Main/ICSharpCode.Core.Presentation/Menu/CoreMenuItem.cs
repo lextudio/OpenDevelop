@@ -31,6 +31,7 @@ namespace ICSharpCode.Core.Presentation
 	class CoreMenuItem : MenuItem, IStatusUpdate
 	{
 		protected readonly Codon codon;
+		internal string CodonId => codon?.Id;
 		protected readonly object caller;
 		protected readonly IReadOnlyCollection<ICondition> conditions;
 		

@@ -50,6 +50,8 @@ public sealed class MenuServiceTests : IDisposable
         var owner = new Border();
         var items = MenuService.CreateMenuItems(owner, null, "/Test/Menu", "Test");
         var top = Assert.IsAssignableFrom<MenuItem>(Assert.Single(items));
+        Assert.Equal("Top", MenuService.GetMenuItemId(top));
+        Assert.Null(MenuService.GetMenuItemId(new MenuItem()));
 
         // Open each level the way WPF does; a type="Menu" item only gets its real children here.
         top.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, top));
