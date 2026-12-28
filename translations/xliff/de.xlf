@@ -22106,10 +22106,10 @@ Jede Übersetzung wird als ungeprüft markiert.</target>
         <target>Aus <mrk id="m1" translate="no">{1}</mrk> importierte Begriffe: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="1a842a35d21c" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="b53fa5d76247" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Aus <mrk id="m1" translate="no">{0}</mrk>. Um hier eine andere Übersetzung zu verwenden, fügen Sie diesem <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> denselben Begriff hinzu.</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>Der Begriff stammt aus <mrk id="m1" translate="no">{0}</mrk> und kann nur dort geändert werden.</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="010cc2c3c4b4" its:tool="Claude Opus 5.6">

@@ -22218,10 +22218,10 @@ Every translation is marked to be checked by you.</source>
         <target>从 <mrk id="m1" translate="no">{1}</mrk> 导入的术语：<mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="9a790f1ff566" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="778df1647999" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>来自 <mrk id="m1" translate="no">{0}</mrk>。要在此处使用其他译法，请将同一术语添加到本<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>。</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>此术语来自 <mrk id="m1" translate="no">{0}</mrk>，只能在那里更改。</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="aa3f0a5f7969" its:tool="Claude Opus 5.6">

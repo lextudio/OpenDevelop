@@ -958,17 +958,27 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	internal IReadOnlyList<Term> SourceTerms(TermConcept concept) => concept.In(view.Workspace.SourceLanguage);
 	internal IReadOnlyList<Term> TranslatedTerms(TermConcept concept) => concept.In(view.Language);
 
-	/// <summary>Adds a term, or goes to the one there is. A term of another project gets one of this project, which counts before it.</summary>
+	/// <summary>Adds a term, or goes to the one there is, also when that is of a project referred to: a word is decided in one place.</summary>
 	internal TermRow? Add(string word)
 	{
 		word = word.Trim();
 		if (word.Length == 0 || view.Termbase is not { } termbase) return null;
-		var known = termbase.Concepts.FirstOrDefault(c => SourceTerms(c).Any(t => string.Equals(t.Text, word, StringComparison.OrdinalIgnoreCase)))?.Id;
+		var known = InReference(word)?.Id ?? termbase.Concepts.FirstOrDefault(c => Has(c, word))?.Id;
 		var id = known ?? termbase.Add(word);
 		if (known == null) TermsChanged();
 		NewTerm = "";
 		OnlyTermsOfEntry = false;
 		return SelectedTerm = termRows[id];
+	}
+
+	bool Has(TermConcept concept, string word) => SourceTerms(concept).Any(t => t.Status != TermStatus.Deprecated && string.Equals(t.Text, word, StringComparison.OrdinalIgnoreCase));
+
+	/// <summary>The term of a project referred to that has a word, with the name of that project.</summary>
+	(string Id, string Project)? InReference(string word)
+	{
+		foreach (var reference in view.Termbase?.References ?? [])
+			if (reference.Terms.Concepts.FirstOrDefault(c => Has(c, word)) is { } concept) return (reference.IdOf(concept.Id), reference.Name);
+		return null;
 	}
 
 	internal void Remove(TermRow term)
@@ -989,6 +999,11 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		}
 		var old = SourceTerms(term.Concept);
 		if (words.SequenceEqual(old.Where(t => t.Status != TermStatus.Deprecated).Select(t => t.Text))) return;
+		if (words.Select(InReference).FirstOrDefault(r => r != null) is { } taken) {
+			term.Update(term.Concept, term.Count, term.WrongCount);
+			TermMessage = StringParser.Format("${res:Translator.Terms.From}", taken.Project);
+			return;
+		}
 		view.Termbase!.SetTerms(term.Concept.Id, view.Workspace.SourceLanguage, words.Select((w, i) => new Term(w, i == 0 ? TermStatus.Preferred : TermStatus.Admitted))
 			.Concat(old.Where(t => t.Status == TermStatus.Deprecated && !words.Contains(t.Text))).ToList());
 		TermsChanged();

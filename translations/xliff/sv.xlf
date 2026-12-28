@@ -21567,10 +21567,10 @@ Varje översättning markeras med att den behöver granskas.</target>
         <target>Termer importerade från <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="df1672c4a7f8" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="26b1ed8e061f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Från <mrk id="m1" translate="no">{0}</mrk>. Om du vill använda en annan översättning här lägger du till samma term i det här <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>Termen kommer från <mrk id="m1" translate="no">{0}</mrk> och kan bara ändras där.</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="ba9c3c9bd5de" its:tool="Claude Opus 5.6">

@@ -21570,10 +21570,10 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
         <target>Tiedostosta <mrk id="m1" translate="no">{1}</mrk> tuodut termit: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="12abbc2a9051" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="5db175457718" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>sta <mrk id="m1" translate="no">{0}</mrk>. Jos haluat käyttää tässä toista käännöstä, lisää sama termi tähän projektiin.</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>Termi on peräisin projektista <mrk id="m1" translate="no">{0}</mrk>, ja sitä voi muuttaa vain siellä.</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="3c7c5503abbf" its:tool="Claude Opus 5.6">

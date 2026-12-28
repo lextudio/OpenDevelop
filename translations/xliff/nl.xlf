@@ -21566,10 +21566,10 @@ Elke vertaling wordt gemarkeerd als te controleren.</target>
         <target>Uit <mrk id="m1" translate="no">{1}</mrk> geïmporteerde termen: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="c8c9e6df7b9d" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="2bb8546616d8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Uit <mrk id="m1" translate="no">{0}</mrk>. Voeg dezelfde term aan dit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> toe om hier een andere vertaling te gebruiken.</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>De term komt uit <mrk id="m1" translate="no">{0}</mrk> en kan alleen daar worden gewijzigd.</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="e77b62080912" its:tool="Claude Opus 5.6">

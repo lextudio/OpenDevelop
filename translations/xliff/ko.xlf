@@ -22152,10 +22152,10 @@ Every translation is marked to be checked by you.</source>
         <target><mrk id="m1" translate="no">{1}</mrk>에서 가져온 용어: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="3e1fa4d6f7e6" its:tool="Claude Opus 5.6">
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="e0e1db6a5f5d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m1" translate="no">{0}</mrk>의 용어입니다. 여기에서 다른 번역을 사용하려면 이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에 같은 용어를 추가하세요.</target>
+        <source>The term is from <mrk id="m1" translate="no">{0}</mrk> and can only be changed there.</source>
+        <target>이 용어는 <mrk id="m1" translate="no">{0}</mrk>에서 가져온 것이며 그곳에서만 변경할 수 있습니다.</target>
       </segment>
     </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="bf360b0d43f2" its:tool="Claude Opus 5.6">
