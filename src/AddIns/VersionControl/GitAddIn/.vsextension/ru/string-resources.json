@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Поиск по сообщению, автору, ветке, тегу или хешу (Enter: следующий, Shift+Enter: предыдущий, Esc: очистить)",
   "AddIns.Git.From": "От",
   "AddIns.Git.GitDidNotStart": "Не удалось запустить git: {0}",
-  "AddIns.Git.GitNotFound": "Программа git не найдена. Установите её или укажите путь к ней в Инструменты > Параметры > Git AddIn.",
+  "AddIns.Git.GitNotFound": "Программа git не найдена. Установите её или укажите путь к ней в Инструменты > Параметры > Git.",
   "AddIns.Git.Graph": "Граф",
   "AddIns.Git.Hash": "Хеш",
   "AddIns.Git.How": "Способ",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench показывает все коммиты и ветви. Выберите коммит, чтобы увидеть, что он изменил.",
   "Walkthrough.Git.History.Button": "Открыть Git Workbench",
   "Walkthrough.Git.Branch.Title": "Работайте в ветви",
-  "Walkthrough.Git.Branch.Text": "В ветви можно попробовать что-нибудь, не затрагивая основную версию. В Git Workbench щёлкните правой кнопкой самый новый коммит и создайте ветвь. Чтобы вернуться в другую ветвь, дважды щёлкните её имя. Затем отметьте этот шаг как выполненный."
+  "Walkthrough.Git.Branch.Text": "В ветви можно попробовать что-нибудь, не затрагивая основную версию. В Git Workbench щёлкните правой кнопкой самый новый коммит и создайте ветвь. Чтобы вернуться в другую ветвь, дважды щёлкните её имя. Затем отметьте этот шаг как выполненный.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Автоматически добавлять новые файлы в Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Автоматически убирать удалённые файлы из Git",
+  "AddIns.Git.SettingPathToGit": "Путь к git (пусто: найти)"
 }

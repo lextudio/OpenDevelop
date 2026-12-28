@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Introduceți un nume nou pentru element:"
+  "Designer.Rename.NewName": "Introduceți un nume nou pentru element:",
+  "ICSharpCode.DesignerCanvas.Settings": "Suprafața designerului",
+  "Designer.Options.WindowChrome": "Desenează o bară de titlu și un cadru în jurul ferestrelor proiectate",
+  "Designer.Options.WindowChromeFollowsSystem": "Desenează barele de titlu ale ferestrelor proiectate în stilul acestui sistem de operare (în locul stilului propriu al frameworkului de interfață)"
 }

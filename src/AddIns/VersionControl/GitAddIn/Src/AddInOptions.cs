@@ -31,13 +31,13 @@ namespace ICSharpCode.GitAddIn
 	public static class AddInOptions
 	{
 		[OpenDevelop.Extensibility.Contribution]
-		public static Setting<bool> AutomaticallyAddFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyAddFiles", "Automatically add new files to Git", true);
+		public static Setting<bool> AutomaticallyAddFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyAddFiles", "${res:AddIns.Git.SettingAddNewFiles}", true);
 
 		[OpenDevelop.Extensibility.Contribution]
-		public static Setting<bool> AutomaticallyDeleteFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyDeleteFiles", "Automatically remove deleted files from Git", true);
+		public static Setting<bool> AutomaticallyDeleteFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyDeleteFiles", "${res:AddIns.Git.SettingRemoveDeletedFiles}", true);
 
 		[OpenDevelop.Extensibility.Contribution]
-		public static Setting<string> PathToGitSetting { get; } = Setting.String("ICSharpCode.Git.PathToGit", "Path to git (empty: find it)", "");
+		public static Setting<string> PathToGitSetting { get; } = Setting.String("ICSharpCode.Git.PathToGit", "${res:AddIns.Git.SettingPathToGit}", "");
 
 		[OpenDevelop.Extensibility.Contribution]
 		public static Setting<int> CommitCountSetting { get; } = Setting.Integer("ICSharpCode.Git.CommitCount", "${res:AddIns.Git.SettingCommitCount}", 300, 50, 10000);

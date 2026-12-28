@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Ange ett nytt namn på elementet:"
+  "Designer.Rename.NewName": "Ange ett nytt namn på elementet:",
+  "ICSharpCode.DesignerCanvas.Settings": "Designyta",
+  "Designer.Options.WindowChrome": "Rita en namnlist och ram runt fönster som utformas",
+  "Designer.Options.WindowChromeFollowsSystem": "Rita namnlisterna för fönster som utformas i det här operativsystemets stil (i stället för UI-ramverkets egen)"
 }

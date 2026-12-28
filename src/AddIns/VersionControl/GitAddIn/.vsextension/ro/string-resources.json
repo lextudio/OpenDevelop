@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Caută un mesaj, autor, branch, tag sau hash (Enter: următorul, Shift+Enter: precedentul, Esc: golește)",
   "AddIns.Git.From": "De la",
   "AddIns.Git.GitDidNotStart": "git nu a pornit: {0}",
-  "AddIns.Git.GitNotFound": "git nu a fost găsit. Instalați-l sau setați calea lui în Unelte > Opţiuni > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git nu a fost găsit. Instalați-l sau setați calea lui în Unelte > Opţiuni > Git.",
   "AddIns.Git.Graph": "Graf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Mod",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench arată toate commiturile și ramurile. Selectați un commit pentru a vedea ce a modificat.",
   "Walkthrough.Git.History.Button": "Deschide Git Workbench",
   "Walkthrough.Git.Branch.Title": "Lucrați pe o ramură",
-  "Walkthrough.Git.Branch.Text": "Pe o ramură puteți încerca ceva fără să atingeți versiunea principală. În Git Workbench, faceți clic dreapta pe cel mai nou commit și creați o ramură. Pentru a reveni la altă ramură, faceți dublu clic pe numele ei. Apoi marcați acest pas ca terminat."
+  "Walkthrough.Git.Branch.Text": "Pe o ramură puteți încerca ceva fără să atingeți versiunea principală. În Git Workbench, faceți clic dreapta pe cel mai nou commit și creați o ramură. Pentru a reveni la altă ramură, faceți dublu clic pe numele ei. Apoi marcați acest pas ca terminat.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Adaugă automat fișierele noi în Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Elimină automat din Git fișierele șterse",
+  "AddIns.Git.SettingPathToGit": "Calea către git (gol: caută)"
 }

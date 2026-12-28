@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Keresés üzenet, szerző, ág, címke vagy hash alapján (Enter: következő, Shift+Enter: előző, Esc: törlés)",
   "AddIns.Git.From": "Ettől",
   "AddIns.Git.GitDidNotStart": "A git nem indult el: {0}",
-  "AddIns.Git.GitNotFound": "A git nem található. Telepítse, vagy adja meg az útvonalát itt: Eszközök > Beállítások > Git AddIn.",
+  "AddIns.Git.GitNotFound": "A git nem található. Telepítse, vagy adja meg az útvonalát itt: Eszközök > Beállítások > Git.",
   "AddIns.Git.Graph": "Gráf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Mód",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "A Git Workbench minden commitot és ágat megjelenít. Jelöljön ki egy commitot, hogy lássa, mit módosított.",
   "Walkthrough.Git.History.Button": "A Git Workbench megnyitása",
   "Walkthrough.Git.Branch.Title": "Munka egy ágon",
-  "Walkthrough.Git.Branch.Text": "Egy ágon a fő verzió érintése nélkül próbálhat ki valamit. A Git Workbenchben kattintson jobb gombbal a legújabb commitra, és hozzon létre egy ágat. Másik ághoz a nevére duplán kattintva térhet vissza. Ezután jelölje késznek ezt a lépést."
+  "Walkthrough.Git.Branch.Text": "Egy ágon a fő verzió érintése nélkül próbálhat ki valamit. A Git Workbenchben kattintson jobb gombbal a legújabb commitra, és hozzon létre egy ágat. Másik ághoz a nevére duplán kattintva térhet vissza. Ezután jelölje késznek ezt a lépést.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Új fájlok automatikus hozzáadása a Githez",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Törölt fájlok automatikus eltávolítása a Gitből",
+  "AddIns.Git.SettingPathToGit": "A git elérési útja (üres: megkeresés)"
 }

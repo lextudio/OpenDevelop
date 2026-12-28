@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Søk etter melding, forfatter, gren, tag eller hash (Enter: neste, Shift+Enter: forrige, Esc: tøm)",
   "AddIns.Git.From": "Fra",
   "AddIns.Git.GitDidNotStart": "git startet ikke: {0}",
-  "AddIns.Git.GitNotFound": "git ble ikke funnet. Installer det, eller angi stien i Verktøy > Alternativer > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git ble ikke funnet. Installer det, eller angi stien i Verktøy > Alternativer > Git.",
   "AddIns.Git.Graph": "Graf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Metode",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench viser alle commits og grener. Velg en commit for å se hva den endret.",
   "Walkthrough.Git.History.Button": "Åpne Git Workbench",
   "Walkthrough.Git.Branch.Title": "Arbeid på en gren",
-  "Walkthrough.Git.Branch.Text": "På en gren kan du prøve noe uten å røre hovedversjonen. Høyreklikk på den nyeste committen i Git Workbench og opprett en gren. Dobbeltklikk på navnet til en annen gren for å gå tilbake til den. Merk deretter trinnet som fullført."
+  "Walkthrough.Git.Branch.Text": "På en gren kan du prøve noe uten å røre hovedversjonen. Høyreklikk på den nyeste committen i Git Workbench og opprett en gren. Dobbeltklikk på navnet til en annen gren for å gå tilbake til den. Merk deretter trinnet som fullført.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Legg automatisk til nye filer i Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Fjern automatisk slettede filer fra Git",
+  "AddIns.Git.SettingPathToGit": "Sti til git (tom: finn den)"
 }

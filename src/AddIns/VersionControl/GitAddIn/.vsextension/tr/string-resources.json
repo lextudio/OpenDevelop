@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "İleti, yazar, dal, etiket ya da hash bul (Enter: sonraki, Shift+Enter: önceki, Esc: temizle)",
   "AddIns.Git.From": "Başlangıç",
   "AddIns.Git.GitDidNotStart": "Git başlatılamadı: {0}",
-  "AddIns.Git.GitNotFound": "Git bulunamadı. Git'i kurun ya da yolunu Araçlar > Seçenekler > Git AddIn bölümünde ayarlayın.",
+  "AddIns.Git.GitNotFound": "Git bulunamadı. Git'i kurun ya da yolunu Araçlar > Seçenekler > Git bölümünde ayarlayın.",
   "AddIns.Git.Graph": "Grafik",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Yöntem",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench tüm commit'leri ve dalları gösterir. Neyi değiştirdiğini görmek için bir commit seçin.",
   "Walkthrough.Git.History.Button": "Git Workbench'i aç",
   "Walkthrough.Git.Branch.Title": "Bir dalda çalışın",
-  "Walkthrough.Git.Branch.Text": "Bir dalda, ana sürüme dokunmadan bir şey deneyebilirsiniz. Git Workbench'te en yeni commit'e sağ tıklayın ve bir dal oluşturun. Başka bir dala dönmek için adına çift tıklayın. Ardından bu adımı tamamlandı olarak işaretleyin."
+  "Walkthrough.Git.Branch.Text": "Bir dalda, ana sürüme dokunmadan bir şey deneyebilirsiniz. Git Workbench'te en yeni commit'e sağ tıklayın ve bir dal oluşturun. Başka bir dala dönmek için adına çift tıklayın. Ardından bu adımı tamamlandı olarak işaretleyin.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Yeni dosyaları Git'e otomatik olarak ekle",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Silinen dosyaları Git'ten otomatik olarak kaldır",
+  "AddIns.Git.SettingPathToGit": "git yolu (boş: bul)"
 }

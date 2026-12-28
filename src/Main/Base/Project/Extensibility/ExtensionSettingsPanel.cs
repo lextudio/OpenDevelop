@@ -1050,7 +1050,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (root == null) {
 					DockPanel.SetDock(notes, Dock.Top);
 					var filterRow = new DockPanel { Margin = new Thickness(8, 8, 8, 0) };
-					var filterLabel = new Label { Content = "Filter:", Padding = new Thickness(0, 2, 8, 2), Target = filterBox };
+					var filterLabel = new Label { Content = ICSharpCode.Core.StringParser.Parse("${res:ResourceEditor.Filter}"), Padding = new Thickness(0, 2, 8, 2), Target = filterBox };
 					DockPanel.SetDock(filterLabel, Dock.Left);
 					filterRow.Children.Add(filterLabel);
 					filterRow.Children.Add(filterBox);

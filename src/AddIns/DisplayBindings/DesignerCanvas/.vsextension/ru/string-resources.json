@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Введите новое имя элемента:"
+  "Designer.Rename.NewName": "Введите новое имя элемента:",
+  "ICSharpCode.DesignerCanvas.Settings": "Поверхность конструктора",
+  "Designer.Options.WindowChrome": "Рисовать заголовок и рамку вокруг создаваемых окон",
+  "Designer.Options.WindowChromeFollowsSystem": "Рисовать заголовки создаваемых окон в стиле этой операционной системы (а не в стиле UI-фреймворка)"
 }

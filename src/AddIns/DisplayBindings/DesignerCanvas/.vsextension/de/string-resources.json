@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Geben Sie einen neuen Namen für das Element ein:"
+  "Designer.Rename.NewName": "Geben Sie einen neuen Namen für das Element ein:",
+  "ICSharpCode.DesignerCanvas.Settings": "Designer-Oberfläche",
+  "Designer.Options.WindowChrome": "Titelleiste und Rahmen um entworfene Fenster zeichnen",
+  "Designer.Options.WindowChromeFollowsSystem": "Titelleisten entworfener Fenster im Stil dieses Betriebssystems zeichnen (statt im Stil des UI-Frameworks)"
 }

@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Zadejte nový název prvku:"
+  "Designer.Rename.NewName": "Zadejte nový název prvku:",
+  "ICSharpCode.DesignerCanvas.Settings": "Plocha návrháře",
+  "Designer.Options.WindowChrome": "Kreslit kolem navrhovaných oken záhlaví a rámeček",
+  "Designer.Options.WindowChromeFollowsSystem": "Kreslit záhlaví navrhovaných oken ve stylu tohoto operačního systému (místo stylu UI frameworku)"
 }

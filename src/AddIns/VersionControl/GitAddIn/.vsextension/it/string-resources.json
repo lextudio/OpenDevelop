@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Trova un messaggio, autore, branch, tag o hash (Enter: successivo, Shift+Enter: precedente, Esc: cancella)",
   "AddIns.Git.From": "Da",
   "AddIns.Git.GitDidNotStart": "git non si è avviato: {0}",
-  "AddIns.Git.GitNotFound": "git non trovato. Installalo o imposta il suo percorso in Strumenti > Opzioni > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git non trovato. Installalo o imposta il suo percorso in Strumenti > Opzioni > Git.",
   "AddIns.Git.Graph": "Grafo",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Modalità",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench mostra tutti i commit e i rami. Seleziona un commit per vedere che cosa ha modificato.",
   "Walkthrough.Git.History.Button": "Apri Git Workbench",
   "Walkthrough.Git.Branch.Title": "Lavora su un ramo",
-  "Walkthrough.Git.Branch.Text": "Su un ramo puoi provare qualcosa senza toccare la versione principale. In Git Workbench, fai clic con il pulsante destro sul commit più recente e crea un ramo. Per tornare a un altro ramo, fai doppio clic sul suo nome. Poi segna questo passaggio come completato."
+  "Walkthrough.Git.Branch.Text": "Su un ramo puoi provare qualcosa senza toccare la versione principale. In Git Workbench, fai clic con il pulsante destro sul commit più recente e crea un ramo. Per tornare a un altro ramo, fai doppio clic sul suo nome. Poi segna questo passaggio come completato.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Aggiungi automaticamente i nuovi file a Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Rimuovi automaticamente da Git i file eliminati",
+  "AddIns.Git.SettingPathToGit": "Percorso di git (vuoto: cercalo)"
 }

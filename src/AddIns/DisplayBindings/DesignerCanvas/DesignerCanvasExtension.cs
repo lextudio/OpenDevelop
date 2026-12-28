@@ -45,13 +45,13 @@ public static class DesignerWindowChromeOptions
 	/// <summary>On (the default): a designed window is previewed inside a title bar and frame. Off: only its client area.</summary>
 	[Contribution]
 	public static Setting<bool> ShowSetting { get; } = Setting.Boolean("ICSharpCode.DesignerCanvas.ShowWindowChrome",
-		"Draw a title bar and frame around designed windows", true);
+		"${res:Designer.Options.WindowChrome}", true);
 
 	/// <summary>Off (the default): a designed window's frame follows its UI framework's own platform - Windows 11 for
 	/// WinForms, WPF and WinUI, the GNOME header bar for GTK. On: every frame looks like the IDE's operating system's.</summary>
 	[Contribution]
 	public static Setting<bool> FollowSystemSetting { get; } = Setting.Boolean("ICSharpCode.DesignerCanvas.WindowChromeFollowsSystem",
-		"Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)", false);
+		"${res:Designer.Options.WindowChromeFollowsSystem}", false);
 
 	/// <summary>The stored choice; the default when no IDE services are running (tests).</summary>
 	public static bool FollowsSystem => Read(FollowSystemSetting);

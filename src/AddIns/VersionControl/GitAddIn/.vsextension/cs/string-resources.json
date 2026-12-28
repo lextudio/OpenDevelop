@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Hledat zprávu, autora, větev, tag nebo hash (Enter: další, Shift+Enter: předchozí, Esc: vymazat)",
   "AddIns.Git.From": "Od",
   "AddIns.Git.GitDidNotStart": "Git se nespustil: {0}",
-  "AddIns.Git.GitNotFound": "Git nebyl nalezen. Nainstalujte ho, nebo nastavte jeho cestu v Nástroje > Možnosti > Git AddIn.",
+  "AddIns.Git.GitNotFound": "Git nebyl nalezen. Nainstalujte ho, nebo nastavte jeho cestu v Nástroje > Možnosti > Git.",
   "AddIns.Git.Graph": "Graf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Způsob",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench zobrazuje všechny commity a větve. Vyberte commit a uvidíte, co změnil.",
   "Walkthrough.Git.History.Button": "Otevřít Git Workbench",
   "Walkthrough.Git.Branch.Title": "Pracujte ve větvi",
-  "Walkthrough.Git.Branch.Text": "Ve větvi můžete něco vyzkoušet, aniž byste zasáhli do hlavní verze. V Git Workbench klikněte pravým tlačítkem na nejnovější commit a vytvořte větev. Do jiné větve se vrátíte dvojitým kliknutím na její název. Potom tento krok označte jako hotový."
+  "Walkthrough.Git.Branch.Text": "Ve větvi můžete něco vyzkoušet, aniž byste zasáhli do hlavní verze. V Git Workbench klikněte pravým tlačítkem na nejnovější commit a vytvořte větev. Do jiné větve se vrátíte dvojitým kliknutím na její název. Potom tento krok označte jako hotový.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Automaticky přidávat nové soubory do Gitu",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Automaticky odebírat smazané soubory z Gitu",
+  "AddIns.Git.SettingPathToGit": "Cesta ke gitu (prázdné: vyhledat)"
 }

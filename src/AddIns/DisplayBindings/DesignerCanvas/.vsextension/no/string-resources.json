@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Skriv inn et nytt navn på elementet:"
+  "Designer.Rename.NewName": "Skriv inn et nytt navn på elementet:",
+  "ICSharpCode.DesignerCanvas.Settings": "Designflate",
+  "Designer.Options.WindowChrome": "Tegn tittellinje og ramme rundt vinduer som utformes",
+  "Designer.Options.WindowChromeFollowsSystem": "Tegn tittellinjene til vinduer som utformes, i stilen til dette operativsystemet (i stedet for UI-rammeverkets egen)"
 }

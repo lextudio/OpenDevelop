@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Find a message, author, branch, tag or hash (Enter: next, Shift+Enter: previous, Esc: clear)",
   "AddIns.Git.From": "From",
   "AddIns.Git.GitDidNotStart": "git did not start: {0}",
-  "AddIns.Git.GitNotFound": "git was not found. Install it, or set its path in Tools > Options > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git was not found. Install it, or set its path in Tools > Options > Git.",
   "AddIns.Git.Graph": "Graph",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "How",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "The Git Workbench shows all commits and branches. Select a commit to see what it changed.",
   "Walkthrough.Git.History.Button": "Open the Git Workbench",
   "Walkthrough.Git.Branch.Title": "Work on a branch",
-  "Walkthrough.Git.Branch.Text": "On a branch you can try something without touching the main version. In the Git Workbench, right-click the newest commit and create a branch. To go back to another branch, double-click its name. Then mark this step as done."
+  "Walkthrough.Git.Branch.Text": "On a branch you can try something without touching the main version. In the Git Workbench, right-click the newest commit and create a branch. To go back to another branch, double-click its name. Then mark this step as done.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Automatically add new files to Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Automatically remove deleted files from Git",
+  "AddIns.Git.SettingPathToGit": "Path to git (empty: find it)"
 }

@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Buscar un mensaje, autor, rama, tag o hash (Enter: siguiente, Shift+Enter: anterior, Esc: borrar)",
   "AddIns.Git.From": "De",
   "AddIns.Git.GitDidNotStart": "git no se inició: {0}",
-  "AddIns.Git.GitNotFound": "No se encontró git. Instálelo o indique su ruta en Herramientas > Opciones > Git AddIn.",
+  "AddIns.Git.GitNotFound": "No se encontró git. Instálelo o indique su ruta en Herramientas > Opciones > Git.",
   "AddIns.Git.Graph": "Grafo",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Modo",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench muestra todos los commits y ramas. Seleccione un commit para ver qué cambió.",
   "Walkthrough.Git.History.Button": "Abrir Git Workbench",
   "Walkthrough.Git.Branch.Title": "Trabajar en una rama",
-  "Walkthrough.Git.Branch.Text": "En una rama puede probar algo sin tocar la versión principal. En Git Workbench, haga clic con el botón derecho en el commit más reciente y cree una rama. Para volver a otra rama, haga doble clic en su nombre. Después marque este paso como hecho."
+  "Walkthrough.Git.Branch.Text": "En una rama puede probar algo sin tocar la versión principal. En Git Workbench, haga clic con el botón derecho en el commit más reciente y cree una rama. Para volver a otra rama, haga doble clic en su nombre. Después marque este paso como hecho.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Agregar automáticamente los archivos nuevos a Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Quitar automáticamente de Git los archivos eliminados",
+  "AddIns.Git.SettingPathToGit": "Ruta de git (vacío: buscarlo)"
 }

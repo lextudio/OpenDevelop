@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Etsi viestiä, tekijää, haaraa, tagia tai tiivistettä (Enter: seuraava, Shift+Enter: edellinen, Esc: tyhjennä)",
   "AddIns.Git.From": "Mistä",
   "AddIns.Git.GitDidNotStart": "Git ei käynnistynyt: {0}",
-  "AddIns.Git.GitNotFound": "Gitiä ei löytynyt. Asenna se tai määritä sen polku kohdassa Työkalut > Asetukset > Git AddIn.",
+  "AddIns.Git.GitNotFound": "Gitiä ei löytynyt. Asenna se tai määritä sen polku kohdassa Työkalut > Asetukset > Git.",
   "AddIns.Git.Graph": "Graafi",
   "AddIns.Git.Hash": "Tiiviste",
   "AddIns.Git.How": "Tapa",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench näyttää kaikki commitit ja haarat. Valitse commit nähdäksesi, mitä se muutti.",
   "Walkthrough.Git.History.Button": "Avaa Git Workbench",
   "Walkthrough.Git.Branch.Title": "Työskentele haarassa",
-  "Walkthrough.Git.Branch.Text": "Haarassa voit kokeilla jotakin koskematta pääversioon. Napsauta Git Workbenchissä uusinta committia hiiren kakkospainikkeella ja luo haara. Palaa toiseen haaraan kaksoisnapsauttamalla sen nimeä. Merkitse sitten tämä vaihe tehdyksi."
+  "Walkthrough.Git.Branch.Text": "Haarassa voit kokeilla jotakin koskematta pääversioon. Napsauta Git Workbenchissä uusinta committia hiiren kakkospainikkeella ja luo haara. Palaa toiseen haaraan kaksoisnapsauttamalla sen nimeä. Merkitse sitten tämä vaihe tehdyksi.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Lisää uudet tiedostot Gitiin automaattisesti",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Poista poistetut tiedostot Gitistä automaattisesti",
+  "AddIns.Git.SettingPathToGit": "Gitin polku (tyhjä: etsi se)"
 }

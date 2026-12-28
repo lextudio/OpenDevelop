@@ -55,7 +55,7 @@ Whatever loses work, or changes a remote, asks first.
 | `Src/Workbench/RepositorySession.cs` | The one repository both views show: finds, loads and follows it, and runs one command at a time. `RepositorySession.Actions.cs` has the commands and what they ask, `RepositorySession.Tags.cs` asks the remotes for their tags. |
 | `Src/Workbench/ChangesToolWindow.cs` | The Git Changes tool window; its content is `Views/ChangesView`. |
 | `Src/Workbench/Views/` | The WPF views. `WorkbenchView` is the graph, `ChangesView` the changes, `DiffView` a file's changes and `MergeView` a file in conflict, both with a pair of `DiffPane`s, `SessionBars` the messages in both. |
-| `Src/Commands.cs`, `Src/AddInOptions.cs` | The commands, and the settings (path to git, commits to load at a time, asking for tags) under Tools > Options > Git AddIn. |
+| `Src/Commands.cs`, `Src/AddInOptions.cs` | The commands, and the settings (path to git, commits to load at a time, asking for tags) under Tools > Options > Git. |
 | `Src/OverlayIconManager.cs` | The marks on the files in the Solution Explorer; the session asks it to look again after a change. |
 
 The extension runs in the IDE's process because the graph is a WPF control in a document tab.

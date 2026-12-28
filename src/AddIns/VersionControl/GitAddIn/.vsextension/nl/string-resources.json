@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Zoek een bericht, auteur, branch, tag of hash (Enter: volgende, Shift+Enter: vorige, Esc: wissen)",
   "AddIns.Git.From": "Van",
   "AddIns.Git.GitDidNotStart": "git is niet gestart: {0}",
-  "AddIns.Git.GitNotFound": "git is niet gevonden. Installeer het, of stel het pad in via Extra > Opties > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git is niet gevonden. Installeer het, of stel het pad in via Extra > Opties > Git.",
   "AddIns.Git.Graph": "Graaf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Methode",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench toont alle commits en branches. Selecteer een commit om te zien wat die heeft gewijzigd.",
   "Walkthrough.Git.History.Button": "Git Workbench openen",
   "Walkthrough.Git.Branch.Title": "Op een branch werken",
-  "Walkthrough.Git.Branch.Text": "Op een branch kunt u iets proberen zonder de hoofdversie aan te raken. Klik in Git Workbench met de rechtermuisknop op de nieuwste commit en maak een branch. Dubbelklik op de naam van een andere branch om daarnaar terug te gaan. Markeer deze stap daarna als voltooid."
+  "Walkthrough.Git.Branch.Text": "Op een branch kunt u iets proberen zonder de hoofdversie aan te raken. Klik in Git Workbench met de rechtermuisknop op de nieuwste commit en maak een branch. Dubbelklik op de naam van een andere branch om daarnaar terug te gaan. Markeer deze stap daarna als voltooid.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Nieuwe bestanden automatisch aan Git toevoegen",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Verwijderde bestanden automatisch uit Git verwijderen",
+  "AddIns.Git.SettingPathToGit": "Pad naar git (leeg: zoeken)"
 }

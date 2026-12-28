@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Nachricht, Autor, Branch, Tag oder Hash suchen (Enter: weiter, Shift+Enter: zurück, Esc: leeren)",
   "AddIns.Git.From": "Von",
   "AddIns.Git.GitDidNotStart": "git konnte nicht gestartet werden: {0}",
-  "AddIns.Git.GitNotFound": "git wurde nicht gefunden. Installieren Sie es, oder legen Sie den Pfad unter Extras > Optionen > Git AddIn fest.",
+  "AddIns.Git.GitNotFound": "git wurde nicht gefunden. Installieren Sie es, oder legen Sie den Pfad unter Extras > Optionen > Git fest.",
   "AddIns.Git.Graph": "Graph",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Art",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Die Git Workbench zeigt alle Commits und Branches. Wählen Sie einen Commit aus, um zu sehen, was er geändert hat.",
   "Walkthrough.Git.History.Button": "Git Workbench öffnen",
   "Walkthrough.Git.Branch.Title": "In einem Branch arbeiten",
-  "Walkthrough.Git.Branch.Text": "In einem Branch können Sie etwas ausprobieren, ohne die Hauptversion zu berühren. Klicken Sie in der Git Workbench mit der rechten Maustaste auf den neuesten Commit und erstellen Sie einen Branch. Um zu einem anderen Branch zurückzukehren, doppelklicken Sie auf seinen Namen. Markieren Sie diesen Schritt dann als erledigt."
+  "Walkthrough.Git.Branch.Text": "In einem Branch können Sie etwas ausprobieren, ohne die Hauptversion zu berühren. Klicken Sie in der Git Workbench mit der rechten Maustaste auf den neuesten Commit und erstellen Sie einen Branch. Um zu einem anderen Branch zurückzukehren, doppelklicken Sie auf seinen Namen. Markieren Sie diesen Schritt dann als erledigt.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Neue Dateien automatisch zu Git hinzufügen",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Gelöschte Dateien automatisch aus Git entfernen",
+  "AddIns.Git.SettingPathToGit": "Pfad zu git (leer: suchen)"
 }

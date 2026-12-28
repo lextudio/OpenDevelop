@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Öğe için yeni bir ad girin:"
+  "Designer.Rename.NewName": "Öğe için yeni bir ad girin:",
+  "ICSharpCode.DesignerCanvas.Settings": "Tasarımcı yüzeyi",
+  "Designer.Options.WindowChrome": "Tasarlanan pencerelerin çevresine başlık çubuğu ve çerçeve çiz",
+  "Designer.Options.WindowChromeFollowsSystem": "Tasarlanan pencerelerin başlık çubuklarını (UI çerçevesinin kendi stili yerine) bu işletim sisteminin stilinde çiz"
 }

@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "輸入元素的新名稱："
+  "Designer.Rename.NewName": "輸入元素的新名稱：",
+  "ICSharpCode.DesignerCanvas.Settings": "設計工具畫布",
+  "Designer.Options.WindowChrome": "在所設計的視窗周圍繪製標題列和框線",
+  "Designer.Options.WindowChromeFollowsSystem": "依本作業系統的樣式繪製所設計視窗的標題列（而不是 UI 架構自己的樣式）"
 }

@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Szukaj opisu, autora, gałęzi, tagu lub hasha (Enter: następny, Shift+Enter: poprzedni, Esc: wyczyść)",
   "AddIns.Git.From": "Od",
   "AddIns.Git.GitDidNotStart": "Nie udało się uruchomić gita: {0}",
-  "AddIns.Git.GitNotFound": "Nie znaleziono gita. Zainstaluj go lub ustaw jego ścieżkę w Narzędzia > Opcje > Git AddIn.",
+  "AddIns.Git.GitNotFound": "Nie znaleziono gita. Zainstaluj go lub ustaw jego ścieżkę w Narzędzia > Opcje > Git.",
   "AddIns.Git.Graph": "Graf",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Sposób",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench pokazuje wszystkie commity i gałęzie. Zaznacz commit, aby zobaczyć, co zmienił.",
   "Walkthrough.Git.History.Button": "Otwórz Git Workbench",
   "Walkthrough.Git.Branch.Title": "Pracuj na gałęzi",
-  "Walkthrough.Git.Branch.Text": "Na gałęzi możesz coś wypróbować bez naruszania głównej wersji. W Git Workbench kliknij prawym przyciskiem najnowszy commit i utwórz gałąź. Aby wrócić do innej gałęzi, kliknij dwukrotnie jej nazwę. Następnie oznacz ten krok jako wykonany."
+  "Walkthrough.Git.Branch.Text": "Na gałęzi możesz coś wypróbować bez naruszania głównej wersji. W Git Workbench kliknij prawym przyciskiem najnowszy commit i utwórz gałąź. Aby wrócić do innej gałęzi, kliknij dwukrotnie jej nazwę. Następnie oznacz ten krok jako wykonany.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Automatycznie dodawaj nowe pliki do Gita",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Automatycznie usuwaj skasowane pliki z Gita",
+  "AddIns.Git.SettingPathToGit": "Ścieżka do gita (puste: znajdź)"
 }

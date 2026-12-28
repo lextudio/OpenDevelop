@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Entrez un nouveau nom pour l'élément :"
+  "Designer.Rename.NewName": "Entrez un nouveau nom pour l'élément :",
+  "ICSharpCode.DesignerCanvas.Settings": "Surface du concepteur",
+  "Designer.Options.WindowChrome": "Dessiner une barre de titre et un cadre autour des fenêtres conçues",
+  "Designer.Options.WindowChromeFollowsSystem": "Dessiner les barres de titre des fenêtres conçues dans le style de ce système d'exploitation (au lieu de celui du framework d'interface)"
 }

@@ -80,7 +80,8 @@ namespace ICSharpCode.SharpDevelop
 				if (args.Codon.Properties.Contains("extensionSettings")) {
 					string settings = args.Codon["extensionSettings"];
 					AddIn addIn = args.AddIn;
-					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings) {
+					// The generated label is the add-in's name, which is not translated; an add-in's text with the page's id is.
+					return new DefaultOptionPanelDescriptor(id, StringParser.GetValue("res:" + id) ?? StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings) {
 						RunAction = Extensibility.ExtensionSettingsPanel.ActionRunner(addIn.FindType),
 						ShowPreview = Extensibility.ExtensionSettingsPanel.PreviewRunner(addIn.FindType),
 					});

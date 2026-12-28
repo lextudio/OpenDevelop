@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "按消息、作者、分支、标签或哈希值查找 (Enter: 下一个，Shift+Enter: 上一个，Esc: 清除)",
   "AddIns.Git.From": "从",
   "AddIns.Git.GitDidNotStart": "git 未能启动: {0}",
-  "AddIns.Git.GitNotFound": "未找到 git。请安装 git，或在 工具 > 选项 > Git AddIn 中设置其路径。",
+  "AddIns.Git.GitNotFound": "未找到 git。请安装 git，或在 工具 > 选项 > Git 中设置其路径。",
   "AddIns.Git.Graph": "图形",
   "AddIns.Git.Hash": "哈希值",
   "AddIns.Git.How": "方式",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench 显示所有提交和分支。选中一个提交可查看它改了什么。",
   "Walkthrough.Git.History.Button": "打开 Git Workbench",
   "Walkthrough.Git.Branch.Title": "在分支上工作",
-  "Walkthrough.Git.Branch.Text": "在分支上可以放心尝试，不会影响主版本。在 Git Workbench 中右键单击最新的提交并创建分支。要回到另一个分支，双击它的名称。然后把这一步标记为已完成。"
+  "Walkthrough.Git.Branch.Text": "在分支上可以放心尝试，不会影响主版本。在 Git Workbench 中右键单击最新的提交并创建分支。要回到另一个分支，双击它的名称。然后把这一步标记为已完成。",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "自动将新文件添加到 Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "自动从 Git 中移除已删除的文件",
+  "AddIns.Git.SettingPathToGit": "git 的路径（留空则自动查找）"
 }

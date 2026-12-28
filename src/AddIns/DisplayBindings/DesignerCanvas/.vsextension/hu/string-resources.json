@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Adja meg az elem új nevét:"
+  "Designer.Rename.NewName": "Adja meg az elem új nevét:",
+  "ICSharpCode.DesignerCanvas.Settings": "Tervezőfelület",
+  "Designer.Options.WindowChrome": "Címsor és keret rajzolása a tervezett ablakok köré",
+  "Designer.Options.WindowChromeFollowsSystem": "A tervezett ablakok címsorának rajzolása ezen operációs rendszer stílusában (a felületi keretrendszer saját stílusa helyett)"
 }

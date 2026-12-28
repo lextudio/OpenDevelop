@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "メッセージ、作成者、ブランチ、タグ、ハッシュを検索 (Enter: 次へ、Shift+Enter: 前へ、Esc: クリア)",
   "AddIns.Git.From": "比較元",
   "AddIns.Git.GitDidNotStart": "git を起動できませんでした: {0}",
-  "AddIns.Git.GitNotFound": "git が見つかりません。インストールするか、ツール > オプション > Git AddIn でパスを設定してください。",
+  "AddIns.Git.GitNotFound": "git が見つかりません。インストールするか、ツール > オプション > Git でパスを設定してください。",
   "AddIns.Git.Graph": "グラフ",
   "AddIns.Git.Hash": "ハッシュ",
   "AddIns.Git.How": "方法",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench には、すべてのコミットとブランチが表示されます。コミットを選ぶと、変更内容が分かります。",
   "Walkthrough.Git.History.Button": "Git Workbench を開く",
   "Walkthrough.Git.Branch.Title": "ブランチで作業する",
-  "Walkthrough.Git.Branch.Text": "ブランチでは、メインのバージョンに触れずに試せます。Git Workbench で最新のコミットを右クリックし、ブランチを作成します。別のブランチに戻るには、その名前をダブルクリックします。その後、このステップを完了にしてください。"
+  "Walkthrough.Git.Branch.Text": "ブランチでは、メインのバージョンに触れずに試せます。Git Workbench で最新のコミットを右クリックし、ブランチを作成します。別のブランチに戻るには、その名前をダブルクリックします。その後、このステップを完了にしてください。",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "新しいファイルを自動的に Git に追加する",
+  "AddIns.Git.SettingRemoveDeletedFiles": "削除したファイルを自動的に Git から除く",
+  "AddIns.Git.SettingPathToGit": "git のパス (空の場合は検索)"
 }

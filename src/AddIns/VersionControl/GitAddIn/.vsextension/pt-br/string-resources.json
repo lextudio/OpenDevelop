@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Localizar mensagem, autor, branch, tag ou hash (Enter: próximo, Shift+Enter: anterior, Esc: limpar)",
   "AddIns.Git.From": "De",
   "AddIns.Git.GitDidNotStart": "O git não iniciou: {0}",
-  "AddIns.Git.GitNotFound": "O git não foi encontrado. Instale-o ou defina o caminho em Ferramentas > Opções > Git AddIn.",
+  "AddIns.Git.GitNotFound": "O git não foi encontrado. Instale-o ou defina o caminho em Ferramentas > Opções > Git.",
   "AddIns.Git.Graph": "Grafo",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Modo",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "O Git Workbench mostra todos os commits e branches. Selecione um commit para ver o que ele alterou.",
   "Walkthrough.Git.History.Button": "Abrir o Git Workbench",
   "Walkthrough.Git.Branch.Title": "Trabalhar em um branch",
-  "Walkthrough.Git.Branch.Text": "Em um branch você pode experimentar sem mexer na versão principal. No Git Workbench, clique com o botão direito no commit mais recente e crie um branch. Para voltar a outro branch, clique duas vezes no nome dele. Depois marque esta etapa como concluída."
+  "Walkthrough.Git.Branch.Text": "Em um branch você pode experimentar sem mexer na versão principal. No Git Workbench, clique com o botão direito no commit mais recente e crie um branch. Para voltar a outro branch, clique duas vezes no nome dele. Depois marque esta etapa como concluída.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Adicionar automaticamente os arquivos novos ao Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Remover automaticamente do Git os arquivos excluídos",
+  "AddIns.Git.SettingPathToGit": "Caminho do git (vazio: localizar)"
 }

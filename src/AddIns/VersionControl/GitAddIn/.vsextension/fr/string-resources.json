@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "Rechercher un message, un auteur, une branche, un tag ou un hash (Enter : suivant, Shift+Enter : précédent, Esc : effacer)",
   "AddIns.Git.From": "De",
   "AddIns.Git.GitDidNotStart": "git n'a pas démarré : {0}",
-  "AddIns.Git.GitNotFound": "git est introuvable. Installez-le, ou indiquez son chemin dans Outils > Options > Git AddIn.",
+  "AddIns.Git.GitNotFound": "git est introuvable. Installez-le, ou indiquez son chemin dans Outils > Options > Git.",
   "AddIns.Git.Graph": "Graphe",
   "AddIns.Git.Hash": "Hash",
   "AddIns.Git.How": "Méthode",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench affiche tous les commits et toutes les branches. Sélectionnez un commit pour voir ce qu'il a modifié.",
   "Walkthrough.Git.History.Button": "Ouvrir Git Workbench",
   "Walkthrough.Git.Branch.Title": "Travailler sur une branche",
-  "Walkthrough.Git.Branch.Text": "Sur une branche, vous pouvez faire un essai sans toucher à la version principale. Dans Git Workbench, cliquez avec le bouton droit sur le commit le plus récent et créez une branche. Pour revenir à une autre branche, double-cliquez sur son nom. Marquez ensuite cette étape comme terminée."
+  "Walkthrough.Git.Branch.Text": "Sur une branche, vous pouvez faire un essai sans toucher à la version principale. Dans Git Workbench, cliquez avec le bouton droit sur le commit le plus récent et créez une branche. Pour revenir à une autre branche, double-cliquez sur son nom. Marquez ensuite cette étape comme terminée.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "Ajouter automatiquement les nouveaux fichiers à Git",
+  "AddIns.Git.SettingRemoveDeletedFiles": "Retirer automatiquement de Git les fichiers supprimés",
+  "AddIns.Git.SettingPathToGit": "Chemin de git (vide : le rechercher)"
 }

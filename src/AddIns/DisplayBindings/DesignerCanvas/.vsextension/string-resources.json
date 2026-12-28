@@ -1,3 +1,6 @@
 {
-  "Designer.Rename.NewName": "Enter a new element name:"
+  "Designer.Rename.NewName": "Enter a new element name:",
+  "ICSharpCode.DesignerCanvas.Settings": "Designer Canvas",
+  "Designer.Options.WindowChrome": "Draw a title bar and frame around designed windows",
+  "Designer.Options.WindowChromeFollowsSystem": "Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)"
 }

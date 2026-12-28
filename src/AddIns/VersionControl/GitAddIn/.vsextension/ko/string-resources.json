@@ -76,7 +76,7 @@
   "AddIns.Git.FindToolTip": "메시지, 작성자, 브랜치, 태그 또는 해시 찾기 (Enter: 다음, Shift+Enter: 이전, Esc: 지우기)",
   "AddIns.Git.From": "비교 기준",
   "AddIns.Git.GitDidNotStart": "git을 시작하지 못했습니다: {0}",
-  "AddIns.Git.GitNotFound": "git을 찾을 수 없습니다. git을 설치하거나 도구 > 옵션 > Git AddIn에서 경로를 설정하세요.",
+  "AddIns.Git.GitNotFound": "git을 찾을 수 없습니다. git을 설치하거나 도구 > 옵션 > Git에서 경로를 설정하세요.",
   "AddIns.Git.Graph": "그래프",
   "AddIns.Git.Hash": "해시",
   "AddIns.Git.How": "방법",
@@ -229,5 +229,9 @@
   "Walkthrough.Git.History.Text": "Git Workbench에는 모든 커밋과 분기가 표시됩니다. 커밋을 선택하면 무엇이 바뀌었는지 볼 수 있습니다.",
   "Walkthrough.Git.History.Button": "Git Workbench 열기",
   "Walkthrough.Git.Branch.Title": "분기에서 작업하기",
-  "Walkthrough.Git.Branch.Text": "분기에서는 주 버전을 건드리지 않고 시험해 볼 수 있습니다. Git Workbench에서 최신 커밋을 마우스 오른쪽 단추로 클릭하고 분기를 만듭니다. 다른 분기로 돌아가려면 그 이름을 두 번 클릭합니다. 그런 다음 이 단계를 완료로 표시하세요."
+  "Walkthrough.Git.Branch.Text": "분기에서는 주 버전을 건드리지 않고 시험해 볼 수 있습니다. Git Workbench에서 최신 커밋을 마우스 오른쪽 단추로 클릭하고 분기를 만듭니다. 다른 분기로 돌아가려면 그 이름을 두 번 클릭합니다. 그런 다음 이 단계를 완료로 표시하세요.",
+  "ICSharpCode.GitAddIn.Settings": "Git",
+  "AddIns.Git.SettingAddNewFiles": "새 파일을 Git에 자동으로 추가",
+  "AddIns.Git.SettingRemoveDeletedFiles": "삭제된 파일을 Git에서 자동으로 제거",
+  "AddIns.Git.SettingPathToGit": "git 경로(비어 있으면 찾기)"
 }
