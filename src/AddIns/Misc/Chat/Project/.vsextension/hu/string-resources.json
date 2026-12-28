@@ -141,7 +141,7 @@
   "Walkthrough.Chat.Description": "Kapcsolja össze a Codexet, a Claude Code-ot vagy az OpenCode-ot a Csevegés ablakkal.",
   "Walkthrough.Chat.Install.Title": "Telepítsen egy parancssori eszközt",
   "Walkthrough.Chat.Install.Text": "A Csevegés egy Ön által telepített eszközzel működik. Egy is elég. Ha a számítógépen van Node.js, nyissa meg a „Terminál” panelt, és futtassa a választott sort.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
-  "Walkthrough.Chat.SignIn.Title": "Jelentkezzen be",
+  "Walkthrough.Chat.SignIn.Title": "Bejelentkezés",
   "Walkthrough.Chat.SignIn.Text": "Futtassa az eszközéhez tartozó sort a „Terminál” panelen, és válaszoljon a kérdéseire:\n\ncodex login\nclaude auth login\nopencode auth login\n\nAmit elküld, az eszköz szolgáltatásához kerül, annak feltételei szerint.",
   "Walkthrough.Chat.Open.Title": "Válassza ki az eszközt a Csevegésben",
   "Walkthrough.Chat.Open.Text": "Nyissa meg a Csevegés ablakot, és válassza ki az eszközét az ügynökök listájából. Ha azt írja, hogy „nincs telepítve”, indítsa újra az OpenDevelopot, hogy megtalálja az új eszközt.",

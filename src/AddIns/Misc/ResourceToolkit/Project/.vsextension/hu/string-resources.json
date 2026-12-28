@@ -23,7 +23,7 @@
   "Hornung.ResourceToolkit.ToolTips.KeyNotFound": "<A KULCS NEM TALÁLHATÓ>",
   "Hornung.ResourceToolkit.ToolTips.PlaceMessage": "Erőforrás itt: {0}:",
   "Hornung.ResourceToolkit.ToolTips.TypeMessage": "{0} típusú objektum:",
-  "Hornung.ResourceToolkit.ToolTips.UnknownKey": "<Unknown>",
+  "Hornung.ResourceToolkit.ToolTips.UnknownKey": "<Ismeretlen>",
   "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTitle": "Az ICSharpCode.Core gazdaerőforrásainak elrejtése",
   "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip": "Ha be van jelölve, az ICSharpCode.Core gazdaalkalmazás erőforrásfájljában szereplő erőforráskulcsok nem jelennek meg a listában.",
   "Hornung.ResourceToolkit.UnusedResourceKeys.NotFound": "Nem található nem használt erőforráskulcs a teljes megoldásban.",

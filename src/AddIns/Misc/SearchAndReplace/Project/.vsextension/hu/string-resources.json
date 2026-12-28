@@ -10,7 +10,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone": "Minden kijelölés kész.",
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "${Count} csere kész.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "'${Pattern}' előfordulásai",
-  "XML.MainMenu.SearchMenu.FindNext": "&Következőt keres",
+  "XML.MainMenu.SearchMenu.FindNext": "Következő ke&resése",
   "XML.MainMenu.SearchMenu.Replace": "&Felcserél...",
   "FindInFiles.Title": "Keresés fájlokban",
   "FindInFiles.FindWhat": "Keresett szöveg:",

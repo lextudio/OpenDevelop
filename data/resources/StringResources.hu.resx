@@ -139,7 +139,8 @@
     <value>Tartalom</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>A projekt DLL-ként van konfigurálva, és nem lett végrehajtási parancs megadva. Végrehajtási parancsot a projekt beállításainál adhat meg.</value>
+    <value>Ez a projekt osztálykönyvtárat (.dll) készít, amely önmagában nem indítható.
+Futtatásához vagy nyomkövetéséhez válassza a Projektbeállítások &gt; Nyomkövetés lapot, és az indítási akciónál a „Külső program indítása” lehetőséget, vagy állítson be egy futtatható projektet indítási projektként.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Önálló fájlok fordítása nem támogatott, kérem, készítsen egy projektet!</value>
@@ -186,7 +187,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Konfiguráció</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>&amp;Paraméterek</value>
+    <value>A&amp;rgumentumok</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
     <value>P&amp;arancs</value>
@@ -324,13 +325,13 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Általános</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>&amp;Mindig készítsen biztosági másolatot</value>
+    <value>Mentéshez &amp;ideiglenes fájl használata</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Betöltés</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Felhasználó-szintű beállítások betöltése a dokumentummal</value>
+    <value>&amp;Felhasználó-szintű beállítások betöltése a dokumentummal</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Megnyitás/mentés</value>
@@ -441,7 +442,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Méret:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel" xml:space="preserve">
-    <value>Szöveg betűtípusa</value>
+    <value>Szöveg betűtípusa:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
     <value>Szövegszerkesztő</value>
@@ -507,10 +508,10 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Win32 Erő&amp;forrás fájl:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
-    <value>Haladó</value>
+    <value>Speciális</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Auto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Automatikus</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" xml:space="preserve">
     <value>Alap Közbülső-kód Kimeneti Útvonal:</value>
@@ -678,7 +679,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>A konfiguráció megváltoztatása menti a jelenlegi értékeket. Folytassuk?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Parancs&amp;sori paraméterek:</value>
+    <value>Parancs&amp;sori argumentumok:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>A natív kód hibakeresése is (C++, Windows x64 rendszeren)</value>
@@ -702,7 +703,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Projekt &amp;Indítása</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>&amp;Munkamappa:</value>
+    <value>&amp;Munkakönyvtár:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Teljes nyomkövetési információ</value>
@@ -762,7 +763,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Pontos Típus Név Készítése</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Csak késleltetett Aláírás</value>
+    <value>Csak &amp;késleltetett aláírás</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>Ha késleltetett aláírású, a projekt nem futtatható vagy nyomkövethető.</value>
@@ -897,7 +898,7 @@ Ugyancsak választhatja hogy a beállításokat .user-fájlban tárolja a projek
     <value>Újra</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>Összes kijelölése</value>
+    <value>Öss&amp;zes kijelölése</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>Sor</value>
@@ -915,7 +916,7 @@ Ugyancsak választhatja hogy a beállításokat .user-fájlban tárolja a projek
     <value>Fájl- vagy mappanév már használatban, válasszon másikat.</value>
   </data>
   <data name="Gui.ProjectBrowser.Open" xml:space="preserve">
-    <value>Megnyit</value>
+    <value>Megnyitás</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.CodeCovered" xml:space="preserve">
     <value>Felhasznált Kód</value>
@@ -963,10 +964,10 @@ Ugyancsak választhatja hogy a beállításokat .user-fájlban tárolja a projek
     <value>Leírás</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ExceptionGotDescription" xml:space="preserve">
-    <value>Hiba történt</value>
+    <value>Kivétel történt</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ShowExceptionButton" xml:space="preserve">
-    <value>Hiba mutatása</value>
+    <value>Kivétel megjelenítése</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET erőforrás fájl (bináris)</value>
@@ -994,11 +995,13 @@ Ugyancsak választhatja hogy a beállításokat .user-fájlban tárolja a projek
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
     <value>Betölthetetlen fájl ${FileNameWithoutPath} a(z) ${Path} útvonalon.
-Ellenőrizze a fájlhozzáféréseket és a meglétét.
-</value>
+Ellenőrizze a fájlhozzáféréseket és a meglétét.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>${FileNameWithoutPath} fájlt nem lehet elmenteni ${Path} címre. Válasszon másik fájlnevet vagy ellenőrizze le, hogy a könyvtár létezik és hogy van írási joga az adott címen és fájlhoz. (Lehet, hogy írásvédelmi hiba?)</value>
+    <value>A(z) ${FileNameWithoutPath} fájl nem menthető a következő útvonalon: ${Path}.
+Válasszon másik fájlnevet, vagy ellenőrizze, hogy a könyvtár létezik-e, és hogy
+van-e írási joga az adott útvonalhoz és fájlhoz. (Lehet, hogy írásvédelmi hiba?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Nyomkövető elrendezés</value>
@@ -1025,7 +1028,7 @@ Ellenőrizze a fájlhozzáféréseket és a meglétét.
     <value>A projekt típushoz nincs feldolgozó installálva.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ProjectBrowser.ProjectFileNotFound" xml:space="preserve">
-    <value>A projekt fál nem található.</value>
+    <value>A projektfájl nem található.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ReloadFile.ReloadFileQuestion" xml:space="preserve">
     <value>Biztosan újra lehet tölteni a fájlt?
@@ -1060,7 +1063,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Szerkesztési akció</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" xml:space="preserve">
-    <value>A fálj szerkesztési akciója</value>
+    <value>A fájl szerkesztési akciója</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" xml:space="preserve">
     <value>Másolja a kimeneti mappába</value>
@@ -1198,10 +1201,10 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Mindet Engedélyezi/Letiltja</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>Következő könyvjelzőre lép</value>
+    <value>Következő könyvjelzőre ugrás</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>Előző könyvjelzőre lép</value>
+    <value>Előző könyvjelzőre ugrás</value>
   </data>
   <data name="MainWindow.Windows.BookmarksLabel" xml:space="preserve">
     <value>Könyvjelzők</value>
@@ -1222,7 +1225,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Helyi</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
-    <value>Definíció Nézet</value>
+    <value>Definíciónézet</value>
   </data>
   <data name="MainWindow.Windows.ErrorList" xml:space="preserve">
     <value>Hibák</value>
@@ -1261,10 +1264,10 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&lt;Előzmények Törlése&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>Mindent bezár</value>
+    <value>Összes összecsukása</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
-    <value>Minden kibontása</value>
+    <value>Összes kibontása</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.FileCount" xml:space="preserve">
     <value>${Count} fájl</value>
@@ -1294,7 +1297,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Utóbbi kereséseket mutatja</value>
   </data>
   <data name="MainWindow.Windows.SearchResultsLabel" xml:space="preserve">
-    <value>Keresési Eredmények</value>
+    <value>Keresési eredmények</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
     <value>Tennivalók</value>
@@ -1306,16 +1309,16 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Ismeretlen hiba történt.</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
-    <value>&amp;Bezár</value>
+    <value>&amp;Bezárás</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
     <value>Mindent bezár &amp;ezen kívül</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
-    <value>&amp;Ment</value>
+    <value>&amp;Mentés</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Mentés másként...</value>
+    <value>Mentés má&amp;sként...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Fájl elérési út/név másolása</value>
@@ -1324,7 +1327,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Létező fájlok hozzáadása</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddMenu" xml:space="preserve">
-    <value>Hozzáad</value>
+    <value>Hozzáadás</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
     <value>&amp;Szerkeszt</value>
@@ -1333,7 +1336,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&amp;Tisztít</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Open" xml:space="preserve">
-    <value>&amp;Megnyit</value>
+    <value>&amp;Megnyitás</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
     <value>Új&amp;raszerkeszt</value>
@@ -1369,7 +1372,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Erőforrás nevének másolása</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.Rename" xml:space="preserve">
-    <value>Át&amp;nevez</value>
+    <value>Át&amp;nevezés</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ShowAsHexDump" xml:space="preserve">
     <value>Megjelenítés Hexa Értékben</value>
@@ -1456,7 +1459,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Alap beállítások</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Fájlnév</value>
+    <value>Fájlnév :</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Kimutatás Model</value>
@@ -1654,7 +1657,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Projekt más alkalmazások által használható osztályok készítésére.</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Name" xml:space="preserve">
-    <value>Osztály Könyvtár</value>
+    <value>Osztálykönyvtár</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
     <value>Projekt parancssori alkalmazás készítésére.</value>
@@ -1747,7 +1750,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&amp;Nyomkövetés</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>&amp;Szünet</value>
+    <value>&amp;Megszakítás</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Nyomkövetési folyamat megszakítása</value>
@@ -1756,7 +1759,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Nyomkövetés &amp;folytatása</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue.Description" xml:space="preserve">
-    <value>Process végrehajtásának folytatása</value>
+    <value>Folytatja a folyamat végrehajtását.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug" xml:space="preserve">
     <value>Futtatás Nyomkövetés &amp;nélkül</value>
@@ -1768,13 +1771,13 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Belép</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto.Description" xml:space="preserve">
-    <value>Belépés</value>
+    <value>Belép</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut" xml:space="preserve">
     <value>Kilép</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut.Description" xml:space="preserve">
-    <value>Kilépés</value>
+    <value>Kilép</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
     <value>Át&amp;lép</value>
@@ -1795,22 +1798,22 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&amp;Szerkesztés</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy" xml:space="preserve">
-    <value>&amp;Másol</value>
+    <value>&amp;Másolás</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy.Description" xml:space="preserve">
     <value>Kiválasztás másolása vágólapra</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut" xml:space="preserve">
-    <value>&amp;Kivág</value>
+    <value>&amp;Kivágás</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut.Description" xml:space="preserve">
     <value>Kiválasztás kivágása vágólapra</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>&amp;Töröl</value>
+    <value>&amp;Törlés</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
-    <value>Töröl</value>
+    <value>Törlés</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
     <value>&amp;Formázás</value>
@@ -1828,7 +1831,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Újra az utolsó visszavont műveletet</value>
   </data>
   <data name="XML.MainMenu.EditMenu.SelectAll" xml:space="preserve">
-    <value>&amp;Mindent kijelöl</value>
+    <value>&amp;Összes kijelölése</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo" xml:space="preserve">
     <value>&amp;Visszavon</value>
@@ -1849,7 +1852,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Törli a legutóbb használt projektek listáját</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close" xml:space="preserve">
-    <value>&amp;Bezár</value>
+    <value>&amp;Bezárás</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.File" xml:space="preserve">
     <value>&amp;Fájl</value>
@@ -1861,13 +1864,13 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&amp;Minden dokumentum bezárása</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>&amp;Kilép</value>
+    <value>&amp;Kilépés</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>Ú&amp;j</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File" xml:space="preserve">
-    <value>&amp;Fájl</value>
+    <value>&amp;Fájl...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File.Description" xml:space="preserve">
     <value>Új puffer nyitása</value>
@@ -1876,7 +1879,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>&amp;Megoldás...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open" xml:space="preserve">
-    <value>Megnyitás</value>
+    <value>Me&amp;gnyitás</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.File" xml:space="preserve">
     <value>&amp;Fájl...</value>
@@ -1885,7 +1888,7 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Puffer megnyitása lemezről</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project" xml:space="preserve">
-    <value>Projekt/Megoldás...</value>
+    <value>&amp;Projekt/Megoldás...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project.Description" xml:space="preserve">
     <value>Projekt/Megoldás Megnyitása</value>
@@ -1912,13 +1915,13 @@ fájl kívülről megváltozott, szeretné újra betölteni?</value>
     <value>Pillanatnyi puffer mentése</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll" xml:space="preserve">
-    <value>Mindent ment</value>
+    <value>Min&amp;dent ment</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll.Description" xml:space="preserve">
     <value>Minden nyitott puffer mentése</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
-    <value>Mentés másként...</value>
+    <value>Mentés má&amp;sként...</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
     <value>&amp;Tulajdonságok</value>
@@ -1955,7 +1958,7 @@ Leállítja a nyomkövetést?</value>
     <value>Nyomkövetés leállítása</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run" xml:space="preserve">
-    <value>Futtatás</value>
+    <value>&amp;Futtatás</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run.Description" xml:space="preserve">
     <value>Lefordított exe futtatása (újrafordít)</value>
@@ -1964,7 +1967,7 @@ Leállítja a nyomkövetést?</value>
     <value>&amp;Keresés</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
-    <value>Minden könyvjelző törlése</value>
+    <value>Minden könyvjelző &amp;törlése</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark.Description" xml:space="preserve">
     <value>Pillanatnyi pufferben minden könyvjelző törlése</value>
@@ -1976,22 +1979,22 @@ Leállítja a nyomkövetést?</value>
     <value>Sorszámhoz &amp;ugrik...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>Következő zárójelpárra ugrik</value>
+    <value>Következő &amp;zárójelpárra ugrik</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
-    <value>Következő könyvjelző</value>
+    <value>Kö&amp;vetkező könyvjelző</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
     <value>Következő könyvjelzőre ugrás</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
-    <value>Előző könyvjelző</value>
+    <value>&amp;Előző könyvjelző</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
     <value>Előző könyvjelzőre ugrás</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
-    <value>Könyvjelző átváltása</value>
+    <value>Könyvjelző &amp;átváltása</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" xml:space="preserve">
     <value>Pillanatnyi soron könyvjelző ki/bekapcsolása</value>
@@ -2003,8 +2006,9 @@ Leállítja a nyomkövetést?</value>
     <value>Adja meg az eszköz paramétereit:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
-    <value>Külső program végrehajtása sikertelen. 
-Hiba az indításkor:</value>
+    <value>Külső program végrehajtása sikertelen.
+Hiba az indításkor:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Kilépési kód:</value>
@@ -2118,7 +2122,7 @@ Hiba az indításkor:</value>
     <value>Megjelenítés</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Data" xml:space="preserve">
-    <value>Adat</value>
+    <value>Adatok</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Offset" xml:space="preserve">
     <value>Eltolás</value>
@@ -2946,7 +2950,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Konfigurációs szakasz</value>
   </data>
   <data name="Templates.File.Exception.Description" xml:space="preserve">
-    <value>Új Exception osztályt hoz létre.</value>
+    <value>Új kivételosztályt hoz létre.</value>
   </data>
   <data name="Templates.File.Exception.Name" xml:space="preserve">
     <value>Kivétel</value>
@@ -2985,7 +2989,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Windowson, Silverlightban, Windows Phone-on és Xboxon használható könyvtár.</value>
   </data>
   <data name="Templates.Project.PortableLibrary.Name" xml:space="preserve">
-    <value>Portable Class Library</value>
+    <value>Hordozható osztálykönyvtár</value>
   </data>
   <data name="Templates.Project.SysTrayIcon.Description" xml:space="preserve">
     <value>Értesítési területen ikonnal rendelkező alkalmazást létrehozó projekt.</value>
@@ -3210,7 +3214,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Törlés</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Hová kerüljenek az OpenDevelopban törölt fájlok? A választ a program megjegyzi. Később a beállítások Megnyitás/mentés lapján módosíthatja.</value>
+    <value>Hová kerüljenek az OpenDevelopban törölt fájlok? A választ a program megjegyzi. Később az Eszközök &gt; Beállítások &gt; Általános &gt; Megnyitás/mentés lapon módosíthatja.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Áthelyezés a Lomtárba</value>
@@ -3465,7 +3469,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Reguláris kifejezések eszköztára</value>
   </data>
   <data name="RegExpTk.Regex" xml:space="preserve">
-    <value>Regex:</value>
+    <value>Reguláris kifejezés:</value>
   </data>
   <data name="RegExpTk.IgnoreCase" xml:space="preserve">
     <value>Kis- és nagybetű megkülönböztetése nélkül</value>
@@ -3687,7 +3691,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Verzió</value>
   </data>
   <data name="AboutDialog.Path" xml:space="preserve">
-    <value>Útvonal</value>
+    <value>Elérési út</value>
   </data>
   <data name="AboutDialog.Copy" xml:space="preserve">
     <value>Másolás</value>
@@ -3837,10 +3841,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Projekt kiválasztása</value>
   </data>
   <data name="Reporting.PushData.ColumnName" xml:space="preserve">
-    <value>ColumnName</value>
+    <value>Oszlopnév</value>
   </data>
   <data name="Reporting.PushData.DataType" xml:space="preserve">
-    <value>DataType</value>
+    <value>Adattípus</value>
   </data>
   <data name="Profiler.Timeline.PerformanceCounters" xml:space="preserve">
     <value>Teljesítményszámlálók</value>
@@ -3879,7 +3883,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Kapcsolati karakterlánc</value>
   </data>
   <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
-    <value>ReportType :</value>
+    <value>Jelentés típusa :</value>
   </data>
   <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
     <value>Álló</value>
@@ -3978,7 +3982,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>SvcUtil-konfiguráció</value>
   </data>
   <data name="Pad.TaskList.Title" xml:space="preserve">
-    <value>Feladatlista</value>
+    <value>Tennivalók</value>
   </data>
   <data name="Pad.ErrorList.Title" xml:space="preserve">
     <value>Hibalista</value>
@@ -4041,10 +4045,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Írjon be hosszakat, például 40, 2*, 10cm vagy Auto, vesszővel elválasztva.</value>
   </data>
   <data name="Designer.Length.Increase" xml:space="preserve">
-    <value>Növelés</value>
+    <value>Növel</value>
   </data>
   <data name="Designer.Length.Decrease" xml:space="preserve">
-    <value>Csökkentés</value>
+    <value>Csökkent</value>
   </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>A metódus neve betűvel vagy _ jellel kezdődik, és csak betűket, számjegyeket és _ jelet tartalmaz.</value>
@@ -4077,7 +4081,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>A létrehozási útvonal előnézetéhez adjon meg projektnevet és helyet.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Létrehozás itt:</value>
+    <value>Létrehozás itt: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Adjon meg érvényes projekthelyet.</value>
@@ -4086,7 +4090,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>A leírás megtekintéséhez válasszon sablont.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Rövid név:</value>
+    <value>Rövid név: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Adjon meg érvényes elemnevet. Nem tartalmazhat fájlnevekben tiltott írásjeleket.</value>
@@ -4095,7 +4099,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Ellenőrzés...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Az ellenőrzés sikertelen:</value>
+    <value>Az ellenőrzés sikertelen: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>A legfrissebb verziót használja.</value>
@@ -5169,7 +5173,7 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
     <value>Megnyitás</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Reveal" xml:space="preserve">
-    <value>Megjelenítés a mappában</value>
+    <value>Megjelenítés mappában</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Delete" xml:space="preserve">
     <value>Törlés</value>
@@ -5732,7 +5736,7 @@ MessageBox.Show("Hello!");</value>
     <value>Nyomja le az F5 billentyűt, és kattintson a gombra a megnyíló ablakban.</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>Megállás egy töréspontnál</value>
+    <value>Álljon meg egy töréspontnál</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>Kattintson a margóra a MessageBox.Show sorától balra, hogy töréspontot állítson be. Nyomja le az F5 billentyűt, és kattintson újra a gombra: a program ennél a sornál megáll. Az F5 folytatja, az F10 a következő sorra lép.</value>

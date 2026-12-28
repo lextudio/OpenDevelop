@@ -52,7 +52,7 @@
   "AddInManager2.OptionPanel.Add": "Hozzáadás",
   "AddInManager2.OptionPanel.AutoCheckForUpdates": "Frissítések automatikus keresése",
   "AddInManager2.OptionPanel.Remove": "Eltávolítás",
-  "AddInManager2.OptionPanel.Tree.AddIns": "AddIns",
+  "AddInManager2.OptionPanel.Tree.AddIns": "Kiegészítők",
   "AddInManager2.OptionPanel.Tree.General": "Általános",
   "AddInManager2.SDAddInFileFilter": "OpenDevelop-kiegészítők|*.odaddin;*.addin|Minden fájl|*.*",
   "AddInManager2.UpdateNotifier.BubbleText": "Kattintson ide a frissítések megtekintéséhez.",

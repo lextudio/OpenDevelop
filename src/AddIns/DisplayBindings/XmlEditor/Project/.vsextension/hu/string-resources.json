@@ -55,5 +55,5 @@
   "SharpDevelop.FileFilter.XslFiles": "XSL fájlok",
   "XML.TextAreaContextMenu.Copy": "&Másolás",
   "XML.TextAreaContextMenu.Cut": "Ki&vágás",
-  "XML.TextAreaContextMenu.Paste": "Beillesztés"
+  "XML.TextAreaContextMenu.Paste": "&Beillesztés"
 }

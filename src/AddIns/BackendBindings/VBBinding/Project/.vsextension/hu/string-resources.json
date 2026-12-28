@@ -1,7 +1,7 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Kezelje a figyelmeztetéseket Hibákként",
   "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Elhagyja az egész szám &túlcsordulás ellenőrzéseket",
-  "Dialog.ProjectOptions.DebugOptions": "Nyomkövető",
+  "Dialog.ProjectOptions.DebugOptions": "Nyomkövetés",
   "Dialog.ProjectOptions.ProjectImports.AddImport": "Importálás &Hozzáadás",
   "Dialog.ProjectOptions.ProjectImports.Namespace": "&Névtér:",
   "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Importálás &Eltávolítás",
