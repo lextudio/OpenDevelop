@@ -1931,7 +1931,10 @@ TableLayoutPanel, the items of a list, images, event handlers and data bindings.
 `InitializeComponent` with that before the edit. A container that got its first control receives `SuspendLayout()` and
 `ResumeLayout(false)`, and `PerformLayout()` when something in it sizes itself or when it is a tool strip; one that lost its last
 control loses them. A SplitContainer has the calls from the start and each of its panels with its first control. A container whose
-controls the edit did not change is left alone, so existing files are not rewritten. Not written: `BeginInit` and `EndInit`.
+controls the edit did not change is left alone, so existing files are not rewritten.
+
+A new component that implements `ISupportInitialize` (NumericUpDown, PictureBox, DataGridView, TrackBar, SplitContainer, BindingSource and
+others) receives `BeginInit()` and `EndInit()` in the same pass. Components that were there before are not given them.
 
 ## The designer's Cut/Copy/Paste/Delete were dead — a WPF surface misses the WinForms bridge (2026-09-06)
 

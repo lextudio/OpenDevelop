@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Vb = Microsoft.CodeAnalysis.VisualBasic;
@@ -6,7 +7,8 @@ namespace ICSharpCode.FormsDesigner.Host;
 
 /// <summary>
 /// SuspendLayout, ResumeLayout and PerformLayout of the containers, as Visual Studio writes them: a control that has controls of the form in it
-/// is not laid out again for every line of InitializeComponent, and what is anchored in it keeps its place.
+/// is not laid out again for every line of InitializeComponent, and what is anchored in it keeps its place. BeginInit and EndInit of a new
+/// component that has them: a NumericUpDown, for one, takes its Value before its Maximum only between the two.
 ///
 /// This runs once after each edit and compares the code with that before it, so that no edit needs anything of its own. Only a container whose
 /// controls the edit has changed is touched: code that somebody has written otherwise stays as it is.
@@ -30,11 +32,14 @@ sealed partial class DesignerHostService
 				changed |= RemoveLayoutCalls(statements, name);
 
 		// The form first, because the calls of the others stand beside its own; a control before its parts, such as the panels of a SplitContainer.
-		var created = statements.SelectMany(CreatedBy).Except(old.SelectMany(CreatedBy), NameComparer)
-			.Where(name => ControlOf(name) is { } control && HasOwnParts(control));
 		var filled = contents.Keys.Where(name => !oldContents.ContainsKey(name)).ToList();
+		if (filled.Contains("")) changed |= AddLayoutCalls(statements, "");
+		var made = statements.SelectMany(CreatedBy).Except(old.SelectMany(CreatedBy), NameComparer).ToList();
+		foreach (var name in made.Where(name => ComponentOf(name) is ISupportInitialize))
+			changed |= AddInitCalls(statements, name);
+		var created = made.Where(name => ControlOf(name) is { } control && HasOwnParts(control));
 		foreach (var name in filled.Where(name => name.Contains('.')).Select(name => name.Split('.')[0]).Concat(created).Concat(filled)
-				.Distinct(NameComparer).OrderBy(name => name.Length == 0 ? 0 : name.Contains('.') ? 2 : 1).ToList())
+				.Distinct(NameComparer).OrderBy(name => name.Contains('.')).ToList())
 			if (ControlOf(name) != null)
 				changed |= AddLayoutCalls(statements, name);
 
@@ -48,14 +53,17 @@ sealed partial class DesignerHostService
 		if (changed) file.Text = root.ReplaceNode(method, WithStatements(method, statements)).ToDesignerSourceText();
 	}
 
-	/// <summary>The control of that name in the code; empty for the form.</summary>
-	Control? ControlOf(string name)
+	/// <summary>The component of that name in the code; empty for the form.</summary>
+	IComponent? ComponentOf(string name)
 	{
 		var host = GetHost();
-		var component = name.Length == 0 ? host.RootComponent : DesignedComponents.Find(host, name)
+		return name.Length == 0 ? host.RootComponent : DesignedComponents.Find(host, name)
 			?? (IsVisualBasic ? DesignedComponents.All(host).FirstOrDefault(item => NameComparer.Equals(DesignedComponents.NameOf(item), name)) : null);
-		return component is Control control && (name.Length == 0 || !InheritedForm.IsInherited(control)) ? control : null;
 	}
+
+	/// <summary>The control of that name in the code, unless it comes from the base form; empty for the form.</summary>
+	Control? ControlOf(string name)
+		=> ComponentOf(name) is Control control && (name.Length == 0 || !InheritedForm.IsInherited(control)) ? control : null;
 
 	/// <summary>Whether the control has parts that take controls, such as the panels of a SplitContainer. They belong to the form from the start.</summary>
 	static bool HasOwnParts(Control control) => control.Controls.Cast<Control>().Any(DesignedComponents.IsNested);
@@ -105,18 +113,36 @@ sealed partial class DesignerHostService
 		var owner = name.Split('.')[0];
 		// The panels of a SplitContainer are suspended before it, and resumed before it sets its splitter.
 		var suspend = name == owner ? -1 : statements.FindIndex(statement => IsCall(statement, owner, "SuspendLayout"));
-		if (suspend < 0) suspend = statements.FindIndex(statement => IsCall(statement, "", "SuspendLayout"));
-		if (suspend < 0) suspend = PlaceOfCreation(statements, statements.Count);
-		suspend = Math.Max(suspend, name.Length == 0 ? 0 : statements.FindLastIndex(statement => CreatedBy(statement).Contains(owner, NameComparer)) + 1);
-		statements.Insert(suspend, CallOf(name, "SuspendLayout", ""));
+		var resume = name == owner ? -1 : statements.FindIndex(statement => IsCall(statement, owner, "ResumeLayout") || IsInitCallOf(statement, owner, "EndInit"));
+		InsertPair(statements, name, suspend, CallOf(name, "SuspendLayout", ""), resume, CallOf(name, "ResumeLayout", IsVisualBasic ? "False" : "false"));
+		return true;
+	}
 
-		var resume = name == owner ? -1 : statements.FindIndex(statement => IsCall(statement, owner, "ResumeLayout") || IsEndInitOf(statement, owner));
-		if (resume < 0) resume = statements.FindIndex(statement => IsCall(statement, "", "ResumeLayout"));
-		if (resume < 0) resume = statements.Count;
+	bool AddInitCalls(List<SyntaxNode> statements, string name)
+	{
+		if (statements.Any(statement => IsInitCallOf(statement, name, "BeginInit") || IsInitCallOf(statement, name, "EndInit"))) return false;
+		InsertPair(statements, name, -1, InitCallOf(name, "BeginInit"), -1, InitCallOf(name, "EndInit"));
+		return true;
+	}
+
+	/// <summary>Inserts a call before the lines of a component and one after them.</summary>
+	/// <param name="begin">The place of the first one, or -1 for that before SuspendLayout of the form.</param>
+	/// <param name="end">The place of the second one, before the first is inserted, or -1 for that before ResumeLayout of the form.</param>
+	void InsertPair(List<SyntaxNode> statements, string name, int begin, SyntaxNode first, int end, SyntaxNode second)
+	{
+		// From the end, so that the place of the first call stays right.
+		if (end < 0) end = statements.FindIndex(statement => IsCall(statement, "", "ResumeLayout"));
+		if (end < 0) end = statements.Count;
 		var last = statements.FindLastIndex(statement => !IsEnd(statement) && (name.Length == 0
 			|| NormalizeTarget(TargetOf(statement)).StartsWith(name + ".", NameComparison)));
-		statements.Insert(Math.Max(resume, last + 1), CallOf(name, "ResumeLayout", IsVisualBasic ? "False" : "false"));
-		return true;
+		statements.Insert(Math.Max(end, last + 1), second);
+
+		if (begin < 0) begin = statements.FindIndex(statement => IsCall(statement, "", "SuspendLayout"));
+		// Without it, after all that is created and the calls that stand there already.
+		if (begin < 0) begin = Math.Max(PlaceOfCreation(statements, statements.Count),
+			statements.FindLastIndex(statement => TargetOf(statement).Split('.')[^1] is "BeginInit" or "SuspendLayout") + 1);
+		var created = name.Length == 0 ? -1 : statements.FindLastIndex(statement => CreatedBy(statement).Contains(name.Split('.')[0], NameComparer));
+		statements.Insert(Math.Max(begin, created + 1), first);
 	}
 
 	/// <summary>After ResumeLayout(false), for controls that take their size from their text.</summary>
@@ -128,8 +154,12 @@ sealed partial class DesignerHostService
 		return true;
 	}
 
+	SyntaxNode InitCallOf(string name, string method) => IsVisualBasic
+		? Vb.SyntaxFactory.ParseExecutableStatement($"CType(Me.{name}, System.ComponentModel.ISupportInitialize).{method}()")
+		: SyntaxFactory.ParseStatement($"((System.ComponentModel.ISupportInitialize)(this.{name})).{method}();\n");
+
 	/// <summary>"((ISupportInitialize)(this.splitContainer1)).EndInit()".</summary>
-	bool IsEndInitOf(SyntaxNode statement, string name) => TargetOf(statement).EndsWith(".EndInit", NameComparison)
+	bool IsInitCallOf(SyntaxNode statement, string name, string method) => TargetOf(statement).EndsWith("." + method, NameComparison)
 		&& statement.DescendantTokens().Any(token => NameComparer.Equals(token.ValueText, name));
 
 	SyntaxNode CallOf(string name, string method, string argument)

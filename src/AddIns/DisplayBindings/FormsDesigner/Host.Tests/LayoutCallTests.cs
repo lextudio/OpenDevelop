@@ -43,7 +43,8 @@ public sealed class LayoutCallTests
 	/// <summary>The creations and the layout calls, in their order.</summary>
 	static async Task<string> CallsAsync(FormsDesignerHostClient client, CancellationToken token)
 		=> String.Join("\n", (await TextAsync(client, token)).Split('\n').Select(line => line.Trim().TrimEnd(';').Replace("this.", "").Replace("Me.", "").Replace("False", "false"))
-			.Where(line => line.Contains("Layout(", StringComparison.Ordinal)));
+			.Select(line => line.Replace("((System.ComponentModel.ISupportInitialize)(", "").Replace(")).", ".").Replace("CType(", "").Replace(", System.ComponentModel.ISupportInitialize).", "."))
+			.Where(line => line.Contains("Layout(", StringComparison.Ordinal) || line.EndsWith("Init()", StringComparison.Ordinal)));
 
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task AContainer_GetsItsCallsWithItsFirstControl_AndLosesThemWithItsLast(bool vb)
@@ -95,9 +96,9 @@ public sealed class LayoutCallTests
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 		using var client = await OpenAsync(Snapshot(vb, Empty), timeout.Token);
 		await AddAsync(client, "Form1", "SplitContainer", "split1", timeout.Token);
-		Assert.Equal("split1.SuspendLayout()\nSuspendLayout()\nsplit1.ResumeLayout(false)\nResumeLayout(false)", await CallsAsync(client, timeout.Token));
+		Assert.Equal("split1.BeginInit()\nsplit1.SuspendLayout()\nSuspendLayout()\nsplit1.EndInit()\nsplit1.ResumeLayout(false)\nResumeLayout(false)", await CallsAsync(client, timeout.Token));
 		await AddAsync(client, "split1.Panel2", "Button", "button1", timeout.Token);
-		Assert.Equal("split1.Panel2.SuspendLayout()\nsplit1.SuspendLayout()\nSuspendLayout()\nsplit1.Panel2.ResumeLayout(false)\nsplit1.ResumeLayout(false)\nResumeLayout(false)", await CallsAsync(client, timeout.Token));
+		Assert.Equal("split1.BeginInit()\nsplit1.Panel2.SuspendLayout()\nsplit1.SuspendLayout()\nSuspendLayout()\nsplit1.Panel2.ResumeLayout(false)\nsplit1.EndInit()\nsplit1.ResumeLayout(false)\nResumeLayout(false)", await CallsAsync(client, timeout.Token));
 
 		// The host reads its own code: the same form opens again.
 		var text = await TextAsync(client, timeout.Token);
@@ -137,6 +138,37 @@ public sealed class LayoutCallTests
 		await AddAsync(client, "panel1", "Button", "button2", timeout.Token);
 		await AddAsync(client, "Form1", "Button", "button3", timeout.Token);
 		Assert.Equal("", await CallsAsync(client, timeout.Token));
+	}
+
+	/// <summary>Controls and components of the tray that take their values between BeginInit and EndInit.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AComponentWithBeginInit_HasBothCalls(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await OpenAsync(Snapshot(vb, Empty), timeout.Token);
+		await AddAsync(client, "Form1", "Panel", "panel1", timeout.Token);
+		await AddAsync(client, "panel1", "NumericUpDown", "number1", timeout.Token);
+		await AddAsync(client, "Form1", "BindingSource", "source1", timeout.Token);
+		await AddAsync(client, "Form1", "Timer", "timer1", timeout.Token);
+		Accepted(await client.SetPropertyAsync(1, "number1", "Maximum", "500", timeout.Token));
+		Accepted(await client.SetPropertyAsync(1, "number1", "Value", "300", timeout.Token));
+		Assert.Equal("number1.BeginInit()\npanel1.SuspendLayout()\nsource1.BeginInit()\nSuspendLayout()\nnumber1.EndInit()\npanel1.ResumeLayout(false)\nsource1.EndInit()\nResumeLayout(false)",
+			await CallsAsync(client, timeout.Token));
+
+		var text = await TextAsync(client, timeout.Token);
+		Assert.Contains(vb ? "CType(Me.number1, System.ComponentModel.ISupportInitialize).BeginInit()" : "((System.ComponentModel.ISupportInitialize)(this.number1)).BeginInit();", text);
+		Assert.True(text.LastIndexOf("number1.Value", StringComparison.Ordinal) < text.IndexOf("EndInit", StringComparison.Ordinal), text);
+		// The host reads its own code.
+		var again = Snapshot(vb, Empty, 2);
+		again.Files[1].Text = text;
+		var state = await client.UpdateAsync(again, timeout.Token);
+		Accepted(state);
+		Assert.Equal("300", state.Components.Single(component => component.Name == "number1").Properties.Single(property => property.Name == "Value").Value);
+		Accepted(await client.RenameAsync(2, "number1", "count", timeout.Token));
+		Accepted(await client.DeleteElementsAsync(2, ["source1"], timeout.Token));
+		text = (await client.FlushAsync(2, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		Assert.Equal(2, text.Split("ISupportInitialize").Length - 1);
+		Assert.DoesNotContain("number1", text);
 	}
 
 	/// <summary>A form of a template has no calls: they come with the first control.</summary>
