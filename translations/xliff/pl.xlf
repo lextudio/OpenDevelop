@@ -274,7 +274,10 @@
       </segment>
     </unit>
     <unit id="u-457e25b4bc7e" name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" lx:written="71e3adc7fef5" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.pl.xlf#L81</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Command line</mrk> arguments:</source>
         <target>Argumenty wiersza polecenia:</target>
       </segment>
@@ -308,7 +311,10 @@ Opcjonalnie możesz podać <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-di
       </segment>
     </unit>
     <unit id="u-9a9f114d6adb" name="AddIns.Profiler.ProfileExecutableForm.WorkingDirText" lx:written="f2c525b3288a" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.pl.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Katalog</mrk> roboczy:</target>
       </segment>
@@ -368,7 +374,10 @@ Opcjonalnie możesz podać <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-di
       </segment>
     </unit>
     <unit id="u-3b72562d96b8" name="AddIns.Profiler.ProfilingView.ContextMenu.GoToDefinition" lx:written="9aefa5cf788c" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to definition</source>
         <target>Przejdź do definicji</target>
       </segment>
@@ -760,7 +769,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-fa485277287a" name="Dialog.Options.IDEOptions.CodeCompletion.CompleteWhenTyping" lx:written="869cce3ce9e1" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.pl.xlf#L1336</note>
+      </notes>
+      <segment state="reviewed">
         <source>Show completion list after a character is typed</source>
         <target>Pokaż listę uzupełniania po wpisaniu znaku</target>
       </segment>
@@ -1354,7 +1366,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-63c154fe5536" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" lx:written="522adc45416f" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.pl.xlf#L221</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk></source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Biblioteka</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">klas</mrk></target>
       </segment>
@@ -1390,7 +1405,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="9ff4cb56061b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.pl.xlf#L246</note>
+      </notes>
+      <segment state="reviewed">
         <source>Application</source>
         <target>Aplikacja</target>
       </segment>
@@ -1402,7 +1420,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-2f8732e4f044" name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" lx:written="0afcbd119c55" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPage.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Assembly</mrk> &amp;name:</source>
         <target>&amp;Nazwa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">zestaw</mrk>u:</target>
       </segment>
@@ -1468,13 +1489,19 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-0b1069319e7f" name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" lx:written="4fb52a06bae1" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPageVBWinForms.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Root <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk>:</source>
         <target>Główna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">przest&amp;rzeń nazw</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-2c29eec0671e" name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" lx:written="6113263cd7fb" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.pl.xlf#L96</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">object</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Obiekt</mrk> &amp;startowy:</target>
       </segment>
@@ -1486,13 +1513,19 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-de403ddc5aa7" name="Dialog.ProjectOptions.Build.Advanced" lx:written="7140e0e3bcea" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.pl.xlf#L146</note>
+      </notes>
+      <segment state="reviewed">
         <source>Advanced</source>
         <target>Zaawansowane</target>
       </segment>
     </unit>
     <unit id="u-938e64a1d90b" name="Dialog.ProjectOptions.Build.Auto" lx:written="41da6eea7c0c" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.VisualBasic.xaml.pl.xlf#L301</note>
+      </notes>
+      <segment state="reviewed">
         <source>Auto</source>
         <target>Automatycznie</target>
       </segment>
@@ -1552,7 +1585,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-56cc4f4dafef" name="Dialog.ProjectOptions.Build.Output" lx:written="0006cc1d69d8" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.pl.xlf#L231</note>
+      </notes>
+      <segment state="reviewed">
         <source>Output</source>
         <target>Wyjście</target>
       </segment>
@@ -1660,31 +1696,46 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="c72e4e9b7c70" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">zestaw</mrk>u:</target>
       </segment>
     </unit>
     <unit id="u-6564ac96268d" name="Dialog.ProjectOptions.AssemblyInfo.Company" lx:written="1130d599e89c" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Company:</source>
         <target>Firma:</target>
       </segment>
     </unit>
     <unit id="u-76ef1cd85839" name="Dialog.ProjectOptions.AssemblyInfo.Copyright" lx:written="87d8bcda3956" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copyright:</source>
         <target>Prawa autorskie:</target>
       </segment>
     </unit>
     <unit id="u-4d15e714ecd7" name="Dialog.ProjectOptions.AssemblyInfo.Description" lx:written="0e720fc48688" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Description:</source>
         <target>Opis:</target>
       </segment>
     </unit>
     <unit id="u-7961527b733f" name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" lx:written="d7cf372d2e28" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>u:</target>
       </segment>
@@ -1696,7 +1747,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="908725127e86" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>Neutral <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Język</mrk> neutralny:</target>
       </segment>
@@ -1708,19 +1762,28 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-37dd9587a073" name="Dialog.ProjectOptions.AssemblyInfo.Product" lx:written="53e7d0cee1d1" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Product:</source>
         <target>Produkt:</target>
       </segment>
     </unit>
     <unit id="u-e4dc35285ee1" name="Dialog.ProjectOptions.AssemblyInfo.Title" lx:written="2ffb0985599b" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Title:</source>
         <target>Tytuł:</target>
       </segment>
     </unit>
     <unit id="u-c8b514869ee1" name="Dialog.ProjectOptions.AssemblyInfo.Trademark" lx:written="e045fae468ff" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Trademark:</source>
         <target>Znak towarowy:</target>
       </segment>
@@ -1792,13 +1855,19 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-6db0675522fd" name="Dialog.ProjectOptions.BuildOptions.TailCalls" lx:written="be87b65fe332" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.FSharp.xaml.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Generate tail calls</source>
         <target>Generuj wywołania końcowe</target>
       </segment>
     </unit>
     <unit id="u-c0b92887a744" name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" lx:written="0e68e58de47d" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.pl.xlf#L536</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">język</mrk>a:</target>
       </segment>
@@ -1810,19 +1879,28 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-baae1e40786e" name="Dialog.ProjectOptions.BuildOptions.OtherFlags" lx:written="4ee97ff8cfe3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.FSharp.xaml.pl.xlf#L136</note>
+      </notes>
+      <segment state="reviewed">
         <source>Other flags:</source>
         <target>Inne flagi:</target>
       </segment>
     </unit>
     <unit id="u-c2ee76ef940d" name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" lx:written="63c2aad05e0e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.pl.xlf#L116</note>
+      </notes>
+      <segment state="reviewed">
         <source>O&amp;ptimize code</source>
         <target>O&amp;ptymalizuj kod</target>
       </segment>
     </unit>
     <unit id="u-bb4351ed35eb" name="Dialog.ProjectOptions.Configuration" lx:written="d9d1443c38de" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPageDesigner/xlf/PropPageDesignerView.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Konfigura&amp;cja</mrk></target>
       </segment>
@@ -1840,7 +1918,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="ac8e54b4a0aa" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L56</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Co&amp;mmand line</mrk> arguments:</source>
         <target>Argumenty wiersza pole&amp;cenia:</target>
       </segment>
@@ -1876,7 +1957,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="6d670604f0aa" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Start e&amp;xternal program:</source>
         <target>Uruchom program &amp;zewnętrzny:</target>
       </segment>
@@ -1888,7 +1972,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="393e3885af9e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L61</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Katalog</mrk> &amp;roboczy:</target>
       </segment>
@@ -1918,7 +2005,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-031620fc6d3c" name="Dialog.ProjectOptions.Platform" lx:written="560a3ad507c7" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPageDesigner/xlf/PropPageDesignerView.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">Platform</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">Platforma</mrk></target>
       </segment>
@@ -1948,7 +2038,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-a6acbc47fab2" name="Dialog.ProjectOptions.RunPostBuildEvent.Always" lx:written="939c34035297" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildEventsPropPage.pl.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Always</source>
         <target>Zawsze</target>
       </segment>
@@ -2026,7 +2119,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-9cbc8d57f4ff" name="Dialog.ProjectOptions.Signing.SignAssembly" lx:written="3989df02b4ad" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.pl.xlf#L176</note>
+      </notes>
+      <segment state="reviewed">
         <source>Sign the &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
         <target>Podpisz &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">zestaw</mrk></target>
       </segment>
@@ -2176,7 +2272,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-a6f92009a7cd" name="Global.AddButtonText" lx:written="c967cb13afb6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/CollectionEditor.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Add</source>
         <target>&amp;Dodaj</target>
       </segment>
@@ -2194,7 +2293,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="5ab209889908" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Browse...</source>
         <target>&amp;Przeglądaj...</target>
       </segment>
@@ -2206,7 +2308,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="49285f002972" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>Anuluj</target>
       </segment>
@@ -2224,7 +2329,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-ab965bd94ad3" name="Global.CloseButtonText" lx:written="a5790bd4b9d3" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/System/Windows/Forms/xlf/PrintPreviewDialog.pl.xlf#L36</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Close</source>
         <target>&amp;Zamknij</target>
       </segment>
@@ -2254,7 +2362,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-51be539b6695" name="Global.ErrorText" lx:written="8a9a8ae0414d" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L2436</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Błąd</mrk></target>
       </segment>
@@ -2320,13 +2431,19 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-e8dd6f740f61" name="Global.No" lx:written="c38811a58a4b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/MyExtensibility/xlf/AssemblyOptionDialog.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>No</source>
         <target>Nie</target>
       </segment>
     </unit>
     <unit id="u-4ff0ee3e14de" name="Global.OKButtonText" lx:written="565339bc4d33" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>OK</source>
         <target>OK</target>
       </segment>
@@ -2356,7 +2473,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-57224bd6eb27" name="Global.RemoveButtonText" lx:written="8ee0c3b970eb" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/CollectionEditor.pl.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Remove</source>
         <target>&amp;Usuń</target>
       </segment>
@@ -2398,7 +2518,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
       </segment>
     </unit>
     <unit id="u-78da84d044c2" name="Global.Yes" lx:written="dae91306c776" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/MyExtensibility/xlf/AssemblyOptionDialog.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Yes</source>
         <target>Tak</target>
       </segment>
@@ -2927,7 +3050,10 @@ został zmieniony zewnętrznie i czy chcesz go załadować ponownie?</target>
       </segment>
     </unit>
     <unit id="u-2c033d97cd5d" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases" lx:written="61df172bc57e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.pl.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Aliases</source>
         <target>Aliasy</target>
       </segment>
@@ -2939,7 +3065,10 @@ został zmieniony zewnętrznie i czy chcesz go załadować ponownie?</target>
       </segment>
     </unit>
     <unit id="u-50d2614d015a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" lx:written="6073335f316b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ProjectReference.xaml.pl.xlf#L96</note>
+      </notes>
+      <segment state="reviewed">
         <source>Culture</source>
         <target>Kultura</target>
       </segment>
@@ -2951,7 +3080,10 @@ został zmieniony zewnętrznie i czy chcesz go załadować ponownie?</target>
       </segment>
     </unit>
     <unit id="u-46408520596b" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.EmbedInteropTypes" lx:written="53bb1f613711" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Embed interop types</source>
         <target>Osadź typy międzyoperacyjne</target>
       </segment>
@@ -3035,7 +3167,10 @@ został zmieniony zewnętrznie i czy chcesz go załadować ponownie?</target>
       </segment>
     </unit>
     <unit id="u-7fbe865f0dfa" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version" lx:written="e5e76ee145a6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.pl.xlf#L86</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk></target>
       </segment>
@@ -3187,7 +3322,10 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="dee484d448fc" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.pl.xlf#L196</note>
+      </notes>
+      <segment state="reviewed">
         <source>Back</source>
         <target>Wstecz</target>
       </segment>
@@ -4165,13 +4303,19 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
       </segment>
     </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="971045fb78b5" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L1241</note>
+      </notes>
+      <segment state="reviewed">
         <source>Extract Interface</source>
         <target>Wyodrębnij interfejs</target>
       </segment>
     </unit>
     <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="d99a9f7642e9" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.pl.xlf#L591</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to &amp;Implementation</source>
         <target>Przejdź do &amp;implementacji</target>
       </segment>
@@ -4225,19 +4369,28 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
       </segment>
     </unit>
     <unit id="u-9d93d17cc0bf" name="SharpDevelop.Refactoring.Rename" lx:written="093e1b05f709" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L906</note>
+      </notes>
+      <segment state="reviewed">
         <source>Rename</source>
         <target>Zmień nazwę</target>
       </segment>
     </unit>
     <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="5e598539fcb6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L906</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Rename</source>
         <target>Z&amp;mień nazwę</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="0cb291c785b6" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L1016</note>
+      </notes>
+      <segment state="reviewed">
         <source>Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comments</mrk></source>
         <target>Uwzględnij <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentarz</mrk>e</target>
       </segment>
@@ -5313,7 +5466,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-7525540dbaae" name="XML.MainMenu.EditMenu.Copy" lx:written="50772c612a14" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1866</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Copy</source>
         <target>&amp;Kopiuj</target>
       </segment>
@@ -5325,7 +5481,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-99835766d79c" name="XML.MainMenu.EditMenu.Cut" lx:written="66e6b627b882" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1881</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cu&amp;t</source>
         <target>Wy&amp;tnij</target>
       </segment>
@@ -5361,7 +5520,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-b2e1febd3635" name="XML.MainMenu.EditMenu.Paste" lx:written="2b41ccee985b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1926</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Paste</source>
         <target>&amp;Wklej</target>
       </segment>
@@ -5397,13 +5559,19 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="e3b9400866b2" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1961</note>
+      </notes>
+      <segment state="reviewed">
         <source>Select &amp;All</source>
         <target>Z&amp;aznacz wszystko</target>
       </segment>
     </unit>
     <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="b18e8bf00acf" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1971</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Undo</source>
         <target>&amp;Cofnij</target>
       </segment>
@@ -5421,7 +5589,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-6aca5a785366" name="XML.MainMenu.FileMenu" lx:written="ca9ccb4d273c" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1896</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Plik</mrk></target>
       </segment>
@@ -5463,13 +5634,19 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="165e075bdd74" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1891</note>
+      </notes>
+      <segment state="reviewed">
         <source>E&amp;xit</source>
         <target>Zakoń&amp;cz</target>
       </segment>
     </unit>
     <unit id="u-f24e9c61aed9" name="XML.MainMenu.FileMenu.New" lx:written="a812dd744665" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1911</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;New</source>
         <target>&amp;Nowy</target>
       </segment>
@@ -5499,7 +5676,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-1a112a2ef21c" name="XML.MainMenu.FileMenu.Open" lx:written="6a51384c32fc" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1916</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Open</source>
         <target>&amp;Otwórz</target>
       </segment>
@@ -5529,7 +5709,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-6060f992a335" name="XML.MainMenu.FileMenu.Print" lx:written="36a72bd397eb" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1931</note>
+      </notes>
+      <segment state="reviewed">
         <source>P&amp;rint</source>
         <target>&amp;Drukuj</target>
       </segment>
@@ -5559,7 +5742,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="444447031874" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1946</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Save</source>
         <target>Zapi&amp;sz</target>
       </segment>
@@ -5595,7 +5781,10 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="cece3905abb1" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1901</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Help</source>
         <target>Po&amp;moc</target>
       </segment>
@@ -5765,7 +5954,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-517873a9c57e" name="XML.MainMenu.ToolMenu" lx:written="b9717fae1f92" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1966</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Na&amp;rzędzi</mrk>a</target>
       </segment>
@@ -5805,7 +5997,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-30e034438a95" name="XML.MainMenu.ToolMenu.Options" lx:written="ef7a0469cf30" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1921</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">O&amp;ptions</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">O&amp;pcj</mrk>e...</target>
       </segment>
@@ -6051,7 +6246,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="09168e76aadd" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/NuGetTools.vsct.pl.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Clear <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk></source>
         <target>Wyczyść <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">konsol</mrk>ę</target>
       </segment>
@@ -6531,7 +6729,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-c76d940d5cee" name="Dialog.NewProject.Browse" lx:written="94ccc52b98b1" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L81</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse...</source>
         <target>Przeglądaj...</target>
       </segment>
@@ -6609,7 +6810,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-db5d35eb8cc5" name="Global.Cancel" lx:written="49285f002972" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>Anuluj</target>
       </segment>
@@ -7029,7 +7233,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-dd2acb9e095a" name="Devices.Cancel" lx:written="49285f002972" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>Anuluj</target>
       </segment>
@@ -7323,7 +7530,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-e5adf5b7477c" name="AddReference.Browse" lx:written="94ccc52b98b1" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse...</source>
         <target>Przeglądaj...</target>
       </segment>
@@ -7407,7 +7617,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-866884045dd8" name="ExceptionBox.Continue" lx:written="491775f747a2" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L4878</note>
+      </notes>
+      <segment state="reviewed">
         <source>Continue</source>
         <target>Kontynuuj</target>
       </segment>
@@ -7623,13 +7836,19 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-2f560d394927" name="PackageManagement.Console.PackageSource" lx:written="cc6a0199d4f3" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/NuGetTools.vsct.pl.xlf#L76</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Source:</source>
         <target>Źródło <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ów:</target>
       </segment>
     </unit>
     <unit id="u-0b7e47c25097" name="PackageManagement.Console.DefaultProject" lx:written="e9704dcc6b40" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/NuGetTools.vsct.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Default <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> domyślny:</target>
       </segment>
@@ -7809,25 +8028,37 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-b7adc649d5d6" name="PropertyPad.Toolbar.Categorized" lx:written="e754752cc753" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L7733</note>
+      </notes>
+      <segment state="reviewed">
         <source>Categorized</source>
         <target>Według kategorii</target>
       </segment>
     </unit>
     <unit id="u-6d7af3fac640" name="PropertyPad.Toolbar.Alphabetical" lx:written="7caee36c95e4" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L7728</note>
+      </notes>
+      <segment state="reviewed">
         <source>Alphabetical</source>
         <target>Alfabetycznie</target>
       </segment>
     </unit>
     <unit id="u-270aecb790e0" name="PropertyPad.Toolbar.Properties" lx:written="4889e45f9293" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L7743</note>
+      </notes>
+      <segment state="reviewed">
         <source>Properties</source>
         <target>Właściwości</target>
       </segment>
     </unit>
     <unit id="u-23c79ab6a740" name="PropertyPad.Toolbar.Events" lx:written="d0b809dd4f4c" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L7738</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Zdarzeni</mrk>a</target>
       </segment>
@@ -8451,13 +8682,19 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-f073fd5c7ae8" name="Designer.Category.Action" lx:written="8e5416de61ef" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L806</note>
+      </notes>
+      <segment state="reviewed">
         <source>Action</source>
         <target>Akcja</target>
       </segment>
     </unit>
     <unit id="u-0945ebcde77a" name="Designer.Category.Appearance" lx:written="4cdc1e9a89c3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L811</note>
+      </notes>
+      <segment state="reviewed">
         <source>Appearance</source>
         <target>Wygląd</target>
       </segment>
@@ -8469,7 +8706,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-a3cf3a1dc731" name="Designer.Category.Behavior" lx:written="a085750c3faf" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L821</note>
+      </notes>
+      <segment state="reviewed">
         <source>Behavior</source>
         <target>Zachowanie</target>
       </segment>
@@ -8493,13 +8733,19 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-190a06e4589d" name="Designer.Category.Content" lx:written="3fb7430d89a9" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.pl.xlf#L1211</note>
+      </notes>
+      <segment state="reviewed">
         <source>Content</source>
         <target>Zawartość</target>
       </segment>
     </unit>
     <unit id="u-b4c9dc6f2823" name="Designer.Category.Data" lx:written="79cfa503bcf0" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L831</note>
+      </notes>
+      <segment state="reviewed">
         <source>Data</source>
         <target>Dane</target>
       </segment>
@@ -8529,7 +8775,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-d4ecbdb9fc4e" name="Designer.Category.Focus" lx:written="8f737c05a153" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L846</note>
+      </notes>
+      <segment state="reviewed">
         <source>Focus</source>
         <target>Fokus</target>
       </segment>
@@ -8547,7 +8796,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-35cfac9c40f9" name="Designer.Category.Items" lx:written="52274c4cd3f3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L856</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>y</target>
       </segment>
@@ -8559,25 +8811,37 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-2fab6f1b6940" name="Designer.Category.Layout" lx:written="2d26d6161e7e" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Layout</source>
         <target>Układ</target>
       </segment>
     </unit>
     <unit id="u-44f849f110f8" name="Designer.Category.Misc" lx:written="2a41d65ad875" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/xlf/GeneralBrowseObject.xaml.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Misc</source>
         <target>Różne</target>
       </segment>
     </unit>
     <unit id="u-22ecb9bb17e3" name="Designer.Category.Mouse" lx:written="8250afca7451" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L871</note>
+      </notes>
+      <segment state="reviewed">
         <source>Mouse</source>
         <target>Mysz</target>
       </segment>
     </unit>
     <unit id="u-21bf11057a83" name="Designer.Category.Navigation" lx:written="e976cd7c5c09" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.pl.xlf#L1216</note>
+      </notes>
+      <segment state="reviewed">
         <source>Navigation</source>
         <target>Nawigacja</target>
       </segment>
@@ -8595,13 +8859,19 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-4ab641fa1da2" name="Designer.Category.Text" lx:written="5d07abcd8c8c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L8468</note>
+      </notes>
+      <segment state="reviewed">
         <source>Text</source>
         <target>Tekst</target>
       </segment>
     </unit>
     <unit id="u-05a7f29e0666" name="Designer.Category.WindowStyle" lx:written="cd23ac9bac63" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L886</note>
+      </notes>
+      <segment state="reviewed">
         <source>Window Style</source>
         <target>Styl okna</target>
       </segment>
@@ -8625,7 +8895,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-0cfaf5e4bc22" name="Designer.Menu.BringtoFront" lx:written="3fabed28464f" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>Bring to Front</source>
         <target>Przesuń na wierzch</target>
       </segment>
@@ -8637,7 +8910,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-cb3d4b8ce719" name="Designer.Menu.Copy" lx:written="8af76074739c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L570</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copy</source>
         <target>Kopiuj</target>
       </segment>
@@ -8655,13 +8931,19 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-111a5843fa9a" name="Designer.Menu.Cut" lx:written="8c1a705b2cec" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L575</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cut</source>
         <target>Wytnij</target>
       </segment>
     </unit>
     <unit id="u-59dc8f145442" name="Designer.Menu.Delete" lx:written="ae2d7e6c046a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L580</note>
+      </notes>
+      <segment state="reviewed">
         <source>Delete</source>
         <target>Usuń</target>
       </segment>
@@ -8709,7 +8991,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-e83ec18f5f1b" name="Designer.Menu.GotoDefinition" lx:written="9aefa5cf788c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.pl.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to Definition</source>
         <target>Przejdź do definicji</target>
       </segment>
@@ -8787,7 +9072,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-19d8f4fd329b" name="Designer.Menu.Paste" lx:written="076f9b26fb3a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L595</note>
+      </notes>
+      <segment state="reviewed">
         <source>Paste</source>
         <target>Wklej</target>
       </segment>
@@ -8811,7 +9099,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-44f675f7c916" name="Designer.Menu.SendtoBack" lx:written="b8919287b410" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L610</note>
+      </notes>
+      <segment state="reviewed">
         <source>Send to Back</source>
         <target>Przesuń na spód</target>
       </segment>
@@ -9027,31 +9318,46 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-777b8a0f07ff" name="Global.OK" lx:written="565339bc4d33" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.pl.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>OK</source>
         <target>OK</target>
       </segment>
     </unit>
     <unit id="u-fff2f887be43" name="ProjectBrowser.Dependencies" lx:written="38ea47f29bbf" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L128</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies</source>
         <target>Zależności</target>
       </segment>
     </unit>
     <unit id="u-f82ed5a2fe53" name="ProjectBrowser.Dependencies.Analyzers" lx:written="419c1903e33e" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L113</note>
+      </notes>
+      <segment state="reviewed">
         <source>Analyzers</source>
         <target>Analizatory</target>
       </segment>
     </unit>
     <unit id="u-8791e56e3e86" name="ProjectBrowser.Dependencies.Assemblies" lx:written="61a758a005a4" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L118</note>
+      </notes>
+      <segment state="reviewed">
         <source>Assemblies</source>
         <target>Zestawy</target>
       </segment>
     </unit>
     <unit id="u-cffdd7fea876" name="ProjectBrowser.Dependencies.FrameworkAssemblies" lx:written="fe8cc022dc59" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L133</note>
+      </notes>
+      <segment state="reviewed">
         <source>Framework Assemblies</source>
         <target>Zestawy platformy</target>
       </segment>
@@ -9063,19 +9369,28 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-fe90158d1822" name="ProjectBrowser.Dependencies.Packages" lx:written="79a1528195ba" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L234</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Pakiet</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-3b68c7f2466e" name="ProjectBrowser.Dependencies.Projects" lx:written="8250876b4aa8" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L194</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-fe611a2f6509" name="ProjectBrowser.Dependencies.Imports" lx:written="e3b151a62b6b" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.pl.xlf#L76</note>
+      </notes>
+      <segment state="reviewed">
         <source>Imports</source>
         <target>Importy</target>
       </segment>
@@ -9819,7 +10134,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-451afb988321" name="AddIns.Profiler.Launch.WorkingDirectory" lx:written="f2c525b3288a" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.pl.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Katalog</mrk> roboczy:</target>
       </segment>
@@ -10407,7 +10725,10 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-a92c91e7c478" name="Dialog.Options.IDEOptions.Keyboard.Reset" lx:written="e7734b1d34a7" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/ShortcutKeysEditor.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Reset</source>
         <target>Resetuj</target>
       </segment>
@@ -10869,13 +11190,19 @@ Ufaj <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>owi
       </segment>
     </unit>
     <unit id="u-ec8edb1168ce" name="MainWindow.Windows.ErrorList.Scope.EntireSolution" lx:written="e36401ccdf88" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.pl.xlf#L391</note>
+      </notes>
+      <segment state="reviewed">
         <source>Entire <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
         <target>Całe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązanie</mrk></target>
       </segment>
     </unit>
     <unit id="u-a21b166704a8" name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" lx:written="31ab0c494f4b" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.pl.xlf#L956</note>
+      </notes>
+      <segment state="reviewed">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
         <target>Otwarte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>y</target>
       </segment>
@@ -10887,7 +11214,10 @@ Ufaj <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>owi
       </segment>
     </unit>
     <unit id="u-51e19c8732fa" name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" lx:written="feade5b0d1a7" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.pl.xlf#L286</note>
+      </notes>
+      <segment state="reviewed">
         <source>Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk></source>
         <target>Bieżący <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk></target>
       </segment>
@@ -11915,7 +12245,10 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
       </segment>
     </unit>
     <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="1efeebe30d78" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L2639</note>
+      </notes>
+      <segment state="reviewed">
         <source>Run all tests</source>
         <target>Uruchom wszystkie testy</target>
       </segment>
@@ -13163,13 +13496,19 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
       </segment>
     </unit>
     <unit id="u-1abcc0f81e59" name="MainWindow.Windows.Debug.StackTraceExplorer" lx:written="af8b3c23fc60" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.pl.xlf#L1436</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stack</mrk> Trace Explorer</source>
         <target>Eksplorator śladu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stos</mrk>u</target>
       </segment>
     </unit>
     <unit id="u-7f460941d6ad" name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" lx:written="076f9b26fb3a" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.pl.xlf#L36</note>
+      </notes>
+      <segment state="reviewed">
         <source>Paste</source>
         <target>Wklej</target>
       </segment>
@@ -13559,7 +13898,10 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
       </segment>
     </unit>
     <unit id="u-9010fadc2e73" name="ExecuteProcess.Executable" lx:written="a544a7df7712" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.pl.xlf#L101</note>
+      </notes>
+      <segment state="reviewed">
         <source>Executable</source>
         <target>Plik wykonywalny</target>
       </segment>
@@ -13571,7 +13913,10 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
       </segment>
     </unit>
     <unit id="u-2c74929fb4e5" name="ExecuteProcess.WorkingDirectory" lx:written="3ddfb96dd098" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.pl.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Katalog</mrk> roboczy</target>
       </segment>
@@ -15879,7 +16224,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-3653ab308951" name="CodeCompletion.Filter.Namespace" lx:written="fb5b433990cb" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4699</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespaces</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Przestrzenie nazw</mrk></target>
       </segment>
@@ -15891,25 +16239,37 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-f54bf09f7ce2" name="CodeCompletion.Filter.Method" lx:written="423da0fb4f17" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4689</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Methods</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Metod</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-045996bf8c69" name="CodeCompletion.Filter.Property" lx:written="4889e45f9293" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4704</note>
+      </notes>
+      <segment state="reviewed">
         <source>Properties</source>
         <target>Właściwości</target>
       </segment>
     </unit>
     <unit id="u-4ae440a6fb13" name="CodeCompletion.Filter.Field" lx:written="31aad638062c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4679</note>
+      </notes>
+      <segment state="reviewed">
         <source>Fields</source>
         <target>Pola</target>
       </segment>
     </unit>
     <unit id="u-faf103c73252" name="CodeCompletion.Filter.Event" lx:written="d0b809dd4f4c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4669</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Zdarzeni</mrk>a</target>
       </segment>
@@ -15921,7 +16281,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-2557850be958" name="CodeCompletion.Filter.Keyword" lx:written="a6658c0d6e10" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.pl.xlf#L4794</note>
+      </notes>
+      <segment state="reviewed">
         <source>Keywords</source>
         <target>Słowa kluczowe</target>
       </segment>
@@ -16165,7 +16528,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-ab891befc3b0" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.ShowGridComboBox" lx:written="aa8ddc24c9bc" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1114</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Show Grid</source>
         <target>Pokaż &amp;siatkę</target>
       </segment>
@@ -16345,7 +16711,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="27029d63da5f" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Bring to Front</source>
         <target>Przesuń na wierzc&amp;h</target>
       </segment>
@@ -16387,13 +16756,19 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-6f075f53d864" name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" lx:written="27029d63da5f" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Bring to Front</source>
         <target>Przesuń na wierzc&amp;h</target>
       </segment>
     </unit>
     <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="feaf3872c423" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L610</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Send to Back</source>
         <target>Przesuń na &amp;spód</target>
       </segment>
@@ -16555,7 +16930,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-9990f0642314" name="Designer.Format.None" lx:written="73fa81f0c970" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L191</note>
+      </notes>
+      <segment state="reviewed">
         <source>No formatting</source>
         <target>Bez formatowania</target>
       </segment>
@@ -16591,25 +16969,37 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-11b711d214f2" name="Designer.Format.Decimals" lx:written="096acea8fd56" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L151</note>
+      </notes>
+      <segment state="reviewed">
         <source>Decimal places:</source>
         <target>Miejsca dziesiętne:</target>
       </segment>
     </unit>
     <unit id="u-158d19f0f5f7" name="Designer.Format.Type" lx:written="de88ef58fff7" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L226</note>
+      </notes>
+      <segment state="reviewed">
         <source>Type:</source>
         <target>Typ:</target>
       </segment>
     </unit>
     <unit id="u-ff8a9d02d7f9" name="Designer.Format.CustomText" lx:written="7dc4cabc5283" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L141</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom format:</source>
         <target>Format niestandardowy:</target>
       </segment>
     </unit>
     <unit id="u-b37826ee0720" name="Designer.Format.Sample" lx:written="380f75cad17f" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/FormatControl.pl.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>Sample:</source>
         <target>Przykład:</target>
       </segment>
@@ -16621,7 +17011,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-dcdee187ce8f" name="Designer.Mask.Title" lx:written="5661c017cad3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.pl.xlf#L1559</note>
+      </notes>
+      <segment state="reviewed">
         <source>Input Mask</source>
         <target>Maska wprowadzania</target>
       </segment>
@@ -16657,7 +17050,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-204ca0aecf9e" name="Designer.Mask.Mask" lx:written="52117873e1ff" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/MaskDesignerDialog.pl.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Mask:</source>
         <target>Maska:</target>
       </segment>
@@ -17333,7 +17729,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-c74c832b06e3" name="XML.TextAreaContextMenu.Copy" lx:written="50772c612a14" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.pl.xlf#L5557</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Copy</source>
         <target>&amp;Kopiuj</target>
       </segment>
@@ -17401,13 +17800,19 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-1066c2b8b718" name="AddInManager.ActionUninstall" lx:written="3ee84958ee61" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L201</note>
+      </notes>
+      <segment state="reviewed">
         <source>Uninstall</source>
         <target>Odinstaluj</target>
       </segment>
     </unit>
     <unit id="u-13afc7842a71" name="AddInManager.ActionUpdate" lx:written="a56e38322897" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L206</note>
+      </notes>
+      <segment state="reviewed">
         <source>Update</source>
         <target>Aktualizuj</target>
       </segment>
@@ -17561,13 +17966,19 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-fde8163819d2" name="AddInManager2.Details.Dependencies" lx:written="92a312194777" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L491</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies:</source>
         <target>Zależności:</target>
       </segment>
     </unit>
     <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="a4a2e093acb7" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L546</note>
+      </notes>
+      <segment state="reviewed">
         <source>Downloads:</source>
         <target>Pobrania:</target>
       </segment>
@@ -17597,7 +18008,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-dc795ae1927e" name="AddInManager2.Details.Tags" lx:written="b71e875ab7c7" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L716</note>
+      </notes>
+      <segment state="reviewed">
         <source>Tags:</source>
         <target>Tagi:</target>
       </segment>
@@ -17627,13 +18041,19 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
       </segment>
     </unit>
     <unit id="u-94965fe7266c" name="AddInManager2.Details.ReportAbuse" lx:written="e6c98bf7095d" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L691</note>
+      </notes>
+      <segment state="reviewed">
         <source>Report abuse</source>
         <target>Zgłoś nadużycie</target>
       </segment>
     </unit>
     <unit id="u-afe644834041" name="AddInManager2.Details.Version" lx:written="388f03051367" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L736</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk>:</target>
       </segment>
@@ -17721,13 +18141,19 @@ Przestaną działać, dopóki ten Dodatek jest wstrzymany! Czy na pewno chcesz k
       </segment>
     </unit>
     <unit id="u-4edd8b1c2082" name="AddInManager2.Views.Installed" lx:written="8f3be6a0b370" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L556</note>
+      </notes>
+      <segment state="reviewed">
         <source>Installed</source>
         <target>Zainstalowane</target>
       </segment>
     </unit>
     <unit id="u-6273df50795b" name="AddInManager2.Views.Updates" lx:written="1d8d146c8308" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L731</note>
+      </notes>
+      <segment state="reviewed">
         <source>Updates</source>
         <target>Aktualizacje</target>
       </segment>
@@ -19113,13 +19539,19 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
   </file>
   <file id="f-487ad9480987" original="../../src/AddIns/Misc/PackageManagement/Project/.vsextension/string-resources.json">
     <unit id="u-dae5d3c43469" name="AddInManager2.LicenseAcceptance.AcceptButton" lx:written="9ab7e8467dfd" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L151</note>
+      </notes>
+      <segment state="reviewed">
         <source>I &amp;Accept</source>
         <target>&amp;Akceptuję</target>
       </segment>
     </unit>
     <unit id="u-f147696e0cc0" name="AddInManager2.LicenseAcceptance.DeclineButton" lx:written="dc7023b8097e" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L156</note>
+      </notes>
+      <segment state="reviewed">
         <source>I &amp;Decline</source>
         <target>&amp;Odrzucam</target>
       </segment>
@@ -19155,13 +19587,19 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-524dac8cbd10" name="AddIns.PackageManagement.Options.Title" lx:written="569e82a8a5c8" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/GeneralOptionControl.pl.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management</source>
         <target>Zarządzanie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ami</target>
       </segment>
     </unit>
     <unit id="u-d56a4d5d32f1" name="AddIns.PackageManagement.Options.PackageSources" lx:written="85cfe04562e2" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.pl.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Sources</source>
         <target>Źródła <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ów</target>
       </segment>
@@ -19203,7 +19641,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-00d98f1b6c9a" name="PackageManagement.Version" lx:written="388f03051367" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L736</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Wersja</mrk>:</target>
       </segment>
@@ -19215,7 +19656,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-0e8a778cfba5" name="PackageManagement.Downloads" lx:written="a4a2e093acb7" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L546</note>
+      </notes>
+      <segment state="reviewed">
         <source>Downloads:</source>
         <target>Pobrania:</target>
       </segment>
@@ -19239,13 +19683,19 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-43df7749b36e" name="PackageManagement.ReportAbuse" lx:written="e6c98bf7095d" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L691</note>
+      </notes>
+      <segment state="reviewed">
         <source>Report Abuse</source>
         <target>Zgłoś nadużycie</target>
       </segment>
     </unit>
     <unit id="u-0476d2c83d7d" name="PackageManagement.Dependencies" lx:written="92a312194777" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L491</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies:</source>
         <target>Zależności:</target>
       </segment>
@@ -19263,7 +19713,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-cb1c6e026416" name="PackageManagement.Update" lx:written="a56e38322897" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L206</note>
+      </notes>
+      <segment state="reviewed">
         <source>Update</source>
         <target>Aktualizuj</target>
       </segment>
@@ -19341,13 +19794,19 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-f332dd5662dc" name="PackageManagement.Installed" lx:written="8f3be6a0b370" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L556</note>
+      </notes>
+      <segment state="reviewed">
         <source>Installed</source>
         <target>Zainstalowane</target>
       </segment>
     </unit>
     <unit id="u-c7957ea1ebdb" name="PackageManagement.Updates" lx:written="1d8d146c8308" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L731</note>
+      </notes>
+      <segment state="reviewed">
         <source>Updates</source>
         <target>Aktualizacje</target>
       </segment>
@@ -19359,13 +19818,19 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-0ede787b93a0" name="RegisteredPackageSources.Name" lx:written="df7a750b012c" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Name:</source>
         <target>Nazwa:</target>
       </segment>
     </unit>
     <unit id="u-c46408866c94" name="RegisteredPackageSources.Source" lx:written="fe2374a15def" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.pl.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source>Source:</source>
         <target>Źródło:</target>
       </segment>
@@ -19377,7 +19842,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-c7480f3da58c" name="PackageManagement.FileConflict.Title" lx:written="226e85c15e28" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L1390</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">Conflict</mrk></source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">Konflikt</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>ów</target>
       </segment>
@@ -19419,7 +19887,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-42ad0d1cf774" name="PackageManagement.Consolidate" lx:written="e3b101c3a85c" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L101</note>
+      </notes>
+      <segment state="reviewed">
         <source>Consolidate</source>
         <target>Konsoliduj</target>
       </segment>
@@ -19461,7 +19932,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-0343ce8416d9" name="PackageManagement.Column.PackagePattern" lx:written="742ea1af6265" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/Resources.pl.xlf#L266</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> pattern</source>
         <target>Wzorzec <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>u</target>
       </segment>
@@ -19509,7 +19983,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-ab193eab44b8" name="PackageManagement.Column.Project" lx:written="40ebf93af8d4" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.pl.xlf#L291</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk></target>
       </segment>
@@ -19847,7 +20324,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
       </segment>
     </unit>
     <unit id="u-f32458923f3f" name="Publishing.Browse" lx:written="06e080576921" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.pl.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse…</source>
         <target>Przeglądaj…</target>
       </segment>

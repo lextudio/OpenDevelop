@@ -274,7 +274,10 @@
       </segment>
     </unit>
     <unit id="u-457e25b4bc7e" name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" lx:written="580e4b63b46a" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.zh-Hans.xlf#L81</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Command line</mrk> arguments:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令行</mrk>参数：</target>
       </segment>
@@ -308,7 +311,10 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
       </segment>
     </unit>
     <unit id="u-9a9f114d6adb" name="AddIns.Profiler.ProfileExecutableForm.WorkingDirText" lx:written="9ee89c1fa609" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.zh-Hans.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target>工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk>：</target>
       </segment>
@@ -368,7 +374,10 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
       </segment>
     </unit>
     <unit id="u-3b72562d96b8" name="AddIns.Profiler.ProfilingView.ContextMenu.GoToDefinition" lx:written="8e5ccbf336d8" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to definition</source>
         <target>转到定义</target>
       </segment>
@@ -1348,13 +1357,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-3e8cfa08651e" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Exe" lx:written="287df299de56" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.zh-Hans.xlf#L216</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> Application</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用程序</target>
       </segment>
     </unit>
     <unit id="u-63c154fe5536" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" lx:written="1ebef46f09a7" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.zh-Hans.xlf#L221</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk></target>
       </segment>
@@ -1366,7 +1381,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-52ffd8386f21" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" lx:written="1e45ecc85620" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.zh-Hans.xlf#L226</note>
+      </notes>
+      <segment state="reviewed">
         <source>Windows Application</source>
         <target>Windows 应用程序</target>
       </segment>
@@ -1390,19 +1408,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="6a59400b83ff" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ApplicationPropertyPage.xaml.zh-Hans.xlf#L246</note>
+      </notes>
+      <segment state="reviewed">
         <source>Application</source>
         <target>应用程序</target>
       </segment>
     </unit>
     <unit id="u-077bc5798822" name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" lx:written="c726442e61fd" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.zh-Hans.xlf#L570</note>
+      </notes>
+      <segment state="reviewed">
         <source>Application i&amp;con:</source>
         <target>应用程序图标(&amp;C):</target>
       </segment>
     </unit>
     <unit id="u-2f8732e4f044" name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" lx:written="fdfe04ea53d7" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPage.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Assembly</mrk> &amp;name:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">程序集</mrk>名称(&amp;N):</target>
       </segment>
@@ -1444,7 +1471,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-e79b3f3c0275" name="Dialog.ProjectOptions.ApplicationSettings.OutputType" lx:written="26e3637a0bb4" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPage.zh-Hans.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Output type:</source>
         <target>输出类型(&amp;O):</target>
       </segment>
@@ -1456,7 +1486,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-eee0309bf77e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" lx:written="c9928a4ca570" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/xlf/GeneralBrowseObject.xaml.zh-Hans.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>：</target>
       </segment>
@@ -1468,13 +1501,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-0b1069319e7f" name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" lx:written="747501a5fc34" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPageVBWinForms.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Root <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk>:</source>
         <target>根<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk>(&amp;R):</target>
       </segment>
     </unit>
     <unit id="u-2c29eec0671e" name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" lx:written="cd294d4ed29e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPage.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">object</mrk>:</source>
         <target>启动<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">对象</mrk>(&amp;S):</target>
       </segment>
@@ -1486,13 +1525,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-de403ddc5aa7" name="Dialog.ProjectOptions.Build.Advanced" lx:written="d6e61888b078" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L146</note>
+      </notes>
+      <segment state="reviewed">
         <source>Advanced</source>
         <target>高级</target>
       </segment>
     </unit>
     <unit id="u-938e64a1d90b" name="Dialog.ProjectOptions.Build.Auto" lx:written="7eb336e42cb5" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.VisualBasic.xaml.zh-Hans.xlf#L301</note>
+      </notes>
+      <segment state="reviewed">
         <source>Auto</source>
         <target>自动</target>
       </segment>
@@ -1516,19 +1561,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-041cf66746ac" name="Dialog.ProjectOptions.Build.ErrorsAndWarnings" lx:written="7b4010fe8bae" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Errors</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk>和<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk></target>
       </segment>
     </unit>
     <unit id="u-c17aedf081e4" name="Dialog.ProjectOptions.Build.FileAlignment" lx:written="f52a508ac0a9" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AdvBuildSettingsPropPage.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Alignment:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>对齐(&amp;F):</target>
       </segment>
     </unit>
     <unit id="u-e627ecdbfa46" name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" lx:written="cbe31df343b8" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L141</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Generate serialization <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>:</source>
         <target>生成序列化<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">程序集</mrk>(&amp;G):</target>
       </segment>
@@ -1552,13 +1606,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-56cc4f4dafef" name="Dialog.ProjectOptions.Build.Output" lx:written="fb04addb4c26" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Output</source>
         <target>输出</target>
       </segment>
     </unit>
     <unit id="u-6c2ac180e35e" name="Dialog.ProjectOptions.Build.OutputPath" lx:written="996fb0ab606b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L61</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk>:</source>
         <target>输出<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">路径</mrk>(&amp;O):</target>
       </segment>
@@ -1618,7 +1678,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-35d34888f6c7" name="Dialog.ProjectOptions.Build.TargetFramework" lx:written="11db3e325f49" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/ApplicationPropPage.zh-Hans.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Target Framework:</source>
         <target>目标框架：</target>
       </segment>
@@ -1630,19 +1693,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-ffaa30a9b507" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" lx:written="3009b339233c" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L76</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;None</source>
         <target>无(&amp;N)</target>
       </segment>
     </unit>
     <unit id="u-317f2f43540c" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" lx:written="a4befb265731" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L66</note>
+      </notes>
+      <segment state="reviewed">
         <source>Sp&amp;ecific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>:</source>
         <target>特定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>(&amp;E):</target>
       </segment>
     </unit>
     <unit id="u-978cec63b4ec" name="Dialog.ProjectOptions.Build.WarningLevel" lx:written="dbfdfa4ea8b0" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L111</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Warning</mrk> Level:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>级别(&amp;W):</target>
       </segment>
@@ -1654,37 +1726,55 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="fdb7f03bef06" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.zh-Hans.xlf#L56</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
         <target>生成<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk></target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="543d3a7b0927" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">程序集</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>：</target>
       </segment>
     </unit>
     <unit id="u-6564ac96268d" name="Dialog.ProjectOptions.AssemblyInfo.Company" lx:written="3844ada7796f" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Company:</source>
         <target>公司：</target>
       </segment>
     </unit>
     <unit id="u-76ef1cd85839" name="Dialog.ProjectOptions.AssemblyInfo.Copyright" lx:written="899e55d57db2" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copyright:</source>
         <target>版权：</target>
       </segment>
     </unit>
     <unit id="u-4d15e714ecd7" name="Dialog.ProjectOptions.AssemblyInfo.Description" lx:written="3e633a204a63" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Description:</source>
         <target>说明：</target>
       </segment>
     </unit>
     <unit id="u-7961527b733f" name="Dialog.ProjectOptions.AssemblyInfo.FileVersion" lx:written="22f924d0a534" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>：</target>
       </segment>
@@ -1696,7 +1786,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="e66897583123" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>Neutral <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
         <target>非特定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>：</target>
       </segment>
@@ -1708,19 +1801,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-37dd9587a073" name="Dialog.ProjectOptions.AssemblyInfo.Product" lx:written="d8f917f51fba" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Product:</source>
         <target>产品：</target>
       </segment>
     </unit>
     <unit id="u-e4dc35285ee1" name="Dialog.ProjectOptions.AssemblyInfo.Title" lx:written="c08ae19b28b7" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Title:</source>
         <target>标题：</target>
       </segment>
     </unit>
     <unit id="u-c8b514869ee1" name="Dialog.ProjectOptions.AssemblyInfo.Trademark" lx:written="869d70906ce9" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Trademark:</source>
         <target>商标：</target>
       </segment>
@@ -1738,7 +1840,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="5b1696609118" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildEventsPropPage.zh-Hans.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
         <target>生成后<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">命令行</mrk>(&amp;O):</target>
       </segment>
@@ -1750,7 +1855,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="edcf6538a59b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildEventsPropPage.zh-Hans.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
         <target>运行生成后<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk>(&amp;R):</target>
       </segment>
@@ -1762,7 +1870,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-a33039d35dcf" name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" lx:written="60f36ab9c7f6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Allow &amp;Unsafe code</source>
         <target>允许不安全代码(&amp;U)</target>
       </segment>
@@ -1774,13 +1885,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-3c42332b778e" name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" lx:written="63f18c15ec35" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.zh-Hans.xlf#L511</note>
+      </notes>
+      <segment state="reviewed">
         <source>Con&amp;ditional Compilation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbols</mrk>:</source>
         <target>条件编译<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>(&amp;D):</target>
       </segment>
     </unit>
     <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="40fae00b7c6d" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.zh-Hans.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>General</source>
         <target>常规</target>
       </segment>
@@ -1792,13 +1909,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-6db0675522fd" name="Dialog.ProjectOptions.BuildOptions.TailCalls" lx:written="5b694fb163b1" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.FSharp.xaml.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Generate tail calls</source>
         <target>生成尾调用</target>
       </segment>
     </unit>
     <unit id="u-c0b92887a744" name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" lx:written="c65eb405c341" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AdvBuildSettingsPropPage.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>：</target>
       </segment>
@@ -1816,13 +1939,19 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-c2ee76ef940d" name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" lx:written="0f9b5c5f1873" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.zh-Hans.xlf#L111</note>
+      </notes>
+      <segment state="reviewed">
         <source>O&amp;ptimize code</source>
         <target>优化代码(&amp;P)</target>
       </segment>
     </unit>
     <unit id="u-bb4351ed35eb" name="Dialog.ProjectOptions.Configuration" lx:written="732154850206" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPageDesigner/xlf/PropPageDesignerView.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">配置</mrk>(&amp;C)</target>
       </segment>
@@ -1840,7 +1969,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="da7115dc7608" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L56</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Co&amp;mmand line</mrk> arguments:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令行</mrk>参数(&amp;M):</target>
       </segment>
@@ -1858,7 +1990,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="837c8d279823" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Start Action</source>
         <target>启动操作</target>
       </segment>
@@ -1870,25 +2005,37 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-cb9bfce89875" name="Dialog.ProjectOptions.DebugOptions.StartOptions" lx:written="8dd0655d5325" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source>Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk></source>
         <target>启动<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk></target>
       </segment>
     </unit>
     <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="35e6a0f1de71" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Start e&amp;xternal program:</source>
         <target>启动外部程序(&amp;X):</target>
       </segment>
     </unit>
     <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="91e441f62872" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
         <target>启动<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="4923ac1475b4" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L61</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target>工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk>(&amp;W):</target>
       </segment>
@@ -1918,7 +2065,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-031620fc6d3c" name="Dialog.ProjectOptions.Platform" lx:written="910887705c7a" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPageDesigner/xlf/PropPageDesignerView.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">Platform</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">平台</mrk></target>
       </segment>
@@ -1942,7 +2092,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-2cdc97cd31dd" name="Dialog.ProjectOptions.ReferencePaths" lx:written="81f0b066ba95" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.zh-Hans.xlf#L61</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Reference</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Paths</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路径</mrk></target>
       </segment>
@@ -2008,7 +2161,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-d50485c2608e" name="Dialog.ProjectOptions.Signing.DelaySignOnly" lx:written="09092e459858" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.zh-Hans.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dela&amp;y Sign only</source>
         <target>仅延迟签名(&amp;Y)</target>
       </segment>
@@ -2080,7 +2236,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-42bade5272cd" name="Dialog.Refactoring.ExtractInterface.NewFileName" lx:written="8c6727354ba1" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L1943</note>
+      </notes>
+      <segment state="reviewed">
         <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name</source>
         <target>新<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>名</target>
       </segment>
@@ -2176,7 +2335,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-a6f92009a7cd" name="Global.AddButtonText" lx:written="a60c2d2ad328" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/CollectionEditor.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Add</source>
         <target>添加(&amp;A)</target>
       </segment>
@@ -2194,7 +2356,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="90455e59068e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Browse...</source>
         <target>浏览(&amp;B)...</target>
       </segment>
@@ -2206,7 +2371,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="2cd0f3be8738" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>取消</target>
       </segment>
@@ -2224,7 +2392,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-ab965bd94ad3" name="Global.CloseButtonText" lx:written="44d90654590b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/System/Windows/Forms/xlf/PrintPreviewDialog.zh-Hans.xlf#L36</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Close</source>
         <target>关闭(&amp;C)</target>
       </segment>
@@ -2254,7 +2425,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-51be539b6695" name="Global.ErrorText" lx:written="0bc1fb72ae1b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L2436</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk></target>
       </segment>
@@ -2296,13 +2470,19 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-402898625618" name="Global.MoveDown" lx:written="f44cda72443b" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/CollectionEditor.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Move &amp;Down</source>
         <target>下移(&amp;D)</target>
       </segment>
     </unit>
     <unit id="u-87aeeae9b429" name="Global.MoveUp" lx:written="f77678cf1fb2" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/CollectionEditor.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Move &amp;Up</source>
         <target>上移(&amp;U)</target>
       </segment>
@@ -2320,13 +2500,19 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-e8dd6f740f61" name="Global.No" lx:written="0c70665b6eb6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/MyExtensibility/xlf/AssemblyOptionDialog.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>No</source>
         <target>否</target>
       </segment>
     </unit>
     <unit id="u-4ff0ee3e14de" name="Global.OKButtonText" lx:written="fac2a67ad878" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>OK</source>
         <target>确定</target>
       </segment>
@@ -2398,7 +2584,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       </segment>
     </unit>
     <unit id="u-78da84d044c2" name="Global.Yes" lx:written="b5141d3d19e9" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/MyExtensibility/xlf/AssemblyOptionDialog.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Yes</source>
         <target>是</target>
       </segment>
@@ -2859,7 +3048,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="e50f68553127" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/EditorConfigFiles.BrowseObject.xaml.zh-Hans.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build action</source>
         <target>生成操作</target>
       </segment>
@@ -2871,7 +3063,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="7526fa8713e7" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/EditorConfigFiles.BrowseObject.xaml.zh-Hans.xlf#L41</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copy to output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
         <target>复制到输出<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk></target>
       </segment>
@@ -2883,7 +3078,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-6c510af18b96" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" lx:written="1e976a626f6f" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/EditorConfigFiles.BrowseObject.xaml.zh-Hans.xlf#L96</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk></source>
         <target>自定义<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk></target>
       </segment>
@@ -2895,7 +3093,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="85318e8445f6" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/EditorConfigFiles.BrowseObject.xaml.zh-Hans.xlf#L66</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
         <target>自定义<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk></target>
       </segment>
@@ -2925,7 +3126,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-2c033d97cd5d" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases" lx:written="55c4cb3d7464" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.zh-Hans.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Aliases</source>
         <target>别名</target>
       </segment>
@@ -2937,7 +3141,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-50d2614d015a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" lx:written="0bb0787ca52a" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ProjectReference.xaml.zh-Hans.xlf#L96</note>
+      </notes>
+      <segment state="reviewed">
         <source>Culture</source>
         <target>区域性</target>
       </segment>
@@ -3009,7 +3216,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-d86db12cdf65" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion" lx:written="8888342b10c1" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.zh-Hans.xlf#L76</note>
+      </notes>
+      <segment state="reviewed">
         <source>Specific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
         <target>特定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk></target>
       </segment>
@@ -3033,7 +3243,10 @@ has been changed externally. Do you want to reload it?</source>
       </segment>
     </unit>
     <unit id="u-7fbe865f0dfa" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version" lx:written="5f76b2bf82dd" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Dependencies/xlf/ResolvedAssemblyReference.xaml.zh-Hans.xlf#L86</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk></target>
       </segment>
@@ -3185,7 +3398,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="2d1d8c1e3895" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.zh-Hans.xlf#L196</note>
+      </notes>
+      <segment state="reviewed">
         <source>Back</source>
         <target>后退</target>
       </segment>
@@ -3299,7 +3515,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="38e608bfe602" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/msbuild/blob/17f1463579326629a145ca2c124b9cb0febe7313/src/Build/Resources/xlf/Strings.zh-Hans.xlf#L1348</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build failed.</source>
         <target>生成失败。</target>
       </segment>
@@ -4151,7 +4370,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0e056f4c4a4d" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L635</note>
+      </notes>
+      <segment state="reviewed">
         <source>View &amp;Code</source>
         <target>查看代码(&amp;C)</target>
       </segment>
@@ -4163,13 +4385,19 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="cebd7de8c101" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L1241</note>
+      </notes>
+      <segment state="reviewed">
         <source>Extract Interface</source>
         <target>提取接口</target>
       </segment>
     </unit>
     <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="e3b1a48ba433" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.zh-Hans.xlf#L591</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to &amp;Implementation</source>
         <target>转到实现(&amp;I)</target>
       </segment>
@@ -4199,13 +4427,19 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="70074641f148" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L801</note>
+      </notes>
+      <segment state="reviewed">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">References</mrk></source>
         <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk></target>
       </segment>
     </unit>
     <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="224ade71328d" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L801</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
         <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>(&amp;F)</target>
       </segment>
@@ -4223,13 +4457,19 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-9d93d17cc0bf" name="SharpDevelop.Refactoring.Rename" lx:written="0d0cbac2eee5" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L906</note>
+      </notes>
+      <segment state="reviewed">
         <source>Rename</source>
         <target>重命名</target>
       </segment>
     </unit>
     <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="6a7e0727dfba" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L906</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Rename</source>
         <target>重命名(&amp;R)</target>
       </segment>
@@ -4241,7 +4481,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-0716e8530136" name="SharpDevelop.Refactoring.RenameIncludeStrings" lx:written="d5033cfd3f1e" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L1021</note>
+      </notes>
+      <segment state="reviewed">
         <source>Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">strings</mrk></source>
         <target>包括字符串</target>
       </segment>
@@ -5305,13 +5548,19 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-100a7e7186ee" name="XML.MainMenu.EditMenu" lx:written="0e8c01630aa4" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1886</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Edit</source>
         <target>编辑(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-7525540dbaae" name="XML.MainMenu.EditMenu.Copy" lx:written="49ae5139c25e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1866</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Copy</source>
         <target>复制(&amp;C)</target>
       </segment>
@@ -5323,7 +5572,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-99835766d79c" name="XML.MainMenu.EditMenu.Cut" lx:written="1ceda79085df" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1881</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cu&amp;t</source>
         <target>剪切(&amp;T)</target>
       </segment>
@@ -5359,7 +5611,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-b2e1febd3635" name="XML.MainMenu.EditMenu.Paste" lx:written="9d2ae9404fc2" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1926</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Paste</source>
         <target>粘贴(&amp;P)</target>
       </segment>
@@ -5395,13 +5650,19 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="78f85e55ac89" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1961</note>
+      </notes>
+      <segment state="reviewed">
         <source>Select &amp;All</source>
         <target>全选(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="738e77b578d2" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1971</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Undo</source>
         <target>撤消(&amp;U)</target>
       </segment>
@@ -5419,7 +5680,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-6aca5a785366" name="XML.MainMenu.FileMenu" lx:written="f41709e57e7d" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1896</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>(&amp;F)</target>
       </segment>
@@ -5461,13 +5725,19 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="755dca5502f2" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1891</note>
+      </notes>
+      <segment state="reviewed">
         <source>E&amp;xit</source>
         <target>退出(&amp;X)</target>
       </segment>
     </unit>
     <unit id="u-f24e9c61aed9" name="XML.MainMenu.FileMenu.New" lx:written="0f93aead33e9" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1911</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;New</source>
         <target>新建(&amp;N)</target>
       </segment>
@@ -5497,7 +5767,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-1a112a2ef21c" name="XML.MainMenu.FileMenu.Open" lx:written="d2abb483f757" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1916</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Open</source>
         <target>打开(&amp;O)</target>
       </segment>
@@ -5527,13 +5800,19 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-6060f992a335" name="XML.MainMenu.FileMenu.Print" lx:written="208d961b195e" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1931</note>
+      </notes>
+      <segment state="reviewed">
         <source>P&amp;rint</source>
         <target>打印(&amp;R)</target>
       </segment>
     </unit>
     <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="6b6c9f4be42d" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1936</note>
+      </notes>
+      <segment state="reviewed">
         <source>Print &amp;Preview</source>
         <target>打印预览(&amp;P)</target>
       </segment>
@@ -5557,7 +5836,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="25492bee6668" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1946</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Save</source>
         <target>保存(&amp;S)</target>
       </segment>
@@ -5581,7 +5863,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-05925f1dc269" name="XML.MainMenu.FileMenu.SaveAs" lx:written="f58588199384" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1951</note>
+      </notes>
+      <segment state="reviewed">
         <source>Save &amp;As…</source>
         <target>另存为(&amp;A)...</target>
       </segment>
@@ -5593,13 +5878,19 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="2726aab793f0" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1901</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Help</source>
         <target>帮助(&amp;H)</target>
       </segment>
     </unit>
     <unit id="u-56af703332c9" name="XML.MainMenu.HelpMenu.About" lx:written="e05c665893ea" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1856</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;About…</source>
         <target>关于(&amp;A)...</target>
       </segment>
@@ -5763,7 +6054,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-517873a9c57e" name="XML.MainMenu.ToolMenu" lx:written="896f3ac0f56a" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1966</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>(&amp;T)</target>
       </segment>
@@ -5803,7 +6097,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-30e034438a95" name="XML.MainMenu.ToolMenu.Options" lx:written="0113acf0ea67" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1921</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">O&amp;ptions</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk>(&amp;p)...</target>
       </segment>
@@ -6049,7 +6346,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="a0a9798d0aa5" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/NuGetTools.vsct.zh-Hans.xlf#L26</note>
+      </notes>
+      <segment state="reviewed">
         <source>Clear <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk></source>
         <target>清除<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk></target>
       </segment>
@@ -6532,7 +6832,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-c76d940d5cee" name="Dialog.NewProject.Browse" lx:written="ba893853ee06" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L81</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse...</source>
         <target>浏览...</target>
       </segment>
@@ -6610,7 +6913,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-db5d35eb8cc5" name="Global.Cancel" lx:written="2cd0f3be8738" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>取消</target>
       </segment>
@@ -7030,7 +7336,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-dd2acb9e095a" name="Devices.Cancel" lx:written="2cd0f3be8738" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cancel</source>
         <target>取消</target>
       </segment>
@@ -7324,7 +7633,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-e5adf5b7477c" name="AddReference.Browse" lx:written="ba893853ee06" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse...</source>
         <target>浏览...</target>
       </segment>
@@ -7402,13 +7714,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-e1bf8aa9e590" name="ExceptionBox.Copy" lx:written="ae788c9d4b50" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L2386</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copy to Clipboard</source>
         <target>复制到剪贴板</target>
       </segment>
     </unit>
     <unit id="u-866884045dd8" name="ExceptionBox.Continue" lx:written="7c9691192f1b" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L4878</note>
+      </notes>
+      <segment state="reviewed">
         <source>Continue</source>
         <target>继续</target>
       </segment>
@@ -7630,13 +7948,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-0b7e47c25097" name="PackageManagement.Console.DefaultProject" lx:written="a9984d662409" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/NuGetTools.vsct.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Default <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>:</source>
         <target>默认<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>：</target>
       </segment>
     </unit>
     <unit id="u-da7125c2000d" name="PackageManagement.Deprecated" lx:written="d0d52ce21400" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L501</note>
+      </notes>
+      <segment state="reviewed">
         <source>Deprecated</source>
         <target>已弃用</target>
       </segment>
@@ -7816,19 +8140,28 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-6d7af3fac640" name="PropertyPad.Toolbar.Alphabetical" lx:written="bd0de9479495" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L7728</note>
+      </notes>
+      <segment state="reviewed">
         <source>Alphabetical</source>
         <target>按字母顺序</target>
       </segment>
     </unit>
     <unit id="u-270aecb790e0" name="PropertyPad.Toolbar.Properties" lx:written="86de52d17820" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L7743</note>
+      </notes>
+      <segment state="reviewed">
         <source>Properties</source>
         <target>属性</target>
       </segment>
     </unit>
     <unit id="u-23c79ab6a740" name="PropertyPad.Toolbar.Events" lx:written="c560201b331c" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L7738</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk></target>
       </segment>
@@ -8446,31 +8779,46 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-fdcfaf27cfae" name="Designer.Category.Accessibility" lx:written="b8f88aeead15" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.zh-Hans.xlf#L1206</note>
+      </notes>
+      <segment state="reviewed">
         <source>Accessibility</source>
         <target>辅助功能</target>
       </segment>
     </unit>
     <unit id="u-f073fd5c7ae8" name="Designer.Category.Action" lx:written="ed31fbb483ee" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L806</note>
+      </notes>
+      <segment state="reviewed">
         <source>Action</source>
         <target>操作</target>
       </segment>
     </unit>
     <unit id="u-0945ebcde77a" name="Designer.Category.Appearance" lx:written="86a63f23a076" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L811</note>
+      </notes>
+      <segment state="reviewed">
         <source>Appearance</source>
         <target>外观</target>
       </segment>
     </unit>
     <unit id="u-cfd3caf505cc" name="Designer.Category.Asynchronous" lx:written="23969029dbdf" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L816</note>
+      </notes>
+      <segment state="reviewed">
         <source>Asynchronous</source>
         <target>异步</target>
       </segment>
     </unit>
     <unit id="u-a3cf3a1dc731" name="Designer.Category.Behavior" lx:written="d92ffbeedfac" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L821</note>
+      </notes>
+      <segment state="reviewed">
         <source>Behavior</source>
         <target>行为</target>
       </segment>
@@ -8494,13 +8842,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-190a06e4589d" name="Designer.Category.Content" lx:written="7a688306423b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.zh-Hans.xlf#L1211</note>
+      </notes>
+      <segment state="reviewed">
         <source>Content</source>
         <target>内容</target>
       </segment>
     </unit>
     <unit id="u-b4c9dc6f2823" name="Designer.Category.Data" lx:written="5440f7424f28" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L831</note>
+      </notes>
+      <segment state="reviewed">
         <source>Data</source>
         <target>数据</target>
       </segment>
@@ -8512,13 +8866,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-7af9c6fb8681" name="Designer.Category.Display" lx:written="4e1449e7d5e5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L836</note>
+      </notes>
+      <segment state="reviewed">
         <source>Display</source>
         <target>显示</target>
       </segment>
     </unit>
     <unit id="u-e4cacf0c3143" name="Designer.Category.DragDrop" lx:written="1cf6dead9cf5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L841</note>
+      </notes>
+      <segment state="reviewed">
         <source>Drag Drop</source>
         <target>拖放</target>
       </segment>
@@ -8530,13 +8890,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-d4ecbdb9fc4e" name="Designer.Category.Focus" lx:written="b4929391ad6f" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L846</note>
+      </notes>
+      <segment state="reviewed">
         <source>Focus</source>
         <target>焦点</target>
       </segment>
     </unit>
     <unit id="u-98c93382a296" name="Designer.Category.FolderBrowsing" lx:written="5b4595228209" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L851</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> Browsing</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>浏览</target>
       </segment>
@@ -8548,7 +8914,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-35cfac9c40f9" name="Designer.Category.Items" lx:written="49ccde43a154" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L856</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">项</mrk></target>
       </segment>
@@ -8560,25 +8929,37 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-2fab6f1b6940" name="Designer.Category.Layout" lx:written="faa2f2ed6735" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Layout</source>
         <target>布局</target>
       </segment>
     </unit>
     <unit id="u-44f849f110f8" name="Designer.Category.Misc" lx:written="887d938275c7" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/xlf/GeneralBrowseObject.xaml.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>Misc</source>
         <target>杂项</target>
       </segment>
     </unit>
     <unit id="u-22ecb9bb17e3" name="Designer.Category.Mouse" lx:written="f93ba1b7e928" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L871</note>
+      </notes>
+      <segment state="reviewed">
         <source>Mouse</source>
         <target>鼠标</target>
       </segment>
     </unit>
     <unit id="u-21bf11057a83" name="Designer.Category.Navigation" lx:written="e72622fe470d" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.zh-Hans.xlf#L1216</note>
+      </notes>
+      <segment state="reviewed">
         <source>Navigation</source>
         <target>导航</target>
       </segment>
@@ -8590,19 +8971,28 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-57cce92a4eba" name="Designer.Category.PropertyChanged" lx:written="d75f2a78f9e1" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L881</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> Changed</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">属性</mrk>已更改</target>
       </segment>
     </unit>
     <unit id="u-4ab641fa1da2" name="Designer.Category.Text" lx:written="dd81861811e5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L8468</note>
+      </notes>
+      <segment state="reviewed">
         <source>Text</source>
         <target>文本</target>
       </segment>
     </unit>
     <unit id="u-05a7f29e0666" name="Designer.Category.WindowStyle" lx:written="a313955bd312" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L886</note>
+      </notes>
+      <segment state="reviewed">
         <source>Window Style</source>
         <target>窗口样式</target>
       </segment>
@@ -8626,7 +9016,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-0cfaf5e4bc22" name="Designer.Menu.BringtoFront" lx:written="248b1741576a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>Bring to Front</source>
         <target>置于顶层</target>
       </segment>
@@ -8638,7 +9031,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-cb3d4b8ce719" name="Designer.Menu.Copy" lx:written="63d90d977348" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L570</note>
+      </notes>
+      <segment state="reviewed">
         <source>Copy</source>
         <target>复制</target>
       </segment>
@@ -8656,13 +9052,19 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-111a5843fa9a" name="Designer.Menu.Cut" lx:written="410a8e8a6bf2" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L575</note>
+      </notes>
+      <segment state="reviewed">
         <source>Cut</source>
         <target>剪切</target>
       </segment>
     </unit>
     <unit id="u-59dc8f145442" name="Designer.Menu.Delete" lx:written="2f9daa828907" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L580</note>
+      </notes>
+      <segment state="reviewed">
         <source>Delete</source>
         <target>删除</target>
       </segment>
@@ -8710,7 +9112,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-e83ec18f5f1b" name="Designer.Menu.GotoDefinition" lx:written="8e5ccbf336d8" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L866</note>
+      </notes>
+      <segment state="reviewed">
         <source>Go to Definition</source>
         <target>转到定义</target>
       </segment>
@@ -8788,7 +9193,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-19d8f4fd329b" name="Designer.Menu.Paste" lx:written="335179267471" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L595</note>
+      </notes>
+      <segment state="reviewed">
         <source>Paste</source>
         <target>粘贴</target>
       </segment>
@@ -8812,7 +9220,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-44f675f7c916" name="Designer.Menu.SendtoBack" lx:written="6015a77f3e77" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L610</note>
+      </notes>
+      <segment state="reviewed">
         <source>Send to Back</source>
         <target>置于底层</target>
       </segment>
@@ -9028,55 +9439,82 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-777b8a0f07ff" name="Global.OK" lx:written="fac2a67ad878" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.AppDesigner/PropPages/xlf/PropPageHostDialog.zh-Hans.xlf#L6</note>
+      </notes>
+      <segment state="reviewed">
         <source>OK</source>
         <target>确定</target>
       </segment>
     </unit>
     <unit id="u-fff2f887be43" name="ProjectBrowser.Dependencies" lx:written="822317632b98" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L128</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies</source>
         <target>依赖项</target>
       </segment>
     </unit>
     <unit id="u-f82ed5a2fe53" name="ProjectBrowser.Dependencies.Analyzers" lx:written="3ea2908c2b8d" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L113</note>
+      </notes>
+      <segment state="reviewed">
         <source>Analyzers</source>
         <target>分析器</target>
       </segment>
     </unit>
     <unit id="u-8791e56e3e86" name="ProjectBrowser.Dependencies.Assemblies" lx:written="b4ddd66c5136" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L118</note>
+      </notes>
+      <segment state="reviewed">
         <source>Assemblies</source>
         <target>程序集</target>
       </segment>
     </unit>
     <unit id="u-cffdd7fea876" name="ProjectBrowser.Dependencies.FrameworkAssemblies" lx:written="8a190bd4869f" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L133</note>
+      </notes>
+      <segment state="reviewed">
         <source>Framework Assemblies</source>
         <target>框架程序集</target>
       </segment>
     </unit>
     <unit id="u-5ce4bda42e87" name="ProjectBrowser.Dependencies.Frameworks" lx:written="d4f72b5e4181" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L229</note>
+      </notes>
+      <segment state="reviewed">
         <source>Frameworks</source>
         <target>框架</target>
       </segment>
     </unit>
     <unit id="u-fe90158d1822" name="ProjectBrowser.Dependencies.Packages" lx:written="26b9c4d2448e" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L234</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk></target>
       </segment>
     </unit>
     <unit id="u-3b68c7f2466e" name="ProjectBrowser.Dependencies.Projects" lx:written="79f326be4409" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L194</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk></target>
       </segment>
     </unit>
     <unit id="u-fe611a2f6509" name="ProjectBrowser.Dependencies.Imports" lx:written="576d81bb0631" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.zh-Hans.xlf#L76</note>
+      </notes>
+      <segment state="reviewed">
         <source>Imports</source>
         <target>导入</target>
       </segment>
@@ -9820,7 +10258,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-451afb988321" name="AddIns.Profiler.Launch.WorkingDirectory" lx:written="9ee89c1fa609" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.zh-Hans.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
         <target>工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk>：</target>
       </segment>
@@ -10408,7 +10849,10 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-a92c91e7c478" name="Dialog.Options.IDEOptions.Keyboard.Reset" lx:written="cb5d682bac3d" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/ShortcutKeysEditor.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Reset</source>
         <target>重置</target>
       </segment>
@@ -10870,13 +11314,19 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
       </segment>
     </unit>
     <unit id="u-ec8edb1168ce" name="MainWindow.Windows.ErrorList.Scope.EntireSolution" lx:written="af9d2f5132ac" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L391</note>
+      </notes>
+      <segment state="reviewed">
         <source>Entire <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
         <target>整个<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk></target>
       </segment>
     </unit>
     <unit id="u-a21b166704a8" name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" lx:written="62e57a6d048c" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L956</note>
+      </notes>
+      <segment state="reviewed">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
         <target>打开的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文档</mrk></target>
       </segment>
@@ -10888,7 +11338,10 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
       </segment>
     </unit>
     <unit id="u-51e19c8732fa" name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" lx:written="e86aae4efb60" its:tool="Claude Sonnet 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L286</note>
+      </notes>
+      <segment state="reviewed">
         <source>Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk></source>
         <target>当前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文档</mrk></target>
       </segment>
@@ -11916,7 +12369,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="c0937ae31f87" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L2639</note>
+      </notes>
+      <segment state="reviewed">
         <source>Run all tests</source>
         <target>运行所有测试</target>
       </segment>
@@ -12198,7 +12654,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="a3ba53fadbae" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed.VS/ProjectSystem/VS/PropertyPages/xlf/PropertyPageResources.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Debug</source>
         <target>调试</target>
       </segment>
@@ -12244,7 +12703,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="a3ba53fadbae" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed.VS/ProjectSystem/VS/PropertyPages/xlf/PropertyPageResources.zh-Hans.xlf#L21</note>
+      </notes>
+      <segment state="reviewed">
         <source>Debug</source>
         <target>调试</target>
       </segment>
@@ -12318,7 +12780,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-d5f174ff416c" name="Dialog.Options.IDEOptions.Debugging.EnableHotReload" lx:written="993ef15b8f7b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ProjectDebugPropertyPage.xaml.zh-Hans.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Enable Hot Reload</source>
         <target>启用热重载</target>
       </segment>
@@ -13164,13 +13629,19 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-1abcc0f81e59" name="MainWindow.Windows.Debug.StackTraceExplorer" lx:written="ee263e75a9fc" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hans.xlf#L1436</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stack</mrk> Trace Explorer</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">堆栈</mrk>跟踪资源管理器</target>
       </segment>
     </unit>
     <unit id="u-7f460941d6ad" name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" lx:written="335179267471" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.zh-Hans.xlf#L36</note>
+      </notes>
+      <segment state="reviewed">
         <source>Paste</source>
         <target>粘贴</target>
       </segment>
@@ -13560,7 +14031,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-9010fadc2e73" name="ExecuteProcess.Executable" lx:written="8db734884f7f" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.zh-Hans.xlf#L101</note>
+      </notes>
+      <segment state="reviewed">
         <source>Executable</source>
         <target>可执行文件</target>
       </segment>
@@ -13572,7 +14046,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       </segment>
     </unit>
     <unit id="u-2c74929fb4e5" name="ExecuteProcess.WorkingDirectory" lx:written="3db7b06b5f6d" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/ExecutableDebugPropertyPage.xaml.zh-Hans.xlf#L121</note>
+      </notes>
+      <segment state="reviewed">
         <source>Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
         <target>工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk></target>
       </segment>
@@ -15880,7 +16357,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-3653ab308951" name="CodeCompletion.Filter.Namespace" lx:written="db772f3ff724" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4699</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespaces</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk></target>
       </segment>
@@ -15892,25 +16372,37 @@ while (true)
       </segment>
     </unit>
     <unit id="u-f54bf09f7ce2" name="CodeCompletion.Filter.Method" lx:written="22b9f0b66212" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4689</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Methods</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
       </segment>
     </unit>
     <unit id="u-045996bf8c69" name="CodeCompletion.Filter.Property" lx:written="86de52d17820" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4704</note>
+      </notes>
+      <segment state="reviewed">
         <source>Properties</source>
         <target>属性</target>
       </segment>
     </unit>
     <unit id="u-4ae440a6fb13" name="CodeCompletion.Filter.Field" lx:written="49ecd0e342d6" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4679</note>
+      </notes>
+      <segment state="reviewed">
         <source>Fields</source>
         <target>字段</target>
       </segment>
     </unit>
     <unit id="u-faf103c73252" name="CodeCompletion.Filter.Event" lx:written="c560201b331c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4669</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk></target>
       </segment>
@@ -15922,7 +16414,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-2557850be958" name="CodeCompletion.Filter.Keyword" lx:written="884e461647a3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Features/Core/Portable/xlf/FeaturesResources.zh-Hans.xlf#L4794</note>
+      </notes>
+      <segment state="reviewed">
         <source>Keywords</source>
         <target>关键字</target>
       </segment>
@@ -16166,13 +16661,19 @@ while (true)
       </segment>
     </unit>
     <unit id="u-ab891befc3b0" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.ShowGridComboBox" lx:written="2b6768413a98" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1114</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Show Grid</source>
         <target>显示网格(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-5728405d7386" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SmartTagAutoShowCheckBox" lx:written="020fd95eb79f" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1094</note>
+      </notes>
+      <segment state="reviewed">
         <source>Automatically open Smart Tags</source>
         <target>自动打开智能标记</target>
       </segment>
@@ -16196,7 +16697,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-87ff8cb43a66" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SnapToGridRadioButton" lx:written="42f6eb40cf96" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1124</note>
+      </notes>
+      <segment state="reviewed">
         <source>Snap to Grid</source>
         <target>对齐网格</target>
       </segment>
@@ -16262,7 +16766,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0e056f4c4a4d" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L635</note>
+      </notes>
+      <segment state="reviewed">
         <source>View &amp;Code</source>
         <target>查看代码(&amp;C)</target>
       </segment>
@@ -16346,7 +16853,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="2edfc3afdf07" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Bring to Front</source>
         <target>置于顶层(&amp;B)</target>
       </segment>
@@ -16376,7 +16886,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="890bd9ca99ba" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L590</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Lock Controls</source>
         <target>锁定控件(&amp;L)</target>
       </segment>
@@ -16388,13 +16901,19 @@ while (true)
       </segment>
     </unit>
     <unit id="u-6f075f53d864" name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" lx:written="2edfc3afdf07" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L565</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Bring to Front</source>
         <target>置于顶层(&amp;B)</target>
       </segment>
     </unit>
     <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="ed40c2f5dfae" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L610</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Send to Back</source>
         <target>置于底层(&amp;S)</target>
       </segment>
@@ -16568,7 +17087,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-4cb94d83b54e" name="Designer.Format.Currency" lx:written="04ee13cd1dc5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L156</note>
+      </notes>
+      <segment state="reviewed">
         <source>Currency</source>
         <target>货币</target>
       </segment>
@@ -16586,31 +17108,46 @@ while (true)
       </segment>
     </unit>
     <unit id="u-7928d9cb007f" name="Designer.Format.Custom" lx:written="4eafa9e925b3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L166</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom</source>
         <target>自定义</target>
       </segment>
     </unit>
     <unit id="u-11b711d214f2" name="Designer.Format.Decimals" lx:written="fc4d4d9896c5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L151</note>
+      </notes>
+      <segment state="reviewed">
         <source>Decimal places:</source>
         <target>小数位数：</target>
       </segment>
     </unit>
     <unit id="u-158d19f0f5f7" name="Designer.Format.Type" lx:written="6ad9e6604585" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L226</note>
+      </notes>
+      <segment state="reviewed">
         <source>Type:</source>
         <target>类型：</target>
       </segment>
     </unit>
     <unit id="u-ff8a9d02d7f9" name="Designer.Format.CustomText" lx:written="7974d73b11cc" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L141</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom format:</source>
         <target>自定义格式：</target>
       </segment>
     </unit>
     <unit id="u-b37826ee0720" name="Designer.Format.Sample" lx:written="245443c3f11f" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/FormatControl.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Sample:</source>
         <target>示例：</target>
       </segment>
@@ -16622,7 +17159,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-dcdee187ce8f" name="Designer.Mask.Title" lx:written="ef184404b6be" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1559</note>
+      </notes>
+      <segment state="reviewed">
         <source>Input Mask</source>
         <target>输入掩码</target>
       </segment>
@@ -16658,7 +17198,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-204ca0aecf9e" name="Designer.Mask.Mask" lx:written="111005cf5864" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/MaskDesignerDialog.zh-Hans.xlf#L31</note>
+      </notes>
+      <segment state="reviewed">
         <source>Mask:</source>
         <target>掩码：</target>
       </segment>
@@ -17334,7 +17877,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-c74c832b06e3" name="XML.TextAreaContextMenu.Copy" lx:written="49ae5139c25e" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.zh-Hans.xlf#L5557</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Copy</source>
         <target>复制(&amp;C)</target>
       </segment>
@@ -17346,7 +17892,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-603b8dfaa412" name="XML.TextAreaContextMenu.Paste" lx:written="9d2ae9404fc2" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.zh-Hans.xlf#L5592</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Paste</source>
         <target>粘贴(&amp;P)</target>
       </segment>
@@ -17396,19 +17945,28 @@ while (true)
       </segment>
     </unit>
     <unit id="u-e2380d751811" name="AddInManager.ActionInstall" lx:written="e8f88f51ccb0" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L161</note>
+      </notes>
+      <segment state="reviewed">
         <source>Install</source>
         <target>安装</target>
       </segment>
     </unit>
     <unit id="u-1066c2b8b718" name="AddInManager.ActionUninstall" lx:written="06bc14b60f35" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L201</note>
+      </notes>
+      <segment state="reviewed">
         <source>Uninstall</source>
         <target>卸载</target>
       </segment>
     </unit>
     <unit id="u-13afc7842a71" name="AddInManager.ActionUpdate" lx:written="3055a035f0eb" its:person="SharpDevelop translators">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L206</note>
+      </notes>
+      <segment state="reviewed">
         <source>Update</source>
         <target>更新</target>
       </segment>
@@ -17562,7 +18120,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-fde8163819d2" name="AddInManager2.Details.Dependencies" lx:written="bdc8856dda79" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L491</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies:</source>
         <target>依赖项：</target>
       </segment>
@@ -17634,7 +18195,10 @@ while (true)
       </segment>
     </unit>
     <unit id="u-afe644834041" name="AddInManager2.Details.Version" lx:written="b6c0bf349599" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L736</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>：</target>
       </segment>
@@ -17722,13 +18286,19 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
       </segment>
     </unit>
     <unit id="u-4edd8b1c2082" name="AddInManager2.Views.Installed" lx:written="a8b6c39dcabf" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L556</note>
+      </notes>
+      <segment state="reviewed">
         <source>Installed</source>
         <target>已安装</target>
       </segment>
     </unit>
     <unit id="u-6273df50795b" name="AddInManager2.Views.Updates" lx:written="3055a035f0eb" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L731</note>
+      </notes>
+      <segment state="reviewed">
         <source>Updates</source>
         <target>更新</target>
       </segment>
@@ -19114,13 +19684,19 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
   </file>
   <file id="f-487ad9480987" original="../../src/AddIns/Misc/PackageManagement/Project/.vsextension/string-resources.json">
     <unit id="u-dae5d3c43469" name="AddInManager2.LicenseAcceptance.AcceptButton" lx:written="5c81092a769b" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L151</note>
+      </notes>
+      <segment state="reviewed">
         <source>I &amp;Accept</source>
         <target>我接受(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-f147696e0cc0" name="AddInManager2.LicenseAcceptance.DeclineButton" lx:written="56c6bea228f3" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L156</note>
+      </notes>
+      <segment state="reviewed">
         <source>I &amp;Decline</source>
         <target>我拒绝(&amp;D)</target>
       </segment>
@@ -19162,7 +19738,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-d56a4d5d32f1" name="AddIns.PackageManagement.Options.PackageSources" lx:written="ad558d9b1c5f" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.zh-Hans.xlf#L56</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Sources</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk>源</target>
       </segment>
@@ -19204,7 +19783,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-00d98f1b6c9a" name="PackageManagement.Version" lx:written="b6c0bf349599" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L736</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>：</target>
       </segment>
@@ -19246,7 +19828,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-0476d2c83d7d" name="PackageManagement.Dependencies" lx:written="bdc8856dda79" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L491</note>
+      </notes>
+      <segment state="reviewed">
         <source>Dependencies:</source>
         <target>依赖项：</target>
       </segment>
@@ -19258,13 +19843,19 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-08cda0835846" name="PackageManagement.IncludePrerelease" lx:written="7d9436299092" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L251</note>
+      </notes>
+      <segment state="reviewed">
         <source>Include Prerelease</source>
         <target>包括预发行版</target>
       </segment>
     </unit>
     <unit id="u-cb1c6e026416" name="PackageManagement.Update" lx:written="3055a035f0eb" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L206</note>
+      </notes>
+      <segment state="reviewed">
         <source>Update</source>
         <target>更新</target>
       </segment>
@@ -19342,13 +19933,19 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-f332dd5662dc" name="PackageManagement.Installed" lx:written="a8b6c39dcabf" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L556</note>
+      </notes>
+      <segment state="reviewed">
         <source>Installed</source>
         <target>已安装</target>
       </segment>
     </unit>
     <unit id="u-c7957ea1ebdb" name="PackageManagement.Updates" lx:written="3055a035f0eb" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L731</note>
+      </notes>
+      <segment state="reviewed">
         <source>Updates</source>
         <target>更新</target>
       </segment>
@@ -19360,13 +19957,19 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-0ede787b93a0" name="RegisteredPackageSources.Name" lx:written="df4950a17982" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Name:</source>
         <target>名称：</target>
       </segment>
     </unit>
     <unit id="u-c46408866c94" name="RegisteredPackageSources.Source" lx:written="32d7e7d16557" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/Options/xlf/PackageSourcesOptionsControl.zh-Hans.xlf#L51</note>
+      </notes>
+      <segment state="reviewed">
         <source>Source:</source>
         <target>源：</target>
       </segment>
@@ -19378,13 +19981,19 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-c7480f3da58c" name="PackageManagement.FileConflict.Title" lx:written="5cf375b8deec" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L1390</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">Conflict</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">冲突</mrk></target>
       </segment>
     </unit>
     <unit id="u-1f43d234a18a" name="PackageManagement.FileConflict.YesToAll" lx:written="1e2ceb6c380f" its:tool="AI (model unknown)">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L216</note>
+      </notes>
+      <segment state="reviewed">
         <source>Yes to All</source>
         <target>全部是</target>
       </segment>
@@ -19420,7 +20029,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-42ad0d1cf774" name="PackageManagement.Consolidate" lx:written="b07ece270100" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L101</note>
+      </notes>
+      <segment state="reviewed">
         <source>Consolidate</source>
         <target>合并</target>
       </segment>
@@ -19462,7 +20074,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-0343ce8416d9" name="PackageManagement.Column.PackagePattern" lx:written="d5f219cbb15b" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.Tools/xlf/Resources.zh-Hans.xlf#L266</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> pattern</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk>模式</target>
       </segment>
@@ -19510,7 +20125,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-ab193eab44b8" name="PackageManagement.Column.Project" lx:written="79f326be4409" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L291</note>
+      </notes>
+      <segment state="reviewed">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk></target>
       </segment>
@@ -19732,7 +20350,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-753ad5630a3f" name="PackageManagement.Kind.Transitive" lx:written="e08dba2675e4" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.zh-Hans.xlf#L1085</note>
+      </notes>
+      <segment state="reviewed">
         <source>Transitive</source>
         <target>间接</target>
       </segment>
@@ -19848,7 +20469,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
       </segment>
     </unit>
     <unit id="u-f32458923f3f" name="Publishing.Browse" lx:written="0617557e7bbc" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.zh-Hans.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Browse…</source>
         <target>浏览…</target>
       </segment>
