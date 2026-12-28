@@ -38,11 +38,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly DispatcherTimer timer;
 		readonly IDisposable workspaceChangedSubscription;
 		readonly IDisposable diagnosticsChangedSubscription;
-		// Raised after the language service has taken the new text of an edited file.
-		static event Action<LanguageDiagnosticsRenderer>? TextTaken;
+		readonly IDisposable textTakenSubscription;
 		// Longer than TypingDelay: every pause in the typing asks once for each other open file.
 		static readonly TimeSpan OtherFileDelay = TimeSpan.FromMilliseconds(1500);
 		bool textChanged;
+		// The errors of the last build for which code was changed since, in this file or another.
+		readonly HashSet<SDTask> outdatedErrors = new();
 		static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(450);
 		// Workspace recheck: 2 s, 4 s, 8 s ... capped at 60 s. Opening a file gets MaxWorkspaceRefreshes attempts
 		// (about 4 minutes in total, enough for a cold NuGet restore); typing restarts the cycle with only
@@ -71,7 +72,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			editor.Document.TextChanged += OnTextChanged;
 			workspaceChangedSubscription = MessageBus<LanguageWorkspaceChangedMessageEventArgs>.Subscribe(OnWorkspaceChanged);
 			diagnosticsChangedSubscription = MessageBus<LanguageDiagnosticsChangedMessageEventArgs>.Subscribe(OnDiagnosticsChanged);
-			TextTaken += OnOtherTextTaken;
+			textTakenSubscription = MessageBus<LanguageDocumentTextTakenMessageEventArgs>.Subscribe(OnTextTaken);
 		}
 
 		// The rechecks after opening or typing have usually ended by the time a build finishes, so without this the
@@ -87,16 +88,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		// An edit in one file can cause or mend an error in another (a method added, renamed, removed). Without this the
-		// other open files show their old errors until they are edited themselves. The recheck raises no TextTaken.
-		void OnOtherTextTaken(LanguageDiagnosticsRenderer other)
+		// other open files show their old errors until they are edited themselves. The recheck sends no such message.
+		void OnTextTaken(object? sender, LanguageDocumentTextTakenMessageEventArgs e)
 		{
+			if (!timer.Dispatcher.CheckAccess()) {
+				_ = timer.Dispatcher.BeginInvoke(new Action(() => OnTextTaken(sender, e)));
+				return;
+			}
 			// A request of this file's own that is waiting comes as soon or sooner and sees the new text too.
-			if (disposed || ReferenceEquals(other, this) || editor.FileName == null || other.editor.FileName == null
+			if (disposed || editor.FileName == null || FileUtility.IsEqualFileName(e.FileName, editor.FileName)
 				|| timer.IsEnabled && timer.Interval <= OtherFileDelay
 				|| SD.GetService<LanguageServiceRegistry>() is not { } registry
 				|| !registry.TryGetService(editor.FileName, out var service)
-				|| !registry.TryGetService(other.editor.FileName, out var otherService) || !ReferenceEquals(service, otherService))
+				|| !registry.TryGetService(e.FileName, out var otherService) || !ReferenceEquals(service, otherService))
 				return;
+			CollectOutdatedErrors();
 			CancelRefresh();
 			Schedule(OtherFileDelay);
 		}
@@ -126,6 +132,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void OnTextChanged(object? sender, EventArgs e)
 		{
+			CollectOutdatedErrors();
 			// Cancel immediately, not on the next debounce tick. Otherwise a slow request can
 			// finish after text changed and its finally block can replace this 450ms timer with
 			// the much slower workspace refresh interval.
@@ -189,7 +196,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					Apply(diagnostics);
 					if (textChanged) {
 						textChanged = false;
-						TextTaken?.Invoke(this);
+						MessageBus.Send(this, new LanguageDocumentTextTakenMessageEventArgs(fileName));
 					}
 				}
 			} catch (OperationCanceledException) {
@@ -219,6 +226,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			errorTagger.SetDiagnostics(diagnostics, Offset);
 			ListInErrorList(diagnostics);
 			var markers = editor.GetRequiredService<ITextMarkerService>();
+			if (outdatedErrors.Count > 0) {
+				markers.RemoveAll(marker => marker.Tag is SDTask task && outdatedErrors.Contains(task));
+				outdatedErrors.Clear();
+			}
 			foreach (var diagnostic in diagnostics.Where(d => d.Severity != DiagnosticSeverity.Hidden)) {
 				int start = Offset(diagnostic.Span.Start);
 				int end = Offset(diagnostic.Span.End);
@@ -249,6 +260,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		// The default colour of excluded code (SemanticTokenPalette's "excludedCode"), so code an LSP server reports
 		// switched off looks like the code Roslyn does.
 		static readonly Color UnnecessaryCodeColor = Colors.Gray;
+
+		// An error of the compiler that the last build found has its own squiggle, on the code of that build. Once the code was
+		// changed, only the analysis knows whether it is still there, and draws it then. The Error List keeps it until the next build.
+		void CollectOutdatedErrors() => outdatedErrors.UnionWith(TaskService.Tasks.Where(task => !task.IsLive
+			&& task.BuildError?.ErrorCode is { Length: > 2 } code && code[..2] is ("CS" or "BC" or "FS") && char.IsAsciiDigit(code[2])
+			&& task.FileName != null && editor.FileName != null && FileUtility.IsEqualFileName(task.FileName, editor.FileName)));
 
 		// The Error List keeps a file's entries while the user types, until the next result replaces them.
 		void ListInErrorList(IReadOnlyList<LanguageDiagnostic> diagnostics)
@@ -286,7 +303,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			editor.Document.TextChanged -= OnTextChanged;
 			workspaceChangedSubscription.Dispose();
 			diagnosticsChangedSubscription.Dispose();
-			TextTaken -= OnOtherTextTaken;
+			textTakenSubscription.Dispose();
 			CancelRefresh();
 			Clear();
 			TaskService.SetLiveTasks(this, Array.Empty<SDTask>());

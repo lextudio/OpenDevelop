@@ -156,7 +156,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				projectId = id;
 			}
 			var project = _workspace.CurrentSolution.GetProject(projectId);
-			return project is null ? null : await GetAnalysisCompilationAsync(project, cancellationToken).ConfigureAwait(false);
+			return project is null ? null : await GetAnalysisCompilationAsync(WithBuiltXaml(project), cancellationToken).ConfigureAwait(false);
 		}
 
         public void SetActiveTargetFramework(string projectFileName, string targetFramework)
@@ -333,6 +333,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 }
                 _projectsByKey.Clear();
                 _buildGeneratedDocuments.Clear();
+                _openXaml.Clear();
                 _projectSnapshots.Clear();
                 _loadedProjectSnapshots.Clear();
                 _syntaxIndexes.Clear();
@@ -486,7 +487,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// <summary>
         /// Makes the project's build-generated documents (WPF's MainWindow.g.cs) match the files on disk now. Every
         /// build can rewrite them under the same path, so their text is read again on each call; a file that does not
-        /// exist (no build yet, or a clean) has no document. Callers hold _documentLock.
+        /// exist (no build yet, or a clean) has no document, unless its XAML is there. Callers hold _documentLock.
         /// </summary>
         void SyncBuildGeneratedDocuments(RoslynProjectId projectId, LanguageServiceProjectSnapshot projectSnapshot)
         {
@@ -504,9 +505,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 SourceText text;
                 try
                 {
-                    if (!File.Exists(path))
+                    if (ReadGeneratedCode(path, projectSnapshot) is not { } code)
                         continue;
-                    text = SourceText.From(File.ReadAllText(path), Encoding.UTF8);
+                    text = SourceText.From(code, Encoding.UTF8);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
@@ -578,6 +579,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             documentId = new DocumentId(documentId.FileName);
 
             cancellationToken.ThrowIfCancellationRequested();
+            if (IsXaml(documentId.FileName))
+            {
+                UpsertXaml(documentId.FileName, text);
+                return Task.CompletedTask;
+            }
 			// EnC emits a PDB delta, which requires an encoding on changed source text.
 			var sourceText = SourceText.From(text, Encoding.UTF8);
             bool hasVariants;

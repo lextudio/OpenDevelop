@@ -65,6 +65,44 @@ public sealed class RoslynHostGeneratedFilesTests : IDisposable
 		Assert.Contains("CS0103", await DiagnosticsAsync());
 	}
 
+	/// <summary>Controls named, renamed or removed in the XAML since the last build, in the editor and on disk.</summary>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task NamesInXaml_AreKnownBeforeTheNextBuild(bool built)
+	{
+		const string page = "<Page x:Class=\"MainWindow\" xmlns=\"clr-namespace:System\" xmlns:t=\"clr-namespace:System.Text\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">BODY</Page>";
+		var xaml = Path.Combine(directory.FullName, "MainWindow.xaml");
+		File.WriteAllText(xaml, page.Replace("BODY", "<t:StringBuilder x:Name=\"first\" />").Replace("<Page", "<Object").Replace("</Page", "</Object"));
+		if (built)
+			File.WriteAllText(generated, "public partial class MainWindow : object {\n  internal System.Text.StringBuilder first;\n  private bool _contentLoaded;\n  public void InitializeComponent() { if (_contentLoaded) return; _contentLoaded = true; }\n}");
+		File.WriteAllText(source, Window.Replace("\"v1\"", "first.Append(1).ToString()"));
+		await LoadAsync();
+		Assert.Empty(await DiagnosticsAsync());
+
+		// Typed, with a name in a template, which is no field.
+		await Xaml("<t:StringBuilder x:Name=\"second\" /><DataTemplate><t:StringBuilder x:Name=\"inner\" /></DataTemplate>");
+		Assert.Contains("CS0103", await DiagnosticsAsync());
+		await Code("second.Append(1).ToString()");
+		Assert.Empty(await DiagnosticsAsync());
+		await Code("second.Missing().ToString()");
+		Assert.Equal(["CS1061"], await DiagnosticsAsync());
+		await Code("inner.ToString()");
+		Assert.Equal(["CS0103"], await DiagnosticsAsync());
+
+		// Another load, such as after a build, keeps the open text; half typed XAML does no harm; closing goes back to the disk.
+		await LoadAsync();
+		await Code("second.ToString()");
+		Assert.Empty(await DiagnosticsAsync());
+		await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(xaml), "", token);
+		Assert.Equal(["CS0103"], await DiagnosticsAsync());
+		await Code("first.ToString()");
+		Assert.Empty(await DiagnosticsAsync());
+
+		Task Xaml(string body) => protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(xaml), page.Replace("BODY", body).Replace("<Page", "<Object").Replace("</Page", "</Object"), token);
+		Task Code(string value) => protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), Window.Replace("\"v1\"", value), token);
+	}
+
 	[Fact]
 	public async Task RenameAndGoToDefinition_LeaveTheGeneratedFileAlone()
 	{

@@ -380,7 +380,11 @@ public sealed class LanguageServiceParserAdapter : IParserService
 	static async Task UpsertLanguageServiceDocumentAsync(ICSharpCode.SharpDevelop.LanguageServices.ILanguageService languageService, DocumentId documentId, string text, CancellationToken cancellationToken)
 	{
 		try {
+			long revision = languageService.GetWorkspaceRevision();
 			await languageService.UpsertDocumentAsync(documentId, text, cancellationToken).ConfigureAwait(false);
+			// Not for a text that the service had already. A designer's half of a class has no editor that would tell of it.
+			if (languageService.GetWorkspaceRevision() != revision)
+				ICSharpCode.ILSpy.Util.MessageBus.Send(languageService, new LanguageDocumentTextTakenMessageEventArgs(documentId.FileName));
 		} catch (OperationCanceledException) {
 			// Cancelled during app shutdown or by a superseded parse - expected.
 		} catch (Exception ex) {
