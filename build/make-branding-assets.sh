@@ -101,7 +101,12 @@ done
 mkdir -p "$(dirname "$icns_out")" "$(dirname "$ico_out")"
 iconutil -c icns "$iconset" -o "$icns_out"
 
-# Windows renders these sizes in Explorer, the taskbar, Alt-Tab and file properties.
+# Windows renders these sizes in Explorer, the taskbar, Alt-Tab and file properties. Its icons fill their square, while the
+# master has the margin of a macOS icon and looked small beside them: 1092 of its 1254 pixels hold the whole drawing.
+if [[ $custom_master == 0 && "$master_width" == 1254 ]]; then
+  sips -c 1092 1092 --cropOffset 77 81 "$master" --out "$work_dir/filled.png" >/dev/null
+  master="$work_dir/filled.png"
+fi
 ico_images=()
 for size in 16 20 24 32 48 64 128 256; do
   resize "$size" "$work_dir/ico_$size.png"
@@ -109,6 +114,6 @@ for size in 16 20 24 32 48 64 128 256; do
 done
 pwsh -NoProfile "$script_dir/windows/write-ico.ps1" "$ico_out" "${ico_images[@]}"
 
-echo "make-branding-assets.sh: regenerated from $master (${master_width}x${master_height})"
+echo "make-branding-assets.sh: regenerated from ${1:-images/opendevelop.png} (${master_width}x${master_height})"
 ls -la "$icns_out" "$ico_out"
 file "$icns_out" "$ico_out"
