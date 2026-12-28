@@ -21560,6 +21560,12 @@ Alle oversettelser merkes med at de må kontrolleres.</target>
         <target>Termer importert fra <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="11cad7fe409f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Fra <mrk id="m1" translate="no">{0}</mrk>. Legg til den samme termen i dette <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>et for å bruke en annen oversettelse her.</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="ac6502aaf993" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>

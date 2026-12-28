@@ -22069,6 +22069,12 @@ Chaque traduction est marquée comme étant à vérifier.</target>
         <target>Termes importés de <mrk id="m1" translate="no">{1}</mrk> : <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="f4d56f10b867" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Provient de <mrk id="m1" translate="no">{0}</mrk>. Pour utiliser ici une autre traduction, ajoutez le même terme à ce <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="00e9d472f80f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>

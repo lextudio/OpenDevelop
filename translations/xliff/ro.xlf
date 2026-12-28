@@ -21566,6 +21566,12 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</targ
         <target>Termeni importați din <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="f0b257ddf658" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Din <mrk id="m1" translate="no">{0}</mrk>. Pentru a folosi aici altă traducere, adăugați același termen în acest <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="e8bc46b5feda" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>

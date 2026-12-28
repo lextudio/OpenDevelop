@@ -21565,6 +21565,12 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
         <target>Importált szakkifejezések innen: <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="7d04969a698f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Innen származik: <mrk id="m1" translate="no">{0}</mrk>. Ha itt más fordítást szeretne használni, adja hozzá ugyanezt a szakkifejezést ehhez a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>hez.</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="9e38c5c93b28" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>

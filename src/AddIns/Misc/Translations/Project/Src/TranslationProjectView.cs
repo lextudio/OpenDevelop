@@ -197,8 +197,15 @@ public sealed class TranslationProjectView : AbstractViewContent
 			}
 		}
 		if (termbase == null) {
+			IReadOnlyList<ReferencedTermbase> references = [];
 			try {
-				termbase = new Termbase(terms.Text, Workspace.SourceLanguage);
+				references = Workspace.OpenReferences();
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+				// The terms of the project itself are still used.
+				errors.Add(StringParser.Format("${res:Translator.Project.FileNotRead}", string.Join(", ", Workspace.References.Select(r => r.Name)), ex.Message));
+			}
+			try {
+				termbase = new Termbase(terms.Text, Workspace.SourceLanguage) { References = references };
 				termsChanged = false;
 			} catch (FormatException ex) {
 				Report(terms, ex);
@@ -285,11 +292,20 @@ public sealed class TermRow : NotifyPropertyChangedObject
 {
 	readonly ProjectTranslatorModel owner;
 
-	internal TermRow(ProjectTranslatorModel owner, TermConcept concept)
+	internal TermRow(ProjectTranslatorModel owner, TermConcept concept, string origin = "")
 	{
 		this.owner = owner;
 		Concept = concept;
+		Origin = origin;
 	}
+
+	/// <summary>The project that has the term, when it is not this one.</summary>
+	internal string Origin { get; }
+	/// <summary>Whether the term is another project's, and can only be read.</summary>
+	public bool IsReadOnly => Origin.Length > 0;
+	public bool CanEdit => !IsReadOnly;
+	public string OriginText => IsReadOnly ? StringParser.Format("${res:Translator.Terms.From}", Origin) : "";
+	public string OriginVisibility => IsReadOnly ? "Visible" : "Collapsed";
 
 	internal TermConcept Concept { get; private set; }
 	internal int Count, WrongCount;
@@ -738,7 +754,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	internal IReadOnlyList<Term> SourceTerms(TermConcept concept) => concept.In(view.Workspace.SourceLanguage);
 	internal IReadOnlyList<Term> TranslatedTerms(TermConcept concept) => concept.In(view.Language);
 
-	/// <summary>Adds a term, or goes to the one there is.</summary>
+	/// <summary>Adds a term, or goes to the one there is. A term of another project gets one of this project, which counts before it.</summary>
 	internal TermRow? Add(string word)
 	{
 		word = word.Trim();
@@ -753,6 +769,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 
 	internal void Remove(TermRow term)
 	{
+		if (term.IsReadOnly) return;
 		ShowsTermEntries = false;
 		SelectedTerm = null;
 		view.Termbase!.Remove(term.Concept.Id);
@@ -762,7 +779,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	internal void ChangeSource(TermRow term, string[] words)
 	{
 		// A term is found by it.
-		if (words.Length == 0) {
+		if (words.Length == 0 || term.IsReadOnly) {
 			term.Update(term.Concept, term.Count, term.WrongCount);
 			return;
 		}
@@ -775,12 +792,14 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 
 	internal void ChangeDefinition(TermRow term, string definition)
 	{
+		if (term.IsReadOnly) return;
 		view.Termbase!.SetDefinition(term.Concept.Id, definition);
 		TermsChanged();
 	}
 
 	internal void ChangeTerms(TermRow term, IReadOnlyList<Term> terms)
 	{
+		if (term.IsReadOnly) return;
 		var old = TranslatedTerms(term.Concept).FirstOrDefault(t => t.Status == TermStatus.Preferred)?.Text;
 		view.Termbase!.SetTerms(term.Concept.Id, view.Language, terms);
 		TermsChanged();
@@ -839,10 +858,11 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	void UpdateTerms()
 	{
 		var uses = Model.TermUses().ToDictionary(u => u.Term.ConceptId, StringComparer.Ordinal);
-		var concepts = view.Termbase?.Concepts ?? [];
-		foreach (var id in termRows.Keys.Except(concepts.Select(c => c.Id)).ToList()) termRows.Remove(id);
-		foreach (var concept in concepts) {
-			if (!termRows.TryGetValue(concept.Id, out var row)) termRows[concept.Id] = row = new TermRow(this, concept);
+		var concepts = (view.Termbase?.Concepts ?? []).Select(c => (Concept: c, Origin: ""))
+			.Concat((view.Termbase?.References ?? []).SelectMany(r => r.Terms.Concepts.Select(c => (Concept: c with { Id = r.IdOf(c.Id) }, Origin: r.Name)))).ToList();
+		foreach (var id in termRows.Keys.Except(concepts.Select(c => c.Concept.Id)).ToList()) termRows.Remove(id);
+		foreach (var (concept, origin) in concepts) {
+			if (!termRows.TryGetValue(concept.Id, out var row)) termRows[concept.Id] = row = new TermRow(this, concept, origin);
 			var use = uses.GetValueOrDefault(concept.Id);
 			row.Update(concept, use?.Count ?? 0, use?.WrongCount ?? 0);
 		}
@@ -1002,22 +1022,23 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			      <ToggleButton x:Name="TermEntriesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms.ShowEntries}" IsChecked="{Binding ShowsTermEntries}">
 			        <Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
 			      </ToggleButton>
-			      <Button x:Name="RemoveTermButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Remove}" Command="{Binding RemoveTerm}">
+			      <Button x:Name="RemoveTermButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Remove}" Command="{Binding RemoveTerm}" IsEnabled="{Binding SelectedTerm.CanEdit, FallbackValue=False}">
 			        <Image Source="{core:GetBitmap Icons.16x16.Trash}" Style="{StaticResource Icon}" />
 			      </Button>
 			    </WrapPanel>
+			    <TextBlock x:Name="TermOriginText" Text="{Binding SelectedTerm.OriginText, Mode=OneWay}" TextWrapping="Wrap" FontStyle="Italic" Margin="0,0,0,4" Visibility="{Binding SelectedTerm.OriginVisibility, Mode=OneWay, FallbackValue=Collapsed}" />
 			    <TextBlock Text="${res:Translator.Terms.Term}" />
-			    <TextBox x:Name="TermSourceBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Source}" />
+			    <TextBox x:Name="TermSourceBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Source}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			    <TextBlock Text="${res:Translator.Terms.Preferred}" />
-			    <TextBox x:Name="TermPreferredBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Preferred}" />
+			    <TextBox x:Name="TermPreferredBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Preferred}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			    <TextBlock Text="${res:Translator.Terms.Admitted}" TextWrapping="Wrap" />
-			    <TextBox x:Name="TermAdmittedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Admitted}" />
+			    <TextBox x:Name="TermAdmittedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Admitted}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			    <TextBlock Text="${res:Translator.Terms.Forms}" TextWrapping="Wrap" />
-			    <TextBox x:Name="TermFormsBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Forms}" />
+			    <TextBox x:Name="TermFormsBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Forms}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			    <TextBlock Text="${res:Translator.Terms.Avoided}" TextWrapping="Wrap" />
-			    <TextBox x:Name="TermAvoidedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Avoided}" />
+			    <TextBox x:Name="TermAvoidedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Avoided}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			    <TextBlock Text="${res:Translator.Terms.Definition}" />
-			    <TextBox x:Name="TermDefinitionBox" Margin="0,0,0,4" TextWrapping="Wrap" MinLines="2" Text="{Binding SelectedTerm.Definition}" />
+			    <TextBox x:Name="TermDefinitionBox" Margin="0,0,0,4" TextWrapping="Wrap" MinLines="2" Text="{Binding SelectedTerm.Definition}" IsReadOnly="{Binding SelectedTerm.IsReadOnly, Mode=OneWay}" />
 			  </StackPanel>
 			  <TextBlock x:Name="TermText" DockPanel.Dock="Bottom" Margin="0,4,8,0" TextWrapping="Wrap" Text="{Binding TermMessage}" />
 			  <DataGrid x:Name="TermsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"

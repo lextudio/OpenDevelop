@@ -9,6 +9,8 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
+using Microsoft.Build.Evaluation;
+using Microsoft.Build.Exceptions;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Projects;
@@ -16,7 +18,7 @@ using OpenDevelop.Extensibility.Projects;
 namespace ICSharpCode.Translations;
 
 /// <summary>
-/// Translation projects (<c>.transproj</c>): MSBuild projects that need no SDK and build nothing. Their items name the neutral
+/// Translation projects (<c>.transproj</c>): MSBuild projects, which may use the translation SDK. Their items name the neutral
 /// files, by patterns, so that a new add-in's texts are in the project as soon as they exist.
 /// </summary>
 public static class TranslationProjects
@@ -55,9 +57,42 @@ public static class TranslationProjects
 	internal static TranslationWorkspace WorkspaceOf(MSBuildBasedProject project) => new(project.FileName,
 		project.GetItemsOfType(new ItemType(TranslationWorkspace.SourceItem)).Select(item => item.FileName?.ToString()).OfType<string>(),
 		project.GetEvaluatedProperty(TranslationWorkspace.LanguagesProperty), project.GetEvaluatedProperty(TranslationWorkspace.TermbaseProperty),
-		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty), project.GetEvaluatedProperty(TranslationWorkspace.XliffFolderProperty)) {
+		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty), project.GetEvaluatedProperty(TranslationWorkspace.XliffFolderProperty), ReferencesOf(project)) {
 		BuildsCultureFiles = string.Equals(project.GetEvaluatedProperty(TranslationWorkspace.SdkProperty), "true", StringComparison.OrdinalIgnoreCase),
 	};
+
+	/// <summary>The projects and packages whose terms the project uses, in the order in which the build of the SDK reads them.</summary>
+	static IReadOnlyList<TranslationReference> ReferencesOf(MSBuildBasedProject project)
+	{
+		var references = new List<TranslationReference>();
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.GetFullPath(project.FileName) };
+		using var collection = new ProjectCollection();
+		foreach (var item in project.GetItemsOfType(ItemType.ProjectReference)) AddProject(item.FileName);
+		foreach (var item in project.GetItemsOfType(new ItemType(TranslationWorkspace.ReferenceItem)))
+			references.Add(new(Path.GetFullPath(item.FileName), item.GetEvaluatedMetadata(TranslationWorkspace.LanguagesProperty) ?? ""));
+		return references;
+
+		void AddProject(string path)
+		{
+			path = Path.GetFullPath(path);
+			if (!IsTranslationProject(path) || !seen.Add(path)) return;
+			var folder = Path.GetDirectoryName(path)!;
+			Project referenced;
+			try {
+				referenced = collection.LoadProject(path);
+			} catch (Exception ex) when (ex is InvalidProjectFileException or IOException or UnauthorizedAccessException) {
+				LoggingService.Warn("Translation project " + path + ": " + ex.Message);
+				// Its terms have the project's name unless it says otherwise. A missing file is reported where the terms are read.
+				references.Add(new(Path.ChangeExtension(path, Termbase.FileExtension)));
+				return;
+			}
+			var workspace = new TranslationWorkspace(path, [], null, referenced.GetPropertyValue(TranslationWorkspace.TermbaseProperty));
+			if (File.Exists(workspace.TermbasePath)) references.Add(new(workspace.TermbasePath, referenced.GetPropertyValue(TranslationWorkspace.LanguagesProperty)));
+			foreach (var item in referenced.GetItems("ProjectReference").ToList()) AddProject(Path.Combine(folder, item.EvaluatedInclude.Replace('\\', Path.DirectorySeparatorChar)));
+			foreach (var item in referenced.GetItems(TranslationWorkspace.ReferenceItem))
+				references.Add(new(Path.GetFullPath(Path.Combine(folder, item.EvaluatedInclude)), item.GetMetadataValue(TranslationWorkspace.LanguagesProperty)));
+		}
+	}
 
 	/// <summary>Shows the project's languages and files, in the tab that has them already if there is one.</summary>
 	internal static TranslationOverviewView? ShowOverview(MSBuildBasedProject project)

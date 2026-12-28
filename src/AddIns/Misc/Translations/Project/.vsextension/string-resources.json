@@ -77,6 +77,7 @@
   "Translator.Terms.ShowEntries": "Only the entries with this term",
   "Translator.Terms.Import": "Import terms from a TBX file",
   "Translator.Terms.Imported": "Terms imported from {1}: {0}",
+  "Translator.Terms.From": "From {0}. To use another translation here, add the same term to this project.",
   "Translator.HideReviewed": "Hide reviewed",
   "Translator.Related": "Related entries",
   "Translator.Related.SameText": "Same text",

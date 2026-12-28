@@ -248,7 +248,7 @@ public static class TranslationsDevFlowActions
 			success = true, language = view.Language, summary = model.Summary, error = model.Error, message = model.TermMessage, listedRows = model.Rows.Count,
 			files = model.Model.Files.Select(f => f.Name), unsaved = ((IViewContent)view).Files.Where(f => f.IsDirty).Select(f => f.FileName.ToString()),
 			selectedTerm = model.SelectedTerm?.Source, listedTerms = model.Terms.Select(t => t.Source),
-			terms = model.AllTerms.Select(t => new { term = t.Source, preferred = t.Preferred, admitted = t.Admitted, forms = t.Forms, avoided = t.Avoided, definition = t.Definition, entries = t.Count, wrong = t.WrongCount })
+			terms = model.AllTerms.Select(t => new { term = t.Source, preferred = t.Preferred, admitted = t.Admitted, forms = t.Forms, avoided = t.Avoided, definition = t.Definition, entries = t.Count, wrong = t.WrongCount, origin = t.Origin })
 		});
 	}
 

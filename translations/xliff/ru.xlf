@@ -22079,6 +22079,12 @@ Every translation is marked to be checked by you.</source>
         <target>Термины, импортированные из <mrk id="m1" translate="no">{1}</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="e98126c0e49e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Из <mrk id="m1" translate="no">{0}</mrk>. Чтобы использовать здесь другой перевод, добавьте тот же термин в этот <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="365c248ce3ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>

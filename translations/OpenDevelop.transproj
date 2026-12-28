@@ -11,6 +11,15 @@
     <!-- One XLIFF file for each language, which also says who translated and who checked. -->
     <XliffFolder>xliff</XliffFolder>
     <TranslationRoot>..</TranslationRoot>
+    <!-- The package with these terms and translations. A translation project of an add-in that is not in this repository has a
+         reference to it, or to this project, and uses the same words. -->
+    <PackageId>OpenDevelop.Translations</PackageId>
+    <Version Condition="'$(Version)' == ''">6.0.0</Version>
+    <Authors>LeXtudio Inc. and the translators of OpenDevelop</Authors>
+    <Description>The terms and the translations of OpenDevelop, for the translation projects of its add-ins.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://opendevelop.net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/lextudio/OpenDevelop</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
     <TranslationSource Include="../data/resources/StringResources.resx" Link="StringResources.resx" />

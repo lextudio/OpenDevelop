@@ -22161,6 +22161,12 @@ Every translation is marked to be checked by you.</source>
         <target>從 <mrk id="m1" translate="no">{1}</mrk> 匯入的術語：<mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-95470bda3d0a" name="Translator.Terms.From" lx:written="3b1aaa76937b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>From <mrk id="m1" translate="no">{0}</mrk>. To use another translation here, add the same term to this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>來自 <mrk id="m1" translate="no">{0}</mrk>。若要在此處使用其他譯法，請將相同的術語新增至此<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
+      </segment>
+    </unit>
     <unit id="u-15bcb9e2a090" name="Translator.HideReviewed" lx:written="57fdef46665f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide reviewed</source>
