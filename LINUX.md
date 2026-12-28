@@ -2,13 +2,18 @@ Launching OpenDevelop on Linux
 ==============================
 
 Linux support is new: the tar.xz is built and smoke-tested on x64 and ARM64 runners, but it is the
-least exercised platform. If something below does not match your distribution, please open an
+least exercised platform. If something below does not match Ubuntu, please open an
 issue at https://github.com/lextudio/OpenDevelop/issues.
 
 Supported distributions
 -----------------------
 
-The baseline is **Ubuntu 26.04 (glibc 2.43) or newer**, on both x64 and ARM64. The native renderer
+**Ubuntu 26.04 (glibc 2.43) or newer** is officially supported, on both x64 and ARM64. OpenDevelop is built and tested there.
+
+All other distributions are **best effort**: with glibc 2.43 or newer OpenDevelop may run, but we do not test it there and do
+not promise repairs. If a fault also occurs on Ubuntu, say so in your report.
+
+The native renderer
 library (`libprogpu_native.so`) is built on GitHub's `ubuntu-latest` image, currently Ubuntu 26.04, and
 the x64 build refuses to load on an older distribution with
 

@@ -25,6 +25,6 @@ Check them out if you are migrating your own WPF/WinForms apps to such new platf
 - On all supported OS, .NET 11 runtime is needed for the executable to run. Creating or building a .NET 10 project also needs a .NET 10 SDK selected in Tools > Options > .NET SDK.
 - On Windows 11, the easiest way to install is `OpenDevelop-setup.exe`, which downloads and installs the latest release and updates it later. If you extract `OpenDevelop-win.7z` yourself, use `OpenDevelop.exe` to launch the x64 build, and `OpenDevelopARM64.exe` to launch the ARM64 build. Please read [the troubleshooting guide](https://github.com/lextudio/OpenDevelop/blob/master/WINDOWS.md) if it does not start.
 - On macOS, open the disk image and drag OpenDevelop to the Applications folder. The app is signed with our Developer ID and notarized by Apple.
-- On Linux there can be many issues. Please read [the troubleshooting guide](https://github.com/lextudio/OpenDevelop/blob/master/LINUX.md) for more details.
+- On Linux, Ubuntu 26.04 or newer is officially supported, and other distributions are best effort. Please read [the troubleshooting guide](https://github.com/lextudio/OpenDevelop/blob/master/LINUX.md) for more details.
 
 {{FULL_CHANGELOG}}
