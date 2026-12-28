@@ -1,4 +1,5 @@
 using ICSharpCode.PackageManagement;
+using ICSharpCode.SharpDevelop;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -9,6 +10,9 @@ namespace OpenDevelop.Base.Tests;
 public sealed class InstalledSdkPackagesTests : IDisposable
 {
 	readonly string packagesFolder = Directory.CreateTempSubdirectory("installed-sdk-packages-").FullName;
+
+	// Without the resource service that an earlier test may have left, so that the English texts are used
+	public InstalledSdkPackagesTests() => SD.InitializeForUnitTests();
 
 	public void Dispose() => Directory.Delete(packagesFolder, recursive: true);
 
