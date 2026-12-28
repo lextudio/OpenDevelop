@@ -76,7 +76,7 @@ public sealed class RelatedDiagram : DockPanel
 
 	static readonly Color Amber = Color.FromRgb(0xE3, 0xA0, 0x08), Accent = Color.FromRgb(0x33, 0x99, 0xFF);
 
-	static readonly ControlTemplate CardTemplate = (ControlTemplate)XamlReader.Parse("""
+	internal static readonly ControlTemplate CardTemplate = (ControlTemplate)XamlReader.Parse("""
 		<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="{x:Type Button}">
 		  <Grid>
 		    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" />

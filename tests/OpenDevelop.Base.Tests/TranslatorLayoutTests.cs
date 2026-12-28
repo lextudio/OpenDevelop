@@ -23,6 +23,10 @@ public sealed class TranslatorLayoutTests
 	[Fact]
 	public void The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry()
 		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry");
+
+	[Fact]
+	public void The_menu_shows_the_entry_among_the_others_and_marks_a_key_used_twice()
+		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_menu_shows_the_entry_among_the_others_and_marks_a_key_used_twice");
 }
 
 public sealed class TranslatorLayoutChildTests
@@ -136,6 +140,36 @@ public sealed class TranslatorLayoutChildTests
 				Assert.InRange(problem.TransformToAncestor(view).TransformBounds(new Rect(problem.RenderSize)).Right, 0, width);
 				Assert.InRange(Contrast(((SolidColorBrush)problem.Foreground).Color, ((SolidColorBrush)view.FindResource("WindowBackground")).Color), 4.5, 21);
 			}
+		} finally {
+			window.RootVisual = null;
+		}
+	}
+
+	[UIFact]
+	public void The_menu_shows_the_entry_among_the_others_and_marks_a_key_used_twice()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by TranslatorLayoutTests in a fresh process.");
+		var model = TranslatorHelpTests.Model(("File", "&File", "&Datei"), ("Open", "&Open", "\u00D6&ffnen"), ("Print", "P&rint...", "D&rucken..."), ("Preview", "Print Pre&view", "D&ruckvorschau"), ("Exit", "E&xit", ""));
+		var rows = model.AllRows.ToDictionary(r => r.Context);
+		LeXtudio.Translation.TranslatorRow gone = null;
+		ICSharpCode.Translations.MenuEntry Entry(string name, string shortcut = "", bool menu = false) => new(name, name.Length == 0 ? "" : "${res:" + name + "}", shortcut, menu);
+		var preview = new ICSharpCode.Translations.MenuPreview("Menu", "The access key {0} is used more than once in this menu.") { Go = row => gone = row };
+		var view = new Border { Background = Brushes.White, Child = preview };
+		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
+		try {
+			preview.Show(new(false, ["${res:File}"], [Entry("Open", "Ctrl+O", true), Entry(""), Entry("Print", "Ctrl+P"), Entry("Preview"), Entry(""), Entry("Exit", "Alt+F4")]), rows["Print"], rows.GetValueOrDefault);
+			view.Measure(new Size(300, 260));
+			view.Arrange(new Rect(0, 0, 300, 260));
+			view.UpdateLayout();
+			WalkthroughViewChildTests.Picture(view, "menu");
+			var items = preview.Items.ToArray();
+			Assert.Equal(["\u00D6ffnen", "Drucken...", "Druckvorschau", "Exit"], items.Select(System.Windows.Automation.AutomationProperties.GetName));
+			Assert.Equal("The access key R is used more than once in this menu.", preview.Keys);
+			items[0].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			Assert.Same(rows["Open"], gone);
+			preview.Show(null, rows["Print"], rows.GetValueOrDefault);
+			Assert.Equal(Visibility.Collapsed, preview.Visibility);
 		} finally {
 			window.RootVisual = null;
 		}

@@ -280,6 +280,7 @@ public static class TranslationsDevFlowActions
 		model.ListRelated();
 		return JsonSerializer.Serialize(new { success = true, entry = model.SelectedRow?.Context, listedRows = model.Rows.Count, shown = model.ShowsRelated, message = model.PlacesMessage,
 			places = model.Places.Select(p => new { text = p.Text, source = p.Source }),
+			menu = model.MenuOfEntry?.Entries.Select(e => e.Label.Length == 0 ? "-" : model.RowOf(e.Name)?.Translation ?? e.Label),
 			related = model.Related.Select(r => new { relation = r.Relation, file = r.Row.File.Name, context = r.Row.Context, source = r.Row.Source, translation = r.Row.Translation, review = r.Row.ReviewText }) });
 	}
 

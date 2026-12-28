@@ -22170,6 +22170,18 @@ Todas las traducciones se marcan como sin confirmar.</target>
         <target>Ambas pertenecen a la misma área: <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-5a1b9a6e19f7" name="Translator.Menu" lx:written="23fbd830a5c5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Menu</source>
+        <target>Menú</target>
+      </segment>
+    </unit>
+    <unit id="u-504d26fb13df" name="Translator.Menu.SameKey" lx:written="0cebd70f5a85" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The access key <mrk id="m1" translate="no">{0}</mrk> is used more than once in this menu.</source>
+        <target>La tecla de acceso <mrk id="m1" translate="no">{0}</mrk> se usa más de una vez en este menú.</target>
+      </segment>
+    </unit>
     <unit id="u-487e008fd1fc" name="Translator.Places" lx:written="41ff45340cf9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where it appears:</source>

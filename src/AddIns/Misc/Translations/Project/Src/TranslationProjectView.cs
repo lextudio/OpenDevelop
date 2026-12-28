@@ -16,6 +16,7 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.Win32;
+using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.Translations;
@@ -94,6 +95,9 @@ public sealed class TranslationProjectView : AbstractViewContent
 				}) { Go = model.GoTo, Use = model.Use, ShowAll = () => model.ShowsDiagram = false };
 				((System.Windows.Controls.ContentControl)root.FindName("DiagramHost")).Content = diagram;
 				model.RelatedListed += (_, _) => diagram.Show(model.SelectedRow, model.Related.Select(r => r.Entry));
+				var menu = new MenuPreview(StringParser.Parse("${res:Translator.Menu}"), StringParser.Parse("${res:Translator.Menu.SameKey}")) { Go = model.GoTo };
+				((System.Windows.Controls.ContentControl)root.FindName("MenuHost")).Content = menu;
+				model.PlacesListed += (_, _) => menu.Show(model.MenuOfEntry, model.SelectedRow, model.RowOf);
 				// Another entry can be chosen from outside the list.
 				grid.SelectionChanged += (_, _) => { if (grid.SelectedItem is { } row) grid.ScrollIntoView(row); };
 				ConnectEditor(root, grid);
@@ -681,11 +685,19 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		set {
 			if (selectedRow == value) return;
 			CommitBox();
+			if (selectedRow != null) selectedRow.PropertyChanged -= SelectedRowChanged;
 			selectedRow = value;
+			if (selectedRow != null) selectedRow.PropertyChanged += SelectedRowChanged;
 			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility) }) RaiseNotifyPropertyChangedEvent(name);
 			if (onlyTermsOfEntry) ListTerms();
 			QueueRelated();
 		}
+	}
+
+	// The diagram and the menu show the translation as it is now.
+	void SelectedRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(TranslatorRow.Translation)) QueueRelated();
 	}
 
 	RelatedEntries? related;
@@ -774,10 +786,12 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	{
 		Places.Clear();
 		PlacesMessage = "";
+		MenuOfEntry = null;
 		if (showsRelated && selectedRow != null) {
 			places ??= FindPlacesAsync();
 			if (places.IsCompletedSuccessfully) {
 				var texts = Model.AllRows.GroupBy(r => r.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Source, StringComparer.Ordinal);
+				MenuOfEntry = places.Result.MenuOf(selectedRow.Context);
 				foreach (var place in places.Result.Of(selectedRow.Context).Take(3)) Places.Add(new PlaceRow(place, texts));
 				if (Places.Count == 0) PlacesMessage = StringParser.Parse("${res:Translator.Places.None}");
 			} else {
@@ -786,7 +800,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		}
 		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessage));
 		RaiseNotifyPropertyChangedEvent(nameof(PlacesMessageVisibility));
+		PlacesListed?.Invoke(this, EventArgs.Empty);
 	}
+
+	/// <summary>The menu that has the selected entry, or null.</summary>
+	internal MenuPlace? MenuOfEntry { get; private set; }
+	internal event EventHandler? PlacesListed;
+	internal TranslatorRow? RowOf(string name) => Model.AllRows.FirstOrDefault(r => r.Context == name);
 
 	/// <summary>The search in the sources, for the actions of DevFlow to wait for.</summary>
 	internal Task PlacesFound => places ?? Task.CompletedTask;
@@ -794,12 +814,15 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	sealed record PlaceSearch(string Root, HashSet<string> Names, Task<TextPlaces> Task);
 	static PlaceSearch? lastSearch;
 
+	static string? MenuPathOf(string placement)
+		=> typeof(CommandPlacement.KnownPlacements).GetProperty(placement)?.GetValue(null) is CommandPlacement { IsToolBar: false } menu ? menu.AddInTreePath : null;
+
 	Task<TextPlaces> FindPlacesAsync()
 	{
 		var names = Model.AllRows.Select(r => r.Context).ToHashSet(StringComparer.Ordinal);
 		var root = TextPlaces.RootOf(view.Workspace.ProjectFile, view.Workspace.Sources.Select(s => s.Path));
 		// The other languages of the project have the same texts.
-		if (lastSearch is not { Task.IsFaulted: false } last || last.Root != root || !last.Names.SetEquals(names)) lastSearch = last = new(root, names, Task.Run(() => TextPlaces.Find(root, names)));
+		if (lastSearch is not { Task.IsFaulted: false } last || last.Root != root || !last.Names.SetEquals(names)) lastSearch = last = new(root, names, Task.Run(() => TextPlaces.Find(root, names, MenuPathOf)));
 		var search = last.Task;
 		search.ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => { if (places == search) ListPlaces(); }), TaskScheduler.Default);
 		return search;
@@ -1127,6 +1150,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    </StackPanel>
 			  </DockPanel>
 			  </Border>
+			  <ContentControl x:Name="MenuHost" DockPanel.Dock="Right" MaxWidth="300" Margin="4,0,8,6" Focusable="False" />
 			  <Grid>
 			  <ContentControl x:Name="DiagramHost" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="{Binding DiagramVisibility}" />
 			  <DataGrid x:Name="RelatedGrid" Visibility="{Binding RelatedListVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"

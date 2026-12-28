@@ -95,6 +95,49 @@ public sealed class TranslatorHelpTests : IDisposable
 	}
 
 	[Fact]
+	public void A_menu_is_put_together_from_its_files()
+	{
+		Write("Main.addin", """
+			<AddIn>
+			  <Path name="/Workbench/MainMenu">
+			    <MenuItem id="File" label="${res:Menu.File}" type="Menu">
+			      <MenuItem id="Open" label="${res:Menu.Open}" type="Menu" />
+			      <MenuItem id="Line" type="Separator" />
+			      <Condition name="Any"><MenuItem id="Print" label="${res:Menu.Print}" shortcut="Control|P" /></Condition>
+			    </MenuItem>
+			  </Path>
+			</AddIn>
+			""");
+		Write("Other.addin", """<AddIn><Path name="/Workbench/MainMenu/File"><MenuItem id="Close" insertafter="Open" label="${res:Menu.Close}" /><MenuItem id="New" insertbefore="Open" label="${res:Menu.New}" /></Path></AddIn>""");
+		Write("Commands.cs", """
+			class CloneCommand : Command
+			{
+				public override CommandConfiguration CommandConfiguration => new("${res:Menu.Clone}") { Placements = [CommandPlacement.KnownPlacements.FileMenu] };
+			}
+			class ToolCommand : Command
+			{
+				public override CommandConfiguration CommandConfiguration => new("${res:Menu.Tool}") { Placements = [CommandPlacement.KnownPlacements.StandardToolBar] };
+			}
+			""");
+		var names = new HashSet<string> { "Menu.File", "Menu.New", "Menu.Open", "Menu.Close", "Menu.Print", "Menu.Clone", "Menu.Tool" };
+		var places = TextPlaces.Find(folder, names, placement => placement == "FileMenu" ? "/Workbench/MainMenu/File" : null);
+
+		var menu = places.MenuOf("Menu.Clone");
+		Assert.Equal(["Menu.New", "Menu.Open", "Menu.Close", "", "Menu.Print", "Menu.Clone"], menu.Entries.Select(e => e.Name));
+		Assert.Equal(["${res:Menu.File}"], menu.Titles);
+		Assert.Equal(("Ctrl+P", true, false), (menu.Entries[4].Shortcut, menu.Entries[1].HasSubmenu, menu.IsBar));
+		Assert.True(places.MenuOf("Menu.File").IsBar);
+		Assert.Null(places.MenuOf("Menu.Tool"));
+	}
+
+	[Theory]
+	[InlineData("&File", 'F')]
+	[InlineData("\u6587\u4EF6(&f)", 'F')]
+	[InlineData("Find && &Replace", 'R')]
+	[InlineData("Find && Replace", '\0')]
+	public void The_access_key_of_a_menu_item_is_found(string text, char expected) => Assert.Equal(expected, MenuPreview.KeyOf(text));
+
+	[Fact]
 	public void The_sources_are_found_in_a_repository_and_in_a_source_archive()
 	{
 		var project = Path.Combine(folder, "code", "translations", "App.transproj");

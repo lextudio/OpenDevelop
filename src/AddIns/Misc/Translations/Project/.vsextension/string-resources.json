@@ -99,6 +99,8 @@
   "Translator.Related.Why.SimilarText": "Words in common: {0}.",
   "Translator.Related.Why.SameTerm": "Both have the term: {0}.",
   "Translator.Related.Why.Nearby": "Both belong to the same area: {0}.",
+  "Translator.Menu": "Menu",
+  "Translator.Menu.SameKey": "The access key {0} is used more than once in this menu.",
   "Translator.Places": "Where it appears:",
   "Translator.Places.Searching": "Searching the source code...",
   "Translator.Places.None": "No place was found in the source code.",

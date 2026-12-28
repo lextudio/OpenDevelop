@@ -93,6 +93,7 @@
     <Compile Include="..\..\src\AddIns\VersionControl\GitAddIn\Src\Repositories\*.cs" Link="Git\Repositories\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\CmdCommandLine.cs" Link="Terminal\CmdCommandLine.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\CellTextEditing.cs" Link="Translations\CellTextEditing.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\MenuPreview.cs" Link="Translations\MenuPreview.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\NamePatterns.cs" Link="Translations\NamePatterns.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedEntries.cs" Link="Translations\RelatedEntries.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\RelatedDiagram.cs" Link="Translations\RelatedDiagram.cs" />
