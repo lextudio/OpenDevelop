@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop.Controls;
 /// </summary>
 internal partial class StickyTreeView : UserControl
 {
-    private sealed record StickyHeaderRow(object Item, Thickness Indent);
+    private sealed record StickyHeaderRow(object Item, Thickness Indent, double Height);
     internal sealed record StickyRowLayout(string Name, Rect RealHeader, Rect Overlay);
     internal sealed record StickyLayoutSnapshot(Rect Viewport, Rect OverlayPanel, double VerticalOffset,
         IReadOnlyList<StickyRowLayout> Rows);
@@ -30,6 +30,7 @@ internal partial class StickyTreeView : UserControl
     {
         InitializeComponent();
         tree.Loaded += TreeOnLoaded;
+        tree.AddHandler(RequestBringIntoViewEvent, new RequestBringIntoViewEventHandler(TreeOnRequestBringIntoView), handledEventsToo: true);
         AddHandler(KeyDownEvent, new KeyEventHandler((_, e) => InPlaceNameEditor.ReleaseKey(e)), handledEventsToo: true);
     }
 
@@ -116,6 +117,7 @@ internal partial class StickyTreeView : UserControl
         // that coordinate space.  ViewportTop() is only for placing the sibling overlay in this
         // control's coordinate space.
         CollectPinnedRows(tree, pinned, 0);
+        LeaveScrollBarFree();
         if (pinned.Count > MaxStickyRows)
             pinned.RemoveRange(0, pinned.Count - MaxStickyRows);
 
@@ -139,7 +141,13 @@ internal partial class StickyTreeView : UserControl
                 border.Style = StickyRowStyle;
             else
                 border.Background = Brushes.Transparent;
-            border.MouseLeftButtonDown += (_, _) => StickyRowClicked?.Invoke(this, row.Item);
+            border.MouseLeftButtonDown += (_, e) => {
+                // As in the tree. Only an expanded item has a pinned row.
+                if (e.ClickCount == 2 && ContainerOf(row.Item) is TreeViewItem container)
+                    container.IsExpanded = false;
+                else
+                    StickyRowClicked?.Invoke(this, row.Item);
+            };
             stickyHeaders.Items.Add(border);
         }
 
@@ -147,9 +155,79 @@ internal partial class StickyTreeView : UserControl
         // translation as a Grid margin: some templates report an internal horizontal inset here,
         // and applying it again shifted the pinned rows by 10 DIP.  The row indent is already
         // measured relative to the TreeView, so the sibling layer must retain that same origin.
-        stickyHeaderPanel.Margin = new Thickness(0, 0, 0, 0);
-        stickyHeaderPanel.ClearValue(WidthProperty);
         stickyHeaderPanel.Visibility = pinned.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>The pinned rows end where the scroll bar begins, or its upper end could not be used.</summary>
+    private void LeaveScrollBarFree()
+    {
+        var bar = scrollViewer!.ComputedVerticalScrollBarVisibility == Visibility.Visible
+            ? scrollViewer.Template?.FindName("PART_VerticalScrollBar", scrollViewer) as FrameworkElement : null;
+        stickyHeaderPanel.Margin = new Thickness(0, 0, bar == null ? 0 : Math.Max(0, ActualWidth - bar.TranslatePoint(default, this).X), 0);
+    }
+
+    private TreeViewItem? rowToReveal;
+
+    // The keyboard, a new name or a command brings a row to the top of the viewport, where the pinned rows cover it.
+    private void TreeOnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+    {
+        if (FindAncestor<TreeViewItem>(e.TargetObject) is not TreeViewItem row)
+            return;
+        var isScheduled = rowToReveal != null;
+        rowToReveal = row;
+        if (!isScheduled)
+            ScheduleReveal(3);
+    }
+
+    // After the layout that follows the scrolling.
+    private void ScheduleReveal(int attempts)
+        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
+            var row = rowToReveal;
+            rowToReveal = null;
+            // Rows that come into view can turn out higher or lower than the panel assumed, so the place is checked again.
+            if (row != null && Reveal(row) && attempts > 1) {
+                rowToReveal = row;
+                ScheduleReveal(attempts - 1);
+            }
+        }));
+
+    /// <summary>Scrolls a row that is below the pinned ones to the place under those of its own ancestors. False when it is not covered.</summary>
+    private bool Reveal(TreeViewItem row)
+    {
+        if (!EnsureScrollViewer() || GetHeaderElement(row) is not FrameworkElement header || !scrollViewer!.IsAncestorOf(header))
+            return false;
+        UpdateStickyHeaders();
+        var top = header.TranslatePoint(default, scrollViewer).Y;
+        var covered = stickyHeaderRows.Sum(pinned => pinned.Height);
+        if (top >= covered - 0.5 && !stickyHeaderRows.Any(pinned => ReferenceEquals(pinned.Item, row.DataContext)))
+            return false;
+
+        double ancestors = 0;
+        var count = 0;
+        for (var parent = ItemsControl.ItemsControlFromItemContainer(row) as TreeViewItem; parent != null && count < MaxStickyRows;
+            parent = ItemsControl.ItemsControlFromItemContainer(parent) as TreeViewItem) {
+            // Nothing below an item that is not pinned is pinned either.
+            (ancestors, count) = StickyItemPredicate?.Invoke(parent.DataContext) == true
+                ? (ancestors + (GetHeaderElement(parent)?.ActualHeight ?? 0), count + 1) : (0, 0);
+        }
+        var distance = top - ancestors;
+        // At the end of the tree the row cannot go up to that place, but down below what covers it.
+        if (distance > 0 && scrollViewer.VerticalOffset + distance > scrollViewer.ScrollableHeight)
+            distance = top - covered;
+        if (Math.Abs(distance) <= 0.5)
+            return false;
+        scrollViewer.ScrollToVerticalOffset(scrollViewer.VerticalOffset + distance);
+        return true;
+    }
+
+    /// <summary>The row that an element belongs to, a pinned one or one of the tree. The item is its DataContext.</summary>
+    public FrameworkElement? RowOf(DependencyObject? element)
+    {
+        for (; element != null; element = VisualTreeHelper.GetParent(element)) {
+            if (element is TreeViewItem || element is Border && stickyHeaders.Items.Contains(element))
+                return (FrameworkElement)element;
+        }
+        return null;
     }
 
     private void CollectPinnedRows(ItemsControl parent, List<StickyHeaderRow> pinned, double coverThreshold)
@@ -171,7 +249,7 @@ internal partial class StickyTreeView : UserControl
 
             if (StickyItemPredicate?.Invoke(item) == true) {
                 var indent = header.TranslatePoint(default, tree).X;
-                pinned.Add(new StickyHeaderRow(item, new Thickness(indent, 0, 0, 0)));
+                pinned.Add(new StickyHeaderRow(item, new Thickness(indent, 0, 0, 0), header.ActualHeight));
                 CollectPinnedRows(container, pinned, coverThreshold + header.ActualHeight);
             }
             return;

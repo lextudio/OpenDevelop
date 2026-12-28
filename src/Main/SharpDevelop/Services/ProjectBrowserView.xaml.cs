@@ -34,7 +34,8 @@ internal partial class ProjectBrowserView : UserControl
         treeView.StickyRowClicked += TreeViewOnStickyRowClicked;
         treeView.Tree.MouseDoubleClick += TreeViewOnMouseDoubleClick;
         treeView.Tree.PreviewMouseLeftButtonUp += TreeViewOnPreviewMouseLeftButtonUp;
-        treeView.Tree.PreviewMouseRightButtonDown += TreeViewOnPreviewMouseRightButtonDown;
+        // Of the pinned rows too.
+        treeView.PreviewMouseRightButtonDown += TreeViewOnPreviewMouseRightButtonDown;
         treeView.Tree.PreviewMouseLeftButtonDown += TreeViewOnPreviewMouseLeftButtonDown;
         treeView.Tree.PreviewMouseMove += TreeViewOnPreviewMouseMove;
         treeView.Tree.SelectedItemChanged += TreeViewOnSelectedItemChanged;
@@ -187,6 +188,8 @@ internal partial class ProjectBrowserView : UserControl
         selectsAloneOnMouseUp = null;
         treeView.SelectAndBringIntoView(item);
         ViewModel.SelectedNode = node;
+        // As a click in the tree does, so that Delete and F2 go to the node and not to the editor.
+        treeView.ContainerOf(node)?.Focus();
     }
 
     // As in ILSpy, a double click that opens the code of a type leaves it expanded or collapsed, and so does one on a file with
@@ -431,7 +434,7 @@ internal partial class ProjectBrowserView : UserControl
     {
         if (e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
-        var item = FindAncestor<TreeViewItem>(source);
+        var item = treeView.RowOf(source);
         if (item?.DataContext is not ProjectBrowserNodeModel node)
             return;
         e.Handled = true;

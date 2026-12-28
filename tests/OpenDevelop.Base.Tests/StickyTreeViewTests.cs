@@ -1,0 +1,136 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using ICSharpCode.SharpDevelop.Controls;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>The tree of the Projects pad with the folders above the first row pinned, without a window.</summary>
+[Collection(ProcessWideStateCollection.Name)]
+public class StickyTreeViewTests
+{
+	public sealed class Node(string name, params Node[] children)
+	{
+		public string Name { get; } = name;
+		public Node[] Children { get; } = children;
+		public bool IsExpanded { get; set; } = children.Length > 0;
+		public override string ToString() => Name;
+	}
+
+	static Node[] Files(string folder, int count) => Enumerable.Range(0, count).Select(i => new Node(folder + i)).ToArray();
+
+	readonly Node solution = new("Solution",
+		new Node("Project", [new Node("A", [new Node("Deep", Files("deep", 20))]), new Node("B", Files("b", 40)), .. Files("p", 3)]));
+
+	StickyTreeView Create()
+	{
+		var style = new Style(typeof(TreeViewItem));
+		style.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(Node.IsExpanded)) { Mode = BindingMode.TwoWay }));
+		var tree = new StickyTreeView {
+			ItemTemplate = new HierarchicalDataTemplate { ItemsSource = new Binding(nameof(Node.Children)), VisualTree = NameText() },
+			StickyHeaderTemplate = new DataTemplate { VisualTree = NameText() },
+			ItemContainerStyle = style,
+			StickyItemPredicate = item => ((Node)item).Children.Length > 0,
+			ItemsSource = new[] { solution }
+		};
+		Settle(tree);
+		tree.ScrollToVerticalOffset(0);
+		Settle(tree);
+		return tree;
+
+		static FrameworkElementFactory NameText()
+		{
+			var name = new FrameworkElementFactory(typeof(TextBlock));
+			name.SetBinding(TextBlock.TextProperty, new Binding(nameof(Node.Name)));
+			return name;
+		}
+	}
+
+	static void Settle(FrameworkElement tree)
+	{
+		for (var i = 0; i < 5; i++) {
+			tree.Measure(new Size(300, 200));
+			tree.Arrange(new Rect(0, 0, 300, 200));
+			tree.UpdateLayout();
+			Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+		}
+	}
+
+	static T Find<T>(DependencyObject root, Func<T, bool> accept) where T : DependencyObject
+	{
+		return All(root).OfType<T>().First(accept);
+
+		static IEnumerable<DependencyObject> All(DependencyObject parent)
+			=> Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent)).Select(i => VisualTreeHelper.GetChild(parent, i)).SelectMany(child => All(child).Prepend(child));
+	}
+
+	static double TopOf(StickyTreeView tree, Node node) => tree.ContainerOf(node)!.TranslatePoint(default, tree).Y;
+
+	/// <summary>Rows above the first one in view, also after a branch that is deeper than theirs, and the last ones of the tree.</summary>
+	[UITheory]
+	[InlineData("deep5"), InlineData("Deep"), InlineData("B"), InlineData("b0"), InlineData("b20"), InlineData("p0"), InlineData("p2")]
+	public void A_row_brought_into_view_is_not_covered(string name)
+	{
+		var tree = Create();
+		foreach (var offset in new[] { 100000d, 0d }) {
+			tree.ScrollToVerticalOffset(offset);
+			Settle(tree);
+			var path = PathTo(solution, name)!;
+
+			tree.SelectAndBringIntoView(path);
+			Settle(tree);
+
+			var layout = tree.GetLayoutSnapshot();
+			var top = TopOf(tree, path[^1]);
+			Assert.DoesNotContain(layout.Rows, row => row.Name == name);
+			Assert.True(layout.Rows.Count == 0 || top >= layout.OverlayPanel.Bottom - 1.5, $"{name} at {top} below {layout.OverlayPanel.Bottom}"); // 1 is the line below the pinned rows
+			Assert.InRange(top, 0, 199);
+		}
+
+		static List<Node>? PathTo(Node node, string name)
+			=> node.Name == name ? [node] : node.Children.Select(child => PathTo(child, name)).FirstOrDefault(path => path != null) is { } path ? [node, .. path] : null;
+	}
+
+	[UIFact]
+	public void The_pinned_rows_leave_the_scroll_bar_free()
+	{
+		var tree = Create();
+		tree.ScrollToVerticalOffset(200);
+		Settle(tree);
+
+		var layout = tree.GetLayoutSnapshot();
+		var bar = Find<ScrollBar>(tree, bar => bar.Orientation == Orientation.Vertical && bar.ActualWidth > 0);
+		Assert.NotEmpty(layout.Rows);
+		Assert.Equal(bar.TranslatePoint(default, tree).X, layout.OverlayPanel.Right, 1);
+	}
+
+	[UIFact]
+	public void A_pinned_row_is_found_by_what_is_in_it_and_a_click_reports_it()
+	{
+		var tree = Create();
+		tree.ScrollToVerticalOffset(200);
+		Settle(tree);
+		var pinned = Find<Border>(tree, border => border.Child is ContentPresenter { Content: Node { Name: "Project" } } && StickyTreeView.FindAncestor<TreeViewItem>(border) == null);
+		var text = Find<TextBlock>(pinned, _ => true);
+
+		Assert.Same(pinned, tree.RowOf(text));
+		Assert.Equal("Project", (tree.RowOf(text)!.DataContext as Node)?.Name);
+		var row = tree.ContainerOf(solution.Children[0].Children[0].Children[0].Children[^1]) ?? tree.ContainerOf(solution)!;
+		Assert.Same(row, tree.RowOf(row));
+		Assert.Null(tree.RowOf(tree));
+
+		object? clicked = null;
+		tree.StickyRowClicked += (_, item) => clicked = item;
+		pinned.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+		Assert.Equal("Project", clicked?.ToString());
+	}
+}

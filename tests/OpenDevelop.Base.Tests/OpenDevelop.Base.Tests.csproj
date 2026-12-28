@@ -56,6 +56,9 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Services\DependentFiles.cs" Link="Project\DependentFiles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Controls\InPlaceNameEdit.cs" Link="Project\InPlaceNameEdit.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Controls\InPlaceNameEditor.cs" Link="Project\InPlaceNameEditor.cs" />
+    <Page Include="..\..\src\Main\SharpDevelop\Controls\StickyTreeView.xaml" Link="Project\StickyTreeView.xaml" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Controls\StickyTreeView.xaml.cs" Link="Project\StickyTreeView.xaml.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ReadOnlyNodeLoader.cs" Link="Project\ReadOnlyNodeLoader.cs" />
