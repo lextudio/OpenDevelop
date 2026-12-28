@@ -85,10 +85,14 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal static bool TryExtract(RichTextBox editor, out IReadOnlyList<DesignerRichTextRun> result) {
 			result = Array.Empty<DesignerRichTextRun>();
 			RichTextRuns.CompleteTyping(editor);
-			if (editor.Document.Blocks.Count != 1 || editor.Document.Blocks.FirstBlock is not Paragraph paragraph || paragraph.Inlines.Any(inline => inline is not Run and not LineBreak)) return false;
+			// Enter begins a paragraph. A TextBlock has none, so each becomes a line; empty ones at the end are left out.
+			var blocks = editor.Document.Blocks.ToList();
+			while (blocks.Count > 1 && blocks[^1] is Paragraph last && last.Inlines.All(inline => inline is Run { Text: null or "" })) blocks.RemoveAt(blocks.Count - 1);
+			if (blocks.Count == 0 || blocks.Any(block => block is not Paragraph paragraph || paragraph.Inlines.Any(inline => inline is not Run and not LineBreak))) return false;
 			var list = new List<DesignerRichTextRun>();
-			foreach (var inline in paragraph.Inlines) {
-				if (inline is LineBreak) {
+			// Null stands for the end of a paragraph.
+			foreach (var inline in blocks.SelectMany((block, index) => index == 0 ? ((Paragraph)block).Inlines : ((Paragraph)block).Inlines.Prepend<Inline?>(null))) {
+				if (inline is null or LineBreak) {
 					list.Add(new DesignerRichTextRun { Text = Environment.NewLine });
 					continue;
 				}

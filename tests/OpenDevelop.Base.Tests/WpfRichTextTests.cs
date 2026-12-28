@@ -75,6 +75,22 @@ public sealed class WpfRichTextTests
 		Assert.True(RichTextRuns.AreEqual(runs, saved));
 	});
 
+	/// <summary>Enter makes a paragraph, which is saved as a line; an empty one at the end is not saved.</summary>
+	[Theory]
+	[InlineData(new[] { "one", "" }, "one")]
+	[InlineData(new[] { "one", "", "" }, "one")]
+	[InlineData(new[] { "one", "two" }, "one|two")]
+	[InlineData(new[] { "one", "", "two", "" }, "one||two")]
+	[InlineData(new[] { "" }, "")]
+	public void ParagraphsOfTheDialogBox_AreSavedAsLines(string[] paragraphs, string expected) => RunSta(() => {
+		var editor = WpfRichTextEditor.CreateBox([new() { Text = paragraphs[0], Bold = true }]);
+		foreach (var text in paragraphs.Skip(1))
+			editor.Document.Blocks.Add(text == "" ? new Paragraph() : new Paragraph(new Run(text)));
+		Assert.True(WpfRichTextEditor.TryExtract(editor, out var saved));
+		Assert.Equal(expected, string.Concat(saved.Select(run => run.Text)).Replace(Environment.NewLine, "|"));
+		Assert.Equal(paragraphs[0] != "", saved[0].Bold);
+	});
+
 	/// <summary>The designer shows the same text as the program, which WPF's own reader loads.</summary>
 	[Theory]
 	[InlineData("Hello <Run FontWeight='Bold'>World</Run>", "Hello World")]
