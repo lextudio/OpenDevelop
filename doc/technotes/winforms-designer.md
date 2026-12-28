@@ -553,6 +553,8 @@ carries a `-windows` platform suffix; an explicit `UseMicrosoftDesktopRuntime` p
   come with the kind `Editor` and the name of the property, and the IDE opens the editor that its Properties
   pad has for it (`OpenTaskEditor`). Those without one (groups of a `ListView`, items of a tool strip) and the
   verbs that open a dialog are left out.
+- A selected component that is only in the tray has the glyph at the end of its entry there. The popup gets the
+  place of the entry and not the entry itself, which each edit makes anew. It closes when the designer goes out of view.
 - Microsoft backend only; LibreWinForms has no action-list support and returns `Accepted=false`
   rather than silently no-op'ing.
 

@@ -120,6 +120,10 @@ public sealed class CollectionItemsEditingScriptTests
 		Assert.Equal(new[] { (0, "Updated") }, host.Items);
 	}
 
+	[Theory]
+	[InlineData("Items", "Edit Items"), InlineData("Columns", "Edit Columns"), InlineData("Nodes", "Edit Nodes"), InlineData("Lines", "Edit Lines"), InlineData("TabPages", "Edit Tab Pages"), InlineData("Text.Bindings", "Edit Items")]
+	public void TheTitleNamesWhatIsEdited(string property, string title) => Assert.Equal(title, CollectionItemsEditing.TitleFor(property));
+
 	sealed class CapturingItemsHost : IItemsCollectionEditorHost
 	{
 		public string? PropertyName { get; private set; }

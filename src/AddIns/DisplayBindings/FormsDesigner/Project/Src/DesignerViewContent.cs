@@ -1469,7 +1469,11 @@ namespace ICSharpCode.FormsDesigner
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
-				remoteControl.IsVisibleChanged += (_, _) => statusNote.Clear();
+				remoteControl.IsVisibleChanged += (_, _) => {
+					statusNote.Clear();
+					// A popup is a window of its own: it would outlive its document.
+					CloseActiveDesignerPopup();
+				};
 				remoteControl.SelectionChanged += RemoteSelectionChanged;
 				remoteControl.StateShown += RemoteStateShown;
 				var shownControl = remoteControl;
@@ -1753,8 +1757,9 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None);
 				var verbs = await remoteClient.ListVerbsAsync(remoteDocumentVersion, e.ComponentName,
 					System.Threading.CancellationToken.None);
+				if (sender is System.Windows.UIElement { IsVisible: false }) return; // closed meanwhile
 				if (IsTableLayoutPanel(remoteControl?.State?.Components, e.ComponentName)) {
-					ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items.Where(item => item.Kind == "Property").ToList() : [], [], TableLayoutTaskEntries(e.ComponentName));
+					ShowSmartTagPopup(e, actions.Accepted ? actions.Items.Where(item => item.Kind == "Property").ToList() : [], [], TableLayoutTaskEntries(e.ComponentName));
 					return;
 				}
 				var properties = remoteControl?.State?.Components?.FirstOrDefault(item => item.Name == e.ComponentName)?.Properties;
@@ -1762,7 +1767,7 @@ namespace ICSharpCode.FormsDesigner
 				var visibleVerbs = verbs.Accepted ? SmartTagText.WithoutTasks(verbs.Items.Where(item => item.Visible), actions) : new List<DesignerVerbInfo>();
 				if ((!actions.Accepted || actions.Items.Count == 0) && visibleVerbs.Count == 0)
 					return;
-				ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items : new List<DesignerSmartTagActionInfo>(), visibleVerbs);
+				ShowSmartTagPopup(e, actions.Accepted ? actions.Items : new List<DesignerSmartTagActionInfo>(), visibleVerbs);
 			} catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
@@ -1807,12 +1812,15 @@ namespace ICSharpCode.FormsDesigner
 			activeInsertionButtons.Clear();
 		}
 
-		void ShowSmartTagPopup(System.Windows.FrameworkElement anchor, string componentName, IReadOnlyList<DesignerSmartTagActionInfo> items, IReadOnlyList<DesignerVerbInfo> verbs, IEnumerable<VerbMenuEntry> tasks = null)
+		void ShowSmartTagPopup(RemoteSmartTagRequestedEventArgs request, IReadOnlyList<DesignerSmartTagActionInfo> items, IReadOnlyList<DesignerVerbInfo> verbs, IEnumerable<VerbMenuEntry> tasks = null)
 		{
 			CloseActiveDesignerPopup();
+			var componentName = request.ComponentName;
 			var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(6) };
+			System.Windows.Controls.Grid.SetIsSharedSizeScope(panel, true); // the labels have one width
 			var popup = new System.Windows.Controls.Primitives.Popup {
-				PlacementTarget = anchor,
+				PlacementTarget = request.Anchor,
+				PlacementRectangle = request.Place,
 				Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
 				StaysOpen = false,
 				AllowsTransparency = true,
@@ -1846,15 +1854,17 @@ namespace ICSharpCode.FormsDesigner
 					var button = new System.Windows.Controls.Button { Content = new System.Windows.Controls.TextBlock { Text = SmartTagText.Shown(item.DisplayName) }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left };
 					button.Click += (_, _) => {
 						popup.IsOpen = false;
-						OpenTaskEditor(anchor, componentName, item.MemberName);
+						OpenTaskEditor(request, item.MemberName);
 					};
 					panel.Children.Add(button);
 					break;
 				}
 				case "Property": {
-					var row = new System.Windows.Controls.DockPanel { Margin = new Thickness(2) };
+					var row = new System.Windows.Controls.Grid { Margin = new Thickness(2) };
+					row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = System.Windows.GridLength.Auto, MinWidth = 90, SharedSizeGroup = "Label" });
+					row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition());
 					row.Children.Add(new System.Windows.Controls.TextBlock {
-						Text = SmartTagText.Shown(item.DisplayName), Width = 90, VerticalAlignment = System.Windows.VerticalAlignment.Center });
+						Text = SmartTagText.Shown(item.DisplayName), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = System.Windows.VerticalAlignment.Center });
 					var owner = String.IsNullOrEmpty(item.PropertyOwnerElementId) ? componentName : item.PropertyOwnerElementId;
 					System.Windows.FrameworkElement editor;
 					if (item.TypeName == "System.Boolean") {
@@ -1881,6 +1891,7 @@ namespace ICSharpCode.FormsDesigner
 						};
 						editor = text;
 					}
+					System.Windows.Controls.Grid.SetColumn(editor, 1);
 					row.Children.Add(editor);
 					panel.Children.Add(row);
 					break;
@@ -1918,17 +1929,17 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		/// <summary>Opens the editor that the Properties pad has for the property.</summary>
-		void OpenTaskEditor(System.Windows.FrameworkElement anchor, string componentName, string propertyName)
+		void OpenTaskEditor(RemoteSmartTagRequestedEventArgs request, string propertyName)
 		{
-			var component = RemoteDesignerState?.Components?.FirstOrDefault(item => item.Name == componentName);
+			var component = RemoteDesignerState?.Components?.FirstOrDefault(item => item.Name == request.ComponentName);
 			if (component == null) return;
 			var instance = new RemoteComponentPropertyProxy(this, component);
 			var property = TypeDescriptor.GetProperties(instance)[propertyName];
-			var owner = System.Windows.Window.GetWindow(anchor);
+			var owner = System.Windows.Window.GetWindow(request.Anchor);
 			switch (SmartTagText.EditorOf(component.Properties?.FirstOrDefault(item => item.Name == propertyName))) {
 				case "Items": _ = CollectionItemsEditing.Edit(instance, property, owner, Report); break;
 				case "Images": _ = ImageListEditing.EditAsync(instance, property, owner, Report); break;
-				case "Image": ResourceImagePropertyEditor.Choose(anchor, instance, property); break;
+				case "Image": ResourceImagePropertyEditor.Choose(request.Anchor, instance, property, request.Place); break;
 				case "Mask": FormsRowEditor.Run(window => MaskEditor.EditAsync(instance, property.GetValue(instance) as string ?? "", window), owner); break;
 			}
 

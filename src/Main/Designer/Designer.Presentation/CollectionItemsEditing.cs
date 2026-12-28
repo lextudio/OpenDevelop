@@ -161,17 +161,26 @@ public static class CollectionItemsEditing
 		return EditCoreAsync(instance, descriptor, owner, reportError);
 	}
 
+	/// <summary>The title of the dialog, which names what the property holds.</summary>
+	public static string TitleFor(string propertyName) => propertyName switch {
+		"Columns" => "Edit Columns",
+		"Nodes" => "Edit Nodes",
+		"Lines" => "Edit Lines",
+		"TabPages" => "Edit Tab Pages",
+		_ => "Edit Items"
+	};
+
 	static async Task EditCoreAsync(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
 	{
 		try {
 			if (instance is not IItemsCollectionEditorHost host || descriptor is not IItemsCollectionProperty property)
 				throw new InvalidOperationException("The items editor is not hosted by a designer Properties pad.");
 			var model = new CollectionItemsEditModel(property.CollectionItems, property.CollectionItemKinds, property.SupportsDataGridColumnKinds);
+			var propertyName = (descriptor as IItemsCollectionPropertyName)?.PropertyName ?? descriptor.Name;
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new CollectionItemsDialog(model) { Owner = owner }.ShowDialog() == true;
+				: new CollectionItemsDialog(model) { Owner = owner, Title = TitleFor(propertyName) }.ShowDialog() == true;
 			if (accepted && model.IsChanged) {
-				var propertyName = (descriptor as IItemsCollectionPropertyName)?.PropertyName ?? descriptor.Name;
 				if (host is IAsyncItemsCollectionEditorHost asyncHost)
 					await asyncHost.SetItemsAsync(propertyName, model.ToEdits());
 				else

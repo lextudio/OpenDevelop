@@ -322,17 +322,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(selectedPart);
 			adorners.Children.Add(dropArea);
 			smartTagChevron = CreateSmartTagGlyph();
-			// On the release, as for the item menu: see OnAdornerPreviewMouseLeftButtonUp.
-			var tagPressed = false;
-			smartTagChevron.MouseLeftButtonDown += (sender, args) => args.Handled = tagPressed = true;
-			smartTagChevron.MouseLeave += (sender, args) => tagPressed = false;
-			smartTagChevron.MouseLeftButtonUp += (sender, args) => {
-				if (!tagPressed) return;
-				tagPressed = false;
-				args.Handled = true;
-				if (selectedComponent != null)
-					SmartTagRequested?.Invoke(this, new RemoteSmartTagRequestedEventArgs(selectedComponent.Name, smartTagChevron));
-			};
+			RequestSmartTagOnClick(smartTagChevron);
 			toolStripInsertChevron = CreateToolStripInsertGlyph();
 			// The native template node supplies the pixels; this border supplies input only.
 			toolStripInsertChevron.Child = null;
@@ -955,6 +945,37 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			TabKey
 		}
 
+		void RequestSmartTagOnClick(Border glyph)
+		{
+			// On the release, as for the item menu: see OnAdornerPreviewMouseLeftButtonUp.
+			var pressed = false;
+			glyph.MouseLeftButtonDown += (_, args) => args.Handled = pressed = true;
+			glyph.MouseLeave += (_, _) => pressed = false;
+			glyph.MouseLeftButtonUp += (_, args) => {
+				if (!pressed) return;
+				pressed = false;
+				args.Handled = true;
+				RequestSmartTag();
+			};
+		}
+
+		/// <summary>Asks for the tasks of the selected component, at its glyph or at its entry in the tray.</summary>
+		void RequestSmartTag()
+		{
+			if (selectedComponent == null) return;
+			var entry = IsTrayOnly(selectedComponent) ? trayItems.Children.OfType<Border>().FirstOrDefault(item => item.Tag as string == selectedComponent.Name) : null;
+			if (entry == null) {
+				SmartTagRequested?.Invoke(this, new RemoteSmartTagRequestedEventArgs(selectedComponent.Name, smartTagChevron));
+				return;
+			}
+			// The place and not the entry: each edit makes the entries anew. What is scrolled out of the tray has no place.
+			var place = Rect.Intersect(new Rect(entry.TranslatePoint(new Point(), trayRegion), entry.RenderSize), new Rect(trayRegion.RenderSize));
+			SmartTagRequested?.Invoke(this, new RemoteSmartTagRequestedEventArgs(selectedComponent.Name, trayRegion, place));
+		}
+
+		/// <summary>Whether a component has an entry in the tray and no place on the surface, such as a Timer. The strips have both.</summary>
+		static bool IsTrayOnly(DesignerComponentInfo component) => component?.IsTrayComponent == true && String.IsNullOrEmpty(component.Parent);
+
 		void BeginTypeHereEdit()
 		{
 			if (typeHereEditing || toolStripHost == null)
@@ -1349,6 +1370,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var content = new Grid();
 				content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 				content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+				content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 				var icon = TrayIconSource(component.Type);
 				if (icon != null) {
 					content.Children.Add(new Image {
@@ -1444,6 +1466,23 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					entry.ClearValue(TextElement.ForegroundProperty);
 				}
 				entry.BorderBrush = selected ? SelectionBrush : Brushes.Transparent;
+				ShowTrayTag((Grid)entry.Child, selectedComponent?.Name == name && IsTrayOnly(selectedComponent) && selectedComponent.HasTasks != false);
+			}
+		}
+
+		/// <summary>The glyph for the tasks at the end of a tray entry, where a control on the surface has it beside itself.</summary>
+		void ShowTrayTag(Grid content, bool show)
+		{
+			var glyph = content.Children.OfType<Border>().FirstOrDefault();
+			if (show && glyph == null) {
+				glyph = CreateSmartTagGlyph();
+				glyph.Visibility = Visibility.Visible;
+				glyph.Margin = new Thickness(4, 0, 0, 0);
+				RequestSmartTagOnClick(glyph);
+				Grid.SetColumn(glyph, 2);
+				content.Children.Add(glyph);
+			} else if (!show && glyph != null) {
+				content.Children.Remove(glyph);
 			}
 		}
 
@@ -1679,7 +1718,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// any component whose selection bounds put the chevron somewhere awkward to click, and
 			// the only way to reach it at all via keyboard.
 			if (e.Key == Key.OemPeriod && Keyboard.Modifiers == ModifierKeys.Control && selectedComponent != null) {
-				SmartTagRequested?.Invoke(this, new RemoteSmartTagRequestedEventArgs(selectedComponent.Name, smartTagChevron));
+				RequestSmartTag();
 				e.Handled = true;
 				return;
 			}
@@ -2015,7 +2054,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// and no surface glyphs; the tray shows its selection instead. Being a tray component
 			// is NOT enough: every MenuStrip/ToolStrip/StatusStrip gets a tray entry too while
 			// still being laid out on the surface. A missing Parent is what marks "tray only".
-			if (selectedComponent?.IsTrayComponent == true && String.IsNullOrEmpty(selectedComponent.Parent)) {
+			if (IsTrayOnly(selectedComponent)) {
 				reorderThumb.Visibility = popupReorderThumb.Visibility =
 					smartTagChevron.Visibility = toolStripInsertChevron.Visibility = Visibility.Collapsed;
 				toolStripHost = null;
@@ -2307,16 +2346,18 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 	}
 
 	/// <summary>The smart-tag chevron was clicked. <see cref="Anchor"/> is the glyph itself, for
-	/// the popup's PlacementTarget.</summary>
+	/// the popup's PlacementTarget, or the tray with the <see cref="Place"/> of the component in it.</summary>
 	sealed class RemoteSmartTagRequestedEventArgs : EventArgs
 	{
-		public RemoteSmartTagRequestedEventArgs(string componentName, FrameworkElement anchor)
+		public RemoteSmartTagRequestedEventArgs(string componentName, FrameworkElement anchor, Rect? place = null)
 		{
+			Place = place ?? Rect.Empty;
 			ComponentName = componentName;
 			Anchor = anchor;
 		}
 		public string ComponentName { get; }
 		public FrameworkElement Anchor { get; }
+		public Rect Place { get; }
 	}
 
 	/// <summary>The ToolStrip/StatusStrip/MenuStrip "insert new item" chevron was clicked.

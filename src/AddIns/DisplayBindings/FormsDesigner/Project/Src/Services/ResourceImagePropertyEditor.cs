@@ -81,7 +81,8 @@ namespace ICSharpCode.FormsDesigner.Services
 		}
 
 		/// <summary>Opens a menu with the images of the project's resources, a file, and no image. Without a choice the file dialog opens at once.</summary>
-		internal static void Choose(FrameworkElement button, object component, PropertyDescriptor property)
+		/// <param name="place">The part of the element below which the menu opens; all of it when empty.</param>
+		internal static void Choose(FrameworkElement button, object component, PropertyDescriptor property, Rect? place = null)
 		{
 			if (TestFileNameSelector != null || component is not IAsyncResourceImageEditorHost host) {
 				LastEdit = ReplaceResourceImageAsync(component, property);
@@ -94,6 +95,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			}
 			LastMenu = menu;
 			menu.PlacementTarget = button;
+			menu.PlacementRectangle = place ?? Rect.Empty;
 			menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
 			menu.IsOpen = true;
 		}
