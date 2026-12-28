@@ -1079,9 +1079,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
 					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
 				} else {
+					string name = Title.EndsWith('*') ? Title[..^1] : Title;
+					// Also in the message: the caption of a message box is cut where a long name differs, such as before its language.
 					dr = ((WpfMessageService)SD.MessageService).ShowBox(
-						ResourceService.GetString("MainWindow.SaveChangesMessage"),
-						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + (Title.EndsWith('*') ? Title[..^1] : Title) + " ?",
+						name + "\n\n" + ResourceService.GetString("MainWindow.SaveChangesMessage"),
+						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + name + " ?",
 						MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
 				}
 				switch (dr) {
