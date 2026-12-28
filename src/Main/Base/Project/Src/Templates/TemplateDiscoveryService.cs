@@ -107,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .OrderBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 #pragma warning restore CS0618
-            return WithoutMissingRuntimes(summaries, runtimes);
+            return WithoutMissingRuntimes(summaries, runtimes).Select(summary => summary.WithRunnableFramework(runtimes)).ToArray();
         }
 
         /// <summary>
@@ -143,11 +143,23 @@ namespace ICSharpCode.SharpDevelop.Templates
                     PrimaryOutputPaths: Array.Empty<string>());
             }
 
+            var given = new Dictionary<string, string?>(parameters ?? new Dictionary<string, string?>());
+            foreach (var option in template.TemplateParameters.Where(p => p.ReplacesDefault))
+                given.TryAdd(option.Name, option.DefaultValue);
+
+            // A file name typed whole, such as Widget.cs, would give Widget.cs.cs with the class Widget.cs.
+            if (Path.GetExtension(name) is { Length: > 1 } extension)
+            {
+                var effects = MapResult(await _bootstrapper.GetCreationEffectsAsync(info, name, outputPath, given, baselineName: null, cancellationToken), outputPath);
+                if (effects.PrimaryOutputPaths.Any(path => string.Equals(Path.GetFileName(path), name + extension, StringComparison.OrdinalIgnoreCase)))
+                    name = Path.GetFileNameWithoutExtension(name);
+            }
+
             var result = await _bootstrapper.CreateAsync(
                 info,
                 name,
                 outputPath,
-                parameters ?? new Dictionary<string, string?>(),
+                given,
                 baselineName: null,
                 cancellationToken);
 

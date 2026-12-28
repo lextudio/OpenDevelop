@@ -106,7 +106,9 @@ public sealed class AspNetCoreSdkTemplateTests
     [InlineData("DotNet.Common.Class.CSharp", "My-App", "namespace My_App;")]  // what the SDK gives for My-App.csproj
     [InlineData("DotNet.Common.Class.CSharp", null, "namespace _3D_Viewer;")]
     [InlineData("DotNet.Common.Class.VisualBasic", "My.App", "Public Class Item")]  // the compiler adds the root namespace
-    public async Task NewItem_HasTheRootNamespaceOfTheProject(string identity, string? rootNamespace, string expected)
+    [InlineData("DotNet.Common.Class.CSharp", "My.App", "class Item", "Item.cs")]  // typed with its extension: not Item.cs.cs
+    [InlineData("DotNet.Common.Class.CSharp", "My.App", "class Item", "Item.Part")]  // no extension of a file: the name stays
+    public async Task NewItem_HasTheRootNamespaceOfTheProject(string identity, string? rootNamespace, string expected, string name = "Item")
     {
         string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
         string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
@@ -117,12 +119,14 @@ public sealed class AspNetCoreSdkTemplateTests
             var cancellationToken = TestContext.Current.CancellationToken;
 
             var template = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), summary => summary.Identity == identity);
-            var result = await service.InstantiateAsync(template, "Item", directory, null, cancellationToken);
+            var result = await service.InstantiateAsync(template, name, directory, null, cancellationToken);
 
             Assert.True(result.Success, result.ErrorMessage);
-            string code = File.ReadAllText(Assert.Single(Directory.GetFiles(directory)));
+            string file = Assert.Single(Directory.GetFiles(directory));
+            Assert.Equal(name == "Item.Part" ? name : "Item", Path.GetFileNameWithoutExtension(file));
+            string code = File.ReadAllText(file);
             Assert.Contains(expected, code);
-            Assert.Equal(expected.StartsWith("namespace"), code.Contains("namespace", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(identity.EndsWith("CSharp"), code.Contains("namespace", StringComparison.OrdinalIgnoreCase));
         }
         finally
         {
@@ -136,6 +140,28 @@ public sealed class AspNetCoreSdkTemplateTests
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;
+
+    // The templates of OpenAvalon name net10.0; without the .NET 10 runtime their program was built, but did not start.
+    [Theory]
+    [InlineData(new[] { 10, 11 }, "net10.0", null, null)]
+    [InlineData(new[] { 11 }, "net11.0", "net11.0", "net10.0")]
+    [InlineData(new[] { 9 }, "net10.0", null, null)]  // nothing it offers would run
+    [InlineData(new int[0], "net10.0", null, null)]
+    public void FrameworkOfAPackageTemplate_IsOneThatRuns(int[] runtimes, string shown, string? passed, string? passedForNet10)
+    {
+        var choices = new Dictionary<string, string> { ["net10.0"] = ".NET 10", ["net11.0"] = ".NET 11" };
+        var template = new TemplateSummary("OpenAvalon.Templates.Wpf.CSharp", "openavalon.wpf", "OpenAvalon WPF Application", null, new Dictionary<string, string>(),
+            Parameters: [new TemplateParameterSummary("Framework", "Framework", null, "choice", "net10.0", IsName: false, choices)]);
+
+        var framework = Assert.Single(template.WithRunnableFramework(runtimes.ToHashSet()).TemplateParameters);
+
+        Assert.Equal(shown, framework.DefaultValue);
+        var parameters = new Dictionary<string, string?>();
+        framework.Store(parameters, framework.DefaultValue);
+        Assert.Equal(passed, parameters.GetValueOrDefault("Framework"));
+        framework.Store(parameters, "net10.0");
+        Assert.Equal(passedForNet10, parameters.GetValueOrDefault("Framework"));
+    }
 
     // An SDK update leaves templates/10.x behind; a project made from it could not be started without the .NET 10 runtime.
     [Theory]

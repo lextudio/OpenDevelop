@@ -16,6 +16,9 @@ namespace ICSharpCode.SharpDevelop.Templates
         bool IsName,
         IReadOnlyDictionary<string, string>? Choices = null)
     {
+        /// <summary>The template itself has another <see cref="DefaultValue"/>, so this one has to be passed to it.</summary>
+        public bool ReplacesDefault { get; init; }
+
         /// <summary>
         /// Stores <paramref name="value"/> in the parameters passed to the template only when it differs from the default.
         /// A template tells "not given" from "given": the web templates pick free ports only when no port is given, and an
@@ -23,7 +26,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// </summary>
         public void Store(IDictionary<string, string?> parameters, string? value)
         {
-            if (IsDefault(value))
+            if (!ReplacesDefault && IsDefault(value))
                 parameters.Remove(Name);
             else
                 parameters[Name] = value;
@@ -111,6 +114,24 @@ namespace ICSharpCode.SharpDevelop.Templates
                     match = Regex.Match(Identity, @"\.(\d+)\.0$");
                 return match.Success && int.TryParse(match.Groups[1].Value, out var major) ? major : null;
             }
+        }
+
+        /// <summary>
+        /// The template with a target framework to start with that the SDK can run: a template of a package names a fixed one, such as
+        /// net10.0, and without that runtime its project is built but does not start. The newest choice that runs takes its place.
+        /// </summary>
+        internal TemplateSummary WithRunnableFramework(IReadOnlySet<int> runtimeMajors)
+        {
+            static int? Major(string? framework) => Regex.Match(framework ?? "", @"^net(\d+)\.0$") is { Success: true } match
+                && int.TryParse(match.Groups[1].Value, out var major) ? major : null;
+
+            var option = TemplateParameters.FirstOrDefault(p => p.Name.Equals("Framework", StringComparison.OrdinalIgnoreCase));
+            if (runtimeMajors.Count == 0 || Major(option?.DefaultValue) is not int preset || runtimeMajors.Contains(preset))
+                return this;
+            var runnable = option!.Choices?.Keys.Where(choice => Major(choice) is int major && runtimeMajors.Contains(major)).MaxBy(Major);
+            if (runnable is null)
+                return this;
+            return this with { Parameters = TemplateParameters.Select(p => p == option ? p with { DefaultValue = runnable, ReplacesDefault = true } : p).ToArray() };
         }
 
         public string DisplayName => string.IsNullOrWhiteSpace(Language) ? Name : $"{Name} ({Language})";
