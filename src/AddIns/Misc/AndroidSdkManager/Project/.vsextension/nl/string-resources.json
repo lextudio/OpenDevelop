@@ -15,7 +15,7 @@
   "AndroidSdkManager.Version": "Versie",
   "AndroidSdkManager.Size": "Grootte",
   "AndroidSdkManager.Status": "Status",
-  "AndroidSdkManager.Tools": "Tools",
+  "AndroidSdkManager.Tools": "Hulpprogramma's",
   "AndroidSdkManager.InstallCount": "Installeren: {0}",
   "AndroidSdkManager.UpdatesAvailable": "{0} updates beschikbaar",
   "AndroidSdkManager.ApplyChanges": "Wijzigingen toepassen"

@@ -133,13 +133,13 @@
     <value>Onbekend bestandsformaat:</value>
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
-    <value>De geselecteerde package bevat geen geldige OpenDevelop AddIn.</value>
+    <value>Het geselecteerde pakket bevat geen geldige OpenDevelop AddIn.</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>Aantal bytes per regel</value>
   </data>
   <data name="AddIns.HexEditor.Display" xml:space="preserve">
-    <value>Weergeven</value>
+    <value>Weergave</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Data" xml:space="preserve">
     <value>Gegevens</value>
@@ -181,7 +181,8 @@
     <value>OpenDevelop Profileer Sessie</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Dit project kan niet gestart worden omdat het uitvoerend bestand niet gevonden werd. Ga aub na, of het project en alle afhankelijkheden correct gebouwd werden!</value>
+    <value>Dit project kan niet gestart worden omdat het uitvoerend bestand niet gevonden werd. Ga aub na, of het project en alle afhankelijkheden correct gebouwd werden!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>Geen opstartbaar project gevonden. Voortijdig einde ...</value>
@@ -217,7 +218,7 @@
     <value>Data verzameling</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" xml:space="preserve">
-    <value>Grootte van tijdelijke opslag bestanden</value>
+    <value>Grootte van tijdelijk opslagbestand:</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" xml:space="preserve">
     <value>Volg gebeurtenissen</value>
@@ -235,11 +236,12 @@
     <value>Ongeldige data, probeer aub opnieuw!</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" xml:space="preserve">
-    <value>Commmandoprompt argumenten:</value>
+    <value>Opdrachtregel argumenten:</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
     <value>Selecteer het pad van het te profileren uitvoerend bestand.
-Optioneel kunnen een werkmap en commandoprompt argumenten gespecificeerd worden.</value>
+Optioneel kunnen een werkmap en opdrachtregel argumenten gespecificeerd worden.
+</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
     <value>Uitvoerend bestand pad:</value>
@@ -344,13 +346,14 @@ Optioneel kunnen een werkmap en commandoprompt argumenten gespecificeerd worden.
     <value>Voer uit met profiler</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Het project is geconfigureerd als een DLL en er is geen uitvoeringscommando ingesteld. Je kan een uitvoeringscommando in de project opties instellen.</value>
+    <value>Dit project bouwt een klassenbibliotheek (.dll), die niet zelfstandig kan worden gestart.
+Om het uit te voeren of fouten op te sporen, kiest u Projectopties &gt; Debug en stelt u Startactie in op "Extern programma starten", of stelt u een uitvoerbaar project in als opstartproject.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Geen ondersteuning voor compileren van zelfstandige bestanden, maak aub een project aan!</value>
   </data>
   <data name="CompilerResultView.DescriptionText" xml:space="preserve">
-    <value>Omschrijving</value>
+    <value>Beschrijving</value>
   </data>
   <data name="CompilerResultView.FileText" xml:space="preserve">
     <value>Bestand</value>
@@ -391,7 +394,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Momenteel geselecteerd project bestand {0} is alleen lezen. Het nieuwe bestand wordt niet aan het project toegevoegd.</value>
   </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
-    <value>Maak map voor oplossing aan</value>
+    <value>Maak map &amp;voor oplossing aan</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>Naa&amp;m van oplossing:</value>
@@ -463,7 +466,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Ex&amp;tra</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
-    <value>Gebruik uitvoervenster</value>
+    <value>Gebruik &amp;uitvoervenster</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
     <value>&amp;Werkmap</value>
@@ -643,7 +646,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>&amp;Statusbalk weergeven</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowToolBarCheckBox" xml:space="preserve">
-    <value>Werkbalk weergeven</value>
+    <value>Werk&amp;balk weergeven</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" xml:space="preserve">
     <value>Office 2003 stijl toepassen voor menus en werkbalken.</value>
@@ -703,13 +706,13 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Tekstbewerker</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
-    <value>Extra's</value>
+    <value>Extra</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Exe" xml:space="preserve">
     <value>Console toepassing</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>Klassen bibliotheek</value>
+    <value>Klassenbibliotheek</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>.Net module</value>
@@ -730,7 +733,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Toepassing</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>Toepassing pi&amp;ctogram</value>
+    <value>Toepassing pi&amp;ctogram:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
     <value>Assembly &amp;naam:</value>
@@ -739,7 +742,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>{0} is onjuist pictogram bestand.</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest" xml:space="preserve">
-    <value>Applicatie &amp;manifest</value>
+    <value>Applicatie &amp;manifest:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest.DoNotEmbedManifest" xml:space="preserve">
     <value>Manifest niet inbedden</value>
@@ -757,7 +760,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Uitv&amp;oer type:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>Project bestand:</value>
+    <value>Project &amp;bestand:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
     <value>Project map:</value>
@@ -778,7 +781,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Geavanceerd</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Auto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Automatisch</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" xml:space="preserve">
     <value>Basis uitvoerpad:</value>
@@ -793,7 +796,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Fouten en waarschuwingen</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.FileAlignment" xml:space="preserve">
-    <value>Bestands uitlijning:</value>
+    <value>&amp;Bestands uitlijning:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
     <value>&amp;Genereer serialisatie assembly:</value>
@@ -811,16 +814,16 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Uitvoer</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Uitvoer pad:</value>
+    <value>&amp;Uitvoer pad:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
     <value>&amp;Registreer voor COM Interop</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Onderdruk waarschuwingen:</value>
+    <value>&amp;Onderdruk waarschuwingen:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>Doel CPU:</value>
+    <value>&amp;Doel CPU:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Elke processor</value>
@@ -847,10 +850,10 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>A&amp;lle</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>Geen</value>
+    <value>&amp;Geen</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
-    <value>Sp&amp;ecifieke:</value>
+    <value>Sp&amp;ecifieke waarschuwingen:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
     <value>&amp;Waarschuwings niveau:</value>
@@ -904,22 +907,22 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>P&amp;ost-bouw gebeurtenis promptregel:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Pré-bouw gebeurtenis promptregel:</value>
+    <value>P&amp;ré-bouw gebeurtenis promptregel:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
-    <value>Voer post-bouw gebeurtenis uit:</value>
+    <value>&amp;Voer post-bouw gebeurtenis uit:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Compileren</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
-    <value>Onveilige code toestaan</value>
+    <value>&amp;Onveilige code toestaan</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
-    <value>Testen op rekenkundige (negatieve) overloop</value>
+    <value>Testen op &amp;rekenkundige (negatieve) overloop</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
-    <value>Voorwaardelijke compilatie symbolen:</value>
+    <value>Voorwaardelijke compilatie &amp;symbolen:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Algemeen</value>
@@ -943,7 +946,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>O&amp;ptimaliseer code</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>Instellingen</value>
+    <value>&amp;Configuratie</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Instelling specifiek</value>
@@ -952,7 +955,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>De instellingen wijzigen betekent momentele waarden opslaan. Wilt u doorgaan?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Opdrachtregel argumenten:</value>
+    <value>Opdrachtregel &amp;argumenten:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Ook native code debuggen (C++, op Windows x64)</value>
@@ -985,7 +988,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Geen informatie</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.PdbOnly" xml:space="preserve">
-    <value>Alleen .pdb files</value>
+    <value>Alleen .pdb-bestanden</value>
   </data>
   <data name="Dialog.ProjectOptions.NoPanelsInstalledForProject" xml:space="preserve">
     <value>Er zijn geen project optiepanelen voor dit type project ingesteld.</value>
@@ -1000,7 +1003,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Voer aub een geldig nummer in</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Importen</value>
+    <value>Imports</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>Referentie paden</value>
@@ -1018,7 +1021,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Map selecteren</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>&amp;Wijzig wachtwoord</value>
+    <value>&amp;Wijzig wachtwoord...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
     <value>Kies een sterke naam sleutelbestand:</value>
@@ -1036,7 +1039,7 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
     <value>Maak een sterke naam sleutel</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Alleen later ondertekenen</value>
+    <value>Alleen &amp;later ondertekenen</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>Bij uitgesteld ondertekenen kan het project niet worden uitgevoerd noch kan foutopsporing toegepast worden.</value>
@@ -1091,7 +1094,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>&amp;Toevoegen</value>
   </data>
   <data name="Global.Advanced" xml:space="preserve">
-    <value>Uitgebreid</value>
+    <value>Geavanceerd</value>
   </data>
   <data name="Global.BackButtonText" xml:space="preserve">
     <value>&lt; Terug</value>
@@ -1115,13 +1118,13 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>&amp;Sluiten</value>
   </data>
   <data name="Global.CreateButtonText" xml:space="preserve">
-    <value>Creëer</value>
+    <value>Maken</value>
   </data>
   <data name="Global.Delete" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
-    <value>&amp;Verwijder</value>
+    <value>&amp;Verwijderen</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
     <value>&amp;Bewerken</value>
@@ -1148,10 +1151,10 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Negeren</value>
   </data>
   <data name="Global.MoveDown" xml:space="preserve">
-    <value>Omlaag</value>
+    <value>Om&amp;laag</value>
   </data>
   <data name="Global.MoveUp" xml:space="preserve">
-    <value>Omhoog</value>
+    <value>&amp;Omhoog</value>
   </data>
   <data name="Global.NA" xml:space="preserve">
     <value>n.v.t.</value>
@@ -1181,7 +1184,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Verwijde&amp;ren</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
-    <value>Her&amp;noem</value>
+    <value>&amp;Naam wijzigen</value>
   </data>
   <data name="Global.RetryButtonText" xml:space="preserve">
     <value>Opnieuw</value>
@@ -1193,7 +1196,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Regel</value>
   </data>
   <data name="Global.UpdateButtonText" xml:space="preserve">
-    <value>Bijwerken</value>
+    <value>Bij&amp;werken</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
     <value>Waarschuwing</value>
@@ -1250,10 +1253,10 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Code Dekking kleuren</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>Toon items:</value>
+    <value>&amp;Toon items:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Item achtergrond:</value>
+    <value>Item &amp;achtergrond:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
     <value>Item voo&amp;rgrond:</value>
@@ -1361,7 +1364,10 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Kan het bestand ${FileNameWithoutPath} in de map ${Path} niet laden. Controleer de beveiliging en het bestaan van het bestand.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>Kan het bestand ${FileNameWithoutPath} niet opslaan in de map ${Path}.</value>
+    <value>Kan het bestand ${FileNameWithoutPath} niet opslaan in ${Path}.
+Kies een andere bestandsnaam of controleer of de map bestaat en dat
+u schrijfrechten hebt voor dat pad en bestand. (misschien een schrijfbeveiligingsprobleem?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Foutopsporen</value>
@@ -1370,7 +1376,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Standaard</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" xml:space="preserve">
-    <value>Kan bestand '${FileName}' niet openen. Het is geen geldig Combine- of Projectbestand.</value>
+    <value>Kan bestand '${FileName}' niet openen. Het is geen geldig oplossings- of projectbestand.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
     <value>OpenDevelop heeft Oplossing '${SolutionName}' geladen, maar deze mist project '${ProjectName}'.</value>
@@ -1412,7 +1418,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Waar</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>Selecteer de bestandstypes die u wilt verbinden met OpenDevelop.</value>
+    <value>Selecteer de bestandstypes die u wilt verbinden met OpenDevelop:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>Bestandstypes</value>
@@ -1460,7 +1466,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Aliassen</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" xml:space="preserve">
-    <value>Een komma gescheiden lijst met aliassen. Gebruik aliassen om te refereren aan assemblies met klasse- en naamruimtenamen die in conflict met elkaar zijn, zoals bij verschillende versies van dezelfde assembly.</value>
+    <value>Een komma gescheiden lijst met aliassen. Gebruik aliassen om te verwijzen naar assemblies met klasse- en naamruimtenamen die in conflict met elkaar zijn, zoals bij verschillende versies van dezelfde assembly.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" xml:space="preserve">
     <value>Cultuur</value>
@@ -1547,10 +1553,10 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>De oplossing is extern gewijzigd.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeCompilerVersionLabel" xml:space="preserve">
-    <value>Converteer geselecteerde &amp;projecten naar</value>
+    <value>Converteer geselecteerde &amp;projecten naar:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
-    <value>Wijzig doel Raamwerk:</value>
+    <value>Wijzig &amp;doel Raamwerk:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeVersionGroupBoxHeader" xml:space="preserve">
     <value>Versie van geselecteerde projecten wijzigen</value>
@@ -1637,7 +1643,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Wijzigingen opslaan in</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
-    <value>Klaar</value>
+    <value>Gereed</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>Verwijder alle bladwijzers in alle buffers.</value>
@@ -1685,19 +1691,19 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Uitzonderingen geschiedenis</value>
   </data>
   <data name="MainWindow.Windows.Debug.Local" xml:space="preserve">
-    <value>Locaal</value>
+    <value>Lokaal</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" xml:space="preserve">
     <value>Type</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
-    <value>Parallelle stapels</value>
+    <value>Parallelle stacks</value>
   </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>Wilt u stoppen met foutzoeken?</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
-    <value>Definitie Weergave</value>
+    <value>Definitieweergave</value>
   </data>
   <data name="MainWindow.Windows.ErrorList" xml:space="preserve">
     <value>Fouten</value>
@@ -1805,7 +1811,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Opsl&amp;aan</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Opslaan al&amp;s</value>
+    <value>Opslaan al&amp;s...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Kopieer bestandspad/-naam</value>
@@ -1814,7 +1820,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Open de document bevattende map in de Explorer</value>
   </data>
   <data name="OpenFileTabEventHandler.OpenCommandPromptHere" xml:space="preserve">
-    <value>Open hier de commando prompt</value>
+    <value>Open hier de opdrachtprompt</value>
   </data>
   <data name="PortableLibrary.ChooseTargetFrameworks" xml:space="preserve">
     <value>Selecteer doel-raamwerken.</value>
@@ -1835,7 +1841,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Kies een Portable Bibliotheek  profiel.</value>
   </data>
   <data name="PortableLibrary.ToolsInstallationHelp" xml:space="preserve">
-    <value>Om de portabele Klassebibliotheek gereedschappen te installeren zonder Visual Studio te  installeren, sla het download bestand op (PortableLibraryTools.exe) op uw computer en voer de installatie uit via de commndoregel. Inclusief de /bouwmachine schakeling op de commandoregel.</value>
+    <value>Om de Portable Class Library Tools te installeren zonder Visual Studio te installeren, slaat u het downloadbestand (PortableLibraryTools.exe) op uw computer op en voert u het installatieprogramma uit vanuit een opdrachtpromptvenster. Voeg de schakeloptie /buildmachine toe aan de opdrachtregel.</value>
   </data>
   <data name="ProjectBrowser.Toolbar.CollapseAll" xml:space="preserve">
     <value>Alle knooppunten invouwen</value>
@@ -1847,7 +1853,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Toevoegen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>B&amp;uild</value>
+    <value>B&amp;ouwen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
     <value>Opscho&amp;nen</value>
@@ -1871,7 +1877,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Project uitvoeren zonder foutopsporing</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
-    <value>Als startproject instellen.</value>
+    <value>Als st&amp;artproject instellen</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateBitmap" xml:space="preserve">
     <value>Bitmap bijwerken...</value>
@@ -1892,7 +1898,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Inhoud</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddFiles" xml:space="preserve">
-    <value>&amp;Bestanden toevoegen</value>
+    <value>&amp;Bestanden toevoegen...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
     <value>String &amp;item toevoegen</value>
@@ -1901,7 +1907,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Kopieer naam van hulpbron</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditComment" xml:space="preserve">
-    <value>Commentaar redigeren</value>
+    <value>Opmerking bewerken</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditCommentText" xml:space="preserve">
     <value>Voer de nieuwe tekst voor het hulpbron commentaar in:</value>
@@ -1934,7 +1940,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Uitvoerbare bestanden (*.exe; *.com; *.pif; *.bat; *.cmd)</value>
   </data>
   <data name="SharpDevelop.FileFilter.Icons" xml:space="preserve">
-    <value>Pictogrammen (*.ico)</value>
+    <value>Pictogrambestanden (*.ico)</value>
   </data>
   <data name="SharpDevelop.FileFilter.ImageFiles" xml:space="preserve">
     <value>Afbeelding bestanden</value>
@@ -1961,7 +1967,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Vind referenties</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferencesCommand" xml:space="preserve">
-    <value>Vind referenties</value>
+    <value>&amp;Vind referenties</value>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidName" xml:space="preserve">
     <value>Namen mogen alleen letters, cijfers of underscores bevatten.</value>
@@ -2022,7 +2028,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Basis instellingen</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Bestandsnaam</value>
+    <value>Bestandsnaam:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Rapport model</value>
@@ -2034,10 +2040,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Push Data</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Rapportnaam</value>
+    <value>Rapportnaam:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Rapport type</value>
+    <value>Rapport type:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Push Data model</value>
@@ -2061,7 +2067,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>len ${Length}</value>
   </data>
   <data name="Templates.File.Categories.Misc" xml:space="preserve">
-    <value>Varia</value>
+    <value>Diversen</value>
   </data>
   <data name="Templates.File.Categories.WindowsApplications" xml:space="preserve">
     <value>Windows toepassingen</value>
@@ -2079,7 +2085,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Configuratie Element Verzameling</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Description" xml:space="preserve">
-    <value>Klssse welke ConfiguratieSectie implementeert.</value>
+    <value>Klasse die ConfigurationSection implementeert.</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Name" xml:space="preserve">
     <value>Configuratie Sectie</value>
@@ -2121,7 +2127,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Module</value>
   </data>
   <data name="Templates.File.MsBuild.Description" xml:space="preserve">
-    <value>Maakt een MSBuild betand met een leeg "Bouw" doel.</value>
+    <value>Maakt een MSBuild-bestand met een leeg "Build"-doel.</value>
   </data>
   <data name="Templates.File.MsBuild.Name" xml:space="preserve">
     <value>MSBuild bestand</value>
@@ -2130,7 +2136,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Een sjabloon voor een klasse die "Mijn" naamruimte uitbreidt.</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
-    <value>"Mijn" uitbreiding</value>
+    <value>"My"-extensie</value>
   </data>
   <data name="Templates.File.Properties.AddIFDEFTest" xml:space="preserve">
     <value>'#if TEST ... #endif' toevoegen</value>
@@ -2196,7 +2202,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Maakt een basis unit test aan.</value>
   </data>
   <data name="Templates.File.UnitTest.Name" xml:space="preserve">
-    <value>Unit Test</value>
+    <value>Eenheidstest</value>
   </data>
   <data name="Templates.File.WebControl.Description" xml:space="preserve">
     <value>Een aangepast Web besturingselement</value>
@@ -2220,7 +2226,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Component Frame voor ASMX Web Service.</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web Service</value>
+    <value>ASP.NET-webservice</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>Formulier voor een Windows toepassing.</value>
@@ -2256,7 +2262,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Een WPF venster</value>
   </data>
   <data name="Templates.File.WinFXWindow.Name" xml:space="preserve">
-    <value>WPF Window</value>
+    <value>WPF-venster</value>
   </data>
   <data name="Templates.File.Xml.AppConfig.Description" xml:space="preserve">
     <value>Genereert een app.config bestand. MSBuild hernoemt dit naar bestandsnaam.exe.config als het project een uitvoerend bestand betreft.</value>
@@ -2280,7 +2286,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Project om klassen te maken voor gebruik in andere toepassingen.</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Name" xml:space="preserve">
-    <value>Klasse bibliotheek</value>
+    <value>Klassenbibliotheek</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
     <value>Project dat een commandoregel toepassing maakt.</value>
@@ -2292,7 +2298,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Project dat een commandoregel applicatie in unmanaged (native) code creëert.</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Unmanaged.Name" xml:space="preserve">
-    <value>Unmanaged console project</value>
+    <value>Niet-beheerd consoleproject</value>
   </data>
   <data name="Templates.Project.EmptyProject.Description" xml:space="preserve">
     <value>Een leeg project.</value>
@@ -2334,7 +2340,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Een project waarin een ASP.NET Web service gemaakt wordt.</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web service</value>
+    <value>ASP.NET-webservice</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
     <value>Een project om een toepassing met een Windows interface te creëren.</value>
@@ -2346,7 +2352,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Een project om een windows service te creëren.</value>
   </data>
   <data name="Templates.Project.WindowsService.Name" xml:space="preserve">
-    <value>Windows Service</value>
+    <value>Windows-service</value>
   </data>
   <data name="Templates.Project.WinFXApplication.Description" xml:space="preserve">
     <value>Maakt een simpele WPF toepasssing.</value>
@@ -2379,16 +2385,16 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Oplossing op&amp;bouwen</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanProject" xml:space="preserve">
-    <value>${CurrentProjectName} opschonen</value>
+    <value>${CurrentProjectName} o&amp;pschonen</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanSolution" xml:space="preserve">
-    <value>Oplossing opschonen</value>
+    <value>Oplossing &amp;opschonen</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.EditConfigurationsPlatforms" xml:space="preserve">
     <value>Configuraties/platforms bewerken</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>${CurrentProjectName} Herbouwen</value>
+    <value>${CurrentProjectName} &amp;Herbouwen</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
     <value>Oplossing he&amp;rbouwen</value>
@@ -2409,7 +2415,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Onder&amp;breken</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
-    <value>Foutopsporing afbreken</value>
+    <value>Het foutopsporingsproces afbreken</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue" xml:space="preserve">
     <value>&amp;Foutopsporing voortzetten</value>
@@ -2475,10 +2481,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Knip selectie naar klembord</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>Verwij&amp;der</value>
+    <value>Verwij&amp;deren</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
-    <value>Verwijder</value>
+    <value>Verwijderen</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
     <value>&amp;Indeling</value>
@@ -2538,7 +2544,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>A&amp;lle documenten sluiten</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>Afsluiten</value>
+    <value>Afsl&amp;uiten</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>&amp;Nieuw</value>
@@ -2565,7 +2571,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Buffer vanaf schijf openen</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project" xml:space="preserve">
-    <value>Project/Oplossing...</value>
+    <value>&amp;Project/Oplossing...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project.Description" xml:space="preserve">
     <value>Project/Oplossing openen</value>
@@ -2583,7 +2589,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Recente pro&amp;jecten</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Bestand opnieuw laden</value>
+    <value>B&amp;estand opnieuw laden</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
     <value>O&amp;pslaan</value>
@@ -2598,7 +2604,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>Opslaan alle geopende buffers</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
-    <value>Opslaan als...</value>
+    <value>Opslaan a&amp;ls...</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
     <value>&amp;Eigenschappen</value>
@@ -2610,7 +2616,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw project en voeg de
     <value>&amp;Info...</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.ContextHelp" xml:space="preserve">
-    <value>Context help</value>
+    <value>Contexthelp</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.Topics" xml:space="preserve">
     <value>&amp;Help onderwerpen</value>
@@ -2653,7 +2659,7 @@ Wilt u de foutopsporing beëindigen?</value>
     <value>&amp;Zoeken</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
-    <value>Alle bladwijzers verwijderen</value>
+    <value>&amp;Alle bladwijzers verwijderen</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark.Description" xml:space="preserve">
     <value>Alle bladwijzers uit huidige buffer verwijderen</value>
@@ -2693,7 +2699,8 @@ Wilt u de foutopsporing beëindigen?</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>Uitvoeren extern programma mislukt.
-Startfout:</value>
+Startfout:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Afsluitcode:</value>
@@ -3150,7 +3157,7 @@ Startfout:</value>
     <value>Klassen in geselecteerd project</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>Pagina-indeling</value>
+    <value>Pagina-indeling </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>Geen project geselecteerd, voer veldnamen in</value>
@@ -4074,7 +4081,7 @@ Startfout:</value>
     <value>Geef een projectnaam en locatie op om een voorbeeld van het aanmaakpad te zien.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Maken in:</value>
+    <value>Maken in: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Voer een geldige projectlocatie in.</value>
@@ -4083,7 +4090,7 @@ Startfout:</value>
     <value>Selecteer een sjabloon om de beschrijving te zien.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Korte naam:</value>
+    <value>Korte naam: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Voer een geldige itemnaam in. Die mag geen leestekens voor bestandsnamen bevatten.</value>
@@ -4092,7 +4099,7 @@ Startfout:</value>
     <value>Controleren...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Controle mislukt:</value>
+    <value>Controle mislukt: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>U hebt de nieuwste versie.</value>
@@ -4791,7 +4798,7 @@ Startfout:</value>
     <value>Functies</value>
   </data>
   <data name="AddIns.Profiler.Report.HeapNote" xml:space="preserve">
-    <value>Een heapsnapshot toont de levende objecten per type. De groottes zijn ondiep (shallow): het object zelf, niet wat het referereert.</value>
+    <value>Een heapsnapshot toont de levende objecten per type. De groottes zijn ondiep (shallow): het object zelf, niet waar het naar verwijst.</value>
   </data>
   <data name="AddIns.Profiler.Report.HeapSummary" xml:space="preserve">
     <value>Objecten: {0:N0}    Heapgrootte: {1}</value>

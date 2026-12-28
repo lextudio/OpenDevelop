@@ -1,10 +1,10 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Behandel waarschuwingen als fouten",
-  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Verwijder integer overloop testen",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "&Verwijder integer overloop testen",
   "Dialog.ProjectOptions.DebugOptions": "Foutopsporing",
-  "Dialog.ProjectOptions.ProjectImports.AddImport": "Toevoegen import",
-  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Naamruimte",
-  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Import verwijderen",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "Import &toevoegen",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Naamruimte:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Import &verwijderen",
   "Dialog.ProjectOptions.ProjectImports.Title": "Project-brede importen",
   "Dialog.ProjectOptions.Signing": "Ondertekenen",
   "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic Project bestanden"

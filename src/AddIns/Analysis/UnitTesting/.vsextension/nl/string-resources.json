@@ -6,7 +6,7 @@
   "ICSharpCode.UnitTesting.OptionsPanel.ShadowCopy": "Schaduw kopie",
   "ICSharpCode.UnitTesting.OptionsPanel.ShowLogo": "Logo in beeld",
   "ICSharpCode.UnitTesting.OptionsPanel.ShowProgress": "Tonen van de voortgang",
-  "ICSharpCode.UnitTesting.OptionsPanel.Thread": "Testen in een aparte draad uitvoeren",
+  "ICSharpCode.UnitTesting.OptionsPanel.Thread": "Testen in een aparte thread uitvoeren",
   "ICSharpCode.UnitTesting.Pad.Total": "Totaal: ${Count}",
   "ICSharpCode.UnitTesting.Pad.LoadingTests": "Tests laden…",
   "ICSharpCode.UnitTesting.RunProjectTests": "Testen in momenteel project uitvoeren",

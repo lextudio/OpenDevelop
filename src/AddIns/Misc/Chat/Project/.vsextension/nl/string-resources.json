@@ -142,7 +142,7 @@
   "Walkthrough.Chat.Install.Title": "Installeer een opdrachtregelprogramma",
   "Walkthrough.Chat.Install.Text": "Chat werkt met een programma dat u zelf installeert. Eén is genoeg. Als Node.js op uw computer staat, opent u het venster \"Terminal\" en voert u de regel van uw keuze uit.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
   "Walkthrough.Chat.SignIn.Title": "Aanmelden",
-  "Walkthrough.Chat.SignIn.Text": "Voer de regel van uw programma uit in het venster \"Terminal\" en beantwoord de vragen:\n\ncodex login\nclaude auth login\nopencode auth login\n\nWat u verzendt, gaat naar de dienst van dit programma, onder diens voorwaarden.",
+  "Walkthrough.Chat.SignIn.Text": "Voer de regel van uw programma uit in het venster \"Terminal\" en beantwoord de vragen:\n\ncodex login\nclaude auth login\nopencode auth login\n\nWat u verzendt, gaat naar de service van dit programma, onder diens voorwaarden.",
   "Walkthrough.Chat.Open.Title": "Kies het programma in Chat",
   "Walkthrough.Chat.Open.Text": "Open het venster Chat en kies uw programma in de lijst met agents. Staat er \"niet geïnstalleerd\", start OpenDevelop dan opnieuw, zodat het nieuwe programma wordt gevonden.",
   "Walkthrough.Chat.Open.Button": "Chat openen",
