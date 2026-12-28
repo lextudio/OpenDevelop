@@ -40,7 +40,7 @@
   "ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel": "Odstranit atribut",
   "ICSharpCode.XmlEditor.XmlTreeView.Title": "XML strom",
   "ICSharpCode.XmlEditor.XPathQueryPad.NamespaceColumnHeaderTitle": "Jmenný prostor",
-  "ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab": "Jmenné prostory",
+  "ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab": "Obory názvů",
   "ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage": "Dotaz XPath nalezl 0 položek.",
   "ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle": "Prefix",
   "ICSharpCode.XmlEditor.XPathQueryPad.QueryButton": "Dotaz",

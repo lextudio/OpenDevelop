@@ -151,23 +151,24 @@
         <target>Všechny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funkce</mrk> pro <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-290b9936d4f2" name="AddIns.Profiler.DatabaseTooNewError" lx:written="a4b2d8254d8c" its:tool="Claude Opus 5.6">
+    <unit id="u-290b9936d4f2" name="AddIns.Profiler.DatabaseTooNewError" lx:written="5ddd07b8104e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The selected OpenDevelop profiling <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk> was created by a newer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop and thus cannot be opened.</source>
-        <target>Vybraná OpenDevelop profiling session byla vytvořena novější <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>í OpenDevelopu, tudíž bohužel nejde otevřít.</target>
+        <target>Vybraná <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">relace</mrk> profilování OpenDevelopu byla vytvořena novější <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>í OpenDevelopu, a proto ji nelze otevřít.</target>
       </segment>
     </unit>
-    <unit id="u-ea4ec5e5c5f1" name="AddIns.Profiler.FileExtensionDescription" lx:written="c0d9b81ff900" its:tool="Claude Opus 5.6">
+    <unit id="u-ea4ec5e5c5f1" name="AddIns.Profiler.FileExtensionDescription" lx:written="59819451d8a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>OpenDevelop Profiling <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Session</mrk></source>
-        <target>Profilovací seance OpenDevelop</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Relace</mrk> profilování OpenDevelopu</target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="e6306ed9ca27" its:person="SharpDevelop translators">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="752c5b226392" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> nemůže nastartovat, protože nebyl nalezen EXE. Zkontrolujte, zda <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> včetně všech závislostí byl korektně sestaven.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> nelze spustit, protože nebyl nalezen spustitelný <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>. Zkontrolujte, zda byl <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> včetně všech závislostí správně sestaven!
+</target>
       </segment>
     </unit>
     <unit id="u-0c730069bd69" name="AddIns.Profiler.Messages.NoStartableProjectFound" lx:written="8150314ada89" its:person="SharpDevelop translators">
@@ -278,12 +279,14 @@
         <target>Argumenty příkazového řádku:</target>
       </segment>
     </unit>
-    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="d89a4ae2d26d" its:person="SharpDevelop translators">
+    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="326339dfa638" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> of the executable you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk>.
 Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> arguments.
 </source>
-        <target>Zvolte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>u k <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>ovanému EXE. Navíc můžete zvolit pracovní složku a parametry příkazového řádku.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>u ke spustitelnému souboru, který chcete <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>ovat.
+Volitelně můžete zadat pracovní <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk> a argumenty příkazového řádku.
+</target>
       </segment>
     </unit>
     <unit id="u-3cd124958056" name="AddIns.Profiler.ProfileExecutableForm.ExePathText" lx:written="de77cfd62d4d" its:tool="Claude Opus 5.5">
@@ -490,11 +493,12 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>Spustit s profilerem</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="5f6c876ba8bf" its:person="SharpDevelop translators">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="963e297cc285" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (.dll), which cannot be started on its own.
-To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> je nastaven jako dll a není určen žádný příkaz vykonávání. Můžete určit příkaz vykonávání v <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">možnost</mrk>ech <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u.</target>
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
+To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> sestavuje <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">knihov</mrk>nu tříd (<mrk id="m4" translate="no">.dll</mrk>), kterou nelze spustit samostatně.
+Chcete-li ji spustit nebo ladit, zvolte <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u &gt; Ladění a nastavte Akce při spuštění na „Spustit externí program“, nebo nastavte jako spouštěný <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> spustitelný <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="aaa750204558" its:person="SharpDevelop translators">
@@ -527,10 +531,10 @@ To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-pr
         <target>nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-f85951965fc0" name="Dialog.Componnents.RichMenuItem.NoRecentProjectsString" lx:written="0659279fa746" its:person="SharpDevelop translators">
+    <unit id="u-f85951965fc0" name="Dialog.Componnents.RichMenuItem.NoRecentProjectsString" lx:written="11aaab528835" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
-        <target>nedávná řešení</target>
+        <target>nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-fd483235e1d3" name="Dialog.Goto.DialogName" lx:written="638d2dc69ede" its:person="SharpDevelop translators">
@@ -605,10 +609,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Konfigurace</mrk></target>
       </segment>
     </unit>
-    <unit id="u-12769e6d90b9" name="Dialog.Options.ExternalTool.ArgumentLabel" lx:written="c0b6e7197be3" its:person="SharpDevelop translators">
+    <unit id="u-12769e6d90b9" name="Dialog.Options.ExternalTool.ArgumentLabel" lx:written="2dfaa6bb5f14" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Arguments</source>
-        <target>P&amp;arametry</target>
+        <target>&amp;Argumenty</target>
       </segment>
     </unit>
     <unit id="u-6673c8275f88" name="Dialog.Options.ExternalTool.CommandLabel" lx:written="90e87d23b0e3" its:person="SharpDevelop translators">
@@ -653,16 +657,16 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Aktuální text</target>
       </segment>
     </unit>
-    <unit id="u-81809bf4388a" name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" lx:written="047ba3c86812" its:person="SharpDevelop translators">
+    <unit id="u-81809bf4388a" name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" lx:written="db3b419ced1a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
-        <target>&amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">Adresář</mrk></target>
+        <target>&amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">Adresář</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky</target>
       </segment>
     </unit>
-    <unit id="u-8d34892c0770" name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" lx:written="654b2bd481ed" its:person="SharpDevelop translators">
+    <unit id="u-8d34892c0770" name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" lx:written="9899bdd0ff6a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Cesta</mrk></target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Cesta</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky</target>
       </segment>
     </unit>
     <unit id="u-549d53bd0fef" name="Dialog.Options.ExternalTool.QuickInsertMenu.FullTargetPath" lx:written="c0c855b2e9df" its:person="SharpDevelop translators">
@@ -671,22 +675,22 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Cílová <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">cesta</mrk></target>
       </segment>
     </unit>
-    <unit id="u-246b97ddab09" name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemExtension" lx:written="accdb2255103" its:person="SharpDevelop translators">
+    <unit id="u-246b97ddab09" name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemExtension" lx:written="43d0ce392d6c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk></source>
-        <target>Koncovka</target>
+        <target>Přípona <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky</target>
       </segment>
     </unit>
-    <unit id="u-8c8307bcc0e5" name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" lx:written="dfdf31dfffb2" its:person="SharpDevelop translators">
+    <unit id="u-8c8307bcc0e5" name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" lx:written="19229a90224c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name</source>
-        <target>Jméno <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
+        <target>Název <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky</target>
       </segment>
     </unit>
-    <unit id="u-c32468d913fa" name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" lx:written="596452f9bfe1" its:person="SharpDevelop translators">
+    <unit id="u-c32468d913fa" name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" lx:written="3e133120bded" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">Adresář</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">Adresář</mrk> &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
     <unit id="u-1d54fdc6651b" name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" lx:written="c46e6c06a5fb" its:person="SharpDevelop translators">
@@ -719,16 +723,16 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Cílové jméno</target>
       </segment>
     </unit>
-    <unit id="u-22ca8fbb28df" name="Dialog.Options.ExternalTool.TitleLabel" lx:written="11002cd1dcb7" its:person="SharpDevelop translators">
+    <unit id="u-22ca8fbb28df" name="Dialog.Options.ExternalTool.TitleLabel" lx:written="188d9568c337" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Title</source>
-        <target>Název</target>
+        <target>&amp;Název</target>
       </segment>
     </unit>
-    <unit id="u-b3270eb6ce20" name="Dialog.Options.ExternalTool.ToolsLabel" lx:written="a096f5372365" its:person="SharpDevelop translators">
+    <unit id="u-b3270eb6ce20" name="Dialog.Options.ExternalTool.ToolsLabel" lx:written="3f0c2c81f446" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Nástroj</mrk>e</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Nás&amp;troj</mrk>e</target>
       </segment>
     </unit>
     <unit id="u-72187376326b" name="Dialog.Options.ExternalTool.UseOutputWindow" lx:written="d6bebaa662e7" its:person="SharpDevelop translators">
@@ -737,10 +741,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Použít okno &amp;Výstup</target>
       </segment>
     </unit>
-    <unit id="u-80c416cc3ca5" name="Dialog.Options.ExternalTool.WorkingDirLabel" lx:written="5c79eb6b2b5d" its:person="SharpDevelop translators">
+    <unit id="u-80c416cc3ca5" name="Dialog.Options.ExternalTool.WorkingDirLabel" lx:written="8000eeba1f9d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Working dir</source>
-        <target>Spustit v</target>
+        <target>&amp;Spustit v</target>
       </segment>
     </unit>
     <unit id="u-df2e4971aecf" name="Dialog.Options.ExternalToolsText" lx:written="f3011c75bf14" its:person="SharpDevelop translators">
@@ -821,10 +825,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Zobrazovat plovoucí nápovědu, je-li kurzor myši nad <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>em</target>
       </segment>
     </unit>
-    <unit id="u-35a4f4ff3bbc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" lx:written="2dcd46fb747c" its:person="SharpDevelop translators">
+    <unit id="u-35a4f4ff3bbc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" lx:written="b81287d3902d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Insert blank <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
-        <target>Vložit prázdné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>y mezi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y</target>
+        <target>&amp;Vložit prázdné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>y mezi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-7df35297c37e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" lx:written="22ffd4ccda04" its:person="SharpDevelop translators">
@@ -839,28 +843,28 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i vytváření <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentář</mrk>ů</target>
       </segment>
     </unit>
-    <unit id="u-d0f9d01f3a7e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" lx:written="eee15a7191b3" its:person="SharpDevelop translators">
+    <unit id="u-d0f9d01f3a7e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" lx:written="eef8ef5d0d72" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Else on same <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> as closing bracket</source>
-        <target>Else na stejné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádc</mrk>e jako párová závorka</target>
+        <target>&amp;Else na stejné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádc</mrk>e jako párová závorka</target>
       </segment>
     </unit>
-    <unit id="u-222b9c177043" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" lx:written="830c23f02996" its:person="SharpDevelop translators">
+    <unit id="u-222b9c177043" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" lx:written="fcdfca3e33c6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Generate &amp;additional <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comments</mrk></source>
-        <target>Vytvářet dodatečné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentář</mrk>e</target>
+        <target>Vytvářet &amp;dodatečné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentář</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-56415beba449" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" lx:written="4d8e134c5d2c" its:person="SharpDevelop translators">
+    <unit id="u-56415beba449" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" lx:written="db3de5361efa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Generate &amp;documentation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comments</mrk></source>
-        <target>Vytvářet dokumentační <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentář</mrk>e</target>
+        <target>Vytvářet do&amp;kumentační <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">komentář</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-f1e6f8037b5d" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" lx:written="693f3f3f8d64" its:person="SharpDevelop translators">
+    <unit id="u-f1e6f8037b5d" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" lx:written="b40504eb9955" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Start code block on the same <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk></source>
-        <target>Zahájení bloku kódu na stejné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádc</mrk>e</target>
+        <target>&amp;Zahájení bloku kódu na stejné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádc</mrk>e</target>
       </segment>
     </unit>
     <unit id="u-05278763607a" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title" lx:written="86d1a08114a0" its:person="SharpDevelop translators">
@@ -869,10 +873,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Vytváření kódu</target>
       </segment>
     </unit>
-    <unit id="u-ef4131d25ffc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.UseFullTypeNamesCheckBox" lx:written="d48e64557806" its:person="SharpDevelop translators">
+    <unit id="u-ef4131d25ffc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.UseFullTypeNamesCheckBox" lx:written="13385c8da698" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Use full type names</source>
-        <target>Použít celé názvy typů</target>
+        <target>&amp;Použít celé názvy typů</target>
       </segment>
     </unit>
     <unit id="u-f9d69cb60380" name="Dialog.Options.IDEOptions.CodingOptionsText" lx:written="e695d9dfe950" its:person="SharpDevelop translators">
@@ -899,16 +903,16 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Upravte standardní hlavičky souborů</target>
       </segment>
     </unit>
-    <unit id="u-92ffcbbaade9" name="Dialog.Options.IDEOptions.General" lx:written="b61560c3812c" its:person="SharpDevelop translators">
+    <unit id="u-92ffcbbaade9" name="Dialog.Options.IDEOptions.General" lx:written="581b24d75384" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Základní</target>
+        <target>Obecné</target>
       </segment>
     </unit>
-    <unit id="u-960ef615029e" name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" lx:written="f815ffeb6f5f" its:person="SharpDevelop translators">
+    <unit id="u-960ef615029e" name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" lx:written="80b4819dd4f6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Auto-load changes if saved</source>
-        <target>Načítat vnější změny uložených souborů</target>
+        <target>&amp;Načítat vnější změny uložených souborů</target>
       </segment>
     </unit>
     <unit id="u-984e4228c7a6" name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" lx:written="cc0e158c67d9" its:person="SharpDevelop translators">
@@ -923,10 +927,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Výchozí &amp;kódování <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u:</target>
       </segment>
     </unit>
-    <unit id="u-4b3bc00f776b" name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" lx:written="11a67b4797cb" its:person="SharpDevelop translators">
+    <unit id="u-4b3bc00f776b" name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" lx:written="db899f47bcfe" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Detect external changes to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target>Zjišťovat vnější změny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů</target>
+        <target>&amp;Zjišťovat vnější změny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-9591a4d91c73" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" lx:written="a651bed12059" its:person="SharpDevelop translators">
@@ -935,10 +939,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Otevřít</target>
       </segment>
     </unit>
-    <unit id="u-47b84723a1c1" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" lx:written="a095d046f42b" its:person="SharpDevelop translators">
+    <unit id="u-47b84723a1c1" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" lx:written="787c0324c626" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>-specific <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> with the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk></source>
-        <target>Použije <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk> uživatele s <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>em</target>
+        <target>Pou&amp;žije <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk> uživatele s <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>em</target>
       </segment>
     </unit>
     <unit id="u-1dfd51a10e8f" name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" lx:written="0f6e9234996e" its:person="SharpDevelop translators">
@@ -1019,10 +1023,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Změnit výchozí umístění <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
-    <unit id="u-2483cb1e5a05" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" lx:written="0fec1c16d729" its:person="SharpDevelop translators">
+    <unit id="u-2483cb1e5a05" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" lx:written="e01356eccc8f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk></source>
-        <target>Možnosti</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Nastavení</mrk></target>
       </segment>
     </unit>
     <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="7e0e25d74d17" its:person="SharpDevelop translators">
@@ -1085,10 +1089,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Jazyk</mrk> UI</target>
       </segment>
     </unit>
-    <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="1dc845698eb1" its:person="SharpDevelop translators">
+    <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="2e95540bdbb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> scout</source>
-        <target>Zobrazit přípony <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů ve Stopaři <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů</target>
+        <target>Zobrazit &amp;přípony <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů ve Stopaři <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-094ab670098a" name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox" lx:written="37152abd738a" its:tool="Claude Opus 5.5">
@@ -1307,10 +1311,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Zatím nebyla zobrazena žádná klasifikace rozšíření. Otevřete <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>, který rozšíření klasifikuje, a zobrazí se zde.</target>
       </segment>
     </unit>
-    <unit id="u-f1955c1bdd4c" name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" lx:written="4c8ac9eb0b59" its:person="SharpDevelop translators">
+    <unit id="u-f1955c1bdd4c" name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" lx:written="26f86001be5f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enable &amp;code completion</source>
-        <target>Umožnit doplňování kódu</target>
+        <target>Umožnit &amp;doplňování kódu</target>
       </segment>
     </unit>
     <unit id="u-5196f775e482" name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" lx:written="ee2a95b1d365" its:person="SharpDevelop translators">
@@ -1367,10 +1371,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Aplikace pro Windows</target>
       </segment>
     </unit>
-    <unit id="u-425a715795b1" name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" lx:written="3818b5f8f71d" its:person="SharpDevelop translators">
+    <unit id="u-425a715795b1" name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" lx:written="6b476f672c1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> in which the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> will be created.</source>
-        <target>Zvolte složku pro vytvoření assembly.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk>, ve kterém bude <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk> vytvořeno.</target>
       </segment>
     </unit>
     <unit id="u-d495d8b8f6ed" name="Dialog.Options.TreeViewOptions.DialogName" lx:written="0fec1c16d729" its:person="SharpDevelop translators">
@@ -1379,10 +1383,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i</target>
       </segment>
     </unit>
-    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="fcae129f2e4a" its:tool="Claude Opus 5.6">
+    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="581b24d75384" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Možnosti OpenDevelopu</target>
+        <target>Obecné</target>
       </segment>
     </unit>
     <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="d1150fc3b76b" its:person="SharpDevelop translators">
@@ -1397,10 +1401,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>I&amp;kona aplikace:</target>
       </segment>
     </unit>
-    <unit id="u-2f8732e4f044" name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" lx:written="44d860258a3f" its:person="SharpDevelop translators">
+    <unit id="u-2f8732e4f044" name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" lx:written="e5f1f5ad1254" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Assembly</mrk> &amp;name:</source>
-        <target>Jméno assembly:</target>
+        <target>&amp;Název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-ee2687924dd6" name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" lx:written="316ab87baaee" its:person="SharpDevelop translators">
@@ -1451,10 +1455,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u:</target>
       </segment>
     </unit>
-    <unit id="u-eee0309bf77e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" lx:written="27d9cc27247b" its:person="SharpDevelop translators">
+    <unit id="u-eee0309bf77e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" lx:written="fb44379b6d9e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>:</source>
-        <target>Adresář <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u:</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Složka</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u:</target>
       </segment>
     </unit>
     <unit id="u-3fe07b62207e" name="Dialog.ProjectOptions.ApplicationSettings.ProjectInformation" lx:written="0c2a72f328c0" its:person="SharpDevelop translators">
@@ -1475,16 +1479,16 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>&amp;Spouštěný <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">objekt</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-92314c87ec93" name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" lx:written="7332e1d3b2d3" its:person="SharpDevelop translators">
+    <unit id="u-92314c87ec93" name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" lx:written="5c2888653071" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Win32 R&amp;esource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> resource typu Win32:</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> prostředků &amp;Win32:</target>
       </segment>
     </unit>
-    <unit id="u-de403ddc5aa7" name="Dialog.ProjectOptions.Build.Advanced" lx:written="b20f1e0b0551" its:person="SharpDevelop translators">
+    <unit id="u-de403ddc5aa7" name="Dialog.ProjectOptions.Build.Advanced" lx:written="354dcdf71666" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>
-        <target>Pokročilé</target>
+        <target>Upřesnit</target>
       </segment>
     </unit>
     <unit id="u-938e64a1d90b" name="Dialog.ProjectOptions.Build.Auto" lx:written="ce62739b48a8" its:person="SharpDevelop translators">
@@ -1523,10 +1527,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Zarovnání (alignment) <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">sou&amp;bor</mrk>u:</target>
       </segment>
     </unit>
-    <unit id="u-e627ecdbfa46" name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" lx:written="1212b1d554b7" its:person="SharpDevelop translators">
+    <unit id="u-e627ecdbfa46" name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" lx:written="6e8b35c886ed" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Generate serialization <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>:</source>
-        <target>&amp;Generovat serialization assembly:</target>
+        <target>&amp;Generovat serializační <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-c1463ef065c2" name="Dialog.ProjectOptions.Build.IntermediateOutputPath" lx:written="52d91f6ea19f" its:person="SharpDevelop translators">
@@ -1535,10 +1539,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Cesta</mrk> dočasných souborů:</target>
       </segment>
     </unit>
-    <unit id="u-44a7ddf5f86d" name="Dialog.ProjectOptions.Build.Off" lx:written="38cebf4836a9" its:person="SharpDevelop translators">
+    <unit id="u-44a7ddf5f86d" name="Dialog.ProjectOptions.Build.Off" lx:written="dafac89bbdc4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Off</source>
-        <target>Ne</target>
+        <target>Vypnuto</target>
       </segment>
     </unit>
     <unit id="u-d70c7277f659" name="Dialog.ProjectOptions.Build.On" lx:written="1c5b7004153d" its:person="SharpDevelop translators">
@@ -1553,10 +1557,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Výstup</target>
       </segment>
     </unit>
-    <unit id="u-6c2ac180e35e" name="Dialog.ProjectOptions.Build.OutputPath" lx:written="b0a3d8bf1571" its:person="SharpDevelop translators">
+    <unit id="u-6c2ac180e35e" name="Dialog.ProjectOptions.Build.OutputPath" lx:written="093c62ca2c7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk>:</source>
-        <target>Výstupní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">cesta</mrk>:</target>
+        <target>&amp;Výstupní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">cesta</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-9f18b4c25ead" name="Dialog.ProjectOptions.Build.RegisterForCOM" lx:written="78b60b27734a" its:person="SharpDevelop translators">
@@ -1565,10 +1569,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>&amp;Registrovat pro COM Interop</target>
       </segment>
     </unit>
-    <unit id="u-dea3bf6a6ec5" name="Dialog.ProjectOptions.Build.SuppressWarnings" lx:written="025222243d7a" its:person="SharpDevelop translators">
+    <unit id="u-dea3bf6a6ec5" name="Dialog.ProjectOptions.Build.SuppressWarnings" lx:written="dc5fa20c8a82" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Suppress <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>:</source>
-        <target>Potlačit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk>:</target>
+        <target>Po&amp;tlačit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-7b3eb5ec5e85" name="Dialog.ProjectOptions.Build.TargetCPU" lx:written="dbb0dce16c88" its:person="SharpDevelop translators">
@@ -1637,10 +1641,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Konkr&amp;étní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-978cec63b4ec" name="Dialog.ProjectOptions.Build.WarningLevel" lx:written="fdc656caf8f1" its:person="SharpDevelop translators">
+    <unit id="u-978cec63b4ec" name="Dialog.ProjectOptions.Build.WarningLevel" lx:written="4c808e60f4d8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Warning</mrk> Level:</source>
-        <target>Citlivost vypisovaných <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk>:</target>
+        <target>Citliv&amp;ost vypisovaných <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-4e5f7b2dbd67" name="Dialog.ProjectOptions.Build.XmlDocumentationFile" lx:written="3c742cdaaada" its:person="SharpDevelop translators">
@@ -1649,10 +1653,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Soubor &amp;XML dokumentace:</target>
       </segment>
     </unit>
-    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="fc1aa7dfcb3c" its:person="SharpDevelop translators">
+    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="d52624a27fce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
-        <target>Úlohy při sestavování</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Událost</mrk>i sestavení</target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="250020ed9ab5" its:tool="Claude Opus 5.5">
@@ -1733,22 +1737,22 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Hodnot</mrk>y jsou ve zdrojovém kódu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u (GenerateAssemblyInfo není true). Tato <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">stránka</mrk> nic nemění.</target>
       </segment>
     </unit>
-    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="20b0c99407c5" its:person="SharpDevelop translators">
+    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="fcf07044558d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>Příkazová řádka úlohy prováděné p&amp;o sestavení:</target>
+        <target>Příkazový řádek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">událost</mrk>i p&amp;o sestavení:</target>
       </segment>
     </unit>
-    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="329f023416b6" its:person="SharpDevelop translators">
+    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="42e7dcd9a429" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;re-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>Příkazová řádka úlohy prováděné p&amp;řed sestavením:</target>
+        <target>Příkazový řádek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">událost</mrk>i p&amp;řed sestavením:</target>
       </segment>
     </unit>
-    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="d513be565c9c" its:person="SharpDevelop translators">
+    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="ef7ab83610ae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
-        <target>P&amp;rovést úlohu prováděnou po sestavení:</target>
+        <target>P&amp;rovést <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">událost</mrk> po sestavení:</target>
       </segment>
     </unit>
     <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="2ff3e5ea02cf" its:person="SharpDevelop translators">
@@ -1775,10 +1779,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbol</mrk>y po&amp;dmíněného překladu:</target>
       </segment>
     </unit>
-    <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="4bfb7d92ec42" its:person="SharpDevelop translators">
+    <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="581b24d75384" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Všeobecné možnosti</target>
+        <target>Obecné</target>
       </segment>
     </unit>
     <unit id="u-d8dbb8547895" name="Dialog.ProjectOptions.BuildOptions.NoCorlib" lx:written="b82c9a5af52f" its:person="SharpDevelop translators">
@@ -1835,10 +1839,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Změna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">konfigurace</mrk> způsobí uložení aktuálních <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">hodnot</mrk>. Přejete si pokračovat?</target>
       </segment>
     </unit>
-    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="e4186d2e7d80" its:person="SharpDevelop translators">
+    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="40eecb044472" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Co&amp;mmand line</mrk> arguments:</source>
-        <target>Para&amp;metry příkazové řádky:</target>
+        <target>Argu&amp;menty příkazového řádku:</target>
       </segment>
     </unit>
     <unit id="u-fad481433cba" name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" lx:written="127e6a1f7261" its:tool="Claude Opus 5.6">
@@ -1871,10 +1875,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i spouštění</target>
       </segment>
     </unit>
-    <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="78d7c27a5294" its:person="SharpDevelop translators">
+    <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="bf57d124f64e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start e&amp;xternal program:</source>
-        <target>Spustit program:</target>
+        <target>Spustit e&amp;xterní program:</target>
       </segment>
     </unit>
     <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="34329f69b64d" its:person="SharpDevelop translators">
@@ -1961,10 +1965,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Při úspěšném sestavení</target>
       </segment>
     </unit>
-    <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="2d112ebb471f" its:person="SharpDevelop translators">
+    <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="25a293ea2d4e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
-        <target>Vyberte adresář</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku</target>
       </segment>
     </unit>
     <unit id="u-acdd3f3e1b75" name="Dialog.ProjectOptions.Signing.ChangePassword" lx:written="2c0e65165897" its:person="SharpDevelop translators">
@@ -2021,10 +2025,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě při vytváření <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u s klíčem.</target>
       </segment>
     </unit>
-    <unit id="u-9cbc8d57f4ff" name="Dialog.ProjectOptions.Signing.SignAssembly" lx:written="d52f5e8920f5" its:person="SharpDevelop translators">
+    <unit id="u-9cbc8d57f4ff" name="Dialog.ProjectOptions.Signing.SignAssembly" lx:written="027aa5e14e2b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sign the &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
-        <target>Podepsat &amp;assembly</target>
+        <target>Podepsat &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk></target>
       </segment>
     </unit>
     <unit id="u-9afdcc84e7f4" name="Dialog.ProjectOptions.Signing.SNnotFound" lx:written="c95001f43b40" its:person="SharpDevelop translators">
@@ -2081,10 +2085,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Jméno nového <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
       </segment>
     </unit>
-    <unit id="u-09fee835a6e1" name="Dialog.Refactoring.ExtractInterface.SelectPublicMembers" lx:written="574ab66a69ce" its:person="SharpDevelop translators">
+    <unit id="u-09fee835a6e1" name="Dialog.Refactoring.ExtractInterface.SelectPublicMembers" lx:written="57628c8f9f3e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select Public <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">Members</mrk></source>
-        <target>Vyberte veřejné vlastnosti a metody</target>
+        <target>Vyberte veřejné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-ffdb787e49ed" name="Dialog.WindowLayouts.DeleteQuestion" lx:written="530fc0470459" its:tool="Claude Opus 5.5">
@@ -2189,10 +2193,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>&lt; Zpět</target>
       </segment>
     </unit>
-    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="b6f63fb414e1" its:person="SharpDevelop translators">
+    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="5892e0898861" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Browse...</source>
-        <target>Pro&amp;hlížet...</target>
+        <target>Proc&amp;házet...</target>
       </segment>
     </unit>
     <unit id="u-8fef3a0bb496" name="Global.BrowseText" lx:written="e1121d0b3637" its:person="SharpDevelop translators">
@@ -2201,10 +2205,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Procházet</target>
       </segment>
     </unit>
-    <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="0010c521cd4e" its:person="SharpDevelop translators">
+    <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="6c77d8a4b0ad" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cancel</source>
-        <target>Storno</target>
+        <target>Zrušit</target>
       </segment>
     </unit>
     <unit id="u-9a55e47f6564" name="Global.ChangeButtonText" lx:written="6ebd2eafd275" its:person="SharpDevelop translators">
@@ -2267,10 +2271,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Dokončeno</target>
       </segment>
     </unit>
-    <unit id="u-04a35e001cf6" name="Global.Folder" lx:written="6990fe1c291c" its:person="SharpDevelop translators">
+    <unit id="u-04a35e001cf6" name="Global.Folder" lx:written="697c0dc4a781" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target>Adresář</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Složka</mrk></target>
       </segment>
     </unit>
     <unit id="u-bd720afce45c" name="Global.HelpButtonText" lx:written="e0dcad2f73ef" its:person="SharpDevelop translators">
@@ -2309,10 +2313,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Neaplikovatelné</target>
       </segment>
     </unit>
-    <unit id="u-560b9cd7d402" name="Global.Name" lx:written="86069372236f" its:person="SharpDevelop translators">
+    <unit id="u-560b9cd7d402" name="Global.Name" lx:written="11002cd1dcb7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Name</source>
-        <target>Jméno</target>
+        <target>Název</target>
       </segment>
     </unit>
     <unit id="u-e8dd6f740f61" name="Global.No" lx:written="38cebf4836a9" its:person="SharpDevelop translators">
@@ -2345,10 +2349,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Otázka</target>
       </segment>
     </unit>
-    <unit id="u-6c4a2f7a3ee9" name="Global.Refresh" lx:written="62cb94e47174" its:person="SharpDevelop translators">
+    <unit id="u-6c4a2f7a3ee9" name="Global.Refresh" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-57224bd6eb27" name="Global.RemoveButtonText" lx:written="43faa39e5ddf" its:person="SharpDevelop translators">
@@ -2369,10 +2373,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Opakovat</target>
       </segment>
     </unit>
-    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="b7376861d946" its:person="SharpDevelop translators">
+    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="8535a8ff5bbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select &amp;All</source>
-        <target>Vybrat vše</target>
+        <target>Vybr&amp;at vše</target>
       </segment>
     </unit>
     <unit id="u-725524cc8f4e" name="Global.TextLine" lx:written="d81ffeea193f" its:person="SharpDevelop translators">
@@ -2399,10 +2403,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Ano</target>
       </segment>
     </unit>
-    <unit id="u-0860195e0c5c" name="Gui.ProjectBrowser.FileInUseError" lx:written="fe200f11e61d" its:person="SharpDevelop translators">
+    <unit id="u-0860195e0c5c" name="Gui.ProjectBrowser.FileInUseError" lx:written="fb1efa749edb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> or <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> name is already in use, choose a different one.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> nebo složka je již používána, zvolte jinou.</target>
+        <target>Název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u nebo <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk>e se již používá, zvolte jiný.</target>
       </segment>
     </unit>
     <unit id="u-5c9ce04c3a24" name="Gui.ProjectBrowser.Open" lx:written="a651bed12059" its:person="SharpDevelop translators">
@@ -2429,10 +2433,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Použít pro tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> výchozí aplikaci Windows.</target>
       </segment>
     </unit>
-    <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="7d2425931202" its:person="SharpDevelop translators">
+    <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="bedc0c9f5ba9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Resource editor</source>
-        <target>Resource editor</target>
+        <target>Editor prostředků</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="cbe323ea1f99" its:person="SharpDevelop translators">
@@ -2495,22 +2499,22 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Barvy pokrytí kódu</target>
       </segment>
     </unit>
-    <unit id="u-6ed9674acef0" name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" lx:written="3f19c041915a" its:person="SharpDevelop translators">
+    <unit id="u-6ed9674acef0" name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" lx:written="7bc77b163513" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Display <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk>:</source>
-        <target>&amp;Možnosti zobrazení:</target>
+        <target>&amp;Zobrazené <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky:</target>
       </segment>
     </unit>
-    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="7e84b8942b20" its:person="SharpDevelop translators">
+    <unit id="u-1ef3d42b300e" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" lx:written="ef8bd7621a7f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> bac&amp;kground:</source>
-        <target>Barva pozadí:</target>
+        <target>Barva &amp;pozadí <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky:</target>
       </segment>
     </unit>
-    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="590ae074ffb8" its:person="SharpDevelop translators">
+    <unit id="u-280c5d5ecf5f" name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" lx:written="0fa0bd2a4463" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> fo&amp;reground:</source>
-        <target>Barva textu:</target>
+        <target>Barva &amp;textu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky:</target>
       </segment>
     </unit>
     <unit id="u-17ae6f7080e1" name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" lx:written="4f85053e9647" its:person="SharpDevelop translators">
@@ -2669,10 +2673,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Přeložené <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y resource</target>
       </segment>
     </unit>
-    <unit id="u-72f3a59f644c" name="ICSharpCode.FiletypeRegisterer.CSharpSourceFileAssozisation" lx:written="48788e9a50ec" its:person="SharpDevelop translators">
+    <unit id="u-72f3a59f644c" name="ICSharpCode.FiletypeRegisterer.CSharpSourceFileAssozisation" lx:written="eb3f668fe1c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>C# Source <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>Zdrojový kód C#</target>
+        <target>Zdrojový <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> C#</target>
       </segment>
     </unit>
     <unit id="u-c0bd4d7c2ce2" name="ICSharpCode.FiletypeRegisterer.Project" lx:written="40ebf93af8d4" its:person="SharpDevelop translators">
@@ -2693,10 +2697,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk> OpenDevelopu</target>
       </segment>
     </unit>
-    <unit id="u-c81ff4a3416a" name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" lx:written="2233ddf92d93" its:person="SharpDevelop translators">
+    <unit id="u-c81ff4a3416a" name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" lx:written="39e77c24b8b5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">VB.NET</mrk> Source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>Zdrojový kód <mrk id="m1" translate="no">VB.NET</mrk></target>
+        <target>Zdrojový <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m1" translate="no">VB.NET</mrk></target>
       </segment>
     </unit>
     <unit id="u-522d2ac9bc19" name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" lx:written="744a0061ad9d" its:person="SharpDevelop translators">
@@ -2719,15 +2723,16 @@ Check the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> pe
 Ověřte existenci a oprávnění k <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u.</target>
       </segment>
     </unit>
-    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="29af4b03a389" its:person="SharpDevelop translators">
+    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="5ffedaaf2c59" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> under <mrk id="m3" translate="no">${Path}</mrk>.
 Choose another <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name or check if the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> exists and that
 you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> and <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. (maybe a write protection problem?)
 			</source>
-        <target>Nelze uložit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> z <mrk id="m3" translate="no">${Path}</mrk>.
-Zvolte jiný název <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u, případně ověřte existenci složky a nebo
-vaše oprávnění zápisu do složky či <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u. (může jít o problém ochrany proti zápisu?)</target>
+        <target>Nelze uložit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> do <mrk id="m3" translate="no">${Path}</mrk>.
+Zvolte jiný název <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u, případně ověřte, zda <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk> existuje a zda máte
+oprávnění k zápisu do této <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>y a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u. (Může jít o problém ochrany proti zápisu?)
+			</target>
       </segment>
     </unit>
     <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="d67a739192f0" its:person="SharpDevelop translators">
@@ -2880,28 +2885,28 @@ byl změněn mimo editor. Chcete ho načíst z disku?</target>
         <target>Nastavuje, zda bude <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> po sestavení zkopírován do výstupního <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-6c510af18b96" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" lx:written="3f0ea53abd26" its:person="SharpDevelop translators">
+    <unit id="u-6c510af18b96" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" lx:written="63b8a534f100" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk></source>
-        <target>Vlastní zpracování</target>
+        <target>Vlastní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">nástroj</mrk></target>
       </segment>
     </unit>
-    <unit id="u-cd16c71ceaa3" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool.Description" lx:written="516f7e413c3d" its:person="SharpDevelop translators">
+    <unit id="u-cd16c71ceaa3" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool.Description" lx:written="28d312b33858" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Specifies the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> that converts the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to the output.</source>
-        <target>Zde můžete vybrat program, který z tohoto <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u vytvoří požadovaný výstup</target>
+        <target>Určuje <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">nástroj</mrk>, který převede <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> na výstup.</target>
       </segment>
     </unit>
-    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="1af1e1aba017" its:person="SharpDevelop translators">
+    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="6ef83601c46b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target>Prostor jmen vlastního zpracování</target>
+        <target>Obor názvů vlastního <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">nástroj</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-257333e6909e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" lx:written="2ece05607a61" its:person="SharpDevelop translators">
+    <unit id="u-257333e6909e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" lx:written="d0562b898942" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Specifies the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> the custom <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> places it's output.</source>
-        <target>Určuje prostor jmen, kde se vytvoří výstup vlastního zpracování</target>
+        <target>Určuje obor názvů, do kterého vlastní <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">nástroj</mrk> umístí svůj výstup.</target>
       </segment>
     </unit>
     <unit id="u-ce74d0a7899f" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.FileName.Description" lx:written="504dedcec690" its:tool="Claude Opus 5.5">
@@ -2928,10 +2933,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</target>
         <target>Aliasy</target>
       </segment>
     </unit>
-    <unit id="u-c6a02607d61e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" lx:written="73c14eecb759" its:person="SharpDevelop translators">
+    <unit id="u-c6a02607d61e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" lx:written="8b41331e076c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A comma delimited list of aliases. Use aliases if you need to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> assemblies with conflicting <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> names, e.g. different <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> of the same <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>.</source>
-        <target>Čárkou oddělený seznam aliasů. Ty musíte použít, pokud chcete používat několik assembly s konfliktními názvy jmenných prostorů a tříd, tedy hlavně při použití více <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>í jedné assembly.</target>
+        <target>Seznam aliasů oddělených čárkou. Aliasy použijte, pokud potřebujete odkazovat na <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk> s konfliktními názvy tříd a oborů názvů, například na různé <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">verze</mrk> téhož sestavení.</target>
       </segment>
     </unit>
     <unit id="u-50d2614d015a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" lx:written="6073335f316b" its:person="SharpDevelop translators">
@@ -2964,10 +2969,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</target>
         <target>Místní kopie</target>
       </segment>
     </unit>
-    <unit id="u-3d5f40bf48c7" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" lx:written="e043fff2678c" its:person="SharpDevelop translators">
+    <unit id="u-3d5f40bf48c7" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" lx:written="07b8010b17d7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If true the referenced <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> is copied to the output <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk></source>
-        <target>Místní kopie referenční assembly se vždy kopíruje do výstupního adresáře</target>
+        <target>Pokud je hodnota true, odkazované <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk> se zkopíruje do výstupní <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-483fc82a8efc" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" lx:written="48b5c130db2c" its:person="SharpDevelop translators">
@@ -3012,10 +3017,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</target>
         <target>Specifická <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">verze</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a77dc14d9e0e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion.Description" lx:written="51753e59a3d6" its:person="SharpDevelop translators">
+    <unit id="u-a77dc14d9e0e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion.Description" lx:written="6ed7abb7b905" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Indicates if this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> is bound to a specific <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
-        <target>Značí, že tato reference se spjata se specifickou <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>í assembly</target>
+        <target>Určuje, zda je tato reference vázána na konkrétní <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk></target>
       </segment>
     </unit>
     <unit id="u-ba3a28fc3d7b" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.UrlBehaviour" lx:written="bb73fc576365" its:person="SharpDevelop translators">
@@ -3446,10 +3451,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Uložit změny v</target>
       </segment>
     </unit>
-    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="2692ba4d91dd" its:person="SharpDevelop translators">
+    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="63207eb878e7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ready</source>
-        <target>Připraven</target>
+        <target>Připraveno</target>
       </segment>
     </unit>
     <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="6c2ff1d57594" its:tool="Claude Opus 5.5">
@@ -3470,16 +3475,16 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Povolit/Zakázat vše</target>
       </segment>
     </unit>
-    <unit id="u-67c9621f5f02" name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" lx:written="7edff75a022d" its:person="SharpDevelop translators">
+    <unit id="u-67c9621f5f02" name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" lx:written="120cc1fca289" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto next bookmark</source>
-        <target>Jdi na následující záložku</target>
+        <target>Přejde na další záložku</target>
       </segment>
     </unit>
-    <unit id="u-3af6ae0c272e" name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" lx:written="449df1e823a4" its:person="SharpDevelop translators">
+    <unit id="u-3af6ae0c272e" name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" lx:written="2b7372771f12" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto previous bookmark</source>
-        <target>Jdi na předchozí záložku</target>
+        <target>Vrátí se na předchozí záložku</target>
       </segment>
     </unit>
     <unit id="u-90ae25e9044f" name="MainWindow.Windows.BookmarkPad.LineText" lx:written="1e9f8ee2ea22" its:tool="Claude Opus 5.5">
@@ -3542,10 +3547,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Historie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">výjim</mrk>ek</target>
       </segment>
     </unit>
-    <unit id="u-386dc9af9883" name="MainWindow.Windows.Debug.Local" lx:written="460cd3263245" its:person="SharpDevelop translators">
+    <unit id="u-386dc9af9883" name="MainWindow.Windows.Debug.Local" lx:written="7d64463c7a70" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Local</source>
-        <target>Lokální</target>
+        <target>Místní</target>
       </segment>
     </unit>
     <unit id="u-870cb9161a35" name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" lx:written="1b024183cb33" its:tool="Claude Opus 5.5">
@@ -3584,10 +3589,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Chcete ukončit ladění?</target>
       </segment>
     </unit>
-    <unit id="u-241ee968c62d" name="MainWindow.Windows.DefinitionViewLabel" lx:written="1051d5144c0e" its:person="SharpDevelop translators">
+    <unit id="u-241ee968c62d" name="MainWindow.Windows.DefinitionViewLabel" lx:written="3bda52c3dbd4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Definition View</source>
-        <target>Zobrazení Definic</target>
+        <target>Zobrazení definice</target>
       </segment>
     </unit>
     <unit id="u-4893e278314b" name="MainWindow.Windows.ErrorList" lx:written="4ab066d576cb" its:person="SharpDevelop translators">
@@ -3770,10 +3775,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Výsledky hledání</target>
       </segment>
     </unit>
-    <unit id="u-3d85d4a6fbd3" name="MainWindow.Windows.TaskList" lx:written="3831030cb965" its:person="SharpDevelop translators">
+    <unit id="u-3d85d4a6fbd3" name="MainWindow.Windows.TaskList" lx:written="80f54c882985" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Task List</source>
-        <target>Seznam úloh</target>
+        <target>Seznam úkolů</target>
       </segment>
     </unit>
     <unit id="u-5820fd483e3c" name="MessageService.ErrorOccurred" lx:written="2784cb0d4ecb" its:tool="Claude Opus 5.6">
@@ -3794,10 +3799,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Z&amp;avřít</target>
       </segment>
     </unit>
-    <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="d1db35ff5b95" its:person="SharpDevelop translators">
+    <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="5190209dab4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Close all &amp;but this</source>
-        <target>Zavřít všechny kromě tohoto</target>
+        <target>Zavřít všechny &amp;kromě tohoto</target>
       </segment>
     </unit>
     <unit id="u-3d3bd575457b" name="OpenFileTabEventHandler.ContextMenu.Save" lx:written="b44126fc8299" its:person="SharpDevelop translators">
@@ -3812,16 +3817,16 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Uložit &amp;jako...</target>
       </segment>
     </unit>
-    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="32c09bc1b87a" its:person="SharpDevelop translators">
+    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="b1c082427650" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Copy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>/name</source>
-        <target>Kopírovat složku/<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk></target>
+        <target>Kopírovat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>u/název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
       </segment>
     </unit>
-    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="5c313e4e1239" its:person="SharpDevelop translators">
+    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="b7c2149700ed" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
-        <target>Otevřít adresář v průzkumníku</target>
+        <target>Otevřít obsahující <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku v Průzkumníku</target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="f660bed1fc54" its:tool="Claude Opus 5.5">
@@ -4118,10 +4123,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Spustitelné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y (*.exe;*.com;*.pif;*.bat;*.cmd)</target>
       </segment>
     </unit>
-    <unit id="u-093427eab00d" name="SharpDevelop.FileFilter.Icons" lx:written="74e2430f55c1" its:person="SharpDevelop translators">
+    <unit id="u-093427eab00d" name="SharpDevelop.FileFilter.Icons" lx:written="81436d36105d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Icon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk> (*<mrk id="m2" translate="no">.ico</mrk>)</source>
-        <target>Ikony (*<mrk id="m2" translate="no">.ico</mrk>)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk>y ikon (*<mrk id="m2" translate="no">.ico</mrk>)</target>
       </segment>
     </unit>
     <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="6553c65bb4ac" its:person="SharpDevelop translators">
@@ -4342,10 +4347,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Základní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk></target>
       </segment>
     </unit>
-    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="dfdf31dfffb2" its:person="SharpDevelop translators">
+    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="9a0ed86f53c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name :</source>
-        <target>Jméno <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
+        <target>Název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u:</target>
       </segment>
     </unit>
     <unit id="u-0820f7455131" name="SharpReport.Wizard.BaseSettings.ReportModel" lx:written="641627d67821" its:person="SharpDevelop translators">
@@ -4366,16 +4371,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Ukládání dat</target>
       </segment>
     </unit>
-    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="3f0653054935" its:person="SharpDevelop translators">
+    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="da2c487b033d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Name :</source>
-        <target>Jméno sestavy</target>
+        <target>Název sestavy:</target>
       </segment>
     </unit>
-    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="8a6c0e06b673" its:person="SharpDevelop translators">
+    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="cfaa59458c61" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Type :</source>
-        <target>Typ sestavy</target>
+        <target>Typ sestavy:</target>
       </segment>
     </unit>
     <unit id="u-e611e121c677" name="SharpReport.Wizard.PushModel" lx:written="3dd1db340174" its:person="SharpDevelop translators">
@@ -4744,10 +4749,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Webová <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk> ASMX.</target>
       </segment>
     </unit>
-    <unit id="u-11f47408dcdc" name="Templates.File.WebService.Name" lx:written="e7c7aae86fa0" its:person="SharpDevelop translators">
+    <unit id="u-11f47408dcdc" name="Templates.File.WebService.Name" lx:written="6bc98792b31b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">ASP.NET</mrk> Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
-        <target><mrk id="m1" translate="no">ASP.NET</mrk> webová <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk></target>
+        <target>Webová <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk> <mrk id="m1" translate="no">ASP.NET</mrk></target>
       </segment>
     </unit>
     <unit id="u-8d9f68d9c1ea" name="Templates.File.WindowsForm.Description" lx:written="6a97f46a2da6" its:person="SharpDevelop translators">
@@ -4870,16 +4875,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">Knihovna</mrk> tříd</target>
       </segment>
     </unit>
-    <unit id="u-3351dc88d60c" name="Templates.Project.ConsoleProject.Description" lx:written="489d26a87c18" its:person="SharpDevelop translators">
+    <unit id="u-3351dc88d60c" name="Templates.Project.ConsoleProject.Description" lx:written="255c19963bdf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> that creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> application.</source>
-        <target>Aplikace pro příkazový řádek. (Console application)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>, který vytváří aplikaci pro příkazový řádek.</target>
       </segment>
     </unit>
-    <unit id="u-6102ea4a489f" name="Templates.Project.ConsoleProject.Name" lx:written="984d219828bd" its:person="SharpDevelop translators">
+    <unit id="u-6102ea4a489f" name="Templates.Project.ConsoleProject.Name" lx:written="4fa9241221c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> Application</source>
-        <target>Aplikace pro příkazový řádek</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace</target>
       </segment>
     </unit>
     <unit id="u-ab38640ccc57" name="Templates.Project.ConsoleProject.Unmanaged.Description" lx:written="29877570e66d" its:tool="Claude Opus 5.5">
@@ -4918,16 +4923,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Portable Class Library</target>
       </segment>
     </unit>
-    <unit id="u-7416b4ae9012" name="Templates.Project.SharedAddin.Description" lx:written="a7723e682e4c" its:person="SharpDevelop translators">
+    <unit id="u-7416b4ae9012" name="Templates.Project.SharedAddin.Description" lx:written="2c774345f7b5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a shared <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> for COM applications.</source>
-        <target>Vytvoří sdílený AddIn pro COM aplikace.</target>
+        <target>Vytvoří sdílený <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">doplněk</mrk> pro aplikace COM.</target>
       </segment>
     </unit>
-    <unit id="u-dacb73327b53" name="Templates.Project.SharedAddin.Name" lx:written="58e9ffe5a86d" its:person="SharpDevelop translators">
+    <unit id="u-dacb73327b53" name="Templates.Project.SharedAddin.Name" lx:written="dfd92fbafbfe" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Shared <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">Add-in</mrk></source>
-        <target>Sdílený AddIn</target>
+        <target>Sdílený <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">doplněk</mrk></target>
       </segment>
     </unit>
     <unit id="u-3b6bdce386f6" name="Templates.Project.SysTrayIcon.Description" lx:written="dcdd390d46bf" its:person="SharpDevelop translators">
@@ -4960,10 +4965,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>ASP.NET webová aplikace</target>
       </segment>
     </unit>
-    <unit id="u-519968a8ea9b" name="Templates.Project.WebPage.Name" lx:written="7c2041cc23dd" its:person="SharpDevelop translators">
+    <unit id="u-519968a8ea9b" name="Templates.Project.WebPage.Name" lx:written="7e950650d6f7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ASP.net webpage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target>ASP.NET webová stránka</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> webové stránky ASP.NET</target>
       </segment>
     </unit>
     <unit id="u-303e38ca0a0c" name="Templates.Project.WebService.Description" lx:written="266b17be84e9" its:person="SharpDevelop translators">
@@ -4972,16 +4977,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> <mrk id="m2" translate="no">ASP.NET</mrk> Webová <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-de49be345a58" name="Templates.Project.WebService.Name" lx:written="c563b73f0736" its:person="SharpDevelop translators">
+    <unit id="u-de49be345a58" name="Templates.Project.WebService.Name" lx:written="6bc98792b31b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">ASP.NET</mrk> Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">Service</mrk></source>
-        <target><mrk id="m1" translate="no">ASP.NET</mrk> Webová <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk></target>
+        <target>Webová <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk> <mrk id="m1" translate="no">ASP.NET</mrk></target>
       </segment>
     </unit>
-    <unit id="u-d9c84cfe0ca4" name="Templates.Project.WindowsApplication.Description" lx:written="839707118694" its:person="SharpDevelop translators">
+    <unit id="u-d9c84cfe0ca4" name="Templates.Project.WindowsApplication.Description" lx:written="fc821989038e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> that creates an application with a Windows interface.</source>
-        <target>Standardní aplikace pro Windows.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>, který vytváří aplikaci s rozhraním Windows.</target>
       </segment>
     </unit>
     <unit id="u-58bdc2742ee4" name="Templates.Project.WindowsApplication.Name" lx:written="fe0fc328672b" its:person="SharpDevelop translators">
@@ -5140,10 +5145,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;Znovu sestavit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk></target>
       </segment>
     </unit>
-    <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="b3d3c9ce9c22" its:person="SharpDevelop translators">
+    <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="bfa08affddc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk></source>
-        <target>Zvolit &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">konfigura</mrk>ci</target>
+        <target>Zvolit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">konfigura</mrk>ci</target>
       </segment>
     </unit>
     <unit id="u-5510ff3b46fe" name="XML.MainMenu.BuildMenu.SetPlatform" lx:written="715e9ad41aa2" its:person="SharpDevelop translators">
@@ -5206,10 +5211,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Spustit poslední sestavení</target>
       </segment>
     </unit>
-    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="218a5a8042b6" its:person="SharpDevelop translators">
+    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="558f4f8ac325" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run &amp;without <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>Spustit bez ladění</target>
+        <target>Spustit bez &amp;ladění</target>
       </segment>
     </unit>
     <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="616f96f536c8" its:person="SharpDevelop translators">
@@ -5272,16 +5277,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Provést zbytek metody</target>
       </segment>
     </unit>
-    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="0875b8148be4" its:person="SharpDevelop translators">
+    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="34a59484b012" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Step over</source>
-        <target>Krok bez vnořování</target>
+        <target>Krok &amp;bez vnořování</target>
       </segment>
     </unit>
-    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="8187875db1cd" its:person="SharpDevelop translators">
+    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="0875b8148be4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step over</source>
-        <target>Krok (bez vnořování)</target>
+        <target>Krok bez vnořování</target>
       </segment>
     </unit>
     <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="fa59ae510a36" its:person="SharpDevelop translators">
@@ -5422,16 +5427,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk></target>
       </segment>
     </unit>
-    <unit id="u-560798bf932c" name="XML.MainMenu.FileMenu.ClearRecentFiles" lx:written="9031ad4999c1" its:person="SharpDevelop translators">
+    <unit id="u-560798bf932c" name="XML.MainMenu.FileMenu.ClearRecentFiles" lx:written="fdc31e502a1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clear recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> list</source>
-        <target>Vyprázdnit seznam</target>
+        <target>Vyprázdnit seznam nedávných <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů</target>
       </segment>
     </unit>
-    <unit id="u-77c76146f013" name="XML.MainMenu.FileMenu.ClearRecentProjects" lx:written="9031ad4999c1" its:person="SharpDevelop translators">
+    <unit id="u-77c76146f013" name="XML.MainMenu.FileMenu.ClearRecentProjects" lx:written="480f85966657" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clear recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> list</source>
-        <target>Vyprázdnit seznam</target>
+        <target>Vyprázdnit seznam nedávných <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-0848bc5c28a4" name="XML.MainMenu.FileMenu.Close" lx:written="04957aee42b1" its:person="SharpDevelop translators">
@@ -5542,16 +5547,16 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Nedávné &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="bf6c46b85adf" its:person="SharpDevelop translators">
+    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="cafc77c92644" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target>&amp;Nedávná řešení</target>
+        <target>&amp;Nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="fbe22026905a" its:person="SharpDevelop translators">
+    <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="6623313e41e5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;eload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Znovuotevření <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
+        <target>Zno&amp;vuotevření <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
       </segment>
     </unit>
     <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="b44126fc8299" its:person="SharpDevelop translators">
@@ -5772,13 +5777,14 @@ Chcete přestat s laděním?</target>
         <target>Zadejte parametry <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">nástroj</mrk>e:</target>
       </segment>
     </unit>
-    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="ba96dc3771d0" its:person="SharpDevelop translators">
+    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="8265adfaed67" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>External program execution failed.
 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while starting:
 </source>
         <target>Externí program selhal.
-Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě při spuštění:</target>
+Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě při spuštění:
+</target>
       </segment>
     </unit>
     <unit id="u-ba23cd9276c7" name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" lx:written="64d952eb3a25" its:person="SharpDevelop translators">
@@ -5901,10 +5907,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Datum:</target>
       </segment>
     </unit>
-    <unit id="u-757095fe4813" name="XML.StandardHeader.HowToChangeTemplateInformation" lx:written="bdd6bca02a28" its:person="SharpDevelop translators">
+    <unit id="u-757095fe4813" name="XML.StandardHeader.HowToChangeTemplateInformation" lx:written="c7cfe3e2bc14" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>To change this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> use <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> | <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> | Coding | Edit Standard Headers.</source>
-        <target>Tento template můžete změnit pomocí <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Nástroj</mrk>e | <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i | Psaní kódu | Upravit standardní hlavičky souborů.</target>
+        <target>Tuto <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">šablon</mrk>u můžete změnit pomocí <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Nástroj</mrk>e | <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i | Psaní kódu | Upravit standardní hlavičky souborů.</target>
       </segment>
     </unit>
     <unit id="u-64be3017ca86" name="XML.StandardHeader.Time" lx:written="62ae51d6a6d8" its:person="SharpDevelop translators">
@@ -6759,10 +6765,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Nahradit</target>
       </segment>
     </unit>
-    <unit id="u-d0424f6dab38" name="RegExpTk.ReplaceWith" lx:written="6ab7c08007e8" its:tool="Claude Opus 5.5">
+    <unit id="u-d0424f6dab38" name="RegExpTk.ReplaceWith" lx:written="e8ac04783038" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Replace with:</source>
-        <target>Nahradit čím:</target>
+        <target>Nahradit za:</target>
       </segment>
     </unit>
     <unit id="u-7daf48f95265" name="RegExpTk.Find" lx:written="bcab1cb84f34" its:tool="Claude Opus 5.5">
@@ -7893,16 +7899,16 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Zadejte délky jako 40, 2*, 10cm nebo Auto, oddělené čárkami.</target>
       </segment>
     </unit>
-    <unit id="u-190a0cc5d1c5" name="Designer.Length.Increase" lx:written="e8b904898823" its:tool="Claude Opus 5.6">
+    <unit id="u-190a0cc5d1c5" name="Designer.Length.Increase" lx:written="ea5caa44431f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Increase</source>
-        <target>Zvýšit</target>
+        <target>Zvětšit</target>
       </segment>
     </unit>
-    <unit id="u-910d1196d8da" name="Designer.Length.Decrease" lx:written="8b93ca293192" its:tool="Claude Opus 5.6">
+    <unit id="u-910d1196d8da" name="Designer.Length.Decrease" lx:written="8e9a99746996" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Decrease</source>
-        <target>Snížit</target>
+        <target>Zmenšit</target>
       </segment>
     </unit>
     <unit id="u-abc5933877e3" name="PropertyPad.InvalidHandlerName" lx:written="3931f92b2844" its:tool="Claude Opus 5.6">
@@ -8127,10 +8133,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Ostatní</target>
       </segment>
     </unit>
-    <unit id="u-45d5ceaaacd1" name="NewProject.Type.Console" lx:written="b9148a266cf0" its:tool="Claude Opus 5.5">
+    <unit id="u-45d5ceaaacd1" name="NewProject.Type.Console" lx:written="d2133c76cdde" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>e</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzola</mrk></target>
       </segment>
     </unit>
     <unit id="u-304c7264d772" name="NewProject.Type.Desktop" lx:written="9bd88f2485ac" its:tool="Claude Opus 5.5">
@@ -11239,10 +11245,10 @@ Změňte 3 na jiné číslo a podívejte se, co se stane. Potom tento krok ozna�
         <target>Stiskněte F5 a v okně, které se otevře, klikněte na své <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">tlačítko</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="a68c53c9f0d2" its:tool="Claude Opus 5.6">
+    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="1c90608abd34" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Zastavte na zarážce</target>
+        <target>Zastavte se na zarážce</target>
       </segment>
     </unit>
     <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="debda8ad9f61" its:tool="Claude Opus 5.6">
@@ -12017,10 +12023,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Podepisování</target>
       </segment>
     </unit>
-    <unit id="u-a509ad90ce0b" name="SharpDevelop.FileFilter.CSharpPrjFiles" lx:written="15ee1d8cce34" its:person="SharpDevelop translators">
+    <unit id="u-a509ad90ce0b" name="SharpDevelop.FileFilter.CSharpPrjFiles" lx:written="a1c1ce60f588" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y C#</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk>y <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů C#</target>
       </segment>
     </unit>
     <unit id="u-f5ca3d2e1d18" name="Edit.SendToCSharpInteractive" lx:written="dae1362e3a57" its:tool="Claude Opus 5.6">
@@ -12045,10 +12051,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Považovat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">varování</mrk> za <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-76f2f3525e63" name="Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks" lx:written="e41ad3400167" its:person="SharpDevelop translators">
+    <unit id="u-76f2f3525e63" name="Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks" lx:written="b4f442b75cee" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove integer overflow &amp;checks</source>
-        <target>Nekontrolovat aritmetická přetečení a podtečení</target>
+        <target>Nekontrolovat aritmetická &amp;přetečení a podtečení</target>
       </segment>
     </unit>
     <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="4d5b37141215" its:person="SharpDevelop translators">
@@ -12087,10 +12093,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Podepisování</target>
       </segment>
     </unit>
-    <unit id="u-512c268b3385" name="SharpDevelop.FileFilter.VBNetPrjFiles" lx:written="183d88b38bec" its:person="SharpDevelop translators">
+    <unit id="u-512c268b3385" name="SharpDevelop.FileFilter.VBNetPrjFiles" lx:written="541e4fc1db2e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y Visual Basicu</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk>y <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů Visual Basicu</target>
       </segment>
     </unit>
   </file>
@@ -12431,10 +12437,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Zobrazit kompletní popis <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>y...</target>
       </segment>
     </unit>
-    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="02afe75271d9" its:person="SharpDevelop translators">
+    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="39c1454c7900" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> in hexadecimal</source>
-        <target>Zobrazovat šestnáctkově</target>
+        <target>Zobrazovat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">hodnot</mrk>y šestnáctkově</target>
       </segment>
     </unit>
     <unit id="u-870cb9161a35" name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" lx:written="1b024183cb33" its:tool="Claude Opus 5.5">
@@ -13673,10 +13679,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profil</mrk> s prošlou platností se obnoví, když <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> znovu spustíte na <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">zařízení</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-677d90c69985" name="Debugger.IosSigning.RefreshProfiles" lx:written="62cb94e47174" its:tool="Claude Opus 5.6">
+    <unit id="u-677d90c69985" name="Debugger.IosSigning.RefreshProfiles" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-266f8fa355b8" name="Debugger.IosSigning.Expires" lx:written="fcce535855d5" its:tool="Claude Opus 5.6">
@@ -13943,16 +13949,16 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>2. Klikněte na znaménko plus, zvolte "Apple Account" a přihlaste se. Pak se vraťte sem.</target>
       </segment>
     </unit>
-    <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="62f133fecbd9" its:tool="Claude Opus 5.6">
+    <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="caf7bdf8970b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>3. Choose the team. If it is not in the list, click Refresh.</source>
-        <target>3. Vyberte tým. Pokud v seznamu není, klikněte na "Obnovit".</target>
+        <target>3. Vyberte tým. Pokud v seznamu není, klikněte na "Aktualizovat".</target>
       </segment>
     </unit>
-    <unit id="u-c814d1b9e1bb" name="Debugger.IosSigning.Personal.Refresh" lx:written="62cb94e47174" its:tool="Claude Opus 5.6">
+    <unit id="u-c814d1b9e1bb" name="Debugger.IosSigning.Personal.Refresh" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-3dc71e84c470" name="Debugger.IosSigning.Personal.None" lx:written="f10f1e927e8f" its:tool="Claude Opus 5.6">
@@ -14877,10 +14883,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Použít regulární <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-fd9584763d80" name="AddIns.Subversion.Revert" lx:written="0026c5053478" its:person="SharpDevelop translators">
+    <unit id="u-fd9584763d80" name="AddIns.Subversion.Revert" lx:written="80e5e8cb0d41" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Revert</source>
-        <target>Revert</target>
+        <target>Vrátit změny</target>
       </segment>
     </unit>
     <unit id="u-67bd56217481" name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" lx:written="424ff5e21864" its:person="SharpDevelop translators">
@@ -14985,10 +14991,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Hledaný řetězec nebyl nalezen!</target>
       </segment>
     </unit>
-    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="c7bdf66cf10f" its:person="SharpDevelop translators">
+    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="312778dbb4fb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;dd new Group</source>
-        <target>Přidat skupinu</target>
+        <target>Při&amp;dat skupinu</target>
       </segment>
     </unit>
     <unit id="u-fc56f8759180" name="Dialog.Options.CodeTemplate.Description" lx:written="af1eeac7e301" its:person="SharpDevelop translators">
@@ -15009,10 +15015,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>&amp;Upravit přípony</target>
       </segment>
     </unit>
-    <unit id="u-511f63a3143a" name="Dialog.Options.CodeTemplate.ExtensionsLabel" lx:written="283eee4bf214" its:person="SharpDevelop translators">
+    <unit id="u-511f63a3143a" name="Dialog.Options.CodeTemplate.ExtensionsLabel" lx:written="d3ec4805908f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">E&amp;xtensions</mrk></source>
-        <target>Přípony</target>
+        <target>Příp&amp;ony</target>
       </segment>
     </unit>
     <unit id="u-d20e68835dd4" name="Dialog.Options.CodeTemplate.Keyword" lx:written="3c97ba1794c1" its:tool="Claude Opus 5.5">
@@ -15027,10 +15033,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Pro vložení <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">šablon</mrk>y kódu stiskněte Tab.</target>
       </segment>
     </unit>
-    <unit id="u-db8a9adde58c" name="Dialog.Options.CodeTemplate.RemoveGroupLabel" lx:written="376a79f32bb1" its:person="SharpDevelop translators">
+    <unit id="u-db8a9adde58c" name="Dialog.Options.CodeTemplate.RemoveGroupLabel" lx:written="b5a84efbbbbb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Re&amp;move Group</source>
-        <target>Smazat skupinu</target>
+        <target>S&amp;mazat skupinu</target>
       </segment>
     </unit>
     <unit id="u-09cf3c2a26de" name="Dialog.Options.CodeTemplate.Template" lx:written="06a98435b1ae" its:person="SharpDevelop translators">
@@ -15075,10 +15081,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Jít na definici pomocí Ctrl+Click</target>
       </segment>
     </unit>
-    <unit id="u-cf0c7290236e" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" lx:written="bd1d9d9b11e5" its:person="SharpDevelop translators">
+    <unit id="u-cf0c7290236e" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" lx:written="df37a30e446e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;uto insert curly braces</source>
-        <target>Automaticky vkládat složené závorky</target>
+        <target>Automaticky &amp;vkládat složené závorky</target>
       </segment>
     </unit>
     <unit id="u-8cdd2c5c48fc" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CutCopyWholeLine" lx:written="a75ab7037cb3" its:person="SharpDevelop translators">
@@ -15093,16 +15099,16 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Povolit virtuální prostor</target>
       </segment>
     </unit>
-    <unit id="u-7b8067f30d0a" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.HideMouseCheckBox" lx:written="bd9f9c7b1d39" its:person="SharpDevelop translators">
+    <unit id="u-7b8067f30d0a" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.HideMouseCheckBox" lx:written="2f4519e1f5e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Hide mouse cursor while typing</source>
-        <target>Skrývat kurzor myši během psaní</target>
+        <target>S&amp;krývat kurzor myši během psaní</target>
       </segment>
     </unit>
-    <unit id="u-0e73bdc350d5" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentLabel" lx:written="2123b4d4cdb1" its:person="SharpDevelop translators">
+    <unit id="u-0e73bdc350d5" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentLabel" lx:written="6b8bce520340" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>I&amp;ndentation</source>
-        <target>Odsazení</target>
+        <target>O&amp;dsazení</target>
       </segment>
     </unit>
     <unit id="u-08650c2741c6" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName" lx:written="6b901cc9e80e" its:person="SharpDevelop translators">
@@ -15183,10 +15189,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>&amp;Povolit ligatury písma</target>
       </segment>
     </unit>
-    <unit id="u-3c1143196854" name="Dialog.Options.IDEOptions.TextEditor.General.FoldingCheckBox" lx:written="729d6b4f8857" its:person="SharpDevelop translators">
+    <unit id="u-3c1143196854" name="Dialog.Options.IDEOptions.TextEditor.General.FoldingCheckBox" lx:written="9e30aaa36b7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enable &amp;folding</source>
-        <target>Umožnit sbalování</target>
+        <target>Umožnit &amp;sbalování</target>
       </segment>
     </unit>
     <unit id="u-93bdaa411ede" name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox.FileEncodingGroupBox" lx:written="b5eeb7684349" its:person="SharpDevelop translators">
@@ -15225,16 +15231,16 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Povolit animace</target>
       </segment>
     </unit>
-    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="74c5d4cbb759" its:person="SharpDevelop translators">
+    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="74362952a06d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;end-of-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> markers</source>
-        <target>Zobrazit značku EOL</target>
+        <target>Zobrazit značky &amp;konců <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>ů</target>
       </segment>
     </unit>
-    <unit id="u-a37c22c4c277" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" lx:written="0e00cf9d6f78" its:person="SharpDevelop translators">
+    <unit id="u-a37c22c4c277" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" lx:written="850858f20ea9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Highlight &amp;matching bracket</source>
-        <target>Zvýraznit párovou závorku</target>
+        <target>Zvýraznit &amp;párovou závorku</target>
       </segment>
     </unit>
     <unit id="u-b740850389aa" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightCurrentLineCheckBox" lx:written="a504753e2836" its:tool="Claude Opus 5.5">
@@ -15249,10 +15255,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Zvýrazňovat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-015ea99a1bc3" name="Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox" lx:written="7220717123b8" its:person="SharpDevelop translators">
+    <unit id="u-015ea99a1bc3" name="Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox" lx:written="4dcc07047035" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> numbers</source>
-        <target>Zobrazit čísla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádek</mrk></target>
+        <target>Zobrazit čís&amp;la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádek</mrk></target>
       </segment>
     </unit>
     <unit id="u-3a4c64582f4b" name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" lx:written="deecf2c0cb3d" its:tool="Claude Opus 5.5">
@@ -15273,28 +15279,28 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Zobrazit &amp;skryté definice (pouze závorky)</target>
       </segment>
     </unit>
-    <unit id="u-22264f8e5395" name="Dialog.Options.IDEOptions.TextEditor.Markers.SpacesCheckBox" lx:written="6c33f8f5f50b" its:person="SharpDevelop translators">
+    <unit id="u-22264f8e5395" name="Dialog.Options.IDEOptions.TextEditor.Markers.SpacesCheckBox" lx:written="b07c56251310" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;spaces</source>
-        <target>Zobrazit mezery</target>
+        <target>Zobrazit &amp;mezery</target>
       </segment>
     </unit>
-    <unit id="u-6c5125ac5d59" name="Dialog.Options.IDEOptions.TextEditor.Markers.TabsCheckBox" lx:written="19f913471c40" its:person="SharpDevelop translators">
+    <unit id="u-6c5125ac5d59" name="Dialog.Options.IDEOptions.TextEditor.Markers.TabsCheckBox" lx:written="2192faa06e51" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;tabs</source>
-        <target>Zobrazit tabulátory</target>
+        <target>Zobrazit &amp;tabulátory</target>
       </segment>
     </unit>
-    <unit id="u-8b614739165b" name="Dialog.Options.IDEOptions.TextEditor.Markers.UnderLineErrorsCheckBox" lx:written="115653450435" its:person="SharpDevelop translators">
+    <unit id="u-8b614739165b" name="Dialog.Options.IDEOptions.TextEditor.Markers.UnderLineErrorsCheckBox" lx:written="123105ff4005" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Underline <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk></source>
-        <target>Podtrhávat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>y</target>
+        <target>Po&amp;dtrhávat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="c7b184386707" its:person="SharpDevelop translators">
+    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="0fe4c5a37cea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> ruler</source>
-        <target>Ukázat svislé měřítko</target>
+        <target>&amp;Zobrazit pravítko <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sloupc</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-89ec62b9b277" name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" lx:written="0d256484b5ed" its:tool="Claude Opus 5.5">
@@ -15441,10 +15447,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Stisknutí Ctrl+Mezerník zobrazí <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky ze všech jmenných prostorů</target>
       </segment>
     </unit>
-    <unit id="u-10996987244f" name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" lx:written="5d3bf13d9e79" its:person="SharpDevelop translators">
+    <unit id="u-10996987244f" name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" lx:written="090e0f589926" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> is not a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> or overridable <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>, so no derived <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk> can be shown.</source>
-        <target>Nelze zobrazit potomky - <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> pod kurzorem není třída ani přetížená vlastnost nebo metoda.</target>
+        <target>Vybraný <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">prvek</mrk> není třída ani přepsatelný <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>, takže nelze zobrazit žádné odvozené <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>y.</target>
       </segment>
     </unit>
     <unit id="u-77eb2b63ba49" name="ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError" lx:written="c27f24b243d9" its:tool="Claude Opus 5.5">
@@ -15531,10 +15537,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Najít základní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-2f90beea9dae" name="SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand" lx:written="b46199f0d3c0" its:person="SharpDevelop translators">
+    <unit id="u-2f90beea9dae" name="SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand" lx:written="7261ecd85c3a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find derived <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk></source>
-        <target>Najít odvozené třídy, metody nebo vlastnosti</target>
+        <target>Najít odvozené <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-ae4eb5ad8473" name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" lx:written="1e2ad42c2488" its:tool="Claude Opus 5.5">
@@ -15549,28 +15555,28 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Položky schránky</target>
       </segment>
     </unit>
-    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="8d5b1d73c938" its:person="SharpDevelop translators">
+    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="fa42fa9a6b6a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F&amp;olding</source>
-        <target>Sbalování</target>
+        <target>S&amp;balování</target>
       </segment>
     </unit>
-    <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="0300255415c1" its:person="SharpDevelop translators">
+    <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="07fec2d56edf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;definitions only</source>
-        <target>Zobrazit pouze definice</target>
+        <target>Zobrazit pouze &amp;definice</target>
       </segment>
     </unit>
-    <unit id="u-d42d7721782b" name="XML.MainMenu.EditMenu.FoldingMenu.ToggleAllFoldings" lx:written="1e1deddc822c" its:person="SharpDevelop translators">
+    <unit id="u-d42d7721782b" name="XML.MainMenu.EditMenu.FoldingMenu.ToggleAllFoldings" lx:written="6403f1955645" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Toggle &amp;all folds</source>
-        <target>Sbalit / rozbalit vše</target>
+        <target>Sbalit / rozbalit &amp;vše</target>
       </segment>
     </unit>
-    <unit id="u-6b27e5b8aa2d" name="XML.MainMenu.EditMenu.FoldingMenu.ToggleFolding" lx:written="336927d16a09" its:person="SharpDevelop translators">
+    <unit id="u-6b27e5b8aa2d" name="XML.MainMenu.EditMenu.FoldingMenu.ToggleFolding" lx:written="dbc6fdd57038" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Toggle fold</source>
-        <target>Sbalit / rozbalit</target>
+        <target>&amp;Sbalit / rozbalit</target>
       </segment>
     </unit>
     <unit id="u-9b7531fe5a3a" name="XML.MainMenu.EditMenu.FormatMenu.Capitalize" lx:written="cbec3233b0dd" its:person="SharpDevelop translators">
@@ -15747,10 +15753,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Zobrazit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">polož</mrk>ky, jejichž obor názvů ještě není importován</target>
       </segment>
     </unit>
-    <unit id="u-ff86224e5ebb" name="Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition" lx:written="4400b32e9170" its:tool="Claude Opus 5.6">
+    <unit id="u-ff86224e5ebb" name="Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition" lx:written="30043f612641" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> ruler position</source>
-        <target>Pozice svislého měřítka</target>
+        <target>Pozice pravítka <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sloupc</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-060b351fd286" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote" lx:written="59917b92ec15" its:tool="Claude Opus 5.6">
@@ -15855,10 +15861,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Aktuální příkaz</target>
       </segment>
     </unit>
-    <unit id="u-99b9377b1a9c" name="Dialog.HighlightingEditor.Item.ColumnRuler" lx:written="b5e71f2e5f5c" its:tool="Claude Opus 5.6">
+    <unit id="u-99b9377b1a9c" name="Dialog.HighlightingEditor.Item.ColumnRuler" lx:written="0649dd218eab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> ruler</source>
-        <target>Svislé měřítko</target>
+        <target>Pravítko <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sloupc</mrk>ů</target>
       </segment>
     </unit>
     <unit id="u-bd29e8044a88" name="XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings" lx:written="d2f714ae9c57" its:tool="Claude Opus 5.6">
@@ -15913,10 +15919,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Návrh</target>
       </segment>
     </unit>
-    <unit id="u-d17466efc85c" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" lx:written="0fec1c16d729" its:person="SharpDevelop translators">
+    <unit id="u-d17466efc85c" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" lx:written="581b24d75384" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Možnosti</target>
+        <target>Obecné</target>
       </segment>
     </unit>
     <unit id="u-9c51760d52b9" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GenerateVisualStudioStyleEventHandlers" lx:written="2dbfb06e60cc" its:tool="Claude Opus 5.5">
@@ -15931,10 +15937,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Vlastnosti mřížky</target>
       </segment>
     </unit>
-    <unit id="u-9a71949154bd" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.HeightLabel" lx:written="8d68303e7f64" its:person="SharpDevelop translators">
+    <unit id="u-9a71949154bd" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.HeightLabel" lx:written="da6c55554818" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Height</source>
-        <target>Výška</target>
+        <target>&amp;Výška</target>
       </segment>
     </unit>
     <unit id="u-343cdb933970" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.InPlaceEditCheckBox" lx:written="b3e5096d6b2a" its:person="SharpDevelop translators">
@@ -15949,10 +15955,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Používat optimalizované vytváření kódu</target>
       </segment>
     </unit>
-    <unit id="u-9b59163276b9" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PanelName" lx:written="92e54c9a3879" its:person="SharpDevelop translators">
+    <unit id="u-9b59163276b9" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PanelName" lx:written="9b2ba8175615" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Grid <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk></source>
-        <target>Nastavení mřížky</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i mřížky</target>
       </segment>
     </unit>
     <unit id="u-3bf2cb180910" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PropertyGridGroupBox" lx:written="10c38c380af9" its:person="SharpDevelop translators">
@@ -15967,10 +15973,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Řadit vlastnosti podle abecedy</target>
       </segment>
     </unit>
-    <unit id="u-ab891befc3b0" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.ShowGridComboBox" lx:written="a1e9900d5f42" its:person="SharpDevelop translators">
+    <unit id="u-ab891befc3b0" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.ShowGridComboBox" lx:written="8fe85cd9b5e3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Show Grid</source>
-        <target>Ukázat mřížku</target>
+        <target>&amp;Ukázat mřížku</target>
       </segment>
     </unit>
     <unit id="u-5728405d7386" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SmartTagAutoShowCheckBox" lx:written="a96bed8f896b" its:person="SharpDevelop translators">
@@ -16003,10 +16009,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Zarovnat na mřížku</target>
       </segment>
     </unit>
-    <unit id="u-9f2571a2fbdc" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.WidthLabel" lx:written="25323aa8d227" its:person="SharpDevelop translators">
+    <unit id="u-9f2571a2fbdc" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.WidthLabel" lx:written="38995f3b906a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Width</source>
-        <target>Šířka</target>
+        <target>Šíř&amp;ka</target>
       </segment>
     </unit>
     <unit id="u-16d3998a4ce3" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.InsertTodoCommentInEventHandlers" lx:written="7241a1c6018b" its:person="SharpDevelop translators">
@@ -16075,10 +16081,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>F&amp;ormát</target>
       </segment>
     </unit>
-    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="a231767ae216" its:person="SharpDevelop translators">
+    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="2293612f3780" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Align</source>
-        <target>Vyrovn&amp;at</target>
+        <target>Z&amp;arovnat</target>
       </segment>
     </unit>
     <unit id="u-e792264c889b" name="XML.MainMenu.FormatMenu.AlignMenu.AlignBottom" lx:written="05e93afe0613" its:person="SharpDevelop translators">
@@ -16117,10 +16123,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Na&amp;horu</target>
       </segment>
     </unit>
-    <unit id="u-77960686a309" name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" lx:written="cb28c201caa1" its:person="SharpDevelop translators">
+    <unit id="u-77960686a309" name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" lx:written="7aac104113c2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Middles</source>
-        <target>Na střed</target>
+        <target>Na &amp;střed</target>
       </segment>
     </unit>
     <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="6cf3686fd61c" its:person="SharpDevelop translators">
@@ -16153,10 +16159,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>&amp;Do popředí</target>
       </segment>
     </unit>
-    <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="083f122e71b2" its:person="SharpDevelop translators">
+    <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="efe633e38db4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>Odst&amp;ranit</target>
+        <target>Odeb&amp;rat</target>
       </segment>
     </unit>
     <unit id="u-3c17e23b7cb6" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceDecrease" lx:written="572059e1b8c0" its:person="SharpDevelop translators">
@@ -16231,10 +16237,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Rozměr &amp;do mřížky</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="ff98ac6e2c20" its:person="SharpDevelop translators">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="6ebc77881289" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;tab order</source>
-        <target>Zobrazit pořadí pro TAB</target>
+        <target>Zobrazit pořadí pro &amp;TAB</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="48732bab6b60" its:person="SharpDevelop translators">
@@ -16243,10 +16249,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>S&amp;vislá rozteč</target>
       </segment>
     </unit>
-    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="083f122e71b2" its:person="SharpDevelop translators">
+    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="efe633e38db4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>Odst&amp;ranit</target>
+        <target>Odeb&amp;rat</target>
       </segment>
     </unit>
     <unit id="u-3f9bae5dc3a7" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" lx:written="572059e1b8c0" its:person="SharpDevelop translators">
@@ -17051,10 +17057,10 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Jmenný prostor</target>
       </segment>
     </unit>
-    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="3822d31adb00" its:person="SharpDevelop translators">
+    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="6d2f587404b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespaces</mrk></source>
-        <target>Jmenné prostory</target>
+        <target>Obory názvů</target>
       </segment>
     </unit>
     <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="d7101feb8ac4" its:person="SharpDevelop translators">
@@ -17363,10 +17369,10 @@ Správce AddInů bude nabízet <mrk id="m3" type="term" ref="../OpenDevelop.tbx#
         <target>Závislosti:</target>
       </segment>
     </unit>
-    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="b05a5fba9835" its:person="SharpDevelop translators">
+    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="74ebec19a240" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Downloads:</source>
-        <target>Ke stažení:</target>
+        <target>Stažení:</target>
       </segment>
     </unit>
     <unit id="u-2720c162a43f" name="AddInManager2.Details.FileName" lx:written="41379693755e" its:person="SharpDevelop translators">
@@ -17479,10 +17485,10 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
         <target>Automaticky vyhledávat aktualizace</target>
       </segment>
     </unit>
-    <unit id="u-ab65ed2cae37" name="AddInManager2.OptionPanel.Remove" lx:written="7904e49271f6" its:person="SharpDevelop translators">
+    <unit id="u-ab65ed2cae37" name="AddInManager2.OptionPanel.Remove" lx:written="39fb3a6afbe0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove</source>
-        <target>Odstranit</target>
+        <target>Odebrat</target>
       </segment>
     </unit>
     <unit id="u-46ea24a5f551" name="AddInManager2.OptionPanel.Tree.AddIns" lx:written="da77839cab28" its:person="SharpDevelop translators">
@@ -17509,10 +17515,10 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
         <target>Klikněte pro zobrazení aktualizací.</target>
       </segment>
     </unit>
-    <unit id="u-1d7d3323f3b5" name="AddInManager2.Views.Available" lx:written="56a6ab8731d9" its:person="SharpDevelop translators">
+    <unit id="u-1d7d3323f3b5" name="AddInManager2.Views.Available" lx:written="21069c55f91d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Available</source>
-        <target>K dispozici</target>
+        <target>Dostupné</target>
       </segment>
     </unit>
     <unit id="u-4edd8b1c2082" name="AddInManager2.Views.Installed" lx:written="d0681bfc7777" its:person="SharpDevelop translators">
@@ -17753,10 +17759,10 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Relace</mrk> všech <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ů</target>
       </segment>
     </unit>
-    <unit id="u-2f206b910549" name="OpenDevelop.Chat.Refresh" lx:written="62cb94e47174" its:tool="Claude Opus 5.5">
+    <unit id="u-2f206b910549" name="OpenDevelop.Chat.Refresh" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-48b22f52c758" name="OpenDevelop.Chat.OpenInTerminal" lx:written="3e62846aaeb2" its:tool="Claude Opus 5.5">
@@ -19537,10 +19543,10 @@ Telefon se potom objeví v seznamu vedle <mrk id="m4" type="term" ref="../OpenDe
         <target>Centrální PackageVersion</target>
       </segment>
     </unit>
-    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="338e66ec5aeb" its:tool="Claude Opus 5.5">
+    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="11895728bfce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
-        <target>Version v <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Verze</mrk> v <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
     <unit id="u-cde78c27cb9e" name="PackageManagement.Origin.NotDeclared" lx:written="df5ee992033b" its:tool="Claude Opus 5.5">
@@ -20351,10 +20357,10 @@ Uschovejte si kopii tohoto souboru a jeho <mrk id="m3" type="term" ref="../OpenD
         <target>Najít nepoužité resource</target>
       </segment>
     </unit>
-    <unit id="u-70c78bb0e2b5" name="Hornung.ResourceToolkit.Key" lx:written="86069372236f" its:person="SharpDevelop translators">
+    <unit id="u-70c78bb0e2b5" name="Hornung.ResourceToolkit.Key" lx:written="4b85630e0185" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Key</source>
-        <target>Jméno</target>
+        <target>Klíč</target>
       </segment>
     </unit>
     <unit id="u-91a3c44cad02" name="Hornung.ResourceToolkit.KeyLabel" lx:written="a1f01cdaa8b7" its:person="SharpDevelop translators">
@@ -20605,10 +20611,10 @@ Uschovejte si kopii tohoto souboru a jeho <mrk id="m3" type="term" ref="../OpenD
         <target>Rozlišovat velikost písmen</target>
       </segment>
     </unit>
-    <unit id="u-3e5e5cb1bfd1" name="FindInFiles.MatchWholeWord" lx:written="d07c3e094893" its:tool="Claude Opus 5.5">
+    <unit id="u-3e5e5cb1bfd1" name="FindInFiles.MatchWholeWord" lx:written="79d6ff7012ec" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match whole word</source>
-        <target>Celá slova</target>
+        <target>Pouze celá slova</target>
       </segment>
     </unit>
     <unit id="u-53a84c8a287d" name="FindInFiles.UseRegex" lx:written="6dcc48a8be98" its:tool="Claude Opus 5.5">
@@ -21999,10 +22005,10 @@ Každý překlad bude označen k ověření.</target>
         <target>Načítání <mrk id="m1" translate="no">{0}</mrk>…</target>
       </segment>
     </unit>
-    <unit id="u-b9d7223cf573" name="AddIns.Git.Mainline" lx:written="a9048f1e8d17" its:tool="Claude Opus 5.6">
+    <unit id="u-b9d7223cf573" name="AddIns.Git.Mainline" lx:written="8bc3577225c2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This is a merge. Take its changes compared with</source>
-        <target>Toto je slučovací commit. Vzít jeho změny oproti:</target>
+        <target>Toto je slučovací commit. Vzít jeho změny oproti</target>
       </segment>
     </unit>
     <unit id="u-77658fb426af" name="AddIns.Git.MarkersQuestion" lx:written="3240f45c7e7c" its:tool="Claude Opus 5.6">
@@ -22305,10 +22311,10 @@ Každý překlad bude označen k ověření.</target>
         <target>Přesouvá se: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-e6c606f95e63" name="AddIns.Git.Refresh" lx:written="62cb94e47174" its:tool="Claude Opus 5.6">
+    <unit id="u-e6c606f95e63" name="AddIns.Git.Refresh" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-734f73b43890" name="AddIns.Git.Refs" lx:written="8ae65565c0e7" its:tool="Claude Opus 5.6">
@@ -22931,10 +22937,10 @@ dotnet new gitignore</target>
         <target>Zobrazit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> na GitHubu</target>
       </segment>
     </unit>
-    <unit id="u-c6ed48f48428" name="GitHub.Refresh" lx:written="62cb94e47174" its:tool="Claude Opus 5.6">
+    <unit id="u-c6ed48f48428" name="GitHub.Refresh" lx:written="95bc8660b370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>Obnovit</target>
+        <target>Aktualizovat</target>
       </segment>
     </unit>
     <unit id="u-55356346b25b" name="GitHub.ShowPage" lx:written="b4a8f58aff73" its:tool="Claude Opus 5.6">

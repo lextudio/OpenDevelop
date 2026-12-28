@@ -148,13 +148,14 @@
     <value>Všechny funkce pro {0}</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>Vybraná OpenDevelop profiling session byla vytvořena novější verzí OpenDevelopu, tudíž bohužel nejde otevřít.</value>
+    <value>Vybraná relace profilování OpenDevelopu byla vytvořena novější verzí OpenDevelopu, a proto ji nelze otevřít.</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>Profilovací seance OpenDevelop</value>
+    <value>Relace profilování OpenDevelopu</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Projekt nemůže nastartovat, protože nebyl nalezen EXE. Zkontrolujte, zda projekt včetně všech závislostí byl korektně sestaven.</value>
+    <value>Projekt nelze spustit, protože nebyl nalezen spustitelný soubor. Zkontrolujte, zda byl projekt včetně všech závislostí správně sestaven!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>Žádný projekt schopný startu nebyl nalezen. Zazvonil zvonec...</value>
@@ -181,10 +182,13 @@
     <value>Argumenty příkazového řádku:</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
-    <value>Zvolte cestu k profilovanému EXE. Navíc můžete zvolit pracovní složku a parametry příkazového řádku.</value>
+    <value>Vyberte cestu ke spustitelnému souboru, který chcete profilovat.
+Volitelně můžete zadat pracovní adresář a argumenty příkazového řádku.
+</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Projekt je nastaven jako dll a není určen žádný příkaz vykonávání. Můžete určit příkaz vykonávání v možnostech projektu.</value>
+    <value>Tento projekt sestavuje knihovnu tříd (.dll), kterou nelze spustit samostatně.
+Chcete-li ji spustit nebo ladit, zvolte Možnosti projektu &gt; Ladění a nastavte Akce při spuštění na „Spustit externí program“, nebo nastavte jako spouštěný projekt spustitelný projekt.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Kompilování samotných souborů není možné, prosím vytvořte projekt!</value>
@@ -202,7 +206,7 @@
     <value>nedávné soubory</value>
   </data>
   <data name="Dialog.Componnents.RichMenuItem.NoRecentProjectsString" xml:space="preserve">
-    <value>nedávná řešení</value>
+    <value>nedávné projekty</value>
   </data>
   <data name="Dialog.Goto.DialogName" xml:space="preserve">
     <value>Jdi na</value>
@@ -241,7 +245,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Konfigurace</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>P&amp;arametry</value>
+    <value>&amp;Argumenty</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
     <value>&amp;Příkaz</value>
@@ -265,22 +269,22 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Aktuální text</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" xml:space="preserve">
-    <value>&amp;Adresář</value>
+    <value>&amp;Adresář položky</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" xml:space="preserve">
-    <value>Cesta</value>
+    <value>Cesta položky</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullTargetPath" xml:space="preserve">
     <value>Cílová cesta</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemExtension" xml:space="preserve">
-    <value>Koncovka</value>
+    <value>Přípona položky</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" xml:space="preserve">
-    <value>Jméno souboru</value>
+    <value>Název souboru položky</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" xml:space="preserve">
-    <value>Adresář projektu</value>
+    <value>Adresář &amp;projektu</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" xml:space="preserve">
     <value>Název souboru projektu</value>
@@ -298,16 +302,16 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Cílové jméno</value>
   </data>
   <data name="Dialog.Options.ExternalTool.TitleLabel" xml:space="preserve">
-    <value>Název</value>
+    <value>&amp;Název</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ToolsLabel" xml:space="preserve">
-    <value>Nástroje</value>
+    <value>Nás&amp;troje</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
     <value>Použít okno &amp;Výstup</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
-    <value>Spustit v</value>
+    <value>&amp;Spustit v</value>
   </data>
   <data name="Dialog.Options.ExternalToolsText" xml:space="preserve">
     <value>Externí nástroje</value>
@@ -340,7 +344,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Zobrazovat plovoucí nápovědu, je-li kurzor myši nad výrazem</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" xml:space="preserve">
-    <value>Vložit prázdné řádky mezi členy</value>
+    <value>&amp;Vložit prázdné řádky mezi členy</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" xml:space="preserve">
     <value>Možnosti vytváření kódu</value>
@@ -349,22 +353,22 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Možnosti vytváření komentářů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
-    <value>Else na stejné řádce jako párová závorka</value>
+    <value>&amp;Else na stejné řádce jako párová závorka</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" xml:space="preserve">
-    <value>Vytvářet dodatečné komentáře</value>
+    <value>Vytvářet &amp;dodatečné komentáře</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" xml:space="preserve">
-    <value>Vytvářet dokumentační komentáře</value>
+    <value>Vytvářet do&amp;kumentační komentáře</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" xml:space="preserve">
-    <value>Zahájení bloku kódu na stejné řádce</value>
+    <value>&amp;Zahájení bloku kódu na stejné řádce</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title" xml:space="preserve">
     <value>Vytváření kódu</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.UseFullTypeNamesCheckBox" xml:space="preserve">
-    <value>Použít celé názvy typů</value>
+    <value>&amp;Použít celé názvy typů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodingOptionsText" xml:space="preserve">
     <value>Psaní kódu</value>
@@ -379,22 +383,22 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Upravte standardní hlavičky souborů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.General" xml:space="preserve">
-    <value>Základní</value>
+    <value>Obecné</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" xml:space="preserve">
-    <value>Načítat vnější změny uložených souborů</value>
+    <value>&amp;Načítat vnější změny uložených souborů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
     <value>Při ukládání používat &amp;dočasné soubory</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" xml:space="preserve">
-    <value>Zjišťovat vnější změny souborů</value>
+    <value>&amp;Zjišťovat vnější změny souborů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Otevřít</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Použije nastavení uživatele s dokumentem</value>
+    <value>Pou&amp;žije nastavení uživatele s dokumentem</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Otevření/Uložení</value>
@@ -433,7 +437,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Změnit výchozí umístění projektu</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" xml:space="preserve">
-    <value>Možnosti</value>
+    <value>Nastavení</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" xml:space="preserve">
     <value>Zobrazovat seznam chyb, pokud skončí sestavení chybou</value>
@@ -448,7 +452,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Jazyk UI</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
-    <value>Zobrazit přípony souborů ve Stopaři projektů</value>
+    <value>Zobrazit &amp;přípony souborů ve Stopaři projektů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
     <value>Zobrazit &amp;stavový řádek</value>
@@ -499,7 +503,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Zatím nebyla zobrazena žádná klasifikace rozšíření. Otevřete soubor, který rozšíření klasifikuje, a zobrazí se zde.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
-    <value>Umožnit doplňování kódu</value>
+    <value>Umožnit &amp;doplňování kódu</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
     <value>Písmo</value>
@@ -529,13 +533,13 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Aplikace pro Windows</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
-    <value>Zvolte složku pro vytvoření assembly.</value>
+    <value>Vyberte adresář, ve kterém bude sestavení vytvořeno.</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
     <value>Možnosti</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>Možnosti OpenDevelopu</value>
+    <value>Obecné</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
     <value>Aplikace</value>
@@ -544,7 +548,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>I&amp;kona aplikace:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
-    <value>Jméno assembly:</value>
+    <value>&amp;Název sestavení:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" xml:space="preserve">
     <value>Soubor {0} neobsahuje žádnou ikonu.</value>
@@ -559,7 +563,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Soubor &amp;projektu:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
-    <value>Adresář projektu:</value>
+    <value>Složka projektu:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectInformation" xml:space="preserve">
     <value>Informace o projektu</value>
@@ -571,10 +575,10 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>&amp;Spouštěný objekt:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" xml:space="preserve">
-    <value>Soubor resource typu Win32:</value>
+    <value>Soubor prostředků &amp;Win32:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
-    <value>Pokročilé</value>
+    <value>Upřesnit</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Auto" xml:space="preserve">
     <value>Automaticky</value>
@@ -595,13 +599,13 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Zarovnání (alignment) sou&amp;boru:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
-    <value>&amp;Generovat serialization assembly:</value>
+    <value>&amp;Generovat serializační sestavení:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.IntermediateOutputPath" xml:space="preserve">
     <value>Cesta dočasných souborů:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Off" xml:space="preserve">
-    <value>Ne</value>
+    <value>Vypnuto</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.On" xml:space="preserve">
     <value>Ano</value>
@@ -610,13 +614,13 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Výstup</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Výstupní cesta:</value>
+    <value>&amp;Výstupní cesta:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
     <value>&amp;Registrovat pro COM Interop</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Potlačit varování:</value>
+    <value>Po&amp;tlačit varování:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
     <value>&amp;Cílové CPU:</value>
@@ -646,13 +650,13 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Konkr&amp;étní varování:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
-    <value>Citlivost vypisovaných varování:</value>
+    <value>Citliv&amp;ost vypisovaných varování:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.XmlDocumentationFile" xml:space="preserve">
     <value>Soubor &amp;XML dokumentace:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
-    <value>Úlohy při sestavování</value>
+    <value>Události sestavení</value>
   </data>
   <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
     <value>Verze sestavení:</value>
@@ -694,13 +698,13 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Hodnoty jsou ve zdrojovém kódu projektu (GenerateAssemblyInfo není true). Tato stránka nic nemění.</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
-    <value>Příkazová řádka úlohy prováděné p&amp;o sestavení:</value>
+    <value>Příkazový řádek události p&amp;o sestavení:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Příkazová řádka úlohy prováděné p&amp;řed sestavením:</value>
+    <value>Příkazový řádek události p&amp;řed sestavením:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
-    <value>P&amp;rovést úlohu prováděnou po sestavení:</value>
+    <value>P&amp;rovést událost po sestavení:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Překlad</value>
@@ -715,7 +719,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Symboly po&amp;dmíněného překladu:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
-    <value>Všeobecné možnosti</value>
+    <value>Obecné</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>Nevytvářet odkaz na &amp;mscorlib.dll</value>
@@ -745,7 +749,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Změna konfigurace způsobí uložení aktuálních hodnot. Přejete si pokračovat?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Para&amp;metry příkazové řádky:</value>
+    <value>Argu&amp;menty příkazového řádku:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Ladit i nativní kód (C++, ve Windows x64)</value>
@@ -763,7 +767,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Možnosti spouštění</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProgram" xml:space="preserve">
-    <value>Spustit program:</value>
+    <value>Spustit e&amp;xterní program:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProject" xml:space="preserve">
     <value>&amp;Spustit projekt</value>
@@ -808,7 +812,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Při úspěšném sestavení</value>
   </data>
   <data name="Dialog.ProjectOptions.SelectFolderTitle" xml:space="preserve">
-    <value>Vyberte adresář</value>
+    <value>Vyberte složku</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
     <value>Změnit &amp;heslo...</value>
@@ -838,7 +842,7 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
     <value>Došlo k chybě při vytváření souboru s klíčem.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SignAssembly" xml:space="preserve">
-    <value>Podepsat &amp;assembly</value>
+    <value>Podepsat &amp;sestavení</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SNnotFound" xml:space="preserve">
     <value>Program sn.exe nebyl nalezen. Ujistěte se, že .NET Framework SDK je opravdu nainstalován na vašem počítači.</value>
@@ -865,7 +869,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Jméno nového souboru</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.SelectPublicMembers" xml:space="preserve">
-    <value>Vyberte veřejné vlastnosti a metody</value>
+    <value>Vyberte veřejné členy</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
     <value>Nemohu otevřít ${File}. Soubor nenalezen.</value>
@@ -886,13 +890,13 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>&lt; Zpět</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>Pro&amp;hlížet...</value>
+    <value>Proc&amp;házet...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
     <value>Procházet</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
-    <value>Storno</value>
+    <value>Zrušit</value>
   </data>
   <data name="Global.ChangeButtonText" xml:space="preserve">
     <value>Z&amp;měnit</value>
@@ -925,7 +929,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Dokončeno</value>
   </data>
   <data name="Global.Folder" xml:space="preserve">
-    <value>Adresář</value>
+    <value>Složka</value>
   </data>
   <data name="Global.HelpButtonText" xml:space="preserve">
     <value>&amp;Nápověda</value>
@@ -946,7 +950,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Neaplikovatelné</value>
   </data>
   <data name="Global.Name" xml:space="preserve">
-    <value>Jméno</value>
+    <value>Název</value>
   </data>
   <data name="Global.No" xml:space="preserve">
     <value>Ne</value>
@@ -964,7 +968,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Otázka</value>
   </data>
   <data name="Global.Refresh" xml:space="preserve">
-    <value>Obnovit</value>
+    <value>Aktualizovat</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
     <value>O&amp;debrat</value>
@@ -976,7 +980,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Opakovat</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>Vybrat vše</value>
+    <value>Vybr&amp;at vše</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>Řádek</value>
@@ -991,7 +995,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Ano</value>
   </data>
   <data name="Gui.ProjectBrowser.FileInUseError" xml:space="preserve">
-    <value>Soubor nebo složka je již používána, zvolte jinou.</value>
+    <value>Název souboru nebo adresáře se již používá, zvolte jiný.</value>
   </data>
   <data name="Gui.ProjectBrowser.Open" xml:space="preserve">
     <value>Otevřít</value>
@@ -1003,7 +1007,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Použít pro tento soubor výchozí aplikaci Windows.</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" xml:space="preserve">
-    <value>Resource editor</value>
+    <value>Editor prostředků</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.CodeCovered" xml:space="preserve">
     <value>Pokrytý kód</value>
@@ -1030,13 +1034,13 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Barvy pokrytí kódu</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>&amp;Možnosti zobrazení:</value>
+    <value>&amp;Zobrazené položky:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Barva pozadí:</value>
+    <value>Barva &amp;pozadí položky:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Barva textu:</value>
+    <value>Barva &amp;textu položky:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1072,7 +1076,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Přeložené soubory resource</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.CSharpSourceFileAssozisation" xml:space="preserve">
-    <value>Zdrojový kód C#</value>
+    <value>Zdrojový soubor C#</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.Project" xml:space="preserve">
     <value>Projekt</value>
@@ -1084,7 +1088,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
     <value>Řešení OpenDevelopu</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
-    <value>Zdrojový kód VB.NET</value>
+    <value>Zdrojový soubor VB.NET</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" xml:space="preserve">
     <value>Dokument XML</value>
@@ -1097,9 +1101,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním .us
 Ověřte existenci a oprávnění k souboru.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>Nelze uložit soubor ${FileNameWithoutPath} z ${Path}.
-Zvolte jiný název souboru, případně ověřte existenci složky a nebo
-vaše oprávnění zápisu do složky či souboru. (může jít o problém ochrany proti zápisu?)</value>
+    <value>Nelze uložit soubor ${FileNameWithoutPath} do ${Path}.
+Zvolte jiný název souboru, případně ověřte, zda adresář existuje a zda máte
+oprávnění k zápisu do této cesty a souboru. (Může jít o problém ochrany proti zápisu?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Ladící rozložení</value>
@@ -1174,22 +1179,22 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Nastavuje, zda bude soubor po sestavení zkopírován do výstupního adresáře</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" xml:space="preserve">
-    <value>Vlastní zpracování</value>
+    <value>Vlastní nástroj</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool.Description" xml:space="preserve">
-    <value>Zde můžete vybrat program, který z tohoto souboru vytvoří požadovaný výstup</value>
+    <value>Určuje nástroj, který převede soubor na výstup.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" xml:space="preserve">
-    <value>Prostor jmen vlastního zpracování</value>
+    <value>Obor názvů vlastního nástroje</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" xml:space="preserve">
-    <value>Určuje prostor jmen, kde se vytvoří výstup vlastního zpracování</value>
+    <value>Určuje obor názvů, do kterého vlastní nástroj umístí svůj výstup.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases" xml:space="preserve">
     <value>Aliasy</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" xml:space="preserve">
-    <value>Čárkou oddělený seznam aliasů. Ty musíte použít, pokud chcete používat několik assembly s konfliktními názvy jmenných prostorů a tříd, tedy hlavně při použití více verzí jedné assembly.</value>
+    <value>Seznam aliasů oddělených čárkou. Aliasy použijte, pokud potřebujete odkazovat na sestavení s konfliktními názvy tříd a oborů názvů, například na různé verze téhož sestavení.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" xml:space="preserve">
     <value>Kultura</value>
@@ -1201,7 +1206,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Místní kopie</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Místní kopie referenční assembly se vždy kopíruje do výstupního adresáře</value>
+    <value>Pokud je hodnota true, odkazované sestavení se zkopíruje do výstupní cesty</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>(Jméno)</value>
@@ -1219,7 +1224,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Specifická verze</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion.Description" xml:space="preserve">
-    <value>Značí, že tato reference se spjata se specifickou verzí assembly</value>
+    <value>Určuje, zda je tato reference vázána na konkrétní verzi sestavení</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.UrlBehaviour" xml:space="preserve">
     <value>URL chování</value>
@@ -1309,7 +1314,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Uložit změny v</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
-    <value>Připraven</value>
+    <value>Připraveno</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip" xml:space="preserve">
     <value>Odstranit záložku</value>
@@ -1318,10 +1323,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Povolit/Zakázat vše</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>Jdi na následující záložku</value>
+    <value>Přejde na další záložku</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>Jdi na předchozí záložku</value>
+    <value>Vrátí se na předchozí záložku</value>
   </data>
   <data name="MainWindow.Windows.BookmarksLabel" xml:space="preserve">
     <value>Záložky</value>
@@ -1342,10 +1347,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Historie výjimek</value>
   </data>
   <data name="MainWindow.Windows.Debug.Local" xml:space="preserve">
-    <value>Lokální</value>
+    <value>Místní</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
-    <value>Zobrazení Definic</value>
+    <value>Zobrazení definice</value>
   </data>
   <data name="MainWindow.Windows.ErrorList" xml:space="preserve">
     <value>Seznam chyb</value>
@@ -1420,7 +1425,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Výsledky hledání</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
-    <value>Seznam úloh</value>
+    <value>Seznam úkolů</value>
   </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Došlo k chybě:</value>
@@ -1432,7 +1437,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Z&amp;avřít</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>Zavřít všechny kromě tohoto</value>
+    <value>Zavřít všechny &amp;kromě tohoto</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
     <value>&amp;Uložit</value>
@@ -1441,10 +1446,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Uložit &amp;jako...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
-    <value>Kopírovat složku/soubor</value>
+    <value>Kopírovat cestu/název souboru</value>
   </data>
   <data name="OpenFileTabEventHandler.FileContainingFolderInExplorer" xml:space="preserve">
-    <value>Otevřít adresář v průzkumníku</value>
+    <value>Otevřít obsahující složku v Průzkumníku</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>Přidat existující soubory</value>
@@ -1522,7 +1527,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Spustitelné soubory (*.exe;*.com;*.pif;*.bat;*.cmd)</value>
   </data>
   <data name="SharpDevelop.FileFilter.Icons" xml:space="preserve">
-    <value>Ikony (*.ico)</value>
+    <value>Soubory ikon (*.ico)</value>
   </data>
   <data name="SharpDevelop.FileFilter.ImageFiles" xml:space="preserve">
     <value>Soubory obrázků</value>
@@ -1597,7 +1602,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Základní nastavení</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Jméno souboru</value>
+    <value>Název souboru:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Model sestavy</value>
@@ -1609,10 +1614,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Ukládání dat</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Jméno sestavy</value>
+    <value>Název sestavy:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Typ sestavy</value>
+    <value>Typ sestavy:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Model ukládání dat</value>
@@ -1774,7 +1779,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Webová služba ASMX.</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>ASP.NET webová služba</value>
+    <value>Webová služba ASP.NET</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>Formulář aplikace pro Windows.</value>
@@ -1837,10 +1842,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Knihovna tříd</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
-    <value>Aplikace pro příkazový řádek. (Console application)</value>
+    <value>Projekt, který vytváří aplikaci pro příkazový řádek.</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Name" xml:space="preserve">
-    <value>Aplikace pro příkazový řádek</value>
+    <value>Konzolová aplikace</value>
   </data>
   <data name="Templates.Project.EmptyProject.Description" xml:space="preserve">
     <value>Prázdný projekt</value>
@@ -1849,10 +1854,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Prázdný projekt</value>
   </data>
   <data name="Templates.Project.SharedAddin.Description" xml:space="preserve">
-    <value>Vytvoří sdílený AddIn pro COM aplikace.</value>
+    <value>Vytvoří sdílený doplněk pro aplikace COM.</value>
   </data>
   <data name="Templates.Project.SharedAddin.Name" xml:space="preserve">
-    <value>Sdílený AddIn</value>
+    <value>Sdílený doplněk</value>
   </data>
   <data name="Templates.Project.SysTrayIcon.Description" xml:space="preserve">
     <value>Projekt aplikace s ikonou na taskbaru vedle hodin.</value>
@@ -1870,16 +1875,16 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>ASP.NET webová aplikace</value>
   </data>
   <data name="Templates.Project.WebPage.Name" xml:space="preserve">
-    <value>ASP.NET webová stránka</value>
+    <value>Projekt webové stránky ASP.NET</value>
   </data>
   <data name="Templates.Project.WebService.Description" xml:space="preserve">
     <value>Projekt ASP.NET Webová služba.</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Webová služba</value>
+    <value>Webová služba ASP.NET</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
-    <value>Standardní aplikace pro Windows.</value>
+    <value>Projekt, který vytváří aplikaci s rozhraním Windows.</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Name" xml:space="preserve">
     <value>Aplikace pro Windows</value>
@@ -1933,7 +1938,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>&amp;Znovu sestavit řešení</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetConfiguration" xml:space="preserve">
-    <value>Zvolit &amp;konfiguraci</value>
+    <value>Zvolit konfiguraci</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetPlatform" xml:space="preserve">
     <value>Zvolit platformu</value>
@@ -1954,7 +1959,7 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Pokračovat v běhu programu</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug" xml:space="preserve">
-    <value>Spustit bez ladění</value>
+    <value>Spustit bez &amp;ladění</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Spustí program bez ladění.</value>
@@ -1972,10 +1977,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Provést zbytek metody</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>Krok bez vnořování</value>
+    <value>Krok &amp;bez vnořování</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
-    <value>Krok (bez vnořování)</value>
+    <value>Krok bez vnořování</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Stop" xml:space="preserve">
     <value>Ukončit program</value>
@@ -2047,10 +2052,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>&amp;Soubor</value>
   </data>
   <data name="XML.MainMenu.FileMenu.ClearRecentFiles" xml:space="preserve">
-    <value>Vyprázdnit seznam</value>
+    <value>Vyprázdnit seznam nedávných souborů</value>
   </data>
   <data name="XML.MainMenu.FileMenu.ClearRecentProjects" xml:space="preserve">
-    <value>Vyprázdnit seznam</value>
+    <value>Vyprázdnit seznam nedávných projektů</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close" xml:space="preserve">
     <value>&amp;Zavřít</value>
@@ -2104,10 +2109,10 @@ byl změněn mimo editor. Chcete ho načíst z disku?</value>
     <value>Nedávné &amp;soubory</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentProjects" xml:space="preserve">
-    <value>&amp;Nedávná řešení</value>
+    <value>&amp;Nedávné projekty</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Znovuotevření souboru</value>
+    <value>Zno&amp;vuotevření souboru</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
     <value>&amp;Uložit</value>
@@ -2214,7 +2219,8 @@ Chcete přestat s laděním?</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>Externí program selhal.
-Došlo k chybě při spuštění:</value>
+Došlo k chybě při spuštění:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Skončeno s kódem:</value>
@@ -2259,7 +2265,7 @@ Došlo k chybě při spuštění:</value>
     <value>Datum:</value>
   </data>
   <data name="XML.StandardHeader.HowToChangeTemplateInformation" xml:space="preserve">
-    <value>Tento template můžete změnit pomocí Nástroje | Možnosti | Psaní kódu | Upravit standardní hlavičky souborů.</value>
+    <value>Tuto šablonu můžete změnit pomocí Nástroje | Možnosti | Psaní kódu | Upravit standardní hlavičky souborů.</value>
   </data>
   <data name="XML.StandardHeader.Time" xml:space="preserve">
     <value>Čas:</value>
@@ -3477,7 +3483,7 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
     <value>Nahradit</value>
   </data>
   <data name="RegExpTk.ReplaceWith" xml:space="preserve">
-    <value>Nahradit čím:</value>
+    <value>Nahradit za:</value>
   </data>
   <data name="RegExpTk.Find" xml:space="preserve">
     <value>Najít</value>
@@ -4041,10 +4047,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
     <value>Zadejte délky jako 40, 2*, 10cm nebo Auto, oddělené čárkami.</value>
   </data>
   <data name="Designer.Length.Increase" xml:space="preserve">
-    <value>Zvýšit</value>
+    <value>Zvětšit</value>
   </data>
   <data name="Designer.Length.Decrease" xml:space="preserve">
-    <value>Snížit</value>
+    <value>Zmenšit</value>
   </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Název metody začíná písmenem nebo znakem _ a obsahuje jen písmena, číslice a _.</value>
@@ -4158,7 +4164,7 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
     <value>Ostatní</value>
   </data>
   <data name="NewProject.Type.Console" xml:space="preserve">
-    <value>Konzole</value>
+    <value>Konzola</value>
   </data>
   <data name="NewProject.Type.Desktop" xml:space="preserve">
     <value>Desktop</value>
@@ -5732,7 +5738,7 @@ MessageBox.Show("Hello!");</value>
     <value>Stiskněte F5 a v okně, které se otevře, klikněte na své tlačítko.</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>Zastavte na zarážce</value>
+    <value>Zastavte se na zarážce</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>Kliknutím na okraj vlevo od řádku s MessageBox.Show nastavte zarážku. Stiskněte F5 a znovu klikněte na tlačítko: program se na tomto řádku zastaví. F5 pokračuje, F10 přejde na další řádek.</value>

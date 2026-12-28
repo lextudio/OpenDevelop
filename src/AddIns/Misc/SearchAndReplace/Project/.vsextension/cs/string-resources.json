@@ -21,7 +21,7 @@
   "FindInFiles.EntireSolution": "Celé řešení",
   "FindInFiles.FileTypes": "Typy souborů:",
   "FindInFiles.MatchCase": "Rozlišovat velikost písmen",
-  "FindInFiles.MatchWholeWord": "Celá slova",
+  "FindInFiles.MatchWholeWord": "Pouze celá slova",
   "FindInFiles.UseRegex": "Použít regulární výrazy",
   "FindInFiles.FindAll": "Najít vše",
   "FindInFiles.FindNext": "Najít další"

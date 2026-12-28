@@ -104,7 +104,7 @@
   "PackageManagement.Kind.Direct": "Přímá",
   "PackageManagement.Kind.Transitive": "Tranzitivní",
   "PackageManagement.Origin.Central": "Centrální PackageVersion",
-  "PackageManagement.Origin.Project": "Version v projektu",
+  "PackageManagement.Origin.Project": "Verze v projektu",
   "PackageManagement.Origin.NotDeclared": "Verze není deklarována",
   "PackageManagement.Mapping.AllSources": "Všechny povolené zdroje",
   "PackageManagement.Mapping.NoSource": "Žádný odpovídající zdroj",

@@ -34,7 +34,7 @@
   "AddInManager2.CannotRemoveAddInManager": "AddInManager nelze odinstalovat - je ho třeba k opětovné instalaci doplňků!",
   "AddInManager2.Details.CreatedBy": "Vytvořil:",
   "AddInManager2.Details.Dependencies": "Závislosti:",
-  "AddInManager2.Details.DownloadCount": "Ke stažení:",
+  "AddInManager2.Details.DownloadCount": "Stažení:",
   "AddInManager2.Details.FileName": "Soubor:",
   "AddInManager2.Details.InstalledVersion": "Instalovaná verze:",
   "AddInManager2.Details.LastUpdated": "Poslední změna:",
@@ -51,12 +51,12 @@
   "AddInManager2.SuspendDependentWarning": "Následující nainstalované AddIny závisí na „{0}“:\n\n{1}\n\nPo dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračovat?",
   "AddInManager2.OptionPanel.Add": "Přidat",
   "AddInManager2.OptionPanel.AutoCheckForUpdates": "Automaticky vyhledávat aktualizace",
-  "AddInManager2.OptionPanel.Remove": "Odstranit",
+  "AddInManager2.OptionPanel.Remove": "Odebrat",
   "AddInManager2.OptionPanel.Tree.AddIns": "Doplňky",
   "AddInManager2.OptionPanel.Tree.General": "Obecné",
   "AddInManager2.SDAddInFileFilter": "Doplňky OpenDevelop |*.odaddin;*.addin|Všechny soubory|*.*",
   "AddInManager2.UpdateNotifier.BubbleText": "Klikněte pro zobrazení aktualizací.",
-  "AddInManager2.Views.Available": "K dispozici",
+  "AddInManager2.Views.Available": "Dostupné",
   "AddInManager2.Views.Installed": "Nainstalováno",
   "AddInManager2.Views.Updates": "Aktualizace"
 }

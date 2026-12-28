@@ -1,11 +1,11 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Považovat varování za chyby",
-  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Nekontrolovat aritmetická přetečení a podtečení",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Nekontrolovat aritmetická &přetečení a podtečení",
   "Dialog.ProjectOptions.DebugOptions": "Ladění",
   "Dialog.ProjectOptions.ProjectImports.AddImport": "Přid&at import",
   "Dialog.ProjectOptions.ProjectImports.Namespace": "Jme&nný prostor:",
   "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Odeb&rat import",
   "Dialog.ProjectOptions.ProjectImports.Title": "Importy pro celý projekt",
   "Dialog.ProjectOptions.Signing": "Podepisování",
-  "SharpDevelop.FileFilter.VBNetPrjFiles": "Projekty Visual Basicu"
+  "SharpDevelop.FileFilter.VBNetPrjFiles": "Soubory projektů Visual Basicu"
 }

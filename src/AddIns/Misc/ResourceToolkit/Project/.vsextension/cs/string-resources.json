@@ -11,7 +11,7 @@
   "Hornung.ResourceToolkit.ErrorProcessingResourceFile": "Při zpracování souboru prostředků „{0}“ došlo k chybě.",
   "Hornung.ResourceToolkit.FindMissingResourceKeys": "Najít chybějící resource",
   "Hornung.ResourceToolkit.FindUnusedResourceKeys": "Najít nepoužité resource",
-  "Hornung.ResourceToolkit.Key": "Jméno",
+  "Hornung.ResourceToolkit.Key": "Klíč",
   "Hornung.ResourceToolkit.KeyLabel": "Jméno resource:",
   "Hornung.ResourceToolkit.KeyNotFoundWarning": "Resource '{0}' nebyl v souboru '{1}' nalezen.",
   "Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning": "Definice tohoto resource nemůže být nalezena a přejmenována.",
