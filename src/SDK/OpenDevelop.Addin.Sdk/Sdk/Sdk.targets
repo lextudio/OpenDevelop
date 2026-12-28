@@ -32,6 +32,8 @@
     <!-- The add-ins of the host: beside it when installed; at the repository root in a source checkout. -->
     <OpenDevelopHostAddInsDir Condition="'$(OpenDevelopHostAddInsDir)' == '' And '$(OpenDevelopHostBin)' != '' And Exists('$(OpenDevelopHostBin)AddIns')">$(OpenDevelopHostBin)AddIns/</OpenDevelopHostAddInsDir>
     <OpenDevelopHostAddInsDir Condition="'$(OpenDevelopHostAddInsDir)' == '' And '$(OpenDevelopRepoRoot)' != ''">$(OpenDevelopRepoRoot)AddIns/</OpenDevelopHostAddInsDir>
+    <!-- It does not exist then, but the error about a missing add-in names it. -->
+    <OpenDevelopHostAddInsDir Condition="'$(OpenDevelopHostAddInsDir)' == '' And '$(OpenDevelopHostBin)' != ''">$(OpenDevelopHostBin)AddIns/</OpenDevelopHostAddInsDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(OpenDevelopUseExtensibility)' == 'true'">
     <_OpenDevelopExtensibilityBuildDir>$(OpenDevelopHostBin)ExtensibilityBuild/</_OpenDevelopExtensibilityBuildDir>
@@ -68,14 +70,23 @@
         <AddInIdentity>$([System.String]::Copy('%(Identity)').Substring(0, $([System.String]::Copy('%(Identity)').IndexOf('/'))))</AddInIdentity>
         <AssemblyFile>$([System.String]::Copy('%(Identity)').Substring($([MSBuild]::Add($([System.String]::Copy('%(Identity)').IndexOf('/')), 1))))</AssemblyFile>
       </_OpenDevelopAddInReference>
+    </ItemGroup>
+    <!-- Each step only with results of the one before: without any, ReadAllText below would fail the build before the error that says which add-in is missing. -->
+    <ItemGroup Condition="'@(OpenDevelopAddInReference)' != '' And Exists('$(OpenDevelopHostAddInsDir)')">
       <_OpenDevelopAddInCandidate Include="$(OpenDevelopHostAddInsDir)**/%(_OpenDevelopAddInReference.AssemblyFile)"
                                   AddInIdentity="%(_OpenDevelopAddInReference.AddInIdentity)" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(_OpenDevelopAddInCandidate)' != ''">
       <_OpenDevelopAddInCandidateManifest Include="%(_OpenDevelopAddInCandidate.RootDir)%(_OpenDevelopAddInCandidate.Directory)*.addin"
                                           Assembly="%(_OpenDevelopAddInCandidate.FullPath)"
                                           AddInIdentity="%(_OpenDevelopAddInCandidate.AddInIdentity)" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(_OpenDevelopAddInCandidateManifest)' != ''">
       <_OpenDevelopAddInReferencePath Include="%(_OpenDevelopAddInCandidateManifest.Assembly)"
                                       AddInIdentity="%(_OpenDevelopAddInCandidateManifest.AddInIdentity)"
                                       Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_OpenDevelopAddInCandidateManifest.FullPath)')), '&lt;Identity\s+name=&quot;$([System.Text.RegularExpressions.Regex]::Escape('%(_OpenDevelopAddInCandidateManifest.AddInIdentity)'))&quot;'))" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(OpenDevelopAddInReference)' != ''">
       <_OpenDevelopMissingAddInReference Include="@(_OpenDevelopAddInReference)" />
       <_OpenDevelopMissingAddInReference Remove="@(_OpenDevelopAddInReferencePath)" MatchOnMetadata="AddInIdentity" />
     </ItemGroup>
