@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Odebrat termín",
   "Translator.Terms.ShowEntries": "Jen položky s tímto termínem",
   "Translator.Terms.Import": "Importovat termíny ze souboru TBX",
-  "Translator.Terms.Imported": "Termíny importované z {1}: {0}"
+  "Translator.Terms.Imported": "Termíny importované z {1}: {0}",
+  "Translator.Origin": "Původ",
+  "Translator.Origin.Unknown": "Neznámý",
+  "Translator.Review": "Kontrola",
+  "Translator.Review.None": "Nezkontrolováno",
+  "Translator.Review.Partly": "Částečně zkontrolováno",
+  "Translator.Review.Done": "Zkontrolováno",
+  "Translator.Review.By": "Zkontroloval(a): {0}",
+  "Translator.Review.Mark": "Označit jako zkontrolované",
+  "Translator.Review.MarkTip": "Zaznamená, že jste vybraný překlad přečetli a že je správný.",
+  "Translator.YourName": "Vaše jméno:",
+  "Translator.YourNameTip": "Zapisuje se do souborů překladů spolu s tím, co přeložíte nebo zkontrolujete.",
+  "Translator.Xliff.Update": "Aktualizovat soubory překladů",
+  "Translator.Xliff.Write": "Zapsat soubory programu",
+  "Translator.Xliff.None": "{0} nemá žádné soubory překladů. Chcete-li je používat, uveďte jejich složku ve vlastnosti {1} v souboru projektu.",
+  "Translator.Xliff.Updated": "Soubory překladů aktualizovány: přidané texty: {0}, změněné: {1}, odebrané: {2}, k opětovné kontrole: {3}.",
+  "Translator.Xliff.Written": "Zapsané soubory programu: {0}. Změněné překlady v nich: {1}.",
+  "Translator.Xliff.Conflict": "Změněno v souboru překladu i v souboru programu. Text ze souboru programu byl zachován; druhý je v poznámce."
 }

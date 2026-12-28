@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Szakkifejezés eltávolítása",
   "Translator.Terms.ShowEntries": "Csak az ezt a szakkifejezést tartalmazó bejegyzések",
   "Translator.Terms.Import": "Szakkifejezések importálása TBX-fájlból",
-  "Translator.Terms.Imported": "Importált szakkifejezések innen: {1}: {0}"
+  "Translator.Terms.Imported": "Importált szakkifejezések innen: {1}: {0}",
+  "Translator.Origin": "Eredet",
+  "Translator.Origin.Unknown": "Ismeretlen",
+  "Translator.Review": "Ellenőrzés",
+  "Translator.Review.None": "Nincs ellenőrizve",
+  "Translator.Review.Partly": "Részben ellenőrizve",
+  "Translator.Review.Done": "Ellenőrizve",
+  "Translator.Review.By": "Ellenőrizte: {0}",
+  "Translator.Review.Mark": "Megjelölés ellenőrzöttként",
+  "Translator.Review.MarkTip": "Rögzíti, hogy elolvasta a kijelölt fordítást, és az helyes.",
+  "Translator.YourName": "Az Ön neve:",
+  "Translator.YourNameTip": "A fordítási fájlokba kerül azzal együtt, amit lefordít vagy ellenőriz.",
+  "Translator.Xliff.Update": "Fordítási fájlok frissítése",
+  "Translator.Xliff.Write": "Programfájlok írása",
+  "Translator.Xliff.None": "A(z) {0} projektnek nincsenek fordítási fájljai. A használatukhoz adja meg a mappájukat a projektfájl {1} tulajdonságában.",
+  "Translator.Xliff.Updated": "Fordítási fájlok frissítve: {0} hozzáadott, {1} módosított, {2} eltávolított szöveg, {3} újraellenőrizendő.",
+  "Translator.Xliff.Written": "Megírt programfájlok: {0}. Bennük módosított fordítások: {1}.",
+  "Translator.Xliff.Conflict": "A fordítási fájlban és a programfájlban is módosult. A programfájl szövege megmaradt; a másik a megjegyzésben található."
 }

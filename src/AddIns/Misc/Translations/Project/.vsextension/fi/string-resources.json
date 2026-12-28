@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Poista termi",
   "Translator.Terms.ShowEntries": "Vain merkinnät, joissa on tämä termi",
   "Translator.Terms.Import": "Tuo termejä TBX-tiedostosta",
-  "Translator.Terms.Imported": "Tiedostosta {1} tuodut termit: {0}"
+  "Translator.Terms.Imported": "Tiedostosta {1} tuodut termit: {0}",
+  "Translator.Origin": "Alkuperä",
+  "Translator.Origin.Unknown": "Tuntematon",
+  "Translator.Review": "Tarkistus",
+  "Translator.Review.None": "Tarkistamaton",
+  "Translator.Review.Partly": "Osittain tarkistettu",
+  "Translator.Review.Done": "Tarkistettu",
+  "Translator.Review.By": "Tarkistanut {0}",
+  "Translator.Review.Mark": "Merkitse tarkistetuksi",
+  "Translator.Review.MarkTip": "Kirjaa, että olet lukenut valitun käännöksen ja että se on oikein.",
+  "Translator.YourName": "Nimesi:",
+  "Translator.YourNameTip": "Nimi kirjoitetaan käännöstiedostoihin sen mukana, mitä käännät tai tarkistat.",
+  "Translator.Xliff.Update": "Päivitä käännöstiedostot",
+  "Translator.Xliff.Write": "Kirjoita ohjelman tiedostot",
+  "Translator.Xliff.None": "Projektissa {0} ei ole käännöstiedostoja. Jos haluat käyttää niitä, anna niiden kansio projektitiedoston ominaisuudessa {1}.",
+  "Translator.Xliff.Updated": "Käännöstiedostot päivitetty: lisättyjä tekstejä {0}, muutettuja {1}, poistettuja {2}, uudelleen tarkistettavia {3}.",
+  "Translator.Xliff.Written": "Ohjelman tiedostoja kirjoitettu: {0}. Niissä muuttuneita käännöksiä: {1}.",
+  "Translator.Xliff.Conflict": "Muutettu sekä käännöstiedostossa että ohjelman tiedostossa. Ohjelman tiedoston teksti säilytettiin; toinen on huomautuksessa."
 }

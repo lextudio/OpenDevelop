@@ -125,6 +125,50 @@ A translation project puts all files that belong together into one work area: th
   and encoding, and a change on disk is loaded without losing the edits of the other files. A missing culture file is created
   with its first translation.
 
+### The translation files (XLIFF 2.1)
+
+The files the program reads have no place for who made a translation or who checked it. A project whose `XliffFolder` names a
+folder therefore keeps one `<language>.xlf` there with the texts of all its files; this repository's are in
+`translations/xliff`. Translators work on them, the `.resx` and `string-resources.json` files are written from them, and both are
+committed. The program never reads an `.xlf`. Without `XliffFolder` a project has none, and nothing else changes.
+
+There is one `<file>` for each neutral file (`original` is its path, relative to the `.xlf`), and in it one `<unit>` with one
+`<segment>` for each text (`name` is the resource key):
+
+| Fact | In the unit |
+|---|---|
+| not translated | `state="initial"`, no `<target>` |
+| translated, checked by nobody | `state="translated"` |
+| to be checked again | `state="initial"` with a `<target>`; `subState` is `od:unconfirmed` (a proposal, or changed on both sides) or `od:source-changed` |
+| a person checked a part of the change it came with | `state="translated"`, `subState="od:partly-reviewed"` |
+| checked by a person | `state="reviewed"`, `its:revPerson` |
+| who translated | `its:person` or `its:tool` (an AI model by its name); neither when it is not known. Never guess it |
+| a term, or code that stays as it is | `<mrk type="term" ref="...tbx#<concept>">`, `<mrk translate="no">` |
+| the text both files had when they were last the same | `od:written`, a hash. Do not edit it |
+
+`XliffFile` reads and writes them, without WPF or files. What other tools wrote into a file stays.
+
+`Merge` compares each translation with `od:written`, so it knows which side was edited:
+
+- Only the `.xlf`: the program file gets the text.
+- Only the program file: the `.xlf` gets the text, as not reviewed and of unknown origin, unless the caller names one.
+- Both: the program file's text stays, the unit is to be checked, and the other text goes into a note (`od:conflict`).
+- A changed source text: the translation is to be checked, unless it was changed in the program file at the same time.
+- New texts are added in the order of the neutral file, and removed ones leave.
+
+Opening a language does this in memory, and saving writes both sides. For all languages at once the project's menu has **Update
+Translation Files**, which writes only the `.xlf` files, and **Write Program Files**, which writes the program's files too.
+`od.translation-project.synchronize` (DevFlow) does the same.
+
+What to edit and commit:
+
+- **Translators** edit in the Translator, or the `.xlf` with another tool followed by **Write Program Files**. Commit the `.xlf`
+  and the program files that changed together.
+- **Developers** who add or change a text edit the neutral file, and the translations if they have them, as before. Then choose
+  **Update Translation Files** and commit the `.xlf` files as well.
+- After a merge conflict in an `.xlf`, solve the program files first, take either side of the `.xlf` as a whole and choose
+  **Update Translation Files**. The texts are right then, but origins and reviews of the other side are lost, so compare them.
+
 ### The termbase
 
 `Termbase` reads and writes TBX (ISO 30042, TBX-Basic in its DCA style); the older `martif` layout can be imported. The model

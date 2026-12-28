@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Term verwijderen",
   "Translator.Terms.ShowEntries": "Alleen de items met deze term",
   "Translator.Terms.Import": "Termen uit een TBX-bestand importeren",
-  "Translator.Terms.Imported": "Uit {1} geïmporteerde termen: {0}"
+  "Translator.Terms.Imported": "Uit {1} geïmporteerde termen: {0}",
+  "Translator.Origin": "Herkomst",
+  "Translator.Origin.Unknown": "Onbekend",
+  "Translator.Review": "Controle",
+  "Translator.Review.None": "Niet gecontroleerd",
+  "Translator.Review.Partly": "Deels gecontroleerd",
+  "Translator.Review.Done": "Gecontroleerd",
+  "Translator.Review.By": "Gecontroleerd door {0}",
+  "Translator.Review.Mark": "Markeren als gecontroleerd",
+  "Translator.Review.MarkTip": "Legt vast dat u de geselecteerde vertaling hebt gelezen en dat die juist is.",
+  "Translator.YourName": "Uw naam:",
+  "Translator.YourNameTip": "Wordt in de vertaalbestanden geschreven bij wat u vertaalt of controleert.",
+  "Translator.Xliff.Update": "Vertaalbestanden bijwerken",
+  "Translator.Xliff.Write": "Programmabestanden schrijven",
+  "Translator.Xliff.None": "{0} heeft geen vertaalbestanden. Als u ze wilt gebruiken, geeft u de map op in de eigenschap {1} van het projectbestand.",
+  "Translator.Xliff.Updated": "Vertaalbestanden bijgewerkt: {0} teksten toegevoegd, {1} gewijzigd, {2} verwijderd, {3} opnieuw te controleren.",
+  "Translator.Xliff.Written": "Programmabestanden geschreven: {0}. Gewijzigde vertalingen daarin: {1}.",
+  "Translator.Xliff.Conflict": "Zowel in het vertaalbestand als in het programmabestand gewijzigd. De tekst van het programmabestand is behouden; de andere staat in de notitie."
 }

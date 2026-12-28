@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Usuń termin",
   "Translator.Terms.ShowEntries": "Tylko wpisy z tym terminem",
   "Translator.Terms.Import": "Importuj terminy z pliku TBX",
-  "Translator.Terms.Imported": "Terminy zaimportowane z {1}: {0}"
+  "Translator.Terms.Imported": "Terminy zaimportowane z {1}: {0}",
+  "Translator.Origin": "Pochodzenie",
+  "Translator.Origin.Unknown": "Nieznane",
+  "Translator.Review": "Weryfikacja",
+  "Translator.Review.None": "Niezweryfikowane",
+  "Translator.Review.Partly": "Częściowo zweryfikowane",
+  "Translator.Review.Done": "Zweryfikowane",
+  "Translator.Review.By": "Zweryfikował(a): {0}",
+  "Translator.Review.Mark": "Oznacz jako zweryfikowane",
+  "Translator.Review.MarkTip": "Zapisuje, że wybrane tłumaczenie zostało przez Ciebie przeczytane i jest poprawne.",
+  "Translator.YourName": "Twoje imię i nazwisko:",
+  "Translator.YourNameTip": "Jest zapisywane w plikach tłumaczeń razem z tym, co tłumaczysz lub weryfikujesz.",
+  "Translator.Xliff.Update": "Aktualizuj pliki tłumaczeń",
+  "Translator.Xliff.Write": "Zapisz pliki programu",
+  "Translator.Xliff.None": "Projekt {0} nie ma plików tłumaczeń. Aby ich używać, podaj ich folder we właściwości {1} pliku projektu.",
+  "Translator.Xliff.Updated": "Zaktualizowano pliki tłumaczeń: dodane teksty: {0}, zmienione: {1}, usunięte: {2}, do ponownego sprawdzenia: {3}.",
+  "Translator.Xliff.Written": "Zapisane pliki programu: {0}. Zmienione w nich tłumaczenia: {1}.",
+  "Translator.Xliff.Conflict": "Zmieniono zarówno w pliku tłumaczenia, jak i w pliku programu. Zachowano tekst z pliku programu; drugi znajduje się w uwadze."
 }

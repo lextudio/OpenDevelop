@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Remove term",
   "Translator.Terms.ShowEntries": "Only the entries with this term",
   "Translator.Terms.Import": "Import terms from a TBX file",
-  "Translator.Terms.Imported": "Terms imported from {1}: {0}"
+  "Translator.Terms.Imported": "Terms imported from {1}: {0}",
+  "Translator.Origin": "Origin",
+  "Translator.Origin.Unknown": "Unknown",
+  "Translator.Review": "Review",
+  "Translator.Review.None": "Not reviewed",
+  "Translator.Review.Partly": "Partly reviewed",
+  "Translator.Review.Done": "Reviewed",
+  "Translator.Review.By": "Reviewed by {0}",
+  "Translator.Review.Mark": "Mark as reviewed",
+  "Translator.Review.MarkTip": "Records that you read the selected translation and that it is right.",
+  "Translator.YourName": "Your name:",
+  "Translator.YourNameTip": "It is written into the translation files with what you translate or review.",
+  "Translator.Xliff.Update": "Update Translation Files",
+  "Translator.Xliff.Write": "Write Program Files",
+  "Translator.Xliff.None": "{0} keeps no translation files. To have them, name their folder in the property {1} of the project file.",
+  "Translator.Xliff.Updated": "Translation files updated: {0} texts added, {1} changed, {2} removed, {3} to be checked again.",
+  "Translator.Xliff.Written": "Program files written: {0}. Translations changed in them: {1}.",
+  "Translator.Xliff.Conflict": "Changed both in the translation file and in the program file. The text of the program file was kept; the other one is in the note."
 }

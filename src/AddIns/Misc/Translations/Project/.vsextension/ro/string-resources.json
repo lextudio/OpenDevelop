@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Eliminare termen",
   "Translator.Terms.ShowEntries": "Numai intrările cu acest termen",
   "Translator.Terms.Import": "Import de termeni dintr-un fișier TBX",
-  "Translator.Terms.Imported": "Termeni importați din {1}: {0}"
+  "Translator.Terms.Imported": "Termeni importați din {1}: {0}",
+  "Translator.Origin": "Proveniență",
+  "Translator.Origin.Unknown": "Necunoscută",
+  "Translator.Review": "Revizuire",
+  "Translator.Review.None": "Nerevizuit",
+  "Translator.Review.Partly": "Revizuit parțial",
+  "Translator.Review.Done": "Revizuit",
+  "Translator.Review.By": "Revizuit de {0}",
+  "Translator.Review.Mark": "Marcare ca revizuit",
+  "Translator.Review.MarkTip": "Înregistrează faptul că ați citit traducerea selectată și că este corectă.",
+  "Translator.YourName": "Numele dumneavoastră:",
+  "Translator.YourNameTip": "Este scris în fișierele de traducere împreună cu ceea ce traduceți sau revizuiți.",
+  "Translator.Xliff.Update": "Actualizare fișiere de traducere",
+  "Translator.Xliff.Write": "Scriere fișiere ale programului",
+  "Translator.Xliff.None": "{0} nu are fișiere de traducere. Pentru a le folosi, indicați dosarul lor în proprietatea {1} a fișierului de proiect.",
+  "Translator.Xliff.Updated": "Fișiere de traducere actualizate: {0} texte adăugate, {1} modificate, {2} eliminate, {3} de verificat din nou.",
+  "Translator.Xliff.Written": "Fișiere ale programului scrise: {0}. Traduceri modificate în ele: {1}.",
+  "Translator.Xliff.Conflict": "Modificat atât în fișierul de traducere, cât și în fișierul programului. S-a păstrat textul din fișierul programului; celălalt se află în notă."
 }

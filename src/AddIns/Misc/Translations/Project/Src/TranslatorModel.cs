@@ -24,7 +24,9 @@ public enum TranslationFilter
 	/// <summary>Translations <see cref="TranslationChecker"/> finds something wrong with.</summary>
 	Problems,
 	/// <summary>Translations that repeat the source: a product name, or a text somebody forgot.</summary>
-	SameAsSource
+	SameAsSource,
+	/// <summary>Translations that no person has checked, where that is known.</summary>
+	NotReviewed
 }
 
 /// <summary>One row of the translator view over a <see cref="PoEntry"/>. Plural and obsolete entries are shown but not
@@ -54,7 +56,35 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		sourceChanged = review.Source != TranslationReviews.Hash(entry.MsgId);
 		if (sourceChanged || review.Unconfirmed) entry.Flags.Add("fuzzy");
 		if (!sourceChanged) accepted = review.Accepted;
+		(Origin, Level, Reviewer, OtherTranslation, note) = (review.Origin, review.Level, review.Reviewer, review.Other, review.Note);
 	}
+
+	/// <summary>Who made the translation, as far as an <see cref="XliffFile"/> says.</summary>
+	public TranslationOrigin Origin { get; private set; } = TranslationOrigin.Unknown;
+	public ReviewLevel Level { get; private set; }
+	/// <summary>The translation of the <see cref="XliffFile"/> that was made at the same time as this one in the program file.</summary>
+	public string OtherTranslation { get; } = "";
+	readonly string note = "";
+	/// <summary>The person who checked the translation.</summary>
+	public string Reviewer { get; private set; } = "";
+	/// <summary>The origin and the review as the view shows them; "" without a translation or where nothing keeps them.</summary>
+	public string OriginText => HasOrigin ? owner.DescribeOrigin(Origin) : "";
+	public string ReviewText => HasOrigin ? owner.DescribeReview(Level, Reviewer) : "";
+	internal bool HasOrigin => File.Reviews is { KeepsOrigins: true } && !Entry.Obsolete && Entry.MsgStr.Length > 0;
+	public bool CanMarkReviewed => HasOrigin && !IsReadOnly && (Level != ReviewLevel.Done || Entry.IsFuzzy || sourceChanged);
+
+	/// <summary>Records that the user of the translator read the translation and finds it right.</summary>
+	public void MarkReviewed()
+	{
+		if (!CanMarkReviewed) return;
+		Entry.Flags.RemoveAll(f => f == "fuzzy");
+		(Level, Reviewer) = (ReviewLevel.Done, owner.UserName);
+		Review();
+		owner.MarkReviewed();
+	}
+
+	// A new text has not been checked by anybody.
+	void SetOrigin(TranslationOrigin origin) => (Origin, Level, Reviewer) = (origin, ReviewLevel.None, "");
 
 	const string SameAsSource = nameof(TranslationFilter.SameAsSource);
 
@@ -74,7 +104,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	public string ExtractedComment => string.Join("\n", Entry.ExtractedComments);
 	public string References => string.Join("  ", Entry.References);
 	/// <summary>The source's own notes and references, one per line, for the translator's Notes column.</summary>
-	public string Notes => string.Join("\n", new[] { ExtractedComment, References }.Where(part => part.Length > 0));
+	public string Notes => string.Join("\n", new[] { OtherTranslation.Length == 0 ? "" : owner.DescribeOther(OtherTranslation), note, ExtractedComment, References }.Where(part => part.Length > 0));
 
 	/// <summary>What is wrong with the translation, without what was accepted; nothing for an entry that has none, or that is obsolete.</summary>
 	public IReadOnlyList<TranslationProblem> Problems => problems ??= Entry.Obsolete ? Array.Empty<TranslationProblem>()
@@ -131,11 +161,11 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		sourceChanged = false;
 		problems = null;
 		if (Entry.MsgStr.Length == 0) File.Reviews!.Remove(Context);
-		else File.Reviews!.Set(Context, Entry.MsgId, Entry.MsgStr, Entry.IsFuzzy, accepted);
+		else File.Reviews!.Set(Context, Entry.MsgId, Entry.MsgStr, Entry.IsFuzzy, accepted, Origin, Level, Reviewer);
 		NotifyReview();
 	}
 
-	void NotifyReview() => Notify(nameof(State), nameof(StateText), nameof(IsFuzzy), nameof(ProblemText), nameof(CanAccept), nameof(IsAccepted));
+	void NotifyReview() => Notify(nameof(State), nameof(StateText), nameof(IsFuzzy), nameof(ProblemText), nameof(CanAccept), nameof(IsAccepted), nameof(OriginText), nameof(ReviewText), nameof(CanMarkReviewed));
 
 	/// <summary>The translation. A plural entry shows its forms separated by " | " and cannot be set here. Entering text
 	/// in a fuzzy entry confirms it (the fuzzy flag goes), as other PO editors do.</summary>
@@ -154,6 +184,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 				NotifyReview();
 			} else {
 				accepted = Array.Empty<string>();
+				SetOrigin(value.Length == 0 ? TranslationOrigin.Unknown : new TranslationOrigin(owner.UserName));
 				Review();
 			}
 			owner.MarkChanged(File);
@@ -161,13 +192,15 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	}
 
 	/// <summary>Sets a translation that nobody has read yet: it waits to be confirmed.</summary>
-	internal void Suggest(string translation)
+	/// <param name="tool">What made it.</param>
+	internal void Suggest(string translation, string tool = "")
 	{
 		if (IsReadOnly) return;
 		owner.CancelReplacements();
 		Entry.MsgStr = translation;
 		if (File.Format.SupportsFuzzy && !Entry.IsFuzzy) Entry.Flags.Add("fuzzy");
 		accepted = Array.Empty<string>();
+		SetOrigin(new TranslationOrigin(Tool: tool));
 		owner.RecheckSameSource(this);
 		Notify(nameof(Translation));
 		if (File.Reviews == null) NotifyReview(); else Review();
@@ -215,6 +248,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		Entry.MsgStr = replacement!;
 		File.Reviews?.Rewrite(Context, old, Entry.MsgStr);
 		accepted = Array.Empty<string>();
+		SetOrigin(Origin);
 		owner.RecheckSameSource(this);
 		Notify(nameof(Translation));
 		NotifyReview();
@@ -444,6 +478,15 @@ public sealed class TranslatorModel
 	/// <summary>The text of a problem and of a state. The view gives them in the language of the IDE.</summary>
 	public Func<TranslationProblem, string> DescribeProblem { get; set; } = problem => problem.Detail.Length == 0 ? problem.Kind.ToString() : problem.Kind + ": " + problem.Detail;
 	public Func<TranslationState, string> DescribeState { get; set; } = state => state.ToString();
+	public Func<TranslationOrigin, string> DescribeOrigin { get; set; } = origin => origin.Person.Length > 0 ? origin.Person : origin.Tool;
+	public Func<ReviewLevel, string, string> DescribeReview { get; set; } = (level, reviewer) => level == ReviewLevel.Done ? reviewer : level.ToString();
+
+	public Func<string, string> DescribeOther { get; set; } = other => other;
+
+	/// <summary>Who uses the translator: written into the files with what this person translates or checks.</summary>
+	public string UserName { get; set; } = "";
+	/// <summary>Whether it is known who made and checked the translations.</summary>
+	public bool HasOrigins => files.Any(f => f.Reviews is { KeepsOrigins: true });
 
 	/// <summary>Whether any entry has a context to show.</summary>
 	public bool HasContexts => rows.Any(r => r.Context.Length > 0);
@@ -595,6 +638,7 @@ public sealed class TranslatorModel
 				TranslationFilter.Translated => row.State == TranslationState.Translated,
 				TranslationFilter.Problems => ProblemKind is { } kind ? row.Problems.Any(p => p.Kind == kind) : row.Problems.Count > 0,
 				TranslationFilter.SameAsSource => row.IsSameAsSource,
+				TranslationFilter.NotReviewed => row.HasOrigin && row.Level != ReviewLevel.Done,
 				_ => row.State != TranslationState.Obsolete
 			});
 			if (FileName != null) visible = visible.Where(row => row.File.Name == FileName);
@@ -608,6 +652,8 @@ public sealed class TranslatorModel
 	public int Total => rows.Count(r => r.State != TranslationState.Obsolete);
 	public int TranslatedCount => Count(TranslationState.Translated);
 	public int FuzzyCount => Count(TranslationState.Fuzzy);
+	/// <summary>How many translations a person has checked.</summary>
+	public int ReviewedCount => rows.Count(r => r.HasOrigin && r.Level == ReviewLevel.Done);
 	public int UntranslatedCount => Count(TranslationState.Untranslated);
 	public int ObsoleteCount => Count(TranslationState.Obsolete);
 	/// <summary>How many translations have a problem.</summary>

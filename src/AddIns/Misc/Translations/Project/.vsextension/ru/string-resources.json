@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Удалить термин",
   "Translator.Terms.ShowEntries": "Только записи с этим термином",
   "Translator.Terms.Import": "Импортировать термины из файла TBX",
-  "Translator.Terms.Imported": "Термины, импортированные из {1}: {0}"
+  "Translator.Terms.Imported": "Термины, импортированные из {1}: {0}",
+  "Translator.Origin": "Происхождение",
+  "Translator.Origin.Unknown": "Неизвестно",
+  "Translator.Review": "Проверка",
+  "Translator.Review.None": "Не проверено",
+  "Translator.Review.Partly": "Проверено частично",
+  "Translator.Review.Done": "Проверено",
+  "Translator.Review.By": "Проверил(а): {0}",
+  "Translator.Review.Mark": "Отметить как проверенное",
+  "Translator.Review.MarkTip": "Фиксирует, что вы прочитали выбранный перевод и что он верен.",
+  "Translator.YourName": "Ваше имя:",
+  "Translator.YourNameTip": "Записывается в файлы перевода вместе с тем, что вы переводите или проверяете.",
+  "Translator.Xliff.Update": "Обновить файлы перевода",
+  "Translator.Xliff.Write": "Записать файлы программы",
+  "Translator.Xliff.None": "В проекте {0} нет файлов перевода. Чтобы использовать их, укажите их папку в свойстве {1} файла проекта.",
+  "Translator.Xliff.Updated": "Файлы перевода обновлены: добавлено текстов: {0}, изменено: {1}, удалено: {2}, требуют повторной проверки: {3}.",
+  "Translator.Xliff.Written": "Записано файлов программы: {0}. Изменено переводов в них: {1}.",
+  "Translator.Xliff.Conflict": "Изменено и в файле перевода, и в файле программы. Сохранён текст из файла программы; другой вариант помещён в примечание."
 }

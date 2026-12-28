@@ -9,6 +9,9 @@ namespace ICSharpCode.Translations;
 /// <summary>How far one language of a resource or a catalogue is.</summary>
 public sealed record LanguageProgress(string Path, string Language, int Total, int Translated, int Untranslated, int Fuzzy, int Problems, string Error = "")
 {
+	/// <summary>How many translations a person has checked; null where that is not kept.</summary>
+	public int? Reviewed { get; init; }
+
 	/// <summary>The language's name after its code, as "fr - French".</summary>
 	public string DisplayName => NameOf(Language);
 

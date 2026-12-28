@@ -4,6 +4,8 @@
     <!-- Such as "de;fr;zh-Hans". Empty: the languages that the files are translated to. -->
     <Languages></Languages>
     <Termbase>TranslationProject1.tbx</Termbase>
+    <!-- An XLIFF file for each language, which also says who translated and who checked. Leave it out to keep none. -->
+    <XliffFolder>xliff</XliffFolder>
   </PropertyGroup>
   <!-- The files with the texts to translate. Their translations are found by their names. -->
   <ItemGroup>

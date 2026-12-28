@@ -41,6 +41,9 @@ public sealed class TranslationProjectView : AbstractViewContent
 
 	readonly List<Part> parts;
 	readonly Part terms;
+	/// <summary>The XLIFF file of the language; null when the project keeps none.</summary>
+	readonly Part? interchange;
+	XliffFile? xliff;
 	readonly ProjectTranslatorModel model;
 	Termbase? termbase;
 	FrameworkElement? root;
@@ -54,6 +57,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 		InfoTip = workspace.ProjectFile + " (" + LanguageProgress.NameOf(language) + ")";
 		terms = new Part { Path = workspace.TermbasePath };
 		parts = workspace.Sources.Select(s => new Part { Path = s.FileFor(language), Source = s }).Append(terms).ToList();
+		if (workspace.XliffPathFor(language) is { } xliffPath) parts.Add(interchange = new Part { Path = xliffPath });
 		model = new ProjectTranslatorModel(this);
 		foreach (var part in parts)
 			if (File.Exists(part.Path) || SD.FileService.GetOpenedFile(FileName.Create(part.Path)) != null) Open(part);
@@ -102,6 +106,11 @@ public sealed class TranslationProjectView : AbstractViewContent
 		}
 		part.IsLoaded = true;
 		if (part == terms) termbase = null;
+		if (part == interchange) {
+			xliff = null;
+			// What the other files have is compared with it again, except where there are edits.
+			foreach (var other in parts) other.IsLoaded |= other.File is { IsDirty: false };
+		}
 		// Every file is loaded on its own; the list is made once.
 		QueueRebuild();
 	}
@@ -112,6 +121,17 @@ public sealed class TranslationProjectView : AbstractViewContent
 		if (part == terms) {
 			if (termsChanged && termbase != null) part.Text = termbase.ToText();
 			termsChanged = false;
+		} else if (part == interchange) {
+			if (xliff != null) {
+				var glossary = termbase?.GlossaryFor(Language);
+				foreach (var other in parts) {
+					if (other.File == null) continue;
+					xliff.Take(other.File, Workspace.OriginalOf(other.Source!), glossary);
+					other.File.Reviews?.MarkSaved();
+				}
+				part.Text = xliff.ToText();
+				xliff.MarkSaved();
+			}
 		} else if (part.File != null) {
 			part.Text = part.File.ToText();
 			part.File.MarkSaved();
@@ -133,14 +153,24 @@ public sealed class TranslationProjectView : AbstractViewContent
 		if (!rebuildQueued || IsDisposed) return;
 		rebuildQueued = false;
 		var errors = new List<string>();
-		foreach (var part in parts.Where(p => p != terms)) {
+		if (interchange != null && xliff == null) {
+			try {
+				xliff = Workspace.OpenXliff(Language, interchange.Text);
+				// The files with unsaved edits are not read again.
+				foreach (var part in parts.Where(p => p.File != null && !p.IsLoaded)) xliff!.TakeNewer(part.File!, Workspace.OriginalOf(part.Source!));
+			} catch (FormatException ex) {
+				Report(interchange, ex);
+			}
+		}
+		foreach (var part in parts.Where(p => p.Source != null)) {
 			if (part.File != null && !part.IsLoaded) continue;
 			part.IsLoaded = false;
 			// Decisions that wait for a save outlive a reload.
-			var reviews = part.File?.Reviews is { IsDirty: true } waiting ? waiting : null;
+			var reviews = interchange == null && part.File?.Reviews is { IsDirty: true } waiting ? waiting : null;
+			if (xliff != null && part.File is { IsDirty: false, Reviews.IsDirty: true }) xliff.Take(part.File, Workspace.OriginalOf(part.Source!), null);
 			part.File = null;
 			try {
-				part.File = TranslationWorkspace.OpenFile(part.Source!, Language, part.Text, reviews);
+				part.File = xliff == null ? TranslationWorkspace.OpenFile(part.Source!, Language, part.Text, reviews) : Workspace.OpenFile(part.Source!, Language, xliff, text: part.Text);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
 				Report(part, ex);
 			}
@@ -154,6 +184,9 @@ public sealed class TranslationProjectView : AbstractViewContent
 			}
 		}
 		model.Show(parts.Select(p => p.File).OfType<TranslationFile>().ToList(), string.Join("\n", errors));
+		// What was translated in the XLIFF file has to be saved in the file of the program.
+		foreach (var part in parts)
+			if (part.File is { IsDirty: true } && part.Opened is not { IsDirty: true }) MakeDirty(part);
 
 		void Report(Part part, Exception ex) => errors.Add(StringParser.Format("${res:Translator.Project.FileNotRead}", Path.GetRelativePath(Path.GetDirectoryName(Workspace.ProjectFile)!, part.Path), ex.Message));
 	}
@@ -162,6 +195,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 	{
 		foreach (var part in parts)
 			if (part.File is { IsDirty: true }) MakeDirty(part);
+		if (xliff != null) MakeDirty(interchange!);
 	}
 
 	internal void OnTermsEdited()
@@ -195,6 +229,11 @@ public sealed class TranslationProjectView : AbstractViewContent
 	/// <summary>Saves the review state of the files that have no unsaved edits.</summary>
 	internal void SaveSettledReviews()
 	{
+		if (interchange != null) {
+			// The XLIFF file has them, and is saved like the others.
+			if (xliff != null && parts.Any(p => p.File?.Reviews is { IsDirty: true })) MakeDirty(interchange);
+			return;
+		}
 		foreach (var part in parts) {
 			if (part.File is not { IsDirty: false, Reviews: { IsDirty: true } reviews }) continue;
 			var path = part.Path + TranslationReviews.FileExtension;
@@ -278,6 +317,15 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	{
 		this.view = view;
 		Extensibility = TranslationsService.Extensibility;
+		if (view.Workspace.XliffFolder != null) Filters = [.. Filters, StringParser.Parse("${res:Translator.Review.None}")];
+		Model.UserName = PropertyService.Get(UserNameProperty, Environment.UserName);
+		Model.DescribeOrigin = origin => origin.Person.Length > 0 ? origin.Person : origin.Tool.Length > 0 ? origin.Tool : StringParser.Parse("${res:Translator.Origin.Unknown}");
+		Model.DescribeReview = (level, reviewer) => level == ReviewLevel.Done && reviewer.Length > 0 ? StringParser.Format("${res:Translator.Review.By}", reviewer) : StringParser.Parse("${res:Translator.Review." + level + "}");
+		Model.DescribeOther = other => StringParser.Parse("${res:Translator.Xliff.Conflict}") + "\n" + other;
+		MarkReviewed = new AsyncCommand((_, _) => {
+			SelectedRow?.MarkReviewed();
+			return Task.CompletedTask;
+		});
 		AddTerm = new AsyncCommand((_, _) => {
 			Add(NewTerm);
 			return Task.CompletedTask;
@@ -293,6 +341,24 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		});
 	}
 
+	const string UserNameProperty = "Translator.UserName";
+
+	/// <summary>Who translates and checks here, as the XLIFF file names this person.</summary>
+	public string UserName {
+		get => Model.UserName;
+		set {
+			value = (value ?? "").Trim();
+			if (value.Length == 0 || value == Model.UserName) return;
+			Model.UserName = value;
+			PropertyService.Set(UserNameProperty, value);
+			RaiseNotifyPropertyChangedEvent(nameof(UserName));
+		}
+	}
+
+	/// <summary>Records that the user read the selected translation.</summary>
+	public AsyncCommand MarkReviewed { get; }
+	public string OriginVisibility => Model.HasOrigins ? "Visible" : "Collapsed";
+
 	/// <summary>Shows the files of the language, after they were loaded.</summary>
 	internal void Show(IReadOnlyList<TranslationFile> files, string error)
 	{
@@ -307,6 +373,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		LoadReferences();
 		Refresh();
 		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(OriginVisibility));
 	}
 
 	internal void ShowError(string message) => Error = message;
@@ -325,7 +392,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	protected override void OpenLanguage(LanguageProgress language) => TranslationProjects.ShowLanguage(view.Workspace, language.Language);
 	protected override Task<IReadOnlyList<LanguageProgress>> ReadLanguagesAsync()
 	{
-		var own = new LanguageProgress(view.Workspace.ProjectFile, view.Language, Model.Total, Model.TranslatedCount, Model.UntranslatedCount, Model.FuzzyCount, Model.ProblemCount);
+		var own = new LanguageProgress(view.Workspace.ProjectFile, view.Language, Model.Total, Model.TranslatedCount, Model.UntranslatedCount, Model.FuzzyCount, Model.ProblemCount) { Reviewed = Model.HasOrigins ? Model.ReviewedCount : null };
 		return Task.Run<IReadOnlyList<LanguageProgress>>(() => view.Workspace.Progress().Languages.Select(l => l.Language == own.Language ? own : l).ToList());
 	}
 
@@ -554,11 +621,32 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
 			</ToggleButton>
+			<Button x:Name="MarkReviewedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkTip}" AutomationProperties.Name="${res:Translator.Review.Mark}"
+			        Command="{Binding MarkReviewed}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
+			  <Image Source="{core:GetBitmap Icons.16x16.StatusOKOutline}" Style="{StaticResource Icon}" />
+			</Button>
+			<StackPanel Orientation="Horizontal" Margin="0,0,12,4" Visibility="{Binding OriginVisibility}">
+			  <TextBlock Text="${res:Translator.YourName}" VerticalAlignment="Center" Margin="0,0,6,0" />
+			  <TextBox x:Name="UserNameBox" VerticalAlignment="Center" Width="120" Text="{Binding UserName, UpdateSourceTrigger=LostFocus}" ToolTip="${res:Translator.YourNameTip}"
+			           AutomationProperties.Name="${res:Translator.YourName}" />
+			</StackPanel>
 			""")
 		.Replace("<!-- project: column -->", """
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="90" IsReadOnly="True" SortMemberPath="File.Name">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+			  </DataGridTemplateColumn.CellTemplate>
+			</DataGridTemplateColumn>
+			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="OriginText"
+			                        Visibility="{Binding DataContext.OriginVisibility, Source={x:Reference ColumnSettings}}">
+			  <DataGridTemplateColumn.CellTemplate>
+			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+			  </DataGridTemplateColumn.CellTemplate>
+			</DataGridTemplateColumn>
+			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="ReviewText"
+			                        Visibility="{Binding DataContext.OriginVisibility, Source={x:Reference ColumnSettings}}">
+			  <DataGridTemplateColumn.CellTemplate>
+			    <DataTemplate><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			""")
@@ -676,6 +764,7 @@ public sealed class TranslationOverviewView : AbstractViewContent
 		      </DataGridTemplateColumn>
 		      <DataGridTextColumn Header="${res:Translator.Progress}" Width="80" MinWidth="80" Binding="{Binding Progress.Percent, Mode=OneWay}" />
 		      <DataGridTextColumn Header="${res:Translator.Translated}" Width="100" MinWidth="100" Binding="{Binding Progress.Translated, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Review.Done}" Width="100" MinWidth="100" Binding="{Binding Progress.Reviewed, Mode=OneWay}" />
 		      <DataGridTextColumn Header="${res:Translator.Untranslated}" Width="100" MinWidth="100" Binding="{Binding Progress.Untranslated, Mode=OneWay}" />
 		      <DataGridTextColumn Header="${res:Translator.Fuzzy}" Width="100" MinWidth="100" Binding="{Binding Progress.Fuzzy, Mode=OneWay}" />
 		      <DataGridTextColumn Header="${res:Translator.Problems}" Width="100" MinWidth="100" Binding="{Binding Progress.Problems, Mode=OneWay}" />

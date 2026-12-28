@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Remover termo",
   "Translator.Terms.ShowEntries": "Somente as entradas com este termo",
   "Translator.Terms.Import": "Importar termos de um arquivo TBX",
-  "Translator.Terms.Imported": "Termos importados de {1}: {0}"
+  "Translator.Terms.Imported": "Termos importados de {1}: {0}",
+  "Translator.Origin": "Origem",
+  "Translator.Origin.Unknown": "Desconhecida",
+  "Translator.Review": "Revisão",
+  "Translator.Review.None": "Não revisado",
+  "Translator.Review.Partly": "Revisado em parte",
+  "Translator.Review.Done": "Revisado",
+  "Translator.Review.By": "Revisado por {0}",
+  "Translator.Review.Mark": "Marcar como revisado",
+  "Translator.Review.MarkTip": "Registra que você leu a tradução selecionada e que ela está correta.",
+  "Translator.YourName": "Seu nome:",
+  "Translator.YourNameTip": "É gravado nos arquivos de tradução junto com o que você traduzir ou revisar.",
+  "Translator.Xliff.Update": "Atualizar arquivos de tradução",
+  "Translator.Xliff.Write": "Gravar arquivos do programa",
+  "Translator.Xliff.None": "{0} não tem arquivos de tradução. Para usá-los, informe a pasta na propriedade {1} do arquivo do projeto.",
+  "Translator.Xliff.Updated": "Arquivos de tradução atualizados: {0} textos adicionados, {1} alterados, {2} removidos, {3} a verificar novamente.",
+  "Translator.Xliff.Written": "Arquivos do programa gravados: {0}. Traduções alteradas neles: {1}.",
+  "Translator.Xliff.Conflict": "Alterado tanto no arquivo de tradução quanto no arquivo do programa. O texto do arquivo do programa foi mantido; o outro está na nota."
 }

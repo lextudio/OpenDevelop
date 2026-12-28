@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "移除术语",
   "Translator.Terms.ShowEntries": "仅显示包含此术语的条目",
   "Translator.Terms.Import": "从 TBX 文件导入术语",
-  "Translator.Terms.Imported": "从 {1} 导入的术语：{0}"
+  "Translator.Terms.Imported": "从 {1} 导入的术语：{0}",
+  "Translator.Origin": "来源",
+  "Translator.Origin.Unknown": "未知",
+  "Translator.Review": "审阅",
+  "Translator.Review.None": "未审阅",
+  "Translator.Review.Partly": "部分审阅",
+  "Translator.Review.Done": "已审阅",
+  "Translator.Review.By": "审阅人：{0}",
+  "Translator.Review.Mark": "标记为已审阅",
+  "Translator.Review.MarkTip": "记录你已读过所选译文且译文正确。",
+  "Translator.YourName": "你的姓名：",
+  "Translator.YourNameTip": "它会随你翻译或审阅的内容一起写入翻译文件。",
+  "Translator.Xliff.Update": "更新翻译文件",
+  "Translator.Xliff.Write": "写入程序文件",
+  "Translator.Xliff.None": "{0} 没有翻译文件。若要使用，请在项目文件的 {1} 属性中指定其文件夹。",
+  "Translator.Xliff.Updated": "翻译文件已更新：新增 {0} 条文本，更改 {1} 条，删除 {2} 条，{3} 条需重新检查。",
+  "Translator.Xliff.Written": "已写入的程序文件：{0}。其中更改的译文：{1}。",
+  "Translator.Xliff.Conflict": "翻译文件和程序文件中都有更改。已保留程序文件中的文本；另一个文本放在说明中。"
 }

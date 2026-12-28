@@ -323,7 +323,7 @@ public sealed class LanguageRow
 /// </summary>
 public class TranslatorEditorModel : TextDocumentModel, IDisposable
 {
-	static readonly TranslationFilter[] FilterValues = (TranslationFilter[])Enum.GetValues(typeof(TranslationFilter));
+	static readonly TranslationFilter[] FilterValues = Enum.GetValues<TranslationFilter>().Where(f => f != TranslationFilter.NotReviewed).ToArray();
 	// Listed after the filters: one entry for each kind of problem.
 	static readonly TranslationProblemKind[] KindValues = (TranslationProblemKind[])Enum.GetValues(typeof(TranslationProblemKind));
 
@@ -461,6 +461,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 			service = await Extensibility!.Services().GetServiceAsync<ITextGenerationService>(MachineTranslation.ServiceName, MachineTranslation.ServiceVersion, cancellation.Token)
 				?? throw new InvalidOperationException(MachineTranslation.ServiceName);
 			var agent = await service.GetAgentAsync(cancellation.Token);
+			plan.Tool = agent.Model.Length > 0 ? agent.Model : agent.Name;
 			if (!await confirm(plan, agent, language)) return;
 			ran = true;
 			ShowProgress();
@@ -731,7 +732,8 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	/// <summary>The row the user is at.</summary>
 	public virtual TranslatorRow? SelectedRow { get; set; }
 
-	public string[] Filters { get; } = [.. Array.ConvertAll(FilterValues, Describe),
+	// "Not reviewed" is the last one, where that is known.
+	public string[] Filters { get; private protected set; } = [.. Array.ConvertAll(FilterValues, Describe),
 		.. Array.ConvertAll(KindValues, kind => Describe(TranslationFilter.Problems) + ": " + Describe(new TranslationProblem(kind)))];
 
 	/// <summary>Confirms every listed translation (<see cref="TranslatorModel.ConfirmListed"/>).</summary>
@@ -742,8 +744,8 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 		set {
 			if (SetProperty(ref filterIndex, Math.Clamp(value, 0, Filters.Length - 1))) {
 				int kind = filterIndex - FilterValues.Length;
-				model.Filter = kind < 0 ? FilterValues[filterIndex] : TranslationFilter.Problems;
-				model.ProblemKind = kind < 0 ? null : KindValues[kind];
+				model.Filter = kind < 0 ? FilterValues[filterIndex] : kind < KindValues.Length ? TranslationFilter.Problems : TranslationFilter.NotReviewed;
+				model.ProblemKind = kind < 0 || kind >= KindValues.Length ? null : KindValues[kind];
 				model.CancelReplacements();
 				Refresh();
 			}
@@ -806,7 +808,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	public void Show(TranslationFilter filter, string searchText, TranslationProblemKind? kind = null)
 	{
 		Search = searchText ?? "";
-		FilterIndex = kind is { } value ? FilterValues.Length + Array.IndexOf(KindValues, value) : Array.IndexOf(FilterValues, filter);
+		FilterIndex = filter == TranslationFilter.NotReviewed ? Filters.Length - 1 : kind is { } value ? FilterValues.Length + Array.IndexOf(KindValues, value) : Array.IndexOf(FilterValues, filter);
 		Refresh();
 	}
 

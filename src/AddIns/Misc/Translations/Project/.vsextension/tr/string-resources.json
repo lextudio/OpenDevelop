@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Terimi kaldır",
   "Translator.Terms.ShowEntries": "Yalnızca bu terimi içeren girdiler",
   "Translator.Terms.Import": "TBX dosyasından terim içe aktar",
-  "Translator.Terms.Imported": "{1} dosyasından içe aktarılan terimler: {0}"
+  "Translator.Terms.Imported": "{1} dosyasından içe aktarılan terimler: {0}",
+  "Translator.Origin": "Köken",
+  "Translator.Origin.Unknown": "Bilinmiyor",
+  "Translator.Review": "İnceleme",
+  "Translator.Review.None": "İncelenmedi",
+  "Translator.Review.Partly": "Kısmen incelendi",
+  "Translator.Review.Done": "İncelendi",
+  "Translator.Review.By": "{0} tarafından incelendi",
+  "Translator.Review.Mark": "İncelendi olarak işaretle",
+  "Translator.Review.MarkTip": "Seçili çeviriyi okuduğunuzu ve doğru olduğunu kaydeder.",
+  "Translator.YourName": "Adınız:",
+  "Translator.YourNameTip": "Çevirdiğiniz veya incelediğiniz metinlerle birlikte çeviri dosyalarına yazılır.",
+  "Translator.Xliff.Update": "Çeviri dosyalarını güncelleştir",
+  "Translator.Xliff.Write": "Program dosyalarını yaz",
+  "Translator.Xliff.None": "{0} projesinin çeviri dosyası yok. Kullanmak için klasörlerini proje dosyasının {1} özelliğinde belirtin.",
+  "Translator.Xliff.Updated": "Çeviri dosyaları güncelleştirildi: {0} metin eklendi, {1} değişti, {2} kaldırıldı, {3} yeniden denetlenmeli.",
+  "Translator.Xliff.Written": "Yazılan program dosyaları: {0}. Bunlarda değişen çeviriler: {1}.",
+  "Translator.Xliff.Conflict": "Hem çeviri dosyasında hem de program dosyasında değiştirilmiş. Program dosyasındaki metin korundu; diğeri notta."
 }

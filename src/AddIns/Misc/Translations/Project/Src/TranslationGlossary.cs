@@ -14,6 +14,9 @@ public sealed record GlossaryTerm(string Source, IReadOnlyList<string> Translati
 	public IReadOnlyList<string> Suggested { get; init; } = Translations;
 }
 
+/// <summary>A part of a text that is a term of the <see cref="Termbase"/>, or code when it has no concept.</summary>
+public sealed record TextMark(int Start, int Length, string ConceptId);
+
 /// <summary>
 /// The terms of one language, in a text file beside its culture resource file (<c>Form1.fr.resx.glossary</c>). A line is
 /// <c>source = translation | another ! avoided | avoided</c>, where either side of the "!" may be left out; a line that starts
@@ -115,23 +118,99 @@ public sealed class TranslationGlossary
 		}).ToList();
 	}
 
+	/// <summary>
+	/// The terms, placeholders and code of a text and its translation, in the order of their places. Code is what the translation
+	/// has unchanged; a term in the translation is a translation of one in the source.
+	/// </summary>
+	public (IReadOnlyList<TextMark> Source, IReadOnlyList<TextMark> Translation) MarksOf(string source, string translation)
+	{
+		var (sourceText, sourcePlaces) = WithoutAccessKeyPlaces(source);
+		var (targetText, targetPlaces) = WithoutAccessKeyPlaces(translation);
+		List<TextMark> inSource = new(), inTarget = new();
+		foreach (Match match in Placeholder.Matches(sourceText)) Take(inSource, ref sourceText, sourcePlaces, match.Index, match.Length, "");
+		foreach (Match match in Placeholder.Matches(targetText)) Take(inTarget, ref targetText, targetPlaces, match.Index, match.Length, "");
+		if (source != translation) {
+			foreach (Match match in Code.Matches(sourceText)) {
+				// Blanks are the placeholders taken above.
+				var start = match.Index;
+				var code = match.Value.Trim(' ');
+				if (code.Length == 0 || code.Contains('\n')) continue;
+				start += match.Value.IndexOf(code, StringComparison.Ordinal);
+				var at = targetText.IndexOf(code, StringComparison.Ordinal);
+				if (at < 0) continue;
+				Take(inSource, ref sourceText, sourcePlaces, start, code.Length, "");
+				Take(inTarget, ref targetText, targetPlaces, at, code.Length, "");
+			}
+		}
+		foreach (var term in terms.Where(t => t.ConceptId.Length > 0)) {
+			for (var start = 0; FindTerm(sourceText, term.Source, start) is { } found; start = found.End) {
+				Take(inSource, ref sourceText, sourcePlaces, found.Start, found.End - found.Start, term.ConceptId);
+				foreach (var word in term.Translations.OrderByDescending(t => t.Length)) {
+					var at = targetText.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+					if (at < 0) continue;
+					Take(inTarget, ref targetText, targetPlaces, at, word.Length, term.ConceptId);
+					break;
+				}
+			}
+		}
+		return (inSource.OrderBy(m => m.Start).ToList(), inTarget.OrderBy(m => m.Start).ToList());
+
+		static void Take(List<TextMark> marks, ref string text, List<int> places, int start, int length, string concept)
+		{
+			var first = places[start];
+			marks.Add(new TextMark(first, places[start + length - 1] + 1 - first, concept));
+			text = text.Substring(0, start) + new string(' ', length) + text.Substring(start + length);
+		}
+	}
+
+	/// <summary><see cref="WithoutAccessKey"/>, untrimmed, with the place in the original of each character.</summary>
+	static (string Text, List<int> Places) WithoutAccessKeyPlaces(string text)
+	{
+		var result = new System.Text.StringBuilder();
+		var places = new List<int>();
+		var next = 0;
+		foreach (Match match in AccessKey.Matches(text)) {
+			Copy(next, match.Index);
+			if (match.Groups["literal"].Length > 0) Copy(match.Index + 1, match.Index + 2);
+			next = match.Index + match.Length;
+		}
+		Copy(next, text.Length);
+		return (result.ToString(), places);
+
+		void Copy(int from, int to)
+		{
+			for (; from < to; from++) {
+				result.Append(text[from]);
+				places.Add(from);
+			}
+		}
+	}
+
 	/// <summary>A text without its placeholders and access key, so that "Ge&amp;neral" and "常规(&amp;G)" are compared as words.</summary>
 	internal static string PlainText(string text) => Placeholder.Replace(WithoutAccessKey(text), "\n");
 
 	internal static string WithoutAccessKey(string text)
-		=> Regex.Replace(text, @"\s*[(（]&\w[)）]|&(?<literal>&?)", "${literal}").Trim();
+		=> AccessKey.Replace(text, "${literal}").Trim();
+	static readonly Regex AccessKey = new Regex(@"\s*[(（]&\w[)）]|&(?<literal>&?)", RegexOptions.Compiled);
 
 	/// <summary>Finds the term as whole words and blanks every place, so that a shorter term in it does not count.</summary>
 	static bool TakeTerm(ref string text, string term)
 	{
 		var found = false;
-		for (var start = 0; (start = text.IndexOf(term, start, StringComparison.OrdinalIgnoreCase)) >= 0; ) {
-			var end = start + term.Length;
-			if (end < text.Length && text[end] is ('s' or 'S')) end++;
-			if (start > 0 && char.IsLetterOrDigit(text[start - 1]) || end < text.Length && char.IsLetterOrDigit(text[end])) { start++; continue; }
-			text = text.Substring(0, start) + "\n" + text.Substring(end);
+		for (var start = 0; FindTerm(text, term, start) is { } place; start = place.Start) {
+			text = text.Substring(0, place.Start) + "\n" + text.Substring(place.End);
 			found = true;
 		}
 		return found;
+	}
+
+	static (int Start, int End)? FindTerm(string text, string term, int start)
+	{
+		for (; (start = text.IndexOf(term, start, StringComparison.OrdinalIgnoreCase)) >= 0; start++) {
+			var end = start + term.Length;
+			if (end < text.Length && text[end] is ('s' or 'S')) end++;
+			if ((start == 0 || !char.IsLetterOrDigit(text[start - 1])) && (end == text.Length || !char.IsLetterOrDigit(text[end]))) return (start, end);
+		}
+		return null;
 	}
 }

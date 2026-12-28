@@ -8,6 +8,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
+using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Projects;
@@ -54,7 +55,7 @@ public static class TranslationProjects
 	internal static TranslationWorkspace WorkspaceOf(MSBuildBasedProject project) => new(project.FileName,
 		project.GetItemsOfType(new ItemType(TranslationWorkspace.SourceItem)).Select(item => item.FileName?.ToString()).OfType<string>(),
 		project.GetEvaluatedProperty(TranslationWorkspace.LanguagesProperty), project.GetEvaluatedProperty(TranslationWorkspace.TermbaseProperty),
-		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty));
+		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty), project.GetEvaluatedProperty(TranslationWorkspace.XliffFolderProperty));
 
 	/// <summary>Shows the project's languages and files, in the tab that has them already if there is one.</summary>
 	internal static TranslationOverviewView? ShowOverview(MSBuildBasedProject project)
@@ -72,6 +73,41 @@ public static class TranslationProjects
 		var view = new TranslationOverviewView(workspace);
 		SD.Workbench.ShowView(view);
 		return view;
+	}
+
+	/// <summary>
+	/// Brings the XLIFF files of all languages and the files the program reads together (<see cref="TranslationWorkspace.Synchronize"/>),
+	/// after saving what is open of the project, and says what was different.
+	/// </summary>
+	internal static async Task<(XliffChanges Changes, int Written, string Message)> SynchronizeAsync(MSBuildBasedProject project, bool writesProgramFiles, TranslationOrigin? origin = null)
+	{
+		var workspace = WorkspaceOf(project);
+		foreach (var view in SD.Workbench.ViewContentCollection.OfType<TranslationProjectView>().Where(v => FileUtility.IsEqualFileName(v.Workspace.ProjectFile, workspace.ProjectFile)))
+			foreach (var file in ((IViewContent)view).Files.Where(f => f.IsDirty).ToList()) file.SaveToDisk();
+		var results = await Task.Run(() => {
+			Termbase? termbase = null;
+			var errors = new List<TranslationWorkspace.ReadError>();
+			try { termbase = workspace.OpenTermbase(); }
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { errors.Add(new(Path.GetFileName(workspace.TermbasePath), ex.Message)); }
+			var all = workspace.Languages.AsParallel().AsOrdered().Select(language => {
+				var own = new List<TranslationWorkspace.ReadError>();
+				try {
+					var (changes, written) = workspace.Synchronize(language, termbase, writesProgramFiles, own, origin);
+					return (Changes: changes, Written: written.Count, Errors: own);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+					own.Add(new(language + XliffFile.FileExtension, ex.Message));
+					return (Changes: new XliffChanges(), Written: 0, Errors: own);
+				}
+			}).ToList();
+			return (All: all, Errors: errors.Concat(all.SelectMany(r => r.Errors)).ToList());
+		});
+		var total = new XliffChanges();
+		foreach (var result in results.All) total.Add(result.Changes);
+		var count = results.All.Sum(r => r.Written);
+		var message = writesProgramFiles ? StringParser.Format("${res:Translator.Xliff.Written}", count, total.Taken)
+			: StringParser.Format("${res:Translator.Xliff.Updated}", total.Added, total.Changed, total.Removed, total.ToCheck);
+		foreach (var error in results.Errors.Distinct()) message += "\n" + StringParser.Format("${res:Translator.Project.FileNotRead}", error.Name, error.Message);
+		return (total, count, message);
 	}
 
 	/// <summary>Shows all entries of a language.</summary>
@@ -104,6 +140,49 @@ public sealed class OpenTranslationsCommand : Command
 		var active = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
 		await SD.MainThread.InvokeAsync(() => {
 			if (active != null && TranslationProjects.Find(active.Path) is { } project) TranslationProjects.ShowOverview(project);
+		});
+	}
+}
+
+/// <summary>The menu of a translation project: Update Translation Files, which brings the XLIFF files up to date with the program's.</summary>
+[Contribution]
+public sealed class UpdateXliffCommand : XliffCommand
+{
+	public override CommandConfiguration CommandConfiguration => Configuration("${res:Translator.Xliff.Update}", "Icons.16x16.Refresh");
+	private protected override bool WritesProgramFiles => false;
+}
+
+/// <summary>The menu of a translation project: Write Program Files, which writes what was translated in the XLIFF files, with another tool for example.</summary>
+[Contribution]
+public sealed class WriteProgramFilesCommand : XliffCommand
+{
+	public override CommandConfiguration CommandConfiguration => Configuration("${res:Translator.Xliff.Write}", "Icons.16x16.SaveAll");
+	private protected override bool WritesProgramFiles => true;
+}
+
+public abstract class XliffCommand : Command
+{
+	private protected static CommandConfiguration Configuration(string name, string icon) => new(name) {
+		Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu],
+		VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, "^Translation$"),
+		Icon = icon,
+		InsertBefore = "CombineBuildGroupSeparator",
+	};
+
+	private protected abstract bool WritesProgramFiles { get; }
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var active = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
+		if (active == null) return;
+		await await SD.MainThread.InvokeAsync(async () => {
+			if (TranslationProjects.Find(active.Path) is not { } project) return;
+			if (TranslationProjects.WorkspaceOf(project).XliffFolder == null) {
+				SD.MessageService.ShowMessage(StringParser.Format("${res:Translator.Xliff.None}", Path.GetFileName(project.FileName), TranslationWorkspace.XliffFolderProperty));
+				return;
+			}
+			var (_, _, message) = await TranslationProjects.SynchronizeAsync(project, WritesProgramFiles);
+			SD.MessageService.ShowMessage(message);
 		});
 	}
 }

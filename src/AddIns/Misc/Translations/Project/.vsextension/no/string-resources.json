@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "Fjern term",
   "Translator.Terms.ShowEntries": "Bare oppføringene med denne termen",
   "Translator.Terms.Import": "Importer termer fra en TBX-fil",
-  "Translator.Terms.Imported": "Termer importert fra {1}: {0}"
+  "Translator.Terms.Imported": "Termer importert fra {1}: {0}",
+  "Translator.Origin": "Opphav",
+  "Translator.Origin.Unknown": "Ukjent",
+  "Translator.Review": "Gjennomgang",
+  "Translator.Review.None": "Ikke gjennomgått",
+  "Translator.Review.Partly": "Delvis gjennomgått",
+  "Translator.Review.Done": "Gjennomgått",
+  "Translator.Review.By": "Gjennomgått av {0}",
+  "Translator.Review.Mark": "Merk som gjennomgått",
+  "Translator.Review.MarkTip": "Registrerer at du har lest den valgte oversettelsen, og at den er riktig.",
+  "Translator.YourName": "Navnet ditt:",
+  "Translator.YourNameTip": "Det skrives inn i oversettelsesfilene sammen med det du oversetter eller går gjennom.",
+  "Translator.Xliff.Update": "Oppdater oversettelsesfiler",
+  "Translator.Xliff.Write": "Skriv programfiler",
+  "Translator.Xliff.None": "{0} har ingen oversettelsesfiler. Angi mappen deres i egenskapen {1} i prosjektfilen for å bruke dem.",
+  "Translator.Xliff.Updated": "Oversettelsesfiler oppdatert: {0} tekster lagt til, {1} endret, {2} fjernet, {3} må kontrolleres på nytt.",
+  "Translator.Xliff.Written": "Programfiler skrevet: {0}. Oversettelser som er endret i dem: {1}.",
+  "Translator.Xliff.Conflict": "Endret både i oversettelsesfilen og i programfilen. Teksten fra programfilen ble beholdt; den andre står i merknaden."
 }

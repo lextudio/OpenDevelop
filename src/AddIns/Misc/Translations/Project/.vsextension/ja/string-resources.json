@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "用語を削除",
   "Translator.Terms.ShowEntries": "この用語を含むエントリのみ",
   "Translator.Terms.Import": "TBX ファイルから用語をインポート",
-  "Translator.Terms.Imported": "{1} からインポートした用語: {0}"
+  "Translator.Terms.Imported": "{1} からインポートした用語: {0}",
+  "Translator.Origin": "作成元",
+  "Translator.Origin.Unknown": "不明",
+  "Translator.Review": "レビュー",
+  "Translator.Review.None": "未レビュー",
+  "Translator.Review.Partly": "一部レビュー済み",
+  "Translator.Review.Done": "レビュー済み",
+  "Translator.Review.By": "レビュー担当者: {0}",
+  "Translator.Review.Mark": "レビュー済みにする",
+  "Translator.Review.MarkTip": "選択した翻訳を読み、正しいことを確認したことを記録します。",
+  "Translator.YourName": "名前:",
+  "Translator.YourNameTip": "翻訳またはレビューした内容と共に翻訳ファイルに書き込まれます。",
+  "Translator.Xliff.Update": "翻訳ファイルを更新",
+  "Translator.Xliff.Write": "プログラム ファイルを書き込む",
+  "Translator.Xliff.None": "{0} には翻訳ファイルがありません。使用するには、プロジェクト ファイルの {1} プロパティでフォルダーを指定してください。",
+  "Translator.Xliff.Updated": "翻訳ファイルを更新しました: 追加 {0} 件、変更 {1} 件、削除 {2} 件、再確認が必要 {3} 件。",
+  "Translator.Xliff.Written": "プログラム ファイルを書き込みました: {0}。その中で変更された翻訳: {1}。",
+  "Translator.Xliff.Conflict": "翻訳ファイルとプログラム ファイルの両方で変更されています。プログラム ファイルのテキストを残し、もう一方はメモに入れました。"
 }

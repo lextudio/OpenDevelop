@@ -76,5 +76,22 @@
   "Translator.Terms.Remove": "移除術語",
   "Translator.Terms.ShowEntries": "僅顯示包含此術語的項目",
   "Translator.Terms.Import": "從 TBX 檔案匯入術語",
-  "Translator.Terms.Imported": "從 {1} 匯入的術語：{0}"
+  "Translator.Terms.Imported": "從 {1} 匯入的術語：{0}",
+  "Translator.Origin": "來源",
+  "Translator.Origin.Unknown": "未知",
+  "Translator.Review": "校閱",
+  "Translator.Review.None": "未校閱",
+  "Translator.Review.Partly": "部分校閱",
+  "Translator.Review.Done": "已校閱",
+  "Translator.Review.By": "校閱者：{0}",
+  "Translator.Review.Mark": "標記為已校閱",
+  "Translator.Review.MarkTip": "記錄您已讀過所選譯文且譯文正確。",
+  "Translator.YourName": "您的名稱：",
+  "Translator.YourNameTip": "它會隨您翻譯或校閱的內容一起寫入翻譯檔案。",
+  "Translator.Xliff.Update": "更新翻譯檔案",
+  "Translator.Xliff.Write": "寫入程式檔案",
+  "Translator.Xliff.None": "{0} 沒有翻譯檔案。若要使用，請在專案檔的 {1} 屬性中指定其資料夾。",
+  "Translator.Xliff.Updated": "翻譯檔案已更新：新增 {0} 則文字，變更 {1} 則，移除 {2} 則，{3} 則需重新檢查。",
+  "Translator.Xliff.Written": "已寫入的程式檔案：{0}。其中變更的譯文：{1}。",
+  "Translator.Xliff.Conflict": "翻譯檔案和程式檔案中都有變更。已保留程式檔案中的文字；另一則文字放在說明中。"
 }

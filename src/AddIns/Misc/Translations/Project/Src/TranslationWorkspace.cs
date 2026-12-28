@@ -36,10 +36,10 @@ public sealed record SourceProgress(string Name, string Path, int Entries, int P
 public sealed class TranslationWorkspace
 {
 	/// <summary>The item type of the neutral files, and the properties of the project.</summary>
-	public const string SourceItem = "TranslationSource", LanguagesProperty = "Languages", SourceLanguageProperty = "SourceLanguage", TermbaseProperty = "Termbase";
+	public const string SourceItem = "TranslationSource", LanguagesProperty = "Languages", SourceLanguageProperty = "SourceLanguage", TermbaseProperty = "Termbase", XliffFolderProperty = "XliffFolder";
 	public const string ProjectExtension = ".transproj";
 
-	public TranslationWorkspace(string projectFile, IEnumerable<string> sources, string? languages, string? termbase, string? sourceLanguage = null)
+	public TranslationWorkspace(string projectFile, IEnumerable<string> sources, string? languages, string? termbase, string? sourceLanguage = null, string? xliffFolder = null)
 	{
 		ProjectFile = projectFile;
 		SourceLanguage = string.IsNullOrWhiteSpace(sourceLanguage) ? "en" : sourceLanguage.Trim();
@@ -54,6 +54,80 @@ public sealed class TranslationWorkspace
 		var listed = (languages ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 		Languages = listed.Count > 0 ? listed : Sources.SelectMany(LanguagesOf).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(l => l, StringComparer.OrdinalIgnoreCase).ToList();
 		TermbasePath = Path.GetFullPath(Path.Combine(folder, string.IsNullOrWhiteSpace(termbase) ? Path.GetFileNameWithoutExtension(projectFile) + Termbase.FileExtension : termbase.Trim().Replace('\\', Path.DirectorySeparatorChar)));
+		XliffFolder = string.IsNullOrWhiteSpace(xliffFolder) ? null : Path.GetFullPath(Path.Combine(folder, xliffFolder.Trim().Replace('\\', Path.DirectorySeparatorChar)));
+	}
+
+	/// <summary>Where the <see cref="XliffFile"/>s are, one for each language; null when the project keeps none.</summary>
+	public string? XliffFolder { get; }
+	public string? XliffPathFor(string language) => XliffFolder == null ? null : Path.Combine(XliffFolder, language + XliffFile.FileExtension);
+
+	/// <summary>How an <see cref="XliffFile"/> names a neutral file.</summary>
+	public string OriginalOf(TranslationSource source) => Path.GetRelativePath(XliffFolder!, source.Path).Replace('\\', '/');
+
+	/// <summary>The XLIFF file of a language; null when the project keeps none.</summary>
+	/// <param name="text">Its text when it is not the one on disk.</param>
+	/// <exception cref="FormatException">It is no XLIFF 2 file.</exception>
+	public XliffFile? OpenXliff(string language, string? text = null)
+	{
+		if (XliffPathFor(language) is not { } path) return null;
+		var xliff = new XliffFile(text ?? ReadIfExists(path), SourceLanguage, language) { TermbaseReference = Path.GetRelativePath(XliffFolder!, TermbasePath).Replace('\\', '/') };
+		xliff.Keep(Sources.Select(OriginalOf).ToHashSet(StringComparer.Ordinal));
+		return xliff;
+	}
+
+	/// <summary>The file of one source in a language, together with what the XLIFF file has of it.</summary>
+	public TranslationFile OpenFile(TranslationSource source, string language, XliffFile? xliff, XliffChanges? changes = null, string? text = null, TranslationOrigin? origin = null)
+	{
+		if (xliff == null) return OpenFile(source, language, text);
+		var file = OpenFile(source, language, text, new TranslationReviews { KeepsOrigins = true });
+		var found = xliff.Merge(file, OriginalOf(source), origin);
+		changes?.Add(found);
+		return file;
+	}
+
+	/// <summary>
+	/// Brings the XLIFF file of a language and the files the program reads together, and writes those that change. A file that
+	/// cannot be read is left alone and named in <paramref name="errors"/>.
+	/// </summary>
+	/// <param name="writesProgramFiles">Whether translations that were changed in the XLIFF file are written into the program files.</param>
+	/// <param name="origin">Who made the translations that the XLIFF file has not seen.</param>
+	/// <returns>What was different, and the program files that were written.</returns>
+	/// <exception cref="FormatException">The XLIFF file is broken.</exception>
+	public (XliffChanges Changes, IReadOnlyList<string> Written) Synchronize(string language, Termbase? termbase, bool writesProgramFiles, ICollection<ReadError> errors, TranslationOrigin? origin = null)
+	{
+		var changes = new XliffChanges();
+		var written = new List<string>();
+		if (OpenXliff(language) is not { } xliff) return (changes, written);
+		var glossary = termbase?.GlossaryFor(language);
+		foreach (var source in Sources) {
+			TranslationFile file;
+			try { file = OpenFile(source, language, xliff, changes, origin: origin); }
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+				errors.Add(new ReadError(source.Name, ex.Message));
+				continue;
+			}
+			if (file.IsDirty && writesProgramFiles) {
+				Write(file.Path, file.ToText());
+				file.MarkSaved();
+				written.Add(file.Path);
+			}
+			xliff.Take(file, OriginalOf(source), glossary);
+		}
+		if (xliff.IsDirty) Write(XliffPathFor(language)!, xliff.ToText());
+		return (changes, written);
+	}
+
+	/// <summary>Writes a text, with the byte order mark the file has.</summary>
+	static void Write(string path, string text)
+	{
+		var mark = false;
+		if (File.Exists(path)) {
+			using var stream = File.OpenRead(path);
+			mark = stream.ReadByte() == 0xEF && stream.ReadByte() == 0xBB && stream.ReadByte() == 0xBF;
+		} else {
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		}
+		File.WriteAllText(path, text, new UTF8Encoding(mark));
 	}
 
 	public string ProjectFile { get; }
@@ -117,8 +191,11 @@ public sealed class TranslationWorkspace
 	public TranslatorModel Open(string language, Termbase? termbase, ICollection<ReadError> errors)
 	{
 		var files = new List<TranslationFile>();
+		XliffFile? xliff = null;
+		try { xliff = OpenXliff(language); }
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { errors.Add(new ReadError(Path.GetFileName(XliffPathFor(language)!), ex.Message)); }
 		foreach (var source in Sources) {
-			try { files.Add(OpenFile(source, language)); }
+			try { files.Add(OpenFile(source, language, xliff)); }
 			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) { errors.Add(new ReadError(source.Name, ex.Message)); }
 		}
 		var model = new TranslatorModel();
@@ -136,7 +213,7 @@ public sealed class TranslationWorkspace
 			var errors = new List<ReadError>();
 			var model = Open(language, termbase, errors);
 			var progress = new LanguageProgress(ProjectFile, language, model.Total, model.TranslatedCount, model.UntranslatedCount, model.FuzzyCount, model.ProblemCount,
-				string.Join("  ", errors.Select(e => e.Name + ": " + e.Message)));
+				string.Join("  ", errors.Select(e => e.Name + ": " + e.Message))) { Reviewed = model.HasOrigins ? model.ReviewedCount : null };
 			var bySource = model.AllRows.Where(r => r.State != TranslationState.Obsolete).GroupBy(r => r.File.Name).ToDictionary(g => g.Key, g => (Total: g.Count(), Done: g.Count(r => r.State == TranslationState.Translated)));
 			return (Language: language, Progress: progress, BySource: bySource, Errors: errors);
 		}).ToList();

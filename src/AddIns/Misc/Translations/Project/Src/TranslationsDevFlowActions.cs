@@ -80,7 +80,7 @@ public static class TranslationsDevFlowActions
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
 			obsolete = model.ObsoleteCount, problems = model.ProblemCount, glossaryTerms = model.Glossary.Terms.Count, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
 			rowCount = model.VisibleRows.Count,
-			rows = model.VisibleRows.Skip(offset).Take(limit).Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, reference = r.Reference, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
+			rows = model.VisibleRows.Skip(offset).Take(limit).Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, reference = r.Reference, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, origin = r.OriginText, review = r.ReviewText, notes = r.Notes, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
 
@@ -283,5 +283,22 @@ public static class TranslationsDevFlowActions
 	{
 		var model = ProjectModel();
 		return JsonSerializer.Serialize(new { success = model != null, count = model?.Import(path) ?? 0, message = model?.TermMessage });
+	}
+
+	[DevFlowAction("od.translation-project.synchronize", Description = "Bring the XLIFF files of all languages of a translation project up to date with the program's files, as Update Translation Files does; writeProgramFiles also writes what was translated in the XLIFF files, as Write Program Files does. tool names what made the translations that the XLIFF files have not seen; without it their origin is unknown")]
+	public static async Task<string> Synchronize(string projectFile = "", bool writeProgramFiles = false, string tool = "")
+	{
+		if (TranslationProjects.Find(projectFile) is not { } project || TranslationProjects.WorkspaceOf(project).XliffFolder == null) return JsonSerializer.Serialize(new { success = false });
+		var (changes, written, message) = await TranslationProjects.SynchronizeAsync(project, writeProgramFiles, tool.Length == 0 ? null : new TranslationOrigin(Tool: tool));
+		return JsonSerializer.Serialize(new { success = true, added = changes.Added, changed = changes.Changed, removed = changes.Removed, toCheck = changes.ToCheck, taken = changes.Taken, written, message });
+	}
+
+	[DevFlowAction("od.translation-project.mark-reviewed", Description = "Mark the selected entry of the active language of a translation project as reviewed, as the button does; name sets Your name before")]
+	public static string MarkReviewed(string name = "")
+	{
+		if (ProjectModel() is not { SelectedRow: { } row } model) return JsonSerializer.Serialize(new { success = false });
+		if (name.Length > 0) model.UserName = name;
+		row.MarkReviewed();
+		return JsonSerializer.Serialize(new { success = row.Level == ReviewLevel.Done, review = row.ReviewText, state = row.State.ToString() });
 	}
 }

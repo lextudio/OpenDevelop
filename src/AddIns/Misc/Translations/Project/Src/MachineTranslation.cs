@@ -35,6 +35,9 @@ public sealed class MachineTranslation
 	public const string ServiceName = "OpenDevelop.Chat.TextGeneration";
 	public static readonly Version ServiceVersion = new Version(1, 0);
 
+	/// <summary>The agent that translates, as the files name it.</summary>
+	public string Tool { get; set; } = "";
+
 	/// <summary>The size of one request. An agent adds its own instructions to each, so few large ones cost less; a larger one
 	/// takes long to answer, and is lost whole when it fails.</summary>
 	internal const int MaxTexts = 100, MaxCharacters = 6000;
@@ -107,6 +110,9 @@ public sealed class MachineTranslation
 	/// <summary>Asks for the translations, one request after the other, and sets each one's as soon as it has answered.</summary>
 	/// <param name="generate">Asks the agent.</param>
 	/// <param name="onModelThread">Runs an action where the model may be used.</param>
+	/// <param name="generate">The agent.</param>
+	/// <param name="onModelThread">Runs what changes the model.</param>
+	/// <param name="cancellationToken">Stops it; what is translated stays.</param>
 	public async Task RunAsync(Func<TextGenerationRequest, CancellationToken, Task<TextGenerationResult>> generate, Func<Action, Task> onModelThread, CancellationToken cancellationToken)
 	{
 		if (known.Count > 0) await onModelThread(() => Set(known)).ConfigureAwait(false);
@@ -163,7 +169,7 @@ public sealed class MachineTranslation
 		foreach (var row in model.AllRows)
 			// Without a fuzzy state nothing could say that the translation is to be confirmed.
 			if (!row.IsReadOnly && row.SupportsFuzzy && row.State == TranslationState.Untranslated && translations.TryGetValue(row.Id, out var translation)) {
-				row.Suggest(translation);
+				row.Suggest(translation, Tool);
 				TranslatedCount++;
 			}
 	});

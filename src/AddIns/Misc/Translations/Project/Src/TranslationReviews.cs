@@ -9,7 +9,16 @@ using System.Text.Json;
 namespace ICSharpCode.Translations;
 
 /// <summary>What a translator decided about one translation. It holds for the two texts it was decided on, kept as hashes.</summary>
-public sealed record TranslationReview(string Source, string Translation, bool Unconfirmed, IReadOnlyList<string> Accepted);
+public sealed record TranslationReview(string Source, string Translation, bool Unconfirmed, IReadOnlyList<string> Accepted)
+{
+	/// <summary>Who made the translation. This and who checked it is known only where an <see cref="XliffFile"/> keeps it.</summary>
+	public TranslationOrigin Origin { get; init; } = TranslationOrigin.Unknown;
+	public ReviewLevel Level { get; init; }
+	public string Reviewer { get; init; } = "";
+	/// <summary>The translation that was made at the same time in the other file, and what else was noted.</summary>
+	public string Other { get; init; } = "";
+	public string Note { get; init; } = "";
+}
 
 /// <summary>
 /// The review state of a culture resource file, which has no place for it itself: a file beside it (<c>Form1.fr.resx.review</c>)
@@ -27,6 +36,11 @@ public sealed class TranslationReviews
 	/// <summary>Whether there are changes since the last <see cref="MarkSaved"/>.</summary>
 	public bool IsDirty { get; private set; }
 	public int Count => entries.Count;
+	/// <summary>Whether an <see cref="XliffFile"/> keeps the state, which has a place for who made and checked a translation.</summary>
+	public bool KeepsOrigins { get; init; }
+
+	/// <summary>Sets what the file that keeps the state says.</summary>
+	internal void Load(string name, TranslationReview review) => entries[name] = review;
 
 	/// <exception cref="FormatException">The text is not a review file.</exception>
 	public static TranslationReviews Parse(string text)
@@ -64,11 +78,11 @@ public sealed class TranslationReviews
 	internal TranslationReview? Find(string name, string translation)
 		=> entries.TryGetValue(name, out var review) && review.Translation == Hash(translation) ? review : null;
 
-	internal void Set(string name, string source, string translation, bool unconfirmed, IReadOnlyList<string> accepted)
+	internal void Set(string name, string source, string translation, bool unconfirmed, IReadOnlyList<string> accepted, TranslationOrigin? origin = null, ReviewLevel level = ReviewLevel.None, string reviewer = "")
 	{
-		var review = new TranslationReview(Hash(source), Hash(translation), unconfirmed, accepted);
+		var review = new TranslationReview(Hash(source), Hash(translation), unconfirmed, accepted) { Origin = origin ?? TranslationOrigin.Unknown, Level = level, Reviewer = reviewer };
 		if (entries.TryGetValue(name, out var old) && old.Source == review.Source && old.Translation == review.Translation
-			&& old.Unconfirmed == unconfirmed && old.Accepted.SequenceEqual(accepted)) return;
+			&& old.Unconfirmed == unconfirmed && old.Accepted.SequenceEqual(accepted) && old.Origin == review.Origin && old.Level == level && old.Reviewer == reviewer) return;
 		entries[name] = review;
 		IsDirty = true;
 	}
@@ -78,7 +92,7 @@ public sealed class TranslationReviews
 	internal void Rewrite(string name, string oldTranslation, string translation)
 	{
 		if (Find(name, oldTranslation) is not { } review) return;
-		entries[name] = review with { Translation = Hash(translation), Accepted = Array.Empty<string>() };
+		entries[name] = review with { Translation = Hash(translation), Accepted = Array.Empty<string>(), Level = ReviewLevel.None, Reviewer = "" };
 		IsDirty = true;
 	}
 

@@ -23,6 +23,7 @@
     <Compile Include="..\Project\Src\TranslationReviews.cs" Link="TranslationReviews.cs" />
     <Compile Include="..\Project\Src\Termbase.cs" Link="Termbase.cs" />
     <Compile Include="..\Project\Src\TranslationWorkspace.cs" Link="TranslationWorkspace.cs" />
+    <Compile Include="..\Project\Src\XliffFile.cs" Link="XliffFile.cs" />
     <Compile Include="..\Project\Src\TranslationChecker.cs" Link="TranslationChecker.cs" />
     <Compile Include="..\Project\Src\PoAnalyzer.cs" Link="PoAnalyzer.cs" />
     <Compile Include="..\Project\Src\PoLanguageServer.cs" Link="PoLanguageServer.cs" />
