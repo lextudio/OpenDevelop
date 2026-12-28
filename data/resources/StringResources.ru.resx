@@ -184,7 +184,8 @@
     <value>Сессия профилирования OpenDevelop</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Проект не может стартовать, потому что выполняемый файл не найден. Пожалуйста проверьте, что проект и все его зависимости корректны!</value>
+    <value>Проект не может стартовать, потому что выполняемый файл не найден. Пожалуйста проверьте, что проект и все его зависимости корректны!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>Проект не найден. Отмена ...</value>
@@ -242,7 +243,8 @@
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
     <value>Выберите путь до программы для профилирования.
-Дополнительно можно указать рабочий каталог и аргументы командной строки.</value>
+Дополнительно можно указать рабочий каталог и аргументы командной строки.
+</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
     <value>Путь к исполняемому файлу:</value>
@@ -299,10 +301,10 @@
     <value>Выполнить запрос</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ExpandHotPathSubtreeText" xml:space="preserve">
-    <value>Развернуть выделенный элемент</value>
+    <value>Развернуть выделенный горячий путь</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.NameColumnText" xml:space="preserve">
-    <value>Название</value>
+    <value>Имя</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.OverviewTabText" xml:space="preserve">
     <value>Обзор</value>
@@ -404,22 +406,22 @@
     <value>Конфигурация</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>Аргументы</value>
+    <value>&amp;Аргументы</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
-    <value>Команда</value>
+    <value>&amp;Команда</value>
   </data>
   <data name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" xml:space="preserve">
-    <value>Запрашивать аргументы</value>
+    <value>&amp;Запрашивать аргументы</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" xml:space="preserve">
-    <value>Папка решения</value>
+    <value>Каталог &amp;решения</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" xml:space="preserve">
     <value>Имя файла решения</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" xml:space="preserve">
-    <value>Текущая колонка</value>
+    <value>Текущий столбец</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentLine" xml:space="preserve">
     <value>Текущая строка</value>
@@ -428,22 +430,22 @@
     <value>Текущий текст</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" xml:space="preserve">
-    <value>Каталог</value>
+    <value>Каталог &amp;элемента</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" xml:space="preserve">
-    <value>Путь</value>
+    <value>Путь элемента</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullTargetPath" xml:space="preserve">
     <value>Целевой путь</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemExtension" xml:space="preserve">
-    <value>Расширение</value>
+    <value>Расширение элемента</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" xml:space="preserve">
-    <value>Имя файла</value>
+    <value>Имя файла элемента</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" xml:space="preserve">
-    <value>Каталог проекта</value>
+    <value>Каталог &amp;проекта</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" xml:space="preserve">
     <value>Имя файла проекта</value>
@@ -452,7 +454,7 @@
     <value>Стартовый каталог OpenDevelop</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" xml:space="preserve">
-    <value>Целевой каталог</value>
+    <value>&amp;Целевой каталог</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" xml:space="preserve">
     <value>Расширение цели</value>
@@ -461,16 +463,16 @@
     <value>Имя цели</value>
   </data>
   <data name="Dialog.Options.ExternalTool.TitleLabel" xml:space="preserve">
-    <value>Название</value>
+    <value>&amp;Название</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ToolsLabel" xml:space="preserve">
-    <value>Инструменты</value>
+    <value>&amp;Инструменты</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
-    <value>Использовать окно вывода</value>
+    <value>Использовать окно &amp;вывода</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
-    <value>Рабочий каталог</value>
+    <value>&amp;Рабочий каталог</value>
   </data>
   <data name="Dialog.Options.ExternalToolsText" xml:space="preserve">
     <value>Внешние инструменты</value>
@@ -509,7 +511,7 @@
     <value>документацию (если доступна)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseDataUsageCache" xml:space="preserve">
-    <value>Показать ранее использованные</value>
+    <value>Заранее выбирать недавно использованные члены</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseDebugTooltipsOnly" xml:space="preserve">
     <value>Только в режиме отладки</value>
@@ -521,7 +523,7 @@
     <value>Показать подсказку, если указатель мыши над выражением</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" xml:space="preserve">
-    <value>Вставлять пустые строки между членами класса</value>
+    <value>&amp;Вставлять пустые строки между членами класса</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" xml:space="preserve">
     <value>Параметры создания текста программ</value>
@@ -530,31 +532,31 @@
     <value>Параметры создания комментариев</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
-    <value>else на той же строке, что и закрывающая скобка</value>
+    <value>&amp;else на той же строке, что и закрывающая скобка</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" xml:space="preserve">
-    <value>Создавать дополнительные комментарии</value>
+    <value>Создавать &amp;дополнительные комментарии</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" xml:space="preserve">
-    <value>Создавать комментарии-документацию</value>
+    <value>&amp;Создавать комментарии-документацию</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" xml:space="preserve">
-    <value>Начинать блок кода с той же строки</value>
+    <value>&amp;Начинать блок кода с той же строки</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title" xml:space="preserve">
     <value>Генерация кода</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.UseFullTypeNamesCheckBox" xml:space="preserve">
-    <value>Использовать полные имена типов</value>
+    <value>&amp;Использовать полные имена типов</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodingOptionsText" xml:space="preserve">
     <value>Кодирование</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
-    <value>Заголовок</value>
+    <value>&amp;Заголовок</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.LanguageLabel" xml:space="preserve">
-    <value>Язык</value>
+    <value>&amp;Язык</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.Title" xml:space="preserve">
     <value>Стандартные заголовки</value>
@@ -563,22 +565,22 @@
     <value>Общие</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" xml:space="preserve">
-    <value>Автоматически загружать, если сохранено</value>
+    <value>&amp;Автоматически загружать, если сохранено</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>Для сохранения использовать временный файл</value>
+    <value>Для сохранения использовать &amp;временный файл</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" xml:space="preserve">
-    <value>Кодировка файла по умолчанию:</value>
+    <value>&amp;Кодировка файла по умолчанию:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" xml:space="preserve">
-    <value>Обнаруживать изменения файлов внешними программами</value>
+    <value>&amp;Обнаруживать изменения файлов внешними программами</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Загрузка</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Загружать установки пользователя вместе с документом</value>
+    <value>&amp;Загружать установки пользователя вместе с документом</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Загрузка/Сохранение</value>
@@ -587,7 +589,7 @@
     <value>Сохранение</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
-    <value>Удалять в Корзину</value>
+    <value>&amp;Удалять файлы в Корзину</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
     <value>Формат</value>
@@ -650,13 +652,13 @@
     <value>Язык интерфейса</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
-    <value>Показывать расширения файлов в панели проекта</value>
+    <value>Показывать рас&amp;ширения файлов в панели проекта</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
-    <value>Показать строку состояния</value>
+    <value>Показать строку сос&amp;тояния</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowToolBarCheckBox" xml:space="preserve">
-    <value>Показать панель инструментов</value>
+    <value>Показать па&amp;нель инструментов</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" xml:space="preserve">
     <value>Использовать голубой стиль (как в Office 2003) для меню и панелей инструментов.</value>
@@ -671,13 +673,13 @@
     <value>Тэги комментариев</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.NameLabel" xml:space="preserve">
-    <value>Имя</value>
+    <value>&amp;Имя</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.PanelName" xml:space="preserve">
     <value>Список задач</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
-    <value>Список токенов</value>
+    <value>&amp;Список токенов</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Автодополнение кода</value>
@@ -701,7 +703,7 @@
     <value>Классификации расширений ещё не отображались. Откройте файл, который классифицирует расширение, чтобы они появились здесь.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
-    <value>Включить автодополнение кода</value>
+    <value>Включить &amp;автодополнение кода</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
     <value>Выбор шрифта</value>
@@ -728,34 +730,34 @@
     <value>Модуль .Net</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" xml:space="preserve">
-    <value>Windows приложение</value>
+    <value>Windows-приложение</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
     <value>Выберите папку, в которой будет создана сборка</value>
   </data>
   <data name="Dialog.Options.ServicesReferencesText" xml:space="preserve">
-    <value>Ссылки на сервисы</value>
+    <value>Ссылки на службы</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
     <value>Параметры</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>Общие параметры</value>
+    <value>Общие</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
     <value>Приложение</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>Иконка программы</value>
+    <value>&amp;Иконка программы:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
-    <value>Имя сборки:</value>
+    <value>И&amp;мя сборки:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" xml:space="preserve">
     <value>{0} - не файл значка.</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest" xml:space="preserve">
-    <value>Манифест приложения:</value>
+    <value>М&amp;анифест приложения:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest.DoNotEmbedManifest" xml:space="preserve">
     <value>Не встраивать</value>
@@ -770,10 +772,10 @@
     <value>Выводимое имя:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.OutputType" xml:space="preserve">
-    <value>Выводимый тип:</value>
+    <value>&amp;Выводимый тип:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>Файл проекта:</value>
+    <value>&amp;Файл проекта:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
     <value>Папка проекта:</value>
@@ -782,13 +784,13 @@
     <value>Информация о проекте</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" xml:space="preserve">
-    <value>Корневое пространство имен</value>
+    <value>&amp;Корневое пространство имен:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" xml:space="preserve">
-    <value>Запускаемый объект:</value>
+    <value>&amp;Запускаемый объект:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" xml:space="preserve">
-    <value>Файл ресурсов Win32:</value>
+    <value>Файл &amp;ресурсов Win32:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
     <value>Дополнительно</value>
@@ -797,7 +799,7 @@
     <value>Авто</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DebugInfo" xml:space="preserve">
-    <value>Отладочная информация:</value>
+    <value>Отладочная &amp;информация:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DLLBaseAddress" xml:space="preserve">
     <value>Основной адрес DLL:</value>
@@ -806,10 +808,10 @@
     <value>Ошибки и предупреждения</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.FileAlignment" xml:space="preserve">
-    <value>Выравнивание файла:</value>
+    <value>В&amp;ыравнивание файла:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
-    <value>Создать сборку сериализации:</value>
+    <value>Создать &amp;сборку сериализации:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Off" xml:space="preserve">
     <value>Выкл.</value>
@@ -821,16 +823,16 @@
     <value>Вывод</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Выходной путь:</value>
+    <value>&amp;Выходной путь:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
-    <value>Зарегистрировать для COM-взаимодействия</value>
+    <value>&amp;Зарегистрировать для COM-взаимодействия</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Подавлять предупреждения:</value>
+    <value>&amp;Подавлять предупреждения:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>Целевой процессор:</value>
+    <value>&amp;Целевой процессор:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Любой процессор</value>
@@ -854,16 +856,16 @@
     <value>Целевая версия Framework:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
-    <value>Все</value>
+    <value>Вс&amp;е</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>Нет</value>
+    <value>&amp;Нет</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
-    <value>Определённые предупреждения:</value>
+    <value>&amp;Определённые предупреждения:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
-    <value>Уровень предупреждений:</value>
+    <value>&amp;Уровень предупреждений:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.XmlDocumentationFile" xml:space="preserve">
     <value>Документация &amp;XML:</value>
@@ -911,28 +913,28 @@
     <value>Значения находятся в исходном коде проекта (GenerateAssemblyInfo не равно true). Эта страница ничего не изменяет.</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
-    <value>Команды, выполняемые после сборки проекта:</value>
+    <value>Командная строка события &amp;после сборки:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Команды, выполняемые перед сборкой проекта:</value>
+    <value>Командная строка события п&amp;еред сборкой:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
-    <value>Выполнить команды после сборки проекта:</value>
+    <value>&amp;Выполнить событие после сборки:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Компиляция</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
-    <value>Разрешить небезопасный код</value>
+    <value>&amp;Разрешить небезопасный код</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
-    <value>Проверка на арифметическое переполнение/незаполнение</value>
+    <value>Проверка на &amp;арифметическое переполнение/незаполнение</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
-    <value>Символы условной компиляции:</value>
+    <value>Символы условной &amp;компиляции:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
-    <value>Главное</value>
+    <value>Общие</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>Не ссылаться на &amp;mscorlib.dll</value>
@@ -950,10 +952,10 @@
     <value>Другие флаги:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
-    <value>Оптимизация кода</value>
+    <value>Оптимизация ко&amp;да</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>Конфигурация</value>
+    <value>&amp;Конфигурация</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Зависимая от конфигурации</value>
@@ -968,7 +970,7 @@
     <value>Запускать при сборке</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Аргументы командной строки:</value>
+    <value>&amp;Аргументы командной строки:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Отлаживать и машинный код (C++, в Windows x64)</value>
@@ -983,16 +985,16 @@
     <value>Запускать браузер с &amp;URL:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartOptions" xml:space="preserve">
-    <value>Настройки запуска</value>
+    <value>Параметры запуска</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProgram" xml:space="preserve">
-    <value>Запуск внешней программы:</value>
+    <value>Запуск &amp;внешней программы:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProject" xml:space="preserve">
-    <value>Запустить проект</value>
+    <value>&amp;Запустить проект</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>Рабочая папка:</value>
+    <value>&amp;Рабочий каталог:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Полная отладочная информация</value>
@@ -1004,7 +1006,7 @@
     <value>Только файлы .pdb</value>
   </data>
   <data name="Dialog.ProjectOptions.NoPanelsInstalledForProject" xml:space="preserve">
-    <value>Панели настроек для данного типа проекта не установлены.</value>
+    <value>Панели параметров для данного типа проекта не установлены.</value>
   </data>
   <data name="Dialog.ProjectOptions.Platform" xml:space="preserve">
     <value>Платформа</value>
@@ -1016,7 +1018,7 @@
     <value>Пожалуйста, введите правильный номер.</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Импорт</value>
+    <value>Импорты</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>Пути для ссылок</value>
@@ -1034,7 +1036,7 @@
     <value>Выбрать папку</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>Сменить пароль...</value>
+    <value>Сменить п&amp;ароль...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
     <value>Выберите строгое имя для файла ключа:</value>
@@ -1046,13 +1048,13 @@
     <value>Подпись ClickOnce приложения пока не реализована.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.KeyName" xml:space="preserve">
-    <value>Имя ключевого файла:</value>
+    <value>&amp;Имя ключевого файла:</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.Title" xml:space="preserve">
     <value>Создать строгое имя ключа</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Только подпись с задержкой</value>
+    <value>Только подпись с &amp;задержкой</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>При задержке подписывания, проект не будет работать или отлаживаться.</value>
@@ -1061,7 +1063,7 @@
     <value>Была ошибка создания файла ключа.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SignAssembly" xml:space="preserve">
-    <value>Подписывание сборки</value>
+    <value>&amp;Подписывание сборки</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SNnotFound" xml:space="preserve">
     <value>sn.exe не найден. Удостоверьтесь, что .NET Framework SDK инсталлирован.</value>
@@ -1076,7 +1078,7 @@
 Вы также можете хранить настройки в файле .user-file вместо файла проекта, поэтому каждый разработчик может использовать своё значение, избегая конфликтов в системах управления версиями.</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
-    <value>Хранение в .user-file</value>
+    <value>Хранение в файле .user</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" xml:space="preserve">
     <value>Добавить интерфейс в класс</value>
@@ -1106,7 +1108,7 @@
     <value>Открываемый файл превышает допустимый размер.</value>
   </data>
   <data name="Global.AddButtonText" xml:space="preserve">
-    <value>Добавить</value>
+    <value>&amp;Добавить</value>
   </data>
   <data name="Global.Advanced" xml:space="preserve">
     <value>Дополнительно</value>
@@ -1115,22 +1117,22 @@
     <value>&lt; Назад</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>Обзор...</value>
+    <value>&amp;Обзор...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>Выбрать</value>
+    <value>Обзор</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
     <value>Отмена</value>
   </data>
   <data name="Global.ChangeButtonText" xml:space="preserve">
-    <value>Изменить</value>
+    <value>&amp;Изменить</value>
   </data>
   <data name="Global.ChooseLocationButtonText" xml:space="preserve">
     <value>Выбрать место</value>
   </data>
   <data name="Global.CloseButtonText" xml:space="preserve">
-    <value>Закрыть</value>
+    <value>&amp;Закрыть</value>
   </data>
   <data name="Global.CreateButtonText" xml:space="preserve">
     <value>Создать</value>
@@ -1139,10 +1141,10 @@
     <value>Удалить</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
-    <value>Удалить</value>
+    <value>&amp;Удалить</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
-    <value>Редактировать</value>
+    <value>&amp;Редактировать</value>
   </data>
   <data name="Global.ErrorText" xml:space="preserve">
     <value>Ошибка</value>
@@ -1157,7 +1159,7 @@
     <value>Папка</value>
   </data>
   <data name="Global.HelpButtonText" xml:space="preserve">
-    <value>Справка</value>
+    <value>&amp;Справка</value>
   </data>
   <data name="Global.ID" xml:space="preserve">
     <value>ID</value>
@@ -1166,10 +1168,10 @@
     <value>Пропустить</value>
   </data>
   <data name="Global.MoveDown" xml:space="preserve">
-    <value>Вниз</value>
+    <value>В&amp;низ</value>
   </data>
   <data name="Global.MoveUp" xml:space="preserve">
-    <value>Вверх</value>
+    <value>В&amp;верх</value>
   </data>
   <data name="Global.NA" xml:space="preserve">
     <value>Н/Д</value>
@@ -1181,7 +1183,7 @@
     <value>Нет</value>
   </data>
   <data name="Global.OKButtonText" xml:space="preserve">
-    <value>OK</value>
+    <value>ОК</value>
   </data>
   <data name="Global.Path" xml:space="preserve">
     <value>Путь</value>
@@ -1196,10 +1198,10 @@
     <value>Обновить</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
-    <value>Удалить</value>
+    <value>&amp;Удалить</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
-    <value>Переименовать</value>
+    <value>Переи&amp;меновать</value>
   </data>
   <data name="Global.Reset" xml:space="preserve">
     <value>Сбросить</value>
@@ -1208,13 +1210,13 @@
     <value>Повтор</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>Выбрать все</value>
+    <value>Выделить вс&amp;е</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>Строка</value>
   </data>
   <data name="Global.UpdateButtonText" xml:space="preserve">
-    <value>Обновить</value>
+    <value>О&amp;бновить</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
     <value>Предупреждение</value>
@@ -1271,13 +1273,13 @@
     <value>Цвета</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>Отображаемые элементы:</value>
+    <value>&amp;Отображаемые элементы:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Фон элемента:</value>
+    <value>&amp;Фон элемента:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Цвет элемента:</value>
+    <value>&amp;Цвет элемента:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>ААБбВвЭэЮюЯя</value>
@@ -1310,7 +1312,7 @@
     <value>Показывать исключение</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.AdditionalOptions" xml:space="preserve">
-    <value>Дополнительные настройки</value>
+    <value>Дополнительные параметры</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker" xml:space="preserve">
     <value>Компоновщик</value>
@@ -1340,7 +1342,7 @@
     <value>Расположение заголовочных файлов</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.UndefineAll" xml:space="preserve">
-    <value>Отменить все определения препроцессора</value>
+    <value>Отменить определение всех заданных символов препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Undefinitions" xml:space="preserve">
     <value>Отменить определение следующих символов препроцессора</value>
@@ -1358,7 +1360,7 @@
     <value>Файл ресурсов .NET (двоичный)</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.CSharpSourceFileAssozisation" xml:space="preserve">
-    <value>Исходный код на C#</value>
+    <value>Файл исходного кода C#</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.Project" xml:space="preserve">
     <value>Проект</value>
@@ -1370,19 +1372,22 @@
     <value>Решение OpenDevelop</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
-    <value>Исходный код на VB.NET</value>
+    <value>Файл исходного кода VB.NET</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" xml:space="preserve">
     <value>XML-документ</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>Перейти к определению</value>
+    <value>&amp;Перейти к определению</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
     <value>Невозможно загрузить файл ${FileNameWithoutPath} из ${Path}. Проверьте права доступа и существование этого файла.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>Невозможно сохранить файл ${FileNameWithoutPath} в ${Path}. Выберите другое имя файла или проверьте, существует ли папка, и Вы имеете достаточно прав для записи.</value>
+    <value>Невозможно сохранить файл ${FileNameWithoutPath} по пути ${Path}.
+Выберите другое имя файла или проверьте, существует ли папка и
+достаточно ли у Вас прав для записи по этому пути и в этот файл. (возможно, включена защита от записи?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Расположение окон для отладки</value>
@@ -1482,7 +1487,7 @@
     <value>Синонимы</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" xml:space="preserve">
-    <value>Список псевдонимов, разделённых запятой. Используйте псевдонимы, если Вы ссылаетесь на сборки с конфликтами имён классов и пространств имён, например, в разных версиях одной сборки.</value>
+    <value>Список псевдонимов, разделённых запятой. Используйте псевдонимы, если Вы ссылаетесь на сборки с конфликтами имён классов и пространств имен, например, в разных версиях одной сборки.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" xml:space="preserve">
     <value>Культура</value>
@@ -1500,7 +1505,7 @@
     <value>Локальная копия</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Определяет, нужно ли копировать сборку в каталог компиляции</value>
+    <value>Если значение истинно, сборка из ссылки копируется в выходной путь</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>(Имя)</value>
@@ -1563,10 +1568,10 @@
     <value>Файлы решения были изменены другой программой.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeCompilerVersionLabel" xml:space="preserve">
-    <value>Преобразовать выбранные проекты в:</value>
+    <value>Преобразовать выбранные &amp;проекты в:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
-    <value>Изменить целевой framework:</value>
+    <value>Изменить &amp;целевой framework:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeVersionGroupBoxHeader" xml:space="preserve">
     <value>Изменение версии выбранных проектов</value>
@@ -1575,7 +1580,7 @@
     <value>Версия компилятора</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ConvertButton" xml:space="preserve">
-    <value>Преобразовать</value>
+    <value>Преобра&amp;зовать</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.DoNotChange" xml:space="preserve">
     <value>&lt;не изменять&gt;</value>
@@ -1603,7 +1608,7 @@
     <value>Открыть ILSpy</value>
   </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
-    <value>Невозможно загрузить конфигурацию внешнего инструмента</value>
+    <value>Невозможно загрузить файл конфигурации внешних инструментов</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildCancelled" xml:space="preserve">
     <value>Сборка проекта была отменена.</value>
@@ -1675,7 +1680,7 @@
     <value>Перейти к предыдущей закладке</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LineText" xml:space="preserve">
-    <value>{0} @line {1}</value>
+    <value>{0}, строка {1}</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LocationText" xml:space="preserve">
     <value>Расположение</value>
@@ -1831,16 +1836,16 @@
     <value>Произошла неизвестная ошибка.</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
-    <value>Закрыть</value>
+    <value>&amp;Закрыть</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>Закрыть все, кроме этой</value>
+    <value>Закрыть &amp;все, кроме этой</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>&amp;Сохранить</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Сохранить как...</value>
+    <value>Сохранить &amp;как...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Копировать путь/имя файла</value>
@@ -1882,31 +1887,31 @@
     <value>Добавить</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>Собрать</value>
+    <value>Со&amp;брать</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
-    <value>Очистить</value>
+    <value>&amp;Очистить</value>
   </data>
   <data name="ProjectComponent.ContextMenu.CollapseAll" xml:space="preserve">
     <value>Свернуть все</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Open" xml:space="preserve">
-    <value>Открыть</value>
+    <value>О&amp;ткрыть</value>
   </data>
   <data name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" xml:space="preserve">
     <value>Открыть выходную папку</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
-    <value>Пересобрать</value>
+    <value>Пересоб&amp;рать</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
-    <value>Запустить проект</value>
+    <value>&amp;Запустить проект</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" xml:space="preserve">
     <value>Запустить проект без отладки</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
-    <value>Назначить проект запускаемым</value>
+    <value>&amp;Назначить проект запускаемым</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateBitmap" xml:space="preserve">
     <value>Обновить изображение...</value>
@@ -1936,28 +1941,28 @@
     <value>Комментарий</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContentColumn" xml:space="preserve">
-    <value>Содержание</value>
+    <value>Содержимое</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddBooleanEntry" xml:space="preserve">
-    <value>Добавить логическое значение</value>
+    <value>Добавить &amp;логическое значение</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddFiles" xml:space="preserve">
-    <value>Добавить файлы...</value>
+    <value>Добавить &amp;файлы...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
-    <value>Добавить строку</value>
+    <value>Добавить &amp;строку</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" xml:space="preserve">
     <value>Копировать имя ресурса</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditComment" xml:space="preserve">
-    <value>Редактировать комментарий</value>
+    <value>Изменить комментарий</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditCommentText" xml:space="preserve">
     <value>Введите новый текст комментария:</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.Rename" xml:space="preserve">
-    <value>Переименовать</value>
+    <value>&amp;Переименовать</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ShowAsHexDump" xml:space="preserve">
     <value>Показать как Hex дамп</value>
@@ -1972,7 +1977,7 @@
     <value>Все файлы (*.*)</value>
   </data>
   <data name="SharpDevelop.FileFilter.AllKnownFiles" xml:space="preserve">
-    <value>Все известные расширения</value>
+    <value>Все известные расширения файлов</value>
   </data>
   <data name="SharpDevelop.FileFilter.BinaryFiles" xml:space="preserve">
     <value>Двоичные файлы</value>
@@ -1990,7 +1995,7 @@
     <value>Файлы изображений</value>
   </data>
   <data name="SharpDevelop.FileFilter.KeyFiles" xml:space="preserve">
-    <value>Ключи</value>
+    <value>Файлы ключей</value>
   </data>
   <data name="SharpDevelop.FileFilter.ResourceFiles" xml:space="preserve">
     <value>Файлы ресурсов</value>
@@ -1999,7 +2004,7 @@
     <value>Решения (*.sln)</value>
   </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
-    <value>Показать код</value>
+    <value>Показать &amp;код</value>
   </data>
   <data name="SharpDevelop.Refactoring.DeclaringType" xml:space="preserve">
     <value>Декларирующий тип</value>
@@ -2011,7 +2016,7 @@
     <value>Найти ссылки</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferencesCommand" xml:space="preserve">
-    <value>Найти ссылки</value>
+    <value>&amp;Найти ссылки</value>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidName" xml:space="preserve">
     <value>Имена могут состоять только из букв, цифр и символов подчёркивания.</value>
@@ -2023,7 +2028,7 @@
     <value>Переименовать</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
-    <value>Переименовать</value>
+    <value>&amp;Переименовать</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
     <value>Введите новое имя члена</value>
@@ -2068,7 +2073,7 @@
     <value>Отчёты SharpDevelop</value>
   </data>
   <data name="SharpReport.Design" xml:space="preserve">
-    <value>Разработка</value>
+    <value>Дизайнер</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings" xml:space="preserve">
     <value>Основные установки</value>
@@ -2077,7 +2082,7 @@
     <value>Основные настройки отчёта</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Имя файла</value>
+    <value>Имя файла:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Модель отчёта</value>
@@ -2089,10 +2094,10 @@
     <value>Продвинуть данные</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Имя отчёта</value>
+    <value>Имя отчёта:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Тип отчёта</value>
+    <value>Тип отчёта:</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
     <value>Расположение на странице</value>
@@ -2371,7 +2376,7 @@
     <value>Библиотека, которая может быть использована в приложениях Windows, Silverlight, Windows Phone и Xbox.</value>
   </data>
   <data name="Templates.Project.PortableLibrary.Name" xml:space="preserve">
-    <value>Portable Class Library</value>
+    <value>Переносимая библиотека классов</value>
   </data>
   <data name="Templates.Project.SharedAddin.Description" xml:space="preserve">
     <value>Создает общие надстройки для приложений COM.</value>
@@ -2431,34 +2436,34 @@
     <value>Создать новый отчёт с помощью Мастера отчётов</value>
   </data>
   <data name="XML.MainMenu.Analysis" xml:space="preserve">
-    <value>Анализ</value>
+    <value>Анали&amp;з</value>
   </data>
   <data name="XML.MainMenu.BuildMenu" xml:space="preserve">
-    <value>Сборка</value>
+    <value>&amp;Сборка</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.AbortBuild" xml:space="preserve">
     <value>Прерывание процесса сборки</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildProject" xml:space="preserve">
-    <value>Сборка ${CurrentProjectName}</value>
+    <value>&amp;Сборка ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildSolution" xml:space="preserve">
-    <value>Собрать решение</value>
+    <value>Собрать &amp;решение</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanProject" xml:space="preserve">
-    <value>Очистить ${CurrentProjectName}</value>
+    <value>О&amp;чистить ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanSolution" xml:space="preserve">
-    <value>Очистить решение</value>
+    <value>&amp;Очистить решение</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.EditConfigurationsPlatforms" xml:space="preserve">
     <value>Править конфигурации/платформы</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>Перестроить ${CurrentProjectName}</value>
+    <value>&amp;Перестроить ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
-    <value>Перестроить решение</value>
+    <value>Перестроить реш&amp;ение</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetConfiguration" xml:space="preserve">
     <value>Установить конфигурацию</value>
@@ -2467,19 +2472,19 @@
     <value>Выбрать платформу</value>
   </data>
   <data name="XML.MainMenu.DebugMenu" xml:space="preserve">
-    <value>Отладка</value>
+    <value>&amp;Отладка</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Attach" xml:space="preserve">
     <value>Присоединиться к процессу...</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>Прервать</value>
+    <value>П&amp;рервать</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Прервать процесс отладки</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue" xml:space="preserve">
-    <value>Продолжить отладку</value>
+    <value>&amp;Продолжить отладку</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Continue.Description" xml:space="preserve">
     <value>Продолжает выполнение процесса.</value>
@@ -2494,7 +2499,7 @@
     <value>Запустить последнюю сборку</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug" xml:space="preserve">
-    <value>Запустить без отладчика</value>
+    <value>&amp;Запустить без отладчика</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Запускает программу без присоединённого отладчика</value>
@@ -2512,7 +2517,7 @@
     <value>Выйти</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>Перешагнуть</value>
+    <value>Пере&amp;шагнуть</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
     <value>Перешагнуть</value>
@@ -2527,34 +2532,34 @@
     <value>Вкл/выкл. точку останова</value>
   </data>
   <data name="XML.MainMenu.EditMenu" xml:space="preserve">
-    <value>Правка</value>
+    <value>&amp;Правка</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy" xml:space="preserve">
-    <value>Копировать</value>
+    <value>&amp;Копировать</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Copy.Description" xml:space="preserve">
     <value>Копировать выделенный текст в буфер обмена</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut" xml:space="preserve">
-    <value>Вырезать</value>
+    <value>&amp;Вырезать</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut.Description" xml:space="preserve">
     <value>Вырезать выделенный текст в буфер обмена</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>Удалить</value>
+    <value>&amp;Удалить</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
     <value>Удалить выделенный текст</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
-    <value>Формат</value>
+    <value>&amp;Формат</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
-    <value>Вставка</value>
+    <value>Вс&amp;тавка</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste" xml:space="preserve">
-    <value>Вставить</value>
+    <value>Вст&amp;авить</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste.AsComment" xml:space="preserve">
     <value>Вставить как комментарий</value>
@@ -2566,25 +2571,25 @@
     <value>Вставить текст из буфера обмена</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Redo" xml:space="preserve">
-    <value>Повторить</value>
+    <value>&amp;Повторить</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Redo.Description" xml:space="preserve">
     <value>Повторить последнее действие</value>
   </data>
   <data name="XML.MainMenu.EditMenu.SelectAll" xml:space="preserve">
-    <value>Выделить все</value>
+    <value>Выделить вс&amp;е</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo" xml:space="preserve">
-    <value>Отменить</value>
+    <value>&amp;Отменить</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo.Description" xml:space="preserve">
     <value>Отменяет последнее действие</value>
   </data>
   <data name="XML.MainMenu.EditMenu.WordCount" xml:space="preserve">
-    <value>Посчитать слова...</value>
+    <value>Посчитать с&amp;лова...</value>
   </data>
   <data name="XML.MainMenu.FileMenu" xml:space="preserve">
-    <value>Файл</value>
+    <value>&amp;Файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.ClearRecentFiles" xml:space="preserve">
     <value>Очистить список последних файлов</value>
@@ -2593,85 +2598,85 @@
     <value>Очистить список последних проектов</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close" xml:space="preserve">
-    <value>Закрыть</value>
+    <value>&amp;Закрыть</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.File" xml:space="preserve">
-    <value>Файл</value>
+    <value>&amp;Файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.Project" xml:space="preserve">
-    <value>Решение</value>
+    <value>&amp;Решение</value>
   </data>
   <data name="XML.MainMenu.FileMenu.CloseAll" xml:space="preserve">
-    <value>Закрыть все</value>
+    <value>Закрыть все &amp;документы</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>Выход</value>
+    <value>В&amp;ыход</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
-    <value>Создать</value>
+    <value>&amp;Создать</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File" xml:space="preserve">
-    <value>Файл...</value>
+    <value>&amp;Файл...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File.Description" xml:space="preserve">
     <value>Создать новый файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.Project" xml:space="preserve">
-    <value>Проект...</value>
+    <value>&amp;Проект...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.Solution" xml:space="preserve">
-    <value>Решение...</value>
+    <value>&amp;Решение...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open" xml:space="preserve">
-    <value>Открыть</value>
+    <value>&amp;Открыть</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.File" xml:space="preserve">
-    <value>Файл...</value>
+    <value>&amp;Файл...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.File.Description" xml:space="preserve">
     <value>Открыть файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project" xml:space="preserve">
-    <value>Проект/Решение...</value>
+    <value>&amp;Проект/Решение...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Open.Project.Description" xml:space="preserve">
     <value>Открыть проект/решение</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Print" xml:space="preserve">
-    <value>Печать</value>
+    <value>Пе&amp;чать</value>
   </data>
   <data name="XML.MainMenu.FileMenu.PrintPreview" xml:space="preserve">
-    <value>Предварительный просмотр</value>
+    <value>Предварительный прос&amp;мотр</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentFiles" xml:space="preserve">
-    <value>Последние файлы</value>
+    <value>Последние &amp;файлы</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentProjects" xml:space="preserve">
-    <value>Недавние проекты</value>
+    <value>&amp;Недавние проекты</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Перезагрузить файл</value>
+    <value>&amp;Перезагрузить файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>Со&amp;хранить</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save.Description" xml:space="preserve">
     <value>Сохранить текущий файл</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll" xml:space="preserve">
-    <value>Сохранить все</value>
+    <value>Сохранить &amp;все</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll.Description" xml:space="preserve">
     <value>Сохранить все открытые файлы</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
-    <value>Сохранить как...</value>
+    <value>Сохранить &amp;как...</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
-    <value>Свойства</value>
+    <value>&amp;Свойства</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
-    <value>Справка</value>
+    <value>Спр&amp;авка</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.About" xml:space="preserve">
     <value>&amp;О программе...</value>
@@ -2680,10 +2685,10 @@
     <value>Контекстная справка</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.Topics" xml:space="preserve">
-    <value>Вызов справки</value>
+    <value>&amp;Вызов справки</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.WebMenu" xml:space="preserve">
-    <value>Web</value>
+    <value>Веб</value>
   </data>
   <data name="XML.MainMenu.Navigation.Back" xml:space="preserve">
     <value>Назад</value>
@@ -2695,7 +2700,7 @@
     <value>Вперёд</value>
   </data>
   <data name="XML.MainMenu.ProjectMenu" xml:space="preserve">
-    <value>Проект</value>
+    <value>П&amp;роект</value>
   </data>
   <data name="XML.MainMenu.RunMenu.BuildProject.Description" xml:space="preserve">
     <value>Собрать текущий проект</value>
@@ -2711,56 +2716,57 @@
     <value>Остановить отладку</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run" xml:space="preserve">
-    <value>Запустить</value>
+    <value>&amp;Запустить</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Run.Description" xml:space="preserve">
     <value>Запускает скомпилированное приложение</value>
   </data>
   <data name="XML.MainMenu.SearchMenu" xml:space="preserve">
-    <value>Поиск</value>
+    <value>По&amp;иск</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
-    <value>Сбросить все закладки</value>
+    <value>С&amp;бросить все закладки</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark.Description" xml:space="preserve">
     <value>Сбросить все закладки в текущем файле</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Find" xml:space="preserve">
-    <value>Искать...</value>
+    <value>&amp;Искать...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
-    <value>Перейти к...</value>
+    <value>&amp;Перейти к...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>Перейти на парную скобку</value>
+    <value>Перейти на парную &amp;скобку</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
-    <value>Следующая закладка</value>
+    <value>С&amp;ледующая закладка</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
-    <value>Перейти на следующую закладку</value>
+    <value>Перейти к следующей закладке</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
-    <value>Предыдущая закладка</value>
+    <value>П&amp;редыдущая закладка</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>Перейти на предыдущую закладку</value>
+    <value>Перейти к предыдущей закладке</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
-    <value>Переключить закладку</value>
+    <value>Переключить з&amp;акладку</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" xml:space="preserve">
-    <value>Переключить закладку</value>
+    <value>Установить или снять закладку в текущей строке</value>
   </data>
   <data name="XML.MainMenu.ToolMenu" xml:space="preserve">
-    <value>Инструменты</value>
+    <value>И&amp;нструменты</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.EnterArguments" xml:space="preserve">
-    <value>Введите аргументы для утилиты:</value>
+    <value>Введите аргументы для инструмента:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
     <value>Сбой в выполнении внешней программы.
-Ошибка при старте:</value>
+Ошибка при старте:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Завершено с кодом:</value>
@@ -2769,34 +2775,34 @@
     <value>Вставить цвет...</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsGUID" xml:space="preserve">
-    <value>Вставить новый GUID</value>
+    <value>&amp;Вставить новый GUID</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.Options" xml:space="preserve">
-    <value>Параметры...</value>
+    <value>&amp;Параметры...</value>
   </data>
   <data name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" xml:space="preserve">
     <value>Регулярные выражения</value>
   </data>
   <data name="XML.MainMenu.ViewMenu" xml:space="preserve">
-    <value>Вид</value>
+    <value>&amp;Вид</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>Отладка</value>
+    <value>&amp;Отладка</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
-    <value>На весь экран</value>
+    <value>На весь &amp;экран</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.ToolsMenu" xml:space="preserve">
-    <value>Инструменты</value>
+    <value>&amp;Инструменты</value>
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
-    <value>Окно</value>
+    <value>О&amp;кно</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.NxtWindow" xml:space="preserve">
-    <value>Следующее окно</value>
+    <value>С&amp;ледующее окно</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.PrvWindow" xml:space="preserve">
-    <value>Предыдущее окно</value>
+    <value>Пр&amp;едыдущее окно</value>
   </data>
   <data name="XML.StandardHeader.CreatedBySharpDevelop" xml:space="preserve">
     <value>Создано в SharpDevelop.</value>
@@ -2826,7 +2832,7 @@
     <value>Область</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
-    <value>Все решение</value>
+    <value>Всё решение</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
     <value>Открытые документы</value>
@@ -3214,7 +3220,7 @@
     <value>Удалить</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Куда отправлять файлы, которые вы удаляете в OpenDevelop? Ответ сохраняется. Позже его можно изменить в параметрах загрузки и сохранения.</value>
+    <value>Куда отправлять файлы, которые вы удаляете в OpenDevelop? Ответ сохраняется. Позже его можно изменить в разделе «Инструменты &gt; Параметры &gt; Общие &gt; Загрузка/Сохранение».</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Переместить в корзину</value>
@@ -3469,7 +3475,7 @@
     <value>Набор инструментов регулярных выражений</value>
   </data>
   <data name="RegExpTk.Regex" xml:space="preserve">
-    <value>Regex:</value>
+    <value>Регулярное выражение:</value>
   </data>
   <data name="RegExpTk.IgnoreCase" xml:space="preserve">
     <value>Без учёта регистра</value>
@@ -3841,10 +3847,10 @@
     <value>Выбор проекта</value>
   </data>
   <data name="Reporting.PushData.ColumnName" xml:space="preserve">
-    <value>ColumnName</value>
+    <value>Имя столбца</value>
   </data>
   <data name="Reporting.PushData.DataType" xml:space="preserve">
-    <value>DataType</value>
+    <value>Тип данных</value>
   </data>
   <data name="Profiler.Timeline.PerformanceCounters" xml:space="preserve">
     <value>Счётчики производительности</value>
@@ -3883,7 +3889,7 @@
     <value>Строка подключения</value>
   </data>
   <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
-    <value>ReportType :</value>
+    <value>Тип отчёта:</value>
   </data>
   <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
     <value>Книжная</value>
@@ -3961,7 +3967,7 @@
     <value>Проверить сейчас</value>
   </data>
   <data name="DotNetSdk.Description" xml:space="preserve">
-    <value>Выберите, какой из установленных .NET SDK использовать для компиляции, отладки и запуска тестов проектов. По умолчанию используется SDK, установленный в системе. Автоматическое обнаружение останавливается на .NET SDK 11; чтобы использовать .NET SDK 12 или новее, добавьте его папку через «Добавить свой путь».</value>
+    <value>Выберите, какой из установленных .NET SDK использовать для компиляции, отладки и запуска тестов файлов проектов. По умолчанию используется SDK, установленный в системе. Автоматическое обнаружение останавливается на .NET SDK 11; чтобы использовать .NET SDK 12 или новее, добавьте его папку через «Добавить свой путь».</value>
   </data>
   <data name="DotNetSdk.Loading" xml:space="preserve">
     <value>Поиск .NET SDK…</value>
@@ -3988,7 +3994,7 @@
     <value>Список ошибок</value>
   </data>
   <data name="Pad.Outline.Title" xml:space="preserve">
-    <value>Структура</value>
+    <value>Структура документа</value>
   </data>
   <data name="Pad.Output.Title" xml:space="preserve">
     <value>Вывод</value>
@@ -4159,7 +4165,7 @@
     <value>Платформа</value>
   </data>
   <data name="NewProject.Category.Other" xml:space="preserve">
-    <value>Другие</value>
+    <value>Другое</value>
   </data>
   <data name="NewProject.Type.Console" xml:space="preserve">
     <value>Консоль</value>
@@ -4378,7 +4384,7 @@
     <value>Макет</value>
   </data>
   <data name="Designer.Category.Misc" xml:space="preserve">
-    <value>Прочее</value>
+    <value>Разное</value>
   </data>
   <data name="Designer.Category.Mouse" xml:space="preserve">
     <value>Мышь</value>
@@ -4399,7 +4405,7 @@
     <value>Стиль окна</value>
   </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
-    <value>Выровнять</value>
+    <value>Выравнивание</value>
   </data>
   <data name="Designer.Menu.Bottom" xml:space="preserve">
     <value>По нижнему краю</value>
@@ -5730,7 +5736,7 @@ MessageBox.Show("Hello!");</value>
     <value>Нажмите F5 и щёлкните свою кнопку в открывшемся окне.</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>Остановитесь в точке останова</value>
+    <value>Остановка в точке останова</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>Щёлкните поле слева от строки с MessageBox.Show, чтобы поставить точку останова. Нажмите F5 и снова щёлкните кнопку: программа остановится на этой строке. F5 продолжает выполнение, F10 переходит к следующей строке.</value>

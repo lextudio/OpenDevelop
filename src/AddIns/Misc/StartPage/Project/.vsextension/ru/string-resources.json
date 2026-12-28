@@ -8,5 +8,5 @@
   "StartPage.StartPageContentName": "Стартовая страница",
   "StartPage.CopyrightLabel": "Авторские права",
   "StartPage.License": "OpenDevelop распространяется по лицензии MIT.",
-  "XML.MainMenu.ViewMenu.ShowStartPage": "Показывать стартовую страницу"
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Показывать &стартовую страницу"
 }

@@ -1,10 +1,10 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Трактовать предупреждения как ошибки",
-  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Удалить проверку переполнения integer",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Удалить проверку переполнения &integer",
   "Dialog.ProjectOptions.DebugOptions": "Отладка",
-  "Dialog.ProjectOptions.ProjectImports.AddImport": "Добавить импорт",
-  "Dialog.ProjectOptions.ProjectImports.Namespace": "Пространство имен:",
-  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Удалить импорт",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "&Добавить импорт",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Пространство имен:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Удалить импорт",
   "Dialog.ProjectOptions.ProjectImports.Title": "Импорты на уровне проекта",
   "Dialog.ProjectOptions.Signing": "Подписывание",
   "SharpDevelop.FileFilter.VBNetPrjFiles": "Файлы проектов Visual Basic"

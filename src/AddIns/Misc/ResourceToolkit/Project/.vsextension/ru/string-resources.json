@@ -11,7 +11,7 @@
   "Hornung.ResourceToolkit.ErrorProcessingResourceFile": "При обработке файла '{0}' произошла ошибка.",
   "Hornung.ResourceToolkit.FindMissingResourceKeys": "Найти отсутствующие ключи ресурсов",
   "Hornung.ResourceToolkit.FindUnusedResourceKeys": "Найти неиспользуемые ключи ресурсов",
-  "Hornung.ResourceToolkit.Key": "Клавиатура",
+  "Hornung.ResourceToolkit.Key": "Ключ",
   "Hornung.ResourceToolkit.KeyLabel": "Ключ реестра:",
   "Hornung.ResourceToolkit.KeyNotFoundWarning": "Ресурсный ключ \"{0}\" не может быть найден в файле \"{1}\".",
   "Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning": "Определение этого ресурсного ключа не может быть найдено и переименовано.",
@@ -29,6 +29,6 @@
   "Hornung.ResourceToolkit.UnusedResourceKeys.NotFound": "Неиспользуемые ключи ресурсов во всём решении не найдены.",
   "Hornung.ResourceToolkit.UnusedResourceKeys.Title": "Неиспользуемые ключи реестра",
   "Hornung.ResourceToolkit.Value": "Значение",
-  "Hornung.ResourceToolkit.ValueLabel": "Содержимое ресурса:",
+  "Hornung.ResourceToolkit.ValueLabel": "Значение ресурса:",
   "SharpDevelop.Refactoring.FindingReferences": "Поиск ссылок..."
 }

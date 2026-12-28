@@ -1,5 +1,5 @@
 {
-  "AddIns.Subversion.Commit": "Commit",
+  "AddIns.Subversion.Commit": "Коммит",
   "AddIns.Subversion.Diff": "Разность",
   "AddIns.Subversion.ShowLog": "Показать лог",
   "AddIns.Git.Abort": "Прервать",
@@ -156,7 +156,7 @@
   "AddIns.Git.Resolved": "Пометить как разрешённый",
   "AddIns.Git.ResolvedToolTip": "Сохранить файл и добавить его в индекс как разрешённый",
   "AddIns.Git.Result": "Результат",
-  "AddIns.Git.Revert": "Revert",
+  "AddIns.Git.Revert": "Отменить изменения",
   "AddIns.Git.RevertQuestion": "Создать коммит, отменяющий {0}, {1}? Куда: {2}",
   "AddIns.Git.Right": "Правая",
   "AddIns.Git.SelectHint": "Выберите один коммит для просмотра или два для сравнения.",
