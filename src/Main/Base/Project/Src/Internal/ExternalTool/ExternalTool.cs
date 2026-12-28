@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Xml;
 
@@ -124,7 +125,10 @@ namespace ICSharpCode.SharpDevelop.Internal.ExternalTool
 				return "Notepad";
 			if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
 				return "open";
-			return "gedit";
+			// GNOME's present editor, else its older one; without both, starting gedit fails with a message.
+			const string gnomeTextEditor = "gnome-text-editor";
+			string[] folders = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+			return Array.Exists(folders, folder => File.Exists(Path.Combine(folder, gnomeTextEditor))) ? gnomeTextEditor : "gedit";
 		}
 		
 		public static string GetPlatformTextEditorArgs(string filePath)
