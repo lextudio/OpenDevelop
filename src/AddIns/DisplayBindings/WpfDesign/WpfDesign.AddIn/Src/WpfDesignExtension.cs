@@ -73,7 +73,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 	[Contribution]
 	public sealed class ViewGeneratedCodeFromEditorCommand : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("View Generated Code") {
+		public override CommandConfiguration CommandConfiguration => new("${res:Designer.ViewGeneratedCode}") {
 			Placements = [CommandPlacement.KnownPlacements.EditorContextMenu],
 			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.xaml$"),
 		};

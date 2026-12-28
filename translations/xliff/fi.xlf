@@ -11700,6 +11700,108 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>, jossa on suoritettava tiedosto "<mrk id="m2" translate="no">dotnet</mrk>" ja alikansio "<mrk id="m3" translate="no">sdk</mrk>"</target>
       </segment>
     </unit>
+    <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="55dd86e043f1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>
+        <target>Määritä käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t...</target>
+      </segment>
+    </unit>
+    <unit id="u-ec3cb5e17ecf" name="Dialog.StartupProjects.Title" lx:written="7b6a030b1146" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
+        <target>Määritä käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
+      </segment>
+    </unit>
+    <unit id="u-5be49012cc29" name="Dialog.StartupProjects.Single" lx:written="5a6a530d12f5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Single startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Yksi käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25b0b688ccbf" name="Dialog.StartupProjects.Multiple" lx:written="ae1199ef3585" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Multiple startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Useita käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eja</target>
+      </segment>
+    </unit>
+    <unit id="u-8c23f7035261" name="Dialog.StartupProjects.Start" lx:written="cc6b090ccbf4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start</source>
+        <target>Käynnistä</target>
+      </segment>
+    </unit>
+    <unit id="u-5a818514bc6d" name="Dialog.StartupProjects.StartWithoutDebugging" lx:written="cfa18c6bf4a3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start without debugging</source>
+        <target>Käynnistä ilman virheenkorjausta</target>
+      </segment>
+    </unit>
+    <unit id="u-c0ecfc6e7ae6" name="Dialog.StartupProjects.None" lx:written="1f24529524d4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>None</source>
+        <target>Ei mitään</target>
+      </segment>
+    </unit>
+    <unit id="u-6f68f8e607e4" name="Dialog.StartupProjects.Note" lx:written="3d395349be2e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</source>
+        <target>Jokaiselle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>lle, jonka toiminto on Käynnistä, tehdään virheenkorjaus. Hot Reload on käytettävissä yhdessä niistä, ensimmäisessä sitä tukevassa.</target>
+      </segment>
+    </unit>
+    <unit id="u-14a01cc27cac" name="Dialog.StartupProjects.NothingToStart" lx:written="8c2cbabf700a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is set to start. Use Configure Startup <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> context menu.</source>
+        <target>Mitään käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>a ei ole asetettu käynnistymään. Käytä ratkaisun pikavalikon komentoa Määritä käynnistys<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t.</target>
+      </segment>
+    </unit>
+    <unit id="u-b1bbe16beee3" name="MainWindow.Windows.ErrorList.OpenHelpLink" lx:written="ebae5003ecf0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open Help Link</source>
+        <target>Avaa ohjelinkki</target>
+      </segment>
+    </unit>
+    <unit id="u-fef636e77c4e" name="Dialog.WordCount.Title" lx:written="8a5e3c9011c9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Word Count</source>
+        <target>Sanamäärä</target>
+      </segment>
+    </unit>
+    <unit id="u-d5bb23cdfb96" name="Dialog.WordCount.NoDocument" lx:written="6b8797e2732e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a text <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> to count its words.</source>
+        <target>Avaa tekstiasiakirja, jonka sanat haluat laskea.</target>
+      </segment>
+    </unit>
+    <unit id="u-19a4b5f5105f" name="Dialog.WordCount.Selection" lx:written="ddd747ba3dd0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Selection</source>
+        <target>Valinta</target>
+      </segment>
+    </unit>
+    <unit id="u-265d15376874" name="Dialog.WordCount.Words" lx:written="415a152986df" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Sanat: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5794c10c3121" name="Dialog.WordCount.Characters" lx:written="9afa58aaacfb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Merkit: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61a0b503bb38" name="Dialog.WordCount.CharactersWithoutWhitespace" lx:written="da9acc50716b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters (no whitespace): <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Merkit (ilman tyhjiä merkkejä): <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-643d7ac896d1" name="Dialog.WordCount.Lines" lx:written="3c9fba4ad70d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Rivi</mrk>t: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="aac009243e22" its:person="SharpDevelop translators">
@@ -11984,6 +12086,90 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
       <segment state="translated">
         <source>Add Scaffolded <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
         <target>Lisää luotu kohde...</target>
+      </segment>
+    </unit>
+    <unit id="u-484ca5480b49" name="AspNetCore.Publish.Title" lx:written="3e18c11c84a0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" translate="no">ASP.NET</mrk> Core to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Julkaise <mrk id="m1" translate="no">ASP.NET</mrk> Core <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on</target>
+      </segment>
+    </unit>
+    <unit id="u-e3696418cf94" name="AspNetCore.Publish.Profile" lx:written="563d87d87be4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Julkaisu<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profiili</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9eca5d5f3193" name="AspNetCore.Publish.OutputFolder" lx:written="acbdb16995ad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b635c23d024e" name="AspNetCore.Publish.Publish" lx:written="f88cd7eafff3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish</source>
+        <target>Julkaise</target>
+      </segment>
+    </unit>
+    <unit id="u-a93994b59644" name="AspNetCore.Publish.CustomFolder" lx:written="241b309a2266" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Mukautettu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-96f4d2a0fdfd" name="AspNetCore.Publish.SaveChanges" lx:written="67a43c8ae084" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Save changes to the selected <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Tallenna muutokset valittuun <mrk id="m1" translate="no">.pubxml</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profiili</mrk>in</target>
+      </segment>
+    </unit>
+    <unit id="u-30f420917cd1" name="AspNetCore.Publish.OutputFolderRequired" lx:written="2038ebee712b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>An output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is required.</source>
+        <target>Tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk> on pakollinen.</target>
+      </segment>
+    </unit>
+    <unit id="u-d2d3bcacd6ce" name="AspNetCore.Publish.OneTime" lx:written="6a5d672ad6e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>One-time <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> publish; no <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> will be created.</source>
+        <target>Kertajulkaisu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profiili</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a ei luoda.</target>
+      </segment>
+    </unit>
+    <unit id="u-aace31656b0f" name="AspNetCore.Publish.Details" lx:written="6cc81e4903b7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Target: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Self-contained: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Kohde: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Itsenäinen: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f72703b6caf6" name="AspNetCore.Publish.ProjectDefault" lx:written="e4aca93fe76c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> default</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n oletus</target>
+      </segment>
+    </unit>
+    <unit id="u-2d90231b2897" name="AspNetCore.Publish.Portable" lx:written="e05997d2f92b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>portable</source>
+        <target>siirrettävä</target>
+      </segment>
+    </unit>
+    <unit id="u-53da6d75b91f" name="AspNetCore.Publish.ChooseOutputFolder" lx:written="b4b41d1cc4ee" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose publish output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Valitse julkaisun tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="3204dbff4d1e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
+        <target>dotnet publish päättyi koodiin <mrk id="m1" translate="no">{0}</mrk>. Lisätietoja on koontiversion tulosteessa.</target>
+      </segment>
+    </unit>
+    <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="492d3bafeb5b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Core publish failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Core -julkaisu epäonnistui: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>
@@ -15876,6 +16062,12 @@ Paina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi &gt; Ota Hot Rel
         <target>EditorConfig: Lataa uudelleen</target>
       </segment>
     </unit>
+    <unit id="u-3a22d3051f64" name="AddIns.AvalonEdit.OpenLens.ShowInSearchResults" lx:written="507820b90f4c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show in Search Results</source>
+        <target>Näytä hakutuloksissa</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="127206a99f8b" its:tool="Claude Opus 5.6">
@@ -16804,6 +16996,12 @@ Paina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi &gt; Ota Hot Rel
       <segment state="translated">
         <source>Enter a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> name:</source>
         <target>Anna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemen</mrk>tille uusi nimi:</target>
+      </segment>
+    </unit>
+    <unit id="u-54a8ae31c665" name="Designer.ViewGeneratedCode" lx:written="d75505baf40f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>View Generated Code</source>
+        <target>Näytä luotu koodi</target>
       </segment>
     </unit>
   </file>

@@ -173,5 +173,6 @@
   "Dialog.HighlightingEditor.Item.CurrentStatement": "Current statement",
   "Dialog.HighlightingEditor.Item.ColumnRuler": "Column ruler",
   "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Show Effective Settings",
-  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Reload"
+  "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Reload",
+  "AddIns.AvalonEdit.OpenLens.ShowInSearchResults": "Show in Search Results"
 }

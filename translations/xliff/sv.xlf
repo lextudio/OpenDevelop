@@ -11697,6 +11697,108 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Välj en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> som innehåller en körbar fil "<mrk id="m2" translate="no">dotnet</mrk>" och en undermapp "<mrk id="m3" translate="no">sdk</mrk>"</target>
       </segment>
     </unit>
+    <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="f0a21c92bce3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>
+        <target>Konfigurera start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-ec3cb5e17ecf" name="Dialog.StartupProjects.Title" lx:written="73b6718b16ad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
+        <target>Konfigurera start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5be49012cc29" name="Dialog.StartupProjects.Single" lx:written="6155d159cd4a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Single startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Ett start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25b0b688ccbf" name="Dialog.StartupProjects.Multiple" lx:written="2fd7eae3bf04" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Multiple startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Flera start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8c23f7035261" name="Dialog.StartupProjects.Start" lx:written="f192e3e4f94a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start</source>
+        <target>Starta</target>
+      </segment>
+    </unit>
+    <unit id="u-5a818514bc6d" name="Dialog.StartupProjects.StartWithoutDebugging" lx:written="6cdf06e01c6a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start without debugging</source>
+        <target>Starta utan felsökning</target>
+      </segment>
+    </unit>
+    <unit id="u-c0ecfc6e7ae6" name="Dialog.StartupProjects.None" lx:written="4caa44f124d9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>None</source>
+        <target>Ingen</target>
+      </segment>
+    </unit>
+    <unit id="u-6f68f8e607e4" name="Dialog.StartupProjects.Note" lx:written="01923359ce9e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</source>
+        <target>Alla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> som är inställda på Starta felsöks. Hot Reload är tillgängligt i ett av dem, det första som stöder det.</target>
+      </segment>
+    </unit>
+    <unit id="u-14a01cc27cac" name="Dialog.StartupProjects.NothingToStart" lx:written="a5b58705449a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is set to start. Use Configure Startup <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> context menu.</source>
+        <target>Inget start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> är inställt på att starta. Använd Konfigurera start<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> på lösningens snabbmeny.</target>
+      </segment>
+    </unit>
+    <unit id="u-b1bbe16beee3" name="MainWindow.Windows.ErrorList.OpenHelpLink" lx:written="a86cea5904db" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open Help Link</source>
+        <target>Öppna hjälplänk</target>
+      </segment>
+    </unit>
+    <unit id="u-fef636e77c4e" name="Dialog.WordCount.Title" lx:written="c85f2d67e5c2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Word Count</source>
+        <target>Räkna ord</target>
+      </segment>
+    </unit>
+    <unit id="u-d5bb23cdfb96" name="Dialog.WordCount.NoDocument" lx:written="2636f768c905" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a text <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> to count its words.</source>
+        <target>Öppna ett text<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk> för att räkna orden i det.</target>
+      </segment>
+    </unit>
+    <unit id="u-19a4b5f5105f" name="Dialog.WordCount.Selection" lx:written="61e831464085" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Selection</source>
+        <target>Markering</target>
+      </segment>
+    </unit>
+    <unit id="u-265d15376874" name="Dialog.WordCount.Words" lx:written="a174690d43b4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Ord: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5794c10c3121" name="Dialog.WordCount.Characters" lx:written="affa6def5140" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Tecken: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61a0b503bb38" name="Dialog.WordCount.CharactersWithoutWhitespace" lx:written="b15b5b2ec534" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters (no whitespace): <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Tecken (utan blanksteg): <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-643d7ac896d1" name="Dialog.WordCount.Lines" lx:written="a18ffec7710b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Rad</mrk>er: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a1bead7ac03c" its:person="SharpDevelop translators">
@@ -11981,6 +12083,90 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
       <segment state="translated">
         <source>Add Scaffolded <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
         <target>Lägg till ställningsobjekt...</target>
+      </segment>
+    </unit>
+    <unit id="u-484ca5480b49" name="AspNetCore.Publish.Title" lx:written="eafe835b989a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" translate="no">ASP.NET</mrk> Core to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Publicera <mrk id="m1" translate="no">ASP.NET</mrk> Core till <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e3696418cf94" name="AspNetCore.Publish.Profile" lx:written="f3c4b140735b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Publicerings<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9eca5d5f3193" name="AspNetCore.Publish.OutputFolder" lx:written="3d876de67793" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Utdata<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b635c23d024e" name="AspNetCore.Publish.Publish" lx:written="20bb21926913" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish</source>
+        <target>Publicera</target>
+      </segment>
+    </unit>
+    <unit id="u-a93994b59644" name="AspNetCore.Publish.CustomFolder" lx:written="4aa1e1da0a5d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Anpassad <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-96f4d2a0fdfd" name="AspNetCore.Publish.SaveChanges" lx:written="5a00846d7ed8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Save changes to the selected <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Spara ändringarna i den valda <mrk id="m1" translate="no">.pubxml</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>en</target>
+      </segment>
+    </unit>
+    <unit id="u-30f420917cd1" name="AspNetCore.Publish.OutputFolderRequired" lx:written="f1a67d1b7f4d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>An output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is required.</source>
+        <target>En utdata<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> krävs.</target>
+      </segment>
+    </unit>
+    <unit id="u-d2d3bcacd6ce" name="AspNetCore.Publish.OneTime" lx:written="8aca4f3a25e0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>One-time <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> publish; no <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> will be created.</source>
+        <target>Engångspublicering till en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>; ingen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> skapas.</target>
+      </segment>
+    </unit>
+    <unit id="u-aace31656b0f" name="AspNetCore.Publish.Details" lx:written="7c78ce216b7b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Target: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Self-contained: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Mål: <mrk id="m1" translate="no">{0}</mrk>; Körningsmiljö: <mrk id="m2" translate="no">{1}</mrk>; Fristående: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f72703b6caf6" name="AspNetCore.Publish.ProjectDefault" lx:written="56ea09948392" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> default</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ets standard</target>
+      </segment>
+    </unit>
+    <unit id="u-2d90231b2897" name="AspNetCore.Publish.Portable" lx:written="22a0f98c6ee9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>portable</source>
+        <target>portabel</target>
+      </segment>
+    </unit>
+    <unit id="u-53da6d75b91f" name="AspNetCore.Publish.ChooseOutputFolder" lx:written="3a0781e2c63c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose publish output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Välj utdata<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> för publiceringen</target>
+      </segment>
+    </unit>
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="d3f1be94b27d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
+        <target>dotnet publish avslutades med kod <mrk id="m1" translate="no">{0}</mrk>. Mer information finns i byggutdata.</target>
+      </segment>
+    </unit>
+    <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="16c2995ecf07" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Core publish failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Det gick inte att publicera <mrk id="m1" translate="no">ASP.NET</mrk> Core: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>
@@ -15873,6 +16059,12 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>EditorConfig: Läs in igen</target>
       </segment>
     </unit>
+    <unit id="u-3a22d3051f64" name="AddIns.AvalonEdit.OpenLens.ShowInSearchResults" lx:written="c44d195a345e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show in Search Results</source>
+        <target>Visa i sökresultaten</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="283a78951aa7" its:tool="Claude Opus 5.6">
@@ -16801,6 +16993,12 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
       <segment state="translated">
         <source>Enter a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> name:</source>
         <target>Ange ett nytt namn på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>et:</target>
+      </segment>
+    </unit>
+    <unit id="u-54a8ae31c665" name="Designer.ViewGeneratedCode" lx:written="8c48a2d651c1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>View Generated Code</source>
+        <target>Visa genererad kod</target>
       </segment>
     </unit>
   </file>

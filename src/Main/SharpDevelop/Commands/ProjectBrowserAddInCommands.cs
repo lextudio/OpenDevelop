@@ -608,7 +608,7 @@ internal sealed class SetStartupProjectProjectBrowserCommand : ProjectBrowserCom
 [Contribution]
 internal sealed class ConfigureStartupProjectsCommand : MainThreadCommand
 {
-    public override CommandConfiguration CommandConfiguration => new("Configure Startup Projects...") {
+    public override CommandConfiguration CommandConfiguration => new("${res:Dialog.StartupProjects.Command}") {
         Placements = [CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "AddSeparator", insertAfter: "CombineBuildGroupSeparator").WithPriority(20)],
         ItemId = "ConfigureStartupProjects",
         EnabledWhen = ShellExtension.SolutionOpen,

@@ -113,7 +113,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			var steps = StartupRun.Plan(solution.StartupEntries, forceWithoutDebugging: !withDebugger);
 			if (steps.Count == 0) {
-				SD.MessageService.ShowError("No startup project is set to start. Use Configure Startup Projects in the solution context menu.");
+				SD.MessageService.ShowError("${res:Dialog.StartupProjects.NothingToStart}");
 				return;
 			}
 			IProject hotReloadProject = HotReloadService.IsEnabled

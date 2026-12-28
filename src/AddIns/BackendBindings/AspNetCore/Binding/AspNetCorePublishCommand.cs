@@ -64,10 +64,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 					Directory.CreateDirectory(output);
 					ShellOpener.Current.OpenFolder(output);
 				} else {
-					await shell.ShowPromptAsync("dotnet publish exited with code " + exitCode + ". See Build output for details.", PromptOptions.ErrorConfirm, cancellationToken);
+					await shell.ShowPromptAsync(string.Format(ResourceService.GetString("AspNetCore.Publish.ExitCode"), exitCode), PromptOptions.ErrorConfirm, cancellationToken);
 				}
 			} catch (Exception ex) {
-				await shell.ShowPromptAsync("ASP.NET Core publish failed: " + ex.Message, PromptOptions.ErrorConfirm, cancellationToken);
+				await shell.ShowPromptAsync(string.Format(ResourceService.GetString("AspNetCore.Publish.Failed"), ex.Message), PromptOptions.ErrorConfirm, cancellationToken);
 			}
 		}
 	}
@@ -79,14 +79,14 @@ namespace ICSharpCode.AspNetCore.AddIn
 		readonly TextBox output = new() { MinWidth = 350 };
 		readonly TextBox configuration = new() { Width = 120, Text = "Release", HorizontalAlignment = HorizontalAlignment.Left };
 		readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
-		readonly CheckBox saveChanges = new() { Content = "Save changes to the selected .pubxml profile" };
+		readonly CheckBox saveChanges = new() { Content = ResourceService.GetString("AspNetCore.Publish.SaveChanges") };
 		readonly AspNetCorePublishProfile[] savedProfiles;
 
 		PublishProfileDialog(string projectDirectory)
 		{
 			this.projectDirectory = projectDirectory;
 			savedProfiles = AspNetCorePublishCommand.LoadProfiles(projectDirectory).ToArray();
-			Title = "Publish ASP.NET Core to Folder";
+			Title = ResourceService.GetString("AspNetCore.Publish.Title");
 			Owner = SD.Workbench.MainWindow;
 			WindowStartupLocation = WindowStartupLocation.CenterOwner;
 			ResizeMode = ResizeMode.NoResize;
@@ -97,26 +97,26 @@ namespace ICSharpCode.AspNetCore.AddIn
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			for (var i = 0; i < 6; i++) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-			Add(grid, new TextBlock { Text = "Publish profile", Margin = LabelMargin() }, 0, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.Profile"), Margin = LabelMargin() }, 0, 0);
 			Add(grid, profiles, 0, 1, 2);
-			Add(grid, new TextBlock { Text = "Output folder", Margin = LabelMargin() }, 1, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.OutputFolder"), Margin = LabelMargin() }, 1, 0);
 			Add(grid, output, 1, 1);
-			var browse = new Button { Content = "Browse...", Margin = new Thickness(8, 4, 0, 4), MinWidth = 80 };
+			var browse = new Button { Content = ResourceService.GetString("Dialog.NewProject.Browse"), Margin = new Thickness(8, 4, 0, 4), MinWidth = 80 };
 			Add(grid, browse, 1, 2);
-			Add(grid, new TextBlock { Text = "Configuration", Margin = LabelMargin() }, 2, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("SolutionConfiguration.Configuration"), Margin = LabelMargin() }, 2, 0);
 			Add(grid, configuration, 2, 1);
 			details.Margin = new Thickness(0, 10, 0, 6); Add(grid, details, 3, 0, 3);
 			saveChanges.Margin = new Thickness(0, 0, 0, 12); Add(grid, saveChanges, 4, 0, 3);
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-			var publish = new Button { Content = "Publish", IsDefault = true, MinWidth = 85, Margin = new Thickness(8, 0, 0, 0) };
-			var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 85 };
+			var publish = new Button { Content = ResourceService.GetString("AspNetCore.Publish.Publish"), IsDefault = true, MinWidth = 85, Margin = new Thickness(8, 0, 0, 0) };
+			var cancel = new Button { Content = ResourceService.GetString("Global.CancelButtonText"), IsCancel = true, MinWidth = 85 };
 			buttons.Children.Add(cancel); buttons.Children.Add(publish); Add(grid, buttons, 5, 0, 3);
 			Content = grid;
-			profiles.Items.Add("Custom folder");
+			profiles.Items.Add(ResourceService.GetString("AspNetCore.Publish.CustomFolder"));
 			foreach (var profile in savedProfiles) profiles.Items.Add(profile.Name);
 			profiles.SelectionChanged += (_, _) => LoadSelection();
 			browse.Click += (_, _) => Browse();
-			publish.Click += (_, _) => { if (string.IsNullOrWhiteSpace(output.Text)) { SD.MessageService.ShowError("An output folder is required."); return; } DialogResult = true; };
+			publish.Click += (_, _) => { if (string.IsNullOrWhiteSpace(output.Text)) { SD.MessageService.ShowError(ResourceService.GetString("AspNetCore.Publish.OutputFolderRequired")); return; } DialogResult = true; };
 			profiles.SelectedIndex = savedProfiles.Length > 0 ? 1 : 0;
 		}
 
@@ -134,13 +134,16 @@ namespace ICSharpCode.AspNetCore.AddIn
 			configuration.Text = string.IsNullOrWhiteSpace(selected?.Configuration) ? "Release" : selected.Configuration;
 			saveChanges.IsEnabled = selected != null;
 			if (selected == null) saveChanges.IsChecked = false;
-			details.Text = selected == null ? "One-time folder publish; no profile file will be created."
-				: $"Target: {(string.IsNullOrEmpty(selected.TargetFramework) ? "project default" : selected.TargetFramework)}; Runtime: {(string.IsNullOrEmpty(selected.RuntimeIdentifier) ? "portable" : selected.RuntimeIdentifier)}; Self-contained: {selected.SelfContained}";
+			details.Text = selected == null ? ResourceService.GetString("AspNetCore.Publish.OneTime")
+				: string.Format(ResourceService.GetString("AspNetCore.Publish.Details"),
+					string.IsNullOrEmpty(selected.TargetFramework) ? ResourceService.GetString("AspNetCore.Publish.ProjectDefault") : selected.TargetFramework,
+					string.IsNullOrEmpty(selected.RuntimeIdentifier) ? ResourceService.GetString("AspNetCore.Publish.Portable") : selected.RuntimeIdentifier,
+					selected.SelfContained ? ResourceService.GetString("Global.Yes") : ResourceService.GetString("Global.No"));
 		}
 
 		void Browse()
 		{
-			var selected = SD.FileService.BrowseForFolder("Choose publish output folder", Path.GetFullPath(output.Text, projectDirectory));
+			var selected = SD.FileService.BrowseForFolder(ResourceService.GetString("AspNetCore.Publish.ChooseOutputFolder"), Path.GetFullPath(output.Text, projectDirectory));
 			if (!string.IsNullOrEmpty(selected)) { profiles.SelectedIndex = 0; output.Text = selected; }
 		}
 

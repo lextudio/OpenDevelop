@@ -11700,6 +11700,108 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>"<mrk id="m2" translate="no">dotnet</mrk>" 실행 파일과 "<mrk id="m3" translate="no">sdk</mrk>" 하위 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>가 있는 폴더를 선택하세요</target>
       </segment>
     </unit>
+    <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="bdf0f2143f4e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>
+        <target>시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 구성...</target>
+      </segment>
+    </unit>
+    <unit id="u-ec3cb5e17ecf" name="Dialog.StartupProjects.Title" lx:written="3f9561167814" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
+        <target>시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 구성</target>
+      </segment>
+    </unit>
+    <unit id="u-5be49012cc29" name="Dialog.StartupProjects.Single" lx:written="dde0fdfd2c6a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Single startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>단일 시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25b0b688ccbf" name="Dialog.StartupProjects.Multiple" lx:written="e48abed41db5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Multiple startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>여러 시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8c23f7035261" name="Dialog.StartupProjects.Start" lx:written="b1f28cd21af7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start</source>
+        <target>시작</target>
+      </segment>
+    </unit>
+    <unit id="u-5a818514bc6d" name="Dialog.StartupProjects.StartWithoutDebugging" lx:written="f63cf99e4118" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start without debugging</source>
+        <target>디버깅하지 않고 시작</target>
+      </segment>
+    </unit>
+    <unit id="u-c0ecfc6e7ae6" name="Dialog.StartupProjects.None" lx:written="72ea3d64ace5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>None</source>
+        <target>없음</target>
+      </segment>
+    </unit>
+    <unit id="u-6f68f8e607e4" name="Dialog.StartupProjects.Note" lx:written="c9c33b9d4b83" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</source>
+        <target>시작으로 설정한 모든 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 디버깅합니다. 핫 리로드는 그중 지원하는 첫 번째 프로젝트에서 사용할 수 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-14a01cc27cac" name="Dialog.StartupProjects.NothingToStart" lx:written="6218be169885" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is set to start. Use Configure Startup <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> context menu.</source>
+        <target>시작하도록 설정된 시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 없습니다. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>의 상황에 맞는 메뉴에서 시작 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 구성을 사용하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-b1bbe16beee3" name="MainWindow.Windows.ErrorList.OpenHelpLink" lx:written="785dfa433ff0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open Help Link</source>
+        <target>도움말 링크 열기</target>
+      </segment>
+    </unit>
+    <unit id="u-fef636e77c4e" name="Dialog.WordCount.Title" lx:written="7781edfb2c2b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Word Count</source>
+        <target>단어 세기</target>
+      </segment>
+    </unit>
+    <unit id="u-d5bb23cdfb96" name="Dialog.WordCount.NoDocument" lx:written="e74762b05aad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a text <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> to count its words.</source>
+        <target>단어 수를 세려면 텍스트 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">문서</mrk>를 여세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-19a4b5f5105f" name="Dialog.WordCount.Selection" lx:written="ec89cabff412" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Selection</source>
+        <target>선택 항목</target>
+      </segment>
+    </unit>
+    <unit id="u-265d15376874" name="Dialog.WordCount.Words" lx:written="42f5c79a10c7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>단어: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5794c10c3121" name="Dialog.WordCount.Characters" lx:written="8847ffd45dad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>문자: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61a0b503bb38" name="Dialog.WordCount.CharactersWithoutWhitespace" lx:written="b808efb5f7af" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters (no whitespace): <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>문자(공백 제외): <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-643d7ac896d1" name="Dialog.WordCount.Lines" lx:written="ec76dbd11419" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="718096f455c8" its:person="SharpDevelop translators">
@@ -11984,6 +12086,90 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       <segment state="translated">
         <source>Add Scaffolded <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
         <target>스캐폴드된 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk> 추가...</target>
+      </segment>
+    </unit>
+    <unit id="u-484ca5480b49" name="AspNetCore.Publish.Title" lx:written="b03e051f1d37" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" translate="no">ASP.NET</mrk> Core to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Core를 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에 게시</target>
+      </segment>
+    </unit>
+    <unit id="u-e3696418cf94" name="AspNetCore.Publish.Profile" lx:written="d4bdc6d6e5b6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>게시 프로필</target>
+      </segment>
+    </unit>
+    <unit id="u-9eca5d5f3193" name="AspNetCore.Publish.OutputFolder" lx:written="c2ab9778cf86" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>출력 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b635c23d024e" name="AspNetCore.Publish.Publish" lx:written="91b43cb5c3e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish</source>
+        <target>게시</target>
+      </segment>
+    </unit>
+    <unit id="u-a93994b59644" name="AspNetCore.Publish.CustomFolder" lx:written="b13b5b404f1e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>사용자 지정 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-96f4d2a0fdfd" name="AspNetCore.Publish.SaveChanges" lx:written="1c3c116c46f7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Save changes to the selected <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>선택한 <mrk id="m1" translate="no">.pubxml</mrk> 프로필에 변경 내용 저장</target>
+      </segment>
+    </unit>
+    <unit id="u-30f420917cd1" name="AspNetCore.Publish.OutputFolderRequired" lx:written="31e8b45f7657" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>An output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is required.</source>
+        <target>출력 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>가 필요합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-d2d3bcacd6ce" name="AspNetCore.Publish.OneTime" lx:written="2917f95eec9e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>One-time <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> publish; no <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> will be created.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에 한 번만 게시하며 프로필 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 만들지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-aace31656b0f" name="AspNetCore.Publish.Details" lx:written="5d6ea371bedb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Target: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Self-contained: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>대상: <mrk id="m1" translate="no">{0}</mrk>; 런타임: <mrk id="m2" translate="no">{1}</mrk>; 자체 포함: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f72703b6caf6" name="AspNetCore.Publish.ProjectDefault" lx:written="5cd7628ed363" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> default</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 기본값</target>
+      </segment>
+    </unit>
+    <unit id="u-2d90231b2897" name="AspNetCore.Publish.Portable" lx:written="ac9bec41c18e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>portable</source>
+        <target>이식 가능</target>
+      </segment>
+    </unit>
+    <unit id="u-53da6d75b91f" name="AspNetCore.Publish.ChooseOutputFolder" lx:written="c0c5673226d4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose publish output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>게시 출력 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk> 선택</target>
+      </segment>
+    </unit>
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="f4b02773a54f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
+        <target>dotnet publish가 코드 <mrk id="m1" translate="no">{0}</mrk>(으)로 종료되었습니다. 자세한 내용은 빌드 출력을 참조하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="a906eba5b433" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Core publish failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Core 게시 실패: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>
@@ -15876,6 +16062,12 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>EditorConfig: 다시 로드</target>
       </segment>
     </unit>
+    <unit id="u-3a22d3051f64" name="AddIns.AvalonEdit.OpenLens.ShowInSearchResults" lx:written="a224659a8d09" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show in Search Results</source>
+        <target>검색 결과에 표시</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="428b07be0adb" its:tool="Claude Opus 5.6">
@@ -16804,6 +16996,12 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
       <segment state="translated">
         <source>Enter a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> name:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk>의 새 이름을 입력하세요:</target>
+      </segment>
+    </unit>
+    <unit id="u-54a8ae31c665" name="Designer.ViewGeneratedCode" lx:written="fad251a09744" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>View Generated Code</source>
+        <target>생성된 코드 보기</target>
       </segment>
     </unit>
   </file>

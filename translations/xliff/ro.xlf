@@ -11702,6 +11702,108 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
         <target>Selectați un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> care conține un executabil „<mrk id="m2" translate="no">dotnet</mrk>” și un subfolder „<mrk id="m3" translate="no">sdk</mrk>”</target>
       </segment>
     </unit>
+    <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="988020931ed1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>
+        <target>Configurează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ele de pornire...</target>
+      </segment>
+    </unit>
+    <unit id="u-ec3cb5e17ecf" name="Dialog.StartupProjects.Title" lx:written="c181fdbf7ec4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
+        <target>Configurează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ele de pornire</target>
+      </segment>
+    </unit>
+    <unit id="u-5be49012cc29" name="Dialog.StartupProjects.Single" lx:written="19786734dc04" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Single startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Un singur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire</target>
+      </segment>
+    </unit>
+    <unit id="u-25b0b688ccbf" name="Dialog.StartupProjects.Multiple" lx:written="e0549ea17aec" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Multiple startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Mai multe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>e de pornire</target>
+      </segment>
+    </unit>
+    <unit id="u-8c23f7035261" name="Dialog.StartupProjects.Start" lx:written="a82161efb9c4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start</source>
+        <target>Pornește</target>
+      </segment>
+    </unit>
+    <unit id="u-5a818514bc6d" name="Dialog.StartupProjects.StartWithoutDebugging" lx:written="9289fe294340" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start without debugging</source>
+        <target>Pornește fără depanare</target>
+      </segment>
+    </unit>
+    <unit id="u-c0ecfc6e7ae6" name="Dialog.StartupProjects.None" lx:written="53523a6c56b6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>None</source>
+        <target>Niciuna</target>
+      </segment>
+    </unit>
+    <unit id="u-6f68f8e607e4" name="Dialog.StartupProjects.Note" lx:written="3f2b5f32c06e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</source>
+        <target>Fiecare <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> setat la Pornește este depanat. Hot Reload este disponibil în unul dintre ele, primul care îl acceptă.</target>
+      </segment>
+    </unit>
+    <unit id="u-14a01cc27cac" name="Dialog.StartupProjects.NothingToStart" lx:written="9bbf5f8e19eb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is set to start. Use Configure Startup <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> context menu.</source>
+        <target>Niciun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire nu este setat să pornească. Folosiți Configurează <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ele de pornire din meniul contextual al <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>i.</target>
+      </segment>
+    </unit>
+    <unit id="u-b1bbe16beee3" name="MainWindow.Windows.ErrorList.OpenHelpLink" lx:written="6b7c2adcaa2d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open Help Link</source>
+        <target>Deschide linkul de ajutor</target>
+      </segment>
+    </unit>
+    <unit id="u-fef636e77c4e" name="Dialog.WordCount.Title" lx:written="efba4bad25bd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Word Count</source>
+        <target>Numărare cuvinte</target>
+      </segment>
+    </unit>
+    <unit id="u-d5bb23cdfb96" name="Dialog.WordCount.NoDocument" lx:written="f81038c48554" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a text <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> to count its words.</source>
+        <target>Deschideți un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> text pentru a-i număra cuvintele.</target>
+      </segment>
+    </unit>
+    <unit id="u-19a4b5f5105f" name="Dialog.WordCount.Selection" lx:written="df76d33ddf38" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Selection</source>
+        <target>Selecție</target>
+      </segment>
+    </unit>
+    <unit id="u-265d15376874" name="Dialog.WordCount.Words" lx:written="11364350150a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Cuvinte: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5794c10c3121" name="Dialog.WordCount.Characters" lx:written="e28f482fa302" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Caractere: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61a0b503bb38" name="Dialog.WordCount.CharactersWithoutWhitespace" lx:written="1597afd1ade7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters (no whitespace): <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Caractere (fără spații albe): <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-643d7ac896d1" name="Dialog.WordCount.Lines" lx:written="753e15e63b24" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lini</mrk>i: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="05d4658f7524" its:person="SharpDevelop translators">
@@ -11986,6 +12088,90 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
       <segment state="translated">
         <source>Add Scaffolded <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
         <target>Adaugă element generat...</target>
+      </segment>
+    </unit>
+    <unit id="u-484ca5480b49" name="AspNetCore.Publish.Title" lx:written="2a6d9ba5cadf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" translate="no">ASP.NET</mrk> Core to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Publică <mrk id="m1" translate="no">ASP.NET</mrk> Core în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e3696418cf94" name="AspNetCore.Publish.Profile" lx:written="a14636e0663b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profil</mrk> de publicare</target>
+      </segment>
+    </unit>
+    <unit id="u-9eca5d5f3193" name="AspNetCore.Publish.OutputFolder" lx:written="484a908da84a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> de ieșire</target>
+      </segment>
+    </unit>
+    <unit id="u-b635c23d024e" name="AspNetCore.Publish.Publish" lx:written="a66defeaa5e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish</source>
+        <target>Publică</target>
+      </segment>
+    </unit>
+    <unit id="u-a93994b59644" name="AspNetCore.Publish.CustomFolder" lx:written="d5d800b82e53" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> personalizat</target>
+      </segment>
+    </unit>
+    <unit id="u-96f4d2a0fdfd" name="AspNetCore.Publish.SaveChanges" lx:written="f7c5dde4a19f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Save changes to the selected <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Salvează modificările în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>ul <mrk id="m1" translate="no">.pubxml</mrk> selectat</target>
+      </segment>
+    </unit>
+    <unit id="u-30f420917cd1" name="AspNetCore.Publish.OutputFolderRequired" lx:written="c852a22dec31" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>An output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is required.</source>
+        <target>Este necesar un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> de ieșire.</target>
+      </segment>
+    </unit>
+    <unit id="u-d2d3bcacd6ce" name="AspNetCore.Publish.OneTime" lx:written="aff597d092f2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>One-time <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> publish; no <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> will be created.</source>
+        <target>Publicare unică într-un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>; nu se va crea niciun fișier de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-aace31656b0f" name="AspNetCore.Publish.Details" lx:written="482a041d58a2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Target: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Self-contained: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Țintă: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Autonom: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f72703b6caf6" name="AspNetCore.Publish.ProjectDefault" lx:written="eebc58befdba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> default</source>
+        <target>implicit din <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2d90231b2897" name="AspNetCore.Publish.Portable" lx:written="de675f4a939c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>portable</source>
+        <target>portabil</target>
+      </segment>
+    </unit>
+    <unit id="u-53da6d75b91f" name="AspNetCore.Publish.ChooseOutputFolder" lx:written="460d233e023b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose publish output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Alegeți <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul de ieșire al publicării</target>
+      </segment>
+    </unit>
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="fe52931785ef" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
+        <target>dotnet publish s-a încheiat cu codul <mrk id="m1" translate="no">{0}</mrk>. Pentru detalii, consultați rezultatul compilării.</target>
+      </segment>
+    </unit>
+    <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="ed19acae6572" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Core publish failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Publicarea <mrk id="m1" translate="no">ASP.NET</mrk> Core a eșuat: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>
@@ -15878,6 +16064,12 @@ Apăsați F5. Apoi schimbați n * n în n + n și alegeți Depanare &gt; Aplică
         <target>EditorConfig: Reîncarcă</target>
       </segment>
     </unit>
+    <unit id="u-3a22d3051f64" name="AddIns.AvalonEdit.OpenLens.ShowInSearchResults" lx:written="cb186261c7e8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show in Search Results</source>
+        <target>Afișează în rezultatele căutării</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="d8657e0b245f" its:tool="Claude Opus 5.6">
@@ -16806,6 +16998,12 @@ Apăsați F5. Apoi schimbați n * n în n + n și alegeți Depanare &gt; Aplică
       <segment state="translated">
         <source>Enter a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> name:</source>
         <target>Introduceți un nume nou pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-54a8ae31c665" name="Designer.ViewGeneratedCode" lx:written="7d9314ca1c9a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>View Generated Code</source>
+        <target>Vizualizează codul generat</target>
       </segment>
     </unit>
   </file>

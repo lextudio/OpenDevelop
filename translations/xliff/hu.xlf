@@ -11701,6 +11701,108 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Válasszon egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át, amely tartalmaz egy „<mrk id="m2" translate="no">dotnet</mrk>” futtatható fájlt és egy „<mrk id="m3" translate="no">sdk</mrk>” almappát</target>
       </segment>
     </unit>
+    <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="cad1d91c3f16" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>
+        <target>Indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ek beállítása...</target>
+      </segment>
+    </unit>
+    <unit id="u-ec3cb5e17ecf" name="Dialog.StartupProjects.Title" lx:written="162628db6aa8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
+        <target>Indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ek beállítása</target>
+      </segment>
+    </unit>
+    <unit id="u-5be49012cc29" name="Dialog.StartupProjects.Single" lx:written="f1e31d68dd26" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Single startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Egyetlen indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25b0b688ccbf" name="Dialog.StartupProjects.Multiple" lx:written="39c9d00dca66" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Multiple startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Több indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8c23f7035261" name="Dialog.StartupProjects.Start" lx:written="36ed6553004b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start</source>
+        <target>Indítás</target>
+      </segment>
+    </unit>
+    <unit id="u-5a818514bc6d" name="Dialog.StartupProjects.StartWithoutDebugging" lx:written="bd5c22c11954" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start without debugging</source>
+        <target>Indítás hibakeresés nélkül</target>
+      </segment>
+    </unit>
+    <unit id="u-c0ecfc6e7ae6" name="Dialog.StartupProjects.None" lx:written="b4c1fe315ec8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>None</source>
+        <target>Nincs művelet</target>
+      </segment>
+    </unit>
+    <unit id="u-6f68f8e607e4" name="Dialog.StartupProjects.Note" lx:written="28bcefdb796f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</source>
+        <target>Minden Indítás értékre állított <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> hibakeresése megtörténik. A Hot Reload az egyikükben érhető el, az elsőben, amelyik támogatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-14a01cc27cac" name="Dialog.StartupProjects.NothingToStart" lx:written="223db4d03802" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>No startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is set to start. Use Configure Startup <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> context menu.</source>
+        <target>Egyetlen indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> sincs indításra beállítva. Használja az Indítási <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ek beállítása parancsot a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk> helyi menüjében.</target>
+      </segment>
+    </unit>
+    <unit id="u-b1bbe16beee3" name="MainWindow.Windows.ErrorList.OpenHelpLink" lx:written="a81dff075c87" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open Help Link</source>
+        <target>Súgóhivatkozás megnyitása</target>
+      </segment>
+    </unit>
+    <unit id="u-fef636e77c4e" name="Dialog.WordCount.Title" lx:written="472aaf9238aa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Word Count</source>
+        <target>Szavak száma</target>
+      </segment>
+    </unit>
+    <unit id="u-d5bb23cdfb96" name="Dialog.WordCount.NoDocument" lx:written="f36e0eed04c3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a text <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> to count its words.</source>
+        <target>Nyisson meg egy szöveges <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokumentum</mrk>ot a szavai megszámlálásához.</target>
+      </segment>
+    </unit>
+    <unit id="u-19a4b5f5105f" name="Dialog.WordCount.Selection" lx:written="e4fc0eb0a3f6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Selection</source>
+        <target>Kijelölés</target>
+      </segment>
+    </unit>
+    <unit id="u-265d15376874" name="Dialog.WordCount.Words" lx:written="6c02768ce9a0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Words: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Szavak: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5794c10c3121" name="Dialog.WordCount.Characters" lx:written="6b9eb6079dd2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters: <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Karakterek: <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61a0b503bb38" name="Dialog.WordCount.CharactersWithoutWhitespace" lx:written="fd25df6a737b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Characters (no whitespace): <mrk id="m1" translate="no">{0:N0}</mrk></source>
+        <target>Karakterek (térközök nélkül): <mrk id="m1" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-643d7ac896d1" name="Dialog.WordCount.Lines" lx:written="2d3b4f575f0b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Sor</mrk>ok: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="e6ecc078c57a" its:person="SharpDevelop translators">
@@ -11985,6 +12087,90 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
       <segment state="translated">
         <source>Add Scaffolded <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>...</source>
         <target>Állványozott elem hozzáadása...</target>
+      </segment>
+    </unit>
+    <unit id="u-484ca5480b49" name="AspNetCore.Publish.Title" lx:written="3cd060169d2c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" translate="no">ASP.NET</mrk> Core to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" translate="no">ASP.NET</mrk> Core közzététele <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ába</target>
+      </segment>
+    </unit>
+    <unit id="u-e3696418cf94" name="AspNetCore.Publish.Profile" lx:written="aa4c79f2b89d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>Közzétételi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9eca5d5f3193" name="AspNetCore.Publish.OutputFolder" lx:written="0f5ad261f8a0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Kimeneti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b635c23d024e" name="AspNetCore.Publish.Publish" lx:written="4c9cf58249a5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish</source>
+        <target>Közzététel</target>
+      </segment>
+    </unit>
+    <unit id="u-a93994b59644" name="AspNetCore.Publish.CustomFolder" lx:written="74263dc50558" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Egyéni <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-96f4d2a0fdfd" name="AspNetCore.Publish.SaveChanges" lx:written="75685cdb623e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Save changes to the selected <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk></source>
+        <target>A módosítások mentése a kiválasztott <mrk id="m1" translate="no">.pubxml</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>ba</target>
+      </segment>
+    </unit>
+    <unit id="u-30f420917cd1" name="AspNetCore.Publish.OutputFolderRequired" lx:written="f1a495ab74bf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>An output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is required.</source>
+        <target>Meg kell adni egy kimeneti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át.</target>
+      </segment>
+    </unit>
+    <unit id="u-d2d3bcacd6ce" name="AspNetCore.Publish.OneTime" lx:written="5985cf75c560" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>One-time <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> publish; no <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> will be created.</source>
+        <target>Egyszeri közzététel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ába; nem jön létre <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-aace31656b0f" name="AspNetCore.Publish.Details" lx:written="38de9fe3bdd5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Target: <mrk id="m1" translate="no">{0}</mrk>; Runtime: <mrk id="m2" translate="no">{1}</mrk>; Self-contained: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Cél: <mrk id="m1" translate="no">{0}</mrk>; Futtatókörnyezet: <mrk id="m2" translate="no">{1}</mrk>; Önálló: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f72703b6caf6" name="AspNetCore.Publish.ProjectDefault" lx:written="bdbbdb36e69e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> default</source>
+        <target>a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> alapértelmezése</target>
+      </segment>
+    </unit>
+    <unit id="u-2d90231b2897" name="AspNetCore.Publish.Portable" lx:written="284bf09305df" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>portable</source>
+        <target>hordozható</target>
+      </segment>
+    </unit>
+    <unit id="u-53da6d75b91f" name="AspNetCore.Publish.ChooseOutputFolder" lx:written="b11c1945fd75" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose publish output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>Válassza ki a közzététel kimeneti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>áját</target>
+      </segment>
+    </unit>
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="6f4f1f0b67fe" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
+        <target>A dotnet publish <mrk id="m1" translate="no">{0}</mrk> kóddal lépett ki. A részletek a build kimenetében láthatók.</target>
+      </segment>
+    </unit>
+    <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="e38437e671c4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">ASP.NET</mrk> Core publish failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Az <mrk id="m1" translate="no">ASP.NET</mrk> Core közzététele nem sikerült: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>
@@ -15877,6 +16063,12 @@ Nyomja le az F5 billentyűt. Ezután írja át az n * n kifejezést n + n-re, é
         <target>EditorConfig: Újratöltés</target>
       </segment>
     </unit>
+    <unit id="u-3a22d3051f64" name="AddIns.AvalonEdit.OpenLens.ShowInSearchResults" lx:written="d693dc32651b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show in Search Results</source>
+        <target>Megjelenítés a keresési eredmények között</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="4958f65b9da0" its:tool="Claude Opus 5.6">
@@ -16805,6 +16997,12 @@ Nyomja le az F5 billentyűt. Ezután írja át az n * n kifejezést n + n-re, é
       <segment state="translated">
         <source>Enter a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> name:</source>
         <target>Adja meg az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elem</mrk> új nevét:</target>
+      </segment>
+    </unit>
+    <unit id="u-54a8ae31c665" name="Designer.ViewGeneratedCode" lx:written="662cbefebda4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>View Generated Code</source>
+        <target>Generált kód megtekintése</target>
       </segment>
     </unit>
   </file>

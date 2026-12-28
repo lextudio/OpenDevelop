@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Commands;
@@ -17,8 +18,8 @@ namespace ICSharpCode.SharpDevelop.Commands;
 internal sealed class StartupProjectsDialog : Window
 {
     readonly ISolution solution;
-    readonly RadioButton single = new() { Content = "Single startup project", Margin = new Thickness(0, 0, 0, 4) };
-    readonly RadioButton multiple = new() { Content = "Multiple startup projects", Margin = new Thickness(0, 8, 0, 4) };
+    readonly RadioButton single = new() { Content = ResourceService.GetString("Dialog.StartupProjects.Single"), Margin = new Thickness(0, 0, 0, 4) };
+    readonly RadioButton multiple = new() { Content = ResourceService.GetString("Dialog.StartupProjects.Multiple"), Margin = new Thickness(0, 8, 0, 4) };
     readonly ComboBox singleProject = new() { Margin = new Thickness(20, 0, 0, 0) };
     readonly List<(IProject Project, ComboBox Action)> rows = new();
     readonly StackPanel grid = new() { Margin = new Thickness(20, 0, 0, 0) };
@@ -26,7 +27,7 @@ internal sealed class StartupProjectsDialog : Window
     public StartupProjectsDialog(ISolution solution)
     {
         this.solution = solution;
-        Title = "Configure Startup Projects";
+        Title = ResourceService.GetString("Dialog.StartupProjects.Title");
         SizeToContent = SizeToContent.WidthAndHeight;
         MinWidth = 440;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -39,7 +40,8 @@ internal sealed class StartupProjectsDialog : Window
 
         var current = solution.StartupEntries.ToDictionary(e => e.Project, e => e.Action);
         foreach (var project in startable) {
-            var action = new ComboBox { Width = 190, ItemsSource = new[] { "Start", "Start without debugging", "None" } };
+            var action = new ComboBox { Width = 190, ItemsSource = new[] {
+                ResourceService.GetString("Dialog.StartupProjects.Start"), ResourceService.GetString("Dialog.StartupProjects.StartWithoutDebugging"), ResourceService.GetString("Dialog.StartupProjects.None") } };
             action.SelectedIndex = solution.HasMultipleStartupProjects && current.TryGetValue(project, out var a) ? ToIndex(a) : 2;
             var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
             DockPanel.SetDock(action, Dock.Right);
@@ -50,11 +52,11 @@ internal sealed class StartupProjectsDialog : Window
         }
 
         var note = new TextBlock {
-            Text = "Every project set to Start is debugged. Hot Reload is available in one of them, the first that supports it.",
+            Text = ResourceService.GetString("Dialog.StartupProjects.Note"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(20, 6, 0, 0), Opacity = 0.7
         };
-        var ok = new Button { Content = "OK", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Button { Content = "Cancel", Width = 80, IsCancel = true };
+        var ok = new Button { Content = ResourceService.GetString("Global.OKButtonText"), Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = ResourceService.GetString("Global.CancelButtonText"), Width = 80, IsCancel = true };
         ok.Click += (_, _) => { Apply(); DialogResult = true; };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(ok);

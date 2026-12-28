@@ -71,7 +71,7 @@ public class ShowMessagesToggleButton : MainThreadToggleCommand
 [Contribution]
 public sealed class OpenTaskHelpLinkCommand : MainThreadCommand
 {
-    public override CommandConfiguration CommandConfiguration => new("Open Help Link") {
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.ErrorList.OpenHelpLink}") {
         Placements = [ShellPlacements.ErrorListTaskContextMenu.WithInsertPosition(insertAfter: "Copy").WithPriority(20)],
         ItemId = "OpenHelpLink",
         EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.TaskHelpLink, "."),

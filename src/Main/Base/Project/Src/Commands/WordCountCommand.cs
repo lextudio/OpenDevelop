@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null) {
-				SD.MessageService.ShowMessage("Open a text document to count its words.", "Word Count");
+				SD.MessageService.ShowMessage("${res:Dialog.WordCount.NoDocument}", "${res:Dialog.WordCount.Title}");
 				return;
 			}
 			
@@ -53,10 +53,12 @@ namespace ICSharpCode.SharpDevelop.Commands
 			string text = selection ? textEditor.SelectedText : textEditor.Document.Text;
 			// A trailing newline ends the last line rather than starting another one.
 			int lines = text.Length == 0 ? 0 : text.Split('\n').Length - (text.EndsWith("\n", StringComparison.Ordinal) ? 1 : 0);
-			string scope = selection ? "Selection" : System.IO.Path.GetFileName(textEditor.FileName);
-			SD.MessageService.ShowMessage(string.Format(
-				"{0}\n\nWords: {1:N0}\nCharacters: {2:N0}\nCharacters (no whitespace): {3:N0}\nLines: {4:N0}",
-				scope, Word.Matches(text).Count, text.Length, Regex.Replace(text, @"\s", "").Length, lines), "Word Count");
+			string scope = selection ? ResourceService.GetString("Dialog.WordCount.Selection") : System.IO.Path.GetFileName(textEditor.FileName);
+			SD.MessageService.ShowMessage(string.Join("\n", scope, "",
+				string.Format(ResourceService.GetString("Dialog.WordCount.Words"), Word.Matches(text).Count),
+				string.Format(ResourceService.GetString("Dialog.WordCount.Characters"), text.Length),
+				string.Format(ResourceService.GetString("Dialog.WordCount.CharactersWithoutWhitespace"), Regex.Replace(text, @"\s", "").Length),
+				string.Format(ResourceService.GetString("Dialog.WordCount.Lines"), lines)), "${res:Dialog.WordCount.Title}");
 		}
 	}
 }

@@ -19,5 +19,19 @@
   "AspNetCore.LaunchOptions.CertificateUntrusted": "An HTTPS development certificate exists but is not trusted.",
   "AspNetCore.LaunchOptions.CertificateMissing": "No valid HTTPS development certificate was found.",
   "AspNetCore.PublishToFolder": "Publish to Folder...",
-  "AspNetCore.AddScaffoldedItem": "Add Scaffolded Item..."
+  "AspNetCore.AddScaffoldedItem": "Add Scaffolded Item...",
+  "AspNetCore.Publish.Title": "Publish ASP.NET Core to Folder",
+  "AspNetCore.Publish.Profile": "Publish profile",
+  "AspNetCore.Publish.OutputFolder": "Output folder",
+  "AspNetCore.Publish.Publish": "Publish",
+  "AspNetCore.Publish.CustomFolder": "Custom folder",
+  "AspNetCore.Publish.SaveChanges": "Save changes to the selected .pubxml profile",
+  "AspNetCore.Publish.OutputFolderRequired": "An output folder is required.",
+  "AspNetCore.Publish.OneTime": "One-time folder publish; no profile file will be created.",
+  "AspNetCore.Publish.Details": "Target: {0}; Runtime: {1}; Self-contained: {2}",
+  "AspNetCore.Publish.ProjectDefault": "project default",
+  "AspNetCore.Publish.Portable": "portable",
+  "AspNetCore.Publish.ChooseOutputFolder": "Choose publish output folder",
+  "AspNetCore.Publish.ExitCode": "dotnet publish exited with code {0}. See Build output for details.",
+  "AspNetCore.Publish.Failed": "ASP.NET Core publish failed: {0}"
 }

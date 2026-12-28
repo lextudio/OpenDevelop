@@ -37,7 +37,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	[Contribution]
 	public sealed class ApplyWindowLayoutAnchor : DynamicCommandAnchor
 	{
-		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Apply Window Layout") {
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("${res:XML.MainMenu.WindowMenu.ApplyWindowLayout}") {
 			Placements = [ShellPlacements.Window.WithInsertPosition(insertAfter: "WindowLayoutSeparator").WithPriority(110)],
 		};
 

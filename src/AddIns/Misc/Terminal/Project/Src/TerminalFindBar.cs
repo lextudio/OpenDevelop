@@ -130,6 +130,7 @@ namespace OpenDevelop.Terminal
 		}
 
 		void UpdateStatus(TerminalView view)
-			=> status.Text = string.IsNullOrEmpty(query.Text) ? "" : view.MatchCount == 0 ? "No results" : $"{view.CurrentMatchIndex + 1} of {view.MatchCount}";
+			=> status.Text = string.IsNullOrEmpty(query.Text) ? "" : view.MatchCount == 0 ? ResourceService.GetString("AddIns.Profiler.Report.FindNoResults")
+				: string.Format(ResourceService.GetString("AddIns.Profiler.Report.FindResults"), view.CurrentMatchIndex + 1, view.MatchCount);
 	}
 }

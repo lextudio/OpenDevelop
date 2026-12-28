@@ -58,7 +58,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			};
 
 			var promoteButton = new Button {
-				Content = "Show in Search Results",
+				Content = ResourceService.GetString("AddIns.AvalonEdit.OpenLens.ShowInSearchResults"),
 				Margin = new Thickness(8, 4, 8, 6),
 				HorizontalAlignment = HorizontalAlignment.Left,
 			};

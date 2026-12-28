@@ -38,7 +38,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				lastFile = xamlFile;
 				var text = file == null ? null : Describe(file.FileName);
 				if (text != null) {
-					SD.StatusBar.SetMessage(text, actionText: "View Generated Code",
+					SD.StatusBar.SetMessage(text, actionText: ResourceService.GetString("Designer.ViewGeneratedCode"),
 						action: () => _ = ViewGeneratedCodeAsync(xamlFile));
 					ourMessage = text;
 				} else if (ourMessage != null) {

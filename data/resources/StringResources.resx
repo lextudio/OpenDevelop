@@ -6053,4 +6053,55 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="DotNetSdk.SelectFolder" xml:space="preserve">
     <value>Select a folder containing a "dotnet" executable and an "sdk" subfolder</value>
   </data>
+  <data name="Dialog.StartupProjects.Command" xml:space="preserve">
+    <value>Configure Startup Projects...</value>
+  </data>
+  <data name="Dialog.StartupProjects.Title" xml:space="preserve">
+    <value>Configure Startup Projects</value>
+  </data>
+  <data name="Dialog.StartupProjects.Single" xml:space="preserve">
+    <value>Single startup project</value>
+  </data>
+  <data name="Dialog.StartupProjects.Multiple" xml:space="preserve">
+    <value>Multiple startup projects</value>
+  </data>
+  <data name="Dialog.StartupProjects.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Dialog.StartupProjects.StartWithoutDebugging" xml:space="preserve">
+    <value>Start without debugging</value>
+  </data>
+  <data name="Dialog.StartupProjects.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Dialog.StartupProjects.Note" xml:space="preserve">
+    <value>Every project set to Start is debugged. Hot Reload is available in one of them, the first that supports it.</value>
+  </data>
+  <data name="Dialog.StartupProjects.NothingToStart" xml:space="preserve">
+    <value>No startup project is set to start. Use Configure Startup Projects in the solution context menu.</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.OpenHelpLink" xml:space="preserve">
+    <value>Open Help Link</value>
+  </data>
+  <data name="Dialog.WordCount.Title" xml:space="preserve">
+    <value>Word Count</value>
+  </data>
+  <data name="Dialog.WordCount.NoDocument" xml:space="preserve">
+    <value>Open a text document to count its words.</value>
+  </data>
+  <data name="Dialog.WordCount.Selection" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="Dialog.WordCount.Words" xml:space="preserve">
+    <value>Words: {0:N0}</value>
+  </data>
+  <data name="Dialog.WordCount.Characters" xml:space="preserve">
+    <value>Characters: {0:N0}</value>
+  </data>
+  <data name="Dialog.WordCount.CharactersWithoutWhitespace" xml:space="preserve">
+    <value>Characters (no whitespace): {0:N0}</value>
+  </data>
+  <data name="Dialog.WordCount.Lines" xml:space="preserve">
+    <value>Lines: {0:N0}</value>
+  </data>
 </root>

@@ -44,5 +44,6 @@
   "Designer.EventHandler.NoClass": "The method '{0}' cannot be created: '{1}' has no code-behind class.",
   "Designer.EventHandler.NoFSharpClass": "The method '{0}' cannot be created: no class of the project inherits '{1}'. Add one to a source file, for example: type Main() = inherit {1}()",
   "Designer.EventHandler.NotWritten": "The method '{0}' cannot be created: {1}",
-  "Designer.Rename.NewName": "Enter a new element name:"
+  "Designer.Rename.NewName": "Enter a new element name:",
+  "Designer.ViewGeneratedCode": "View Generated Code"
 }

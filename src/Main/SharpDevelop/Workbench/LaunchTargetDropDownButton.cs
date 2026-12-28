@@ -164,15 +164,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			menu.Items.Clear();
 			deviceStart = -1;
 			Visibility = Visibility.Visible;
-			menu.Items.Add(new MenuItem { Header = "Multiple Startup Projects", IsEnabled = false, FontWeight = FontWeights.SemiBold });
+			menu.Items.Add(new MenuItem { Header = ResourceService.GetString("Dialog.StartupProjects.Multiple"), IsEnabled = false, FontWeight = FontWeights.SemiBold });
 			foreach (var entry in multipleSolution.StartupEntries) {
 				if (entry.Action == StartupAction.None)
 					continue;
-				string action = entry.Action == StartupAction.Start ? "Start" : "Start without debugging";
+				string action = entry.Action == StartupAction.Start ? ResourceService.GetString("Dialog.StartupProjects.Start") : ResourceService.GetString("Dialog.StartupProjects.StartWithoutDebugging");
 				menu.Items.Add(new MenuItem { Header = entry.Project.Name + " — " + action, IsEnabled = false });
 			}
 			menu.Items.Add(new Separator());
-			var configure = new MenuItem { Header = "Configure Startup Projects..." };
+			var configure = new MenuItem { Header = ResourceService.GetString("Dialog.StartupProjects.Command") };
 			configure.Click += (_, _) => {
 				var currentSolution = SD.ProjectService.CurrentSolution;
 				if (currentSolution != null)
