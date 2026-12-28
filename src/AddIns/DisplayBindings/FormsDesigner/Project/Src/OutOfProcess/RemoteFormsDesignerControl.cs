@@ -2033,9 +2033,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			var inPopup = reorderable && SelectionIsInsideOpenPopup();
 			reorderThumb.Visibility = reorderable && !inPopup ? Visibility.Visible : Visibility.Collapsed;
 			popupReorderThumb.Visibility = inPopup ? Visibility.Visible : Visibility.Collapsed;
-			// The smart tag applies to (almost) any selected component - VS shows it even when a
-			// component's own action list turns out empty.
-			smartTagChevron.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+			// As in Visual Studio there is no tag that would open nothing.
+			smartTagChevron.Visibility = visible && selectedComponent.HasTasks != false ? Visibility.Visible : Visibility.Collapsed;
 			// VS keeps the "insert new item" glyph visible next to the strip's last item even
 			// while a child ToolStripItem (not the strip itself) is selected - resolve the owning
 			// strip so selecting e.g. a StatusStrip's ProgressBar still shows the glyph.

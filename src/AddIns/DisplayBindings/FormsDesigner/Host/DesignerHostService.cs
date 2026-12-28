@@ -2639,6 +2639,24 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static DesignerActionListCollection? GetActionLists(IDesignerHost host, IComponent component)
 		=> (host.GetDesigner(component) as ComponentDesigner)?.ActionLists;
 
+	readonly System.Runtime.CompilerServices.ConditionalWeakTable<IComponent, object> hasTasks = new();
+
+	/// <summary>Whether the tag of the component would list anything. Its designer is asked once: it may build its lists each time.</summary>
+	bool? HasTasks(IDesignerHost host, IComponent component)
+	{
+		if (hasTasks.TryGetValue(component, out var known)) return (bool)known;
+		try {
+			var result = GetActionLists(host, component)?.Cast<DesignerActionList>()
+					.Any(list => list.GetSortedActionItems().Cast<DesignerActionItem>().Any(item => item is DesignerActionMethodItem or DesignerActionPropertyItem)) == true
+				|| (host.GetDesigner(component) as ComponentDesigner)?.Verbs?.Cast<DesignerVerb>().Any(verb => verb.Visible) == true;
+			hasTasks.Add(component, result);
+			return result;
+		} catch (Exception exception) {
+			Trace($"The tasks of {component.GetType().FullName}: {exception.GetBaseException().Message}");
+			return null;
+		}
+	}
+
 	static DesignerSmartTagActionInfo DescribeSmartTagItem(DesignerActionList list, DesignerActionItem item, int listIndex, int itemIndex, string ownerElementId)
 	{
 		var info = new DesignerSmartTagActionInfo {
@@ -4326,6 +4344,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			IsControl = component is Control,
 			IsContainer = IsContainer(host!, component),
 			CanResize = CanResize(host!, component),
+			HasTasks = HasTasks(host!, component),
 			IsDropDownItem = component is ToolStripItem { OwnerItem: not null },
 			ItemInsertionBounds = component is ToolStrip insertionStrip ? FindTemplateNodeBounds(insertionStrip) : null,
 			ItemInsertionStyle = ItemInsertionStyle(component),

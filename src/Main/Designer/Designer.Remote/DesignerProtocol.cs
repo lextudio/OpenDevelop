@@ -729,6 +729,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>Whether the user may change the size, which its designer decides: not of a label that takes the size of its text, nor of what
 		/// fills its container. Null from a host that does not say it.</summary>
 		public bool? CanResize { get; set; }
+		/// <summary>Whether its designer has tasks or verbs, which the tag beside the selected component lists. Null when it could not be asked.</summary>
+		public bool? HasTasks { get; set; }
 		/// <summary>Whether this is a ToolStripItem living inside a dropdown (its OwnerItem is
 		/// another item) rather than directly on a strip. Those are drawn by the real designer's
 		/// own adorners once the dropdown is expanded, so the client must not overdraw its own
