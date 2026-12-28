@@ -20,6 +20,12 @@ public sealed class StandaloneProjectFileTests
 	[InlineData("<Project><Import Project='Sdk.props' Sdk='Microsoft.NET.Sdk' /></Project>", false)]
 	[InlineData("<Project xmlns='http://schemas.microsoft.com/developer/msbuild/2003'><ImportGroup><Import Project='$(MSBuildToolsPath)/Microsoft.CSharp.targets' /></ImportGroup></Project>", false)]
 	[InlineData("<Project>", false)]
+	[InlineData("<Project Sdk='LeXtudio.Translation.Sdk/0.1.0' />", true)]
+	[InlineData("<Project><Sdk Name='LeXtudio.Translation.Sdk' Version='0.1.0' /></Project>", true)]
+	[InlineData("<Project><Import Project='../externals/translation-sdk/src/LeXtudio.Translation.Sdk/Sdk/Sdk.props' /><Import Project='..\\LeXtudio.Translation.Sdk\\Sdk\\Sdk.targets' /></Project>", true)]
+	[InlineData("<Project><Sdk /></Project>", false)]
+	[InlineData("<Project Sdk='LeXtudio.Translation.Sdk;Microsoft.NET.Sdk' />", false)]
+	[InlineData("<Project Sdk='LeXtudio.Translation.Sdk'><Import Project='Other.targets' /></Project>", false)]
 	public void HasNoSdkAndNoImport(string xml, bool standalone)
 	{
 		var file = Path.GetTempFileName();
