@@ -247,8 +247,12 @@ namespace ICSharpCode.Publishing
 			commandBox.Text = "dotnet " + string.Join(" ", arguments.Where(argument => !argument.StartsWith("-p:PublishDir=", StringComparison.Ordinal)).Select(Quote));
 			commandPanel.Visibility = Visibility.Visible;
 			using var runner = new ProcessRunner { WorkingDirectory = project!.Directory };
-			foreach (var variable in DotNetSdkService.GetEnvironmentVariablesFor(sdk))
-				runner.EnvironmentVariables[variable.Key] = variable.Value;
+			// Like a build: without the IDE's settings for its own MSBuild. They turn off the workloads, which browser, Android and iOS need
+			foreach (string name in new[] { "DOTNET_ROOT(x86)", "DOTNET_MULTILEVEL_LOOKUP", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBuildExtensionsPath32", "MSBuildExtensionsPath64",
+				"MSBuildToolsPath", "MSBuildToolsVersion", "MSBuildEnableWorkloadResolver", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBUILD_EXE_PATH" })
+				runner.EnvironmentVariables.Remove(name);
+			runner.EnvironmentVariables["DOTNET_ROOT"] = sdk.RootPath;
+			runner.EnvironmentVariables["DOTNET_HOST_PATH"] = sdk.DotnetExecutablePath;
 			// The same Android SDK as for builds
 			AndroidSdkLocator.AddTo(runner.EnvironmentVariables);
 			foreach (var variable in environment ?? new Dictionary<string, string>())
