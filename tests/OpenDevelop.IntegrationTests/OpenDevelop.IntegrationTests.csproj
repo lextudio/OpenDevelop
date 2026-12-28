@@ -36,6 +36,9 @@
          normal developer entry point retains the complete runtime graph below; CI's Terminal
          matrix deliberately sets this to false so it does not turn into coverage for unrelated
          designers, language services, fixtures, or package-management flows. -->
+    <!-- A build of the solution has all of them itself. Built from here too, with other global properties, the shell and the add-ins
+         would be compiled twice at the same time into one folder ("used by another process"). -->
+    <BuildIntegrationRuntimeProjects Condition="'$(BuildIntegrationRuntimeProjects)' == '' and '$(BuildingSolutionFile)' == 'true'">false</BuildIntegrationRuntimeProjects>
     <BuildIntegrationRuntimeProjects Condition="'$(BuildIntegrationRuntimeProjects)' == ''">true</BuildIntegrationRuntimeProjects>
     <BuildIntegrationFixtures Condition="'$(BuildIntegrationFixtures)' == ''">true</BuildIntegrationFixtures>
   </PropertyGroup>
