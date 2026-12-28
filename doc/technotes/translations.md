@@ -107,6 +107,65 @@ against `.vsextension/string-resources.json`. `JsonStringsFormat` treats keys as
 Model and view are separate on purpose: the model is pure (unit-tested, no WPF), so the `.resx` adapter feeds the
 same view with rows keyed by resource name.
 
+## Translation projects (`.transproj`)
+
+A translation project puts all files that belong together into one work area: this repository's own is
+`translations/OpenDevelop.transproj`, with the IDE's `StringResources.resx` and every add-in's `string-resources.json`.
+
+- It is an MSBuild project without an SDK (`TranslationProjects.Language`) whose targets do nothing. `TranslationSource` items
+  name the neutral files, usually by patterns, so a new add-in is in it without a change. `Languages` lists the languages (empty:
+  those the files have), `SourceLanguage` is `en` by default, `Termbase` names the TBX file. The view takes what MSBuild
+  evaluated; `TranslationWorkspace` turns it into names, culture files and progress, without WPF or MSBuild.
+- `Translate` in the project's menu opens the overview: progress by language and by file. A language opens in
+  `TranslationProjectView`: the translator with the entries of all its files, a file column and filter, and the terms.
+- `TranslatorModel` holds a list of `TranslationFile`s. A single file is a list of one, so checks, filters, replacing and
+  "Translate with AI" are the same code. The checks compare the entries of all files with each other. An entry is identified by
+  its file and name, because the same resource name is in several files.
+- Every culture file and the termbase is an `OpenedFile` of the view: only changed files are saved, each with its own format
+  and encoding, and a change on disk is loaded without losing the edits of the other files. A missing culture file is created
+  with its first translation.
+
+### The termbase
+
+`Termbase` reads and writes TBX (ISO 30042, TBX-Basic in its DCA style); the older `martif` layout can be imported. The model
+is concept, term, entry:
+
+- A concept has words per language. A word is preferred, admitted, a form (`termType` `variant`: a plural, or a stem that all
+  its inflected forms begin with) or deprecated. A check accepts the first three, proposes only the first two and reports the
+  last. A concept without words in a language checks nothing there, but is still linked to its entries.
+- An entry is linked to the terms its source text has (`TranslatorRow.Terms`), found as whole words, the longest first. The view
+  shows the terms of the selected entry, or the entries of the selected term, with how many do not follow it.
+- Changing the preferred translation lists the entries with the old one and previews the replacement; nothing changes without
+  the user's selection.
+- Importing takes only the concepts whose source word the entries use, and only for languages the concept has no words in yet.
+- What the file says besides (notes, parts of speech) stays. A culture file's own `.glossary` goes before the termbase.
+
+- Code is no term: an address, a quoted word, an option, `Console.WriteLine` or a line of code in the source is left out of the
+  check when the translation has the same. Both sides are needed, so a word that somebody forgot to translate is still found.
+
+### How `OpenDevelop.tbx` was measured
+
+A term is worth checking when a warning is mostly right. The entries of this repository alone cannot say that, as their
+mistakes would become the rule, so the terms were compared with a second set: the 23,000 texts that the assemblies of the .NET SDK
+and of Roslyn have in Microsoft's translation (13 languages, MIT license). Only the counts were used; no text of theirs is here,
+and none of Visual Studio.
+
+- A word has a term in a language when at least 85 % of our entries and 87 % of Microsoft's follow it; or when Microsoft's
+  follow it nearly always (95 %) and ours at 60 % or more, because then the warnings are what a translator should see. Languages
+  that Microsoft does not translate these texts to are measured by our entries.
+- A stem was taken as a word form only where it covers more entries without being common in others. Stems and second
+  translations were chosen with one half of Microsoft's texts and measured with the other.
+- Verbs and words with two meanings in English ("view", "test", "window", which "Windows" matches too) have no term.
+
+The result on 2026-12-28, compared with the first version of the file (28 words):
+
+| | First | Now |
+|---|---|---|
+| Words with a term in a language | 464 | 1367 |
+| Checks in our entries | 21,028 | 39,013 |
+| Warnings in our entries | 519 (2.5 %) | 893 (2.3 %) |
+| Warnings in Microsoft's texts, the false alarms | 4.9 % | 2.5 % |
+
 ## Sources
 
 - GtkBuilder (`ICSharpCode.GtkDesigner`): every element with `translatable="yes"` (`<property>`, menu

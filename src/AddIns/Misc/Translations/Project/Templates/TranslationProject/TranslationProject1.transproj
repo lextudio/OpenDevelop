@@ -1,0 +1,15 @@
+<Project DefaultTargets="Build">
+  <PropertyGroup>
+    <SourceLanguage>en</SourceLanguage>
+    <!-- Such as "de;fr;zh-Hans". Empty: the languages that the files are translated to. -->
+    <Languages></Languages>
+    <Termbase>TranslationProject1.tbx</Termbase>
+  </PropertyGroup>
+  <!-- The files with the texts to translate. Their translations are found by their names. -->
+  <ItemGroup>
+    <TranslationSource Include="**/*.resx;**/string-resources.json" Exclude="**/bin/**;**/obj/**" />
+  </ItemGroup>
+  <Target Name="Build" />
+  <Target Name="Rebuild" />
+  <Target Name="Clean" />
+</Project>

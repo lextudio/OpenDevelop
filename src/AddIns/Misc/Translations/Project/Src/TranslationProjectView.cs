@@ -1,0 +1,733 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Workbench;
+using Microsoft.Win32;
+using OpenDevelop.Extensibility.ToolWindows;
+
+namespace ICSharpCode.Translations;
+
+/// <summary>
+/// One language of a translation project: the entries of all its files as one list, with the project's terms beside it. Each
+/// culture file and the termbase is a file of the view, so that the IDE saves the changed ones, reloads what changes on disk and
+/// shares them with other views (the termbase with every other language). A culture file that is missing becomes one with its
+/// first translation.
+/// </summary>
+public sealed class TranslationProjectView : AbstractViewContent
+{
+	/// <summary>A file of the view, with its text as it was last loaded or saved.</summary>
+	sealed class Part
+	{
+		public required string Path { get; init; }
+		/// <summary>The neutral file; null for the termbase.</summary>
+		public TranslationSource? Source { get; init; }
+		public OpenedFile? Opened { get; set; }
+		public string Text { get; set; } = "";
+		public Encoding Encoding { get; set; } = new UTF8Encoding(false);
+		/// <summary>What the list shows of it; null when it cannot be read.</summary>
+		public TranslationFile? File { get; set; }
+		/// <summary>Whether <see cref="Text"/> is newer than <see cref="File"/>.</summary>
+		public bool IsLoaded { get; set; }
+	}
+
+	readonly List<Part> parts;
+	readonly Part terms;
+	readonly ProjectTranslatorModel model;
+	Termbase? termbase;
+	FrameworkElement? root;
+	bool adding, rebuildQueued, termsChanged;
+
+	public TranslationProjectView(TranslationWorkspace workspace, string language)
+	{
+		Workspace = workspace;
+		Language = language;
+		TitleName = workspace.Name + " (" + language + ")";
+		InfoTip = workspace.ProjectFile + " (" + LanguageProgress.NameOf(language) + ")";
+		terms = new Part { Path = workspace.TermbasePath };
+		parts = workspace.Sources.Select(s => new Part { Path = s.FileFor(language), Source = s }).Append(terms).ToList();
+		model = new ProjectTranslatorModel(this);
+		foreach (var part in parts)
+			if (File.Exists(part.Path) || SD.FileService.GetOpenedFile(FileName.Create(part.Path)) != null) Open(part);
+		QueueRebuild();
+	}
+
+	public TranslationWorkspace Workspace { get; }
+	public string Language { get; }
+	public ProjectTranslatorModel Model => model;
+	internal Termbase? Termbase => termbase;
+
+	public override object Control => Root;
+
+	internal FrameworkElement Root {
+		get {
+			if (root == null) {
+				root = (FrameworkElement)XamlReader.Parse(TranslatorEditor.Localize(ProjectTranslatorModel.Xaml));
+				root.DataContext = model;
+			}
+			return root;
+		}
+	}
+
+	// None of the files is "the" file: with one of them the tab would be opened again as that file's editor.
+	public override OpenedFile? PrimaryFile => null;
+	public override FileName? PrimaryFileName => null;
+	public override bool IsViewOnly => false;
+	public override bool CloseWithSolution => true;
+
+	void Open(Part part)
+	{
+		part.Opened = SD.FileService.GetOrCreateOpenedFile(FileName.Create(part.Path));
+		part.Opened.IsDirtyChanged += OnFileIsDirtyChanged;
+		Files.Add(part.Opened);
+	}
+
+	Part PartOf(OpenedFile file) => parts.First(p => p.Opened == file);
+
+	public override void Load(OpenedFile file, Stream stream)
+	{
+		if (adding) return;
+		var part = PartOf(file);
+		using (var reader = new StreamReader(stream, part.Encoding, true, 4096, true)) {
+			part.Text = reader.ReadToEnd();
+			part.Encoding = reader.CurrentEncoding;
+		}
+		part.IsLoaded = true;
+		if (part == terms) termbase = null;
+		// Every file is loaded on its own; the list is made once.
+		QueueRebuild();
+	}
+
+	public override void Save(OpenedFile file, Stream stream)
+	{
+		var part = PartOf(file);
+		if (part == terms) {
+			if (termsChanged && termbase != null) part.Text = termbase.ToText();
+			termsChanged = false;
+		} else if (part.File != null) {
+			part.Text = part.File.ToText();
+			part.File.MarkSaved();
+		}
+		stream.Write(part.Encoding.GetPreamble());
+		stream.Write(part.Encoding.GetBytes(part.Text));
+	}
+
+	void QueueRebuild()
+	{
+		if (rebuildQueued) return;
+		rebuildQueued = true;
+		Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Rebuild));
+	}
+
+	/// <summary>Lists what the files say now. Only a file that was loaded again is read again: the others keep their unsaved edits.</summary>
+	internal void Rebuild()
+	{
+		if (!rebuildQueued || IsDisposed) return;
+		rebuildQueued = false;
+		var errors = new List<string>();
+		foreach (var part in parts.Where(p => p != terms)) {
+			if (part.File != null && !part.IsLoaded) continue;
+			part.IsLoaded = false;
+			// Decisions that wait for a save outlive a reload.
+			var reviews = part.File?.Reviews is { IsDirty: true } waiting ? waiting : null;
+			part.File = null;
+			try {
+				part.File = TranslationWorkspace.OpenFile(part.Source!, Language, part.Text, reviews);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+				Report(part, ex);
+			}
+		}
+		if (termbase == null) {
+			try {
+				termbase = new Termbase(terms.Text, Workspace.SourceLanguage);
+				termsChanged = false;
+			} catch (FormatException ex) {
+				Report(terms, ex);
+			}
+		}
+		model.Show(parts.Select(p => p.File).OfType<TranslationFile>().ToList(), string.Join("\n", errors));
+
+		void Report(Part part, Exception ex) => errors.Add(StringParser.Format("${res:Translator.Project.FileNotRead}", Path.GetRelativePath(Path.GetDirectoryName(Workspace.ProjectFile)!, part.Path), ex.Message));
+	}
+
+	internal void OnTranslationsEdited()
+	{
+		foreach (var part in parts)
+			if (part.File is { IsDirty: true }) MakeDirty(part);
+	}
+
+	internal void OnTermsEdited()
+	{
+		termsChanged = true;
+		MakeDirty(terms);
+	}
+
+	void MakeDirty(Part part)
+	{
+		if (part.Opened == null) {
+			adding = true;
+			try {
+				// The folder of a language is new with its first file.
+				Directory.CreateDirectory(Path.GetDirectoryName(part.Path)!);
+				SD.FileService.GetOrCreateOpenedFile(FileName.Create(part.Path)).SetData([]);
+				Open(part);
+				part.Opened!.SwitchedToView(this);
+			} finally {
+				adding = false;
+			}
+		}
+		part.Opened.MakeDirty();
+	}
+
+	void OnFileIsDirtyChanged(object? sender, EventArgs e)
+	{
+		if (sender is OpenedFile { IsDirty: false }) SaveSettledReviews();
+	}
+
+	/// <summary>Saves the review state of the files that have no unsaved edits.</summary>
+	internal void SaveSettledReviews()
+	{
+		foreach (var part in parts) {
+			if (part.File is not { IsDirty: false, Reviews: { IsDirty: true } reviews }) continue;
+			var path = part.Path + TranslationReviews.FileExtension;
+			try {
+				File.WriteAllText(path, reviews.ToText());
+				reviews.MarkSaved();
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				model.ShowError(StringParser.Format("${res:Translator.ReviewNotSaved}", Path.GetFileName(path), ex.Message));
+			}
+		}
+	}
+
+	public override void Dispose()
+	{
+		foreach (var part in parts)
+			if (part.Opened != null) part.Opened.IsDirtyChanged -= OnFileIsDirtyChanged;
+		model.Dispose();
+		base.Dispose();
+	}
+}
+
+/// <summary>A term of the project in the view's language. Several words of a kind are separated with "|".</summary>
+public sealed class TermRow : NotifyPropertyChangedObject
+{
+	readonly ProjectTranslatorModel owner;
+
+	internal TermRow(ProjectTranslatorModel owner, TermConcept concept)
+	{
+		this.owner = owner;
+		Concept = concept;
+	}
+
+	internal TermConcept Concept { get; private set; }
+	internal int Count, WrongCount;
+
+	/// <summary>The words of the source language.</summary>
+	public string Source { get => Join(owner.SourceTerms(Concept).Where(t => t.Status != TermStatus.Deprecated)); set => owner.ChangeSource(this, Words(value)); }
+	public string Preferred { get => Join(TermStatus.Preferred); set => Change(TermStatus.Preferred, value); }
+	public string Admitted { get => Join(TermStatus.Admitted); set => Change(TermStatus.Admitted, value); }
+	public string Forms { get => Join(TermStatus.Form); set => Change(TermStatus.Form, value); }
+	public string Avoided { get => Join(TermStatus.Deprecated); set => Change(TermStatus.Deprecated, value); }
+	public string Definition { get => Concept.Definition; set { if ((value ?? "").Trim() != Concept.Definition) owner.ChangeDefinition(this, value ?? ""); } }
+	/// <summary>How many entries have the term in their source.</summary>
+	public string Uses => Count.ToString();
+	/// <summary>In how many of them the translation does not follow it.</summary>
+	public string Wrong => WrongCount == 0 ? "" : WrongCount.ToString();
+
+	string Join(TermStatus status) => Join(owner.TranslatedTerms(Concept).Where(t => t.Status == status));
+	static string Join(IEnumerable<Term> terms) => string.Join(" | ", terms.Select(t => t.Text));
+	internal static string[] Words(string? value) => (value ?? "").Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+
+	void Change(TermStatus status, string? value)
+	{
+		var words = Words(value);
+		if (words.SequenceEqual(owner.TranslatedTerms(Concept).Where(t => t.Status == status).Select(t => t.Text))) return;
+		// A word has one status: the one it was given last.
+		owner.ChangeTerms(this, owner.TranslatedTerms(Concept).Where(t => t.Status != status && !words.Contains(t.Text)).Concat(words.Select(w => new Term(w, status)))
+			.OrderBy(t => t.Status).ToList());
+	}
+
+	internal void Update(TermConcept concept, int count, int wrongCount)
+	{
+		(Concept, Count, WrongCount) = (concept, count, wrongCount);
+		foreach (var name in new[] { nameof(Source), nameof(Preferred), nameof(Admitted), nameof(Forms), nameof(Avoided), nameof(Definition), nameof(Uses), nameof(Wrong) })
+			RaiseNotifyPropertyChangedEvent(name);
+	}
+}
+
+/// <summary>The data context of <see cref="TranslationProjectView"/>: the translator's, with a file to choose and the terms.</summary>
+public sealed class ProjectTranslatorModel : TranslatorEditorModel
+{
+	readonly TranslationProjectView view;
+	readonly Dictionary<string, TermRow> termRows = new(StringComparer.Ordinal);
+	TranslatorRow? selectedRow;
+	TermRow? selectedTerm;
+	bool showsTerms = true, onlyTermsOfEntry = true, usesQueued;
+	string newTerm = "", termMessage = "";
+	int fileIndex;
+
+	internal ProjectTranslatorModel(TranslationProjectView view)
+	{
+		this.view = view;
+		Extensibility = TranslationsService.Extensibility;
+		AddTerm = new AsyncCommand((_, _) => {
+			Add(NewTerm);
+			return Task.CompletedTask;
+		});
+		RemoveTerm = new AsyncCommand((_, _) => {
+			if (SelectedTerm is { } term) Remove(term);
+			return Task.CompletedTask;
+		});
+		ImportTerms = new AsyncCommand((_, _) => {
+			var dialog = new OpenFileDialog { Filter = "TBX (*.tbx;*.xml)|*.tbx;*.xml" };
+			if (dialog.ShowDialog(SD.Workbench.MainWindow) == true) Import(dialog.FileName);
+			return Task.CompletedTask;
+		});
+	}
+
+	/// <summary>Shows the files of the language, after they were loaded.</summary>
+	internal void Show(IReadOnlyList<TranslationFile> files, string error)
+	{
+		Error = error;
+		var file = Model.FileName;
+		SelectedRow = null;
+		Model.Load(files);
+		FileNames = [StringParser.Parse("${res:Translator.AllFiles}"), .. files.Select(f => f.Name)];
+		RaiseNotifyPropertyChangedEvent(nameof(FileNames));
+		FileIndex = Math.Max(0, files.ToList().FindIndex(f => f.Name == file) + 1);
+		LoadGlossary();
+		LoadReferences();
+		Refresh();
+		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
+	}
+
+	internal void ShowError(string message) => Error = message;
+
+	protected override void OnEdited()
+	{
+		view.OnTranslationsEdited();
+		QueueUses();
+	}
+
+	protected override void SaveSettledReviews() => view.SaveSettledReviews();
+	protected override string SummaryName => LanguageProgress.NameOf(view.Language);
+	protected override string[] FindReferences() => view.Workspace.Languages.Where(l => l != view.Language).ToArray();
+	// What a file has no translation for, or that it cannot be read, is told where that language is translated.
+	protected override TranslatorModel OpenReference(string reference) => view.Workspace.Open(reference, null, new List<TranslationWorkspace.ReadError>());
+	protected override void OpenLanguage(LanguageProgress language) => TranslationProjects.ShowLanguage(view.Workspace, language.Language);
+	protected override Task<IReadOnlyList<LanguageProgress>> ReadLanguagesAsync()
+	{
+		var own = new LanguageProgress(view.Workspace.ProjectFile, view.Language, Model.Total, Model.TranslatedCount, Model.UntranslatedCount, Model.FuzzyCount, Model.ProblemCount);
+		return Task.Run<IReadOnlyList<LanguageProgress>>(() => view.Workspace.Progress().Languages.Select(l => l.Language == own.Language ? own : l).ToList());
+	}
+
+	// The terms are the project's; a file's own ones are still counted, but have no button here.
+	public override string GlossaryVisibility => "Collapsed";
+	protected override bool IsGlossary(string path) => false;
+	protected override bool KeepsCapital => !MatchCase;
+
+	protected override void LoadGlossary()
+	{
+		Model.Glossary = view.Termbase?.GlossaryFor(view.Language) ?? new TranslationGlossary("");
+		UpdateTerms();
+	}
+
+	public string[] FileNames { get; private set; } = [];
+
+	/// <summary>The file whose entries are listed; 0 for those of all.</summary>
+	public int FileIndex {
+		get => fileIndex;
+		set {
+			// The box says -1 while its items are replaced.
+			if (value < 0 || value >= FileNames.Length) return;
+			SetProperty(ref fileIndex, value);
+			var name = value == 0 ? null : FileNames[value];
+			if (Model.FileName == name) return;
+			Model.FileName = name;
+			Model.CancelReplacements();
+			Refresh();
+		}
+	}
+
+	public override TranslatorRow? SelectedRow {
+		get => selectedRow;
+		set {
+			if (selectedRow == value) return;
+			selectedRow = value;
+			RaiseNotifyPropertyChangedEvent(nameof(SelectedRow));
+			if (onlyTermsOfEntry) ListTerms();
+		}
+	}
+
+	public ObservableCollection<TermRow> Terms { get; } = new();
+	internal IEnumerable<TermRow> AllTerms => termRows.Values;
+
+	public bool ShowsTerms {
+		get => showsTerms;
+		set { if (SetProperty(ref showsTerms, value)) RaiseNotifyPropertyChangedEvent(nameof(TermsVisibility)); }
+	}
+
+	public string TermsVisibility => showsTerms ? "Visible" : "Collapsed";
+
+	/// <summary>Whether only the terms of the selected entry are listed; without a selected entry it is all of them.</summary>
+	public bool OnlyTermsOfEntry {
+		get => onlyTermsOfEntry;
+		set { if (SetProperty(ref onlyTermsOfEntry, value)) ListTerms(); }
+	}
+
+	public TermRow? SelectedTerm {
+		get => selectedTerm;
+		set {
+			// Listing the entries of a term keeps it while the list of terms changes with the selected entry.
+			if (value == null && ShowsTermEntries || !SetProperty(ref selectedTerm, value)) return;
+			RaiseNotifyPropertyChangedEvent(nameof(TermVisibility));
+			if (ShowsTermEntries) ListEntries(value?.Concept.Id);
+		}
+	}
+
+	public string TermVisibility => selectedTerm != null ? "Visible" : "Collapsed";
+
+	/// <summary>Whether only the entries with the selected term are listed.</summary>
+	public bool ShowsTermEntries {
+		get => Model.ConceptId != null;
+		set { if (value != ShowsTermEntries) ListEntries(value ? selectedTerm?.Concept.Id : null); }
+	}
+
+	void ListEntries(string? conceptId)
+	{
+		Model.ConceptId = conceptId;
+		Model.CancelReplacements();
+		Refresh();
+		RaiseNotifyPropertyChangedEvent(nameof(ShowsTermEntries));
+	}
+
+	public string NewTerm { get => newTerm; set => SetProperty(ref newTerm, value ?? ""); }
+	public string TermMessage { get => termMessage; private set => SetProperty(ref termMessage, value); }
+	public AsyncCommand AddTerm { get; }
+	public AsyncCommand RemoveTerm { get; }
+	public AsyncCommand ImportTerms { get; }
+
+	internal IReadOnlyList<Term> SourceTerms(TermConcept concept) => concept.In(view.Workspace.SourceLanguage);
+	internal IReadOnlyList<Term> TranslatedTerms(TermConcept concept) => concept.In(view.Language);
+
+	/// <summary>Adds a term, or goes to the one there is.</summary>
+	internal TermRow? Add(string word)
+	{
+		word = word.Trim();
+		if (word.Length == 0 || view.Termbase is not { } termbase) return null;
+		var known = termbase.Concepts.FirstOrDefault(c => SourceTerms(c).Any(t => string.Equals(t.Text, word, StringComparison.OrdinalIgnoreCase)))?.Id;
+		var id = known ?? termbase.Add(word);
+		if (known == null) TermsChanged();
+		NewTerm = "";
+		OnlyTermsOfEntry = false;
+		return SelectedTerm = termRows[id];
+	}
+
+	internal void Remove(TermRow term)
+	{
+		ShowsTermEntries = false;
+		SelectedTerm = null;
+		view.Termbase!.Remove(term.Concept.Id);
+		TermsChanged();
+	}
+
+	internal void ChangeSource(TermRow term, string[] words)
+	{
+		// A term is found by it.
+		if (words.Length == 0) {
+			term.Update(term.Concept, term.Count, term.WrongCount);
+			return;
+		}
+		var old = SourceTerms(term.Concept);
+		if (words.SequenceEqual(old.Where(t => t.Status != TermStatus.Deprecated).Select(t => t.Text))) return;
+		view.Termbase!.SetTerms(term.Concept.Id, view.Workspace.SourceLanguage, words.Select((w, i) => new Term(w, i == 0 ? TermStatus.Preferred : TermStatus.Admitted))
+			.Concat(old.Where(t => t.Status == TermStatus.Deprecated && !words.Contains(t.Text))).ToList());
+		TermsChanged();
+	}
+
+	internal void ChangeDefinition(TermRow term, string definition)
+	{
+		view.Termbase!.SetDefinition(term.Concept.Id, definition);
+		TermsChanged();
+	}
+
+	internal void ChangeTerms(TermRow term, IReadOnlyList<Term> terms)
+	{
+		var old = TranslatedTerms(term.Concept).FirstOrDefault(t => t.Status == TermStatus.Preferred)?.Text;
+		view.Termbase!.SetTerms(term.Concept.Id, view.Language, terms);
+		TermsChanged();
+		if (old != null && terms.FirstOrDefault(t => t.Status == TermStatus.Preferred)?.Text is { } preferred && preferred != old) PreviewTerm(term, old, preferred);
+	}
+
+	/// <summary>Lists the entries that have the old translation of a term, with the new one as a replacement to agree to.</summary>
+	void PreviewTerm(TermRow term, string old, string preferred)
+	{
+		SelectedTerm = term;
+		Show(TranslationFilter.All, "");
+		FileIndex = 0;
+		ListEntries(term.Concept.Id);
+		(MatchCase, Find, ReplaceWith) = (false, old, preferred);
+		IsReplacing = true;
+		Preview();
+	}
+
+	internal int Import(string path)
+	{
+		if (view.Termbase is not { } termbase) return 0;
+		try {
+			var count = termbase.Import(new Termbase(File.ReadAllText(path), view.Workspace.SourceLanguage), Termbase.UsedIn(Model.AllRows.Select(r => r.Source)), view.Workspace.Languages);
+			if (count > 0) TermsChanged();
+			TermMessage = StringParser.Format("${res:Translator.Terms.Imported}", count, Path.GetFileName(path));
+			return count;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+			TermMessage = Path.GetFileName(path) + ": " + ex.Message;
+			return 0;
+		}
+	}
+
+	void TermsChanged()
+	{
+		TermMessage = "";
+		view.OnTermsEdited();
+		Model.CancelReplacements();
+		var row = SelectedRow;
+		LoadGlossary();
+		Refresh();
+		if (row != null && Rows.Contains(row)) SelectedRow = row;
+	}
+
+	// The counts follow the edits, not every key.
+	void QueueUses()
+	{
+		if (usesQueued) return;
+		usesQueued = true;
+		Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
+			usesQueued = false;
+			UpdateTerms();
+		}));
+	}
+
+	void UpdateTerms()
+	{
+		var uses = Model.TermUses().ToDictionary(u => u.Term.ConceptId, StringComparer.Ordinal);
+		var concepts = view.Termbase?.Concepts ?? [];
+		foreach (var id in termRows.Keys.Except(concepts.Select(c => c.Id)).ToList()) termRows.Remove(id);
+		foreach (var concept in concepts) {
+			if (!termRows.TryGetValue(concept.Id, out var row)) termRows[concept.Id] = row = new TermRow(this, concept);
+			var use = uses.GetValueOrDefault(concept.Id);
+			row.Update(concept, use?.Count ?? 0, use?.WrongCount ?? 0);
+		}
+		ListTerms();
+	}
+
+	void ListTerms()
+	{
+		var listed = termRows.Values.OrderBy(t => t.Source, StringComparer.CurrentCultureIgnoreCase).AsEnumerable();
+		if (onlyTermsOfEntry && selectedRow != null) {
+			var ids = selectedRow.Terms.Select(t => t.ConceptId).ToHashSet(StringComparer.Ordinal);
+			listed = listed.Where(t => ids.Contains(t.Concept.Id));
+		}
+		var rows = listed.ToList();
+		if (rows.SequenceEqual(Terms)) return;
+		var selected = selectedTerm;
+		Terms.Clear();
+		foreach (var row in rows) Terms.Add(row);
+		SelectedTerm = selected != null && rows.Contains(selected) ? selected : null;
+		RaiseNotifyPropertyChangedEvent(nameof(SelectedTerm));
+	}
+
+	/// <summary>The translator's markup with the parts of a project.</summary>
+	internal static string Xaml => TranslatorEditor.Xaml
+		.Replace("<!-- project: filter -->", """
+			<ComboBox x:Name="FileBox" VerticalAlignment="Center" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding FileNames}" SelectedIndex="{Binding FileIndex}"
+			          ToolTip="${res:Translator.File}" AutomationProperties.Name="${res:Translator.File}" />
+			""")
+		.Replace("<!-- project: buttons -->", """
+			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
+			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			""")
+		.Replace("<!-- project: column -->", """
+			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="90" IsReadOnly="True" SortMemberPath="File.Name">
+			  <DataGridTemplateColumn.CellTemplate>
+			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
+			  </DataGridTemplateColumn.CellTemplate>
+			</DataGridTemplateColumn>
+			""")
+		.Replace("<!-- project: panel -->", """
+			<DockPanel x:Name="TermsPanel" DockPanel.Dock="Right" Width="330" Margin="8,0,0,0" Visibility="{Binding TermsVisibility}">
+			  <WrapPanel DockPanel.Dock="Top" Margin="0,4,8,0">
+			    <TextBox x:Name="NewTermBox" VerticalAlignment="Center" Width="160" Margin="0,0,4,4" Text="{Binding NewTerm, UpdateSourceTrigger=PropertyChanged}"
+			             ToolTip="${res:Translator.Terms.Add}" AutomationProperties.Name="${res:Translator.Terms.Add}">
+			      <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding AddTerm}" /></TextBox.InputBindings>
+			    </TextBox>
+			    <Button x:Name="AddTermButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Add}" Command="{Binding AddTerm}">
+			      <Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />
+			    </Button>
+			    <Button x:Name="ImportTermsButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Import}" Command="{Binding ImportTerms}">
+			      <Image Source="{core:GetBitmap Icons.16x16.Import}" Style="{StaticResource Icon}" />
+			    </Button>
+			    <ToggleButton x:Name="TermsOfEntryButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.OfEntry}" IsChecked="{Binding OnlyTermsOfEntry}">
+			      <Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
+			    </ToggleButton>
+			  </WrapPanel>
+			  <StackPanel x:Name="TermPanel" DockPanel.Dock="Bottom" Margin="0,4,8,4" Visibility="{Binding TermVisibility}">
+			    <WrapPanel>
+			      <ToggleButton x:Name="TermEntriesButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.ShowEntries}" IsChecked="{Binding ShowsTermEntries}">
+			        <Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
+			      </ToggleButton>
+			      <Button x:Name="RemoveTermButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Remove}" Command="{Binding RemoveTerm}">
+			        <Image Source="{core:GetBitmap Icons.16x16.Trash}" Style="{StaticResource Icon}" />
+			      </Button>
+			    </WrapPanel>
+			    <TextBlock Text="${res:Translator.Terms.Term}" />
+			    <TextBox x:Name="TermSourceBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Source}" />
+			    <TextBlock Text="${res:Translator.Terms.Preferred}" />
+			    <TextBox x:Name="TermPreferredBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Preferred}" />
+			    <TextBlock Text="${res:Translator.Terms.Admitted}" TextWrapping="Wrap" />
+			    <TextBox x:Name="TermAdmittedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Admitted}" />
+			    <TextBlock Text="${res:Translator.Terms.Forms}" TextWrapping="Wrap" />
+			    <TextBox x:Name="TermFormsBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Forms}" />
+			    <TextBlock Text="${res:Translator.Terms.Avoided}" TextWrapping="Wrap" />
+			    <TextBox x:Name="TermAvoidedBox" Margin="0,0,0,4" Text="{Binding SelectedTerm.Avoided}" />
+			    <TextBlock Text="${res:Translator.Terms.Definition}" />
+			    <TextBox x:Name="TermDefinitionBox" Margin="0,0,0,4" TextWrapping="Wrap" MinLines="2" Text="{Binding SelectedTerm.Definition}" />
+			  </StackPanel>
+			  <TextBlock x:Name="TermText" DockPanel.Dock="Bottom" Margin="0,4,8,0" TextWrapping="Wrap" Text="{Binding TermMessage}" />
+			  <DataGrid x:Name="TermsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+			            HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Terms}" SelectedItem="{Binding SelectedTerm}">
+			    <DataGrid.Columns>
+			      <DataGridTextColumn Header="${res:Translator.Terms.Term}" Width="*" MinWidth="80" Binding="{Binding Source, Mode=OneWay}" />
+			      <DataGridTextColumn Header="${res:Translator.Translation}" Width="*" MinWidth="80" Binding="{Binding Preferred, Mode=OneWay}" />
+			      <DataGridTextColumn Header="${res:Translator.Entries}" Width="Auto" MinWidth="44" SortMemberPath="Count" Binding="{Binding Uses, Mode=OneWay}" />
+			      <DataGridTextColumn Header="${res:Translator.Terms.Wrong}" Width="Auto" MinWidth="44" SortMemberPath="WrongCount" Binding="{Binding Wrong, Mode=OneWay}" />
+			    </DataGrid.Columns>
+			  </DataGrid>
+			</DockPanel>
+			""");
+}
+
+/// <summary>The progress of a translation project by language and by file. Opening a language shows its <see cref="TranslationProjectView"/>.</summary>
+public sealed class TranslationOverviewView : AbstractViewContent
+{
+	FrameworkElement? root;
+
+	public TranslationOverviewView(TranslationWorkspace workspace)
+	{
+		Model = new TranslationOverviewModel();
+		TitleName = workspace.Name;
+		InfoTip = workspace.ProjectFile;
+		Model.Show(workspace);
+	}
+
+	public TranslationOverviewModel Model { get; }
+	public override bool CloseWithSolution => true;
+	public override object Control {
+		get {
+			if (root == null) {
+				root = (FrameworkElement)XamlReader.Parse(TranslatorEditor.Localize(Xaml));
+				root.DataContext = Model;
+			}
+			return root;
+		}
+	}
+
+	const string Xaml = """
+		<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		      xmlns:core="http://icsharpcode.net/sharpdevelop/core" Margin="8">
+		  <Grid.Resources>
+		    <Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
+		      <Setter Property="Padding" Value="3" />
+		      <Setter Property="Background" Value="Transparent" />
+		      <Setter Property="BorderBrush" Value="Transparent" />
+		      <Setter Property="VerticalAlignment" Value="Center" />
+		      <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+		    </Style>
+		  </Grid.Resources>
+		  <Grid.RowDefinitions>
+		    <RowDefinition Height="Auto" />
+		    <RowDefinition Height="*" />
+		    <RowDefinition Height="Auto" />
+		    <RowDefinition Height="*" />
+		  </Grid.RowDefinitions>
+		  <DockPanel Margin="0,0,0,4">
+		    <Button x:Name="RefreshButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Refresh}" Command="{Binding Refresh}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Refresh}" Width="16" Height="16" />
+		    </Button>
+		    <TextBlock Text="${res:Translator.Languages}" FontWeight="Bold" VerticalAlignment="Center" />
+		  </DockPanel>
+		  <DataGrid x:Name="LanguagesGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}">
+		    <DataGrid.Columns>
+		      <DataGridTextColumn Header="${res:Translator.Language}" Width="*" MinWidth="170" Binding="{Binding Progress.DisplayName, Mode=OneWay}" />
+		      <DataGridTemplateColumn Width="40" MinWidth="40">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><Button Style="{StaticResource IconButton}" Margin="4,2,4,2" HorizontalAlignment="Center" ToolTip="${res:Translator.Open}" Command="{Binding Open}"><Image Source="{core:GetBitmap Icons.16x16.OpenFile}" Width="16" Height="16" /></Button></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridTextColumn Header="${res:Translator.Progress}" Width="80" MinWidth="80" Binding="{Binding Progress.Percent, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Translated}" Width="100" MinWidth="100" Binding="{Binding Progress.Translated, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Untranslated}" Width="100" MinWidth="100" Binding="{Binding Progress.Untranslated, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Fuzzy}" Width="100" MinWidth="100" Binding="{Binding Progress.Fuzzy, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Problems}" Width="100" MinWidth="100" Binding="{Binding Progress.Problems, Mode=OneWay}" />
+		      <DataGridTextColumn Width="*" MinWidth="60" Binding="{Binding Progress.Error, Mode=OneWay}" />
+		    </DataGrid.Columns>
+		  </DataGrid>
+		  <TextBlock Grid.Row="2" Text="${res:Translator.Files}" FontWeight="Bold" Margin="0,10,0,4" />
+		  <DataGrid x:Name="SourcesGrid" Grid.Row="3" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Sources}">
+		    <DataGrid.Columns>
+		      <DataGridTextColumn Header="${res:Translator.File}" Width="*" MinWidth="170" Binding="{Binding Name, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Entries}" Width="80" MinWidth="80" Binding="{Binding Entries, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Progress}" Width="80" MinWidth="80" SortMemberPath="Percent" Binding="{Binding Percent, Mode=OneWay, StringFormat={}{0}%}" />
+		      <DataGridTextColumn Header="${res:Translator.Incomplete}" Width="2*" MinWidth="120" Binding="{Binding Incomplete, Mode=OneWay}" />
+		      <DataGridTextColumn Width="*" MinWidth="60" Binding="{Binding Error, Mode=OneWay}" />
+		    </DataGrid.Columns>
+		  </DataGrid>
+		</Grid>
+		""";
+}
+
+public sealed class TranslationOverviewModel : NotifyPropertyChangedObject
+{
+	int loads;
+
+	public TranslationOverviewModel() => Refresh = new AsyncCommand((_, _) => {
+		Show(Workspace);
+		return Task.CompletedTask;
+	});
+
+	public TranslationWorkspace Workspace { get; private set; } = null!;
+	public ObservableCollection<LanguageRow> Languages { get; } = new();
+	public ObservableCollection<SourceProgress> Sources { get; } = new();
+	public AsyncCommand Refresh { get; }
+	/// <summary>Ends when the progress is shown.</summary>
+	internal Task Loading { get; private set; } = Task.CompletedTask;
+
+	internal void Show(TranslationWorkspace workspace)
+	{
+		Workspace = workspace;
+		Loading = LoadAsync(workspace, ++loads);
+	}
+
+	async Task LoadAsync(TranslationWorkspace workspace, int load)
+	{
+		var (languages, sources) = await Task.Run(() => workspace.Progress());
+		SD.MainThread.InvokeIfRequired(() => {
+			if (load != loads) return;
+			Languages.Clear();
+			foreach (var language in languages) Languages.Add(new LanguageRow(language, l => TranslationProjects.ShowLanguage(workspace, l.Language)));
+			Sources.Clear();
+			foreach (var source in sources) Sources.Add(source);
+		});
+	}
+}

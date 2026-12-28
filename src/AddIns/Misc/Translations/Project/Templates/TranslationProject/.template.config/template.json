@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [ "Translation" ],
+  "identity": "OpenDevelop.Templates.Translation.Project",
+  "groupIdentity": "OpenDevelop.Templates.Translation",
+  "name": "Translation Project",
+  "description": "All .resx and string-resources.json files of a folder, translated together with common terms (.transproj). It builds nothing.",
+  "shortName": "od-transproj",
+  "sourceName": "TranslationProject1",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "Translation",
+    "type": "project"
+  },
+  "primaryOutputs": [
+    { "path": "TranslationProject1.transproj" }
+  ]
+}

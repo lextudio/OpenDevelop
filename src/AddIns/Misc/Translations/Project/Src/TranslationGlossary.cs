@@ -34,6 +34,16 @@ public sealed class TranslationGlossary
 
 	internal static readonly Regex Placeholder = new Regex(@"\$\{[^{}]*\}|\{\d+[^{}]*\}", RegexOptions.Compiled);
 
+	// What a text has of code: an address, a single word in quotation marks, an option, names joined with "." and the like, and a line of code.
+	static readonly Regex Code = new Regex("""
+		https?://\S+
+		| (?<=['"`‘“«]) [^\s'"`’”»]+ (?=['"`’”»])
+		| (?<![\w-]) --?[A-Za-z][\w-]*
+		| [\#@.<]?\w+ (?: (?: [./\\_:=<>] | :: )+ \w+ )+
+		| (?<!\w) [\#@.<]\w+
+		| (?m: ^[^\n]*[;{}=][^\n]*$ )
+		""", RegexOptions.Compiled | RegexOptions.IgnorePatternWhitespace | RegexOptions.CultureInvariant);
+
 	readonly List<GlossaryTerm> terms = new();
 
 	/// <summary>The terms, longest source first: "Project item" is looked for before "Project".</summary>
@@ -80,6 +90,8 @@ public sealed class TranslationGlossary
 		if (terms.Count == 0 || translation.Length == 0) yield break;
 		source = PlainText(source);
 		translation = PlainText(translation);
+		// Code stays as it is: the "Console" of Console.WriteLine is no word to translate where the translation has the same code.
+		if (source != translation) source = Code.Replace(source, code => translation.Contains(code.Value, StringComparison.Ordinal) ? "\n" : code.Value);
 		foreach (var term in terms) {
 			if (!TakeTerm(ref source, term.Source)) continue;
 			// An avoided word may be a part of a right one.

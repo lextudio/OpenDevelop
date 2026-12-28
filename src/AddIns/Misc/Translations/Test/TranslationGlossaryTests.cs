@@ -24,6 +24,19 @@ public sealed class TranslationGlossaryTests
 	public void Terms_AreChecked(string source, string translation, string expected)
 		=> Assert.Equal(expected, string.Join(", ", new TranslationGlossary(Glossary).Check(source, translation).Select(p => p.Detail)));
 
+	[Theory]
+	[InlineData("Click beside Console.WriteLine.", "Cliquez à côté de Console.WriteLine.", 0)]
+	[InlineData("Open Directory.Packages.props", "Ouvrir Directory.Packages.props", 0)]
+	[InlineData("Use --console or 'console'.", "Utilisez --console ou 'console'.", 0)]
+	[InlineData("Put this in:\n\nif (console) { }", "Ajoutez :\n\nif (console) { }", 0)]
+	// A word of the text is still one to translate, also beside code, and so is code that the translation changed.
+	[InlineData("The console shows Console.WriteLine.", "Le terminal montre Console.WriteLine.", 1)]
+	[InlineData("Open the 'console'", "Ouvrir le « terminal »", 1)]
+	[InlineData("Clear the console", "Clear the console", 1)]
+	[InlineData("Clear the console; stop", "Clear the shell; stop", 1)]
+	public void CodeThatStaysAsItIs_IsNoTerm(string source, string translation, int problems)
+		=> Assert.Equal(problems, new TranslationGlossary("Console = Console de\nDirectory = Répertoire").Check(source, translation).Count());
+
 	[Fact]
 	public void InvalidLines_AreNumbered()
 	{

@@ -14,7 +14,9 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
+  <!-- The New Project template that TranslationProjects.Templates declares, beside the assembly. -->
   <ItemGroup>
+    <None Include="Templates\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />

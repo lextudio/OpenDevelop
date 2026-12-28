@@ -54,6 +54,7 @@ public sealed class TranslationsStartupCommand : Command
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 	{
 		TranslationsService.Extensibility = Extensibility;
+		TranslationProjects.RegisterFileList();
 		return Task.CompletedTask;
 	}
 }
@@ -103,10 +104,11 @@ public sealed class TranslatorEditor : DocumentEditor
 	}
 
 	/// <summary>The markup with its <c>${res:...}</c> texts in the language of the IDE.</summary>
-	static string Localize(string xaml)
+	internal static string Localize(string xaml)
 		=> Regex.Replace(xaml, @"\$\{res:[^}]+\}", match => SecurityElement.Escape(StringParser.Parse(match.Value)));
 
-	// The proxy carries the data context to the columns, which are not in the visual tree.
+	// The proxy carries the data context to the columns, which are not in the visual tree. TranslationProjectView puts its parts
+	// in the place of the comments that begin with "project:".
 	internal const string Xaml = """
 		<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 		           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -134,6 +136,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <!-- Wrapping: between two tool windows there is room for half of it. -->
 		  <WrapPanel DockPanel.Dock="Top" Margin="8,6,8,2">
 		    <ComboBox x:Name="FilterBox" VerticalAlignment="Center" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
+		    <!-- project: filter -->
 		    <Grid Margin="0,0,8,4" VerticalAlignment="Center">
 		      <TextBox x:Name="SearchBox" Width="180" Padding="20,1,2,1" VerticalContentAlignment="Center" ToolTip="${res:AddInManager2.AddInsView.Search}"
 		               AutomationProperties.Name="${res:AddInManager2.AddInsView.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
@@ -161,6 +164,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		    <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
 		      <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
 		    </ToggleButton>
+		    <!-- project: buttons -->
 		    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
 		      <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="0,0,6,0" />
 		      <ComboBox x:Name="ReferenceBox" VerticalAlignment="Center" MinWidth="100" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
@@ -190,6 +194,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="TranslateText" DockPanel.Dock="Bottom" Margin="8,4,8,0" TextWrapping="Wrap" Text="{Binding TranslateMessage}" Visibility="{Binding TranslateMessageVisibility}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
+		  <!-- project: panel -->
 		  <Grid>
 		  <DataGrid x:Name="LanguagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}" Visibility="{Binding LanguagesVisibility}">
@@ -209,13 +214,14 @@ public sealed class TranslatorEditor : DocumentEditor
 		    </DataGrid.Columns>
 		  </DataGrid>
 		  <DataGrid x:Name="TranslatorGrid" Visibility="{Binding RowsVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
-		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}">
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
 		    <DataGrid.Columns>
 		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" MinWidth="90" IsReadOnly="True" SortMemberPath="StateText">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
+		      <!-- project: column -->
 		      <DataGridTemplateColumn Width="0.7*" MinWidth="120" IsReadOnly="True" SortMemberPath="Context"
 		                          Header="{Binding DataContext.ContextHeader, Source={x:Reference ColumnSettings}}"
 		                          Visibility="{Binding DataContext.ContextVisibility, Source={x:Reference ColumnSettings}}">
@@ -296,11 +302,11 @@ public sealed class TranslatorEditor : DocumentEditor
 /// <summary>A line of the list of all languages.</summary>
 public sealed class LanguageRow
 {
-	public LanguageRow(LanguageProgress progress)
+	public LanguageRow(LanguageProgress progress, Action<LanguageProgress> open)
 	{
 		Progress = progress;
 		Open = new AsyncCommand((_, _) => {
-			TranslatorEditorModel.ShowTranslator(progress.Path);
+			open(progress);
 			return Task.CompletedTask;
 		});
 	}
@@ -313,8 +319,9 @@ public sealed class LanguageRow
 /// <summary>
 /// The translator's data context: the IDE gives it the file's text, it lists the <see cref="TranslatorModel"/>'s rows, and
 /// any edit writes the catalogue's text back (verbatim while nothing was edited), which makes the document dirty.
+/// <see cref="ProjectTranslatorModel"/> is the one over the files of a translation project.
 /// </summary>
-public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
+public class TranslatorEditorModel : TextDocumentModel, IDisposable
 {
 	static readonly TranslationFilter[] FilterValues = (TranslationFilter[])Enum.GetValues(typeof(TranslationFilter));
 	// Listed after the filters: one entry for each kind of problem.
@@ -338,19 +345,13 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		model.DescribeProblem = Describe;
 		model.DescribeState = Describe;
 		model.Changed += (_, _) => {
-			writing = true;
-			try {
-				Text = model.ToText();
-			} finally {
-				writing = false;
-			}
+			OnEdited();
 			NotifyReplace(); // typing ends a preview
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
 		model.Reviewed += (_, _) => {
-			// The document does not change, so nothing would save them. With unsaved edits they wait for the save.
-			if (!model.IsDirty) SaveReviews();
+			SaveSettledReviews();
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
@@ -382,7 +383,24 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		};
 	}
 
-	public void Dispose()
+	/// <summary>A translation was changed: gives the IDE the new text.</summary>
+	protected virtual void OnEdited()
+	{
+		writing = true;
+		try {
+			Text = model.ToText();
+		} finally {
+			writing = false;
+		}
+	}
+
+	/// <summary>Saves decisions that change no document, so that nothing else would. With unsaved edits they wait for the save.</summary>
+	protected virtual void SaveSettledReviews()
+	{
+		if (!model.IsDirty) SaveReviews();
+	}
+
+	public virtual void Dispose()
 	{
 		FileUtility.FileSaved -= OnFileSaved;
 		translating?.Cancel();
@@ -481,7 +499,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	// The glossary is edited in a tab of its own; what it says counts as soon as it is saved.
 	void OnFileSaved(object? sender, FileNameEventArgs e)
 	{
-		if (!model.ComparesEntries || GlossaryPath.Length == 0 || !FileUtility.IsEqualFileName(e.FileName, GlossaryPath))
+		if (!IsGlossary(e.FileName))
 			return;
 		SD.MainThread.InvokeIfRequired(() => {
 			Error = "";
@@ -490,6 +508,8 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			Refresh();
 		});
 	}
+
+	protected virtual bool IsGlossary(string path) => model.ComparesEntries && GlossaryPath.Length > 0 && FileUtility.IsEqualFileName(path, GlossaryPath);
 
 	// The choice also counts for the files opened later: somebody who reads Simplified Chinese does so for every file.
 	static string lastReference = "";
@@ -514,10 +534,15 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public string ReferenceVisibility => model.HasReference ? "Visible" : "Collapsed";
 
-	void LoadReferences()
+	/// <summary>What <see cref="OpenReference"/> takes: the files of the other languages.</summary>
+	protected virtual string[] FindReferences() => TranslationLanguages.FilesOf(FilePath).Where(f => !FileUtility.IsEqualFileName(f, FilePath)).ToArray();
+
+	protected virtual TranslatorModel OpenReference(string reference) => TranslationLanguages.Open(reference);
+
+	protected void LoadReferences()
 	{
 		try {
-			referenceFiles = TranslationLanguages.FilesOf(FilePath).Where(f => !FileUtility.IsEqualFileName(f, FilePath)).ToArray();
+			referenceFiles = FindReferences();
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			referenceFiles = [];
 		}
@@ -530,7 +555,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		referenceIndex = index;
 		TranslatorModel? other = null;
 		try {
-			if (index > 0) other = TranslationLanguages.Open(referenceFiles[index - 1]);
+			if (index > 0) other = OpenReference(referenceFiles[index - 1]);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
 			Error = ex.Message;
 		}
@@ -560,12 +585,9 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	/// <summary>Reads the progress of every language: this one as it is being edited, the others from their files.</summary>
 	internal async Task LoadLanguagesAsync()
 	{
-		string own = FilePath;
-		var ownProgress = LanguageProgress.Of(own, model);
-		List<LanguageProgress> progress;
+		IReadOnlyList<LanguageProgress> progress;
 		try {
-			progress = await Task.Run(() => TranslationLanguages.FilesOf(own).AsParallel().AsOrdered()
-				.Select(f => FileUtility.IsEqualFileName(f, own) ? ownProgress : TranslationLanguages.Read(f)).ToList());
+			progress = await ReadLanguagesAsync();
 		} catch (Exception ex) {
 			SD.MainThread.InvokeIfRequired(() => Error = ex.GetBaseException().Message);
 			return;
@@ -573,9 +595,19 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		SD.MainThread.InvokeIfRequired(() => {
 			Languages.Clear();
 			if (!showsLanguages) return;
-			foreach (var language in progress) Languages.Add(new LanguageRow(language));
+			foreach (var language in progress) Languages.Add(new LanguageRow(language, OpenLanguage));
 		});
 	}
+
+	protected virtual Task<IReadOnlyList<LanguageProgress>> ReadLanguagesAsync()
+	{
+		string own = FilePath;
+		var ownProgress = LanguageProgress.Of(own, model);
+		return Task.Run<IReadOnlyList<LanguageProgress>>(() => TranslationLanguages.FilesOf(own).AsParallel().AsOrdered()
+			.Select(f => FileUtility.IsEqualFileName(f, own) ? ownProgress : TranslationLanguages.Read(f)).ToList());
+	}
+
+	protected virtual void OpenLanguage(LanguageProgress language) => ShowTranslator(language.Path);
 
 	/// <summary>Opens a file with its translator in front.</summary>
 	internal static void ShowTranslator(string path)
@@ -631,10 +663,12 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		var found => model.SelectedReplacementCount + " / " + found.Count
 	};
 
+	protected virtual bool KeepsCapital => false;
+
 	/// <summary>Lists the replacements in the translations listed now, for <see cref="Apply"/>.</summary>
 	internal void Preview()
 	{
-		model.PreviewReplacements(Find, ReplaceWith, MatchCase);
+		model.PreviewReplacements(Find, ReplaceWith, MatchCase, KeepsCapital);
 		Refresh();
 	}
 
@@ -663,7 +697,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	/// <summary>Opens the glossary of the file, which is created the first time.</summary>
 	public AsyncCommand OpenGlossary { get; }
 
-	public string GlossaryVisibility => model.ComparesEntries && GlossaryPath.Length > 0 ? "Visible" : "Collapsed";
+	public virtual string GlossaryVisibility => model.ComparesEntries && GlossaryPath.Length > 0 ? "Visible" : "Collapsed";
 
 	internal void OpenGlossaryFile()
 	{
@@ -675,7 +709,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		}
 	}
 
-	void LoadGlossary()
+	protected virtual void LoadGlossary()
 	{
 		string text = "";
 		try {
@@ -693,6 +727,9 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	public TranslatorModel Model => model;
 
 	public ObservableCollection<TranslatorRow> Rows { get; } = new ObservableCollection<TranslatorRow>();
+
+	/// <summary>The row the user is at.</summary>
+	public virtual TranslatorRow? SelectedRow { get; set; }
 
 	public string[] Filters { get; } = [.. Array.ConvertAll(FilterValues, Describe),
 		.. Array.ConvertAll(KindValues, kind => Describe(TranslationFilter.Problems) + ": " + Describe(new TranslationProblem(kind)))];
@@ -737,10 +774,12 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public string ReviewVisibility => model.Reviews != null ? "Visible" : "Collapsed";
 
+	protected virtual string SummaryName => model.Language;
+
 	public string Summary {
 		get {
 			var parts = new List<string>();
-			if (model.Language.Length > 0) parts.Add(model.Language);
+			if (SummaryName.Length > 0) parts.Add(SummaryName);
 			parts.Add($"{Describe(TranslationState.Translated)}: {model.TranslatedCount} / {model.Total} ({Math.Floor(model.PercentComplete):0}%)");
 			Add(Describe(TranslationState.Untranslated), model.UntranslatedCount);
 			Add(Describe(TranslationState.Fuzzy), model.FuzzyCount);
@@ -755,7 +794,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	/// <summary>Why the file cannot be translated here; empty when it can.</summary>
 	public string Error {
 		get => error;
-		private set {
+		protected set {
 			if (SetProperty(ref error, value ?? ""))
 				RaiseNotifyPropertyChangedEvent(nameof(ErrorVisibility));
 		}
@@ -842,7 +881,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		}
 	}
 
-	void Refresh()
+	protected void Refresh()
 	{
 		Rows.Clear();
 		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows)

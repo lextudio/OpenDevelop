@@ -1,0 +1,18 @@
+<!-- All texts of OpenDevelop, for the Translator: choose Translate in this project's menu in the Projects pad. The texts of an
+     add-in that keeps them in the usual place are in it without any change here. It builds nothing. -->
+<Project DefaultTargets="Build">
+  <PropertyGroup>
+    <SourceLanguage>en</SourceLanguage>
+    <Languages>cs;de;es;es-mx;fi;fr;hu;it;ja;ko;nl;no;pl;pt;pt-br;ro;ru;sv;tr;zh-Hans;zh-Hant</Languages>
+    <!-- The terms and their translations in all languages, a TBX file. -->
+    <Termbase>OpenDevelop.tbx</Termbase>
+  </PropertyGroup>
+  <ItemGroup>
+    <TranslationSource Include="../data/resources/StringResources.resx" Link="StringResources.resx" />
+    <TranslationSource Include="../src/AddIns/**/.vsextension/string-resources.json" Exclude="../src/AddIns/**/bin/**;../src/AddIns/**/obj/**"
+                       Link="%(RecursiveDir)string-resources.json" />
+  </ItemGroup>
+  <Target Name="Build" />
+  <Target Name="Rebuild" />
+  <Target Name="Clean" />
+</Project>

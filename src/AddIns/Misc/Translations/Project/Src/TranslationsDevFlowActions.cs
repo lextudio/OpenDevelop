@@ -40,6 +40,8 @@ public static class TranslationsDevFlowActions
 
 	static TranslatorView? Translator()
 	{
+		// A translation project's language is a translator too.
+		if (SD.Workbench.ActiveViewContent is TranslationProjectView projectView) return OfProject(projectView);
 		IWorkbenchWindow? window = SD.Workbench.ActiveViewContent?.WorkbenchWindow;
 		ExtensionEditorView? view = window?.ViewContents.OfType<ExtensionEditorView>().FirstOrDefault(IsTranslator)
 			?? SD.Workbench.ViewContentCollection.SelectMany(v => v.WorkbenchWindow?.ViewContents ?? (IList<IViewContent>)Array.Empty<IViewContent>())
@@ -57,6 +59,12 @@ public static class TranslationsDevFlowActions
 		}
 		return view.Content.Root is { DataContext: TranslatorEditorModel model } root && root.FindName("TranslatorGrid") is DataGrid grid
 			? new TranslatorView(model, grid) : null;
+	}
+
+	static TranslatorView OfProject(TranslationProjectView view)
+	{
+		view.Rebuild(); // when it is still to come
+		return new TranslatorView(view.Model, (DataGrid)view.Root.FindName("TranslatorGrid"));
 	}
 
 	static bool IsTranslator(ExtensionEditorView view) => view.Content.ToolWindowType == typeof(TranslatorEditor);
@@ -211,5 +219,69 @@ public static class TranslationsDevFlowActions
 		if (view == null || kind == null && !System.Enum.TryParse(filter, true, out shown)) return JsonSerializer.Serialize(new { success = false });
 		view.EditorModel.Show(shown, search, kind);
 		return JsonSerializer.Serialize(new { success = true, rows = view.Model.VisibleRows.Count });
+	}
+
+	[DevFlowAction("od.translation-project.overview", Description = "Show the languages and files of a translation project (.transproj) with their progress, as Translate in its menu does; without a path the solution's first one")]
+	public static async Task<string> ProjectOverview(string projectFile = "")
+	{
+		if (TranslationProjects.Find(projectFile) is not { } project || TranslationProjects.ShowOverview(project) is not { } view) return JsonSerializer.Serialize(new { success = false });
+		await view.Model.Loading;
+		return JsonSerializer.Serialize(new { success = true, termbase = view.Model.Workspace.TermbasePath, languages = view.Model.Languages.Select(l => l.Progress), sources = view.Model.Sources });
+	}
+
+	[DevFlowAction("od.translation-project.open", Description = "Open a language of a translation project; the od.translator actions then work on all its files")]
+	public static string OpenProjectLanguage(string language, string projectFile = "")
+	{
+		if (TranslationProjects.Find(projectFile) is not { } project) return JsonSerializer.Serialize(new { success = false });
+		TranslationProjects.ShowLanguage(TranslationProjects.WorkspaceOf(project), language);
+		return ProjectStatus();
+	}
+
+	static ProjectTranslatorModel? ProjectModel() => SD.Workbench.ActiveViewContent is TranslationProjectView view ? (ProjectTranslatorModel)OfProject(view).EditorModel : null;
+
+	[DevFlowAction("od.translation-project.status", Description = "Inspect the active language of a translation project: its files, the unsaved ones, the terms listed and all terms with the entries that use them")]
+	public static string ProjectStatus()
+	{
+		if (ProjectModel() is not { } model) return JsonSerializer.Serialize(new { success = false });
+		var view = (TranslationProjectView)SD.Workbench.ActiveViewContent;
+		return JsonSerializer.Serialize(new {
+			success = true, language = view.Language, summary = model.Summary, error = model.Error, message = model.TermMessage, listedRows = model.Rows.Count,
+			files = model.Model.Files.Select(f => f.Name), unsaved = ((IViewContent)view).Files.Where(f => f.IsDirty).Select(f => f.FileName.ToString()),
+			selectedTerm = model.SelectedTerm?.Source, listedTerms = model.Terms.Select(t => t.Source),
+			terms = model.AllTerms.Select(t => new { term = t.Source, preferred = t.Preferred, admitted = t.Admitted, forms = t.Forms, avoided = t.Avoided, definition = t.Definition, entries = t.Count, wrong = t.WrongCount })
+		});
+	}
+
+	[DevFlowAction("od.translation-project.select", Description = "Choose a file ('' for all) and select an entry by its name in the active language of a translation project, which lists the entry's terms")]
+	public static string SelectEntry(string file = "", string context = "")
+	{
+		if (ProjectModel() is not { } model) return JsonSerializer.Serialize(new { success = false });
+		var index = file.Length == 0 ? 0 : Array.IndexOf(model.FileNames, file, 1);
+		if (index >= 0) model.FileIndex = index;
+		var row = context.Length == 0 ? null : model.Rows.FirstOrDefault(r => r.Context == context);
+		model.SelectedRow = row;
+		return JsonSerializer.Serialize(new { success = index >= 0 && (row != null || context.Length == 0), rows = model.Rows.Count, translation = row?.Translation, terms = model.Terms.Select(t => t.Source) });
+	}
+
+	[DevFlowAction("od.translation-project.term", Description = "Add or select a term in the active language of a translation project and set its parts, several words separated with '|'; null leaves one as it is. Another preferred translation previews the replacements. entries lists only the entries with the term, remove removes it")]
+	public static string EditTerm(string term, string? preferred = null, string? admitted = null, string? forms = null, string? avoided = null, string? definition = null, bool entries = false, bool remove = false)
+	{
+		if (ProjectModel() is not { } model || model.Add(term) is not { } row) return JsonSerializer.Serialize(new { success = false });
+		if (admitted != null) row.Admitted = admitted;
+		if (forms != null) row.Forms = forms;
+		if (avoided != null) row.Avoided = avoided;
+		if (definition != null) row.Definition = definition;
+		if (preferred != null) row.Preferred = preferred;
+		if (entries || model.Model.Replacements == null) model.ShowsTermEntries = entries;
+		if (remove) model.Remove(row);
+		return JsonSerializer.Serialize(new { success = true, entries = row.Count, wrong = row.WrongCount, listedRows = model.Rows.Count, message = model.ReplaceMessage,
+			replacements = model.Model.Replacements?.Select(r => new { file = r.File.Name, context = r.Context, translation = r.Translation, replacement = r.Replacement, selected = r.IsReplacementSelected }) });
+	}
+
+	[DevFlowAction("od.translation-project.import-terms", Description = "Import the terms of a TBX file that the entries use, as the Import button does")]
+	public static string ImportTerms(string path)
+	{
+		var model = ProjectModel();
+		return JsonSerializer.Serialize(new { success = model != null, count = model?.Import(path) ?? 0, message = model?.TermMessage });
 	}
 }
