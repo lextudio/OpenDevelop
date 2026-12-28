@@ -25,7 +25,7 @@
   "Terminal.Toolbar.SelectShell": "Selecionar o shell para um novo terminal",
   "Terminal.Toolbar.DefaultShell": "Shell Padrão",
   "Terminal.Toolbar.IsDefault": "{0} (padrão)",
-  "Terminal.Find.MatchCase": "Diferenciar maiúsculas/minúsculas",
+  "Terminal.Find.MatchCase": "Diferenciar maiúsculas de minúsculas",
   "Terminal.Find.Previous": "Correspondência anterior (Shift+Enter)",
   "Terminal.Find.Next": "Próxima correspondência (Enter)",
   "Terminal.Find.Close": "Fechar (Esc)"

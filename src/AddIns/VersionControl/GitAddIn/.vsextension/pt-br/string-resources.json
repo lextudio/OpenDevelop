@@ -1,5 +1,5 @@
 {
-  "AddIns.Subversion.Commit": "Validar",
+  "AddIns.Subversion.Commit": "Commit",
   "AddIns.Subversion.Diff": "Diferença",
   "AddIns.Subversion.ShowLog": "Mostra o log",
   "AddIns.Git.Abort": "Abortar",
@@ -48,7 +48,7 @@
   "AddIns.Git.CreateTag": "Criar tag",
   "AddIns.Git.CreateTagQuestion": "Nova tag em {0}, {1}",
   "AddIns.Git.Date": "Data",
-  "AddIns.Git.Delete": "Apagar",
+  "AddIns.Git.Delete": "Excluir",
   "AddIns.Git.DeleteBranchQuestion": "Excluir o branch \"{0}\" neste repositório?",
   "AddIns.Git.DeleteOn": "Excluir em {0}",
   "AddIns.Git.DeleteRemoteBranchQuestion": "Excluir o branch \"{0}\" no remoto \"{1}\", para todos que o utilizam?",

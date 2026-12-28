@@ -30,7 +30,7 @@
   "Translator.Problem.Ending": "Dois-pontos ou reticências diferentes no fim",
   "Translator.Update.NoProject": "Selecione um projeto para atualizar as traduções dele.",
   "Translator.Update.NoStrings": "Nenhuma cadeia de caracteres traduzível foi encontrada no projeto.",
-  "Translator.Update.Done": "Cadeias traduzíveis em {1}: {0}. Arquivos .po atualizados: {2}.",
+  "Translator.Update.Done": "Cadeias de caracteres traduzíveis em {1}: {0}. Arquivos .po atualizados: {2}.",
   "Translator.Accept": "Aceitar",
   "Translator.ConfirmListed": "Confirmar os exibidos",
   "Translator.Problem.SourceChanged": "A origem foi alterada",

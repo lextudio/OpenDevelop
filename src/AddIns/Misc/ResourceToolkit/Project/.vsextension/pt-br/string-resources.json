@@ -15,7 +15,7 @@
   "Hornung.ResourceToolkit.KeyLabel": "Chave de recurso:",
   "Hornung.ResourceToolkit.KeyNotFoundWarning": "A chave de recurso \"{0}\" não pode ser encontrada no arquivo \"{1}\".",
   "Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning": "Não foi possivel encontrar e renomear a definição dessa chave de recurso.",
-  "Hornung.ResourceToolkit.RenameResourceText": "Digite novo nome da chave de recurso",
+  "Hornung.ResourceToolkit.RenameResourceText": "Digite o novo nome da chave de recurso:",
   "Hornung.ResourceToolkit.ResourceTypeNotSupported": "O recurso selecionado não é do tipo 'string' e não pode ser editado.",
   "Hornung.ResourceToolkit.TextEditorContextMenu.AddResource": "Adicionar este recurso",
   "Hornung.ResourceToolkit.TextEditorContextMenu.EditResource": "Editar recurso",
