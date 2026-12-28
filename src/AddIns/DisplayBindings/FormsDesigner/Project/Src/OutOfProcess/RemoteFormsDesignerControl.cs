@@ -870,6 +870,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// (matching how <see cref="DeleteRequested"/>/<see cref="BoundsChanged"/> keep the host
 		/// as the sole owner of remote mutation and undo/redo).</summary>
 		public event EventHandler<RemoteSmartTagRequestedEventArgs> SmartTagRequested;
+
+		/// <summary>Closes the box that <see cref="SmartTagRequested"/> opened; false when none is open. The keyboard stays here while it is.</summary>
+		public Func<bool> CloseTaskBox { get; set; }
 		/// <summary>The ToolStrip/StatusStrip/MenuStrip "insert new item" chevron was clicked.</summary>
 		public event EventHandler<RemoteToolStripInsertRequestedEventArgs> ToolStripInsertRequested;
 		public event EventHandler<RemoteToolStripTypeHereEventArgs> ToolStripTypeHereCommitted;
@@ -1699,6 +1702,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// Keys typed into an editor on the canvas (rename, Type Here) are the editor's.
 			if (e.OriginalSource is TextBoxBase)
 				return;
+			if (e.Key == Key.Escape && CloseTaskBox?.Invoke() == true) {
+				e.Handled = true;
+				return;
+			}
 			if (e.Key == Key.Escape && GiveUpTool()) {
 				e.Handled = true;
 				return;
@@ -2056,8 +2063,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// still being laid out on the surface. A missing Parent is what marks "tray only".
 			if (IsTrayOnly(selectedComponent)) {
 				reorderThumb.Visibility = popupReorderThumb.Visibility =
-					smartTagChevron.Visibility = toolStripInsertChevron.Visibility = Visibility.Collapsed;
+					smartTagChevron.Visibility = toolStripInsertChevron.Visibility = typeHereCell.Visibility = Visibility.Collapsed;
 				toolStripHost = null;
+				CommitTypeHere(TypeHereCommit.Cancel);
 				RefreshTrayHighlight();
 				return;
 			}

@@ -1480,6 +1480,11 @@ namespace ICSharpCode.FormsDesigner
 				_ = new SharpZoom(shownControl, (scale, editScale) => RedrawAsync(shownControl, scale, editScale));
 				remoteControl.RestartRequested += RemoteRestartRequested;
 				remoteControl.SmartTagRequested += RemoteSmartTagRequested;
+				remoteControl.CloseTaskBox = () => {
+					if (activeDesignerPopup?.IsOpen != true) return false;
+					CloseActiveDesignerPopup();
+					return true;
+				};
 				remoteControl.ContextMenuRequested += RemoteContextMenuRequested;
 				remoteControl.TrayContextMenuRequested += RemoteTrayContextMenuRequested;
 				BindHostedViewCommands(remoteControl);
@@ -1831,6 +1836,14 @@ namespace ICSharpCode.FormsDesigner
 					Child = panel
 				}
 			};
+			// Escape, where the keyboard went into the box. A list that is open takes it for itself.
+			var isGivenUp = false;
+			popup.Child.KeyDown += (_, args) => {
+				if (args.Key != System.Windows.Input.Key.Escape) return;
+				args.Handled = isGivenUp = true;
+				popup.IsOpen = false;
+				remoteControl?.Focus();
+			};
 			foreach (var item in items) {
 				switch (item.Kind) {
 				case "Header":
@@ -1883,8 +1896,9 @@ namespace ICSharpCode.FormsDesigner
 						editor = combo;
 					} else {
 						var text = new System.Windows.Controls.TextBox { Text = item.Value, Width = 120 };
-						text.LostFocus += async (textSender, textArgs) =>
-							await CommitSmartTagPropertyAsync(owner, item, text.Text);
+						text.LostFocus += async (textSender, textArgs) => {
+							if (!isGivenUp) await CommitSmartTagPropertyAsync(owner, item, text.Text);
+						};
 						text.KeyDown += async (textSender, keyArgs) => {
 							if (keyArgs.Key == System.Windows.Input.Key.Enter)
 								await CommitSmartTagPropertyAsync(owner, item, text.Text);
