@@ -27,12 +27,14 @@ namespace ICSharpCode.FormsDesigner.Services
 	public sealed class MaskEditor : ITypeEditor
 	{
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
-			=> FormsRowEditor.Create(new TextBoxEditor().ResolveEditor(propertyItem), async owner => {
-				var before = propertyItem.Value as string ?? "";
-				var dialog = new MaskDialog(before);
-				if (propertyItem.Instance is IFormsComponentRow row && FormsRowEditor.Show(dialog, owner) && dialog.Mask != before)
-					await row.View.SetMaskAsync(row.Name, dialog.Mask);
-			});
+			=> FormsRowEditor.Create(new TextBoxEditor().ResolveEditor(propertyItem), owner => EditAsync(propertyItem.Instance, propertyItem.Value as string ?? "", owner));
+
+		internal static async System.Threading.Tasks.Task EditAsync(object instance, string before, Window owner)
+		{
+			var dialog = new MaskDialog(before);
+			if (instance is IFormsComponentRow row && FormsRowEditor.Show(dialog, owner) && dialog.Mask != before)
+				await row.View.SetMaskAsync(row.Name, dialog.Mask);
+		}
 	}
 
 	/// <summary>A list on the left, what belongs to the chosen entry on the right, and OK only for a valid text.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -46,8 +47,9 @@ namespace ICSharpCode.FormsDesigner.Services
 		internal static System.Threading.Tasks.Task LastEdit = System.Threading.Tasks.Task.CompletedTask;
 		/// <summary>The menu that the last click opened, for the DevFlow action that chooses in it.</summary>
 		internal static ContextMenu LastMenu;
-		internal static string FileFilterFor(PropertyItem propertyItem)
-			=> propertyItem?.PropertyDescriptor is IResourceImageProperty { TypeName: "System.Drawing.Icon" }
+		internal static string FileFilterFor(PropertyItem propertyItem) => FileFilterFor(propertyItem?.PropertyDescriptor);
+		static string FileFilterFor(PropertyDescriptor property)
+			=> property is IResourceImageProperty { TypeName: "System.Drawing.Icon" }
 				? "Icon files|*.ico|All files|*.*"
 				: "Image files|*.png;*.bmp;*.gif;*.jpg;*.jpeg;*.ico|All files|*.*";
 
@@ -61,7 +63,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
-			button.Click += (_, _) => Choose(button, propertyItem);
+			button.Click += (_, _) => Choose(button, FindAncestor<PropertyGrid>(button)?.SelectedObject, propertyItem.PropertyDescriptor);
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);
 
@@ -79,15 +81,15 @@ namespace ICSharpCode.FormsDesigner.Services
 		}
 
 		/// <summary>Opens a menu with the images of the project's resources, a file, and no image. Without a choice the file dialog opens at once.</summary>
-		static void Choose(Button button, PropertyItem propertyItem)
+		internal static void Choose(FrameworkElement button, object component, PropertyDescriptor property)
 		{
-			if (TestFileNameSelector != null || FindAncestor<PropertyGrid>(button)?.SelectedObject is not IAsyncResourceImageEditorHost host) {
-				LastEdit = ReplaceResourceImageAsync(button, propertyItem);
+			if (TestFileNameSelector != null || component is not IAsyncResourceImageEditorHost host) {
+				LastEdit = ReplaceResourceImageAsync(component, property);
 				return;
 			}
-			var menu = CreateMenu(host, propertyItem, () => LastEdit = ReplaceResourceImageAsync(button, propertyItem));
+			var menu = CreateMenu(host, property, () => LastEdit = ReplaceResourceImageAsync(component, property));
 			if (menu.Items.Count == 1) {
-				LastEdit = ReplaceResourceImageAsync(button, propertyItem);
+				LastEdit = ReplaceResourceImageAsync(component, property);
 				return;
 			}
 			LastMenu = menu;
@@ -96,10 +98,10 @@ namespace ICSharpCode.FormsDesigner.Services
 			menu.IsOpen = true;
 		}
 
-		internal static ContextMenu CreateMenu(IAsyncResourceImageEditorHost host, PropertyItem propertyItem, Action fromFile)
+		internal static ContextMenu CreateMenu(IAsyncResourceImageEditorHost host, PropertyDescriptor property, Action fromFile)
 		{
-			var name = propertyItem.PropertyDescriptor.Name;
-			var resource = propertyItem.PropertyDescriptor as IResourceImageProperty;
+			var name = property.Name;
+			var resource = property as IResourceImageProperty;
 			var menu = new ContextMenu { MaxHeight = 480 };
 			foreach (var image in host.ProjectImages(name)) {
 				var preview = Preview(image.Bytes);
@@ -155,10 +157,9 @@ namespace ICSharpCode.FormsDesigner.Services
 			}
 		}
 
-		static async System.Threading.Tasks.Task ReplaceResourceImageAsync(FrameworkElement source, PropertyItem propertyItem)
+		static async System.Threading.Tasks.Task ReplaceResourceImageAsync(object component, PropertyDescriptor property)
 		{
-			var grid = FindAncestor<PropertyGrid>(source);
-			if (grid?.SelectedObject is not IAsyncResourceImageEditorHost host) {
+			if (component is not IAsyncResourceImageEditorHost host) {
 				ReportFailure(new InvalidOperationException("The resource-image editor is not hosted by a WinForms Properties pad."));
 				return;
 			}
@@ -166,8 +167,8 @@ namespace ICSharpCode.FormsDesigner.Services
 				var fileName = TestFileNameSelector?.Invoke();
 				if (String.IsNullOrEmpty(fileName)) {
 					var dialog = new OpenFileDialog {
-						Title = propertyItem.PropertyDescriptor is IResourceImageProperty { ResourceFileName: { Length: > 0 } } ? "Replace resource image" : "",
-						Filter = FileFilterFor(propertyItem),
+						Title = property is IResourceImageProperty { ResourceFileName: { Length: > 0 } } ? "Replace resource image" : "",
+						Filter = FileFilterFor(property),
 						CheckFileExists = true,
 						Multiselect = false
 					};
@@ -178,10 +179,10 @@ namespace ICSharpCode.FormsDesigner.Services
 				var file = new FileInfo(fileName);
 				if (file.Length > MaxResourceImageBytes)
 					throw new InvalidOperationException("The replacement image is larger than 20 MiB.");
-				if (propertyItem.PropertyDescriptor is IResourceImageProperty { ResourceFileName: { Length: > 0 } })
-					await host.ReplaceResourceImageAsync(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
+				if (property is IResourceImageProperty { ResourceFileName: { Length: > 0 } })
+					await host.ReplaceResourceImageAsync(property.Name, File.ReadAllBytes(fileName));
 				else
-					await host.CreateResourceImageAsync(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
+					await host.CreateResourceImageAsync(property.Name, File.ReadAllBytes(fileName));
 			} catch (OperationCanceledException exception) when (TestFileNameSelector == null) {
 				AddInLog.Log.Debug(exception.Message);
 			} catch (Exception exception) {

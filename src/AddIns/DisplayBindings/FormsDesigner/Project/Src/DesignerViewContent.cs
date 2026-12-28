@@ -1757,6 +1757,8 @@ namespace ICSharpCode.FormsDesigner
 					ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items.Where(item => item.Kind == "Property").ToList() : [], [], TableLayoutTaskEntries(e.ComponentName));
 					return;
 				}
+				var properties = remoteControl?.State?.Components?.FirstOrDefault(item => item.Name == e.ComponentName)?.Properties;
+				actions.Items.RemoveAll(item => item.Kind == "Editor" && SmartTagText.EditorOf(properties?.FirstOrDefault(property => property.Name == item.MemberName)) == "");
 				var visibleVerbs = verbs.Accepted ? SmartTagText.WithoutTasks(verbs.Items.Where(item => item.Visible), actions) : new List<DesignerVerbInfo>();
 				if ((!actions.Accepted || actions.Items.Count == 0) && visibleVerbs.Count == 0)
 					return;
@@ -1840,6 +1842,15 @@ namespace ICSharpCode.FormsDesigner
 					panel.Children.Add(button);
 					break;
 				}
+				case "Editor": {
+					var button = new System.Windows.Controls.Button { Content = new System.Windows.Controls.TextBlock { Text = SmartTagText.Shown(item.DisplayName) }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left };
+					button.Click += (_, _) => {
+						popup.IsOpen = false;
+						OpenTaskEditor(anchor, componentName, item.MemberName);
+					};
+					panel.Children.Add(button);
+					break;
+				}
 				case "Property": {
 					var row = new System.Windows.Controls.DockPanel { Margin = new Thickness(2) };
 					row.Children.Add(new System.Windows.Controls.TextBlock {
@@ -1904,6 +1915,28 @@ namespace ICSharpCode.FormsDesigner
 			popup.Closed += (popupSender, popupArgs) => { if (activeDesignerPopup == popup) activeDesignerPopup = null; };
 			activeDesignerPopup = popup;
 			popup.IsOpen = true;
+		}
+
+		/// <summary>Opens the editor that the Properties pad has for the property.</summary>
+		void OpenTaskEditor(System.Windows.FrameworkElement anchor, string componentName, string propertyName)
+		{
+			var component = RemoteDesignerState?.Components?.FirstOrDefault(item => item.Name == componentName);
+			if (component == null) return;
+			var instance = new RemoteComponentPropertyProxy(this, component);
+			var property = TypeDescriptor.GetProperties(instance)[propertyName];
+			var owner = System.Windows.Window.GetWindow(anchor);
+			switch (SmartTagText.EditorOf(component.Properties?.FirstOrDefault(item => item.Name == propertyName))) {
+				case "Items": _ = CollectionItemsEditing.Edit(instance, property, owner, Report); break;
+				case "Images": _ = ImageListEditing.EditAsync(instance, property, owner, Report); break;
+				case "Image": ResourceImagePropertyEditor.Choose(anchor, instance, property); break;
+				case "Mask": FormsRowEditor.Run(window => MaskEditor.EditAsync(instance, property.GetValue(instance) as string ?? "", window), owner); break;
+			}
+
+			static void Report(Exception exception)
+			{
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
 		}
 
 		async System.Threading.Tasks.Task InvokeSmartTagMethodAsync(string componentName, DesignerSmartTagActionInfo item)

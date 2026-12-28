@@ -22,12 +22,15 @@ namespace ICSharpCode.FormsDesigner.Services
 		{
 			var panel = new DockPanel { LastChildFill = true };
 			var button = new Button { Name = ButtonName, Content = "\u2026", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
-			button.Click += (_, _) => LastEdit = EditAsync(edit, Window.GetWindow(button));
+			button.Click += (_, _) => Run(edit, Window.GetWindow(button));
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);
 			panel.Children.Add(value);
 			return panel;
 		}
+
+		/// <summary>Starts an edit, and shows the message of one that fails.</summary>
+		public static void Run(Func<Window, Task> edit, Window owner) => LastEdit = EditAsync(edit, owner);
 
 		static async Task EditAsync(Func<Window, Task> edit, Window owner)
 		{

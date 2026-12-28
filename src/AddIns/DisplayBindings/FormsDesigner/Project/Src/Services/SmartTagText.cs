@@ -13,6 +13,16 @@ namespace ICSharpCode.FormsDesigner.Services
 		/// <summary>Without the "&amp;" of an access key; two of them are one that is meant.</summary>
 		internal static string Shown(string? text) => String.Join("&", (text ?? "").Split("&&").Select(part => part.Replace("&", "")));
 
+		/// <summary>Which editor of the Properties pad a task of the kind "Editor" opens: "Items", "Images", "Image" or "Mask", or "" for none.
+		/// The host gives a list that it cannot write no editor.</summary>
+		internal static string EditorOf(DesignerPropertyInfo? property) => property switch {
+			{ EditorKind: "ItemsCollection" } => "Items",
+			{ EditorKind: "ImageListImages" } => "Images",
+			{ TypeName: "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" } => "Image",
+			{ Name: "Mask", IsReadOnly: false } => "Mask",
+			_ => ""
+		};
+
 		/// <summary>The verbs that are not among the tasks: some designers, such as that of a TableLayoutPanel, give both lists the same entries.</summary>
 		internal static List<DesignerVerbInfo> WithoutTasks(IEnumerable<DesignerVerbInfo> verbs, DesignerSmartTagActions actions)
 		{

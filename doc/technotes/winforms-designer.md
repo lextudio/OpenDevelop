@@ -548,9 +548,11 @@ carries a `-windows` platform suffix; an explicit `UseMicrosoftDesktopRuntime` p
   `PropertyOwnerElementId`/`MemberName` pair on `DesignerSmartTagActionInfo` — no new commit RPC.
   Those with `IsSetByList` (another name or the opposite value, such as "Enable Editing" of a grid) are set by
   the list itself, through `design/invoke-smart-tag-method` with a `value`.
-- Tasks and verbs of Microsoft's designers that open a dialog are left out (`OpensDialog`, by the names in
-  their code): the dialog opens in the host process behind the IDE, and the call times out after 30 s and
-  ends the host. The Properties pad has editors for most of these properties.
+- Tasks of Microsoft's designers that open a dialog (`dialogTasks`, by the names in their code) are not run: the
+  dialog opens in the host process behind the IDE, and the call times out after 30 s and ends the host. They
+  come with the kind `Editor` and the name of the property, and the IDE opens the editor that its Properties
+  pad has for it (`OpenTaskEditor`). Those without one (groups of a `ListView`, items of a tool strip) and the
+  verbs that open a dialog are left out.
 - Microsoft backend only; LibreWinForms has no action-list support and returns `Accepted=false`
   rather than silently no-op'ing.
 

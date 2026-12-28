@@ -19,4 +19,14 @@ public sealed class SmartTagTextTests
 		DesignerVerbInfo[] verbs = [new() { Text = "&Add Column" }, new() { Text = "Dock" }, new() { Text = "Edit" }];
 		Assert.Equal(["Dock", "Edit"], SmartTagText.WithoutTasks(verbs, actions).Select(verb => verb.Text));
 	}
+
+	[Theory]
+	[InlineData("Nodes", "", "ItemsCollection", true, "Items"), InlineData("Images", "", "ImageListImages", true, "Images"), InlineData("Icon", "System.Drawing.Icon", "", true, "Image")]
+	[InlineData("Image", "System.Drawing.Image", "ResourceImage", true, "Image"), InlineData("Mask", "System.String", "", false, "Mask"), InlineData("Mask", "System.String", "", true, "")]
+	[InlineData("Columns", "", "", true, "")]
+	public void EditorOf(string name, string type, string kind, bool isReadOnly, string expected)
+	{
+		Assert.Equal(expected, SmartTagText.EditorOf(new DesignerPropertyInfo { Name = name, TypeName = type, EditorKind = kind, IsReadOnly = isReadOnly }));
+		Assert.Equal("", SmartTagText.EditorOf(null));
+	}
 }

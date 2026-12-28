@@ -2622,7 +2622,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				var list = lists[listIndex];
 				var sorted = list.GetSortedActionItems();
 				for (var itemIndex = 0; itemIndex < sorted.Count; itemIndex++)
-					if (!OpensDialog(list, sorted[itemIndex]))
+					if (DialogProperty(list, sorted[itemIndex]) != "")
 						items.Add(DescribeSmartTagItem(list, sorted[itemIndex], listIndex, itemIndex, elementId, component));
 			}
 		}
@@ -2640,10 +2640,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static DesignerActionListCollection? GetActionLists(IDesignerHost host, IComponent component)
 		=> (host.GetDesigner(component) as ComponentDesigner)?.ActionLists;
 
-	/// <summary>The tasks of the designers of Windows Forms that open a dialog, by the names in their code: nothing else tells them apart.</summary>
-	static readonly HashSet<string> dialogTasks = new(StringComparer.Ordinal) {
-		"InvokeItemsDialog", "InvokeColumnsDialog", "InvokeGroupsDialog", "InvokeNodesDialog", "EditColumns", "AddColumn", "EditRowAndCol",
-		"ChooseImage", "ChooseImages", "ChooseIcon", "SetMask", "EditLines"
+	/// <summary>The tasks of the designers of Windows Forms that open a dialog, by the names in their code: nothing else tells them apart. With
+	/// the property that they edit, when the IDE has an editor for it.</summary>
+	static readonly Dictionary<string, string> dialogTasks = new(StringComparer.Ordinal) {
+		["InvokeItemsDialog"] = "Items", ["InvokeColumnsDialog"] = "Columns", ["InvokeNodesDialog"] = "Nodes", ["EditColumns"] = "Columns", ["EditLines"] = "Lines",
+		["ChooseImage"] = "Image", ["ChooseImages"] = "Images", ["ChooseIcon"] = "Icon", ["SetMask"] = "Mask",
+		["InvokeGroupsDialog"] = "", ["AddColumn"] = "", ["EditRowAndCol"] = ""
 	};
 
 	/// <summary>The handlers of their verbs that do.</summary>
@@ -2651,15 +2653,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	static bool IsOfWindowsForms(Type? type) => type?.Assembly == typeof(ComponentDesigner).Assembly;
 
-	/// <summary>Whether the task opens a dialog in this process. It would be behind the IDE, the call would time out, and what it changes in a
-	/// collection is not written. The Properties pad has editors for most of them. A control of somebody else keeps all its tasks.</summary>
-	static bool OpensDialog(DesignerActionList list, DesignerActionItem item)
+	/// <summary>The property that a task edits in a dialog in this process, "" when the IDE has no editor for it, null for any other task. The
+	/// dialog would be behind the IDE, the call would time out, and what it changes in a collection is not written. A control of somebody else
+	/// keeps all its tasks.</summary>
+	static string? DialogProperty(DesignerActionList list, DesignerActionItem item)
 	{
-		if (item is not DesignerActionMethodItem method || !IsOfWindowsForms(list.GetType())) return false;
+		if (item is not DesignerActionMethodItem method || !IsOfWindowsForms(list.GetType())) return null;
 		// A task that is made from a verb has no name.
 		if (String.IsNullOrEmpty(method.MemberName))
-			return item.GetType().GetField("_targetVerb", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(item) is DesignerVerb verb && OpensDialog(verb);
-		return dialogTasks.Contains(method.MemberName) && !(method.MemberName == "AddColumn" && list.Component is TableLayoutPanel);
+			return item.GetType().GetField("_targetVerb", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(item) is DesignerVerb verb && OpensDialog(verb) ? "" : null;
+		return method.MemberName == "AddColumn" && list.Component is TableLayoutPanel ? null : dialogTasks.GetValueOrDefault(method.MemberName);
 	}
 
 	static bool OpensDialog(DesignerVerb verb)
@@ -2674,7 +2677,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (hasTasks.TryGetValue(component, out var known)) return (bool)known;
 		try {
 			var result = GetActionLists(host, component)?.Cast<DesignerActionList>()
-					.Any(list => list.GetSortedActionItems().Cast<DesignerActionItem>().Any(item => item is DesignerActionMethodItem or DesignerActionPropertyItem && !OpensDialog(list, item))) == true
+					.Any(list => list.GetSortedActionItems().Cast<DesignerActionItem>().Any(item => item is DesignerActionMethodItem or DesignerActionPropertyItem && DialogProperty(list, item) != "")) == true
 				|| (host.GetDesigner(component) as ComponentDesigner)?.Verbs?.Cast<DesignerVerb>().Any(verb => verb.Visible && !OpensDialog(verb)) == true;
 			hasTasks.Add(component, result);
 			return result;
@@ -2697,6 +2700,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		case DesignerActionMethodItem methodItem:
 			info.Kind = "Method";
 			info.MemberName = methodItem.MemberName ?? "";
+			if (DialogProperty(list, item) is { } edited) (info.Kind, info.MemberName) = ("Editor", edited);
 			break;
 		case DesignerActionPropertyItem propertyItem: {
 			info.Kind = "Property";
@@ -2759,6 +2763,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 		if (itemIndex < 0 || itemIndex >= sorted.Count || sorted[itemIndex] is not DesignerActionMethodItem methodItem)
 			throw new ArgumentException("Smart tag method item not found.", nameof(itemIndex));
+		if (DialogProperty(lists[listIndex], methodItem) != null)
+			throw new NotSupportedException(methodItem.DisplayName + " opens a dialog, which the design host cannot show.");
 		InvokeAndSyncComponentChanges(host, "Invoke " + methodItem.DisplayName, methodItem.Invoke, component);
 		return CurrentState(baseVersion);
 	}

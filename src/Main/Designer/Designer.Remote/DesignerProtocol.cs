@@ -1340,7 +1340,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public int ListIndex { get; set; }
 		/// <summary>Index of the item within <c>DesignerActionList.GetSortedActionItems()</c>.</summary>
 		public int ItemIndex { get; set; }
-		/// <summary>"Method" | "Property" | "Text" | "Header".</summary>
+		/// <summary>"Method" | "Property" | "Editor" | "Text" | "Header". For "Editor" the IDE opens its own editor of the property
+		/// <see cref="MemberName"/>: the method would open a dialog in the host process.</summary>
 		public string Kind { get; set; } = "Text";
 		public string DisplayName { get; set; } = "";
 		public string Description { get; set; } = "";
