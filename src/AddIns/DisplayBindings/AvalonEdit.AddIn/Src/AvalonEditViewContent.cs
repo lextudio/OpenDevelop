@@ -164,7 +164,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					codeEditor.PrimaryTextEditor.IsReadOnly = (File.GetAttributes(file.FileName) & FileAttributes.ReadOnly) == FileAttributes.ReadOnly;
 				}
 				
-				codeEditor.Load(stream);
+				// OpenedFile hands over the text of another view, like a designer, from memory. Showing the code again must not take away
+				// the way back to what was typed before. Only a file that is read from disk starts a new history.
+				codeEditor.Load(stream, keepUndoHistory: stream is MemoryStream);
 				// Load() causes the undo stack to think stuff changed, so re-mark the file as original if necessary
 				if (!this.PrimaryFile.IsDirty) {
 					codeEditor.Document.UndoStack.MarkAsOriginalFile();

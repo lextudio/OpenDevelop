@@ -550,16 +550,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		// always use primary text editor for loading/saving
 		// (the file encoding is stored only there)
-		public void Load(Stream stream)
+		/// <param name="keepUndoHistory">Whether the new text is one more step for Undo; otherwise nothing before it can be undone.</param>
+		public void Load(Stream stream, bool keepUndoHistory = false)
 		{
 			if (UseFixedEncoding) {
 				using (StreamReader reader = new StreamReader(stream, primaryTextEditor.Encoding, detectEncodingFromByteOrderMarks: false)) {
-					ReloadDocument(primaryTextEditor.Document, reader.ReadToEnd());
+					ReloadDocument(primaryTextEditor.Document, reader.ReadToEnd(), keepUndoHistory);
 				}
 			} else {
 				// do encoding auto-detection
 				using (StreamReader reader = FileReader.OpenStream(stream, this.Encoding ?? SD.FileService.DefaultFileEncoding)) {
-					ReloadDocument(primaryTextEditor.Document, reader.ReadToEnd());
+					ReloadDocument(primaryTextEditor.Document, reader.ReadToEnd(), keepUndoHistory);
 					this.Encoding = reader.CurrentEncoding;
 				}
 			}
@@ -619,19 +620,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		bool documentFirstLoad = true;
-		bool clearUndoStackOnSwitch = true;
 		
-		/// <summary>
-		/// Gets/Sets whether to clear the undo stack when reloading the document.
-		/// The default is true.
-		/// http://community.sharpdevelop.net/forums/t/15816.aspx
-		/// </summary>
-		public bool ClearUndoStackOnSwitch {
-			get { return clearUndoStackOnSwitch; }
-			set { clearUndoStackOnSwitch = value; }
-		}
-		
-		void ReloadDocument(TextDocument document, string newContent)
+		void ReloadDocument(TextDocument document, string newContent, bool keepUndoHistory)
 		{
 			// Before the text changes: what the features see in the change events is the new mode.
 			bool modeChanged = LargeFileMode.Decide(document, newContent.Length);
@@ -640,7 +630,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (modeChanged)
 				OnLargeFileModeChanged();
 			
-			if (this.ClearUndoStackOnSwitch || documentFirstLoad)
+			if (!keepUndoHistory || documentFirstLoad)
 				document.UndoStack.ClearAll();
 			
 			if (documentFirstLoad)
