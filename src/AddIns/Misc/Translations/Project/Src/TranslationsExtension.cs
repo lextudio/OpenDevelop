@@ -142,7 +142,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
 		            </Border>
 		            <ControlTemplate.Triggers>
-		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#30808080" /></Trigger>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" /></Trigger>
 		              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="#60808080" /></Trigger>
 		            </ControlTemplate.Triggers>
 		          </ControlTemplate>

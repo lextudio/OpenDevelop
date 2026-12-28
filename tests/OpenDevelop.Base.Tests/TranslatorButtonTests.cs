@@ -36,7 +36,9 @@ public sealed class TranslatorButtonChildTests
 			Assert.Equal((1.0, Brushes.Transparent.ToString()), (button.Opacity, frame.Background.ToString()));
 			button.IsEnabled = false;
 			Assert.Equal((0.4, Brushes.Transparent.ToString()), (button.Opacity, frame.Background.ToString()));
-			Assert.Contains(button.Template.Triggers.OfType<Trigger>(), t => t.Property == UIElement.IsMouseOverProperty);
+			Trigger hover = Assert.Single(button.Template.Triggers.OfType<Trigger>(), t => t.Property == UIElement.IsMouseOverProperty);
+			var brush = Assert.IsType<DynamicResourceExtension>(Assert.IsType<Setter>(Assert.Single(hover.Setters)).Value);
+			Assert.Equal("ToolBarHoverBackground", brush.ResourceKey); // as the toggles beside them and the main toolbar
 		}
 	}
 }
