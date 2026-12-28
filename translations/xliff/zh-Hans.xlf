@@ -16595,6 +16595,12 @@ while (true)
         <target>输入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk>的新名称：</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="ba4c4792177e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>使用 OpenAvalon <mrk id="m2" translate="no">{0}</mrk>。此<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>的 OpenDevelop 最高只能显示 OpenAvalon <mrk id="m4" translate="no">{1}</mrk> 的设计。请更新 OpenDevelop 以使用设计视图。</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="65df26459bc9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

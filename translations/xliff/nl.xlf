@@ -16072,6 +16072,12 @@ Wilt u doorgaan?</target>
         <target>Voer een nieuwe naam voor het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> in:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="8c287a028c73" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> gebruikt OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. Deze <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">versie</mrk> van OpenDevelop kan ontwerpen alleen tot en met OpenAvalon <mrk id="m4" translate="no">{1}</mrk> weergeven. Werk OpenDevelop bij om de ontwerpweergave te gebruiken.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="1443623f5787" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

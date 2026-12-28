@@ -1,5 +1,6 @@
 {
   "Designer.Rename.NewName": "Enter a new element name:",
+  "Designer.OpenAvalonIsNewer": "This project uses OpenAvalon {0}. This version of OpenDevelop can show designs only up to OpenAvalon {1}. Update OpenDevelop to use the design view.",
   "ICSharpCode.DesignerCanvas.Settings": "Designer Canvas",
   "Designer.Options.WindowChrome": "Draw a title bar and frame around designed windows",
   "Designer.Options.WindowChromeFollowsSystem": "Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)"

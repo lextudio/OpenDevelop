@@ -16569,6 +16569,12 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">要素</mrk>の新しい名前を入力してください:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="67ac0a405fda" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は OpenAvalon <mrk id="m2" translate="no">{0}</mrk> を使用しています。この<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>の OpenDevelop がデザインを表示できるのは OpenAvalon <mrk id="m4" translate="no">{1}</mrk> までです。デザイン ビューを使用するには、OpenDevelop を更新してください。</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="492f4fd5eed0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

@@ -16078,6 +16078,12 @@ Apăsați F5. Apoi schimbați n * n în n + n și alegeți Depanare &gt; Aplică
         <target>Introduceți un nume nou pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="a1dabc7afa36" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Acest <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> folosește OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. Această <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">versiune</mrk> de OpenDevelop poate afișa designuri numai până la OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Actualizați OpenDevelop pentru a folosi vizualizarea de design.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="0777db2873d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

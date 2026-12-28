@@ -16456,6 +16456,12 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
         <target>Wprowadź nową nazwę <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>u:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="8107fc291f53" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Ten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> używa OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. Ta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">wersja</mrk> OpenDevelop może wyświetlać projekty graficzne tylko do wersji OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Zaktualizuj OpenDevelop, aby korzystać z widoku projektowego.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="2ed2df07bc55" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

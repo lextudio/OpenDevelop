@@ -16396,6 +16396,12 @@ F5 tuşuna basın. Sonra n * n ifadesini n + n yapın ve "Hata Ayıkla &gt; Hot 
         <target>Öğe için yeni bir ad girin:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="92efb10d33ff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk> OpenAvalon <mrk id="m2" translate="no">{0}</mrk> kullanıyor. OpenDevelop'un bu <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ü tasarımları yalnızca OpenAvalon <mrk id="m4" translate="no">{1}</mrk> sürümüne kadar gösterebilir. Tasarım görünümünü kullanmak için OpenDevelop'u güncelleştirin.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="93c7559ec297" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

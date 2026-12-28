@@ -16076,6 +16076,12 @@ Paina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi &gt; Ota Hot Rel
         <target>Anna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemen</mrk>tille uusi nimi:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="2487850900a2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Tämä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> käyttää OpenAvalonin <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">versio</mrk>ta <mrk id="m2" translate="no">{0}</mrk>. Tämä OpenDevelopin versio voi näyttää suunnitelmia vain OpenAvalonin versioon <mrk id="m4" translate="no">{1}</mrk> asti. Päivitä OpenDevelop, jotta voit käyttää suunnittelunäkymää.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="360869b3ffd5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>

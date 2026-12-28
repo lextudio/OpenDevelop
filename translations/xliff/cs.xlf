@@ -16487,6 +16487,12 @@ Stiskněte F5. Potom změňte n * n na n + n a vyberte Ladění &gt; Použít zm
         <target>Zadejte nový název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">prvk</mrk>u:</target>
       </segment>
     </unit>
+    <unit id="u-5568b139a30b" name="Designer.OpenAvalonIsNewer" lx:written="1de6000f0c9c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> uses OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop can show designs only up to OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Update OpenDevelop to use the design view.</source>
+        <target>Tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> používá OpenAvalon <mrk id="m2" translate="no">{0}</mrk>. Tato <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">verze</mrk> OpenDevelop umí zobrazit návrhy jen do verze OpenAvalon <mrk id="m4" translate="no">{1}</mrk>. Chcete-li používat zobrazení návrhu, aktualizujte OpenDevelop.</target>
+      </segment>
+    </unit>
     <unit id="u-110650d421a2" name="ICSharpCode.DesignerCanvas.Settings" lx:written="2019746cd751" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> Canvas</source>
