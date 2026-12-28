@@ -92,13 +92,30 @@ public class IosSigningTests
 	[Fact]
 	public void TheTeamsOfXcodeAreRead()
 	{
-		var teams = IosSigningSettings.ParseXcodeTeams("""
+		const string empty = "<plist version=\"1.0\"><dict/></plist>";
+		string tool = """
 			<plist version="1.0"><dict><key>IDEProvisioningTeamByIdentifier</key><dict><key>account</key><array>
 			<dict><key>isFreeProvisioningTeam</key><true/><key>teamID</key><string>TEAM000001</string><key>teamName</key><string>A Person</string></dict>
 			<dict><key>isFreeProvisioningTeam</key><false/><key>teamID</key><string>TEAM000002</string><key>teamName</key><string>Example</string></dict>
 			</array></dict></dict></plist>
-			""");
-		Assert.Equal(new[] { new IosSigningTeam("TEAM000001", "A Person", true), new IosSigningTeam("TEAM000002", "Example", false) }, teams);
+			""";
+		var expected = new[] { new IosSigningTeam("TEAM000001", "A Person", true), new IosSigningTeam("TEAM000002", "Example", false) };
+		// An older Xcode without the list of accounts
+		Assert.Equal(expected, IosSigningSettings.ParseXcodeTeams(tool, empty).Teams);
+		Assert.Empty(IosSigningSettings.ParseXcodeTeams(empty, empty).Teams);
+
+		// A new account: Xcode has it, its teams come with the command line tool
+		var before = IosSigningSettings.ParseXcodeTeams(Accounts("account"), empty);
+		Assert.Empty(before.Teams);
+		Assert.Equal(new[] { "account" }, before.AccountsWithoutTeams);
+		var after = IosSigningSettings.ParseXcodeTeams(Accounts("account"), tool);
+		Assert.Equal(expected, after.Teams);
+		Assert.Empty(after.AccountsWithoutTeams);
+		// Signed out: the tool still has them
+		Assert.Empty(IosSigningSettings.ParseXcodeTeams(Accounts("other"), tool).Teams);
+
+		static string Accounts(string identifier) => "<plist version=\"1.0\"><dict><key>DVTDeveloperAccountManagerAppleIDLists</key><dict><key>IDE.Identifiers.Prod</key><array><dict><key>identifier</key><string>"
+			+ identifier + "</string></dict></array></dict></dict></plist>";
 	}
 
 	[Fact]

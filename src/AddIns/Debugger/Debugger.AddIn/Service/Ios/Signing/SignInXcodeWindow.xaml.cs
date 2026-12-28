@@ -22,7 +22,7 @@ namespace Debugger.AddIn.Ios.Signing
 			purpose.Text = string.Format(Text("Xcode.Open.Purpose"), team.Name);
 			accountStep.Text = string.Format(Text("Xcode.SignIn.Step2"), team.Name, team.Id);
 			checkResult.Text = string.Format(Text("Xcode.Check.Waiting"), team.Name, team.Id);
-			SigningTeamsWatcher.Follow(this, Show);
+			SigningTeamsWatcher.Follow(this, Show, team.Id);
 		}
 
 		/// <returns>True when Xcode is signed in to the team.</returns>

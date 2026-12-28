@@ -232,6 +232,8 @@ namespace Debugger.AddIn.Ios.Signing
 	/// <summary>A team as a list shows it.</summary>
 	sealed record TeamChoice(IosSigningTeam Team)
 	{
-		public override string ToString() => string.Format(StringParser.Parse(Team.IsFree ? "${res:Debugger.IosSigning.TeamFree}" : "${res:Debugger.IosSigning.TeamPaid}"), Team.Name);
+		public override string ToString() => string.Format(StringParser.Parse(Team.IsFree ? "${res:Debugger.IosSigning.TeamFree}" : "${res:Debugger.IosSigning.TeamPaid}"), Team.Name)
+			// Each Apple Account has a free team, and those of two accounts of one person have the same name
+			+ (Team.IsFree ? " · " + Team.Id : string.Empty);
 	}
 }

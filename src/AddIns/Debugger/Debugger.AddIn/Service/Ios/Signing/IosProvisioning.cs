@@ -87,6 +87,29 @@ namespace Debugger.AddIn.Ios.Signing
 			}
 		}
 
+		/// <summary>
+		/// Lets Xcode's command line tool read the teams of all accounts again: it does so when it looks for a team, and stores them. The
+		/// team here does not exist, so nothing can be created or registered for it; the tool always fails with "No Account for Team".
+		/// </summary>
+		public static async Task RefreshTeamsAsync(CancellationToken cancellationToken)
+		{
+			var work = Directory.CreateTempSubdirectory("opendevelop-ios-signing-");
+			using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			limit.CancelAfter(TimeSpan.FromMinutes(1));
+			try {
+				string project = Path.Combine(work.FullName, "sign.xcodeproj");
+				Directory.CreateDirectory(project);
+				await File.WriteAllTextAsync(Path.Combine(project, "project.pbxproj"), CreateProject("ZZZZZZZZZ9", "com.example.teams"), limit.Token).ConfigureAwait(false);
+				await File.WriteAllTextAsync(Path.Combine(work.FullName, "main.c"), "int main(void) { return 0; }\n", limit.Token).ConfigureAwait(false);
+				await RunToolAsync("/usr/bin/xcodebuild", new[] { "-project", project, "-scheme", "sign", "-configuration", "Debug", "-destination", "generic/platform=iOS",
+					"-derivedDataPath", Path.Combine(work.FullName, "out"), "-allowProvisioningUpdates", "build" }, limit.Token).ConfigureAwait(false);
+			} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
+				ICSharpCode.Core.LoggingService.Info("Xcode did not read the teams of its accounts in time.");
+			} finally {
+				try { work.Delete(true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+			}
+		}
+
 		public static async Task<(int ExitCode, string Output)> RunToolAsync(string program, IEnumerable<string> arguments, CancellationToken cancellationToken)
 		{
 			using var process = Process.Start(new ProcessStartInfo(program, arguments) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })

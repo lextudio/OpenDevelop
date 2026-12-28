@@ -106,27 +106,55 @@ namespace Debugger.AddIn.Ios.Signing
 			added.Select(team => team with { IsInXcode = xcodeTeams.Any(other => other.Id == team.Id) })
 				.Concat(xcodeTeams.Where(team => added.All(known => known.Id != team.Id)).Select(team => team with { IsInXcode = true })).ToList();
 
+		// The accounts that Xcode was asked about already, so that one that belongs to no team is not asked for each time.
+		static string askedAccounts = string.Empty;
+
 		/// <returns>Null when they could not be read.</returns>
 		static async Task<IReadOnlyList<IosSigningTeam>?> ReadXcodeTeamsAsync(CancellationToken cancellationToken)
 		{
 			try {
-				return ParseXcodeTeams(await IosSimulatorDebugSupport.RunAsync("/usr/bin/defaults", new[] { "export", "com.apple.dt.Xcode", "-" }, cancellationToken).ConfigureAwait(false));
+				var (teams, accountsWithoutTeams) = await ReadAsync().ConfigureAwait(false);
+				string accounts = string.Join(" ", accountsWithoutTeams);
+				if (accounts.Length == 0 || accounts == askedAccounts)
+					return teams;
+				askedAccounts = accounts;
+				await IosProvisioning.RefreshTeamsAsync(cancellationToken).ConfigureAwait(false);
+				return (await ReadAsync().ConfigureAwait(false)).Teams;
 			} catch (Exception ex) when (ex is InvalidOperationException or System.Xml.XmlException or FormatException or System.ComponentModel.Win32Exception) {
 				ICSharpCode.Core.LoggingService.Info("The teams of Xcode cannot be read: " + ex.GetType().Name);
 				return null;
 			}
+
+			async Task<(IReadOnlyList<IosSigningTeam> Teams, IReadOnlyList<string> AccountsWithoutTeams)> ReadAsync() =>
+				ParseXcodeTeams(await ExportAsync("com.apple.dt.Xcode").ConfigureAwait(false), await ExportAsync("com.apple.dt.xcodebuild").ConfigureAwait(false));
+
+			Task<string> ExportAsync(string domain) => IosSimulatorDebugSupport.RunAsync("/usr/bin/defaults", new[] { "export", domain, "-" }, cancellationToken);
 		}
 
-		public static IReadOnlyList<IosSigningTeam> ParseXcodeTeams(string preferences)
+		/// <summary>
+		/// Reads the teams of the accounts that Xcode is signed in to. Xcode itself does not store those of a new account, not even when it
+		/// is closed; its command line tool stores them each time it looks for a team.
+		/// </summary>
+		public static (IReadOnlyList<IosSigningTeam> Teams, IReadOnlyList<string> AccountsWithoutTeams) ParseXcodeTeams(string xcodePreferences, string toolPreferences)
 		{
-			var root = PropertyList.Parse(preferences);
-			return new[] { "IDEProvisioningTeamByIdentifier", "IDEProvisioningTeams" }
-				.SelectMany(name => PropertyList.Get<Dictionary<string, object?>>(root, name)?.Values.OfType<List<object?>>() ?? Enumerable.Empty<List<object?>>())
-				.SelectMany(list => list)
+			var xcode = PropertyList.Parse(xcodePreferences);
+			var stored = new[] { xcode, PropertyList.Parse(toolPreferences) }
+				.SelectMany(root => PropertyList.Get<Dictionary<string, object?>>(root, "IDEProvisioningTeamByIdentifier") ?? new Dictionary<string, object?>())
+				.Select(pair => (Account: pair.Key, Teams: pair.Value as List<object?> ?? new List<object?>())).ToList();
+			var accounts = PropertyList.Get<List<object?>>(PropertyList.Get<Dictionary<string, object?>>(xcode, "DVTDeveloperAccountManagerAppleIDLists"), "IDE.Identifiers.Prod")
+				?.Select(account => PropertyList.Get<string>(account, "identifier")).OfType<string>().ToList();
+			if (accounts != null)
+				// The teams of an account stay stored after the user signed out
+				stored.RemoveAll(entry => !accounts.Contains(entry.Account));
+			else
+				// An older Xcode stores them by the name of the account
+				stored.AddRange((PropertyList.Get<Dictionary<string, object?>>(xcode, "IDEProvisioningTeams") ?? new Dictionary<string, object?>()).Select(pair => (pair.Key, pair.Value as List<object?> ?? new List<object?>())));
+			var teams = stored.SelectMany(entry => entry.Teams)
 				.Where(team => !string.IsNullOrEmpty(PropertyList.Get<string>(team, "teamID")))
 				.Select(team => new IosSigningTeam(PropertyList.Get<string>(team, "teamID")!, PropertyList.Get<string>(team, "teamName") ?? string.Empty,
 					PropertyList.Get(team, "isFreeProvisioningTeam", false)))
 				.GroupBy(team => team.Id).Select(group => group.First()).ToList();
+			return (teams, (accounts ?? new List<string>()).Where(account => !stored.Any(entry => entry.Account == account && entry.Teams.Count > 0)).ToList());
 		}
 	}
 
@@ -136,13 +164,17 @@ namespace Debugger.AddIn.Ios.Signing
 		readonly DispatcherTimer timer;
 		readonly Action<IReadOnlyList<IosSigningTeam>> changed;
 		readonly CancellationTokenSource disposing = new();
+		readonly string? wantedTeamId;
 		IReadOnlyList<IosSigningTeam>? last;
+		long lastRefresh = Environment.TickCount64;
 		bool isReading;
 
 		/// <summary>To be created on the main thread.</summary>
 		/// <param name="changed">Called on the main thread with the first list and with every other one after it.</param>
-		public SigningTeamsWatcher(Action<IReadOnlyList<IosSigningTeam>> changed)
+		/// <param name="wantedTeamId">Xcode is asked again and again until it knows this team.</param>
+		public SigningTeamsWatcher(Action<IReadOnlyList<IosSigningTeam>> changed, string? wantedTeamId = null)
 		{
+			this.wantedTeamId = wantedTeamId;
 			this.changed = changed;
 			timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
 			timer.Tick += (_, _) => ReadAsync().FireAndForget();
@@ -151,10 +183,10 @@ namespace Debugger.AddIn.Ios.Signing
 		}
 
 		/// <summary>Follows them from when the window is shown until it is closed.</summary>
-		public static void Follow(Window window, Action<IReadOnlyList<IosSigningTeam>> changed)
+		public static void Follow(Window window, Action<IReadOnlyList<IosSigningTeam>> changed, string? wantedTeamId = null)
 		{
 			SigningTeamsWatcher? watcher = null;
-			window.Loaded += (_, _) => watcher ??= new SigningTeamsWatcher(changed);
+			window.Loaded += (_, _) => watcher ??= new SigningTeamsWatcher(changed, wantedTeamId);
 			window.Closed += (_, _) => watcher?.Dispose();
 		}
 
@@ -165,6 +197,11 @@ namespace Debugger.AddIn.Ios.Signing
 			isReading = true;
 			try {
 				var teams = await IosSigningSettings.TryReadTeamsAsync(disposing.Token);
+				if (wantedTeamId != null && teams?.Any(team => team.Id == wantedTeamId && team.IsInXcode) == false && Environment.TickCount64 - lastRefresh > 15000) {
+					await IosProvisioning.RefreshTeamsAsync(disposing.Token);
+					lastRefresh = Environment.TickCount64;
+					teams = await IosSigningSettings.TryReadTeamsAsync(disposing.Token);
+				}
 				if (teams == null || disposing.IsCancellationRequested || last != null && last.SequenceEqual(teams))
 					return;
 				last = teams;
