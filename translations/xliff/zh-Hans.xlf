@@ -885,10 +885,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>代码编写</target>
       </segment>
     </unit>
-    <unit id="u-b7715f158722" name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" lx:written="fa13669b66ba" its:person="SharpDevelop translators">
+    <unit id="u-b7715f158722" name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" lx:written="2fb12a66d694" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Header</source>
-        <target>头文件(&amp;H)</target>
+        <target>标头(&amp;H)</target>
       </segment>
     </unit>
     <unit id="u-6680e124eab1" name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.LanguageLabel" lx:written="2c8e5a94f791" its:person="SharpDevelop translators">
@@ -1635,10 +1635,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>无(&amp;N)</target>
       </segment>
     </unit>
-    <unit id="u-317f2f43540c" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" lx:written="3971666db9f8" its:person="SharpDevelop translators">
+    <unit id="u-317f2f43540c" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" lx:written="a4befb265731" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sp&amp;ecific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>:</source>
-        <target>特殊<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>(&amp;E):</target>
+        <target>特定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>(&amp;E):</target>
       </segment>
     </unit>
     <unit id="u-978cec63b4ec" name="Dialog.ProjectOptions.Build.WarningLevel" lx:written="dbfdfa4ea8b0" its:person="SharpDevelop translators">
@@ -1773,10 +1773,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>检查算法上溢/下溢(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-3c42332b778e" name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" lx:written="59035aae0bc4" its:tool="AI (model unknown)">
+    <unit id="u-3c42332b778e" name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" lx:written="63f18c15ec35" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Con&amp;ditional Compilation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbols</mrk>:</source>
-        <target>附加生成<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>(&amp;D):</target>
+        <target>条件编译<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>(&amp;D):</target>
       </segment>
     </unit>
     <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="40fae00b7c6d" its:person="SharpDevelop translators">
@@ -1857,10 +1857,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>、调用<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-stack">堆栈</mrk>和<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>在程序的 C++ 代码中同样可用。此时不能使用热重载，停止调试时程序也会结束。</target>
       </segment>
     </unit>
-    <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="2cb34e8673a3" its:person="SharpDevelop translators">
+    <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="837c8d279823" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start Action</source>
-        <target>开始动作</target>
+        <target>启动操作</target>
       </segment>
     </unit>
     <unit id="u-cec47ffa16f7" name="Dialog.ProjectOptions.DebugOptions.StartBrowser" lx:written="2adc2f5c644f" its:person="SharpDevelop translators">
@@ -5010,10 +5010,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>创建一个简单的WPF应用程序</target>
       </segment>
     </unit>
-    <unit id="u-403953cff21f" name="Templates.Project.WinFXApplication.Name" lx:written="6aa198ecc776" its:tool="AI (model unknown)">
+    <unit id="u-403953cff21f" name="Templates.Project.WinFXApplication.Name" lx:written="bd4c7c2a4c49" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>WPF Application</source>
-        <target>WPF 资源字典</target>
+        <target>WPF 应用程序</target>
       </segment>
     </unit>
     <unit id="u-ff6ff9e31ecf" name="Templates.Project.WinFXNavigationApplication.Description" lx:written="c0eb637eb0f1" its:person="SharpDevelop translators">
@@ -16375,10 +16375,10 @@ while (true)
         <target>均匀分布(&amp;E)</target>
       </segment>
     </unit>
-    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="a8a80a71ef7a" its:person="SharpDevelop translators">
+    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="890bd9ca99ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Lock Controls</source>
-        <target>锁定控制(&amp;L)</target>
+        <target>锁定控件(&amp;L)</target>
       </segment>
     </unit>
     <unit id="u-eb69bce8cc7c" name="XML.MainMenu.FormatMenu.OrderMenu" lx:written="35efa272c698" its:person="SharpDevelop translators">
