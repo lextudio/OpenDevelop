@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
@@ -20,10 +21,11 @@ namespace ICSharpCode.SharpDevelop
 	{
 		const string HiddenKey = "OpenDevelop.Walkthroughs.HiddenOnStartPage";
 
-		// One row of cards, two in a narrow window; the add-ins bring more walkthroughs than the Start Page has room for.
-		const int MaximumCards = 3;
+		// One row of cards that fills the width, with as many as fit; under each other where not even two do.
+		const double MinimumCardWidth = 250;
+		const int CardsInOneColumn = 4;
 
-		readonly WrapPanel cards = new();
+		readonly UniformGrid cards = new() { Rows = 1 };
 
 		public WalkthroughCards()
 		{
@@ -38,6 +40,10 @@ namespace ICSharpCode.SharpDevelop
 			body.SetResourceReference(Border.BackgroundProperty, "ToolWindowBackground");
 			Children.Add(header);
 			Children.Add(body);
+			body.SizeChanged += (_, e) => {
+				if (e.WidthChanged)
+					FitCards();
+			};
 			Loaded += (_, _) => {
 				WalkthroughService.Current.Changed -= Update;
 				WalkthroughService.Current.Changed += Update;
@@ -81,14 +87,26 @@ namespace ICSharpCode.SharpDevelop
 		{
 			cards.Children.Clear();
 			if (!IsHidden) {
-				foreach (WalkthroughItem walkthrough in WalkthroughService.Current.Walkthroughs.Where(walkthrough => !walkthrough.IsDone).Take(MaximumCards)) {
+				foreach (WalkthroughItem walkthrough in WalkthroughService.Current.Walkthroughs.Where(walkthrough => !walkthrough.IsDone)) {
 					FrameworkElement card = CreateCard(walkthrough, () => WalkthroughPad.Show(walkthrough.Id));
-					card.Width = 250;
 					card.Margin = new Thickness(0, 0, 10, 10);
 					cards.Children.Add(card);
 				}
 			}
 			Visibility = cards.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+			FitCards();
+		}
+
+		/// <summary>Shows as many cards as the width has room for, so that no place stays empty beside or below them.</summary>
+		void FitCards()
+		{
+			var body = (Border)cards.Parent;
+			int inARow = Math.Clamp((int)((body.ActualWidth - body.Padding.Left - body.Padding.Right) / MinimumCardWidth), 1, Math.Max(1, cards.Children.Count));
+			cards.Rows = inARow > 1 ? 1 : 0;
+			cards.Columns = inARow;
+			int shown = inARow > 1 ? inARow : CardsInOneColumn;
+			for (int i = 0; i < cards.Children.Count; i++)
+				cards.Children[i].Visibility = i < shown ? Visibility.Visible : Visibility.Collapsed;
 		}
 
 		internal static string ProgressText(WalkthroughItem walkthrough)

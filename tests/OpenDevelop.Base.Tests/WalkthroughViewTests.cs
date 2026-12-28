@@ -174,7 +174,7 @@ public sealed class WalkthroughViewChildTests
 		return walkthrough.Steps.Select(s => s.Text).Where(visible.Contains).ToArray();
 	}
 
-	static IEnumerable<T> All<T>(DependencyObject parent) where T : DependencyObject
+	internal static IEnumerable<T> All<T>(DependencyObject parent) where T : DependencyObject
 	{
 		for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
 			DependencyObject child = VisualTreeHelper.GetChild(parent, i);
@@ -188,7 +188,7 @@ public sealed class WalkthroughViewChildTests
 	}
 
 	/// <summary>For a look at it: files in the folder named by OD_TEST_PICTURE.</summary>
-	static void Picture(FrameworkElement element, string name)
+	internal static void Picture(FrameworkElement element, string name)
 	{
 		if (Environment.GetEnvironmentVariable("OD_TEST_PICTURE") is not { Length: > 0 } folder)
 			return;
@@ -199,7 +199,7 @@ public sealed class WalkthroughViewChildTests
 		encoder.Save(stream);
 	}
 
-	sealed class NoWindow : PresentationSource
+	internal sealed class NoWindow : PresentationSource
 	{
 		Visual? root;
 
@@ -219,13 +219,13 @@ public sealed class WalkthroughViewChildTests
 		protected override CompositionTarget? GetCompositionTargetCore() => null;
 	}
 
-	sealed class Strings(Dictionary<string, string> texts) : System.Resources.ResourceManager
+	internal sealed class Strings(Dictionary<string, string> texts) : System.Resources.ResourceManager
 	{
 		public override string? GetString(string name) => texts.GetValueOrDefault(name);
 		public override string? GetString(string name, System.Globalization.CultureInfo? culture) => texts.GetValueOrDefault(name);
 	}
 
-	sealed class Facts : IConditionEvaluator
+	internal sealed class Facts : IConditionEvaluator
 	{
 		public readonly Dictionary<string, string> Values = [];
 

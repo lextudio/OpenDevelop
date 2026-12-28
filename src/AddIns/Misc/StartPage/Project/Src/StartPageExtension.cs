@@ -100,17 +100,19 @@ namespace ICSharpCode.StartPage
 			          <TextBlock FontSize="24" Foreground="White"><Run Text="Open" /><Run Text="Develop" FontWeight="Bold" Foreground="#FFB9B0FF" /></TextBlock>
 			          <TextBlock Text="The .NET Workbench" Foreground="#FFCFC9FF" />
 			        </StackPanel>
-			        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="4,4,12,8" Foreground="White" Text="{Binding Version}" />
+			        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="4,4,12,8" Foreground="White" TextTrimming="CharacterEllipsis" Text="{Binding Version}" ToolTip="{Binding Version}" />
 			      </DockPanel>
 			    </Border>
-			    <StackPanel Grid.Row="1" Orientation="Vertical">
+			    <core:SideBySidePanel Grid.Row="1">
+			      <StackPanel Orientation="Vertical">
 			      <Border Background="{DynamicResource Selection}" Margin="4,12,4,0" CornerRadius="15,15,0,0" Padding="15,0,15,0">
 			        <TextBlock Text="{core:Localize StartPage.StartMenu.BarNameName}" FontSize="11pt" FontWeight="Bold"
 			                   Foreground="{DynamicResource SelectionForeground}" Margin="0,0,0,2" />
 			      </Border>
 			      <Border Background="{DynamicResource ToolWindowBackground}" Margin="4,0,4,4" CornerRadius="0,0,15,15" Padding="15">
 			        <StackPanel Orientation="Vertical">
-			          <ListView x:Name="RecentList" ItemsSource="{Binding Recent}" SelectionMode="Single" Margin="0,0,0,20">
+			          <ListView x:Name="RecentList" ItemsSource="{Binding Recent}" SelectionMode="Single" Margin="0,0,0,12"
+			                    HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 			            <ListView.Style>
 			              <Style TargetType="ListView">
 			                <Style.Triggers>
@@ -132,46 +134,53 @@ namespace ICSharpCode.StartPage
 			                          Command="{Binding Remove}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
 			              </ContextMenu>
 			            </ListView.ContextMenu>
-			            <ListView.View>
-			              <GridView>
-			                <!-- The name is a link that opens the solution on one click, as before the port. A double-click
-			                     MouseBinding on the ListView alone never fires: the ListViewItem handles the mouse-down. -->
-			                <GridViewColumn Header="{core:Localize Global.Name}">
-			                  <GridViewColumn.CellTemplate>
-			                    <DataTemplate>
-			                      <Button x:Name="OpenRecentLink" Content="{Binding Name}" Cursor="Hand"
-			                              Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=ListView}}"
-			                              CommandParameter="{Binding}">
-			                        <Button.Template>
-			                          <ControlTemplate TargetType="Button">
-			                            <TextBlock x:Name="LinkText" Text="{TemplateBinding Content}" Foreground="{DynamicResource Selection}" />
-			                            <ControlTemplate.Triggers>
-			                              <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True">
-			                                <Setter TargetName="LinkText" Property="Foreground" Value="{DynamicResource SelectionForeground}" />
-			                              </DataTrigger>
-			                            </ControlTemplate.Triggers>
-			                          </ControlTemplate>
-			                        </Button.Template>
-			                      </Button>
-			                    </DataTemplate>
-			                  </GridViewColumn.CellTemplate>
-			                </GridViewColumn>
-			                <GridViewColumn Header="{core:Localize StartPage.StartMenu.ModifiedTable}" DisplayMemberBinding="{Binding LastModification}" />
-			                <GridViewColumn Header="{core:Localize StartPage.StartMenu.LocationTable}" DisplayMemberBinding="{Binding Path}" />
-			              </GridView>
-			            </ListView.View>
+			            <!-- Each row fills the width; a long path is cut. The name is a link that opens the solution on one click, as
+			                 before the port. A double-click MouseBinding on the ListView alone never fires: the ListViewItem handles
+			                 the mouse-down. -->
+			            <ListView.ItemTemplate>
+			              <DataTemplate>
+			                <Grid Margin="0,3">
+			                  <Grid.ColumnDefinitions>
+			                    <ColumnDefinition Width="*" />
+			                    <ColumnDefinition Width="Auto" />
+			                  </Grid.ColumnDefinitions>
+			                  <Grid.RowDefinitions>
+			                    <RowDefinition Height="Auto" />
+			                    <RowDefinition Height="Auto" />
+			                  </Grid.RowDefinitions>
+			                  <Button x:Name="OpenRecentLink" Content="{Binding Name}" Cursor="Hand" HorizontalAlignment="Left"
+			                          Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=ListView}}"
+			                          CommandParameter="{Binding}">
+			                    <Button.Template>
+			                      <ControlTemplate TargetType="Button">
+			                        <TextBlock x:Name="LinkText" Text="{TemplateBinding Content}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+			                                   Foreground="{DynamicResource Selection}" />
+			                        <ControlTemplate.Triggers>
+			                          <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True">
+			                            <Setter TargetName="LinkText" Property="Foreground" Value="{DynamicResource SelectionForeground}" />
+			                          </DataTrigger>
+			                        </ControlTemplate.Triggers>
+			                      </ControlTemplate>
+			                    </Button.Template>
+			                  </Button>
+			                  <TextBlock Grid.Column="1" Text="{Binding LastModification}" ToolTip="{core:Localize StartPage.StartMenu.ModifiedTable}" Margin="12,0,0,0" />
+			                  <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" Opacity="0.75" />
+			                </Grid>
+			              </DataTemplate>
+			            </ListView.ItemTemplate>
 			          </ListView>
-			          <StackPanel Orientation="Horizontal">
+			          <WrapPanel Margin="0,0,0,-8">
 			            <Button x:Name="OpenSolutionButton" Style="{x:Static core:GlobalStyles.ButtonStyle}"
-			                    Content="{core:Localize StartPage.StartMenu.OpenCombineButton}" Command="{Binding OpenSolution}" />
+			                    Content="{core:Localize StartPage.StartMenu.OpenCombineButton}" Command="{Binding OpenSolution}" Margin="0,0,8,8" />
 			            <Button x:Name="NewSolutionButton" Style="{x:Static core:GlobalStyles.ButtonStyle}"
-			                    Content="{core:Localize StartPage.StartMenu.NewCombineButton}" Command="{Binding NewSolution}" Margin="8,0,0,0" />
-			            <core:AddInSlot Place="StartPage" />
-			          </StackPanel>
+			                    Content="{core:Localize StartPage.StartMenu.NewCombineButton}" Command="{Binding NewSolution}" Margin="0,0,8,8" />
+			            <core:AddInSlot Place="StartPage" Margin="-8,0,0,8" />
+			          </WrapPanel>
 			        </StackPanel>
 			      </Border>
+			      </StackPanel>
 			      <core:WalkthroughCards x:Name="WalkthroughCards" />
-			    </StackPanel>
+			    </core:SideBySidePanel>
 			    <TextBlock Grid.Row="2" Background="{DynamicResource Selection}" Padding="4,0,4,0" TextWrapping="WrapWithOverflow">
 			      <Run Text="{core:Localize StartPage.CopyrightLabel}" /><Run Text=" " /><Run Text="{Binding Copyright, Mode=OneWay}" /><Run Text=" " /><Run Text="{core:Localize StartPage.License}" />
 			    </TextBlock>
