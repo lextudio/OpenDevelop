@@ -48,6 +48,9 @@
   <Folder Name="/src/AddIns/Misc/DeviceManager/">
     <Project Path="src/AddIns/Misc/DeviceManager/DeviceManager.csproj" />
   </Folder>
+  <Folder Name="/src/AddIns/Misc/Publishing/">
+    <Project Path="src/AddIns/Misc/Publishing/Publishing.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/Misc/AndroidSdkManager/">
     <Project Path="src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
   </Folder>

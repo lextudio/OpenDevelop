@@ -21,7 +21,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		public override CommandConfiguration CommandConfiguration => new("${res:AspNetCore.PublishToFolder}") {
 			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu],
 			VisibleWhen = AspNetCoreExtension.AspNetCoreProject,
-			InsertAfter = "Build",
+			InsertAfter = "Clean project", InsertBefore = "CombineBuildGroupSeparator",
 			Order = 1,
 		};
 

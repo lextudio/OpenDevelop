@@ -1,0 +1,90 @@
+<Window x:Class="ICSharpCode.Publishing.PublishWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+        xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
+        Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
+        Foreground="{DynamicResource Foreground}"
+        Width="620" Height="560" ResizeMode="CanResize" MinWidth="480" MinHeight="440" WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <Style x:Key="Step" TargetType="{x:Type TextBlock}">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="Hint" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Step}">
+      <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+    </Style>
+  </Window.Resources>
+  <xctk:Wizard x:Name="wizard" BorderThickness="0" HelpButtonVisibility="Collapsed"
+               BackButtonContent="{core:Localize Global.BackButtonText}" NextButtonContent="{core:Localize Publishing.Next}"
+               FinishButtonContent="{core:Localize Publishing.Finish}" CancelButtonContent="{core:Localize Global.CancelButtonText}"
+               PageChanged="OnPageChanged" Next="OnNext">
+
+    <xctk:WizardPage x:Name="formatPage" PageType="Interior" BackButtonVisibility="Hidden" CanSelectNextPage="False"
+                     Title="{core:Localize Publishing.Format.Title}" Description="{core:Localize Publishing.Format.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="formatPanel" />
+      </ScrollViewer>
+    </xctk:WizardPage>
+
+    <xctk:WizardPage x:Name="projectPage" PageType="Interior" CanSelectNextPage="False"
+                     Title="{core:Localize Publishing.Project.Title}" Description="{core:Localize Publishing.Project.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <StackPanel x:Name="projectPanel" />
+          <TextBlock x:Name="projectProblem" Style="{StaticResource Step}" />
+          <DockPanel x:Name="customizePanel">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" Padding="8,3" Click="Customize" Content="{core:Localize Publishing.Customize}" />
+            <TextBlock Style="{StaticResource Hint}" Text="{core:Localize Publishing.CustomizeHint}" />
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </xctk:WizardPage>
+
+    <xctk:WizardPage x:Name="optionsPage" PageType="Interior" CanSelectNextPage="False"
+                     Title="{core:Localize Publishing.Options.Title}" Description="{core:Localize Publishing.Options.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <StackPanel x:Name="optionsPanel" />
+          <Label Padding="0,0,0,3" Target="{Binding ElementName=folderBox}" Content="{core:Localize Publishing.Folder}" />
+          <DockPanel Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="3" Margin="6,0,0,0" Click="BrowseFolder"
+                    ToolTip="{core:Localize Publishing.Browse}" AutomationProperties.Name="{core:Localize Publishing.Browse}">
+              <Image Source="{core:GetBitmap Icons.16x16.OpenFolder}" Width="16" Height="16" />
+            </Button>
+            <TextBox x:Name="folderBox" MinHeight="24" VerticalContentAlignment="Center" TextChanged="FolderChanged" />
+          </DockPanel>
+          <TextBlock x:Name="optionsProblem" Style="{StaticResource Step}" />
+        </StackPanel>
+      </ScrollViewer>
+    </xctk:WizardPage>
+
+    <xctk:WizardPage x:Name="runPage" PageType="Interior" NextButtonVisibility="Hidden" FinishButtonVisibility="Visible" CanFinish="False"
+                     Title="{core:Localize Publishing.Run.Title}" Description="{core:Localize Publishing.Run.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <ProgressBar x:Name="runProgress" IsIndeterminate="True" Height="6" Margin="0,4,0,12" />
+          <ItemsControl x:Name="runSteps">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBox x:Name="runResult" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Margin="0,4,0,8" Visibility="Collapsed"
+                   AutomationProperties.Name="{core:Localize Publishing.Run.Title}" />
+          <Button x:Name="showButton" HorizontalAlignment="Left" Padding="8,3" Margin="0,0,0,12" Click="ShowResult" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+              <Image Source="{core:GetBitmap Icons.16x16.OpenFolder}" Width="16" Height="16" Margin="0,0,6,0" />
+              <TextBlock Text="{core:Localize Publishing.Run.Show}" />
+            </StackPanel>
+          </Button>
+          <StackPanel x:Name="commandPanel" Visibility="Collapsed">
+            <Label Padding="0,0,0,3" Target="{Binding ElementName=commandBox}" Content="{core:Localize Publishing.Run.Command}" />
+            <TextBox x:Name="commandBox" IsReadOnly="True" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </xctk:WizardPage>
+  </xctk:Wizard>
+</Window>
