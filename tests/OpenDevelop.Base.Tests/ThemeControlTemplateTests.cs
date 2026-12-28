@@ -339,6 +339,9 @@ public sealed class ThemeControlTemplateChildTests
 		string language = Environment.GetEnvironmentVariable("OD_TEST_LANGUAGE") is { Length: > 0 } culture ? "." + culture : "";
 		foreach (var text in XDocument.Load(Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", $"StringResources{language}.resx")).Root!.Elements("data"))
 			AddInTestSupport.KeyEchoingResourceService.Overrides[text.Attribute("name")!.Value] = text.Element("value")!.Value;
+		foreach (string addIn in new[] { "Debugger/Debugger.AddIn", "Misc/Publishing" })
+			foreach (var (key, value) in System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "AddIns", addIn, ".vsextension", language.TrimStart('.'), "string-resources.json")))!)
+				AddInTestSupport.KeyEchoingResourceService.Overrides[key] = value;
 		AddInTestSupport.InitializeServices();
 		var device = new Debugger.AddIn.Ios.IosDevice("00008132-0000000000000001", "iPad", "27.0", true);
 		var wizardWindow = Create(typeof(Debugger.AddIn.Ios.Signing.AddSigningTeamWindow));
