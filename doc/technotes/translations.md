@@ -145,10 +145,12 @@ There is one `<file>` for each neutral file (`original` is its path, relative to
 | who translated | `its:person` or `its:tool` (an AI model by its name); neither when it is not known. Never guess it |
 | a term, or code that stays as it is | `<mrk type="term" ref="...tbx#<concept>">`, `<mrk translate="no">` |
 | the text both files had when they were last the same | `od:written`, a hash. Do not edit it |
+| the text that origin and review are about, while the program file still waits to be saved | `od:current`, a hash; missing when it is the one of `od:written` |
 
 `XliffFile` reads and writes them, without WPF or files. What other tools wrote into a file stays.
 
-`Merge` compares each translation with `od:written`, so it knows which side was edited:
+`Merge` compares each translation with `od:written`, so it knows which side was edited. A text in the `.xlf` that neither hash
+knows came from another tool:
 
 - Only the `.xlf`: the program file gets the text. Its origin is then unknown and it is not reviewed, whatever the `.xlf` says:
   that was about the old text.

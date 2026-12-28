@@ -145,13 +145,14 @@ public sealed class XliffFile
 			var programChanged = Written(entry.MsgStr) != written;
 			var changedHere = Written(target) != written;
 			if (!programChanged) {
-				SetEditedElsewhere(unit);
+				if (!IsDescribed(unit, target)) SetEditedElsewhere(unit);
 				entry.MsgStr = target;
 				file.IsDirty = true;
 				changes.Taken++;
 			} else {
 				SetTarget(unit, entry.MsgStr);
 				Set(unit, Od + "written", Written(entry.MsgStr));
+				Set(unit, Od + "current", null);
 				SetOrigin(unit, origin ?? TranslationOrigin.Unknown);
 				SetReview(unit, ReviewLevel.None, "");
 				Set(unit, Od + "accepted", null);
@@ -165,7 +166,10 @@ public sealed class XliffFile
 				}
 			}
 		} else if (written != Written(target)) {
-			Set(unit, Od + "written", Written(target));
+			// Both have the same new text. It is only known here when this program saved this file before the program file.
+			if (!IsDescribed(unit, target)) SetEditedElsewhere(unit);
+			Set(unit, Od + "written", NullIfEmpty(Written(target)));
+			Set(unit, Od + "current", null);
 		}
 		var source = unit.Element(Xlf + "segment")?.Element(Xlf + "source");
 		if (source == null) throw new FormatException("The unit " + (string?)unit.Attribute("name") + " has no source.");
@@ -195,7 +199,7 @@ public sealed class XliffFile
 			var written = (string?)unit.Attribute(Od + "written") ?? "";
 			if (Same(target, entry.MsgStr) || Written(target) == written) continue;
 			if (Written(entry.MsgStr) == written) {
-				SetEditedElsewhere(unit);
+				if (!IsDescribed(unit, target)) SetEditedElsewhere(unit);
 				entry.MsgStr = target;
 				file.IsDirty = true;
 				if (target.Length > 0) file.Reviews?.Load(name, ReviewOf(unit, target));
@@ -206,6 +210,11 @@ public sealed class XliffFile
 			}
 		}
 	}
+
+	// Whether the origin and the review are of this text: the one that both files had when they were last the same, or the one that
+	// was saved here while the program file still waited to be saved.
+	static bool IsDescribed(XElement unit, string target)
+		=> Written(target) == ((string?)unit.Attribute(Od + "current") ?? (string?)unit.Attribute(Od + "written") ?? "");
 
 	// Another tool changed the text. Who made and who checked the old one says nothing about it, also when that tool left it there.
 	void SetEditedElsewhere(XElement unit)
@@ -259,6 +268,8 @@ public sealed class XliffFile
 			}
 			// Unsaved, the program file still has the old text: the next Merge finds out.
 			if (!file.IsDirty) Set(unit, Od + "written", NullIfEmpty(Written(entry.MsgStr)));
+			var isWritten = Written(entry.MsgStr) == ((string?)unit.Attribute(Od + "written") ?? "");
+			Set(unit, Od + "current", isWritten ? null : Written(entry.MsgStr));
 			if (glossary != null || !Same(TargetOf(unit), entry.MsgStr)) Mark(unit, entry.MsgId, entry.MsgStr, glossary);
 		}
 	}

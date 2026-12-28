@@ -126,6 +126,65 @@ public class XliffFileTests : IDisposable
 		Assert.Single(File.ReadAllText(Xliff).Split("revPerson=\"Bernd\"").Skip(1));
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void WithTheLanguageOpen_ATextThatAnotherToolChanged_IsNotReviewedAfterTheProgramFileWasSaved(bool savesXliffToo)
+	{
+		Write(Neutral, ("A", "Open"));
+		Write(German, ("A", "Öffnen"));
+		Sync(origin: new TranslationOrigin("Anna"));
+		var model = Open();
+		model.UserName = "Bernd";
+		model.Find("Open")!.MarkReviewed();
+		Save(model);
+		EditXliff(">Öffnen<", ">Aufmachen<");
+		// The view reads the file again, and Write Program Files saves what is open before it brings the files together.
+		var workspace = Workspace();
+		var xliff = workspace.OpenXliff("de")!;
+		var file = workspace.OpenFile(workspace.Sources[0], "de", xliff);
+		Assert.True(file.IsDirty);
+		File.WriteAllText(file.Path, file.ToText());
+		file.MarkSaved();
+		if (savesXliffToo) {
+			xliff.Take(file, workspace.OriginalOf(workspace.Sources[0]), null);
+			File.WriteAllText(Xliff, xliff.ToText());
+		}
+		Sync(writes: true);
+		var row = Open().Find("Open")!;
+		Assert.Equal(("Aufmachen", ReviewLevel.None, "", TranslationOrigin.Unknown), (row.Translation, row.Level, row.Reviewer, row.Origin));
+		var text = File.ReadAllText(Xliff);
+		Assert.DoesNotContain("Bernd", text);
+		Assert.DoesNotContain("reviewed", text);
+		Assert.Equal(0, Sync(writes: true).Taken);
+		Assert.Equal(text, File.ReadAllText(Xliff));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void AReviewSavedBeforeTheProgramFile_IsKept(bool savesTheProgramFile)
+	{
+		Write(Neutral, ("A", "Open"));
+		Write(German, ("A", "Öffnen"));
+		Sync(origin: new TranslationOrigin(Tool: "Claude"));
+		var workspace = Workspace();
+		var xliff = workspace.OpenXliff("de")!;
+		var file = workspace.OpenFile(workspace.Sources[0], "de", xliff);
+		var model = new TranslatorModel { UserName = "Bernd" };
+		model.Load([file]);
+		var row = model.Find("Open")!;
+		row.Translation = "Aufmachen";
+		row.MarkReviewed();
+		xliff.Take(file, workspace.OriginalOf(workspace.Sources[0]), null);
+		File.WriteAllText(Xliff, xliff.ToText());
+		if (savesTheProgramFile) File.WriteAllText(file.Path, file.ToText());
+		Sync(writes: true);
+		row = Open().Find("Open")!;
+		Assert.Equal(("Aufmachen", ReviewLevel.Done, "Bernd"), (row.Translation, row.Level, row.Reviewer));
+		Assert.DoesNotContain("od:current", File.ReadAllText(Xliff));
+	}
+
 	void Save(TranslatorModel model)
 	{
 		var workspace = Workspace();

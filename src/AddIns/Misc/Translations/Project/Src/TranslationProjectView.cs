@@ -185,8 +185,12 @@ public sealed class TranslationProjectView : AbstractViewContent
 		}
 		model.Show(parts.Select(p => p.File).OfType<TranslationFile>().ToList(), string.Join("\n", errors));
 		// What was translated in the XLIFF file has to be saved in the file of the program.
-		foreach (var part in parts)
-			if (part.File is { IsDirty: true } && part.Opened is not { IsDirty: true }) MakeDirty(part);
+		foreach (var part in parts) {
+			if (part.File is not { IsDirty: true }) continue;
+			if (part.Opened is not { IsDirty: true }) MakeDirty(part);
+			// The XLIFF file on the disk still says who made and checked the old text. Read again, it counts as saved.
+			if (xliff != null && interchange!.Opened is not { IsDirty: true }) MakeDirty(interchange);
+		}
 
 		void Report(Part part, Exception ex) => errors.Add(StringParser.Format("${res:Translator.Project.FileNotRead}", Path.GetRelativePath(Path.GetDirectoryName(Workspace.ProjectFile)!, part.Path), ex.Message));
 	}
