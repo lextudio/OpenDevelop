@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -27,6 +28,7 @@ namespace Debugger.AddIn.Ios.Signing
 			InitializeComponent();
 			createPage.PreviousPage = personalPage.PreviousPage = kindPage;
 			KindChanged(this, new RoutedEventArgs());
+			SigningTeamsWatcher.Follow(this, ShowXcodeTeams);
 			Closed += (_, _) => checking?.Cancel();
 		}
 
@@ -67,7 +69,7 @@ namespace Debugger.AddIn.Ios.Signing
 			if (wizard.CurrentPage == checkPage)
 				CheckAsync().FireAndForget();
 			else if (wizard.CurrentPage == personalPage)
-				FindXcodeTeamsAsync().FireAndForget();
+				XcodeTeamChanged(this, null);
 		}
 
 		// The key's file
@@ -179,7 +181,9 @@ namespace Debugger.AddIn.Ios.Signing
 
 		// The account in Xcode
 
-		void OpenXcode(object sender, RoutedEventArgs e)
+		void OpenXcode(object sender, RoutedEventArgs e) => OpenXcode();
+
+		internal static void OpenXcode()
 		{
 			try {
 				Process.Start("/usr/bin/open", new[] { "-a", "Xcode" })?.Dispose();
@@ -192,14 +196,23 @@ namespace Debugger.AddIn.Ios.Signing
 
 		async Task FindXcodeTeamsAsync()
 		{
-			var teams = (await IosSigningSettings.ReadTeamsAsync(CancellationToken.None)).Where(found => !found.HasKey).ToList();
+			ShowXcodeTeams(await IosSigningSettings.ReadTeamsAsync(CancellationToken.None));
+		}
+
+		void ShowXcodeTeams(IReadOnlyList<IosSigningTeam> all)
+		{
+			string? chosen = (xcodeTeams.SelectedItem as TeamChoice)?.Team.Id;
+			var teams = all.Where(found => !found.HasKey).ToList();
 			xcodeTeams.ItemsSource = teams.Select(found => new TeamChoice(found)).ToList();
-			xcodeTeams.SelectedIndex = teams.Count > 0 ? 0 : -1;
+			xcodeTeams.SelectedIndex = teams.Count == 0 ? -1 : Math.Max(0, teams.FindIndex(found => found.Id == chosen));
 			xcodeResult.Text = teams.Count > 0 ? string.Empty : Text("Personal.None");
 		}
 
-		void XcodeTeamChanged(object sender, SelectionChangedEventArgs e)
+		void XcodeTeamChanged(object sender, SelectionChangedEventArgs? e)
 		{
+			// The list follows Xcode on the other pages too, where the team of the key counts
+			if (wizard.CurrentPage != personalPage)
+				return;
 			team = (xcodeTeams.SelectedItem as TeamChoice)?.Team;
 			personalPage.CanFinish = team != null;
 		}

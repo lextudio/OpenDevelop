@@ -357,6 +357,14 @@ public sealed class ThemeControlTemplateChildTests
 			Assert.Equal(page.Name != "kindPage", WizardCommands.PreviousPage.CanExecute(null, wizard));
 			Picture(wizard, theme + "-" + page.Name);
 		}
+		var xcodeWizard = (Wizard)Create(typeof(Debugger.AddIn.Ios.Signing.SignInXcodeWindow), new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false, "KEY0000001", "issuer")).Content;
+		foreach (WizardPage page in xcodeWizard.Items.Cast<WizardPage>().ToArray()) {
+			xcodeWizard.CurrentPage = page;
+			Lay(xcodeWizard, new Size(600, 400));
+			Assert.False(WizardCommands.Finish.CanExecute(null, xcodeWizard), "Finish waits until Xcode shows the team");
+			Assert.Equal(page.Name != "openPage", WizardCommands.PreviousPage.CanExecute(null, xcodeWizard));
+			Picture(xcodeWizard, theme + "-xcode-" + page.Name);
+		}
 		var macWizard = (Wizard)Create(typeof(Debugger.AddIn.Ios.Signing.MacNotarizationWindow)).Content;
 		// The last page would sign an application when it is shown
 		foreach (WizardPage page in macWizard.Items.Cast<WizardPage>().Where(page => page.Name != "runPage").ToArray()) {
@@ -384,7 +392,7 @@ public sealed class ThemeControlTemplateChildTests
 		var team = new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false, "KEY0000001", "issuer");
 		var model = (Debugger.AddIn.Options.IosSigningOptionsModel)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningOptionsModel), true)!;
 		foreach (var row in new[] { team, new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000002", "A Person", true) })
-			model.Teams.Add((Debugger.AddIn.Options.IosSigningTeamRow)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningTeamRow), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { row, row == team, row == team ? "com.example" : "me.person", null! }, null)!);
+			model.Teams.Add((Debugger.AddIn.Options.IosSigningTeamRow)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningTeamRow), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { row, row == team, row == team ? "com.example" : "me.person", null!, null! }, null)!);
 		model.Profiles.Add(new Debugger.AddIn.Options.IosSigningProfileRow("com.example.app", "Example"));
 		options.DataContext = model;
 		Lay(options, new Size(560, 480));

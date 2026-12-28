@@ -1,0 +1,63 @@
+<Window x:Class="Debugger.AddIn.Ios.Signing.SignInXcodeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+        xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
+        Title="{core:Localize Debugger.IosSigning.Xcode.Title}"
+        Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
+        Foreground="{DynamicResource Foreground}"
+        Width="600" Height="440" ResizeMode="CanResize" MinWidth="480" MinHeight="380" WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <Style x:Key="Step" TargetType="{x:Type TextBlock}">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="Hint" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Step}">
+      <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+    </Style>
+  </Window.Resources>
+  <xctk:Wizard x:Name="wizard" BorderThickness="0" HelpButtonVisibility="Collapsed" FinishButtonClosesWindow="False"
+               BackButtonContent="{core:Localize Global.BackButtonText}" NextButtonContent="{core:Localize Debugger.IosSigning.Next}"
+               FinishButtonContent="{core:Localize Debugger.IosSigning.Finish}" CancelButtonContent="{core:Localize Global.CancelButtonText}"
+               Finish="OnFinish">
+
+    <xctk:WizardPage x:Name="openPage" PageType="Interior" BackButtonVisibility="Hidden"
+                     Title="{core:Localize Debugger.IosSigning.Xcode.Open.Title}" Description="{core:Localize Debugger.IosSigning.Xcode.Open.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock x:Name="purpose" Style="{StaticResource Hint}" Margin="0,0,0,16" />
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.Open.Step1}" />
+          <Button HorizontalAlignment="Left" Margin="0,0,0,12" Padding="8,3" Click="OpenXcode">
+            <StackPanel Orientation="Horizontal">
+              <Image Source="{core:GetBitmap Icons.16x16.Link}" Width="16" Height="16" Margin="0,0,6,0" />
+              <TextBlock Text="{core:Localize Debugger.IosSigning.Personal.Open}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.Open.Step2}" />
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.Open.Step3}" />
+        </StackPanel>
+      </ScrollViewer>
+    </xctk:WizardPage>
+
+    <xctk:WizardPage x:Name="signInPage" PageType="Interior"
+                     Title="{core:Localize Debugger.IosSigning.Xcode.SignIn.Title}" Description="{core:Localize Debugger.IosSigning.Xcode.SignIn.Description}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step1}" />
+          <TextBlock x:Name="accountStep" Style="{StaticResource Step}" />
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step3}" />
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step4}" />
+        </StackPanel>
+      </ScrollViewer>
+    </xctk:WizardPage>
+
+    <xctk:WizardPage x:Name="checkPage" PageType="Interior" NextButtonVisibility="Hidden" FinishButtonVisibility="Visible" CanFinish="False"
+                     Title="{core:Localize Debugger.IosSigning.Check.Title}" Description="{core:Localize Debugger.IosSigning.Xcode.Check.Description}">
+      <StackPanel>
+        <ProgressBar x:Name="checkProgress" IsIndeterminate="True" Height="6" Margin="0,4,0,12" />
+        <TextBlock x:Name="checkResult" Style="{StaticResource Step}" />
+        <TextBlock x:Name="checkHint" Style="{StaticResource Hint}" />
+      </StackPanel>
+    </xctk:WizardPage>
+  </xctk:Wizard>
+</Window>

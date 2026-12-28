@@ -102,6 +102,19 @@ public class IosSigningTests
 	}
 
 	[Fact]
+	public void ATeamWithAKeyTellsWhetherXcodeKnowsIt()
+	{
+		var paid = new IosSigningTeam("TEAM000002", "Example", false, "KEY0000001", "issuer");
+		var free = new IosSigningTeam("TEAM000001", "A Person", true);
+		Assert.Equal(new[] { paid, free with { IsInXcode = true } }, IosSigningSettings.Join(new[] { paid }, new[] { free }));
+		// Signed in there too: still one row, with its key
+		Assert.Equal(new[] { paid with { IsInXcode = true } }, IosSigningSettings.Join(new[] { paid }, new[] { new IosSigningTeam("TEAM000002", "Example", false) }));
+		// Signed out again, also when an older list was stored
+		Assert.Equal(new[] { paid }, IosSigningSettings.Join(new[] { paid with { IsInXcode = true } }, Array.Empty<IosSigningTeam>()));
+		Assert.DoesNotContain("IsInXcode", JsonSerializer.Serialize(paid with { IsInXcode = true }));
+	}
+
+	[Fact]
 	public void TheBuildGetsTheIdAndTheProfile()
 	{
 		var directory = Directory.CreateTempSubdirectory("od-ios-signing-");
