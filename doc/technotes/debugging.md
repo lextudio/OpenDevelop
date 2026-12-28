@@ -216,7 +216,7 @@ Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollow
   which works while the debugger holds it stopped; it stays stopped.
 - **Force Run to Cursor** (editor context menu, Ctrl+Alt+F10). Run to Cursor stops at a breakpoint on the way, as in Visual Studio; the forced
   one continues past each breakpoint stop until the program reaches the line, then clears the temporary breakpoint.
-- **Run console programs in the Terminal** (Options > Debugging, off by default). A console program (PE subsystem `WindowsCui`) the IDE starts
+- **Run console programs in the Terminal** (Options > Debugging, on by default; off in test mode, where the journeys read the output in the Debug window). A console program (PE subsystem `WindowsCui`) the IDE starts
   is started in a Terminal window instead, through `ITerminalHost.StartProgramAsync`, so it has a real terminal for its input; it waits
   suspended there as usual (`DOTNET_DefaultDiagnosticPortSuspend`) and the session attaches to the process id the terminal reports. The
   terminal starts with the IDE's environment, so `DapSession.TerminalEnvironment` passes what differs, and an empty value for variables the

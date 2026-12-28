@@ -8,9 +8,9 @@
 	<Popup.Resources>
 		<widgets:BoolToVisibilityConverter x:Key="showWhenTrue" TrueValue="Visible" FalseValue="Collapsed" />
 	</Popup.Resources>
-	<Border BorderBrush="Black" BorderThickness="1"
-	        Background="LightGray">
-		<StackPanel Orientation="Vertical" Background="White">
+	<Border BorderBrush="{DynamicResource Border}" BorderThickness="1"
+	        Background="{DynamicResource PopupBackground}" TextElement.Foreground="{DynamicResource Foreground}">
+		<StackPanel Orientation="Vertical">
 			<!-- Which breakpoint this is: a line can hold one per statement -->
 			<TextBlock x:Name="statementHeader" Margin="4,3,4,2" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
 			<ToolBar ToolBarTray.IsLocked="True" ToolBar.OverflowMode="Never">
@@ -67,7 +67,7 @@
 			<Border
 				Margin="2"
 				CornerRadius="2"
-				BorderBrush="DarkGray"
+				BorderBrush="{DynamicResource Border}"
 				Padding="2"
 				Visibility="{Binding IsChecked, ElementName=conditionalAction, Converter={StaticResource showWhenTrue}}"
 				BorderThickness="1">
@@ -76,7 +76,7 @@
 			<Border
 				Margin="2"
 				CornerRadius="2"
-				BorderBrush="DarkGray"
+				BorderBrush="{DynamicResource Border}"
 				Padding="2"
 				Visibility="{Binding IsChecked, ElementName=hitCountCheck, Converter={StaticResource showWhenTrue}}"
 				BorderThickness="1">
@@ -86,26 +86,26 @@
 			<Border
 				Margin="2"
 				CornerRadius="2"
-				BorderBrush="DarkGray"
+				BorderBrush="{DynamicResource Border}"
 				Padding="2"
 				Visibility="{Binding IsChecked, ElementName=logCheck, Converter={StaticResource showWhenTrue}}"
 				BorderThickness="1">
 				<TextBox x:Name="logMessage" Text="{Binding LogMessage}"
 				         ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
 			</Border>
-			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			<Border Margin="2" CornerRadius="2" BorderBrush="{DynamicResource Border}" Padding="2" BorderThickness="1"
 			        Visibility="{Binding IsChecked, ElementName=filterCheck, Converter={StaticResource showWhenTrue}}">
 				<TextBox x:Name="filter" Text="{Binding Filter}" ToolTip="{od:Localize BreakpointEditor.Filter.ToolTip}" />
 			</Border>
-			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			<Border Margin="2" CornerRadius="2" BorderBrush="{DynamicResource Border}" Padding="2" BorderThickness="1"
 			        Visibility="{Binding IsChecked, ElementName=waitForCheck, Converter={StaticResource showWhenTrue}}">
 				<ComboBox x:Name="waitFor" SelectionChanged="WaitForSelected" ToolTip="{od:Localize BreakpointEditor.WaitFor.ToolTip}" />
 			</Border>
-			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			<Border Margin="2" CornerRadius="2" BorderBrush="{DynamicResource Border}" Padding="2" BorderThickness="1"
 			        Visibility="{Binding IsChecked, ElementName=labelsCheck, Converter={StaticResource showWhenTrue}}">
 				<TextBox x:Name="labels" Text="{Binding Labels}" ToolTip="{od:Localize BreakpointEditor.Labels.ToolTip}" />
 			</Border>
-			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			<Border Margin="2" CornerRadius="2" BorderBrush="{DynamicResource Border}" Padding="2" BorderThickness="1"
 			        Visibility="{Binding IsChecked, ElementName=snapshotCheck, Converter={StaticResource showWhenTrue}}">
 				<DockPanel>
 					<TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,4,0" Text="{od:Localize BreakpointEditor.SnapshotLimit}" />

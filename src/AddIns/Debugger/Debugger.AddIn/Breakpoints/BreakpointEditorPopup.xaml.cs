@@ -128,6 +128,9 @@ namespace Debugger.AddIn.Breakpoints
 				((BreakpointBookmark)DataContext).Condition = null;
 			if (sender == conditionalAction && ((BreakpointBookmark)DataContext).Condition == null)
 				((BreakpointBookmark)DataContext).Condition = "";
+			// Chosen by the user: what is typed next is the condition, whose box is only now shown.
+			if (sender == conditionalAction && IsOpen)
+				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(condition.FocusEditor));
 		}
 
 		void HitCountChecked(object sender, System.Windows.RoutedEventArgs e)

@@ -67,7 +67,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var reevaluate = Button("${res:MainWindow.Windows.Debug.QuickWatch.Reevaluate}", Reevaluate);
 			reevaluate.IsDefault = true;
 			var addWatch = Button("${res:MainWindow.Windows.Debug.Watch.AddWatch}", AddWatch);
-			var close = Button("${res:Global.CloseButtonText}", Close);
+			var close = Button("${res:Global.Close}", Close);
 			close.IsCancel = true;
 
 			var top = new DockPanel { Margin = new Thickness(6) };

@@ -590,7 +590,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		void ShowLargeFileNotice()
 		{
 			var close = new Button {
-				Content = ResourceService.GetString("Global.CloseButtonText"),
+				Content = ResourceService.GetString("Global.Close"),
 				HorizontalAlignment = HorizontalAlignment.Left,
 				Margin = new Thickness(0, 4, 0, 0)
 			};
