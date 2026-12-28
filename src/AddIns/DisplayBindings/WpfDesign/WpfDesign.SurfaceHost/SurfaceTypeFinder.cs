@@ -201,13 +201,20 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		Assembly LoadReference(string path)
 			=> RuntimeAssemblyName(path) is { } name ? Assembly.Load(new AssemblyName(name)) : LoadWithoutLocking(path);
 
-		/// <summary>The assembly's name when the runtime has one of that name itself, otherwise null.</summary>
+		/// <summary>The assembly's name when the runtime has one of that name itself, otherwise null. The name of the file is asked
+		/// first: Windows checks a new file for viruses when it is opened, and for the copies of WPF in the output of a new project
+		/// that took 14 seconds.</summary>
 		string? RuntimeAssemblyName(string path)
 		{
-			var name = Timed("name", path, () => AssemblyName.GetAssemblyName(path).Name);
 			if (!WpfAssemblies.IsValueCreated)
 				Timed("list WPF's own", "(WPF's own)", () => WpfAssemblies.Value.Count);
-			return name != null && (WpfAssemblies.Value.Contains(name) || runtimeAssemblies?.Contains(name) == true) ? name : null;
+			var name = Path.GetFileNameWithoutExtension(path);
+			if (IsOfRuntime(name))
+				return name;
+			name = Timed("name", path, () => AssemblyName.GetAssemblyName(path).Name);
+			return name != null && IsOfRuntime(name) ? name : null;
+
+			bool IsOfRuntime(string name) => WpfAssemblies.Value.Contains(name) || runtimeAssemblies?.Contains(name) == true;
 		}
 
 		/// <summary>WPF and what it is built on. The output of a project that brings its own WPF has copies of them; loaded a second
@@ -236,6 +243,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					}
 				}
 			}
+			// The themes: WPF loads the one it needs by its name, so no reference leads to them.
+			if (Path.GetDirectoryName(typeof(System.Windows.FrameworkElement).Assembly.Location) is { Length: > 0 } folder)
+				names.UnionWith(Directory.EnumerateFiles(folder, "PresentationFramework.*.dll").Select(file => Path.GetFileNameWithoutExtension(file)!));
 			return names;
 		});
 
