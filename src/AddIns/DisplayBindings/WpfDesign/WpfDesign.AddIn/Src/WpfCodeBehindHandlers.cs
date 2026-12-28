@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.FormsDesigner.Services;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Editor;
@@ -73,10 +74,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 				.WithAdditionalAnnotations(Formatter.Annotation);
 			var updated = root.ReplaceNode(target, target.AddMembers(method));
 			// Format only the inserted method, so the rest of the user's file keeps its layout.
-			var formatted = FormatInserted(updated, NewLineBefore(source, target.CloseBraceToken.SpanStart));
+			var newLine = NewLineBefore(source, target.CloseBraceToken.SpanStart);
+			var formatted = FormatInserted(updated, newLine);
 			var inserted = formatted.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == handlerName);
 			line = inserted != null ? inserted.GetLocation().GetLineSpan().StartLinePosition.Line + 1 : 0;
-			return formatted.ToFullString();
+			return WithLineToWriteOn(formatted.ToFullString(), inserted?.Body?.CloseBraceToken, newLine);
 		}
 
 		/// <summary>VB counterpart of <see cref="AddHandler"/>. The IDE owns this source edit just
@@ -104,7 +106,17 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var formatted = FormatInserted(updated, newLine);
 			var inserted = formatted.DescendantNodes().OfType<VBSyntax.MethodBlockSyntax>().FirstOrDefault(m => m.SubOrFunctionStatement.Identifier.ValueText == handlerName);
 			line = inserted != null ? inserted.GetLocation().GetLineSpan().StartLinePosition.Line + 1 : 0;
-			return formatted.ToFullString();
+			return WithLineToWriteOn(formatted.ToFullString(), inserted?.EndSubOrFunctionStatement.GetFirstToken(), newLine);
+		}
+
+		/// <summary>Puts an empty line with the indentation of a statement above the end of the new method.</summary>
+		static string WithLineToWriteOn(string source, SyntaxToken? end, string newLine)
+		{
+			if (end is not { } token)
+				return source;
+			var start = source.LastIndexOf('\n', token.SpanStart) + 1;
+			var indent = source[start..token.SpanStart];
+			return string.IsNullOrWhiteSpace(indent) ? source.Insert(start, indent + (indent.StartsWith('\t') ? "\t" : "    ") + newLine) : source;
 		}
 
 		/// <summary>
@@ -205,9 +217,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (line == 0)
 						continue;
 					if (updated == null)
-						return new HandlerResult(codePath, SpellingOf(codePath, before, className, handlerName), line, null);
+						return new HandlerResult(codePath, className, SpellingOf(codePath, before, className, handlerName), line, null);
 					WriteSource(codePath, updated);
-					return new HandlerResult(codePath, handlerName, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
+					return new HandlerResult(codePath, className, handlerName, line, new GeneratedHandler(codePath, className, handlerName, argsType, before, updated));
 				}
 				throw new InvalidOperationException(fSharp && className != null
 					? string.Format(DesignerText.Get("Designer.EventHandler.NoFSharpClass", "The method '{0}' cannot be created: no class of the project inherits '{1}'. Add one to a source file, for example: type Main() = inherit {1}()"), handlerName, className)
@@ -272,7 +284,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					continue;
 				var source = ReadSource(path);
 				if (source.Contains(handlerName, StringComparison.OrdinalIgnoreCase) && FindHandler(path, source, fullClassName, handlerName) is var line and > 0)
-					return new HandlerResult(path, SpellingOf(path, source, fullClassName.Split('.').Last(), handlerName), line, null);
+					return new HandlerResult(path, fullClassName.Split('.').Last(), SpellingOf(path, source, fullClassName.Split('.').Last(), handlerName), line, null);
 			}
 			return null;
 		}
@@ -340,10 +352,19 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		/// <summary>Where the method is, and its name as the code spells it. <see cref="Generated"/> is set only when <see cref="Ensure"/> created it, not when it
 		/// already existed.</summary>
-		public sealed record HandlerResult(string CodePath, string Name, int Line, GeneratedHandler? Generated)
+		public sealed record HandlerResult(string CodePath, string? ClassName, string Name, int Line, GeneratedHandler? Generated)
 		{
+			/// <summary>Goes to where the user writes on in the method, as the Forms designer does.</summary>
 			public void Navigate()
-				=> (SD.FileService.OpenFile(FileName.Create(CodePath))?.GetService(typeof(ITextEditor)) as ITextEditor)?.JumpTo(Line, 1);
+			{
+				if (SD.FileService.OpenFile(FileName.Create(CodePath))?.GetService(typeof(ITextEditor)) is not ITextEditor editor)
+					return;
+				var (line, column) = IsFSharp(CodePath) ? (0, 0)
+					: HandlerDeclaration.FindPlace(editor.Document.Text, ClassName, Name, CodePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase));
+				if (line == 0)
+					(line, column) = (Line, 1);
+				editor.JumpTo(line, column);
+			}
 		}
 
 		/// <summary>

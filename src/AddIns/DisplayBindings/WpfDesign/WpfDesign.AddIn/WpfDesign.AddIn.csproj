@@ -49,6 +49,8 @@
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="False" />
     <!-- Resolve DevFlow from the published package so this project has no sibling-checkout dependency. -->
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- Where the caret goes in an event handler: the same as in the Forms designer. -->
+    <Compile Include="..\..\FormsDesigner\Project\Src\Services\HandlerDeclaration.cs" Link="Src\HandlerDeclaration.cs" />
     <!-- Generates double-click event handlers in the IDE-owned code-behind (WpfCodeBehindHandlers). -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />

@@ -192,6 +192,38 @@ public sealed class WpfCodeBehindHandlersTests
 	}
 
 	[Theory]
+	[InlineData(".cs", "class MainWindow\n{\n}\n", 5, 9)] // a new method: its empty line
+	[InlineData(".vb", "Class MainWindow\nEnd Class\n", 3, 9)]
+	[InlineData(".cs", "class MainWindow\n{\n    void Go(object sender, System.EventArgs e)\n    {\n        Close();\n    }\n}\n", 5, 9)] // one with code: its first statement
+	[InlineData(".vb", "Class MainWindow\n    Sub go(sender As Object, e As EventArgs)\n        Close()\n    End Sub\nEnd Class\n", 3, 9)]
+	public void TheCaretGoesIntoTheMethod(string language, string code, int line, int column)
+	{
+		var directory = Directory.CreateTempSubdirectory("od-wpf-handlers");
+		SD.InitializeForUnitTests();
+		try {
+			var xamlPath = Path.Combine(directory.FullName, "MainWindow.xaml");
+			File.WriteAllText(xamlPath + language, code);
+			var document = new ICSharpCode.AvalonEdit.Document.TextDocument(code);
+			object[] place = null;
+			var editor = FileChangeWatcherTests.Answering<ITextEditor>.Create((name, arguments) => {
+				if (name == "JumpTo")
+					place = arguments;
+				return name == "get_Document" ? document : null;
+			});
+			var view = FileChangeWatcherTests.Answering<IViewContent>.Create((name, _) => name == "GetService" ? editor : null);
+			SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null));
+			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((name, _) =>
+				name == "IsOpen" ? true : name is "OpenFile" or "GetOpenFile" ? view : null));
+
+			WpfCodeBehindHandlers.Ensure(xamlPath, "<Window x:Class=\"MainWindow\" />", "Go", "global::System.EventArgs").Navigate();
+			Assert.True(place != null && (int)place[0] == line && (int)place[1] == column, string.Join(",", place ?? []) + " in\n" + document.Text);
+		} finally {
+			SD.TearDownForUnitTests();
+			directory.Delete(true);
+		}
+	}
+
+	[Theory]
 	[InlineData("using System.Windows;\n", "", "RoutedEventArgs")]
 	[InlineData("", "using System.Windows;\n", "RoutedEventArgs")]
 	[InlineData("using System;\n", "", "System.Windows.RoutedEventArgs")]
