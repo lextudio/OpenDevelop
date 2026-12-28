@@ -3,6 +3,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace ICSharpCode.SharpDevelop.Gui;
 
@@ -13,17 +14,21 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// </summary>
 public sealed class ScrollPlace
 {
-	static readonly TimeSpan moment = TimeSpan.FromSeconds(1);
-
 	readonly FrameworkElement list;
 	readonly Func<ScrollViewer?> findViewer;
+	// Ends the moment. It waits until nothing else is to do: a slow computer can take longer than that to get to the new rows at all.
+	readonly DispatcherTimer end;
 	double? place;
-	DateTime until;
 	// The viewer and the height for which the place was given last, and how often: a panel that insists on another one gets it.
 	(ScrollViewer? Viewer, double Height, int Times) given;
 
 	/// <param name="findViewer">The viewer can be another one after the rows are built.</param>
-	public ScrollPlace(FrameworkElement list, Func<ScrollViewer?> findViewer) => (this.list, this.findViewer) = (list, findViewer);
+	public ScrollPlace(FrameworkElement list, Func<ScrollViewer?> findViewer)
+	{
+		(this.list, this.findViewer) = (list, findViewer);
+		end = new DispatcherTimer(DispatcherPriority.ApplicationIdle, list.Dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+		end.Tick += (_, _) => Release();
+	}
 
 	/// <summary>Call this before the rows change. During the moment after a change, the place is still the one before that change.</summary>
 	public void Keep() => Hold(() => findViewer()?.VerticalOffset ?? 0);
@@ -37,12 +42,12 @@ public sealed class ScrollPlace
 
 	void Hold(Func<double> from)
 	{
-		if (place != null && DateTime.UtcNow > until) Release();
 		if (place == null) {
 			place = from();
 			list.LayoutUpdated += OnLayoutUpdated;
 		}
-		until = DateTime.UtcNow + moment;
+		end.Stop();
+		end.Start();
 		given = default;
 	}
 
@@ -50,6 +55,7 @@ public sealed class ScrollPlace
 	public void Release()
 	{
 		if (place == null) return;
+		end.Stop();
 		place = null;
 		list.LayoutUpdated -= OnLayoutUpdated;
 	}
@@ -57,10 +63,6 @@ public sealed class ScrollPlace
 	void OnLayoutUpdated(object? sender, EventArgs e)
 	{
 		if (place is not { } offset) return;
-		if (DateTime.UtcNow > until) {
-			Release();
-			return;
-		}
 		if (findViewer() is not { } viewer) return;
 		var isSame = given.Viewer == viewer && given.Height == viewer.ScrollableHeight;
 		if (isSame && (given.Times == 5 || Math.Abs(viewer.VerticalOffset - Math.Min(offset, viewer.ScrollableHeight)) < 1)) return;

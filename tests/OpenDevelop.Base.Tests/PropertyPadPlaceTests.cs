@@ -162,5 +162,17 @@ public sealed class PropertyPadPlaceChildTests
 			Wait(50);
 			Assert.Equal(0, Viewer().VerticalOffset);
 		}
+
+		// The same on a computer that gets to the new rows only after a while.
+		var places = new List<(bool Works, double Place)>();
+		foreach (var worksInGrid in new[] { true, false }) {
+			ScrollTo(700);
+			works.SetValue(keys, worksInGrid);
+			Show(new Element("c", new Dictionary<string, string> { ["Width"] = "10" }, Answer));
+			System.Threading.Thread.Sleep(1100);
+			Wait(50);
+			places.Add((worksInGrid, Viewer().VerticalOffset));
+		}
+		Assert.Equal([(true, 700), (false, 0)], places);
 	}
 }
