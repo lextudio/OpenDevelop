@@ -154,8 +154,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			CommandManager.RequerySuggested += requerySuggested;
 			timer.Start();
 			// A text that is pasted and saved at once needs saving for less than the half second.
-			if (SD.Workbench != null) {
-				SD.Workbench.ActiveViewContentChanged += delegate { FollowTheActiveDocument(); };
+			if (SD.GetService<ICSharpCode.SharpDevelop.Workbench.IWorkbench>() is { } workbench) {
+				workbench.ActiveViewContentChanged += delegate { FollowTheActiveDocument(); };
 				FollowTheActiveDocument();
 			}
 		}

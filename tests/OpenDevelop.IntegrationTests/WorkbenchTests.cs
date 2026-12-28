@@ -664,18 +664,19 @@ public sealed class WorkbenchTests
 
     static void CopyFixtureDirectory(string sourceDir, string destDir)
     {
+        // .od has the files the running IDE writes for a build and deletes again, also while this copies.
+        static bool IsOutput(string path) => path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".od");
+
         Directory.CreateDirectory(destDir);
         foreach (var dir in Directory.GetDirectories(sourceDir, "*", SearchOption.AllDirectories))
         {
-            if (dir.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) ||
-                dir.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            if (IsOutput(Path.GetRelativePath(sourceDir, dir)))
                 continue;
             Directory.CreateDirectory(dir.Replace(sourceDir, destDir));
         }
         foreach (var file in Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories))
         {
-            if (file.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) ||
-                file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            if (IsOutput(Path.GetRelativePath(sourceDir, file)))
                 continue;
             File.Copy(file, file.Replace(sourceDir, destDir), overwrite: true);
         }

@@ -814,8 +814,11 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.Contains("func(", opened.GetProperty("caretLineText").GetString()!, StringComparison.Ordinal);
             var loopLine = opened.GetProperty("caretLine").GetInt32();
             await _app.InvokeAsync("od.debug.set-breakpoint", document, loopLine);
-            // It is sent to the adapter in the background
-            await Task.Delay(2000);
+            // It is sent to the adapter in the background, with the symbols of the module before it: slow on a busy machine
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).GetProperty("items").EnumerateArray()
+                    .Any(b => Normalize(b.GetProperty("File").GetString()!).Equals(Normalize(document), StringComparison.OrdinalIgnoreCase) && b.GetProperty("IsBound").GetBoolean()), TimeSpan.FromSeconds(30)),
+                "the breakpoint in the decompiled file should be bound");
             await _app.InvokeAsync("od.debug.continue");
             await AssertStoppedInTheLoopAsync(document, loopLine);
             await _app.InvokeAsync("od.debug.stop");

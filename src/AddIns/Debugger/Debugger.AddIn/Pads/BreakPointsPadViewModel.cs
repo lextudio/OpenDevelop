@@ -152,7 +152,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		{
 			// What the window shows, the search applied
 			IEnumerable<object> items = Items.Cast<object>().Select(item => item switch {
-				BreakpointBookmark b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition, b.Labels, Behaviour = b.BehaviourText },
+				BreakpointBookmark b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, IsBound = ICSharpCode.SharpDevelop.Services.WindowsDebugger.IsBound(b), b.Condition, b.Labels, Behaviour = b.BehaviourText },
 				FunctionBreakpoint b => new { Function = b.FunctionName, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition },
 				_ => null
 			}).Where(item => item != null).ToList();

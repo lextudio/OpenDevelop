@@ -112,7 +112,7 @@ public class MacNotarizationTests
 	}
 
 	static MacProject Project(string file, params (string Name, string Value)[] properties) =>
-		MacProject.Create(file, "net10.0", name => properties.FirstOrDefault(property => property.Name == name).Value ?? "");
+		MacProject.Create(Path.GetFullPath(file), "net10.0", name => properties.FirstOrDefault(property => property.Name == name).Value ?? "");
 
 	[Theory]
 	[InlineData("net10.0;", false, "net10.0")]

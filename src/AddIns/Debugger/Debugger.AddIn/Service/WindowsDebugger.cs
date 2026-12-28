@@ -2090,7 +2090,11 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		/// <summary>A breakpoint is bound when one of the programs has bound it: most are in the code of one only.</summary>
 		static void UpdateHealth(BreakpointBookmark bookmark)
-			=> bookmark.IsHealthy = Targets.Any(t => t.Breakpoints.TryGetValue(bookmark, out var said) && said.Verified);
+			=> bookmark.IsHealthy = IsBound(bookmark);
+
+		/// <summary>Whether a running program has answered that it stops at the breakpoint. IsHealthy is also true before any answer.</summary>
+		internal static bool IsBound(BreakpointBookmark bookmark)
+			=> Targets.Any(t => t.Breakpoints.TryGetValue(bookmark, out var said) && said.Verified);
 
 		void SessionBreakpointChanged(DebugTarget target, DapBreakpointVerification verification)
 		{
