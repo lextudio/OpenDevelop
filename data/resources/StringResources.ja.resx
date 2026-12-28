@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>開くアセンブリ:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>${Name} を逆コンパイルしています</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>ソースをダウンロード (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} 個のファイルを逆コンパイルできませんでした。ダウンロードには含まれていません。</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path} に .NET アセンブリが見つかりませんでした。</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>逆コンパイルされたコードを開く</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>IL を表示</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>IL を C# と共に表示</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>比較対象を選択...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>比較</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>再読み込み</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>C# プロジェクトとして保存...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>プロジェクトを保存しました: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>逆コンパイルできなかった項目: ${Count}。エラーはコード内の該当箇所に記載されています。</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>ソリューションとして保存...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>ソリューションを保存しました: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>同じ名前のアセンブリが 2 つあります: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>フォルダーが空ではありません: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>アンインストールの中止</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>インストールの中止</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>アップデートの中止</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>無効</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>インストール</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>アンインストール</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>アップデート</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>このアドインには依存するものが見つかりません。このアドインをインストールして有効にしてください。</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>無効</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>アドインはOpenDevelopの再起動後に有効になります</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>アドインはOpenDevelopの再起動後にインストールされます</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>このアドインは2度インストールされました。1つをアンインストールしてください</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>アドインマネージャで利用するために、アドインは&lt;識別子&gt;を持たなければなりません</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>アドインをOpenDevelopの再起動後に削除します</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>アドインをOpenDevelopの再起動後にアップデートします</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>アドインをOpenDevelopの再起動後に無効にします</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>アドインマネジャーは無効にできません。アドインを再度有効にするのに必要です！</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>アドインを${ProductName}ディレクトリにインストールできません。インストール前に自動的に設定されます</value>
@@ -228,56 +129,8 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>アドイン インストール パッケージ</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>オプション</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>アドインマネージャ</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>不明なファイル形式</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>圧縮ファイルからインストール...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>検索 :</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>プレインストールのアドインを表示</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>リリース前バージョンを表示</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>アドインマネジャーはアンインストールできません。アドインを再インストールするのに必要です！</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>作成 :</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>依存関係 :</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>ダウンロード :</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>ファイル名 :</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>インストール済みバージョン :</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>最終更新 :</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>詳細</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>新バージョン :</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>評価 :</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>行当たりのバイト数</value>
@@ -473,63 +326,6 @@
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>ソリューション名(&amp;M):</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>逆コンパイラ</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C# のバージョン</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>最新</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>デバッグ中にシンボルのないコードを逆コンパイルする</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>これから開くアセンブリに適用されます。変更を確認するには、アセンブリを閉じてもう一度開いてください。</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>常に中かっこを使用する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>メンバー参照を常に修飾する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>明示的なインターフェイス実装の呼び出しのターゲットを常にキャストする</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>列挙型メンバーの値を常に表示する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>逆コンパイルされたコードに XML ドキュメント コメントを含める</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>可能な場合はローカル変数の宣言と初期化子を分離する (int x = 5; -&gt; int x; x = 5;)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>可能な場合は常にローカル変数をインライン化する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>名前空間を常に "global::" プレフィックスで完全修飾する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>フィールド初期化子を常にコンストラクターから宣言へ移動する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>カスタム属性を並べ替える</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>演算子でオーバーフローとアンダーフローを確認する</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>デッド コードと副作用のないコードを削除する (注意して使用してください)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>デッド ストアを削除する (注意して使用してください)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>using 宣言を挿入する</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>新しいグループを追加(&amp;D)</value>
@@ -2920,44 +2716,6 @@
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>ライブ分析のみ</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>中断</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>再開</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>中断中</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>信頼された GitHub リポジトリはまだありません。[ツール] &gt; [オプション] &gt; [アドイン] &gt; [信頼するリポジトリ] で追加してください。</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>最新の情報に更新</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>信頼するリポジトリ</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} は既に一覧にあります。</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>アドインマネージャは、これらのリポジトリ (owner/repo) が GitHub でリリースしたアドインを一覧表示し、インストールおよび更新します。アドインは OpenDevelop 内であなたのすべての権限で実行されます。所有者を信頼できるリポジトリのみを追加してください。</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>GitHub リポジトリ {0} を信頼しますか?
-
-そこでリリースされたアドインがアドインマネージャに表示されます。アドインは OpenDevelop 内であなたのすべての権限で実行されるため、あなたができることは何でもできます。所有者を信頼できる場合にのみリポジトリを追加してください。</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>リリース ノート</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>タグ:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>プレビュー</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} はここにインストールできません。サポートされるのは {1} プロセッサのみで、この環境は {2} です。</value>
   </data>
@@ -2966,29 +2724,6 @@
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>プレビュー機能を提供する拡張機能はインストールされていません。</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>不正使用を報告</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>バージョン:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>ライセンス条項を表示</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>インストール済みの次のアドインが "{0}" に依存しています:
-
-{1}
-
-このアドインを無効にすると、それらは動作しなくなります。続行してもよろしいですか?</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>インストール済みの次のアドインが "{0}" に依存しています:
-
-{1}
-
-このアドインを中断している間、それらは動作しなくなります。続行してもよろしいですか?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>このインスタンスではアドインのインストールはサポートされていません。</value>
@@ -3001,72 +2736,6 @@
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>選択したパッケージには有効な OpenDevelop アドインが含まれていません。</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>同意する(&amp;A)</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>同意しない(&amp;D)</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>次のパッケージには、クリックして同意するライセンスが必要です:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>次のパッケージには、クリックして同意するライセンスが必要です:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>ライセンス契約</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>追加</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>更新プログラムを自動的に確認する</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>削除</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>アドイン</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>全般</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop アドイン|*.odaddin;*.addin|すべてのファイル|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>ここをクリックして更新を表示します。</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>利用可能</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>インストール済み</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>更新</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>このファイルには改行コードが混在しています。</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>改行コードの不一致</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>統一</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>エラー:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>次を検索</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>前を検索</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>正規表現を使用する</value>
   </data>
   <data name="AddIns.HexEditor.NumeralSystem.Decimal" xml:space="preserve">
     <value>10 進数</value>
@@ -3157,60 +2826,6 @@
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>プロファイラーで実行</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>コミット</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>差分</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>元に戻す</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>ログを表示</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>中止</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>進行中の操作 ({0}) を中止しますか? これまでに解決した競合は失われます。</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>すべてのブランチ</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>リモート "{0}" からも削除する (すべての利用者に影響します)</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>修正</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>直前のコミットを置き換えます</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>作成者</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>コミットされていない変更をスタッシュし、完了後に適用する</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>ブランチ {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>{0} を追跡</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>チェックアウト中 (ブランチなし)</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>リモート ブランチ {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>タグ {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>{0} の前</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>両方</value>
@@ -9270,12 +8885,6 @@
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>このレポートの概要を AI アシスタント用にコピー</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>エディターの応答性を保つため、このファイルではセマンティックの色分け、ライブ診断、OpenLens、インレイ ヒント、シンボルの強調表示、折りたたみ、タスク一覧のコメント、クイック アクションの電球、入力中の入力候補がオフになっています。構文の色分け、検索、編集、Ctrl+Space による入力候補は通常どおり使えます。</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>大きなファイル</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET アセンブリ</value>

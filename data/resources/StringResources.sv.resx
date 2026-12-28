@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Sammansättningar att öppna:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Dekompilerar ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Ladda ned källkod (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} filer kunde inte dekompileras och finns inte med i nedladdningen.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Ingen .NET-sammansättning hittades i ${Path}.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Öppna dekompilerad kod</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Visa IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Visa IL med C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Jämför med...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Jämför</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Läs in igen</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Spara som C#-projekt...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Projektet har sparats: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Kunde inte dekompileras: ${Count}. Felet står på den platsen i koden.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Spara som lösning...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Lösningen har sparats: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Två av sammansättningarna har samma namn: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Mappen är inte tom: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Avbryt avinstallation</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Avbryt installation</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Avbryt uppdatering</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Avaktivera</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Installera</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Avinstallera</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Uppdatera</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Detta AddIn använder sig av en eller flera komponenter som inte hittades. Var god installera de behövda komponenterna för kunna använda detta AddIn.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Avaktiverad</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn kommer att aktiveras efter omstart av OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn kommer att installeras efter omstart av OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Detta AddIn har installerats två gånger. Var god avinstallera en av installationerna.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>Detta AddIn måste ha en &lt;Identity&gt; för att kunna användas tillsammans med AddIn-hanteraren.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn kommer att tas bort efter omstart av OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn kommer att uppdateras efter omstart av OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn kommer att avaktiveras efter omstart av OpenDevelop</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Du kan inte inaktivera AddInManager eftersom du behöver den för att kunna återaktivera AddIns!</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Det går inte att installera tillägg i foldern ${ProductName}, dessa kommer automatiskt att hamna under de förinstallerade tilläggen.</value>
@@ -228,129 +129,8 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Installationspaket för tillägg</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Inställningar</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>AddIn-hanteraren</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Okänt filformat:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Installera från arkivfil...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Sök:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Visa förinstallerade AddIns</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>Du kan inte avinstallera AddInManager eftersom denna behövs för att på nytt installera AddIns!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Skapad av:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Beroenden:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Nerladdningar:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Filens namn:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Installerad version:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Senast uppdaterad:</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Mer information:</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Senaste version:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Omdöme:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Rapportera missbruk</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Version:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Visa licensavtal</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Följande AddIns är beroende av "{0}":
-
-{1}
-
-Dessa kommer att sluta fungera om detta AddIn avaktiveras! Är du säker på att du vill fortsätta?</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>Jag &amp;Accepterar</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>Jag av&amp;böjer</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Licensavtal</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Lägg till</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Kontrollera automatiskt om det finns uppdateringar</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Ta bort</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>AddIns</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Allmänt</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop AddIns|*.odaddin;*.addin|Alla filer|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Klicka här för att se uppdateringarna.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Tillgängliga</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Installerade</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Uppdateringar</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Den här filen innehåller inkonsekvent information (newlines).</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Inkonsekventa radbrytningar</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Normalisera</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Fel:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Sök nästa</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Sök föregående</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Använd regular expressions</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>Antal bytes per rad</value>
@@ -528,57 +308,6 @@ Dessa kommer att sluta fungera om detta AddIn avaktiveras! Är du säker på att
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Kör med profilerare</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Commit</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Diff</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Visa logg</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Avbryt åtgärden</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Avbryt den pågående åtgärden ({0})? De konflikter som hittills har lösts går förlorade.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Alla grenar</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Även på remoten "{0}", för alla som använder den</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Amend</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Ersätt den senaste committen</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Författare</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Stasha ocommittade ändringar och tillämpa dem efteråt</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Gren {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Följer {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Utcheckad, inte på någon gren</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Remote-gren {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Tagg {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Före {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Båda</value>
@@ -1270,63 +999,6 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>Hittades inte</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Dekompilator</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C#-version</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Senaste</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Dekompilera kod utan symboler vid felsökning</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Gäller för sammansättningar som du öppnar från och med nu. Stäng en sammansättning och öppna den igen för att se ändringen.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Använd alltid klammerparenteser</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Kvalificera alltid medlemsreferenser</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Typkonvertera alltid målen för anrop av explicita gränssnittsimplementeringar</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Visa alltid värden för uppräkningsmedlemmar</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Ta med XML-dokumentationskommentarer i den dekompilerade koden</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Separera deklarationer och initierare av lokala variabler (int x = 5; -&gt; int x; x = 5;) om möjligt</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Infoga alltid lokala variabler när det är möjligt</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Kvalificera alltid namnområden fullständigt med prefixet "global::"</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Flytta alltid fältinitierare från konstruktorer till deklarationer</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Sortera anpassade attribut</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Kontrollera överflöde och underflöde i operatorer</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Ta bort död kod och kod utan sidoeffekter (använd med försiktighet!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Ta bort döda skrivningar (använd med försiktighet!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Infoga using-deklarationer</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>&amp;Lägg till ny grupp</value>
@@ -4117,47 +3789,6 @@ Alla ändringar kommer att förloras.</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Endast liveanalys</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Pausa</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Återuppta</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Pausad</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Inga GitHub-förråd är betrodda ännu. Lägg till ett under Verktyg &gt; Inställningar &gt; AddIns &gt; Betrodda förråd.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Uppdatera</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Betrodda förråd</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} finns redan i listan.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>AddIn-hanteraren listar, installerar och uppdaterar de tillägg som dessa förråd (ägare/förråd) släpper på GitHub. Ett tillägg körs i OpenDevelop med alla dina behörigheter: lägg bara till förråd vars ägare du litar på.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Lita på GitHub-förrådet {0}?
-
-Tillägg som släpps där erbjuds av AddIn-hanteraren. Ett tillägg körs i OpenDevelop med alla dina behörigheter, så det kan göra allt som du kan göra. Lägg bara till förrådet om du litar på dess ägare.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Visa förhandsversioner</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Versionsanteckningar</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Taggar:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Förhandsversion</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} kan inte installeras här: det stöder bara {1}-processorer, och den här är {2}.</value>
   </data>
@@ -4166,13 +3797,6 @@ Tillägg som släpps där erbjuds av AddIn-hanteraren. Ett tillägg körs i Open
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Inget installerat tillägg erbjuder någon förhandsfunktion.</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Följande installerade tillägg är beroende av "{0}":
-
-{1}
-
-De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Den här instansen stöder inte installation av tillägg.</value>
@@ -4185,12 +3809,6 @@ De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Det valda paketet innehåller inget giltigt OpenDevelop-tillägg.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Följande paket kräver att licensen godkänns genom ett klick:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Följande paket kräver att licensen godkänns genom ett klick:</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectWantToProfileStartupProject" xml:space="preserve">
     <value>Det här projektet kan inte startas. Vill du profilera samlingens startprojekt i stället?</value>
@@ -4223,9 +3841,6 @@ Du kan även ange en arbetskatalog och kommandoradsargument.
   </data>
   <data name="AddIns.Profiler.ProfilingView.TimePercentageOfParentColumnText" xml:space="preserve">
     <value>% av överordnad</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Återställ</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Filen kan inte sparas med den nuvarande teckenkodningen ${encoding} utan att data går förlorade.</value>
@@ -9265,12 +8880,6 @@ Varje översättning markeras med att den behöver granskas.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopiera en sammanfattning av den här rapporten för en AI-assistent</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>För att redigeraren ska förbli snabb är semantisk färgläggning, direktdiagnostik, OpenLens, infogade tips, symbolmarkering, vikning, uppgiftslistans kommentarer, glödlampan för snabbåtgärder och komplettering medan du skriver avstängda för den här filen. Syntaxfärgläggning, sökning, redigering och komplettering med Ctrl+Space fungerar som vanligt.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Stor fil</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET-sammansättningar</value>

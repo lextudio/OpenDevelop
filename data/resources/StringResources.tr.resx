@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Açılacak derlemeler:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>${Name} kaynağa dönüştürülüyor</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Kaynak kodunu indir (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} dosya kaynak koda dönüştürülemedi ve indirmede yok.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path} içinde .NET derlemesi bulunamadı.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Kaynak koda dönüştürülmüş kodu aç</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>IL’yi göster</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>IL’yi C# ile göster</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Karşılaştır...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Karşılaştır</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Yeniden Yükle</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>C# projesi olarak kaydet...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Proje kaydedildi: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Kaynak koda dönüştürülemeyen öğeler: ${Count}. Hata, kodda ilgili yerde yazar.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Çözüm olarak kaydet...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Çözüm kaydedildi: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Derlemelerden ikisinin adı aynı: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Klasör boş değil: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Kaldırmayı iptal et</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Kurulumu iptal et</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Güncellemeyi iptal et</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Etkisiz</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Yükle</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Kaldır</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Güncelle</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Bu eklenti için bir bağımlılık bulunamadı. Eklentiyi kullanabilmek için yüklemelisiniz.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Etkisiz</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Eklenti OpenDevelop yeniden başlatıldıktan sonra kullanılabilir.</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Eklenti OpenDevelop yeniden başlatıldıktan sonra yüklenecektir.</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Bu eklenti iki kez kurulmuş. Lütfen birini kaldırın.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>Eklenti Eklenti Yöneticisi tarafından kullanılabilmesi için bir &lt;kimlik&gt; sahibi olmalıdır.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Eklenti OpenDevelop yeniden başlatıldığında kaldırılacak.</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Eklenti OpenDevelop yeniden başlatıldığında güncellenecek.</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Eklenti OpenDevelop yeniden başlatıldığında etkisiz olacak.</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Eklenti yöneticisini devre dışı bırakamazsınız çünkü eklentileri yeniden etkinleştirmelisiniz.</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>${ProductName} dizini içine eklenti yükleyemezsiniz, eklentiler otomatik ön yüklemeli olarak algılanacaktır.</value>
@@ -228,141 +129,11 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Eklenti Yükleme Paketi</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Seçenekler</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Eklenti Yöneticisi</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Bilinmeyen dosya biçimi:</value>
   </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Arşivden yükle...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Ara:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Önyüklü eklentileri göster</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Önsürümleri göster</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>Eklentileri yeniden yüklemeden, eklenti yöneticisini kaldıramazsınız!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Düzenleyen:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Bağımlılıklar:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>İndirilenler:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Dosya adı:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Yüklü sürüm:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Son güncelleme:</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Daha fazla bilgi</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Yeni sürüm:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Değerlendirme:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Uygunsuzluğu bildir</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Sürüm:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Lisans Koşulları:</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Kurulu Eklenti, "{0}"'a bağlıdır:
-
-{1}
-
-Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin misiniz?</value>
-  </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Seçili paket geçerli OpenDevelop Eklentisi içermiyor.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Kabul et</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>&amp;Reddet</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Aşağıdaki paket için bir lisans koşulunu kabul gerekiyor:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Aşağıdaki paketler için lisans koşullarını kabul etmeniz gerekli:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Lisans Koşulları</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Ekle</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Güncellemeleri otomatik kontrol et</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Kaldır</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>Eklenti</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Genel</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop Eklentileri|*.odaddin;*.addin|All files|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Güncellemeleri görmek için buraya tıklayın.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Yararlanılabilir</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Yüklü</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Güncellemeler</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Bu dosya tutarsız satırlar içeriyor.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Tutarsız Satırlar</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Standartlaştırma</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Hata:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Sonrakini bul</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Öncekini bul</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Düzenli ifadeler kullanın</value>
   </data>
   <data name="AddIns.Debugger.Console.DeleteHistory" xml:space="preserve">
     <value>Geçmişi sil</value>
@@ -588,60 +359,6 @@ Eklenti devre dışı olduktan sonra durabilir! Devam etmek istediğinizden emin
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Profilci ile çalıştır</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>İşle</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Fark</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Geri al</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Kayıtları Göster</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Durdur</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Süren işlem ({0}) durdurulsun mu? Şimdiye kadar çözülen çakışmalar kaybolur.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Tüm dallar</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>"{0}" uzak deposundan da, onu kullanan herkes için</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Düzelt</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Son commit'in yerine geçir</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Yazar</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Commit edilmemiş değişiklikleri stash'e koy ve sonra uygula</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Dal: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>İzlediği dal: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Geçerli commit, hiçbir dalda değil</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Uzak dal: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Etiket: {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Öncesi: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Her İkisi</value>
@@ -1363,63 +1080,6 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>Çözüm Adı:</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Kaynak koda dönüştürücü</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C# sürümü</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>En son</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Hata ayıklarken simgesi olmayan kodu kaynak koda dönüştür</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Bundan sonra açtığınız derlemeler için geçerlidir. Değişikliği görmek için derlemeyi kapatıp yeniden açın.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Her zaman küme ayracı kullan</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Üye başvurularını her zaman nitele</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Açık arabirim uygulaması çağrılarının hedeflerini her zaman dönüştür</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Sabit listesi üyesi değerlerini her zaman göster</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Kaynağa dönüştürülen koda XML belge açıklamalarını ekle</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Mümkünse yerel değişken bildirimlerini ve başlatıcıları ayır (int x = 5; -&gt; int x; x = 5;)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Mümkünse yerel değişkenleri her zaman satır içi yap</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Ad alanlarını her zaman "global::" öneki ile tam olarak nitele</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Alan başlatıcılarını her zaman oluşturuculardan bildirimlere taşı</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Özel öznitelikleri sırala</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>İşleçlerde taşma ve alt taşmayı denetle</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Ölü ve yan etkisiz kodu kaldır (dikkatli kullanın!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Ölü depolamaları kaldır (dikkatli kullanın!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>using bildirimlerini ekle</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>Yeni Grup ekle</value>
@@ -5017,44 +4677,6 @@ Başlatma hatası:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Yalnızca Canlı Analiz</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Askıya al</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Sürdür</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Askıya alındı</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Henüz güvenilen bir GitHub deposu yok. Araçlar &gt; Seçenekler &gt; Eklentiler &gt; Güvenilen depolar altından bir tane ekleyin.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Yenile</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Güvenilen depolar</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} zaten listede.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>Eklenti Yöneticisi, bu depoların (sahip/depo) GitHub'da yayımladığı eklentileri listeler, yükler ve güncelleştirir. Bir eklenti OpenDevelop içinde tüm haklarınızla çalışır: yalnızca sahibine güvendiğiniz depoları ekleyin.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>{0} GitHub deposuna güveniyor musunuz?
-
-Burada yayımlanan eklentiler Eklenti Yöneticisi tarafından sunulacaktır. Bir eklenti OpenDevelop içinde tüm haklarınızla çalışır, yani sizin yapabileceğiniz her şeyi yapabilir. Depoyu yalnızca sahibine güveniyorsanız ekleyin.</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Sürüm notları</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Etiketler:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Önizleme</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} burada yüklenemez: yalnızca {1} işlemcilerini destekliyor, bu bilgisayarda ise {2} var.</value>
   </data>
@@ -5063,13 +4685,6 @@ Burada yayımlanan eklentiler Eklenti Yöneticisi tarafından sunulacaktır. Bir
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Yüklü hiçbir uzantı önizleme özelliği sunmuyor.</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Yüklü şu eklentiler "{0}" eklentisine bağımlı:
-
-{1}
-
-Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden emin misiniz?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Bu örnek eklenti yüklemeyi desteklemiyor.</value>
@@ -9263,12 +8878,6 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Bu raporun özetini bir yapay zekâ yardımcısı için kopyala</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Düzenleyicinin hızlı kalması için bu dosyada anlamsal renklendirme, canlı tanılama, OpenLens, satır içi ipuçları, sembol vurgulama, katlama, görev listesi açıklamaları, hızlı eylemler ampulü ve yazarken tamamlama kapalıdır. Sözdizimi renklendirme, arama, düzenleme ve Ctrl+Space ile tamamlama her zamanki gibi çalışır.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Büyük dosya</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET derlemeleri</value>

@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Открываемые сборки:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Декомпиляция: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Скачать исходный код (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>Не удалось декомпилировать файлов: ${Count}. Их нет в загрузке.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>В ${Path} не найдено ни одной сборки .NET.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Открыть декомпилированный код</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Показать IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Показать IL с C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Сравнить с...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Сравнить</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Перезагрузить</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Сохранить как проект C#...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Проект сохранён: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Не удалось декомпилировать: ${Count}. Ошибка указана на соответствующем месте в коде.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Сохранить как решение...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Решение сохранено: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Две сборки имеют одинаковое имя: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Папка не пуста: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Отменить удаление</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Отменить установку</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Отменить обновление</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Отключить</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Установить</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Удалить</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Обновить</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Для работы этого плагина нужен другой плагин. Установите его, чтобы включить этот.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Отключен</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Плагин станет доступным после перезапуска OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Плагин будет установлен после перезапуска OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Установлены две копии плагина. Пожалуйста, удалите одну из копий.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>У этого плагина должен быть &lt;Identity&gt; для использовании в Менеджере Плагинов</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Плагин будет удален после перезапуска OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Плагин будет обновлен после перезапуска OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Плагин станет недоступным после перезапуска OpenDevelop</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Вы не можете отключить Менеджер Плагинов. Он необходим для переподключения плагинов!</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Нельзя устанавливать плагины внутри папки ${ProductName}, поскольку они являются предустановленными по умолчанию.</value>
@@ -228,139 +129,11 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Установочный пакет плагина</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Опции</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Менеджер Плагинов</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Неизвестный формат файла:</value>
   </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Установить из архива...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Поиск:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Показать предустановленные плагины</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Показывать нестабильные версии</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>Вы не можете удалить Менеджер Плагинов, поскольку он понадобится для инсталляции плагинов!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Создатель:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Зависимости:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Загрузки:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Имя файла:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Установленная версия:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Дата последнего обновления:</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Подробнее:</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Новая версия:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Рейтинг:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Пожаловаться</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Версия:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Прочитать Пользовательское соглашение</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Следующие плагины зависят от "{0}":
-{1}
-Они прекратят работу после отключения этого плагина! Вы действительно хотите продолжить?</value>
-  </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>В выбранном пакете не содержится правильного плагина OpenDevelop.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>Принять</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>Отказаться</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Следующий пакет требует принятия лицензии:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Следующие пакеты требуют принятия лицензии:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Лицензионное соглашение</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Добавить</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Автоматически проверять обновления</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Удалить</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>Плагины</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Разное</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Плагины OpenDevelop|*.odaddin;*.addin|Все файлы|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Щелкните сюда, чтобы посмотреть обновления</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Доступно</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Установлено</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Обновления</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>В этом файле используется несколько разных символов переноса</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Используются разные символы переноса</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Исправить</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Ошибка:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Следующий</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Предыдущий</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Использовать регулярные выражения</value>
   </data>
   <data name="AddIns.Debugger.Console.DeleteHistory" xml:space="preserve">
     <value>Удалить историю</value>
@@ -587,60 +360,6 @@
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Старт с профайлером</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Commit</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Разность</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Revert</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Показать лог</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Прервать</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Прервать текущую операцию ({0})? Уже разрешённые конфликты будут потеряны.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Все ветки</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Также во внешнем репозитории «{0}», для всех, кто им пользуется</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Исправить</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Заменить последний коммит</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Автор</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Убрать незакоммиченные изменения в stash и применить их после</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Ветка {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Отслеживает {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Текущий коммит, вне веток</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Внешняя ветка {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Тег {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>До: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Обе</value>
@@ -1361,63 +1080,6 @@
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>&amp;Название Решения:</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Декомпилятор</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>Версия C#</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Последняя</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Декомпилировать код без символов при отладке</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Действует для сборок, которые вы откроете после этого. Чтобы увидеть изменение, закройте сборку и откройте её снова.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Всегда использовать фигурные скобки</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Всегда квалифицировать ссылки на члены</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Всегда приводить целевые объекты вызовов явной реализации интерфейса</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Всегда показывать значения членов перечисления</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Включать комментарии XML-документации в декомпилированный код</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Разделять объявления локальных переменных и инициализаторы (int x = 5; -&gt; int x; x = 5;), если возможно</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Всегда встраивать локальные переменные, если возможно</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Всегда полностью квалифицировать пространства имен с префиксом «global::»</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Всегда переносить инициализаторы полей из конструкторов в объявления</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Сортировать пользовательские атрибуты</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Проверять переполнение и исчерпание разрядности в операторах</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Удалять мёртвый код и код без побочных эффектов (используйте с осторожностью!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Удалять мёртвые записи (используйте с осторожностью!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Вставлять объявления using</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>Добавить новую группу</value>
@@ -4981,44 +4643,6 @@
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Только динамический анализ</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Приостановить</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Возобновить</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Приостановлен</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Доверенных репозиториев GitHub пока нет. Добавьте репозиторий в разделе Инструменты &gt; Параметры &gt; AddIns &gt; Доверенные репозитории.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Обновить</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Доверенные репозитории</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} уже есть в списке.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>Менеджер плагинов показывает, устанавливает и обновляет плагины, выпущенные на GitHub этими репозиториями (владелец/репозиторий). Плагин работает внутри OpenDevelop со всеми вашими правами: добавляйте только репозитории, владельцам которых вы доверяете.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Доверять репозиторию GitHub {0}?
-
-Менеджер плагинов будет предлагать плагины, выпущенные в нём. Плагин работает внутри OpenDevelop со всеми вашими правами, то есть может делать всё, что можете вы. Добавляйте репозиторий, только если доверяете его владельцу.</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Заметки о выпуске</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Теги:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Предварительная версия</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>Установить {0} здесь нельзя: он поддерживает только процессоры {1}, а здесь {2}.</value>
   </data>
@@ -5027,13 +4651,6 @@
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Ни одно установленное расширение не предоставляет предварительных функций.</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Следующие установленные плагины зависят от «{0}»:
-
-{1}
-
-Пока этот плагин приостановлен, они работать не будут! Вы уверены, что хотите продолжить?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Этот экземпляр не поддерживает установку плагинов.</value>
@@ -9263,12 +8880,6 @@
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Копировать сводку этого отчёта для ИИ-помощника</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Чтобы редактор оставался отзывчивым, для этого файла отключены семантическая раскраска, диагностика в реальном времени, OpenLens, встроенные подсказки, выделение символов, сворачивание, комментарии списка задач, лампочка быстрых действий и автодополнение при вводе. Раскраска синтаксиса, поиск, редактирование и автодополнение по Ctrl+Space работают как обычно.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Большой файл</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>Сборки .NET</value>

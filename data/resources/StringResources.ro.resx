@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Ansambluri de deschis:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Se decompilează ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Descărcare cod sursă (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} fișiere nu au putut fi decompilate și nu sunt în descărcare.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nu s-a găsit niciun ansamblu .NET în ${Path}.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Deschide codul decompilat</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Afișare IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Afișare IL cu C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Compară cu...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Compară</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Reîncarcă</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Salvare ca proiect C#...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Proiectul a fost salvat: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Elemente care nu au putut fi decompilate: ${Count}. Eroarea se află în locul lor în cod.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Salvare ca soluție...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Soluția a fost salvată: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Două dintre ansambluri au același nume: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Folderul nu este gol: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Anuleaza dezinstalarea</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Anuleaza instalarea</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Anuleaza update</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Dezactiveaza</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Instaleaza</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Dezinstaleaza</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Update</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Nu a fost gasita nici o dependenta pentru acest AddIn. Instalati si activati aest AddIn.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Dezactivat</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn va fi activat la restartarea OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn va fi instalat dupa restartarea OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Acest AddIn este instalat de doua ori. Va rugam dezinstalati una dintre copii.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>Modulul trebuie să posede &lt;Identity&gt; pentru a putea fi folosit de către Managerul de Module.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn va fi sters dupa restartul OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn-ul va fi updatat dupa restartarea OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn-ul va fi dezactivat dupa restartarea OpenDevelop</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Nu puteţi dezactiva Managerul de Module deoarece este necesar pentru reactivarea modulelor!</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Nu puteţi instala module în interiorul directoului ${ProductName}, acestea vor fi doar reţinute automat ca module pre-instalate.</value>
@@ -228,62 +129,11 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Pachet de instalare modul</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Optiuni</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Managerul de Module</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Format de fişier necunoscut:</value>
   </data>
   <data name="AddIns.HtmlHelp2.Contents" xml:space="preserve">
     <value>Cuprins</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Arată jurnalul</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Abandonează</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Abandonați operația în curs ({0})? Conflictele rezolvate până acum se pierd.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Toate branch-urile</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Și de pe remote-ul "{0}", pentru toți cei care îl folosesc</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Amend</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Înlocuiește ultimul commit</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Autor</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Pune modificările fără commit în stash și aplică-le la final</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Branch {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Urmărește {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Commitul curent, pe niciun branch</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Branch remote {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Tag {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Înainte de {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Ambele</value>
@@ -965,63 +815,6 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>Negăsit</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Decompilator</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>Versiunea C#</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Cea mai recentă</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Decompilează codul fără simboluri la depanare</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Se aplică ansamblurilor pe care le deschideți de acum înainte. Închideți un ansamblu și deschideți-l din nou pentru a vedea modificarea.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Folosește întotdeauna acolade</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Califică întotdeauna referințele la membri</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Convertește întotdeauna țintele apelurilor de implementare explicită a interfeței</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Afișează întotdeauna valorile membrilor enumerării</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Include comentariile de documentație XML în codul decompilat</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Separă declarațiile variabilelor locale de inițializatori (int x = 5; -&gt; int x; x = 5;), dacă este posibil</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Inline-ază întotdeauna variabilele locale, dacă este posibil</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Califică întotdeauna complet spațiile de nume folosind prefixul „global::”</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Mută întotdeauna inițializatorii câmpurilor din constructori în declarații</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Sortează atributele particularizate</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Verifică depășirea superioară și inferioară în operatori</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Elimină codul mort și fără efecte secundare (folosiți cu precauție!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Elimină scrierile moarte (folosiți cu precauție!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Inserează declarații using</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>A&amp;dauga grup nou</value>
@@ -3033,77 +2826,6 @@ Eroare la pornire:
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Elimină și sortează directivele using la Salvare și Salvare totală (C#, Visual Basic)</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Suspendă</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Reia</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Suspendat</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Instalează din arhivă...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Încă nu există depozite GitHub de încredere. Adaugă unul din Instrumente &gt; Opțiuni &gt; AddIns &gt; Depozite de încredere.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Reîncărcare</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Depozite de încredere</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} este deja în listă.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>Managerul AddIn listează, instalează și actualizează suplimentele publicate pe GitHub de aceste depozite (proprietar/depozit). Un supliment rulează în OpenDevelop cu toate drepturile tale: adaugă doar depozite ale proprietarilor în care ai încredere.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Ai încredere în depozitul GitHub {0}?
-
-Suplimentele publicate acolo vor fi oferite de Managerul AddIn. Un supliment rulează în OpenDevelop cu toate drepturile tale, deci poate face orice poți face tu. Adaugă depozitul doar dacă ai încredere în proprietarul său.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Caută:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Arată modulele preinstalate</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Afișează versiunile preliminare</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>Nu poți dezinstala AddInManager, deoarece ai nevoie de el pentru a reinstala suplimentele!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Creat de:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Dependențe:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Descărcări:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Nume fișier:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Versiune instalată:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Ultima actualizare:</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Note de lansare</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Etichete:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Vizualizare</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} nu poate fi instalat aici: suportă doar procesoare {1}, iar acesta este {2}.</value>
   </data>
@@ -3112,38 +2834,6 @@ Suplimentele publicate acolo vor fi oferite de Managerul AddIn. Un supliment rul
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Nicio extensie instalată nu oferă o funcție de previzualizare.</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Mai multe informații</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Versiune nouă:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Evaluare:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Raportează abuzul</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Versiune:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Vezi termenii licenței</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Următoarele suplimente instalate depind de „{0}”:
-
-{1}
-
-Vor înceta să funcționeze după dezactivarea acestui supliment! Sigur vrei să continui?</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Următoarele suplimente instalate depind de „{0}”:
-
-{1}
-
-Vor înceta să funcționeze cât timp acest supliment este suspendat! Sigur vrei să continui?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Această instanță nu acceptă instalarea suplimentelor.</value>
@@ -3156,72 +2846,6 @@ Vor înceta să funcționeze cât timp acest supliment este suspendat! Sigur vre
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Pachetul selectat nu conține un supliment OpenDevelop valid.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Accept</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>&amp;Refuz</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Următorul pachet necesită o licență acceptată prin clic:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Următoarele pachete necesită o licență acceptată prin clic:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Acorduri de licență</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Adăugare</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Verifică automat actualizările</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Elimină</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>Suplimente</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>General</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Suplimente OpenDevelop|*.odaddin;*.addin|Toate fișierele|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Fă clic aici pentru a vedea actualizările.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Disponibile</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Instalate</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Actualizări</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Acest fișier conține terminații de linie inconsecvente.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Terminații de linie inconsecvente</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Normalizează</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Eroare:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Caută următorul</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Caută anteriorul</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Folosește expresii regulate</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>Număr de octeți pe linie</value>
@@ -3429,15 +3053,6 @@ Opțional, puteți specifica un director de lucru și argumente la linia de coma
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Rulează cu profilerul</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Commit</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Diff</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Revocare</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Fișierul nu poate fi salvat cu codificarea curentă ${encoding} fără pierderi de date.</value>
@@ -9271,12 +8886,6 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copiază un rezumat al acestui raport pentru un asistent AI</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Pentru ca editorul să rămână rapid, colorarea semantică, diagnosticele în timp real, OpenLens, indiciile inserate, evidențierea simbolurilor, plierea, comentariile din lista de activități, becul de acțiuni rapide și completarea în timpul tastării sunt dezactivate pentru acest fișier. Colorarea sintaxei, căutarea, editarea și completarea cu Ctrl+Space funcționează ca de obicei.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Fișier mare</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>Ansambluri .NET</value>

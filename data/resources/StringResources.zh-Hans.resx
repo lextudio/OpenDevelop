@@ -117,119 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>要打开的程序集:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>正在反编译 ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>下载源代码 (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>有 ${Count} 个文件无法反编译，未包含在下载中。</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>在 ${Path} 中没有找到 .NET 程序集。</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>打开反编译代码</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>显示 IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>显示 IL 与 C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>与其他程序集比较...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>比较</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>重新加载</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>另存为 C# 项目...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>项目已保存:${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>无法反编译的内容:${Count} 处。代码中相应位置写有错误信息。</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>另存为解决方案...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>解决方案已保存:${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>有两个程序集同名:${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>文件夹不为空:${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>取消卸载</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>取消安装</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>取消更新</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>禁用</value>
-  </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>暂停</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>恢复</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>已暂停</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>安装</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>卸载</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>更新</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>未找到该插件的依赖项。请安装它以启用此插件。</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>已禁用</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>重新启动${ProductName}后插件才能使用</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>插件将在重启${ProductName}后安装</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>该插件安装了两次，请卸载其中一个版本。</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>插件必须在插件管理器中具有唯一标识。</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>重启${ProductName}后插件将被移除</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>插件将在重启${ProductName}后更新</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>插件将在重启${ProductName}后失效</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>你不能禁用插件管理器，因为你需要它让插件重新可用！</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>你不能把插件安装在${ProductName}目录，它们将自动被当作预安装插件。</value>
@@ -237,26 +129,8 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>插件安装包</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>选项</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>插件管理器</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>未知文件格式：</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>错误：</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>查找下一个</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>查找上一个</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>使用正则表达式</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>每行的字节数</value>
@@ -466,60 +340,6 @@
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>运行探查器</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>提交</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>差异</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>还原</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>查看日志</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>中止</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>中止正在进行的操作 ({0})？目前已解决的冲突将会丢失。</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>所有分支</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>同时从远程仓库 "{0}" 中删除，将影响所有使用者</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>修补</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>替换上一次提交</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>作者</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>先储藏未提交的更改，完成后再应用</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>分支 {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>跟踪 {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>已检出，不在任何分支上</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>远程分支 {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>标签 {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>{0} 之前</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>两者</value>
@@ -1220,63 +1040,6 @@
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>解决方案名称(&amp;M):</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>反编译器</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C# 版本</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>最新</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>调试时反编译没有符号的代码</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>对此后打开的程序集生效。要看到变化,请关闭程序集后重新打开。</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>始终使用大括号</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>始终限定成员引用</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>始终强制转换显式接口实现调用的目标</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>始终显示枚举数值</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>在反编译代码中包括 XML 文档注释</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>如果可能，分离局部变量的声明与初始化（int x = 5; -&gt; int x; x = 5;）</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>如果可能，始终内联局部变量</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>总是使用 "global::" 完全限定命名空间</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>始终将字段初始值设定项从构造函数移到声明处</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>对自定义特性排序</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>检查运算符中的上溢和下溢</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>删除死代码和无副作用的代码(请谨慎使用)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>删除死值(请谨慎使用)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>插入 using 声明</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>增加新组(&amp;D)</value>
@@ -5328,12 +5091,6 @@
   <data name="DataExplorer.PadTitle" xml:space="preserve">
     <value>数据库资源管理器</value>
   </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>插件</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>常规</value>
-  </data>
   <data name="AddIns.Debugger.Console.ClearConsole" xml:space="preserve">
     <value>清除控制台</value>
   </data>
@@ -5430,48 +5187,6 @@
   <data name="XML.TextAreaContextMenu.Reformat" xml:space="preserve">
     <value>重新格式化</value>
   </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>从归档安装...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>搜索：</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>显示预安装插件</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>显示预发行版</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>无法卸载插件管理器，因为您需要用它重新安装插件！</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>创建者：</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>依赖项：</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>下载次数：</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>文件名：</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>已安装版本：</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>最后更新：</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>发行说明</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>标签：</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>预览版</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>无法在此安装 {0}：它仅支持 {1} 处理器，而当前是 {2}。</value>
   </data>
@@ -5481,88 +5196,8 @@
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>已安装的扩展没有提供预览功能。</value>
   </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>详细信息</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>新版本：</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>评分：</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>报告滥用</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>版本：</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>查看许可条款</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>以下已安装插件依赖于“{0}”：
-
-{1}
-
-禁用此插件后它们将停止工作！确定要继续吗？</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>以下已安装插件依赖于“{0}”：
-
-{1}
-
-暂停此插件期间它们将停止工作！确定要继续吗？</value>
-  </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>所选包不包含有效的 OpenDevelop 插件。</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>我接受(&amp;A)</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>我拒绝(&amp;D)</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>以下包需要单击接受许可：</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>以下包需要单击接受许可：</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>许可协议</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>添加</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>自动检查更新</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>移除</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop 插件|*.odaddin;*.addin|所有文件|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>单击此处查看更新。</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>可用</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>已安装</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>更新</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>此文件包含不一致的换行符。</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>不一致的换行符</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>规范化</value>
   </data>
   <data name="Debugger.Visualizers.ColumnPickerLabel" xml:space="preserve">
     <value>列：</value>
@@ -6409,9 +6044,6 @@
   </data>
   <data name="Help.Web.Sponsor" xml:space="preserve">
     <value>赞助 OpenDevelop</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>受信任的存储库</value>
   </data>
   <data name="AndroidDeviceManager.NewAvdAction" xml:space="preserve">
     <value>新建 Android 模拟器</value>
@@ -8933,23 +8565,6 @@
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>仅实时分析</value>
   </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>尚未信任任何 GitHub 存储库。请在“工具 &gt; 选项 &gt; 插件 &gt; 受信任的存储库”中添加。</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} 已在列表中。</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>插件管理器会列出、安装和更新这些 GitHub 存储库（所有者/存储库）发布的插件。插件在 OpenDevelop 内运行，拥有您的全部权限：请只添加您信任其所有者的存储库。</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>是否信任 GitHub 存储库 {0}？
-
-插件管理器将提供在那里发布的插件。插件在 OpenDevelop 内运行，拥有您的全部权限，您能做的事它都能做。只有在信任其所有者时才添加该存储库。</value>
-  </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>此实例不支持安装插件。</value>
   </data>
@@ -9226,12 +8841,6 @@
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>复制此报告的摘要，供 AI 助手使用</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>为保持编辑器响应流畅，此文件已关闭语义着色、实时诊断、OpenLens、内嵌提示、符号突出显示、折叠、任务列表注释、快速操作灯泡和键入时的自动完成。语法着色、搜索、编辑以及用 Ctrl+Space 调出的自动完成照常可用。</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>大文件</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET 程序集</value>

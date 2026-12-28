@@ -117,122 +117,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Zestawy do otwarcia:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Dekompilowanie: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Pobierz kod źródłowy (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>Liczba plików, których nie udało się zdekompilować i których brakuje w pobranym archiwum: ${Count}.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nie znaleziono zestawu .NET w ${Path}.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Otwórz zdekompilowany kod</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Pokaż IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Pokaż IL z C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Porównaj z...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Porównaj</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Załaduj ponownie</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Zapisz jako projekt C#...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Projekt został zapisany: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Elementy, których nie udało się zdekompilować: ${Count}. Błąd znajduje się w ich miejscu w kodzie.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Zapisz jako rozwiązanie...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Rozwiązanie zostało zapisane: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Dwa z zestawów mają tę samą nazwę: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Folder nie jest pusty: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Anuluj deinstalację</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Anuluj instalację</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Anuluj aktualizację</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Zablokuj</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Instaluj</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Odinstaluj</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Aktualizuj</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Zależność dla tego Dodatku nie została odnaleziona. Zainstaluj ją aby odblokować ten Dodatek.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Zablokowany</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>Dodatek będzie odblokowany po restarcie OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>Dodatek będzie zainstalowany po restarcie OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Ten Dodatek jest zainstalowany dwa razy. Proszę odinstalować jedną kopię.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>Dodatek musi posiadać &lt;Identity&gt; do użycia w Menadżerze Dodatków.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>Dodatek będzie usunięty po restarcie OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>Dodatek będzie zaktualizowany po restarcie OpenDevelop</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>Dodatek będzie zablokowany po restarcie OpenDevelop</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Nie możesz zablokować Manadżera Dodatków ponieważ jest potrzebny do odblokowania Dodatków!</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Nie możesz instalować Dodatków w katalogu ${ProductName}, one będą wybrane automatycznie jako preinstalowane.</value>
   </data>
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Pakiet Instalacyjny Dodatku</value>
-  </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Opcje</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Menadżer Dodatków</value>
   </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Nieznany format pliku:</value>
@@ -254,57 +149,6 @@
   </data>
   <data name="AddIns.HtmlHelp2.Contents" xml:space="preserve">
     <value>Zawartość</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Różnice</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Odwróć</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Pokaż Log</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Przerwij</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Przerwać trwającą operację ({0})? Rozwiązane dotąd konflikty zostaną utracone.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Wszystkie gałęzie</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Także w zdalnym repozytorium „{0}”, dla wszystkich, którzy go używają</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Popraw</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Zastąp ostatni commit</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Autor</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Odłóż niezatwierdzone zmiany do stasha i zastosuj je potem</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Gałąź {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Śledzi {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Bieżący commit, poza gałęziami</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Zdalna gałąź {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Tag {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Przed: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Obie</value>
@@ -986,63 +830,6 @@ Czy chcesz dodać nowy plik do projektu ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>Nie znaleziono</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Dekompilator</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>Wersja języka C#</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Najnowsza</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Dekompiluj kod bez symboli podczas debugowania</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Dotyczy zestawów otwieranych od tej chwili. Aby zobaczyć zmianę, zamknij zestaw i otwórz go ponownie.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Zawsze używaj nawiasów klamrowych</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Zawsze kwalifikuj odwołania do składowych</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Zawsze rzutuj cele wywołań jawnej implementacji interfejsu</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Zawsze pokazuj wartości składowych wyliczenia</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Dołączaj komentarze dokumentacji XML w zdekompilowanym kodzie</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Rozdzielaj deklaracje zmiennych lokalnych i inicjatory (int x = 5; -&gt; int x; x = 5;), jeśli to możliwe</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Zawsze wstawiaj zmienne lokalne w miejscu użycia, jeśli to możliwe</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Zawsze w pełni kwalifikuj przestrzenie nazw przy użyciu prefiksu „global::”</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Zawsze przenoś inicjatory pól z konstruktorów do deklaracji</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Sortuj atrybuty niestandardowe</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Sprawdzaj przepełnienie i niedopełnienie w operatorach</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Usuwaj martwy kod i kod bez efektów ubocznych (używaj ostrożnie!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Usuwaj martwe zapisy (używaj ostrożnie!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Wstawiaj deklaracje using</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>&amp;Dodaj nową Grupę</value>
@@ -3838,77 +3625,6 @@ Błąd podczas uruchamiania:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Tylko analiza na żywo</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Wstrzymaj</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Wznów</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Wstrzymany</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Zainstaluj z archiwum...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Żadne repozytorium GitHub nie jest jeszcze zaufane. Dodaj je w Narzędzia &gt; Opcje &gt; Dodatki &gt; Zaufane repozytoria.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Odśwież</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Zaufane repozytoria</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} jest już na liście.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>Menadżer Dodatków wyświetla, instaluje i aktualizuje dodatki wydane na GitHubie przez te repozytoria (właściciel/repozytorium). Dodatek działa wewnątrz OpenDevelop ze wszystkimi Twoimi uprawnieniami: dodawaj tylko repozytoria, których właścicielowi ufasz.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Zaufać repozytorium GitHub {0}?
-
-Dodatki wydane w tym repozytorium będą oferowane przez Menadżera Dodatków. Dodatek działa wewnątrz OpenDevelop ze wszystkimi Twoimi uprawnieniami, więc może zrobić wszystko, co Ty. Dodaj repozytorium tylko wtedy, gdy ufasz jego właścicielowi.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Szukaj:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Pokaż preinstalowane Dodatki</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Pokaż wersje wstępne</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>Nie możesz odinstalować Menadżera Dodatków, ponieważ jest potrzebny do ponownej instalacji Dodatków!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Autor:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Zależności:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Pobrania:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Nazwa pliku:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Zainstalowana wersja:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Ostatnia aktualizacja:</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Informacje o wydaniu</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Tagi:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Podgląd</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>Nie można tu zainstalować {0}: obsługuje tylko procesory {1}, a ten to {2}.</value>
   </data>
@@ -3917,38 +3633,6 @@ Dodatki wydane w tym repozytorium będą oferowane przez Menadżera Dodatków. D
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Żadne zainstalowane rozszerzenie nie oferuje funkcji w wersji zapoznawczej.</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Więcej informacji</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Nowa wersja:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Ocena:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Zgłoś nadużycie</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Wersja:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Wyświetl warunki licencji</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Następujące zainstalowane Dodatki zależą od "{0}":
-
-{1}
-
-Przestaną działać po zablokowaniu tego Dodatku! Czy na pewno chcesz kontynuować?</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Następujące zainstalowane Dodatki zależą od "{0}":
-
-{1}
-
-Przestaną działać, dopóki ten Dodatek jest wstrzymany! Czy na pewno chcesz kontynuować?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Ta instancja nie obsługuje instalowania dodatków.</value>
@@ -3961,72 +3645,6 @@ Przestaną działać, dopóki ten Dodatek jest wstrzymany! Czy na pewno chcesz k
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Wybrany pakiet nie zawiera prawidłowego Dodatku OpenDevelop.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Akceptuję</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>&amp;Odrzucam</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Następny pakiet wymaga zaakceptowania licencji kliknięciem:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Następne pakiety wymagają zaakceptowania licencji kliknięciem:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Umowy licencyjne</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Dodaj</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Automatycznie sprawdzaj aktualizacje</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Usuń</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>Dodatki</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Ogólne</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Dodatki OpenDevelop|*.odaddin;*.addin|Wszystkie pliki|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Kliknij tutaj, aby zobaczyć aktualizacje.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Dostępne</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Zainstalowane</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Aktualizacje</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Ten plik zawiera niespójne znaki nowego wiersza.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Niespójne znaki nowego wiersza</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Normalizuj</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Błąd:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Znajdź następny</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Znajdź poprzedni</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Używaj wyrażeń regularnych</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Offset" xml:space="preserve">
     <value>Przesunięcie</value>
@@ -4219,9 +3837,6 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Uruchom z profilerem</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Zatwierdź</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Nie można zapisać pliku w bieżącym kodowaniu ${encoding} bez utraty danych.</value>
@@ -9267,12 +8882,6 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopiuj podsumowanie tego raportu dla asystenta AI</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Aby edytor działał płynnie, dla tego pliku wyłączono kolorowanie semantyczne, diagnostykę na żywo, OpenLens, wskazówki w tekście, wyróżnianie symboli, zwijanie, komentarze listy zadań, żarówkę szybkich akcji i uzupełnianie podczas pisania. Kolorowanie składni, wyszukiwanie, edycja i uzupełnianie za pomocą Ctrl+Space działają jak zwykle.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Duży plik</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>Zestawy .NET</value>

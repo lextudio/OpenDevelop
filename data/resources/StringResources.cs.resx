@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Sestavení, která se mají otevřít:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Dekompilace: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Stáhnout zdrojový kód (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>Počet souborů, které se nepodařilo dekompilovat a nejsou ve stažení: ${Count}.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>V souboru ${Path} nebylo nalezeno žádné sestavení .NET.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Otevřít dekompilovaný kód</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Zobrazit IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Zobrazit IL s C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Porovnat s...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Porovnat</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Znovu načíst</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Uložit jako projekt C#...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Projekt byl uložen: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Co se nepodařilo dekompilovat: ${Count}. Na daném místě v kódu je uvedena chyba.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Uložit jako řešení...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Řešení bylo uloženo: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Dvě ze sestavení mají stejný název: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Složka není prázdná: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Stornovat odinstalaci</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Stornovat instalaci</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Stornovat aktualizaci</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Zakázat</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Instalovat</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Odinstalovat</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Aktualizovat</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Závislost pro tento AddIn nebyla nalezena. Aby tento AddIn mohl fungovat, musíte ji doinstalovat.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Zakázaný</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn bude povolen po restartu OpenDevelopu.</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn bude nainstalován po restartu OpenDevelopu.</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Tento AddIn je nainstalován dvakrát. Prosím odinstalujte jednu kopii.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>AddIn musí mít &lt;Identity&gt;, pokud jej chcete používat ve Správci AddInů.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn bude odstraněn po restartu OpenDevelopu.</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn bude aktualizován po restartu OpenDevelopu.</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn bude zakázán po restartu OpenDevelopu.</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Nemůžete zakázat Správce AddInů, potřebujete ho ke znovupovolení AddInů!</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Nemůžete nainstalovat AddIny do adresáře ${ProductName}, musí se totiž nainstalovat k předinstalovaným AddInům.</value>
@@ -228,139 +129,11 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Instalační balíček AddInu.</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Možnosti</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Správce AddInů.</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Neznámý formát souboru:</value>
   </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Instalovat z archivu...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Vyhledat:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Zobrazit předinstalované doplňky</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Zobrazit předběžné vezre</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>AddInManager nelze odinstalovat - je ho třeba k opětovné instalaci doplňků!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Vytvořil:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Závislosti:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Ke stažení:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Soubor:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Instalovaná verze:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Poslední změna:</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Více informací</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Nová verze:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Hodnocení:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Nahlásit zneužití</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Verze:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Zobrazit licenční podmínky</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Následující nainstalované doplňky závisí na "{0}":
-{1}
-Pokud doplněk deaktivujete, přestanou fungovat. Myslíte to vážně?</value>
-  </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Vybraný balíček neobsahuje platný doplněk OpenDevelop.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Akceptuji</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>O&amp;dmítám</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Následující balíček vyžaduje potvrdit licenční podmínky:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Následující balíčky vyžadují potvrdit licenční podmínky:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Licenční ujednání</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Přidat</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Automaticky vyhledávat aktualizace</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Odstranit</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>Doplňky</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Obecné</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>Doplňky OpenDevelop |*.odaddin;*.addin|Všechny soubory|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Klikněte pro zobrazení aktualizací.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>K dispozici</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Nainstalováno</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Aktualizace</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Soubor obsahuje nekonzistentní znaky konce řádku.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Nekonzistentní odřádkování</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Normalizovat</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Chyba:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Najít další</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Najít předchozí</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Použít regulární výrazy</value>
   </data>
   <data name="AddIns.HtmlHelp2.Contents" xml:space="preserve">
     <value>Obsah</value>
@@ -409,60 +182,6 @@ Pokud doplněk deaktivujete, přestanou fungovat. Myslíte to vážně?</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
     <value>Zvolte cestu k profilovanému EXE. Navíc můžete zvolit pracovní složku a parametry příkazového řádku.</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Commit</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Diff</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Revert</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Zobrazit log</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Přerušit</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Přerušit probíhající operaci ({0})? Dosud vyřešené konflikty budou ztraceny.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Všechny větve</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Také ve vzdáleném repozitáři „{0}“, pro všechny, kdo ho používají</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Opravit</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Nahradit poslední commit</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Autor</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Uložit necommitnuté změny do stashe a potom je znovu použít</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Větev {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Sleduje {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Aktuální commit, mimo větve</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Vzdálená větev {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Tag {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Před: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Obě</value>
@@ -1162,63 +881,6 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>J&amp;méno řešení:</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Dekompilátor</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>Verze C#</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Nejnovější</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Při ladění dekompilovat kód bez symbolů</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Platí pro sestavení, která otevřete od této chvíle. Chcete-li změnu vidět, sestavení zavřete a znovu otevřete.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Vždy používat složené závorky</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Vždy kvalifikovat odkazy na členy</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Vždy přetypovat cíle volání explicitní implementace rozhraní</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Vždy zobrazovat hodnoty členů výčtu</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Zahrnout komentáře XML dokumentace do dekompilovaného kódu</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Oddělovat deklarace lokálních proměnných a inicializátory (int x = 5; -&gt; int x; x = 5;), pokud je to možné</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Vždy vkládat lokální proměnné inline, pokud je to možné</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Vždy plně kvalifikovat obory názvů pomocí předpony „global::“</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Vždy přesouvat inicializátory polí z konstruktorů do deklarací</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Řadit vlastní atributy</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Kontrolovat přetečení a podtečení v operátorech</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Odebírat mrtvý kód a kód bez vedlejších účinků (používejte opatrně!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Odebírat mrtvé zápisy (používejte opatrně!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Vkládat deklarace using</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>Přidat skupinu</value>
@@ -4159,44 +3821,6 @@ Došlo k chybě při spuštění:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Pouze živá analýza</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Pozastavit</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Obnovit činnost</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Pozastaveno</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Zatím nejsou důvěryhodné žádné repozitáře GitHub. Přidejte některý v části Nástroje &gt; Možnosti &gt; AddIns &gt; Důvěryhodné repozitáře.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Aktualizovat</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Důvěryhodné repozitáře</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} už v seznamu je.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>Správce AddInů zobrazuje, instaluje a aktualizuje doplňky vydané na GitHubu těmito repozitáři (vlastník/repozitář). Doplněk běží uvnitř OpenDevelopu se všemi vašimi oprávněními: přidávejte jen repozitáře, jejichž vlastníkovi důvěřujete.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Důvěřovat repozitáři GitHub {0}?
-
-Správce AddInů bude nabízet doplňky vydané v tomto repozitáři. Doplněk běží uvnitř OpenDevelopu se všemi vašimi oprávněními, takže může dělat vše, co můžete vy. Repozitář přidejte, jen pokud jeho vlastníkovi důvěřujete.</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Poznámky k vydání</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Značky:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Náhled</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} zde nelze nainstalovat: podporuje jen procesory {1}, ale tento je {2}.</value>
   </data>
@@ -4205,13 +3829,6 @@ Správce AddInů bude nabízet doplňky vydané v tomto repozitáři. Doplněk b
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Žádné nainstalované rozšíření nenabízí funkci v náhledu.</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Následující nainstalované AddIny závisí na „{0}“:
-
-{1}
-
-Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračovat?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Tato instance nepodporuje instalaci doplňků.</value>
@@ -9265,12 +8882,6 @@ Každý překlad bude označen k ověření.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Zkopírovat souhrn této zprávy pro asistenta AI</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Aby editor zůstal svižný, jsou pro tento soubor vypnuty sémantické barvení, průběžná diagnostika, OpenLens, vložené nápovědy, zvýrazňování symbolů, sbalování, komentáře seznamu úkolů, žárovka rychlých akcí a doplňování při psaní. Barvení syntaxe, hledání, úpravy a doplňování pomocí Ctrl+Space fungují jako obvykle.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Velký soubor</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>Sestavení .NET</value>

@@ -117,110 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Avattavat kokoonpanot:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>Takaisinkäännetään: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Lataa lähdekoodi (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} tiedostoa ei voitu kääntää takaisin, eivätkä ne ole latauksessa.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Tiedostosta ${Path} ei löytynyt .NET-kokoonpanoa.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Avaa takaisinkäännetty koodi</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>Näytä IL</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>Näytä IL ja C#</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Vertaa kohteeseen...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Vertaa</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Lataa uudelleen</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Tallenna C#-projektina...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>Projekti tallennettiin: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Takaisinkääntämättä jäi: ${Count}. Virhe näkyy koodissa kyseisessä kohdassa.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Tallenna ratkaisuna...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>Ratkaisu tallennettiin: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Kahdella kokoonpanolla on sama nimi: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>Kansio ei ole tyhjä: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Peruuta poistaminen</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Peruuta asennus</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Peruuta päivitys</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Peruuta aktivointi</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Asenna</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Poista asennus</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Päivitä</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>AddIn ei löydy tai vajaa</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>AddIn pois päältä</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>AddIn päällä</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>AddIn asennettu, käynnistä ohjelma uudestaan</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>AddIn asennettu kahdesti</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>AddIn pitää olla idenfioitu</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>AddIn poistettu</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>AddIn päivitetty</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>AddIn poistetaan</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>Ei voi poistaa AddInManageria</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Ei voi asentaa kansioon ${ProductName}.</value>
@@ -228,35 +129,8 @@
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Tiedosto sidos</value>
   </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Asetukset</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Lisäosien hallinta</value>
-  </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Tuntematon tiedostomuoto:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Kuvauksen rivinvaihdot eivät ole kunnossa</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Headerin rivinvaihdot eivät ole kunnossa</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Textin rivinvaihdot eivät ole kunnossa</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Hakupaneelin virhetexti</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Hakupaneelin Etsi seuraava</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Hakupaneelin Etsi edellinen</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Hakupaneeli käytä säännällisi lausekkeita</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>Tavujen rivillä</value>
@@ -371,57 +245,6 @@
   </data>
   <data name="AddIns.Profiler.ProfilingView.Top20TabText" xml:space="preserve">
     <value>Topp 20</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Tee</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Erittele</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Näytä loki</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Keskeytä</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Keskeytetäänkö käynnissä oleva toiminto ({0})? Tähän mennessä ratkaistut konfliktit menetetään.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Kaikki haarat</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>Myös etärepositoriosta "{0}", kaikilta sen käyttäjiltä</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Täydennä</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Korvaa viimeisin commit</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Tekijä</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>Siirrä commitoimattomat muutokset stashiin ja palauta ne lopuksi</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Haara {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Seuraa haaraa {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Nykyinen commit, ei missään haarassa</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Etähaara {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Tagi {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Ennen: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Molemmat</value>
@@ -1111,63 +934,6 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>Ei löytynyt</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Takaisinkääntäjä</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C#-versio</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Uusin</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Takaisinkäännä symboliton koodi virheenkorjauksen aikana</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>Koskee tästä lähtien avattavia kokoonpanoja. Sulje kokoonpano ja avaa se uudelleen, niin näet muutoksen.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Käytä aina aaltosulkeita</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>Määritä jäsenviittaukset aina täydellisesti</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Muunna aina eksplisiittisten rajapintatoteutusten kutsujen kohteet</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Näytä aina enum-jäsenten arvot</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>Sisällytä XML-dokumentaatiokommentit puretussa koodissa</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>Erota paikallisten muuttujien määritykset ja alustukset (int x = 5; -&gt; int x; x = 5;), jos mahdollista</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>Upota paikalliset muuttujat aina, kun mahdollista</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>Määritä nimitilat aina täydellisesti etuliitteellä "global::"</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>Siirrä kenttien alustukset aina konstruktoreista määrityksiin</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Lajittele mukautetut attribuutit</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Tarkista operaattoreiden ylivuoto ja alivuoto</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>Poista kuollut ja sivuvaikutukseton koodi (käytä varoen!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>Poista kuolleet tallennukset (käytä varoen!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>Lisää using-määritykset</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>&amp; Lisää uusi ryhmä</value>
@@ -3916,77 +3682,6 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Vain reaaliaikainen analyysi</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Keskeytä</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Jatka</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Keskeytetty</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Asenna arkistosta...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Yhtään GitHub-tietovarastoa ei ole vielä luotettu. Lisää tietovarasto kohdassa Työkalut &gt; Asetukset &gt; AddIns &gt; Luotetut tietovarastot.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Päivitä</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Luotetut tietovarastot</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>{0} on jo luettelossa.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>AddIn Manager listaa, asentaa ja päivittää näiden tietovarastojen (omistaja/tietovarasto) GitHubissa julkaisemat lisäosat. Lisäosa toimii OpenDevelopin sisällä kaikilla oikeuksillasi: lisää vain tietovarastoja, joiden omistajaan luotat.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Luotetaanko GitHub-tietovarastoon {0}?
-
-AddIn Manager tarjoaa siellä julkaistuja lisäosia. Lisäosa toimii OpenDevelopin sisällä kaikilla oikeuksillasi, joten se voi tehdä kaiken, minkä sinäkin voit. Lisää tietovarasto vain, jos luotat sen omistajaan.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Haku:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Näytä esiasennetut AddInit</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Näytä esiversiot</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>AddIn Manageria ei voi poistaa, koska sitä tarvitaan AddInien asentamiseen uudelleen!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Tekijä:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Riippuvuudet:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Latauksia:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Tiedostonimi:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Asennettu versio:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Viimeksi päivitetty:</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Julkaisutiedot</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Tunnisteet:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Esikatselu</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>Kohdetta {0} ei voi asentaa tänne: se tukee vain {1}-suorittimia, ja tämä on {2}.</value>
   </data>
@@ -3995,38 +3690,6 @@ AddIn Manager tarjoaa siellä julkaistuja lisäosia. Lisäosa toimii OpenDevelop
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Yksikään asennettu laajennus ei tarjoa esikatseluominaisuutta.</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>Lisätietoja</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Uusi versio:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Arvostelu:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Ilmoita väärinkäytöksestä</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Versio:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Näytä lisenssiehdot</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>Seuraavat asennetut AddInit ovat riippuvaisia kohteesta "{0}":
-
-{1}
-
-Ne lakkaavat toimimasta, kun tämä AddIn poistetaan käytöstä! Haluatko varmasti jatkaa?</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>Seuraavat asennetut AddInit ovat riippuvaisia kohteesta "{0}":
-
-{1}
-
-Ne lakkaavat toimimasta, kun tämä AddIn on keskeytettynä! Haluatko varmasti jatkaa?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Tämä esiintymä ei tue lisäosien asentamista.</value>
@@ -4039,51 +3702,6 @@ Ne lakkaavat toimimasta, kun tämä AddIn on keskeytettynä! Haluatko varmasti j
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>Valittu paketti ei sisällä kelvollista OpenDevelop AddIniä.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Hyväksyn</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>En &amp;hyväksy</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>Seuraava paketti vaatii lisenssin hyväksymisen napsauttamalla:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>Seuraavat paketit vaativat lisenssin hyväksymisen napsauttamalla:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Lisenssisopimukset</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Lisää</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Tarkista päivitykset automaattisesti</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Poista</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>AddInit</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Yleiset</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop AddInit|*.odaddin;*.addin|Kaikki tiedostot|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Napsauta tästä nähdäksesi päivitykset.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Saatavilla</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Asennetut</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Päivitykset</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Offset" xml:space="preserve">
     <value>Siirtymä</value>
@@ -4180,9 +3798,6 @@ Voit halutessasi määrittää työkansion ja komentoriviargumentit.
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Suorita profiloijalla</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Palauta</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
     <value>Tiedostoa ei voi tallentaa nykyisellä koodauksella ${encoding} menettämättä tietoja.</value>
@@ -9267,12 +8882,6 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopioi tämän raportin yhteenveto tekoälyavustajalle</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>Jotta editori pysyy nopeana, tässä tiedostossa ovat pois käytöstä semanttinen väritys, reaaliaikainen diagnostiikka, OpenLens, upotetut vihjeet, symbolien korostus, laskostus, tehtäväluettelon kommentit, pikatoimintojen lamppu ja täydennys kirjoitettaessa. Syntaksin väritys, haku, muokkaus ja täydennys näppäimillä Ctrl+Space toimivat tavalliseen tapaan.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Suuri tiedosto</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET-kokoonpanot</value>

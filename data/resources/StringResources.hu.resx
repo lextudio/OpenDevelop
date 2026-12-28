@@ -117,122 +117,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
-    <value>Megnyitandó szerelvények:</value>
-  </data>
-  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
-    <value>${Name} visszafejtése</value>
-  </data>
-  <data name="AssemblyProjects.DownloadSource" xml:space="preserve">
-    <value>Forráskód letöltése (.zip)</value>
-  </data>
-  <data name="AssemblyProjects.DownloadedWithout" xml:space="preserve">
-    <value>${Count} fájlt nem sikerült visszafejteni, ezek nincsenek a letöltésben.</value>
-  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nem található .NET-szerelvény itt: ${Path}.</value>
   </data>
-  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
-    <value>Visszafordított kód megnyitása</value>
-  </data>
-  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
-    <value>IL megjelenítése</value>
-  </data>
-  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
-    <value>IL megjelenítése C#-pal</value>
-  </data>
-  <data name="AssemblyProjects.Compare" xml:space="preserve">
-    <value>Összehasonlítás ezzel...</value>
-  </data>
-  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
-    <value>Összehasonlítás</value>
-  </data>
-  <data name="AssemblyProjects.Reload" xml:space="preserve">
-    <value>Újratöltés</value>
-  </data>
-  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
-    <value>Mentés C#-projektként...</value>
-  </data>
-  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
-    <value>A projekt mentve: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
-    <value>Nem visszafordítható elemek: ${Count}. A hiba a kódban az adott helyen olvasható.</value>
-  </data>
-  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
-    <value>Mentés megoldásként...</value>
-  </data>
-  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
-    <value>A megoldás mentve: ${Path}</value>
-  </data>
-  <data name="AssemblyProjects.SameName" xml:space="preserve">
-    <value>Két szerelvénynek azonos a neve: ${Name}</value>
-  </data>
-  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
-    <value>A mappa nem üres: ${Path}</value>
-  </data>
-  <data name="AddInManager.ActionCancelDeinstallation" xml:space="preserve">
-    <value>Eltávolítás megszakítása</value>
-  </data>
-  <data name="AddInManager.ActionCancelInstallation" xml:space="preserve">
-    <value>Telepítés megszakítása</value>
-  </data>
-  <data name="AddInManager.ActionCancelUpdate" xml:space="preserve">
-    <value>Frissítés megszakítása</value>
-  </data>
-  <data name="AddInManager.ActionDisable" xml:space="preserve">
-    <value>Letiltás</value>
-  </data>
-  <data name="AddInManager.ActionInstall" xml:space="preserve">
-    <value>Telepítés</value>
-  </data>
-  <data name="AddInManager.ActionUninstall" xml:space="preserve">
-    <value>Eltávolítás</value>
-  </data>
-  <data name="AddInManager.ActionUpdate" xml:space="preserve">
-    <value>Frissítés</value>
-  </data>
-  <data name="AddInManager.AddInDependencyFailed" xml:space="preserve">
-    <value>Egy függőség hiányzik, amit telepítenie kell, hogy engedélyezni lehessen a kiegészítőt.</value>
-  </data>
-  <data name="AddInManager.AddInDisabled" xml:space="preserve">
-    <value>Letiltva</value>
-  </data>
-  <data name="AddInManager.AddInEnabled" xml:space="preserve">
-    <value>A kiegészítő az OpenDevelop újraindítása után lesz engedélyezve</value>
-  </data>
-  <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>A kiegészítő az OpenDevelop újraindítása után lesz telepítve</value>
-  </data>
-  <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
-    <value>Ez a kiegészítő két példányban van telepítve. Kérem, távolítsa el az egyiket.</value>
-  </data>
   <data name="AddInManager.AddInMustHaveIdentity" xml:space="preserve">
     <value>A beépülőnek rendelkeznie kell egy  &lt;Identity&gt;-vel, hogy használni lehessen a kiegészítőkezelőben.</value>
-  </data>
-  <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>A kiegészítő az OpenDevelop újraindítása után lesz eltávolítva</value>
-  </data>
-  <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>A kiegészítő az OpenDevelop újraindítása után lesz frissítve</value>
-  </data>
-  <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>A kiegészítő az OpenDevelop újraindítása után lesz letiltva</value>
-  </data>
-  <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>A kiegészítőkezelő nem tiltható le, mert szükséges a kiegészítők engedélyezéséhez és letiltásához.</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
     <value>Nem telepíthet kiegészítőket a(z) ${ProductName} mappába, mivel automatikusan telepített kiegészítőként lennének kezelve.</value>
   </data>
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Kiegészítőtelepítő-csomag</value>
-  </data>
-  <data name="AddInManager.Options" xml:space="preserve">
-    <value>Beállítások</value>
-  </data>
-  <data name="AddInManager.Title" xml:space="preserve">
-    <value>Kiegészítőkezelő</value>
   </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Ismeretlen fájlformátum:</value>
@@ -328,63 +223,6 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>Nem található</value>
-  </data>
-  <data name="Dialog.Options.Decompiler" xml:space="preserve">
-    <value>Visszafordító</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
-    <value>C#-verzió</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
-    <value>Legújabb</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
-    <value>Szimbólumok nélküli kód visszafejtése hibakereséskor</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
-    <value>A mostantól megnyitott szerelvényekre érvényes. A változás megtekintéséhez zárja be, majd nyissa meg újra a szerelvényt.</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
-    <value>Mindig kapcsos zárójelek használata</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
-    <value>A tagokra való hivatkozások mindig minősítése</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
-    <value>Az explicit interfész-implementációs hívások céljainak mindig típuskényszerítése</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
-    <value>Az enum-tagok értékeinek mindig megjelenítése</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
-    <value>XML-dokumentációs megjegyzések belefoglalása a visszafordított kódba</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
-    <value>A helyi változók deklarációjának és inicializálójának szétválasztása, ha lehetséges (int x = 5; -&gt; int x; x = 5;)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
-    <value>A helyi változók mindig beágyazása, ha lehetséges</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
-    <value>A névterek mindig teljes minősítése a „global::” előtaggal</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
-    <value>A mezőinicializálók mindig áthelyezése a konstruktorokból a deklarációkba</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
-    <value>Egyéni attribútumok rendezése</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
-    <value>Túlcsordulás és alulcsordulás ellenőrzése az operátoroknál</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
-    <value>A holt és mellékhatás nélküli kód eltávolítása (óvatosan használja!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
-    <value>A holt írások eltávolítása (óvatosan használja!)</value>
-  </data>
-  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
-    <value>using deklarációk beszúrása</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>&amp;Csoport létrehozás</value>
@@ -2951,77 +2789,6 @@ Hiba az indításkor:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Csak élő elemzés</value>
   </data>
-  <data name="AddInManager.ActionSuspend" xml:space="preserve">
-    <value>Felfüggesztés</value>
-  </data>
-  <data name="AddInManager.ActionResume" xml:space="preserve">
-    <value>Folytatás</value>
-  </data>
-  <data name="AddInManager.StateSuspended" xml:space="preserve">
-    <value>Felfüggesztve</value>
-  </data>
-  <data name="AddInManager2.AddInsView.InstallFromArchive" xml:space="preserve">
-    <value>Telepítés archívumból...</value>
-  </data>
-  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
-    <value>Még egyetlen GitHub-tárház sem megbízható. Adjon hozzá egyet az Eszközök &gt; Beállítások &gt; AddIns &gt; Megbízható tárházak alatt.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
-    <value>Frissítés</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
-    <value>Megbízható tárházak</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
-    <value>A(z) {0} már szerepel a listában.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
-    <value>A Kiegészítőkezelő ezeknek a tárházaknak (tulajdonos/tárház) a GitHubon kiadott kiegészítőit listázza, telepíti és frissíti. A kiegészítő az OpenDevelopon belül, az Ön összes jogosultságával fut: csak olyan tárházat adjon hozzá, amelynek tulajdonosában megbízik.</value>
-  </data>
-  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
-    <value>Megbízik a(z) {0} GitHub-tárházban?
-
-Az ott kiadott kiegészítőket a Kiegészítőkezelő felkínálja. A kiegészítő az OpenDevelopon belül, az Ön összes jogosultságával fut, ezért bármit megtehet, amit Ön is. Csak akkor adja hozzá a tárházat, ha megbízik a tulajdonosában.</value>
-  </data>
-  <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
-    <value>Keresés:</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPreinstalledAddIns" xml:space="preserve">
-    <value>Előre telepített kiegészítők megjelenítése</value>
-  </data>
-  <data name="AddInManager2.AddInsView.ShowPrereleaseAddIns" xml:space="preserve">
-    <value>Előzetes kiadások megjelenítése</value>
-  </data>
-  <data name="AddInManager2.CannotRemoveAddInManager" xml:space="preserve">
-    <value>A Kiegészítőkezelő nem távolítható el, mert szükség van rá a kiegészítők újratelepítéséhez!</value>
-  </data>
-  <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
-    <value>Létrehozta:</value>
-  </data>
-  <data name="AddInManager2.Details.Dependencies" xml:space="preserve">
-    <value>Függőségek:</value>
-  </data>
-  <data name="AddInManager2.Details.DownloadCount" xml:space="preserve">
-    <value>Letöltések:</value>
-  </data>
-  <data name="AddInManager2.Details.FileName" xml:space="preserve">
-    <value>Fájlnév:</value>
-  </data>
-  <data name="AddInManager2.Details.InstalledVersion" xml:space="preserve">
-    <value>Telepített verzió:</value>
-  </data>
-  <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
-    <value>Utolsó frissítés:</value>
-  </data>
-  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
-    <value>Kiadási megjegyzések</value>
-  </data>
-  <data name="AddInManager2.Details.Tags" xml:space="preserve">
-    <value>Címkék:</value>
-  </data>
-  <data name="AddInManager2.Preview" xml:space="preserve">
-    <value>Előzetes</value>
-  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>A(z) {0} nem telepíthető ide: csak {1} processzorokat támogat, ez pedig {2}.</value>
   </data>
@@ -3030,38 +2797,6 @@ Az ott kiadott kiegészítőket a Kiegészítőkezelő felkínálja. A kiegész�
   </data>
   <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
     <value>Egyetlen telepített bővítmény sem kínál előzetes funkciót.</value>
-  </data>
-  <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
-    <value>További információ</value>
-  </data>
-  <data name="AddInManager2.Details.NewVersion" xml:space="preserve">
-    <value>Új verzió:</value>
-  </data>
-  <data name="AddInManager2.Details.Rating" xml:space="preserve">
-    <value>Értékelés:</value>
-  </data>
-  <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>Visszaélés jelentése</value>
-  </data>
-  <data name="AddInManager2.Details.Version" xml:space="preserve">
-    <value>Verzió:</value>
-  </data>
-  <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>Licencfeltételek megtekintése</value>
-  </data>
-  <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>A következő telepített kiegészítők függenek a(z) „{0}” kiegészítőtől:
-
-{1}
-
-Ezek a kiegészítő letiltása után nem fognak működni! Biztosan folytatja?</value>
-  </data>
-  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>A következő telepített kiegészítők függenek a(z) „{0}” kiegészítőtől:
-
-{1}
-
-Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folytatja?</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Ez a példány nem támogatja kiegészítők telepítését.</value>
@@ -3074,72 +2809,6 @@ Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folyt
   </data>
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>A kiválasztott csomag nem tartalmaz érvényes OpenDevelop-kiegészítőt.</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.AcceptButton" xml:space="preserve">
-    <value>&amp;Elfogadom</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.DeclineButton" xml:space="preserve">
-    <value>&amp;Elutasítom</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>A következő csomag kattintással elfogadandó licencet igényel:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>A következő csomagok kattintással elfogadandó licencet igényelnek:</value>
-  </data>
-  <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>Licencszerződések</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
-    <value>Hozzáadás</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.AutoCheckForUpdates" xml:space="preserve">
-    <value>Frissítések automatikus keresése</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Remove" xml:space="preserve">
-    <value>Eltávolítás</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.AddIns" xml:space="preserve">
-    <value>AddIns</value>
-  </data>
-  <data name="AddInManager2.OptionPanel.Tree.General" xml:space="preserve">
-    <value>Általános</value>
-  </data>
-  <data name="AddInManager2.SDAddInFileFilter" xml:space="preserve">
-    <value>OpenDevelop-kiegészítők|*.odaddin;*.addin|Minden fájl|*.*</value>
-  </data>
-  <data name="AddInManager2.UpdateNotifier.BubbleText" xml:space="preserve">
-    <value>Kattintson ide a frissítések megtekintéséhez.</value>
-  </data>
-  <data name="AddInManager2.Views.Available" xml:space="preserve">
-    <value>Elérhető</value>
-  </data>
-  <data name="AddInManager2.Views.Installed" xml:space="preserve">
-    <value>Telepített</value>
-  </data>
-  <data name="AddInManager2.Views.Updates" xml:space="preserve">
-    <value>Frissítések</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Description" xml:space="preserve">
-    <value>Ez a fájl következetlen sortöréseket tartalmaz.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Header" xml:space="preserve">
-    <value>Következetlen sortörések</value>
-  </data>
-  <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
-    <value>Normalizálás</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.ErrorText" xml:space="preserve">
-    <value>Hiba:</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindNextText" xml:space="preserve">
-    <value>Következő keresése</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.FindPreviousText" xml:space="preserve">
-    <value>Előző keresése</value>
-  </data>
-  <data name="AddIns.AvalonEdit.SearchPanel.UseRegexText" xml:space="preserve">
-    <value>Reguláris kifejezések használata</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>Bájtok száma soronként</value>
@@ -3344,60 +3013,6 @@ Megadhat munkakönyvtárat és parancssori argumentumokat is.
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>Futtatás profilozóval</value>
-  </data>
-  <data name="AddIns.Subversion.Commit" xml:space="preserve">
-    <value>Véglegesítés</value>
-  </data>
-  <data name="AddIns.Subversion.Diff" xml:space="preserve">
-    <value>Különbségek</value>
-  </data>
-  <data name="AddIns.Subversion.Revert" xml:space="preserve">
-    <value>Visszaállítás</value>
-  </data>
-  <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>Napló megjelenítése</value>
-  </data>
-  <data name="AddIns.Git.Abort" xml:space="preserve">
-    <value>Megszakítás</value>
-  </data>
-  <data name="AddIns.Git.AbortQuestion" xml:space="preserve">
-    <value>Megszakítja a folyamatban lévő műveletet ({0})? Az eddig feloldott ütközések elvesznek.</value>
-  </data>
-  <data name="AddIns.Git.AllBranches" xml:space="preserve">
-    <value>Minden ág</value>
-  </data>
-  <data name="AddIns.Git.AlsoOnRemote" xml:space="preserve">
-    <value>A távoli tárolóból is, mindenkinél, aki használja: "{0}"</value>
-  </data>
-  <data name="AddIns.Git.Amend" xml:space="preserve">
-    <value>Javítás</value>
-  </data>
-  <data name="AddIns.Git.AmendToolTip" xml:space="preserve">
-    <value>Az utolsó commit lecserélése</value>
-  </data>
-  <data name="AddIns.Git.Author" xml:space="preserve">
-    <value>Szerző</value>
-  </data>
-  <data name="AddIns.Git.AutoStash" xml:space="preserve">
-    <value>A nem commitolt módosítások stashelése, majd alkalmazása a művelet után</value>
-  </data>
-  <data name="AddIns.Git.BadgeBranch" xml:space="preserve">
-    <value>Ág: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeFollows" xml:space="preserve">
-    <value>Követett ág: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeHead" xml:space="preserve">
-    <value>Checkoutolva, egyik ágon sincs</value>
-  </data>
-  <data name="AddIns.Git.BadgeRemoteBranch" xml:space="preserve">
-    <value>Távoli ág: {0}</value>
-  </data>
-  <data name="AddIns.Git.BadgeTag" xml:space="preserve">
-    <value>Címke: {0}</value>
-  </data>
-  <data name="AddIns.Git.Before" xml:space="preserve">
-    <value>Ez előtt: {0}</value>
   </data>
   <data name="AddIns.Git.Both" xml:space="preserve">
     <value>Mindkettő</value>
@@ -9267,12 +8882,6 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>A jelentés összefoglalójának másolása MI-asszisztens számára</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
-    <value>A szerkesztő gyors működése érdekében ennél a fájlnál ki van kapcsolva a szemantikus színezés, az élő diagnosztika, az OpenLens, a beágyazott tippek, a szimbólumkiemelés, az összecsukás, a feladatlista megjegyzései, a gyorsműveletek villanykörtéje és a gépelés közbeni kiegészítés. A szintaxisszínezés, a keresés, a szerkesztés és a Ctrl+Space billentyűkkel kért kiegészítés a szokott módon működik.</value>
-  </data>
-  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
-    <value>Nagy fájl</value>
   </data>
   <data name="AssemblyProjects.Assemblies" xml:space="preserve">
     <value>.NET-szerelvények</value>
