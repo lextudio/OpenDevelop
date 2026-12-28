@@ -151,7 +151,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 					if (IsCurrent(pair.Key))
 						ApplyToEditor(editor, context.TextSource.Text, pair.Value);
 					else
-						ApplyToFile(pair.Key, pair.Value);
+						RenameSymbolCommand.ApplyEdits(pair.Key, pair.Value);
 				}
 				return true;
 			} catch (StaleCodeActionException) {
@@ -177,18 +177,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			} finally {
 				document.EndUndoableAction();
 			}
-		}
-
-		/// <summary>Edits to another file: same treatment as a multi-file rename (opened dirty, so the user can review).</summary>
-		static void ApplyToFile(string fileName, IReadOnlyList<TextEdit> edits)
-		{
-			string text = File.ReadAllText(fileName);
-			foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
-				int start = FindReferencesCommand.GetOffset(text, edit.Span.Start.Line, edit.Span.Start.Column);
-				int end = FindReferencesCommand.GetOffset(text, edit.Span.End.Line, edit.Span.End.Column);
-				text = text.Substring(0, start) + edit.NewText + text.Substring(end);
-			}
-			EditorFileOperations.OpenAndReplaceText(fileName, text);
 		}
 	}
 }

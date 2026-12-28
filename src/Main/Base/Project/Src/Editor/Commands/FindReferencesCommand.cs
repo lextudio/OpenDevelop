@@ -242,7 +242,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		/// other in-editor edit so a multi-file rename surfaces every touched file for the user to
 		/// review/undo/save.
 		/// </summary>
-		static void ApplyEdits(string fileName, IReadOnlyList<TextEdit> edits)
+		internal static void ApplyEdits(string fileName, IReadOnlyList<TextEdit> edits)
 		{
 			if (edits.Count == 0)
 				return;

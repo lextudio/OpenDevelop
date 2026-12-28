@@ -113,7 +113,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				AddCompileItemIfNonSdkProject(fileName, dialog.NewFileName);
 
 				foreach (var pair in result.Edits)
-					ApplyEdits(pair.Key, pair.Value);
+					RenameSymbolCommand.ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex, "Error extracting interface.");
 			}
@@ -135,21 +135,6 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			var relativeInclude = FileUtility.GetRelativePath(project.Directory.ToString(), newFilePath);
 			project.Items.Add(new Project.FileProjectItem(project, Project.ItemType.Compile, relativeInclude));
 			project.Save();
-		}
-
-		static void ApplyEdits(string fileName, System.Collections.Generic.IReadOnlyList<TextEdit> edits)
-		{
-			if (edits.Count == 0 || !File.Exists(fileName))
-				return;
-
-			string text = File.ReadAllText(fileName);
-			foreach (var edit in edits) {
-				int start = FindReferencesCommand.GetOffset(text, edit.Span.Start.Line, edit.Span.Start.Column);
-				int end = FindReferencesCommand.GetOffset(text, edit.Span.End.Line, edit.Span.End.Column);
-				text = text.Substring(0, start) + edit.NewText + text.Substring(end);
-			}
-
-			EditorFileOperations.OpenAndReplaceText(fileName, text);
 		}
 	}
 }
