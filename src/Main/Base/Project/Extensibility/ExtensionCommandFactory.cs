@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -18,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>
 	/// Creates the AddInTree command for a <see cref="Command"/> of the OpenDevelop.Extensibility API
 	/// (doc/technotes/extensibility-v2-design.md, phases 1 and 3). An extension whose configuration does not ask for
-	/// in-process hosting runs in an add-in host process when the factory can start one; otherwise each extension
+	/// in-process hosting runs in an add-in host process when the factory can start one and it is not being debugged; otherwise each extension
 	/// assembly gets one service provider here, built from its single <see cref="Extension"/> class, and its commands
 	/// are created through it, so they get constructor injection.
 	/// </summary>
@@ -985,7 +986,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// Read like the manifest generator reads it: from an uninitialized instance, so deciding where to run the
 		// extension runs none of its code in the IDE.
 		static bool RequiresInProcessHosting(Assembly assembly)
-			=> ((Extension)RuntimeHelpers.GetUninitializedObject(ExtensionType(assembly))).ExtensionConfiguration?.RequiresInProcessHosting == true;
+			=> IsIn(debuggedAddIns, assembly.Location)
+				|| ((Extension)RuntimeHelpers.GetUninitializedObject(ExtensionType(assembly))).ExtensionConfiguration?.RequiresInProcessHosting == true;
+
+		// F5 on an add-in project debugs a second IDE that gets the add-in with -addindir. The debugger is attached to that IDE
+		// only, so breakpoints in the add-in are hit only when it runs there and not in the add-in host. Read once: where an
+		// extension runs must not change when the debugger is detached.
+		static readonly string[] debuggedAddIns = System.Diagnostics.Debugger.IsAttached ? AddInDirectories(Environment.GetCommandLineArgs()) : Array.Empty<string>();
+
+		/// <summary>The folders of the arguments <c>-addindir:folder</c>.</summary>
+		internal static string[] AddInDirectories(IEnumerable<string> arguments)
+		{
+			const string option = "addindir:";
+			return arguments.Where(a => a.Length > option.Length + 1 && a[0] is ('-' or '/') && a.IndexOf(option, StringComparison.OrdinalIgnoreCase) == 1)
+				.Select(a => Path.GetFullPath(a.Substring(option.Length + 1).Trim('"'))).ToArray();
+		}
+
+		/// <summary>Whether the file is in one of the folders or below it.</summary>
+		internal static bool IsIn(IEnumerable<string> directories, string file)
+			=> !string.IsNullOrEmpty(file) && directories.Any(d => file.StartsWith(Path.TrimEndingDirectorySeparator(d) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 
 		IServiceProvider BuildProvider(Assembly assembly)
 		{

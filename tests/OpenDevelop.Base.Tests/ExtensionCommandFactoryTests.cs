@@ -36,6 +36,19 @@ public class ExtensionCommandFactoryTests
 {
 	public sealed record Greeting(string Text);
 
+	// F5 on an add-in project: the add-in of -addindir runs in the debugged IDE.
+	[Fact]
+	public void AnAddInOfTheCommandLine_IsRecognizedByItsFolder()
+	{
+		var folder = Path.Combine(Path.GetTempPath(), "HelloAddIn", "bin");
+		var directories = ExtensionCommandFactory.AddInDirectories(new[] { "OpenDevelop", "-addindir:" + folder, "-configdir:" + Path.GetTempPath(), "-addindir:", "addindir:/other" });
+		Assert.Equal(new[] { folder }, directories);
+		Assert.True(ExtensionCommandFactory.IsIn(directories, Path.Combine(folder, "HelloAddIn.dll")));
+		Assert.True(ExtensionCommandFactory.IsIn(ExtensionCommandFactory.AddInDirectories(new[] { "-AddInDir:\"" + folder + Path.DirectorySeparatorChar + "\"" }), Path.Combine(folder, "net11.0", "HelloAddIn.dll")));
+		Assert.False(ExtensionCommandFactory.IsIn(directories, Path.Combine(folder + "2", "Other.dll")));
+		Assert.False(ExtensionCommandFactory.IsIn(directories, ""));
+	}
+
 	public sealed class BlockingCommand : Command
 	{
 		public static int Runs;
