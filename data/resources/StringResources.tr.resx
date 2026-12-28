@@ -9569,6 +9569,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 F5 tuşuna yeniden basın ve tarayıcıdaki adresin sonuna /time ekleyin. Sayfa her yüklendiğinde yeni saati gösterir. Ardından bu adımı tamamlandı olarak işaretleyin.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>Tek dosyada C#</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Projesi olmayan bir program yazın, çalıştırın ve hatalarını ayıklayın.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Dosyayı oluşturun</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>"C# File-Based App" seçeneğini belirleyin ve dosyayı boş bir klasöre hello.cs adıyla kaydedin.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Yeni Dosya...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Programı yazın</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Dosyanın metnini şu satırlarla değiştirip kaydedin:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Çalıştırın</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Düzenleyicide sağ tıklayıp "Dosya Tabanlı Uygulamayı Çalıştır" seçeneğini belirleyin veya bu düğmeyi kullanın. Çıktı "Terminal" panelindedir.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Kesme noktasında durun</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Kesme noktası koymak için Console.WriteLine bulunan satırın solundaki kenar boşluğuna tıklayın, ardından bu düğmeyle hata ayıklayıcıyı başlatın. Program durunca "Yerel değişkenler" panelinde i ve name değerlerine bakın. F10 sonraki satıra geçer, F5 devam eder.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Bir bağımsız değişken verin</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>"Hata Ayıkla &gt; Dosya Tabanlı Uygulama Başlatma Ayarları" komutunu seçin. Açılan dosyada bağımsız değişkenleri ayarlayın, dosyayı kaydedin ve programı yeniden çalıştırın:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Bir NuGet paketi kullanın</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Şu iki satırı hello.cs dosyasının başına ekleyin:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Sonuna bu satırı ekleyin ve programı yeniden çalıştırın:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Projeye dönüştürün</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Program tek dosyaya sığmaz olunca bu düğme dosyanın yanındaki bir klasöre proje yazar. Dosyanız olduğu gibi kalır.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Basit bir eklenti yazın</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>OpenDevelop'un "Araçlar" menüsüne kendi komutunuzu ekleyin.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Eklenti projesini oluşturun</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>"OpenDevelop Extension" seçeneğini belirleyin, bir ad girin ve çözümü oluşturun.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Komuta bakın</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>"Projeler" panelinden HelloCommand.cs dosyasını açın. [Contribution], sınıfın IDE'ye bir şey eklediğini derlemeye bildirir. CommandConfiguration komutun adını ve menüsünü içerir. ExecuteCommandAsync, kullanıcı komutu seçtiğinde çalışır.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>İletiyi değiştirin</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>ExecuteCommandAsync içinde "Hello from" yerine kendi metninizi yazın.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Eklentiyi deneyin</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>F5 tuşuna basın. Eklentinizi içeren ve kendi ayarları olan ikinci bir OpenDevelop başlar. Onun "Araçlar" menüsünden komutunuzu seçin.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Eklentide hata ayıklayın</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Kesme noktası koymak için "string document" ile başlayan satırın solundaki kenar boşluğuna tıklayın ve ikinci OpenDevelop'ta komutunuzu yeniden seçin. Birincisi nerede durduğunu gösterir.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Devam edin</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Kılavuz, araç pencerelerinin, seçeneklerin, düzenleyici işlevlerinin ve birkaç dilde metnin nasıl ekleneceğini ve eklentinizin nasıl yayımlanacağını gösterir.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Kılavuzu aç</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Oturum aç</value>
   </data>

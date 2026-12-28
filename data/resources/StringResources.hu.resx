@@ -9573,6 +9573,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Nyomja le újra az F5 billentyűt, és írja a böngészőben a cím végére: /time. Az oldal minden betöltéskor az új időt mutatja. Ezután jelölje késznek ezt a lépést.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# egyetlen fájlban</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Írjon, futtasson és hibakeressen projekt nélküli programot.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Hozza létre a fájlt</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Válassza a „C# File-Based App” sablont, és mentse a fájlt hello.cs néven egy üres mappába.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Új fájl...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Írja meg a programot</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Cserélje le a fájl szövegét ezekre a sorokra, és mentse:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Futtassa</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Kattintson a jobb gombbal a szerkesztőben, és válassza a „Fájlalapú alkalmazás futtatása” parancsot, vagy használja ezt a gombot. A kimenet a „Terminál” panelen jelenik meg.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Álljon meg egy töréspontnál</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Kattintson a margóra a Console.WriteLine sorától balra, hogy töréspontot állítson be, majd indítsa el a hibakeresőt ezzel a gombbal. Amikor a program megáll, nézze meg az i és a name változót a „Helyi változók” panelen. Az F10 a következő sorra lép, az F5 folytatja.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Adjon át neki egy argumentumot</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Válassza a Nyomkövetés &gt; Fájlalapú alkalmazás indítási beállításai parancsot. A megnyíló fájlban állítsa be az argumentumokat, mentse, és futtassa újra a programot:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Használjon NuGet-csomagot</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Írja ezt a két sort a hello.cs elejére:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Adja hozzá ezt a sort a végéhez, és futtassa újra a programot:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Alakítsa projektté</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Amikor a program kinövi az egy fájlt, ez a gomb egy projektet ír a mellette lévő mappába. A fájlja változatlan marad.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Írjon egyszerű bővítményt</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Adjon saját parancsot az OpenDevelop Eszközök menüjéhez.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Hozza létre a bővítményprojektet</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Válassza az „OpenDevelop Extension” sablont, adjon meg egy nevet, és hozza létre a megoldást.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Nézze meg a parancsot</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Nyissa meg a HelloCommand.cs fájlt a „Projektek” panelről. A [Contribution] jelzi a fordításnak, hogy az osztály hozzáad valamit az IDE-hez. A CommandConfiguration tartalmazza a parancs nevét és menüjét. Az ExecuteCommandAsync akkor fut, amikor a felhasználó kiválasztja.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Módosítsa az üzenetet</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>Az ExecuteCommandAsync metódusban cserélje le a "Hello from" szöveget egy sajátra.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Próbálja ki a bővítményt</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Nyomja le az F5 billentyűt. Elindul egy második OpenDevelop a bővítményével és saját beállításokkal. Válassza ki a parancsát annak Eszközök menüjében.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Végezzen hibakeresést a bővítményben</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Kattintson a margóra a "string document" kezdetű sortól balra, hogy töréspontot állítson be, majd válassza ki újra a parancsát a második OpenDevelopban. Az első megmutatja, hol állt meg.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Hogyan tovább</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Az útmutató bemutatja, hogyan adhat hozzá eszközablakokat, beállításokat, szerkesztőfunkciókat és többnyelvű szövegeket, és hogyan teheti közzé a bővítményt.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Útmutató megnyitása</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Bejelentkezés</value>
   </data>

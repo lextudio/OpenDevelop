@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "此金鑰儲存區中沒有金鑰。",
   "Publishing.Error.FileExists": "檔案 {0} 已存在。請使用其他名稱。",
   "Publishing.Error.KeyGone": "該金鑰已不在清單中。請選擇其他金鑰。",
-  "Publishing.Error.PasswordGone": "安全儲存區中已沒有該密碼。請在「選項」的「Android 簽署」中重新新增金鑰。"
+  "Publishing.Error.PasswordGone": "安全儲存區中已沒有該密碼。請在「選項」的「Android 簽署」中重新新增金鑰。",
+  "Walkthrough.Publish.Title": "發佈 OpenAvalon 應用程式",
+  "Walkthrough.Publish.Description": "將程式做成他人可以安裝的套件。",
+  "Walkthrough.Publish.Create.Title": "開啟或建立程式",
+  "Walkthrough.Publish.Create.Text": "開啟您的 OpenAvalon 專案，或選擇「檔案 > 新增 > 方案」，再選擇「OpenAvalon WPF Application」。",
+  "Walkthrough.Publish.Run.Title": "確認能正常執行",
+  "Walkthrough.Publish.Run.Text": "按 F5 試用程式，然後關閉它。",
+  "Walkthrough.Publish.Wizard.Title": "啟動精靈",
+  "Walkthrough.Publish.Wizard.Text": "在「專案」面板中選取專案並按這個按鈕，或在專案上按右鍵並選擇「發佈」。選擇要提供給他人的形式：.msix 套件在 Windows 上製作，.app 或 .dmg 在 macOS 上製作，.deb 套件在 Linux 和 macOS 上製作。",
+  "Walkthrough.Publish.About.Title": "描述應用程式",
+  "Walkthrough.Publish.About.Text": "輸入名稱、應用程式 ID 和版本。ID 在所有版本中保持不變，例如 com.example.myapp。這些值會儲存在專案檔中。",
+  "Walkthrough.Publish.Sign.Title": "決定是否簽署",
+  "Walkthrough.Publish.Sign.Text": "經過簽署的套件安裝時不會出現警告。為此，Windows 需要憑證，macOS 需要 Apple 的 Developer ID。試用精靈時可以先不簽署。",
+  "Walkthrough.Publish.Result.Title": "取得套件",
+  "Walkthrough.Publish.Result.Text": "最後一頁會建置套件。「在資料夾中顯示」可找到該檔案。該頁面也會顯示命令，您可以用在自己的指令碼中。",
+  "Walkthrough.Publish.Try.Title": "在另一台電腦上試用",
+  "Walkthrough.Publish.Try.Text": "在沒有 .NET SDK 的電腦上安裝這個套件。再次發佈之前，請提高版本號碼。"
 }

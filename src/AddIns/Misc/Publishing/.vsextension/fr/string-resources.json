@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Ce magasin de clés ne contient aucune clé.",
   "Publishing.Error.FileExists": "Le fichier {0} existe déjà. Choisissez un autre nom.",
   "Publishing.Error.KeyGone": "La clé n'est plus dans la liste. Choisissez-en une autre.",
-  "Publishing.Error.PasswordGone": "Le mot de passe n'est plus dans le magasin d'identifiants. Ajoutez de nouveau la clé dans Options, Signature Android."
+  "Publishing.Error.PasswordGone": "Le mot de passe n'est plus dans le magasin d'identifiants. Ajoutez de nouveau la clé dans Options, Signature Android.",
+  "Walkthrough.Publish.Title": "Publier une application OpenAvalon",
+  "Walkthrough.Publish.Description": "Créez un package de votre programme que d'autres peuvent installer.",
+  "Walkthrough.Publish.Create.Title": "Ouvrir ou créer le programme",
+  "Walkthrough.Publish.Create.Text": "Ouvrez votre projet OpenAvalon, ou choisissez Fichier > Nouveau > Solution, puis « OpenAvalon WPF Application ».",
+  "Walkthrough.Publish.Run.Title": "Vérifier qu'il fonctionne",
+  "Walkthrough.Publish.Run.Text": "Appuyez sur F5 et essayez le programme. Fermez-le ensuite.",
+  "Walkthrough.Publish.Wizard.Title": "Démarrer l'assistant",
+  "Walkthrough.Publish.Wizard.Text": "Sélectionnez le projet dans le volet « Projets » et appuyez sur ce bouton, ou cliquez avec le bouton droit sur le projet et choisissez « Publier ». Choisissez ce que les autres reçoivent : un package .msix se crée sous Windows, un .app ou .dmg sous macOS, un paquet .deb sous Linux et macOS.",
+  "Walkthrough.Publish.About.Title": "Décrire l'application",
+  "Walkthrough.Publish.About.Text": "Entrez le nom, l'identifiant d'application et la version. L'identifiant reste le même pour toutes les versions, par exemple com.example.myapp. Ces valeurs sont enregistrées dans le fichier projet.",
+  "Walkthrough.Publish.Sign.Title": "Décider de la signature",
+  "Walkthrough.Publish.Sign.Text": "Un package signé s'installe sans avertissement. Il faut pour cela un certificat pour Windows, ou un Developer ID d'Apple pour macOS. Vous pouvez omettre la signature pendant que vous essayez l'assistant.",
+  "Walkthrough.Publish.Result.Title": "Obtenir le package",
+  "Walkthrough.Publish.Result.Text": "La dernière page génère le package. « Afficher dans le dossier » mène au fichier. La page montre aussi la commande, que vous pouvez utiliser dans vos propres scripts.",
+  "Walkthrough.Publish.Try.Title": "L'essayer sur un autre ordinateur",
+  "Walkthrough.Publish.Try.Text": "Installez le package sur un ordinateur sans SDK .NET. Avant de publier à nouveau, augmentez la version."
 }

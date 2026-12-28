@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "このキーストアにはキーがありません。",
   "Publishing.Error.FileExists": "ファイル {0} は既に存在します。別の名前を選んでください。",
   "Publishing.Error.KeyGone": "キーはもう一覧にありません。別のキーを選んでください。",
-  "Publishing.Error.PasswordGone": "パスワードはもう資格情報ストアにありません。「オプション」の「Android の署名」でキーを追加し直してください。"
+  "Publishing.Error.PasswordGone": "パスワードはもう資格情報ストアにありません。「オプション」の「Android の署名」でキーを追加し直してください。",
+  "Walkthrough.Publish.Title": "OpenAvalon アプリを発行する",
+  "Walkthrough.Publish.Description": "ほかの人がインストールできるプログラムのパッケージを作成します。",
+  "Walkthrough.Publish.Create.Title": "プログラムを開くか作成する",
+  "Walkthrough.Publish.Create.Text": "OpenAvalon プロジェクトを開くか、「ファイル > 新規作成 > ソリューション」を選んで「OpenAvalon WPF Application」を選びます。",
+  "Walkthrough.Publish.Run.Title": "動作を確認する",
+  "Walkthrough.Publish.Run.Text": "F5 キーを押してプログラムを試します。その後、閉じます。",
+  "Walkthrough.Publish.Wizard.Title": "ウィザードを開始する",
+  "Walkthrough.Publish.Wizard.Text": "「プロジェクト」パッドでプロジェクトを選択してこのボタンを押すか、プロジェクトを右クリックして「発行」を選びます。配布する形式を選びます。.msix パッケージは Windows で、.app と .dmg は macOS で、.deb パッケージは Linux と macOS で作成されます。",
+  "Walkthrough.Publish.About.Title": "アプリケーションの情報を入力する",
+  "Walkthrough.Publish.About.Text": "名前、アプリケーション ID、バージョンを入力します。ID は com.example.myapp のようなもので、すべてのバージョンで同じにします。これらの値はプロジェクト ファイルに保存されます。",
+  "Walkthrough.Publish.Sign.Title": "署名を決める",
+  "Walkthrough.Publish.Sign.Text": "署名されたパッケージは警告なしでインストールできます。そのためには、Windows では証明書、macOS では Apple の Developer ID が必要です。ウィザードを試す間は署名を省略できます。",
+  "Walkthrough.Publish.Result.Title": "パッケージを受け取る",
+  "Walkthrough.Publish.Result.Text": "最後のページでパッケージをビルドします。「フォルダーに表示」でファイルの場所を開けます。このページにはコマンドも表示され、自分のスクリプトで使えます。",
+  "Walkthrough.Publish.Try.Title": "別のコンピューターで試す",
+  "Walkthrough.Publish.Try.Text": ".NET SDK がないコンピューターにパッケージをインストールします。もう一度発行する前に、バージョンを上げます。"
 }

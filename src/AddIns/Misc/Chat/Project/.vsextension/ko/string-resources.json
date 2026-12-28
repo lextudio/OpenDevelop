@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0}이(가) {1:0.0}초 만에 응답했습니다: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "취소되었습니다.",
   "OpenDevelop.Chat.Options.Failed": "{0}이(가) {1:0.0}초 후 실패했습니다: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP 서버",
   "OpenDevelop.Chat.Mcp.Hint": "MCP 서버는 채팅 창의 에이전트에 더 많은 도구를 제공합니다. 모든 에이전트가 여기에 나열된 서버를 사용합니다. 비밀을 ${NAME}으로 쓰면 환경 변수에서 읽습니다.",
   "OpenDevelop.Chat.Mcp.Add": "추가",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "명령줄 또는 URL을 입력하세요. 이 항목은 저장되지 않습니다.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "열린 솔루션에 .mcp.json 파일이 없습니다. 리포지토리는 이 파일에 자체 서버를 나열할 수 있습니다.",
   "OpenDevelop.Chat.Mcp.Repository": "{0}에서 추가: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "이 작업 영역을 신뢰할 때까지 {0}은(는) 사용되지 않습니다."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "이 작업 영역을 신뢰할 때까지 {0}은(는) 사용되지 않습니다.",
+  "Walkthrough.Chat.Title": "채팅 설정",
+  "Walkthrough.Chat.Description": "Codex, Claude Code, OpenCode를 \"채팅\" 창에 연결합니다.",
+  "Walkthrough.Chat.Install.Title": "명령줄 도구 설치",
+  "Walkthrough.Chat.Install.Text": "\"채팅\"은 직접 설치한 도구와 함께 작동합니다. 하나면 충분합니다. 컴퓨터에 Node.js가 있는 상태에서 \"터미널\" 패널을 열고 원하는 도구의 줄을 실행합니다.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "로그인",
+  "Walkthrough.Chat.SignIn.Text": "\"터미널\" 패널에서 사용할 도구의 줄을 실행하고 질문에 따라 진행합니다:\n\ncodex login\nclaude auth login\nopencode auth login\n\n보내는 내용은 해당 도구의 약관에 따라 그 도구의 서비스로 전송됩니다.",
+  "Walkthrough.Chat.Open.Title": "\"채팅\"에서 도구 선택",
+  "Walkthrough.Chat.Open.Text": "\"채팅\" 창을 열고 에이전트 목록에서 도구를 선택합니다. \"설치되지 않음\"이라고 표시되면 OpenDevelop을 다시 시작해 새 도구를 찾도록 합니다.",
+  "Walkthrough.Chat.Open.Button": "채팅 열기",
+  "Walkthrough.Chat.Ask.Title": "질문하기",
+  "Walkthrough.Chat.Ask.Text": "솔루션을 열고 \"이 프로젝트는 무엇을 하나요?\" 같은 질문을 입력한 다음 Ctrl+Enter를 누릅니다. 에이전트가 파일을 바꾸거나 명령을 실행하려면 허가를 요청할 수 있습니다.",
+  "Walkthrough.Chat.Completion.Title": "코드 완성 맡기기",
+  "Walkthrough.Chat.Completion.Text": "편집기에서 Alt+\\ 키를 눌러 제안을 요청하고 Tab 키로 수락합니다. 이 기능의 에이전트와 모델은 \"도구 > 옵션 > 텍스트 편집기 > AI 완성\"에서 정합니다."
 }

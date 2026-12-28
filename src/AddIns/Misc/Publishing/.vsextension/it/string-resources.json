@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Questo archivio chiavi non contiene chiavi.",
   "Publishing.Error.FileExists": "Il file {0} esiste già. Scegli un altro nome.",
   "Publishing.Error.KeyGone": "La chiave non è più nell'elenco. Scegline un'altra.",
-  "Publishing.Error.PasswordGone": "La password non è più nell'archivio delle credenziali. Aggiungi di nuovo la chiave in Opzioni, Firma Android."
+  "Publishing.Error.PasswordGone": "La password non è più nell'archivio delle credenziali. Aggiungi di nuovo la chiave in Opzioni, Firma Android.",
+  "Walkthrough.Publish.Title": "Pubblica un'app OpenAvalon",
+  "Walkthrough.Publish.Description": "Crea un pacchetto del tuo programma che altri possano installare.",
+  "Walkthrough.Publish.Create.Title": "Apri o crea il programma",
+  "Walkthrough.Publish.Create.Text": "Apri il tuo progetto OpenAvalon, oppure scegli File > Nuovo > Soluzione e poi \"OpenAvalon WPF Application\".",
+  "Walkthrough.Publish.Run.Title": "Controlla che funzioni",
+  "Walkthrough.Publish.Run.Text": "Premi F5 e prova il programma. Poi chiudilo.",
+  "Walkthrough.Publish.Wizard.Title": "Avvia la procedura guidata",
+  "Walkthrough.Publish.Wizard.Text": "Seleziona il progetto nel riquadro \"Progetti\" e premi questo pulsante, oppure fai clic con il pulsante destro sul progetto e scegli \"Pubblica\". Scegli che cosa ricevono gli altri: un pacchetto .msix si crea su Windows, un .app o .dmg su macOS, un pacchetto .deb su Linux e macOS.",
+  "Walkthrough.Publish.About.Title": "Descrivi l'applicazione",
+  "Walkthrough.Publish.About.Text": "Inserisci il nome, l'ID applicazione e la versione. L'ID resta lo stesso per tutte le versioni, per esempio com.example.myapp. Questi valori vengono salvati nel file di progetto.",
+  "Walkthrough.Publish.Sign.Title": "Decidi sulla firma",
+  "Walkthrough.Publish.Sign.Text": "Un pacchetto firmato si installa senza avvisi. Serve un certificato per Windows o un Developer ID di Apple per macOS. Puoi omettere la firma mentre provi la procedura guidata.",
+  "Walkthrough.Publish.Result.Title": "Ottieni il pacchetto",
+  "Walkthrough.Publish.Result.Text": "L'ultima pagina crea il pacchetto. \"Mostra nella cartella\" porta al file. La pagina mostra anche il comando, che puoi usare nei tuoi script.",
+  "Walkthrough.Publish.Try.Title": "Provalo su un altro computer",
+  "Walkthrough.Publish.Try.Text": "Installa il pacchetto su un computer senza .NET SDK. Prima di pubblicare di nuovo, aumenta la versione."
 }

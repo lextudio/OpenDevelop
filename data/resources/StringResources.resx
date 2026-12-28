@@ -9728,6 +9728,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Press F5 again and add /time to the address in the browser. Each time you load the page, it shows the new time. Then mark this step as done.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# in a single file</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Write, run and debug a program that has no project.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Create the file</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Choose C# File-Based App and save the file as hello.cs in an empty folder.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>New File...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Write the program</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Replace the text of the file with these lines and save it:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Run it</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Right-click in the editor and choose Run File-Based App, or use this button. The output is in the Terminal pad.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Stop at a breakpoint</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Click in the margin to the left of the line with Console.WriteLine to set a breakpoint, then start the debugger with this button. When the program stops, look at i and name in the Local variables pad. F10 goes to the next line, F5 continues.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Give it an argument</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Choose Debug &gt; File-Based App Launch Settings. In the file that opens, set the arguments, save it and run the program again:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Use a NuGet package</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Put these two lines at the top of hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Add this line at the end and run the program again:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Turn it into a project</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>When the program outgrows one file, this button writes a project into a folder beside it. Your file stays as it is.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Write a simple add-in</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Add a command of your own to the Tools menu of OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Create the add-in project</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Choose OpenDevelop Extension, enter a name and create the solution.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Look at the command</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Open HelloCommand.cs from the Projects pad. [Contribution] tells the build that the class adds something to the IDE. CommandConfiguration has the name of the command and its menu. ExecuteCommandAsync runs when the user chooses it.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Change the message</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>In ExecuteCommandAsync, replace "Hello from" with a text of your own.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Try the add-in</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Press F5. A second OpenDevelop starts with your add-in and with settings of its own. Choose your command in its Tools menu.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Debug the add-in</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Click in the margin to the left of the line that begins with "string document" to set a breakpoint, and choose your command in the second OpenDevelop again. The first one shows where it stopped.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Go on</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>The guide shows how to add tool windows, options, editor functions and texts in several languages, and how to publish your add-in.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Open the guide</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Sign In</value>
   </data>

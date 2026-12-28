@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Acest depozit de chei nu conține nicio cheie.",
   "Publishing.Error.FileExists": "Fișierul {0} există deja. Alegeți alt nume.",
   "Publishing.Error.KeyGone": "Cheia nu mai este în listă. Alegeți alta.",
-  "Publishing.Error.PasswordGone": "Parola nu mai este în depozitul de acreditări. Adăugați din nou cheia în Opţiuni, Semnare Android."
+  "Publishing.Error.PasswordGone": "Parola nu mai este în depozitul de acreditări. Adăugați din nou cheia în Opţiuni, Semnare Android.",
+  "Walkthrough.Publish.Title": "Publicați o aplicație OpenAvalon",
+  "Walkthrough.Publish.Description": "Faceți un pachet al programului pe care alții îl pot instala.",
+  "Walkthrough.Publish.Create.Title": "Deschideți sau creați programul",
+  "Walkthrough.Publish.Create.Text": "Deschideți proiectul OpenAvalon sau alegeți Fişier > Nou > Soluţie și apoi „OpenAvalon WPF Application”.",
+  "Walkthrough.Publish.Run.Title": "Verificați că funcționează",
+  "Walkthrough.Publish.Run.Text": "Apăsați F5 și încercați programul. Apoi închideți-l.",
+  "Walkthrough.Publish.Wizard.Title": "Porniți expertul",
+  "Walkthrough.Publish.Wizard.Text": "Selectați proiectul în panoul „Proiecte” și apăsați acest buton sau faceți clic dreapta pe proiect și alegeți „Publică”. Alegeți ce primesc ceilalți: un pachet .msix se face pe Windows, un .app sau .dmg pe macOS, un pachet .deb pe Linux și macOS.",
+  "Walkthrough.Publish.About.Title": "Descrieți aplicația",
+  "Walkthrough.Publish.About.Text": "Introduceți numele, ID-ul aplicației și versiunea. ID-ul rămâne același pentru toate versiunile, de exemplu com.example.myapp. Aceste valori se salvează în fișierul de proiect.",
+  "Walkthrough.Publish.Sign.Title": "Hotărâți asupra semnăturii",
+  "Walkthrough.Publish.Sign.Text": "Un pachet semnat se instalează fără avertisment. Pentru aceasta aveți nevoie de un certificat pentru Windows sau de un Developer ID de la Apple pentru macOS. Puteți omite semnătura cât timp încercați expertul.",
+  "Walkthrough.Publish.Result.Title": "Obțineți pachetul",
+  "Walkthrough.Publish.Result.Text": "Ultima pagină construiește pachetul. „Afișează în folder” duce la fișier. Pagina arată și comanda, pe care o puteți folosi în propriile scripturi.",
+  "Walkthrough.Publish.Try.Title": "Încercați-l pe alt computer",
+  "Walkthrough.Publish.Try.Text": "Instalați pachetul pe un computer fără .NET SDK. Înainte de a publica din nou, măriți versiunea."
 }

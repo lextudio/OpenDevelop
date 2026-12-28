@@ -9576,6 +9576,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 もう一度 F5 キーを押し、ブラウザーのアドレスの末尾に /time を付けます。ページを読み込むたびに新しい時刻が表示されます。その後、このステップを完了にしてください。</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>単一ファイルの C#</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>プロジェクトのないプログラムを作成、実行、デバッグします。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>ファイルを作成する</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>「C# File-Based App」を選び、空のフォルダーに hello.cs という名前でファイルを保存します。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>新しいファイル...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>プログラムを書く</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>ファイルのテキストを次の行に置き換えて保存します:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>実行する</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>エディター内で右クリックして「ファイルベースのアプリの実行」を選ぶか、このボタンを使います。出力は「ターミナル」パッドに表示されます。</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>ブレークポイントで停止する</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Console.WriteLine のある行の左の余白をクリックしてブレークポイントを設定し、このボタンでデバッガーを開始します。プログラムが停止したら、「ローカル変数」パッドで i と name を確認します。F10 キーで次の行に進み、F5 キーで続行します。</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>引数を渡す</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>「デバッグ &gt; ファイルベースのアプリの起動設定」を選びます。開いたファイルで引数を設定して保存し、プログラムをもう一度実行します:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>NuGet パッケージを使う</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>次の 2 行を hello.cs の先頭に追加します:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+末尾にこの行を追加して、プログラムをもう一度実行します:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>プロジェクトに変換する</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>プログラムが 1 つのファイルに収まらなくなったら、このボタンで隣のフォルダーにプロジェクトを作成します。元のファイルはそのまま残ります。</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>簡単なアドインを作る</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>OpenDevelop の「ツール」メニューに独自のコマンドを追加します。</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>アドイン プロジェクトを作成する</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>「OpenDevelop Extension」を選び、名前を入力してソリューションを作成します。</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>コマンドを確認する</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>「プロジェクト」パッドから HelloCommand.cs を開きます。[Contribution] は、このクラスが IDE に何かを追加することをビルドに伝えます。CommandConfiguration にはコマンドの名前とメニューが指定されています。ユーザーがコマンドを選ぶと ExecuteCommandAsync が実行されます。</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>メッセージを変更する</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>ExecuteCommandAsync 内の "Hello from" を好きなテキストに置き換えます。</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>アドインを試す</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>F5 キーを押します。アドインを組み込み、独自の設定を持つ 2 つ目の OpenDevelop が起動します。その「ツール」メニューで自分のコマンドを選びます。</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>アドインをデバッグする</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>"string document" で始まる行の左の余白をクリックしてブレークポイントを設定し、2 つ目の OpenDevelop でもう一度コマンドを選びます。1 つ目の OpenDevelop に停止した位置が表示されます。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>次のステップ</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>ガイドでは、ツール ウィンドウ、オプション、エディター機能、多言語のテキストを追加する方法と、アドインを公開する方法を説明しています。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>ガイドを開く</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>サインイン</value>
   </data>

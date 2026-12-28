@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} odpověděl za {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Zrušeno.",
   "OpenDevelop.Chat.Options.Failed": "{0} selhal po {1:0.0} s: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "Servery MCP",
   "OpenDevelop.Chat.Mcp.Hint": "Servery MCP dávají agentům v okně Chat další nástroje. Každý agent dostane servery uvedené zde. Tajný údaj zapište jako ${NAME}, aby se načetl z proměnné prostředí.",
   "OpenDevelop.Chat.Mcp.Add": "Přidat",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Zadejte příkazový řádek nebo adresu URL. Tato položka se neuloží.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Otevřené řešení nemá soubor .mcp.json. Úložiště v něm může uvést vlastní servery.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} přidává: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} se nepoužije, dokud tomuto pracovnímu prostoru neudělíte důvěru."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} se nepoužije, dokud tomuto pracovnímu prostoru neudělíte důvěru.",
+  "Walkthrough.Chat.Title": "Nastavte Chat",
+  "Walkthrough.Chat.Description": "Propojte Codex, Claude Code nebo OpenCode s oknem Chat.",
+  "Walkthrough.Chat.Install.Title": "Nainstalujte nástroj příkazového řádku",
+  "Walkthrough.Chat.Install.Text": "Chat pracuje s nástrojem, který si nainstalujete sami. Stačí jeden. Máte-li v počítači Node.js, otevřete panel „Terminál“ a spusťte řádek podle svého výběru.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Přihlaste se",
+  "Walkthrough.Chat.SignIn.Text": "V panelu „Terminál“ spusťte řádek svého nástroje a odpovězte na jeho otázky:\n\ncodex login\nclaude auth login\nopencode auth login\n\nTo, co odešlete, jde do služby tohoto nástroje za jejích podmínek.",
+  "Walkthrough.Chat.Open.Title": "Vyberte nástroj v Chatu",
+  "Walkthrough.Chat.Open.Text": "Otevřete okno Chat a v seznamu agentů vyberte svůj nástroj. Pokud je u něj „nenainstalováno“, restartujte OpenDevelop, aby nový nástroj našel.",
+  "Walkthrough.Chat.Open.Button": "Otevřít Chat",
+  "Walkthrough.Chat.Ask.Title": "Zeptejte se",
+  "Walkthrough.Chat.Ask.Text": "Otevřete řešení, zadejte otázku, například „Co dělá tento projekt?“, a stiskněte Ctrl+Enter. Pokud chce agent měnit soubory nebo spustit příkaz, může vás požádat o svolení.",
+  "Walkthrough.Chat.Completion.Title": "Nechte si doplňovat kód",
+  "Walkthrough.Chat.Completion.Text": "V editoru stiskněte Alt+\\ pro vyžádání návrhu a Tab pro jeho přijetí. Agenta a model k tomu najdete v Nástroje > Možnosti > Textový editor > Doplňování pomocí AI."
 }

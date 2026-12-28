@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Toto úložiště klíčů neobsahuje žádný klíč.",
   "Publishing.Error.FileExists": "Soubor {0} už existuje. Zvolte jiný název.",
   "Publishing.Error.KeyGone": "Klíč už není v seznamu. Vyberte jiný.",
-  "Publishing.Error.PasswordGone": "Heslo už není v úložišti přihlašovacích údajů. Přidejte klíč znovu v části Možnosti, Podepisování pro Android."
+  "Publishing.Error.PasswordGone": "Heslo už není v úložišti přihlašovacích údajů. Přidejte klíč znovu v části Možnosti, Podepisování pro Android.",
+  "Walkthrough.Publish.Title": "Publikujte aplikaci OpenAvalon",
+  "Walkthrough.Publish.Description": "Vytvořte balíček svého programu, který si ostatní mohou nainstalovat.",
+  "Walkthrough.Publish.Create.Title": "Otevřete nebo vytvořte program",
+  "Walkthrough.Publish.Create.Text": "Otevřete svůj projekt OpenAvalon, nebo vyberte Soubor > Nový > Řešení a potom „OpenAvalon WPF Application“.",
+  "Walkthrough.Publish.Run.Title": "Ověřte, že funguje",
+  "Walkthrough.Publish.Run.Text": "Stiskněte F5 a program vyzkoušejte. Potom ho zavřete.",
+  "Walkthrough.Publish.Wizard.Title": "Spusťte průvodce",
+  "Walkthrough.Publish.Wizard.Text": "Vyberte projekt v panelu „Projekty“ a stiskněte toto tlačítko, nebo na projekt klikněte pravým tlačítkem a vyberte „Publikovat“. Zvolte, co ostatní dostanou: balíček .msix se vytváří ve Windows, .app nebo .dmg v macOS, balíček .deb v Linuxu a macOS.",
+  "Walkthrough.Publish.About.Title": "Popište aplikaci",
+  "Walkthrough.Publish.About.Text": "Zadejte název, ID aplikace a verzi. ID zůstává pro všechny verze stejné, například com.example.myapp. Tyto hodnoty se ukládají do souboru projektu.",
+  "Walkthrough.Publish.Sign.Title": "Rozhodněte o podpisu",
+  "Walkthrough.Publish.Sign.Text": "Podepsaný balíček se nainstaluje bez varování. K tomu potřebujete certifikát pro Windows nebo Developer ID od Applu pro macOS. Dokud průvodce zkoušíte, můžete podpis vynechat.",
+  "Walkthrough.Publish.Result.Title": "Získejte balíček",
+  "Walkthrough.Publish.Result.Text": "Poslední stránka balíček sestaví. „Zobrazit ve složce“ vede k souboru. Stránka ukazuje i příkaz, který můžete použít ve vlastních skriptech.",
+  "Walkthrough.Publish.Try.Title": "Vyzkoušejte ho na jiném počítači",
+  "Walkthrough.Publish.Try.Text": "Nainstalujte balíček na počítač, který nemá .NET SDK. Než budete publikovat znovu, zvyšte verzi."
 }

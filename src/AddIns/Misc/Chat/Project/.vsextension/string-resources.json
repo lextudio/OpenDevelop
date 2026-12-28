@@ -9,7 +9,6 @@
   "OpenDevelop.Chat.Setting.UseChatModel": "Complete code with the chat model",
   "OpenDevelop.Chat.Setting.CompletionAgent": "Completion agent",
   "OpenDevelop.Chat.Setting.CompletionModel": "Completion model",
-
   "OpenDevelop.Chat.CopyMessage": "Copy this message as Markdown",
   "OpenDevelop.Chat.SearchConversation": "Search this conversation",
   "OpenDevelop.Chat.ShowHistory": "Show the session history",
@@ -52,7 +51,6 @@
   "OpenDevelop.Chat.Deny": "Deny",
   "OpenDevelop.Chat.Thinking": "Thinking",
   "OpenDevelop.Chat.NewProject": "New Project",
-
   "OpenDevelop.Chat.Steering": "Steering",
   "OpenDevelop.Chat.Queued": "Queued",
   "OpenDevelop.Chat.NotInstalled": "not installed",
@@ -75,7 +73,6 @@
   "OpenDevelop.Chat.PromptHint.Ask": "Ask {0} (Ctrl+Enter to send)",
   "OpenDevelop.Chat.LiveReply": "Live reply",
   "OpenDevelop.Chat.IncompleteReply": "Incomplete reply",
-
   "OpenDevelop.Chat.Status.ChooseProvider": "Choose a provider and refresh to load local sessions.",
   "OpenDevelop.Chat.Status.NoProvider": "No chat provider is selected.",
   "OpenDevelop.Chat.Status.Restricted": "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.",
@@ -111,7 +108,6 @@
   "OpenDevelop.Chat.Status.FolderError": "Could not use the project folder: {0}",
   "OpenDevelop.Chat.Status.SelectProvider": "Select a provider before starting a conversation.",
   "OpenDevelop.Chat.Status.Started": "Started a new {0} conversation in {1}.",
-
   "OpenDevelop.Chat.Options.UseChatModel": "Complete code with the agent and model chosen in the Chat window",
   "OpenDevelop.Chat.Options.Agent": "Agent:",
   "OpenDevelop.Chat.Options.Model": "Model:",
@@ -128,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} answered in {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Cancelled.",
   "OpenDevelop.Chat.Options.Failed": "{0} failed after {1:0.0} s: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP Servers",
   "OpenDevelop.Chat.Mcp.Hint": "MCP servers give the agents in the Chat window more tools. Every agent gets the servers listed here. Write a secret as ${NAME} to take it from an environment variable.",
   "OpenDevelop.Chat.Mcp.Add": "Add",
@@ -141,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Enter a command line or a URL. This entry is not saved.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "The open solution has no .mcp.json file. A repository can list its own servers in one.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} adds: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} is not used until you trust this workspace."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} is not used until you trust this workspace.",
+  "Walkthrough.Chat.Title": "Set up Chat",
+  "Walkthrough.Chat.Description": "Connect Codex, Claude Code or OpenCode with the Chat window.",
+  "Walkthrough.Chat.Install.Title": "Install a command line tool",
+  "Walkthrough.Chat.Install.Text": "Chat works with a tool that you install yourself. One is enough. With Node.js on your computer, open the Terminal pad and run the line of your choice.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Sign in",
+  "Walkthrough.Chat.SignIn.Text": "Run the line of your tool in the Terminal pad and follow its questions:\n\ncodex login\nclaude auth login\nopencode auth login\n\nWhat you send goes to the service of this tool, under its terms.",
+  "Walkthrough.Chat.Open.Title": "Choose the tool in Chat",
+  "Walkthrough.Chat.Open.Text": "Open the Chat window and choose your tool in the list of agents. If it says \"not installed\", restart OpenDevelop, so that it finds the new tool.",
+  "Walkthrough.Chat.Open.Button": "Open Chat",
+  "Walkthrough.Chat.Ask.Title": "Ask something",
+  "Walkthrough.Chat.Ask.Text": "Open a solution, enter a question such as \"What does this project do?\" and press Ctrl+Enter. If the agent wants to change files or run a command, it may ask for your permission.",
+  "Walkthrough.Chat.Completion.Title": "Let it complete your code",
+  "Walkthrough.Chat.Completion.Text": "In an editor, press Alt+\\ to ask for a suggestion and Tab to accept it. The agent and the model for this are in Tools > Options > Text Editor > AI Completion."
 }

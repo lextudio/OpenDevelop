@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} 在 {1:0.0} 秒内回答: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "已取消。",
   "OpenDevelop.Chat.Options.Failed": "{0} 在 {1:0.0} 秒后失败: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP 服务器",
   "OpenDevelop.Chat.Mcp.Hint": "MCP 服务器为聊天窗口中的代理提供更多工具。每个代理都会获得此处列出的服务器。将机密写为 ${NAME}，即可从环境变量中读取。",
   "OpenDevelop.Chat.Mcp.Add": "添加",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "请输入命令行或 URL。此条目不会保存。",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "打开的解决方案没有 .mcp.json 文件。存储库可以在该文件中列出自己的服务器。",
   "OpenDevelop.Chat.Mcp.Repository": "{0} 添加了: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "在你信任此工作区之前，不会使用 {0}。"
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "在你信任此工作区之前，不会使用 {0}。",
+  "Walkthrough.Chat.Title": "配置聊天",
+  "Walkthrough.Chat.Description": "将 Codex、Claude Code 或 OpenCode 接入“聊天”窗口。",
+  "Walkthrough.Chat.Install.Title": "安装命令行工具",
+  "Walkthrough.Chat.Install.Text": "“聊天”使用你自行安装的工具，装一个就够了。计算机上有 Node.js 后，打开“终端”面板并运行你选择的那一行。\n\nCodex：\nnpm install -g @openai/codex\n\nClaude Code：\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode：\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "登录",
+  "Walkthrough.Chat.SignIn.Text": "在“终端”面板中运行你所用工具的那一行，并按提示回答问题：\n\ncodex login\nclaude auth login\nopencode auth login\n\n你发送的内容会按该工具的条款传给它的服务。",
+  "Walkthrough.Chat.Open.Title": "在聊天中选择工具",
+  "Walkthrough.Chat.Open.Text": "打开“聊天”窗口，在代理列表中选择你的工具。如果显示“未安装”，请重启 OpenDevelop，让它找到新工具。",
+  "Walkthrough.Chat.Open.Button": "打开聊天",
+  "Walkthrough.Chat.Ask.Title": "提个问题",
+  "Walkthrough.Chat.Ask.Text": "打开一个解决方案，输入“这个项目是做什么的？”之类的问题，然后按 Ctrl+Enter。如果代理要修改文件或运行命令，可能会请求你的许可。",
+  "Walkthrough.Chat.Completion.Title": "让它补全代码",
+  "Walkthrough.Chat.Completion.Text": "在编辑器中按 Alt+\\ 请求建议，按 Tab 接受。用于此功能的代理和模型在“工具 > 选项 > 文本编辑器 > AI 补全”中设置。"
 }

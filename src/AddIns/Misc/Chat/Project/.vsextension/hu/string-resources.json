@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} {1:0.0} mp alatt válaszolt: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Megszakítva.",
   "OpenDevelop.Chat.Options.Failed": "{0} sikertelen {1:0.0} mp után: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP-kiszolgálók",
   "OpenDevelop.Chat.Mcp.Hint": "Az MCP-kiszolgálók további eszközöket adnak a csevegőablak ügynökeinek. Minden ügynök megkapja az itt felsorolt kiszolgálókat. A titkos adatot ${NAME} alakban írja be, hogy környezeti változóból legyen beolvasva.",
   "OpenDevelop.Chat.Mcp.Add": "Hozzáadás",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Adjon meg egy parancssort vagy URL-címet. Ez a bejegyzés nem lesz mentve.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "A megnyitott megoldásnak nincs .mcp.json fájlja. Egy adattár ebben sorolhatja fel a saját kiszolgálóit.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} hozzáadja: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "A(z) {0} nincs használatban, amíg meg nem bízik ebben a munkaterületben."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "A(z) {0} nincs használatban, amíg meg nem bízik ebben a munkaterületben.",
+  "Walkthrough.Chat.Title": "A Csevegés beállítása",
+  "Walkthrough.Chat.Description": "Kapcsolja össze a Codexet, a Claude Code-ot vagy az OpenCode-ot a Csevegés ablakkal.",
+  "Walkthrough.Chat.Install.Title": "Telepítsen egy parancssori eszközt",
+  "Walkthrough.Chat.Install.Text": "A Csevegés egy Ön által telepített eszközzel működik. Egy is elég. Ha a számítógépen van Node.js, nyissa meg a „Terminál” panelt, és futtassa a választott sort.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Jelentkezzen be",
+  "Walkthrough.Chat.SignIn.Text": "Futtassa az eszközéhez tartozó sort a „Terminál” panelen, és válaszoljon a kérdéseire:\n\ncodex login\nclaude auth login\nopencode auth login\n\nAmit elküld, az eszköz szolgáltatásához kerül, annak feltételei szerint.",
+  "Walkthrough.Chat.Open.Title": "Válassza ki az eszközt a Csevegésben",
+  "Walkthrough.Chat.Open.Text": "Nyissa meg a Csevegés ablakot, és válassza ki az eszközét az ügynökök listájából. Ha azt írja, hogy „nincs telepítve”, indítsa újra az OpenDevelopot, hogy megtalálja az új eszközt.",
+  "Walkthrough.Chat.Open.Button": "Csevegés megnyitása",
+  "Walkthrough.Chat.Ask.Title": "Kérdezzen valamit",
+  "Walkthrough.Chat.Ask.Text": "Nyisson meg egy megoldást, írjon be egy kérdést, például „Mit csinál ez a projekt?”, és nyomja le a Ctrl+Enter billentyűkombinációt. Ha az ügynök fájlokat akar módosítani vagy parancsot futtatni, engedélyt kérhet Öntől.",
+  "Walkthrough.Chat.Completion.Title": "Egészíttesse ki vele a kódot",
+  "Walkthrough.Chat.Completion.Text": "Egy szerkesztőben az Alt+\\ lenyomásával kérhet javaslatot, a Tab billentyűvel pedig elfogadhatja. Az ehhez használt ügynök és modell az Eszközök > Beállítások > Szövegszerkesztő > MI-kiegészítés helyen található."
 }

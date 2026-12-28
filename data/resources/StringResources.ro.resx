@@ -9577,6 +9577,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Apăsați din nou F5 și adăugați /time la adresa din browser. De fiecare dată când încărcați pagina, ea arată noua oră. Apoi marcați acest pas ca terminat.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# într-un singur fișier</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Scrieți, rulați și depanați un program fără proiect.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Creați fișierul</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Alegeți „C# File-Based App” și salvați fișierul ca hello.cs într-un folder gol.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Fișier nou...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Scrieți programul</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Înlocuiți textul fișierului cu aceste linii și salvați-l:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Rulați-l</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Faceți clic dreapta în editor și alegeți „Rulează aplicația bazată pe fișier” sau folosiți acest buton. Rezultatul apare în panoul „Terminal”.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Opriți la un punct de întrerupere</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Faceți clic pe marginea din stânga liniei cu Console.WriteLine pentru a pune un punct de întrerupere, apoi porniți depanatorul cu acest buton. Când programul se oprește, uitați-vă la i și name în panoul „Variabile locale”. F10 trece la linia următoare, F5 continuă.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Dați-i un argument</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Alegeți Depanare &gt; Setări de lansare ale aplicației bazate pe fișier. În fișierul care se deschide, stabiliți argumentele, salvați-l și rulați din nou programul:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Folosiți un pachet NuGet</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Puneți aceste două linii la începutul fișierului hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Adăugați această linie la sfârșit și rulați din nou programul:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Transformați-l într-un proiect</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Când programul nu mai încape într-un singur fișier, acest buton scrie un proiect într-un folder alăturat. Fișierul dumneavoastră rămâne neschimbat.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Scrieți un supliment simplu</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Adăugați o comandă proprie în meniul „Unelte” din OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Creați proiectul suplimentului</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Alegeți „OpenDevelop Extension”, introduceți un nume și creați soluția.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Priviți comanda</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Deschideți HelloCommand.cs din panoul „Proiecte”. [Contribution] îi spune compilării că această clasă adaugă ceva la IDE. CommandConfiguration conține numele comenzii și meniul ei. ExecuteCommandAsync rulează când utilizatorul alege comanda.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Schimbați mesajul</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>În ExecuteCommandAsync, înlocuiți "Hello from" cu un text propriu.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Încercați suplimentul</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Apăsați F5. Pornește un al doilea OpenDevelop, cu suplimentul dumneavoastră și cu setări proprii. Alegeți comanda din meniul lui „Unelte”.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Depanați suplimentul</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Faceți clic pe marginea din stânga liniei care începe cu "string document" pentru a pune un punct de întrerupere și alegeți din nou comanda în al doilea OpenDevelop. Primul arată unde s-a oprit.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Mergeți mai departe</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Ghidul arată cum să adăugați ferestre de instrumente, opțiuni, funcții ale editorului și texte în mai multe limbi și cum să vă publicați suplimentul.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Deschide ghidul</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Conectare</value>
   </data>

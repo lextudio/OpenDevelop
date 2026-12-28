@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} は {1:0.0} 秒で応答しました: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "キャンセルしました。",
   "OpenDevelop.Chat.Options.Failed": "{0} は {1:0.0} 秒後に失敗しました: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP サーバー",
   "OpenDevelop.Chat.Mcp.Hint": "MCP サーバーは、チャット ウィンドウのエージェントにツールを追加します。ここに登録したサーバーはすべてのエージェントで使用されます。シークレットを ${NAME} と書くと、環境変数から読み取ります。",
   "OpenDevelop.Chat.Mcp.Add": "追加",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "コマンド ラインまたは URL を入力してください。この項目は保存されません。",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "開いているソリューションには .mcp.json ファイルがありません。リポジトリはこのファイルに独自のサーバーを記載できます。",
   "OpenDevelop.Chat.Mcp.Repository": "{0} による追加: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "このワークスペースを信頼するまで {0} は使用されません。"
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "このワークスペースを信頼するまで {0} は使用されません。",
+  "Walkthrough.Chat.Title": "チャットを設定する",
+  "Walkthrough.Chat.Description": "Codex、Claude Code、OpenCode を「チャット」ウィンドウにつなぎます。",
+  "Walkthrough.Chat.Install.Title": "コマンド ライン ツールをインストールする",
+  "Walkthrough.Chat.Install.Text": "「チャット」は自分でインストールしたツールと連携します。1 つあれば十分です。コンピューターに Node.js がある状態で「ターミナル」パッドを開き、使いたいツールの行を実行します。\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "サインインする",
+  "Walkthrough.Chat.SignIn.Text": "「ターミナル」パッドで使うツールの行を実行し、表示される質問に答えます:\n\ncodex login\nclaude auth login\nopencode auth login\n\n送信した内容は、そのツールの利用規約に従ってツールのサービスに送られます。",
+  "Walkthrough.Chat.Open.Title": "「チャット」でツールを選ぶ",
+  "Walkthrough.Chat.Open.Text": "「チャット」ウィンドウを開き、エージェントの一覧でツールを選びます。「未インストール」と表示される場合は、OpenDevelop を再起動すると新しいツールが認識されます。",
+  "Walkthrough.Chat.Open.Button": "チャットを開く",
+  "Walkthrough.Chat.Ask.Title": "質問する",
+  "Walkthrough.Chat.Ask.Text": "ソリューションを開き、「このプロジェクトは何をするものですか？」のような質問を入力して Ctrl+Enter キーを押します。エージェントがファイルの変更やコマンドの実行を行うときは、許可を求めることがあります。",
+  "Walkthrough.Chat.Completion.Title": "コードを補完させる",
+  "Walkthrough.Chat.Completion.Text": "エディターで Alt+\\ キーを押すと提案を要求し、Tab キーで受け入れます。これに使うエージェントとモデルは「ツール > オプション > テキスト エディター > AI 補完」で指定します。"
 }

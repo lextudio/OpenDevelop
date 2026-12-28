@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Det här nyckellagret innehåller ingen nyckel.",
   "Publishing.Error.FileExists": "Filen {0} finns redan. Välj ett annat namn.",
   "Publishing.Error.KeyGone": "Nyckeln finns inte längre i listan. Välj en annan.",
-  "Publishing.Error.PasswordGone": "Lösenordet finns inte längre i lösenordslagret. Lägg till nyckeln igen i Inställningar, Android-signering."
+  "Publishing.Error.PasswordGone": "Lösenordet finns inte längre i lösenordslagret. Lägg till nyckeln igen i Inställningar, Android-signering.",
+  "Walkthrough.Publish.Title": "Publicera en OpenAvalon-app",
+  "Walkthrough.Publish.Description": "Gör ett paket av ditt program som andra kan installera.",
+  "Walkthrough.Publish.Create.Title": "Öppna eller skapa programmet",
+  "Walkthrough.Publish.Create.Text": "Öppna ditt OpenAvalon-projekt, eller välj \"Arkiv > Nytt > Samling\" och sedan \"OpenAvalon WPF Application\".",
+  "Walkthrough.Publish.Run.Title": "Se att det fungerar",
+  "Walkthrough.Publish.Run.Text": "Tryck på F5 och prova programmet. Stäng det sedan.",
+  "Walkthrough.Publish.Wizard.Title": "Starta guiden",
+  "Walkthrough.Publish.Wizard.Text": "Markera projektet i panelen \"Projekt\" och tryck på den här knappen, eller högerklicka på projektet och välj \"Publicera\". Välj vad andra ska få: ett .msix-paket skapas på Windows, en .app eller .dmg på macOS, ett .deb-paket på Linux och macOS.",
+  "Walkthrough.Publish.About.Title": "Beskriv programmet",
+  "Walkthrough.Publish.About.Text": "Ange namn, program-ID och version. ID:t är detsamma för alla versioner, till exempel com.example.myapp. Värdena sparas i projektfilen.",
+  "Walkthrough.Publish.Sign.Title": "Bestäm om signering",
+  "Walkthrough.Publish.Sign.Text": "Ett signerat paket installeras utan varning. För det behöver du ett certifikat för Windows, eller ett Developer ID från Apple för macOS. Du kan hoppa över signaturen medan du provar guiden.",
+  "Walkthrough.Publish.Result.Title": "Hämta paketet",
+  "Walkthrough.Publish.Result.Text": "Den sista sidan bygger paketet. \"Visa i mapp\" leder till filen. Sidan visar också kommandot, som du kan använda i egna skript.",
+  "Walkthrough.Publish.Try.Title": "Prova det på en annan dator",
+  "Walkthrough.Publish.Try.Text": "Installera paketet på en dator som inte har .NET SDK. Höj versionen innan du publicerar igen."
 }

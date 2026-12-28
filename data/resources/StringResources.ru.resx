@@ -9569,6 +9569,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Снова нажмите F5 и допишите /time к адресу в браузере. При каждой загрузке страница показывает новое время. Затем отметьте этот шаг как выполненный.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# в одном файле</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Напишите, запустите и отладьте программу без проекта.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Создайте файл</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Выберите «C# File-Based App» и сохраните файл под именем hello.cs в пустой папке.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Новый файл...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Напишите программу</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Замените текст файла этими строками и сохраните его:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Запустите её</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Щёлкните в редакторе правой кнопкой мыши и выберите «Запустить файловое приложение» или нажмите эту кнопку. Вывод появится на панели «Терминал».</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Остановка в точке останова</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Щёлкните поле слева от строки с Console.WriteLine, чтобы поставить точку останова, затем запустите отладчик этой кнопкой. Когда программа остановится, посмотрите i и name на панели «Локальные переменные». F10 переходит к следующей строке, F5 продолжает выполнение.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Передайте аргумент</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Выберите «Отладка &gt; Параметры запуска файлового приложения». В открывшемся файле задайте аргументы, сохраните его и снова запустите программу:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Используйте пакет NuGet</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Добавьте эти две строки в начало hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Добавьте эту строку в конец и снова запустите программу:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Преобразуйте в проект</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Когда программе станет тесно в одном файле, эта кнопка создаст проект в папке рядом с ним. Ваш файл останется без изменений.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Напишите простое расширение</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Добавьте собственную команду в меню «Инструменты» в OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Создайте проект расширения</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Выберите «OpenDevelop Extension», введите имя и создайте решение.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Посмотрите на команду</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Откройте HelloCommand.cs на панели «Проекты». [Contribution] сообщает сборке, что класс добавляет что-то в IDE. В CommandConfiguration заданы имя команды и её меню. ExecuteCommandAsync выполняется, когда пользователь выбирает команду.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Измените сообщение</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>В ExecuteCommandAsync замените "Hello from" своим текстом.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Проверьте расширение</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Нажмите F5. Запустится второй экземпляр OpenDevelop с вашим расширением и собственными настройками. Выберите свою команду в его меню «Инструменты».</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Отладьте расширение</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Щёлкните поле слева от строки, начинающейся с "string document", чтобы поставить точку останова, и снова выберите команду во втором OpenDevelop. Первый покажет, где произошла остановка.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Что дальше</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>В руководстве показано, как добавить окна инструментов, параметры, функции редактора и тексты на нескольких языках и как опубликовать расширение.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Открыть руководство</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Войти</value>
   </data>

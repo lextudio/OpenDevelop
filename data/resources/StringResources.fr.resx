@@ -9567,6 +9567,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Appuyez de nouveau sur F5 et ajoutez /time à l'adresse dans le navigateur. Chaque fois que vous chargez la page, elle affiche la nouvelle heure. Marquez ensuite cette étape comme terminée.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# dans un seul fichier</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Écrivez, exécutez et déboguez un programme sans projet.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Créer le fichier</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Choisissez « C# File-Based App » et enregistrez le fichier sous le nom hello.cs dans un dossier vide.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Nouveau fichier...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Écrire le programme</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Remplacez le texte du fichier par ces lignes, puis enregistrez-le :
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>L'exécuter</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Cliquez avec le bouton droit dans l'éditeur et choisissez « Exécuter l'application basée sur un fichier », ou utilisez ce bouton. La sortie s'affiche dans le volet « Terminal ».</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>S'arrêter à un point d'arrêt</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Cliquez dans la marge à gauche de la ligne contenant Console.WriteLine pour placer un point d'arrêt, puis démarrez le débogueur avec ce bouton. Quand le programme s'arrête, regardez i et name dans le volet « Variables locales ». F10 passe à la ligne suivante, F5 continue.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Lui passer un argument</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Choisissez Déboguer &gt; Paramètres de lancement de l'application basée sur un fichier. Dans le fichier qui s'ouvre, définissez les arguments, enregistrez-le et exécutez à nouveau le programme :
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Utiliser un package NuGet</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Placez ces deux lignes au début de hello.cs :
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Ajoutez cette ligne à la fin et exécutez à nouveau le programme :
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>En faire un projet</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Quand le programme ne tient plus dans un seul fichier, ce bouton écrit un projet dans un dossier à côté. Votre fichier reste tel quel.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Écrire un complément simple</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Ajoutez votre propre commande au menu Outils d'OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Créer le projet de complément</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Choisissez « OpenDevelop Extension », entrez un nom et créez la solution.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Examiner la commande</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Ouvrez HelloCommand.cs depuis le volet « Projets ». [Contribution] indique à la génération que la classe ajoute quelque chose à l'IDE. CommandConfiguration contient le nom de la commande et son menu. ExecuteCommandAsync s'exécute quand l'utilisateur la choisit.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Modifier le message</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>Dans ExecuteCommandAsync, remplacez "Hello from" par un texte à vous.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Essayer le complément</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Appuyez sur F5. Un second OpenDevelop démarre avec votre complément et ses propres réglages. Choisissez votre commande dans son menu Outils.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Déboguer le complément</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Cliquez dans la marge à gauche de la ligne qui commence par "string document" pour placer un point d'arrêt, puis choisissez à nouveau votre commande dans le second OpenDevelop. Le premier montre où il s'est arrêté.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Aller plus loin</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Le guide montre comment ajouter des fenêtres d'outils, des options, des fonctions de l'éditeur et des textes en plusieurs langues, et comment publier votre complément.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Ouvrir le guide</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Se connecter</value>
   </data>

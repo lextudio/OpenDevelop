@@ -1337,8 +1337,9 @@ first left out as "for the Marketplace" or "for VS's own flags":
   `actionwhen`, because a condition around the codon would hide the step. `WalkthroughService` in the IDE keeps the user's
   progress under the extension's id, the walkthrough's id and the step's id; the user's own mark goes before the condition.
   The Walkthroughs pad (`src/Main/Base/Project/Workbench/Walkthroughs`, **Help > Walkthroughs**) shows them beside the editor, and
-  the Start Page has cards for the first three that are not finished. The IDE's own ones are in `ShellWalkthroughs.cs`; those for Git and
-  GitHub are in their add-ins, with their texts in the add-in's `.vsextension/string-resources.json`. The first key typed
+  the Start Page has cards for the first three that are not finished. The IDE's own ones are in `ShellWalkthroughs.cs`; those for Git,
+  GitHub, the debugger, mobile apps (Device Manager), publishing and Chat are in their add-ins, with their texts in the add-in's
+  `.vsextension/string-resources.json`. Lines of code are the same in all languages. The first key typed
   completes a step with lines to write, so the pad keeps such a step (one without a button) open until the next one is done.
 - A client context has `Extensibility`, and `TextRange` has `StartsWith`, `EndsWith`, `IndexOf` and `LastIndexOf`.
 

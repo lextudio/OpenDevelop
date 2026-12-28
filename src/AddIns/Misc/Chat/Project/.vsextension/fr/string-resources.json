@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} a répondu en {1:0.0} s : {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Annulé.",
   "OpenDevelop.Chat.Options.Failed": "{0} a échoué après {1:0.0} s : {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "Serveurs MCP",
   "OpenDevelop.Chat.Mcp.Hint": "Les serveurs MCP donnent davantage d'outils aux agents de la fenêtre Chat. Chaque agent reçoit les serveurs listés ici. Écrivez un secret sous la forme ${NAME} pour le lire dans une variable d'environnement.",
   "OpenDevelop.Chat.Mcp.Add": "Ajouter",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Entrez une ligne de commande ou une URL. Cette entrée n'est pas enregistrée.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "La solution ouverte n'a pas de fichier .mcp.json. Un dépôt peut y lister ses propres serveurs.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} ajoute : {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} n'est pas utilisé tant que vous n'approuvez pas cet espace de travail."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} n'est pas utilisé tant que vous n'approuvez pas cet espace de travail.",
+  "Walkthrough.Chat.Title": "Configurer Chat",
+  "Walkthrough.Chat.Description": "Connectez Codex, Claude Code ou OpenCode à la fenêtre Chat.",
+  "Walkthrough.Chat.Install.Title": "Installer un outil en ligne de commande",
+  "Walkthrough.Chat.Install.Text": "Chat fonctionne avec un outil que vous installez vous-même. Un seul suffit. Si Node.js est installé sur votre ordinateur, ouvrez le volet « Terminal » et exécutez la ligne de votre choix.\n\nCodex :\nnpm install -g @openai/codex\n\nClaude Code :\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode :\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Se connecter",
+  "Walkthrough.Chat.SignIn.Text": "Exécutez la ligne de votre outil dans le volet « Terminal » et répondez à ses questions :\n\ncodex login\nclaude auth login\nopencode auth login\n\nCe que vous envoyez est transmis au service de cet outil, selon ses conditions.",
+  "Walkthrough.Chat.Open.Title": "Choisir l'outil dans Chat",
+  "Walkthrough.Chat.Open.Text": "Ouvrez la fenêtre Chat et choisissez votre outil dans la liste des agents. S'il indique « non installé », redémarrez OpenDevelop pour qu'il trouve le nouvel outil.",
+  "Walkthrough.Chat.Open.Button": "Ouvrir Chat",
+  "Walkthrough.Chat.Ask.Title": "Poser une question",
+  "Walkthrough.Chat.Ask.Text": "Ouvrez une solution, saisissez une question telle que « Que fait ce projet ? » et appuyez sur Ctrl+Entrée. Si l'agent veut modifier des fichiers ou exécuter une commande, il peut demander votre autorisation.",
+  "Walkthrough.Chat.Completion.Title": "Le laisser compléter votre code",
+  "Walkthrough.Chat.Completion.Text": "Dans un éditeur, appuyez sur Alt+\\ pour demander une suggestion et sur Tab pour l'accepter. L'agent et le modèle utilisés se trouvent dans Outils > Options > Editeur de texte > Complétion IA."
 }

@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Tässä avainsäilössä ei ole avainta.",
   "Publishing.Error.FileExists": "Tiedosto {0} on jo olemassa. Valitse toinen nimi.",
   "Publishing.Error.KeyGone": "Avain ei ole enää luettelossa. Valitse toinen.",
-  "Publishing.Error.PasswordGone": "Salasana ei ole enää salasanasäilössä. Lisää avain uudelleen Asetusten kohdassa Android-allekirjoitus."
+  "Publishing.Error.PasswordGone": "Salasana ei ole enää salasanasäilössä. Lisää avain uudelleen Asetusten kohdassa Android-allekirjoitus.",
+  "Walkthrough.Publish.Title": "Julkaise OpenAvalon-sovellus",
+  "Walkthrough.Publish.Description": "Tee ohjelmastasi paketti, jonka muut voivat asentaa.",
+  "Walkthrough.Publish.Create.Title": "Avaa tai luo ohjelma",
+  "Walkthrough.Publish.Create.Text": "Avaa OpenAvalon-projektisi tai valitse Tiedosto > Uusi > Kokoelma ja sitten \"OpenAvalon WPF Application\".",
+  "Walkthrough.Publish.Run.Title": "Varmista, että se toimii",
+  "Walkthrough.Publish.Run.Text": "Paina F5 ja kokeile ohjelmaa. Sulje se sitten.",
+  "Walkthrough.Publish.Wizard.Title": "Käynnistä ohjattu toiminto",
+  "Walkthrough.Publish.Wizard.Text": "Valitse projekti Projektit-paneelista ja paina tätä painiketta, tai napsauta projektia hiiren kakkospainikkeella ja valitse \"Julkaise\". Valitse, mitä muut saavat: .msix-paketti tehdään Windowsissa, .app tai .dmg macOS:ssä ja .deb-paketti Linuxissa ja macOS:ssä.",
+  "Walkthrough.Publish.About.Title": "Kuvaile sovellus",
+  "Walkthrough.Publish.About.Text": "Anna nimi, sovellustunnus ja versio. Tunnus pysyy samana kaikissa versioissa, esimerkiksi com.example.myapp. Nämä arvot tallennetaan projektitiedostoon.",
+  "Walkthrough.Publish.Sign.Title": "Päätä allekirjoituksesta",
+  "Walkthrough.Publish.Sign.Text": "Allekirjoitettu paketti asentuu ilman varoitusta. Siihen tarvitset Windows-varmenteen tai Applen Developer ID:n macOS:ää varten. Voit jättää allekirjoituksen pois, kun kokeilet ohjattua toimintoa.",
+  "Walkthrough.Publish.Result.Title": "Hae paketti",
+  "Walkthrough.Publish.Result.Text": "Viimeinen sivu koostaa paketin. \"Näytä kansiossa\" vie tiedoston luo. Sivu näyttää myös komennon, jota voit käyttää omissa komentosarjoissasi.",
+  "Walkthrough.Publish.Try.Title": "Kokeile sitä toisessa tietokoneessa",
+  "Walkthrough.Publish.Try.Text": "Asenna paketti tietokoneeseen, jossa ei ole .NET SDK:ta. Nosta versionumeroa, ennen kuin julkaiset uudelleen."
 }

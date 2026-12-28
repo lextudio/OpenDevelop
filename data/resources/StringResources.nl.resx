@@ -9565,6 +9565,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Druk opnieuw op F5 en zet /time achter het adres in de browser. Telkens als u de pagina laadt, toont die de nieuwe tijd. Markeer deze stap daarna als voltooid.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# in één bestand</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Schrijf, start en debug een programma zonder project.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Maak het bestand</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Kies "C# File-Based App" en sla het bestand op als hello.cs in een lege map.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Nieuw bestand...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Schrijf het programma</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Vervang de tekst van het bestand door deze regels en sla het op:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Voer het uit</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Klik met de rechtermuisknop in de editor en kies "Op bestanden gebaseerde app uitvoeren", of gebruik deze knop. De uitvoer staat in het venster "Terminal".</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Stoppen bij een onderbrekingspunt</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Klik in de marge links van de regel met Console.WriteLine om een onderbrekingspunt in te stellen en start de debugger met deze knop. Als het programma stopt, bekijk dan i en name in het venster "Locale variabelen". F10 gaat naar de volgende regel, F5 gaat door.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Geef een argument mee</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Kies Foutopsporing &gt; Startinstellingen van op bestanden gebaseerde app. Stel in het bestand dat wordt geopend de argumenten in, sla het op en voer het programma opnieuw uit:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Gebruik een NuGet-pakket</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Zet deze twee regels bovenaan hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Voeg deze regel aan het einde toe en voer het programma opnieuw uit:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Maak er een project van</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Als het programma te groot wordt voor één bestand, schrijft deze knop een project in een map ernaast. Uw bestand blijft zoals het is.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Schrijf een eenvoudige invoegtoepassing</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Voeg een eigen opdracht toe aan het menu "Extra" van OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Maak het project voor de invoegtoepassing</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Kies "OpenDevelop Extension", voer een naam in en maak de oplossing.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Bekijk de opdracht</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Open HelloCommand.cs vanuit het venster "Projecten". [Contribution] vertelt de build dat de klasse iets aan de IDE toevoegt. CommandConfiguration bevat de naam van de opdracht en het menu. ExecuteCommandAsync wordt uitgevoerd als de gebruiker de opdracht kiest.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Wijzig het bericht</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>Vervang in ExecuteCommandAsync "Hello from" door een eigen tekst.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Probeer de invoegtoepassing</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Druk op F5. Er start een tweede OpenDevelop met uw invoegtoepassing en met eigen instellingen. Kies uw opdracht in het menu "Extra" daarvan.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Debug de invoegtoepassing</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Klik in de marge links van de regel die begint met "string document" om een onderbrekingspunt in te stellen en kies uw opdracht opnieuw in de tweede OpenDevelop. De eerste laat zien waar het is gestopt.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Verder</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>De handleiding laat zien hoe u hulpvensters, opties, editorfuncties en teksten in meerdere talen toevoegt en hoe u uw invoegtoepassing publiceert.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Handleiding openen</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Aanmelden</value>
   </data>

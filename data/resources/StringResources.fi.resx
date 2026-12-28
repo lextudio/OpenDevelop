@@ -9573,6 +9573,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Paina uudelleen F5 ja lisää selaimen osoitteen loppuun /time. Joka kerta kun lataat sivun, se näyttää uuden kellonajan. Merkitse sitten tämä vaihe tehdyksi.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# yhdessä tiedostossa</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Kirjoita, suorita ja virheenkorjaa ohjelma, jolla ei ole projektia.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Luo tiedosto</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Valitse "C# File-Based App" ja tallenna tiedosto nimellä hello.cs tyhjään kansioon.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Uusi tiedosto...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Kirjoita ohjelma</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Korvaa tiedoston teksti näillä riveillä ja tallenna se:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Suorita se</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Napsauta editorissa hiiren kakkospainikkeella ja valitse "Suorita tiedostopohjainen sovellus", tai käytä tätä painiketta. Tuloste näkyy Terminaali-paneelissa.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Pysähdy keskeytyskohtaan</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Aseta keskeytyskohta napsauttamalla marginaalia Console.WriteLine-rivin vasemmalla puolella ja käynnistä sitten virheenkorjain tällä painikkeella. Kun ohjelma pysähtyy, katso i- ja name-muuttujia Paikalliset muuttujat -paneelista. F10 siirtyy seuraavalle riville, F5 jatkaa.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Anna sille argumentti</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Valitse Aja Koodi &gt; Tiedostopohjaisen sovelluksen käynnistysasetukset. Aseta avautuvassa tiedostossa argumentit, tallenna se ja suorita ohjelma uudelleen:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Käytä NuGet-pakettia</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Lisää nämä kaksi riviä tiedoston hello.cs alkuun:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Lisää tämä rivi loppuun ja suorita ohjelma uudelleen:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Muuta se projektiksi</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Kun ohjelma kasvaa yhtä tiedostoa suuremmaksi, tämä painike kirjoittaa projektin sen viereen omaan kansioonsa. Tiedostosi pysyy ennallaan.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Kirjoita yksinkertainen apuohjelma</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Lisää oma komento OpenDevelopin Työkalut-valikkoon.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Luo apuohjelmaprojekti</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Valitse "OpenDevelop Extension", anna nimi ja luo ratkaisu.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Tutustu komentoon</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Avaa HelloCommand.cs Projektit-paneelista. [Contribution] kertoo koonnille, että luokka lisää IDE:hen jotakin. CommandConfiguration sisältää komennon nimen ja valikon. ExecuteCommandAsync suoritetaan, kun käyttäjä valitsee komennon.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Muuta viesti</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>Korvaa ExecuteCommandAsync-metodissa "Hello from" omalla tekstilläsi.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Kokeile apuohjelmaa</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Paina F5. Toinen OpenDevelop käynnistyy apuohjelmasi ja omien asetustensa kanssa. Valitse komentosi sen Työkalut-valikosta.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Virheenkorjaa apuohjelma</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Aseta keskeytyskohta napsauttamalla marginaalia sen rivin vasemmalla puolella, joka alkaa "string document", ja valitse komentosi uudelleen toisessa OpenDevelopissa. Ensimmäinen näyttää, mihin se pysähtyi.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Jatka tästä</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Opas näyttää, miten lisätään työkaluikkunoita, asetuksia, editorin toimintoja ja tekstejä usealla kielellä ja miten apuohjelma julkaistaan.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Avaa opas</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Kirjaudu sisään</value>
   </data>

@@ -9532,6 +9532,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 再按 F5，并在浏览器的地址末尾加上 /time。每次加载页面，都会显示新的时间。然后把这一步标记为已完成。</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>单文件 C#</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>编写、运行和调试一个没有项目的程序。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>创建文件</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>选择 C# File-Based App，并在一个空文件夹中将文件保存为 hello.cs。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>新建文件...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>编写程序</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>用下面这些行替换文件的内容并保存：
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>运行</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>在编辑器中单击右键并选择“运行基于文件的应用”，或使用此按钮。输出显示在“终端”面板中。</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>在断点处停下</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>单击 Console.WriteLine 那一行左侧的边栏设置断点，然后用此按钮启动调试器。程序停下后，在“局部变量”面板中查看 i 和 name。F10 转到下一行，F5 继续运行。</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>传入参数</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>选择“调试 &gt; 基于文件的应用启动设置”。在打开的文件中设置参数，保存后再次运行程序：
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>使用 NuGet 包</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>把这两行放到 hello.cs 的开头：
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+在末尾添加这一行，然后再次运行程序：
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>转换为项目</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>当程序大到一个文件装不下时，此按钮会在旁边的文件夹中生成一个项目。原文件保持不变。</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>编写一个简单的插件</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>在 OpenDevelop 的“工具”菜单中添加你自己的命令。</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>创建插件项目</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>选择 OpenDevelop Extension，输入名称并创建解决方案。</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>查看命令</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>从“项目”面板打开 HelloCommand.cs。[Contribution] 告诉生成过程：这个类向 IDE 添加内容。CommandConfiguration 包含命令的名称及其菜单。用户选择该命令时会运行 ExecuteCommandAsync。</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>修改消息</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>在 ExecuteCommandAsync 中，把 "Hello from" 换成你自己的文字。</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>试用插件</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>按 F5。会启动第二个 OpenDevelop，它带有你的插件并使用独立的设置。在它的“工具”菜单中选择你的命令。</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>调试插件</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>单击以 "string document" 开头那一行左侧的边栏设置断点，然后在第二个 OpenDevelop 中再次选择你的命令。第一个会显示停下的位置。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>继续深入</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>指南介绍如何添加工具窗口、选项、编辑器功能和多语言文本，以及如何发布你的插件。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>打开指南</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>登录</value>
   </data>

@@ -9535,6 +9535,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 再按 F5，並在瀏覽器的位址結尾加上 /time。每次載入頁面，都會顯示新的時間。然後將此步驟標示為已完成。</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>單一檔案的 C#</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>撰寫、執行並偵錯一個沒有專案的程式。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>建立檔案</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>選擇「C# File-Based App」，並在空資料夾中將檔案儲存為 hello.cs。</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>新增檔案...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>撰寫程式</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>將檔案內容換成下列幾行並儲存：
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>執行程式</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>在編輯器中按右鍵並選擇「執行以檔案為基礎的應用程式」，或使用這個按鈕。輸出會顯示在「終端機」面板。</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>在中斷點停下</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>按一下 Console.WriteLine 那一行左側的邊界以設定中斷點，然後用這個按鈕啟動偵錯工具。程式停下後，在「區域變數」面板查看 i 和 name。F10 移到下一行，F5 繼續執行。</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>傳入引數</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>選擇「偵錯 &gt; 以檔案為基礎的應用程式啟動設定」。在開啟的檔案中設定引數，儲存後再次執行程式：
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>使用 NuGet 套件</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>將這兩行放在 hello.cs 的開頭：
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+在結尾加上這一行，然後再次執行程式：
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>轉換成專案</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>當程式大到一個檔案放不下時，這個按鈕會在旁邊的資料夾中產生專案。原本的檔案維持不變。</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>撰寫簡單的增益集</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>在 OpenDevelop 的「工具」功能表中加入您自己的命令。</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>建立增益集專案</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>選擇「OpenDevelop Extension」，輸入名稱並建立方案。</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>查看命令</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>從「專案」面板開啟 HelloCommand.cs。[Contribution] 告訴建置程序：這個類別會在 IDE 中加入內容。CommandConfiguration 包含命令的名稱及其功能表。使用者選擇該命令時會執行 ExecuteCommandAsync。</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>變更訊息</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>在 ExecuteCommandAsync 中，將 "Hello from" 換成您自己的文字。</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>試用增益集</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>按 F5。第二個 OpenDevelop 會啟動，其中載入您的增益集，並使用獨立的設定。在它的「工具」功能表中選擇您的命令。</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>偵錯增益集</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>按一下以 "string document" 開頭那一行左側的邊界以設定中斷點，然後在第二個 OpenDevelop 中再次選擇您的命令。第一個會顯示停下的位置。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>接下來</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>指南說明如何加入工具視窗、選項、編輯器功能和多語言文字，以及如何發佈您的增益集。</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>開啟指南</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>登入</value>
   </data>

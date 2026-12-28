@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} ha risposto in {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Annullato.",
   "OpenDevelop.Chat.Options.Failed": "{0} non è riuscito dopo {1:0.0} s: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "Server MCP",
   "OpenDevelop.Chat.Mcp.Hint": "I server MCP offrono più strumenti agli agenti della finestra Chat. Ogni agente riceve i server elencati qui. Scrivere un segreto come ${NAME} per leggerlo da una variabile di ambiente.",
   "OpenDevelop.Chat.Mcp.Add": "Aggiungi",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Immettere una riga di comando o un URL. Questa voce non viene salvata.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "La soluzione aperta non ha un file .mcp.json. Un repository può elencarvi i propri server.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} aggiunge: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} non viene usato finché non si considera attendibile questa area di lavoro."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} non viene usato finché non si considera attendibile questa area di lavoro.",
+  "Walkthrough.Chat.Title": "Configura la Chat",
+  "Walkthrough.Chat.Description": "Collega Codex, Claude Code o OpenCode alla finestra Chat.",
+  "Walkthrough.Chat.Install.Title": "Installa uno strumento da riga di comando",
+  "Walkthrough.Chat.Install.Text": "La Chat funziona con uno strumento che installi tu. Ne basta uno. Con Node.js sul computer, apri il riquadro \"Terminale\" ed esegui la riga che preferisci.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Accedi",
+  "Walkthrough.Chat.SignIn.Text": "Esegui la riga del tuo strumento nel riquadro \"Terminale\" e rispondi alle sue domande:\n\ncodex login\nclaude auth login\nopencode auth login\n\nCiò che invii va al servizio di questo strumento, alle sue condizioni.",
+  "Walkthrough.Chat.Open.Title": "Scegli lo strumento nella Chat",
+  "Walkthrough.Chat.Open.Text": "Apri la finestra Chat e scegli il tuo strumento nell'elenco degli agenti. Se appare \"non installato\", riavvia OpenDevelop, così trova il nuovo strumento.",
+  "Walkthrough.Chat.Open.Button": "Apri Chat",
+  "Walkthrough.Chat.Ask.Title": "Chiedi qualcosa",
+  "Walkthrough.Chat.Ask.Text": "Apri una soluzione, scrivi una domanda come \"Che cosa fa questo progetto?\" e premi Ctrl+Invio. Se l'agente vuole modificare file o eseguire un comando, può chiederti il permesso.",
+  "Walkthrough.Chat.Completion.Title": "Fagli completare il tuo codice",
+  "Walkthrough.Chat.Completion.Text": "In un editor, premi Alt+\\ per chiedere un suggerimento e Tab per accettarlo. L'agente e il modello per questa funzione sono in Strumenti > Opzioni > Editor di testo > Completamento IA."
 }

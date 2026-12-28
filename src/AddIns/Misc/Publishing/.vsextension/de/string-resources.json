@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Dieser Keystore enthält keinen Schlüssel.",
   "Publishing.Error.FileExists": "Die Datei {0} ist bereits vorhanden. Wählen Sie einen anderen Namen.",
   "Publishing.Error.KeyGone": "Der Schlüssel ist nicht mehr in der Liste. Wählen Sie einen anderen aus.",
-  "Publishing.Error.PasswordGone": "Das Kennwort ist nicht mehr im Kennwortspeicher. Fügen Sie den Schlüssel in den Optionen unter „Android-Signierung“ erneut hinzu."
+  "Publishing.Error.PasswordGone": "Das Kennwort ist nicht mehr im Kennwortspeicher. Fügen Sie den Schlüssel in den Optionen unter „Android-Signierung“ erneut hinzu.",
+  "Walkthrough.Publish.Title": "Eine OpenAvalon-App veröffentlichen",
+  "Walkthrough.Publish.Description": "Erstellen Sie ein Paket Ihres Programms, das andere installieren können.",
+  "Walkthrough.Publish.Create.Title": "Programm öffnen oder erstellen",
+  "Walkthrough.Publish.Create.Text": "Öffnen Sie Ihr OpenAvalon-Projekt, oder wählen Sie Datei > Neu > Projektmappe und dann „OpenAvalon WPF Application“.",
+  "Walkthrough.Publish.Run.Title": "Prüfen, ob es funktioniert",
+  "Walkthrough.Publish.Run.Text": "Drücken Sie F5 und probieren Sie das Programm aus. Schließen Sie es dann.",
+  "Walkthrough.Publish.Wizard.Title": "Den Assistenten starten",
+  "Walkthrough.Publish.Wizard.Text": "Wählen Sie das Projekt im Bereich „Projekte“ aus und drücken Sie diese Schaltfläche, oder klicken Sie mit der rechten Maustaste auf das Projekt und wählen Sie „Veröffentlichen“. Wählen Sie, was andere erhalten: Ein .msix-Paket wird unter Windows erstellt, eine .app oder .dmg unter macOS, ein .deb-Paket unter Linux und macOS.",
+  "Walkthrough.Publish.About.Title": "Die Anwendung beschreiben",
+  "Walkthrough.Publish.About.Text": "Geben Sie den Namen, die Anwendungs-ID und die Version ein. Die ID bleibt für alle Versionen gleich, zum Beispiel com.example.myapp. Diese Werte werden in der Projektdatei gespeichert.",
+  "Walkthrough.Publish.Sign.Title": "Über die Signatur entscheiden",
+  "Walkthrough.Publish.Sign.Text": "Ein signiertes Paket wird ohne Warnung installiert. Dafür brauchen Sie ein Zertifikat für Windows oder eine Developer ID von Apple für macOS. Solange Sie den Assistenten ausprobieren, können Sie die Signatur weglassen.",
+  "Walkthrough.Publish.Result.Title": "Das Paket erhalten",
+  "Walkthrough.Publish.Result.Text": "Die letzte Seite erstellt das Paket. „Im Ordner anzeigen“ führt zur Datei. Die Seite zeigt auch den Befehl, den Sie in eigenen Skripts verwenden können.",
+  "Walkthrough.Publish.Try.Title": "Auf einem anderen Computer testen",
+  "Walkthrough.Publish.Try.Text": "Installieren Sie das Paket auf einem Computer ohne .NET SDK. Erhöhen Sie die Version, bevor Sie erneut veröffentlichen."
 }

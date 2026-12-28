@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0}, {1:0.0} sn içinde yanıt verdi: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "İptal edildi.",
   "OpenDevelop.Chat.Options.Failed": "{0}, {1:0.0} sn sonra başarısız oldu: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP Sunucuları",
   "OpenDevelop.Chat.Mcp.Hint": "MCP sunucuları, Sohbet penceresindeki aracılara daha fazla araç sağlar. Her aracı burada listelenen sunucuları alır. Gizli bir değeri ortam değişkeninden okumak için ${NAME} olarak yazın.",
   "OpenDevelop.Chat.Mcp.Add": "Ekle",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Bir komut satırı veya URL girin. Bu giriş kaydedilmez.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Açık çözümde .mcp.json dosyası yok. Bir depo kendi sunucularını bu dosyada listeleyebilir.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} şunları ekliyor: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "Bu çalışma alanına güvenene kadar {0} kullanılmaz."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "Bu çalışma alanına güvenene kadar {0} kullanılmaz.",
+  "Walkthrough.Chat.Title": "Sohbeti ayarlayın",
+  "Walkthrough.Chat.Description": "Codex, Claude Code veya OpenCode'u \"Sohbet\" penceresine bağlayın.",
+  "Walkthrough.Chat.Install.Title": "Bir komut satırı aracı yükleyin",
+  "Walkthrough.Chat.Install.Text": "\"Sohbet\", kendi yüklediğiniz bir araçla çalışır. Bir tanesi yeterlidir. Bilgisayarınızda Node.js varken \"Terminal\" panelini açın ve istediğiniz satırı çalıştırın.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Oturum açın",
+  "Walkthrough.Chat.SignIn.Text": "Aracınızın satırını \"Terminal\" panelinde çalıştırın ve sorularını yanıtlayın:\n\ncodex login\nclaude auth login\nopencode auth login\n\nGönderdikleriniz, bu aracın koşulları uyarınca aracın hizmetine iletilir.",
+  "Walkthrough.Chat.Open.Title": "Aracı \"Sohbet\" içinde seçin",
+  "Walkthrough.Chat.Open.Text": "\"Sohbet\" penceresini açın ve ajan listesinden aracınızı seçin. \"yüklü değil\" yazıyorsa yeni aracı bulması için OpenDevelop'u yeniden başlatın.",
+  "Walkthrough.Chat.Open.Button": "Sohbeti Aç",
+  "Walkthrough.Chat.Ask.Title": "Bir şey sorun",
+  "Walkthrough.Chat.Ask.Text": "Bir çözüm açın, \"Bu proje ne yapıyor?\" gibi bir soru girin ve Ctrl+Enter tuşlarına basın. Ajan dosya değiştirmek veya komut çalıştırmak isterse sizden izin isteyebilir.",
+  "Walkthrough.Chat.Completion.Title": "Kodunuzu tamamlamasını isteyin",
+  "Walkthrough.Chat.Completion.Text": "Bir düzenleyicide öneri istemek için Alt+\\ tuşlarına, kabul etmek için Tab tuşuna basın. Bunun ajanı ve modeli \"Araçlar > Seçenekler > Metin Düzenleyici > Yapay Zekâ Tamamlama\" altındadır."
 }

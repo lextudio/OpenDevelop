@@ -9569,6 +9569,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Presione F5 otra vez y agregue /time a la dirección en el navegador. Cada vez que cargue la página, mostrará la nueva hora. Después marque este paso como hecho.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# en un solo archivo</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Escriba, ejecute y depure un programa sin proyecto.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Cree el archivo</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Elija "C# File-Based App" y guarde el archivo como hello.cs en una carpeta vacía.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Nuevo archivo...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Escriba el programa</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Reemplace el texto del archivo con estas líneas y guárdelo:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Ejecútelo</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Haga clic derecho en el editor y elija "Ejecutar aplicación basada en archivos", o use este botón. La salida aparece en el panel "Terminal".</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Deténgase en un punto de interrupción</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Haga clic en el margen a la izquierda de la línea con Console.WriteLine para poner un punto de interrupción y luego inicie el depurador con este botón. Cuando el programa se detenga, vea i y name en el panel "Variables Locales". F10 pasa a la línea siguiente y F5 continúa.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Pásele un argumento</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Elija Depurar &gt; Configuración de inicio de la aplicación basada en archivos. En el archivo que se abre, defina los argumentos, guárdelo y vuelva a ejecutar el programa:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Use un paquete NuGet</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Ponga estas dos líneas al principio de hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Agregue esta línea al final y vuelva a ejecutar el programa:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Conviértalo en un proyecto</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Cuando el programa ya no quepa en un archivo, este botón escribe un proyecto en una carpeta junto a él. Su archivo se queda como está.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Escriba un complemento sencillo</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Agregue un comando propio al menú Herramientas de OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Cree el proyecto del complemento</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Elija "OpenDevelop Extension", escriba un nombre y cree la solución.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Revise el comando</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Abra HelloCommand.cs desde el panel "Proyectos". [Contribution] le indica a la compilación que la clase agrega algo al IDE. CommandConfiguration tiene el nombre del comando y su menú. ExecuteCommandAsync se ejecuta cuando el usuario lo elige.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Cambie el mensaje</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>En ExecuteCommandAsync, reemplace "Hello from" por un texto propio.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Pruebe el complemento</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Presione F5. Se inicia un segundo OpenDevelop con su complemento y con su propia configuración. Elija su comando en su menú Herramientas.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Depure el complemento</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Haga clic en el margen a la izquierda de la línea que empieza con "string document" para poner un punto de interrupción y vuelva a elegir su comando en el segundo OpenDevelop. El primero muestra dónde se detuvo.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Siga adelante</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>La guía muestra cómo agregar ventanas de herramientas, opciones, funciones del editor y textos en varios idiomas, y cómo publicar su complemento.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Abrir la guía</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Iniciar sesión</value>
   </data>

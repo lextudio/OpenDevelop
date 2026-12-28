@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "В этом хранилище ключей нет ключа.",
   "Publishing.Error.FileExists": "Файл {0} уже существует. Выберите другое имя.",
   "Publishing.Error.KeyGone": "Ключа больше нет в списке. Выберите другой.",
-  "Publishing.Error.PasswordGone": "Пароля больше нет в хранилище учетных данных. Добавьте ключ снова в разделе «Параметры», «Подписание для Android»."
+  "Publishing.Error.PasswordGone": "Пароля больше нет в хранилище учетных данных. Добавьте ключ снова в разделе «Параметры», «Подписание для Android».",
+  "Walkthrough.Publish.Title": "Публикация приложения OpenAvalon",
+  "Walkthrough.Publish.Description": "Создайте пакет своей программы, который смогут установить другие.",
+  "Walkthrough.Publish.Create.Title": "Откройте или создайте программу",
+  "Walkthrough.Publish.Create.Text": "Откройте свой проект OpenAvalon или выберите «Файл > Создать > Решение», а затем «OpenAvalon WPF Application».",
+  "Walkthrough.Publish.Run.Title": "Убедитесь, что она работает",
+  "Walkthrough.Publish.Run.Text": "Нажмите F5 и попробуйте программу. Затем закройте её.",
+  "Walkthrough.Publish.Wizard.Title": "Запустите мастер",
+  "Walkthrough.Publish.Wizard.Text": "Выделите проект на панели «Проекты» и нажмите эту кнопку или щёлкните проект правой кнопкой и выберите «Опубликовать». Выберите, что получат пользователи: пакет .msix создаётся в Windows, .app или .dmg — в macOS, пакет .deb — в Linux и macOS.",
+  "Walkthrough.Publish.About.Title": "Опишите приложение",
+  "Walkthrough.Publish.About.Text": "Введите название, идентификатор приложения и версию. Идентификатор, например com.example.myapp, остаётся одним и тем же для всех версий. Эти значения сохраняются в файле проекта.",
+  "Walkthrough.Publish.Sign.Title": "Решите вопрос с подписью",
+  "Walkthrough.Publish.Sign.Text": "Подписанный пакет устанавливается без предупреждений. Для этого нужен сертификат для Windows или Developer ID от Apple для macOS. Пока вы пробуете мастер, подпись можно не указывать.",
+  "Walkthrough.Publish.Result.Title": "Получите пакет",
+  "Walkthrough.Publish.Result.Text": "На последней странице пакет собирается. «Показать в папке» ведёт к файлу. Там же показана команда, которую можно использовать в своих скриптах.",
+  "Walkthrough.Publish.Try.Title": "Проверьте на другом компьютере",
+  "Walkthrough.Publish.Try.Text": "Установите пакет на компьютер без .NET SDK. Перед следующей публикацией увеличьте версию."
 }

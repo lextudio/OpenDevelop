@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "이 키 저장소에는 키가 없습니다.",
   "Publishing.Error.FileExists": "{0} 파일이 이미 있습니다. 다른 이름을 선택하십시오.",
   "Publishing.Error.KeyGone": "키가 더 이상 목록에 없습니다. 다른 키를 선택하십시오.",
-  "Publishing.Error.PasswordGone": "암호가 더 이상 자격 증명 저장소에 없습니다. \"옵션\"의 \"Android 서명\"에서 키를 다시 추가하십시오."
+  "Publishing.Error.PasswordGone": "암호가 더 이상 자격 증명 저장소에 없습니다. \"옵션\"의 \"Android 서명\"에서 키를 다시 추가하십시오.",
+  "Walkthrough.Publish.Title": "OpenAvalon 앱 게시",
+  "Walkthrough.Publish.Description": "다른 사람이 설치할 수 있는 프로그램 패키지를 만듭니다.",
+  "Walkthrough.Publish.Create.Title": "프로그램 열기 또는 만들기",
+  "Walkthrough.Publish.Create.Text": "OpenAvalon 프로젝트를 열거나 \"파일 > 새로 만들기 > 솔루션\"을 선택한 다음 \"OpenAvalon WPF Application\"을 선택합니다.",
+  "Walkthrough.Publish.Run.Title": "동작 확인",
+  "Walkthrough.Publish.Run.Text": "F5 키를 누르고 프로그램을 사용해 본 다음 닫습니다.",
+  "Walkthrough.Publish.Wizard.Title": "마법사 시작",
+  "Walkthrough.Publish.Wizard.Text": "\"프로젝트\" 패널에서 프로젝트를 선택하고 이 단추를 누르거나, 프로젝트를 마우스 오른쪽 단추로 클릭해 \"게시\"를 선택합니다. 다른 사람에게 줄 형식을 고릅니다. .msix 패키지는 Windows에서, .app이나 .dmg는 macOS에서, .deb 패키지는 Linux와 macOS에서 만듭니다.",
+  "Walkthrough.Publish.About.Title": "응용 프로그램 정보 입력",
+  "Walkthrough.Publish.About.Text": "이름, 응용 프로그램 ID, 버전을 입력합니다. ID는 com.example.myapp처럼 지정하며 모든 버전에서 같게 유지합니다. 이 값들은 프로젝트 파일에 저장됩니다.",
+  "Walkthrough.Publish.Sign.Title": "서명 결정",
+  "Walkthrough.Publish.Sign.Text": "서명된 패키지는 경고 없이 설치됩니다. 그러려면 Windows용 인증서나 macOS용 Apple Developer ID가 필요합니다. 마법사를 시험하는 동안에는 서명을 생략할 수 있습니다.",
+  "Walkthrough.Publish.Result.Title": "패키지 받기",
+  "Walkthrough.Publish.Result.Text": "마지막 페이지에서 패키지를 빌드합니다. \"폴더에서 보기\"를 누르면 파일 위치가 열립니다. 이 페이지에는 직접 만든 스크립트에서 쓸 수 있는 명령도 표시됩니다.",
+  "Walkthrough.Publish.Try.Title": "다른 컴퓨터에서 시험",
+  "Walkthrough.Publish.Try.Text": ".NET SDK가 없는 컴퓨터에 패키지를 설치합니다. 다시 게시하기 전에 버전을 올립니다."
 }

@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Deze keystore bevat geen sleutel.",
   "Publishing.Error.FileExists": "Het bestand {0} bestaat al. Kies een andere naam.",
   "Publishing.Error.KeyGone": "De sleutel staat niet meer in de lijst. Kies een andere.",
-  "Publishing.Error.PasswordGone": "Het wachtwoord staat niet meer in de wachtwoordopslag. Voeg de sleutel opnieuw toe in Opties, Android-ondertekening."
+  "Publishing.Error.PasswordGone": "Het wachtwoord staat niet meer in de wachtwoordopslag. Voeg de sleutel opnieuw toe in Opties, Android-ondertekening.",
+  "Walkthrough.Publish.Title": "Een OpenAvalon-app publiceren",
+  "Walkthrough.Publish.Description": "Maak een pakket van uw programma dat anderen kunnen installeren.",
+  "Walkthrough.Publish.Create.Title": "Open of maak het programma",
+  "Walkthrough.Publish.Create.Text": "Open uw OpenAvalon-project, of kies Bestand > Nieuw > Oplossing en dan \"OpenAvalon WPF Application\".",
+  "Walkthrough.Publish.Run.Title": "Controleer of het werkt",
+  "Walkthrough.Publish.Run.Text": "Druk op F5 en probeer het programma. Sluit het daarna.",
+  "Walkthrough.Publish.Wizard.Title": "Start de wizard",
+  "Walkthrough.Publish.Wizard.Text": "Selecteer het project in het venster \"Projecten\" en druk op deze knop, of klik met de rechtermuisknop op het project en kies \"Publiceren\". Kies wat anderen krijgen: een .msix-pakket wordt op Windows gemaakt, een .app of .dmg op macOS, een .deb-pakket op Linux en macOS.",
+  "Walkthrough.Publish.About.Title": "Beschrijf de toepassing",
+  "Walkthrough.Publish.About.Text": "Voer de naam, de toepassings-ID en de versie in. De ID blijft voor alle versies gelijk, bijvoorbeeld com.example.myapp. Deze waarden worden in het projectbestand opgeslagen.",
+  "Walkthrough.Publish.Sign.Title": "Beslis over de ondertekening",
+  "Walkthrough.Publish.Sign.Text": "Een ondertekend pakket wordt zonder waarschuwing geïnstalleerd. Daarvoor hebt u een certificaat voor Windows nodig, of een Developer ID van Apple voor macOS. U kunt de ondertekening weglaten terwijl u de wizard uitprobeert.",
+  "Walkthrough.Publish.Result.Title": "Haal het pakket op",
+  "Walkthrough.Publish.Result.Text": "De laatste pagina bouwt het pakket. \"In map tonen\" brengt u naar het bestand. De pagina toont ook de opdracht, die u in eigen scripts kunt gebruiken.",
+  "Walkthrough.Publish.Try.Title": "Probeer het op een andere computer",
+  "Walkthrough.Publish.Try.Text": "Installeer het pakket op een computer zonder .NET SDK. Verhoog de versie voordat u opnieuw publiceert."
 }

@@ -1,4 +1,5 @@
 #pragma warning disable ODEXT003 // Walkthroughs are OpenDevelop's own addition to the API.
+using ICSharpCode.SharpDevelop.Commands;
 using ICSharpCode.SharpDevelop.Project.Commands;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Shell;
@@ -108,6 +109,59 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			new WalkthroughStep("address", "${res:Walkthrough.Web.Address.Title}", "${res:Walkthrough.Web.Address.Text}")) {
 				Order = 24,
 				// A web server cannot run inside a page of the browser.
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough SingleFileProgram { get; } = new("single-file-program", "${res:Walkthrough.File.Title}", "${res:Walkthrough.File.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.File.Create.Title}", "${res:Walkthrough.File.Create.Text}") {
+				Action = WalkthroughAction.Command<CreateNewFile>("${res:Walkthrough.File.Create.Button}"),
+				CompletedWhen = ShellExtension.FileBasedAppActive,
+			},
+			new WalkthroughStep("write", "${res:Walkthrough.File.Write.Title}", "${res:Walkthrough.File.Write.Text}") {
+				CompletedWhen = ShellExtension.FileBasedAppActive & ShellExtension.DocumentNeedsSaving,
+			},
+			new WalkthroughStep("run", "${res:Walkthrough.File.Run.Title}", "${res:Walkthrough.File.Run.Text}") {
+				Action = WalkthroughAction.Command<RunFileBasedApp>("${res:XML.MainMenu.DebugMenu.RunFileBasedApp}"),
+			},
+			new WalkthroughStep("breakpoint", "${res:Walkthrough.File.Debug.Title}", "${res:Walkthrough.File.Debug.Text}") {
+				Action = WalkthroughAction.Command<DebugFileBasedApp>("${res:XML.MainMenu.DebugMenu.DebugFileBasedApp}"),
+				CompletedWhen = ShellExtension.DebuggeePaused,
+			},
+			new WalkthroughStep("arguments", "${res:Walkthrough.File.Arguments.Title}", "${res:Walkthrough.File.Arguments.Text}") {
+				Action = WalkthroughAction.Command<EditFileBasedAppLaunchSettings>("${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings}"),
+			},
+			new WalkthroughStep("package", "${res:Walkthrough.File.Package.Title}", "${res:Walkthrough.File.Package.Text}"),
+			new WalkthroughStep("convert", "${res:Walkthrough.File.Convert.Title}", "${res:Walkthrough.File.Convert.Text}") {
+				Action = WalkthroughAction.Command<ConvertFileBasedAppToProject>("${res:XML.MainMenu.BuildMenu.ConvertFileBasedApp}"),
+			}) {
+				Order = 16,
+				// The page has no "dotnet run" and no terminal of the system.
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough FirstExtension { get; } = new("first-extension", "${res:Walkthrough.Extension.Title}", "${res:Walkthrough.Extension.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.Extension.Create.Title}", "${res:Walkthrough.Extension.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectBuildProperty("OpenDevelopUseExtensibility", "^(?i)true$"),
+			},
+			new WalkthroughStep("look", "${res:Walkthrough.Extension.Look.Title}", "${res:Walkthrough.Extension.Look.Text}"),
+			new WalkthroughStep("change", "${res:Walkthrough.Extension.Change.Title}", "${res:Walkthrough.Extension.Change.Text}") {
+				CompletedWhen = Editing(@"\.cs$"),
+			},
+			new WalkthroughStep("run", "${res:Walkthrough.Extension.Run.Title}", "${res:Walkthrough.Extension.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ShellExtension.IsDebugging | ShellExtension.ExternalSession,
+			},
+			new WalkthroughStep("breakpoint", "${res:Walkthrough.Extension.Breakpoint.Title}", "${res:Walkthrough.Extension.Breakpoint.Text}") {
+				CompletedWhen = ShellExtension.DebuggeePaused,
+			},
+			new WalkthroughStep("more", "${res:Walkthrough.Extension.More.Title}", "${res:Walkthrough.Extension.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.Extension.More.Button}", "https://opendevelop.net/extensibility/getting-started"),
+			}) {
+				Order = 50,
+				// The page cannot start a second IDE.
 				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
 			};
 	}

@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "This key store has no key.",
   "Publishing.Error.FileExists": "The file {0} exists already. Choose another name.",
   "Publishing.Error.KeyGone": "The key is no longer in the list. Choose another one.",
-  "Publishing.Error.PasswordGone": "The password is no longer in the store for secrets. Add the key again in Options, Android Signing."
+  "Publishing.Error.PasswordGone": "The password is no longer in the store for secrets. Add the key again in Options, Android Signing.",
+  "Walkthrough.Publish.Title": "Publish an OpenAvalon app",
+  "Walkthrough.Publish.Description": "Make a package of your program that others can install.",
+  "Walkthrough.Publish.Create.Title": "Open or create the program",
+  "Walkthrough.Publish.Create.Text": "Open your OpenAvalon project, or choose File > New > Solution and then OpenAvalon WPF Application.",
+  "Walkthrough.Publish.Run.Title": "See that it works",
+  "Walkthrough.Publish.Run.Text": "Press F5 and try the program. Then close it.",
+  "Walkthrough.Publish.Wizard.Title": "Start the wizard",
+  "Walkthrough.Publish.Wizard.Text": "Select the project in the Projects pad and press this button, or right-click the project and choose Publish. Choose what others get: a .msix package is made on Windows, an .app or .dmg on macOS, a .deb package on Linux and macOS.",
+  "Walkthrough.Publish.About.Title": "Describe the application",
+  "Walkthrough.Publish.About.Text": "Enter the name, the application ID and the version. The ID stays the same for all versions, for example com.example.myapp. These values are saved in the project file.",
+  "Walkthrough.Publish.Sign.Title": "Decide on the signature",
+  "Walkthrough.Publish.Sign.Text": "A signed package installs without a warning. For that you need a certificate for Windows, or a Developer ID of Apple for macOS. You can leave the signature out while you try the wizard.",
+  "Walkthrough.Publish.Result.Title": "Get the package",
+  "Walkthrough.Publish.Result.Text": "The last page builds the package. Show in Folder leads to the file. The page also shows the command, which you can use in your own scripts.",
+  "Walkthrough.Publish.Try.Title": "Try it on another computer",
+  "Walkthrough.Publish.Try.Text": "Install the package on a computer that has no .NET SDK. Before you publish again, raise the version."
 }

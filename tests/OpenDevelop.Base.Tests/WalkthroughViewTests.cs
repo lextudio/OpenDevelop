@@ -46,12 +46,16 @@ public sealed class WalkthroughViewTests
 	[InlineData("data/resources/StringResources.resx", "src/Main/Base/Project/Extensibility/ShellWalkthroughs.cs", "src/Main/Base/Project/Workbench/Walkthroughs")]
 	[InlineData("src/AddIns/VersionControl/GitAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitAddIn/Src/GitWalkthrough.cs")]
 	[InlineData("src/AddIns/VersionControl/GitHubAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitHubAddIn/Src/GitHubWalkthrough.cs")]
+	[InlineData("src/AddIns/Debugger/Debugger.AddIn/.vsextension/string-resources.json", "src/AddIns/Debugger/Debugger.AddIn/DebuggingWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/DeviceManager/.vsextension/string-resources.json", "src/AddIns/Misc/DeviceManager/Src/MobileWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/Publishing/.vsextension/string-resources.json", "src/AddIns/Misc/Publishing/Src/PublishWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/Chat/Project/.vsextension/string-resources.json", "src/AddIns/Misc/Chat/Project/ChatWalkthrough.cs")]
 	public void Every_text_of_the_walkthroughs_is_there_in_every_language(string resources, params string[] sources)
 	{
 		string root = ProductCopyrightTests.RepositoryRoot(), neutral = Path.Combine(root, resources), folder = Path.GetDirectoryName(neutral)!;
 		Dictionary<string, string> english = Texts(neutral);
 		string[] used = sources.Select(source => Path.Combine(root, source)).SelectMany(source => Directory.Exists(source) ? Directory.GetFiles(source) : [source])
-			.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:\$\{res:|Localize )(Walkthrough\.[\w.]+)").Select(m => m.Groups[1].Value)).Distinct().Order().ToArray();
+			.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:\$\{res:|Localize |%)(Walkthrough\.[\w.]+)").Select(m => m.Groups[1].Value)).Distinct().Order().ToArray();
 		Assert.Equal(english.Keys.Order(), used);
 		string[] translations = neutral.EndsWith(".resx", StringComparison.Ordinal) ? Directory.GetFiles(folder, "StringResources.*.resx")
 			: Directory.GetFiles(folder, Path.GetFileName(neutral), SearchOption.AllDirectories).Where(file => file != neutral).ToArray();

@@ -9564,6 +9564,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Trykk på F5 igjen, og legg til /time i adressen i nettleseren. Hver gang du laster siden, viser den det nye klokkeslettet. Merk deretter trinnet som fullført.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# i én fil</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Skriv, kjør og feilsøk et program uten prosjekt.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Opprett filen</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Velg "C# File-Based App" og lagre filen som hello.cs i en tom mappe.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Ny fil...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Skriv programmet</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Erstatt teksten i filen med disse linjene og lagre den:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Kjør det</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Høyreklikk i redigeringsprogrammet og velg "Kjør filbasert app", eller bruk denne knappen. Utdataene vises i panelet "Terminal".</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Stopp ved et bruddpunkt</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Klikk i margen til venstre for linjen med Console.WriteLine for å sette et bruddpunkt, og start feilsøkeren med denne knappen. Når programmet stopper, kan du se på i og name i panelet "Lokale variabler". F10 går til neste linje, F5 fortsetter.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Gi det et argument</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Velg Feilsøking &gt; Startinnstillinger for filbasert app. Angi argumentene i filen som åpnes, lagre den og kjør programmet på nytt:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Bruk en NuGet-pakke</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Legg disse to linjene øverst i hello.cs:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Legg til denne linjen på slutten og kjør programmet på nytt:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Gjør det om til et prosjekt</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Når programmet vokser ut av én fil, skriver denne knappen et prosjekt i en mappe ved siden av. Filen din forblir som den er.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Skriv et enkelt tillegg</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Legg til en egen kommando i menyen "Verktøy" i OpenDevelop.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Opprett tilleggsprosjektet</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Velg "OpenDevelop Extension", skriv inn et navn og opprett løsningen.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Se på kommandoen</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Åpne HelloCommand.cs fra panelet "Prosjekter". [Contribution] forteller byggingen at klassen tilfører IDE-en noe. CommandConfiguration inneholder navnet på kommandoen og menyen den hører til. ExecuteCommandAsync kjøres når brukeren velger kommandoen.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Endre meldingen</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>Erstatt "Hello from" i ExecuteCommandAsync med en egen tekst.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Prøv tillegget</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Trykk på F5. Et nytt OpenDevelop starter med tillegget ditt og med egne innstillinger. Velg kommandoen din i menyen "Verktøy" der.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Feilsøk tillegget</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Klikk i margen til venstre for linjen som begynner med "string document" for å sette et bruddpunkt, og velg kommandoen din i det andre OpenDevelop igjen. Det første viser hvor det stoppet.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Gå videre</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Veiledningen viser hvordan du legger til verktøyvinduer, alternativer, redigeringsfunksjoner og tekster på flere språk, og hvordan du publiserer tillegget ditt.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Åpne veiledningen</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Logg på</value>
   </data>

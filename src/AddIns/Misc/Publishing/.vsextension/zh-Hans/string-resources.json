@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "此密钥库中没有密钥。",
   "Publishing.Error.FileExists": "文件 {0} 已存在。请使用其他名称。",
   "Publishing.Error.KeyGone": "该密钥已不在列表中。请选择其他密钥。",
-  "Publishing.Error.PasswordGone": "安全存储中已没有该密码。请在“选项”的“Android 签名”中重新添加密钥。"
+  "Publishing.Error.PasswordGone": "安全存储中已没有该密码。请在“选项”的“Android 签名”中重新添加密钥。",
+  "Walkthrough.Publish.Title": "发布 OpenAvalon 应用",
+  "Walkthrough.Publish.Description": "把程序做成别人可以安装的包。",
+  "Walkthrough.Publish.Create.Title": "打开或创建程序",
+  "Walkthrough.Publish.Create.Text": "打开你的 OpenAvalon 项目，或选择“文件 > 新建 > 解决方案”，然后选择 OpenAvalon WPF Application。",
+  "Walkthrough.Publish.Run.Title": "确认能正常运行",
+  "Walkthrough.Publish.Run.Text": "按 F5 试用程序，然后关闭它。",
+  "Walkthrough.Publish.Wizard.Title": "启动向导",
+  "Walkthrough.Publish.Wizard.Text": "在“项目”面板中选中项目并按此按钮，或右键单击项目并选择“发布”。选择交给别人的形式：.msix 包在 Windows 上制作，.app 或 .dmg 在 macOS 上制作，.deb 包在 Linux 和 macOS 上制作。",
+  "Walkthrough.Publish.About.Title": "描述应用程序",
+  "Walkthrough.Publish.About.Text": "输入名称、应用程序 ID 和版本。ID 在所有版本中保持不变，例如 com.example.myapp。这些值保存在项目文件中。",
+  "Walkthrough.Publish.Sign.Title": "决定是否签名",
+  "Walkthrough.Publish.Sign.Text": "经过签名的包安装时不会出现警告。为此，Windows 需要证书，macOS 需要 Apple 的 Developer ID。试用向导时可以不签名。",
+  "Walkthrough.Publish.Result.Title": "获取安装包",
+  "Walkthrough.Publish.Result.Text": "最后一页生成安装包。“在文件夹中显示”可找到该文件。该页面还会显示命令，你可以在自己的脚本中使用。",
+  "Walkthrough.Publish.Try.Title": "在另一台计算机上试用",
+  "Walkthrough.Publish.Try.Text": "在没有 .NET SDK 的计算机上安装这个包。再次发布前，请提高版本号。"
 }

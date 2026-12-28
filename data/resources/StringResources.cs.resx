@@ -9571,6 +9571,115 @@ app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
 Znovu stiskněte F5 a v prohlížeči přidejte k adrese /time. Při každém načtení stránka ukáže nový čas. Potom tento krok označte jako hotový.</value>
   </data>
+  <data name="Walkthrough.File.Title" xml:space="preserve">
+    <value>C# v jednom souboru</value>
+  </data>
+  <data name="Walkthrough.File.Description" xml:space="preserve">
+    <value>Napište, spusťte a laďte program bez projektu.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Title" xml:space="preserve">
+    <value>Vytvořte soubor</value>
+  </data>
+  <data name="Walkthrough.File.Create.Text" xml:space="preserve">
+    <value>Vyberte „C# File-Based App“ a uložte soubor jako hello.cs do prázdné složky.</value>
+  </data>
+  <data name="Walkthrough.File.Create.Button" xml:space="preserve">
+    <value>Nový soubor...</value>
+  </data>
+  <data name="Walkthrough.File.Write.Title" xml:space="preserve">
+    <value>Napište program</value>
+  </data>
+  <data name="Walkthrough.File.Write.Text" xml:space="preserve">
+    <value>Nahraďte text souboru těmito řádky a uložte ho:
+
+string name = args.Length &gt; 0 ? args[0] : "world";
+for (int i = 1; i &lt;= 3; i++)
+    Console.WriteLine($"{i}: Hello, {name}!");</value>
+  </data>
+  <data name="Walkthrough.File.Run.Title" xml:space="preserve">
+    <value>Spusťte ho</value>
+  </data>
+  <data name="Walkthrough.File.Run.Text" xml:space="preserve">
+    <value>Klikněte v editoru pravým tlačítkem a vyberte „Spustit aplikaci založenou na souboru“, nebo použijte toto tlačítko. Výstup najdete v panelu „Terminál“.</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Title" xml:space="preserve">
+    <value>Zastavte se na zarážce</value>
+  </data>
+  <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
+    <value>Kliknutím na okraj vlevo od řádku s Console.WriteLine nastavte zarážku a potom tímto tlačítkem spusťte ladicí program. Až se program zastaví, podívejte se na i a name v panelu „Lokální proměnné“. F10 přejde na další řádek, F5 pokračuje.</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
+    <value>Předejte mu argument</value>
+  </data>
+  <data name="Walkthrough.File.Arguments.Text" xml:space="preserve">
+    <value>Vyberte Ladění &gt; Nastavení spuštění aplikace založené na souboru. V souboru, který se otevře, nastavte argumenty, uložte ho a spusťte program znovu:
+
+"commandLineArgs": "Ada"</value>
+  </data>
+  <data name="Walkthrough.File.Package.Title" xml:space="preserve">
+    <value>Použijte balíček NuGet</value>
+  </data>
+  <data name="Walkthrough.File.Package.Text" xml:space="preserve">
+    <value>Na začátek souboru hello.cs vložte tyto dva řádky:
+
+#:package Humanizer@2.14.1
+using Humanizer;
+
+Na konec přidejte tento řádek a spusťte program znovu:
+
+Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Title" xml:space="preserve">
+    <value>Převeďte ho na projekt</value>
+  </data>
+  <data name="Walkthrough.File.Convert.Text" xml:space="preserve">
+    <value>Až program přeroste jeden soubor, toto tlačítko zapíše projekt do složky vedle něj. Váš soubor zůstane, jak je.</value>
+  </data>
+  <data name="Walkthrough.Extension.Title" xml:space="preserve">
+    <value>Napište jednoduchý doplněk</value>
+  </data>
+  <data name="Walkthrough.Extension.Description" xml:space="preserve">
+    <value>Přidejte do nabídky Nástroje v OpenDevelopu vlastní příkaz.</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Title" xml:space="preserve">
+    <value>Vytvořte projekt doplňku</value>
+  </data>
+  <data name="Walkthrough.Extension.Create.Text" xml:space="preserve">
+    <value>Vyberte „OpenDevelop Extension“, zadejte název a vytvořte řešení.</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Title" xml:space="preserve">
+    <value>Prohlédněte si příkaz</value>
+  </data>
+  <data name="Walkthrough.Extension.Look.Text" xml:space="preserve">
+    <value>Otevřete HelloCommand.cs z panelu „Projekty“. [Contribution] říká sestavení, že třída do IDE něco přidává. CommandConfiguration obsahuje název příkazu a jeho nabídku. ExecuteCommandAsync se spustí, když ho uživatel vybere.</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Title" xml:space="preserve">
+    <value>Změňte zprávu</value>
+  </data>
+  <data name="Walkthrough.Extension.Change.Text" xml:space="preserve">
+    <value>V ExecuteCommandAsync nahraďte "Hello from" vlastním textem.</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Title" xml:space="preserve">
+    <value>Vyzkoušejte doplněk</value>
+  </data>
+  <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
+    <value>Stiskněte F5. Spustí se druhý OpenDevelop s vaším doplňkem a s vlastním nastavením. Vyberte svůj příkaz v jeho nabídce Nástroje.</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
+    <value>Laďte doplněk</value>
+  </data>
+  <data name="Walkthrough.Extension.Breakpoint.Text" xml:space="preserve">
+    <value>Kliknutím na okraj vlevo od řádku, který začíná na "string document", nastavte zarážku a ve druhém OpenDevelopu znovu vyberte svůj příkaz. První ukáže, kde se zastavil.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Title" xml:space="preserve">
+    <value>Pokračujte dál</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Text" xml:space="preserve">
+    <value>Příručka ukazuje, jak přidat okna nástrojů, možnosti, funkce editoru a texty v několika jazycích a jak doplněk publikovat.</value>
+  </data>
+  <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
+    <value>Otevřít příručku</value>
+  </data>
   <data name="GitHub.SignIn" xml:space="preserve">
     <value>Přihlásit se</value>
   </data>

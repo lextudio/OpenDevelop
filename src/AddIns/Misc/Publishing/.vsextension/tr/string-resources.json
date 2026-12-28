@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Bu anahtar deposunda anahtar yok.",
   "Publishing.Error.FileExists": "{0} dosyası zaten var. Başka bir ad seçin.",
   "Publishing.Error.KeyGone": "Anahtar artık listede değil. Başka bir tane seçin.",
-  "Publishing.Error.PasswordGone": "Parola artık kimlik bilgisi deposunda değil. Anahtarı \"Seçenekler\" içindeki \"Android İmzalama\" bölümünden yeniden ekleyin."
+  "Publishing.Error.PasswordGone": "Parola artık kimlik bilgisi deposunda değil. Anahtarı \"Seçenekler\" içindeki \"Android İmzalama\" bölümünden yeniden ekleyin.",
+  "Walkthrough.Publish.Title": "Bir OpenAvalon uygulaması yayımlayın",
+  "Walkthrough.Publish.Description": "Programınızdan başkalarının yükleyebileceği bir paket yapın.",
+  "Walkthrough.Publish.Create.Title": "Programı açın veya oluşturun",
+  "Walkthrough.Publish.Create.Text": "OpenAvalon projenizi açın veya \"Dosya > Yeni > Çözüm\" komutunu, ardından \"OpenAvalon WPF Application\" seçeneğini belirleyin.",
+  "Walkthrough.Publish.Run.Title": "Çalıştığını görün",
+  "Walkthrough.Publish.Run.Text": "F5 tuşuna basıp programı deneyin. Sonra kapatın.",
+  "Walkthrough.Publish.Wizard.Title": "Sihirbazı başlatın",
+  "Walkthrough.Publish.Wizard.Text": "\"Projeler\" panelinde projeyi seçip bu düğmeye basın veya projeye sağ tıklayıp \"Yayımla\" seçeneğini belirleyin. Başkalarının ne alacağını seçin: .msix paketi Windows'ta, .app veya .dmg macOS'ta, .deb paketi Linux ve macOS'ta yapılır.",
+  "Walkthrough.Publish.About.Title": "Uygulamayı tanımlayın",
+  "Walkthrough.Publish.About.Text": "Adı, Uygulama Kimliği'ni ve sürümü girin. Kimlik tüm sürümlerde aynı kalır, örneğin com.example.myapp. Bu değerler proje dosyasına kaydedilir.",
+  "Walkthrough.Publish.Sign.Title": "İmzaya karar verin",
+  "Walkthrough.Publish.Sign.Text": "İmzalı bir paket uyarı vermeden yüklenir. Bunun için Windows'ta bir sertifika, macOS'ta ise Apple'ın Developer ID'si gerekir. Sihirbazı denerken imzayı atlayabilirsiniz.",
+  "Walkthrough.Publish.Result.Title": "Paketi alın",
+  "Walkthrough.Publish.Result.Text": "Son sayfa paketi derler. \"Klasörde Göster\" dosyaya götürür. Sayfa, kendi betiklerinizde kullanabileceğiniz komutu da gösterir.",
+  "Walkthrough.Publish.Try.Title": "Başka bir bilgisayarda deneyin",
+  "Walkthrough.Publish.Try.Text": "Paketi .NET SDK bulunmayan bir bilgisayara yükleyin. Yeniden yayımlamadan önce sürümü yükseltin."
 }

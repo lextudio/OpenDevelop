@@ -124,7 +124,6 @@
   "OpenDevelop.Chat.Options.Answered": "{0} svarte på {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Avbrutt.",
   "OpenDevelop.Chat.Options.Failed": "{0} mislyktes etter {1:0.0} s: {2}",
-
   "OpenDevelop.Chat.Mcp.Title": "MCP-servere",
   "OpenDevelop.Chat.Mcp.Hint": "MCP-servere gir agentene i chattevinduet flere verktøy. Alle agenter får serverne i denne listen. Skriv en hemmelighet som ${NAME} for å lese den fra en miljøvariabel.",
   "OpenDevelop.Chat.Mcp.Add": "Legg til",
@@ -137,5 +136,18 @@
   "OpenDevelop.Chat.Mcp.NoTarget": "Skriv inn en kommandolinje eller URL. Oppføringen lagres ikke.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Den åpne løsningen har ingen .mcp.json-fil. Et repositorium kan føre opp egne servere i den.",
   "OpenDevelop.Chat.Mcp.Repository": "{0} legger til: {1}",
-  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} brukes ikke før du stoler på dette arbeidsområdet."
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} brukes ikke før du stoler på dette arbeidsområdet.",
+  "Walkthrough.Chat.Title": "Sett opp Chat",
+  "Walkthrough.Chat.Description": "Koble Codex, Claude Code eller OpenCode til Chat-vinduet.",
+  "Walkthrough.Chat.Install.Title": "Installer et kommandolinjeverktøy",
+  "Walkthrough.Chat.Install.Text": "Chat virker med et verktøy du installerer selv. Ett er nok. Når du har Node.js på datamaskinen, åpner du panelet \"Terminal\" og kjører linjen du velger.\n\nCodex:\nnpm install -g @openai/codex\n\nClaude Code:\nnpm install -g @anthropic-ai/claude-code\n\nOpenCode:\nnpm install -g opencode-ai",
+  "Walkthrough.Chat.SignIn.Title": "Logg på",
+  "Walkthrough.Chat.SignIn.Text": "Kjør linjen for verktøyet ditt i panelet \"Terminal\" og svar på spørsmålene:\n\ncodex login\nclaude auth login\nopencode auth login\n\nDet du sender, går til tjenesten bak dette verktøyet, på dens vilkår.",
+  "Walkthrough.Chat.Open.Title": "Velg verktøyet i Chat",
+  "Walkthrough.Chat.Open.Text": "Åpne Chat-vinduet og velg verktøyet ditt i listen over agenter. Hvis det står \"ikke installert\", starter du OpenDevelop på nytt, slik at det nye verktøyet blir funnet.",
+  "Walkthrough.Chat.Open.Button": "Åpne Chat",
+  "Walkthrough.Chat.Ask.Title": "Spør om noe",
+  "Walkthrough.Chat.Ask.Text": "Åpne en løsning, skriv inn et spørsmål som \"Hva gjør dette prosjektet?\" og trykk på Ctrl+Enter. Hvis agenten vil endre filer eller kjøre en kommando, kan den be om tillatelse.",
+  "Walkthrough.Chat.Completion.Title": "La den fullføre koden din",
+  "Walkthrough.Chat.Completion.Text": "Trykk på Alt+\\ i et redigeringsvindu for å be om et forslag, og på Tab for å godta det. Agenten og modellen for dette finner du i Verktøy > Alternativer > Tekstredigering > AI-fullføring."
 }

@@ -91,5 +91,21 @@
   "Publishing.Error.NoKeyInside": "Ebben a kulcstárolóban nincs kulcs.",
   "Publishing.Error.FileExists": "A fájl már létezik: {0}. Válasszon másik nevet.",
   "Publishing.Error.KeyGone": "A kulcs már nincs a listában. Válasszon másikat.",
-  "Publishing.Error.PasswordGone": "A jelszó már nincs a hitelesítőadat-tárolóban. Adja hozzá újra a kulcsot itt: Beállítások, Android-aláírás."
+  "Publishing.Error.PasswordGone": "A jelszó már nincs a hitelesítőadat-tárolóban. Adja hozzá újra a kulcsot itt: Beállítások, Android-aláírás.",
+  "Walkthrough.Publish.Title": "OpenAvalon-alkalmazás közzététele",
+  "Walkthrough.Publish.Description": "Készítsen programjából olyan csomagot, amelyet mások telepíthetnek.",
+  "Walkthrough.Publish.Create.Title": "Nyissa meg vagy hozza létre a programot",
+  "Walkthrough.Publish.Create.Text": "Nyissa meg OpenAvalon-projektjét, vagy válassza a Fájl > Új > Megoldás parancsot, majd az „OpenAvalon WPF Application” sablont.",
+  "Walkthrough.Publish.Run.Title": "Ellenőrizze, hogy működik-e",
+  "Walkthrough.Publish.Run.Text": "Nyomja le az F5 billentyűt, és próbálja ki a programot. Ezután zárja be.",
+  "Walkthrough.Publish.Wizard.Title": "Indítsa el a varázslót",
+  "Walkthrough.Publish.Wizard.Text": "Jelölje ki a projektet a „Projektek” panelen, és nyomja meg ezt a gombot, vagy kattintson a projektre a jobb gombbal, és válassza a „Közzététel” parancsot. Válassza ki, mit kapnak mások: .msix csomag Windowson, .app vagy .dmg macOS-en, .deb csomag Linuxon és macOS-en készül.",
+  "Walkthrough.Publish.About.Title": "Írja le az alkalmazást",
+  "Walkthrough.Publish.About.Text": "Adja meg a nevet, az alkalmazásazonosítót és a verziót. Az azonosító minden verzióban ugyanaz marad, például com.example.myapp. Ezek az értékek a projektfájlba kerülnek.",
+  "Walkthrough.Publish.Sign.Title": "Döntsön az aláírásról",
+  "Walkthrough.Publish.Sign.Text": "Az aláírt csomag figyelmeztetés nélkül telepíthető. Ehhez Windowshoz tanúsítványra, macOS-hez Apple Developer ID-re van szükség. Amíg a varázslót próbálgatja, az aláírást elhagyhatja.",
+  "Walkthrough.Publish.Result.Title": "Szerezze meg a csomagot",
+  "Walkthrough.Publish.Result.Text": "Az utolsó oldal elkészíti a csomagot. A „Megjelenítés mappában” a fájlhoz vezet. Az oldal a parancsot is mutatja, amelyet saját parancsfájljaiban is használhat.",
+  "Walkthrough.Publish.Try.Title": "Próbálja ki egy másik számítógépen",
+  "Walkthrough.Publish.Try.Text": "Telepítse a csomagot olyan számítógépre, amelyen nincs .NET SDK. Mielőtt újra közzéteszi, növelje a verziószámot."
 }
