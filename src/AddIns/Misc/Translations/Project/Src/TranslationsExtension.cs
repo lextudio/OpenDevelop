@@ -96,6 +96,17 @@ public sealed class TranslatorEditor : DocumentEditor
 
 	sealed class TranslatorControl(TranslatorEditorModel model, string xaml) : RemoteUserControl(model, xaml)
 	{
+		// The IDE makes the view from the markup, so the grid is looked up once it is shown.
+		public override Task ControlLoadedAsync(CancellationToken cancellationToken)
+		{
+			System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(() => {
+				var root = SD.Workbench.ViewContentCollection.SelectMany(v => v.WorkbenchWindow?.ViewContents ?? []).OfType<ExtensionEditorView>()
+					.Select(v => v.Content.Root).FirstOrDefault(r => r?.DataContext == model);
+				if (root?.FindName("TranslatorGrid") is System.Windows.Controls.DataGrid grid) CellTextEditing.Attach(grid);
+			});
+			return Task.CompletedTask;
+		}
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing) model.Dispose();

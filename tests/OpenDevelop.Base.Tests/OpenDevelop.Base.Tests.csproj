@@ -93,6 +93,7 @@
     <!-- How a terminal starts cmd.exe on Windows. -->
     <Compile Include="..\..\src\AddIns\VersionControl\GitAddIn\Src\Repositories\*.cs" Link="Git\Repositories\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\CmdCommandLine.cs" Link="Terminal\CmdCommandLine.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Translations\Project\Src\CellTextEditing.cs" Link="Translations\CellTextEditing.cs" />
   </ItemGroup>
 
   <ItemGroup>

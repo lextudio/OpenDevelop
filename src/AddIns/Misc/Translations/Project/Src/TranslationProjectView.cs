@@ -76,6 +76,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 			if (root == null) {
 				root = (FrameworkElement)XamlReader.Parse(TranslatorEditor.Localize(ProjectTranslatorModel.Xaml));
 				root.DataContext = model;
+				CellTextEditing.Attach((System.Windows.Controls.DataGrid)root.FindName("TranslatorGrid"));
 			}
 			return root;
 		}
