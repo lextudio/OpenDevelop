@@ -231,4 +231,23 @@ public class StickyTreeViewTests
 			foreach (var child in node.Children) Add(child);
 		}
 	}
+
+	[UIFact]
+	public void Expanding_all_keeps_the_row_in_view()
+	{
+		foreach (var name in new[] { "Project", "B" }) {
+			var tree = Create();
+			var project = solution.Children[0];
+			var node = name == "B" ? project.Children[1] : project;
+			tree.SelectAndBringIntoView(name == "B" ? [solution, project, node] : [solution, node]);
+			Settle(tree);
+			tree.ExpandAll(tree.ContainerOf(node)!);
+			Settle(tree);
+
+			Assert.Same(node, tree.Tree.SelectedItem);
+			var layout = tree.GetLayoutSnapshot();
+			Assert.DoesNotContain(layout.Rows, row => row.Name == name);
+			Assert.InRange(TopOf(tree, node), layout.Rows.Count == 0 ? 0 : layout.OverlayPanel.Bottom - 1.5, 184);
+		}
+	}
 }

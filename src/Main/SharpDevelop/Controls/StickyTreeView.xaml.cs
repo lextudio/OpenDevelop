@@ -108,6 +108,10 @@ internal partial class StickyTreeView : UserControl
         scrollViewer.KeyDown += (_, e) => {
             if (e.Key == Key.PageUp && (Keyboard.Modifiers & ~ModifierKeys.Shift) == 0 && FindAncestor<TreeViewItem>(e.OriginalSource as DependencyObject) is TreeViewItem row)
                 e.Handled = PageUp(row);
+            else if (e.Key == Key.Multiply && (Keyboard.Modifiers & ModifierKeys.Control) == 0 && FindAncestor<TreeViewItem>(e.OriginalSource as DependencyObject) is TreeViewItem { IsSelected: true } expanded) {
+                ExpandAll(expanded);
+                e.Handled = true;
+            }
         };
         ScheduleUpdateStickyHeaders();
         return true;
@@ -241,6 +245,17 @@ internal partial class StickyTreeView : UserControl
                 return (FrameworkElement)element;
         }
         return null;
+    }
+
+    /// <summary>Expands a row and all below it, as the TreeView does for "*", and keeps the row in view: the tree scrolls to each row that it makes.</summary>
+    internal void ExpandAll(TreeViewItem row)
+    {
+        var path = AncestorsOf(row).Append(row).Select(item => item.DataContext).ToArray();
+        row.ExpandSubtree();
+        var isScheduled = rowToReveal != null;
+        rowToReveal = path;
+        if (!isScheduled)
+            ScheduleReveal(8, DispatcherPriority.Loaded);
     }
 
     /// <summary>Page Up below pinned rows. The TreeView goes to the first row of the viewport, which they cover, so it would only move by their
