@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "重新命名終端機...",
   "Terminal.SendTo": "傳送到終端機",
   "Terminal.Toolbar.New": "新增終端機",
-  "Terminal.Toolbar.Split": "左右分割終端機"
+  "Terminal.Toolbar.Split": "左右分割終端機",
+  "Terminal.Options.DefaultShell": "新終端機的預設 Shell",
+  "Terminal.Options.LoginShell": "（登入 Shell）",
+  "Terminal.Options.FontFamily": "字型",
+  "Terminal.Options.FontFamily.Description": "以逗號分隔；使用第一個已安裝的字型。立即生效。",
+  "Terminal.Options.FontSize": "字型大小（點）",
+  "Terminal.Options.FontSize.Description": "立即生效。",
+  "Terminal.Options.Scrollback": "回捲行數",
+  "Terminal.Options.Scrollback.Description": "對之後啟動的終端機生效。",
+  "Terminal.Options.VisualBell": "程式響鈴時讓終端機閃爍"
 }

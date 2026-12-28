@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Переименовать терминал...",
   "Terminal.SendTo": "Отправить в терминал",
   "Terminal.Toolbar.New": "Новый терминал",
-  "Terminal.Toolbar.Split": "Разделить терминал слева и справа"
+  "Terminal.Toolbar.Split": "Разделить терминал слева и справа",
+  "Terminal.Options.DefaultShell": "Оболочка по умолчанию для новых терминалов",
+  "Terminal.Options.LoginShell": "(оболочка входа)",
+  "Terminal.Options.FontFamily": "Семейство шрифтов",
+  "Terminal.Options.FontFamily.Description": "Через запятую; используется первый установленный. Применяется сразу.",
+  "Terminal.Options.FontSize": "Размер шрифта (пункты)",
+  "Terminal.Options.FontSize.Description": "Применяется сразу.",
+  "Terminal.Options.Scrollback": "Строк в истории прокрутки",
+  "Terminal.Options.Scrollback.Description": "Применяется к терминалам, запущенным позже.",
+  "Terminal.Options.VisualBell": "Мигать терминалом, когда программа подаёт звуковой сигнал"
 }

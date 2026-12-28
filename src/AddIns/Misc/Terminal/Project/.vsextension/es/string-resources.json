@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Cambiar nombre del terminal...",
   "Terminal.SendTo": "Enviar al terminal",
   "Terminal.Toolbar.New": "Nuevo terminal",
-  "Terminal.Toolbar.Split": "Dividir el terminal a izquierda y derecha"
+  "Terminal.Toolbar.Split": "Dividir el terminal a izquierda y derecha",
+  "Terminal.Options.DefaultShell": "Shell predeterminado para los terminales nuevos",
+  "Terminal.Options.LoginShell": "(shell de inicio de sesión)",
+  "Terminal.Options.FontFamily": "Familia de fuentes",
+  "Terminal.Options.FontFamily.Description": "Separadas por comas; se usa la primera instalada. Se aplica de inmediato.",
+  "Terminal.Options.FontSize": "Tamaño de fuente (puntos)",
+  "Terminal.Options.FontSize.Description": "Se aplica de inmediato.",
+  "Terminal.Options.Scrollback": "Líneas del historial",
+  "Terminal.Options.Scrollback.Description": "Se aplica a los terminales iniciados después.",
+  "Terminal.Options.VisualBell": "Hacer parpadear el terminal cuando un programa haga sonar el timbre"
 }

@@ -5959,4 +5959,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Die Buildnummer ist eine ganze Zahl, z. B. 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Ausgewähltes SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Ausgewähltes SDK: keines</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Wählen Sie einen Ordner mit einer ausführbaren Datei „dotnet“ und einem Unterordner „sdk“ aus</value>
+  </data>
 </root>

@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Renommer le terminal...",
   "Terminal.SendTo": "Envoyer au terminal",
   "Terminal.Toolbar.New": "Nouveau terminal",
-  "Terminal.Toolbar.Split": "Fractionner le terminal à gauche et à droite"
+  "Terminal.Toolbar.Split": "Fractionner le terminal à gauche et à droite",
+  "Terminal.Options.DefaultShell": "Shell par défaut des nouveaux terminaux",
+  "Terminal.Options.LoginShell": "(shell de connexion)",
+  "Terminal.Options.FontFamily": "Famille de polices",
+  "Terminal.Options.FontFamily.Description": "Séparées par des virgules ; la première installée est utilisée. S'applique immédiatement.",
+  "Terminal.Options.FontSize": "Taille de police (points)",
+  "Terminal.Options.FontSize.Description": "S'applique immédiatement.",
+  "Terminal.Options.Scrollback": "Lignes d'historique",
+  "Terminal.Options.Scrollback.Description": "S'applique aux terminaux démarrés ensuite.",
+  "Terminal.Options.VisualBell": "Faire clignoter le terminal quand un programme déclenche la sonnerie"
 }

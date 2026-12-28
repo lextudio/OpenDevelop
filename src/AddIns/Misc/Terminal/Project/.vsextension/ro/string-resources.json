@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Redenumește terminalul...",
   "Terminal.SendTo": "Trimite la terminal",
   "Terminal.Toolbar.New": "Terminal nou",
-  "Terminal.Toolbar.Split": "Împarte terminalul stânga și dreapta"
+  "Terminal.Toolbar.Split": "Împarte terminalul stânga și dreapta",
+  "Terminal.Options.DefaultShell": "Shell implicit pentru terminalele noi",
+  "Terminal.Options.LoginShell": "(shell de autentificare)",
+  "Terminal.Options.FontFamily": "Familie de fonturi",
+  "Terminal.Options.FontFamily.Description": "Separate prin virgule; se folosește prima instalată. Se aplică imediat.",
+  "Terminal.Options.FontSize": "Dimensiune font (puncte)",
+  "Terminal.Options.FontSize.Description": "Se aplică imediat.",
+  "Terminal.Options.Scrollback": "Linii de istoric",
+  "Terminal.Options.Scrollback.Description": "Se aplică terminalelor pornite ulterior.",
+  "Terminal.Options.VisualBell": "Terminalul clipește când un program sună clopoțelul"
 }

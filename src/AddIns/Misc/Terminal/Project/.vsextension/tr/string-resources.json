@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Terminali Yeniden Adlandır...",
   "Terminal.SendTo": "Terminale Gönder",
   "Terminal.Toolbar.New": "Yeni Terminal",
-  "Terminal.Toolbar.Split": "Terminali Sola ve Sağa Böl"
+  "Terminal.Toolbar.Split": "Terminali Sola ve Sağa Böl",
+  "Terminal.Options.DefaultShell": "Yeni terminaller için varsayılan kabuk",
+  "Terminal.Options.LoginShell": "(oturum açma kabuğu)",
+  "Terminal.Options.FontFamily": "Yazı tipi ailesi",
+  "Terminal.Options.FontFamily.Description": "Virgülle ayrılır; yüklü olan ilki kullanılır. Hemen uygulanır.",
+  "Terminal.Options.FontSize": "Yazı tipi boyutu (punto)",
+  "Terminal.Options.FontSize.Description": "Hemen uygulanır.",
+  "Terminal.Options.Scrollback": "Geri kaydırma satırları",
+  "Terminal.Options.Scrollback.Description": "Sonradan başlatılan terminallere uygulanır.",
+  "Terminal.Options.VisualBell": "Bir program zil çaldığında terminali yanıp söndür"
 }

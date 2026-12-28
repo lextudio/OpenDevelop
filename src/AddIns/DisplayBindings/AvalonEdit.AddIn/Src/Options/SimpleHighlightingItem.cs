@@ -18,10 +18,12 @@
 
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows.Media;
 
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Options
 {
@@ -38,6 +40,17 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		public event PropertyChangedEventHandler PropertyChanged { add {} remove {} }
 		
 		public string Name { get; private set; }
+
+		/// <summary>The text whose key ends with the letters of <see cref="Name"/>, each word with a capital: "Error marker" has ErrorMarker.</summary>
+		public string DisplayName {
+			get { return StringParser.Parse("${res:" + ResourceKey(Name) + "}"); }
+		}
+
+		internal static string ResourceKey(string name)
+		{
+			return "Dialog.HighlightingEditor.Item." + string.Concat(name.Split(' ', '/').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1).Replace("-", "")));
+		}
+
 		public bool Bold { get; set; }
 		public bool Italic { get; set; }
 		public bool Underline { get; set; }

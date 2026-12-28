@@ -5949,4 +5949,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>빌드 번호는 7과 같은 정수입니다.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>선택한 SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>선택한 SDK: 없음</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>"dotnet" 실행 파일과 "sdk" 하위 폴더가 있는 폴더를 선택하세요</value>
+  </data>
 </root>

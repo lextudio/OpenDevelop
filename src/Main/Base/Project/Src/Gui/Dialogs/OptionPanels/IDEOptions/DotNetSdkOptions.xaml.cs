@@ -79,8 +79,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		{
 			var selected = sdkListBox.SelectedItem as DotNetSdkInfo;
 			effectiveSdkText.Text = selected == null
-				? "Selected SDK: none"
-				: $"Selected SDK: {selected.Label} ({selected.RootPath})";
+				? StringParser.Parse("${res:DotNetSdk.NoneSelected}")
+				: string.Format(StringParser.Parse("${res:DotNetSdk.Selected}"), selected.Label, selected.RootPath);
 		}
 
 		async void refreshButtonClick(object sender, RoutedEventArgs e)
@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		async void addCustomPathButtonClick(object sender, RoutedEventArgs e)
 		{
 			string path = SD.FileService.BrowseForFolder(
-				"Select a folder containing a \"dotnet\" executable and an \"sdk\" subfolder", null);
+				"${res:DotNetSdk.SelectFolder}", null);
 			if (string.IsNullOrEmpty(path))
 				return;
 			if (!DotNetSdkService.TryDescribeCustomRoot(path, out var customSdk, out string error)) {

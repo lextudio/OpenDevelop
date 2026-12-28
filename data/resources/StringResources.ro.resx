@@ -5955,4 +5955,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Numărul de build este un număr întreg, de exemplu 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>SDK selectat: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>SDK selectat: niciunul</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Selectați un folder care conține un executabil „dotnet” și un subfolder „sdk”</value>
+  </data>
 </root>

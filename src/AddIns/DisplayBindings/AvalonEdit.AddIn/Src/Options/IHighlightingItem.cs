@@ -31,8 +31,12 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 	/// </summary>
 	public interface IHighlightingItem : INotifyPropertyChanged
 	{
+		/// <summary>The name the customized colors are saved under, never translated.</summary>
 		string Name { get; }
 		
+		/// <summary>The name to show, in the IDE's language.</summary>
+		string DisplayName { get; }
+
 		/// <summary>
 		/// Gets/Sets whether the element uses bold font.
 		/// </summary>

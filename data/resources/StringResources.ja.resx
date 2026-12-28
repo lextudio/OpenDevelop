@@ -5954,4 +5954,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>ビルド番号は 7 のような整数です。</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>選択されている SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>選択されている SDK: なし</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>"dotnet" 実行可能ファイルと "sdk" サブフォルダーを含むフォルダーを選択してください</value>
+  </data>
 </root>

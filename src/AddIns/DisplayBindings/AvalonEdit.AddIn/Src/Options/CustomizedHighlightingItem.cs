@@ -118,6 +118,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			AllPropertiesChanged();
 		}
 		
+		public string DisplayName {
+			get { return original.DisplayName; }
+		}
+
 		public string Name {
 			get {
 				return original.Name;

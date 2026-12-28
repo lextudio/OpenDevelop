@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "重命名终端...",
   "Terminal.SendTo": "发送到终端",
   "Terminal.Toolbar.New": "新建终端",
-  "Terminal.Toolbar.Split": "左右拆分终端"
+  "Terminal.Toolbar.Split": "左右拆分终端",
+  "Terminal.Options.DefaultShell": "新终端的默认 Shell",
+  "Terminal.Options.LoginShell": "（登录 Shell）",
+  "Terminal.Options.FontFamily": "字体",
+  "Terminal.Options.FontFamily.Description": "用逗号分隔；使用第一个已安装的字体。立即生效。",
+  "Terminal.Options.FontSize": "字号（磅）",
+  "Terminal.Options.FontSize.Description": "立即生效。",
+  "Terminal.Options.Scrollback": "回滚行数",
+  "Terminal.Options.Scrollback.Description": "对之后启动的终端生效。",
+  "Terminal.Options.VisualBell": "程序响铃时让终端闪烁"
 }

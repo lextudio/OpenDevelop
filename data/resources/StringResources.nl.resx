@@ -5942,4 +5942,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Het buildnummer is een geheel getal, zoals 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Geselecteerde SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Geselecteerde SDK: geen</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Selecteer een map met een uitvoerbaar bestand "dotnet" en een submap "sdk"</value>
+  </data>
 </root>

@@ -5949,4 +5949,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Byggnumret är ett heltal, till exempel 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Vald SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Vald SDK: ingen</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Välj en mapp som innehåller en körbar fil "dotnet" och en undermapp "sdk"</value>
+  </data>
 </root>

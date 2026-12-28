@@ -75,6 +75,8 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\SystemDoubleClickTime.cs" Link="Designer\SystemDoubleClickTime.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.AddIn\Src\OutOfProcess\WpfDefaultEvent.cs" Link="Designer\WpfDefaultEvent.cs" />
     <!-- Custom syntax themes: the merge onto a built-in TextMate theme (doc: manual/appearance.md in opendevelop-docs). -->
+    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\Options\IHighlightingItem.cs" Link="Editor\IHighlightingItem.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\Options\SimpleHighlightingItem.cs" Link="Editor\SimpleHighlightingItem.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\CustomSyntaxThemes.cs" Link="Editor\CustomSyntaxThemes.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSSettingsThemeImporter.cs" Link="Editor\VSSettingsThemeImporter.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSCodeThemeImporter.cs" Link="Editor\VSCodeThemeImporter.cs" />

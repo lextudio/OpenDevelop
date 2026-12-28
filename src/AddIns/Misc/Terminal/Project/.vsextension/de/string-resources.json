@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Terminal umbenennen...",
   "Terminal.SendTo": "An Terminal senden",
   "Terminal.Toolbar.New": "Neues Terminal",
-  "Terminal.Toolbar.Split": "Terminal links und rechts teilen"
+  "Terminal.Toolbar.Split": "Terminal links und rechts teilen",
+  "Terminal.Options.DefaultShell": "Standard-Shell für neue Terminals",
+  "Terminal.Options.LoginShell": "(Anmelde-Shell)",
+  "Terminal.Options.FontFamily": "Schriftfamilie",
+  "Terminal.Options.FontFamily.Description": "Durch Kommas getrennt; die erste installierte wird verwendet. Gilt sofort.",
+  "Terminal.Options.FontSize": "Schriftgröße (Punkt)",
+  "Terminal.Options.FontSize.Description": "Gilt sofort.",
+  "Terminal.Options.Scrollback": "Zeilen im Verlauf",
+  "Terminal.Options.Scrollback.Description": "Gilt für danach gestartete Terminals.",
+  "Terminal.Options.VisualBell": "Terminal aufblinken lassen, wenn ein Programm klingelt"
 }

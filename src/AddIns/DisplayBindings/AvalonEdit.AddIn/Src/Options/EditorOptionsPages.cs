@@ -42,7 +42,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				InProcessSettings.Boolean("showInlayHints", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox}", () => Options.ShowInlayHints, value => Options.ShowInlayHints = value),
 				InProcessSettings.Boolean("enableAnimations", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.EnableAnimationsCheckBox}", () => Options.EnableAnimations, value => Options.EnableAnimations = value),
 				InProcessSettings.Boolean("showColumnRuler", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox}", () => Options.ShowColumnRuler, value => Options.ShowColumnRuler = value),
-				new ExternalSetting.Integer("columnRulerPosition", "Column ruler position") {
+				new ExternalSetting.Integer("columnRulerPosition", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition}") {
 					Minimum = 1, Maximum = 999, EnabledWhen = SettingRule.Equal("showColumnRuler", true),
 				}.BoundTo(() => Options.ColumnRulerPosition, value => Options.ColumnRulerPosition = value),
 			}) { Order = 2 };
@@ -59,7 +59,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				new ExternalSetting.Category("tabs", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.TabsGroupBox}", new ExternalSetting[] {
 					new ExternalSetting.Integer("indentationSize", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentLabel}") {
 						Minimum = 1, Maximum = 16,
-						Description = "A matching .editorconfig file overrides the indent size and the tabs setting below for that file. Use EditorConfig: Show Effective Settings in the Edit > Format menu to see which file applies.",
+						Description = "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote}",
 					}.BoundTo(() => Options.IndentationSize, value => Options.IndentationSize = value),
 					InProcessSettings.Boolean("convertTabsToSpaces", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox}", () => Options.ConvertTabsToSpaces, value => Options.ConvertTabsToSpaces = value),
 					InProcessSettings.Boolean("useSmartIndentation", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.UseSmartIndent}", () => Options.UseSmartIndentation, value => Options.UseSmartIndentation = value),
@@ -71,7 +71,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					InProcessSettings.Boolean("enableVirtualSpace", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.EnableVirtualSpace}", () => Options.EnableVirtualSpace, value => Options.EnableVirtualSpace = value),
 					InProcessSettings.Boolean("ctrlClickGoToDefinition", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition}", () => Options.CtrlClickGoToDefinition, value => Options.CtrlClickGoToDefinition = value),
 					InProcessSettings.Boolean("autoInsertBlockEnd", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox}", () => Options.AutoInsertBlockEnd, value => Options.AutoInsertBlockEnd = value),
-					InProcessSettings.Boolean("middleClickPastesSelection", "Paste the selected text with a middle click (Linux)",
+					InProcessSettings.Boolean("middleClickPastesSelection", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes}",
 						() => Options.MiddleClickPastesSelection, value => Options.MiddleClickPastesSelection = value),
 				}),
 				new ExternalSetting.Category("saving", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox}", new ExternalSetting[] {

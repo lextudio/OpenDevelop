@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Přejmenovat terminál...",
   "Terminal.SendTo": "Odeslat do terminálu",
   "Terminal.Toolbar.New": "Nový terminál",
-  "Terminal.Toolbar.Split": "Rozdělit terminál vlevo a vpravo"
+  "Terminal.Toolbar.Split": "Rozdělit terminál vlevo a vpravo",
+  "Terminal.Options.DefaultShell": "Výchozí shell pro nové terminály",
+  "Terminal.Options.LoginShell": "(přihlašovací shell)",
+  "Terminal.Options.FontFamily": "Rodina písma",
+  "Terminal.Options.FontFamily.Description": "Oddělujte čárkami; použije se první nainstalované písmo. Projeví se okamžitě.",
+  "Terminal.Options.FontSize": "Velikost písma (body)",
+  "Terminal.Options.FontSize.Description": "Projeví se okamžitě.",
+  "Terminal.Options.Scrollback": "Počet řádků historie",
+  "Terminal.Options.Scrollback.Description": "Platí pro terminály spuštěné později.",
+  "Terminal.Options.VisualBell": "Probliknout terminálem, když program zazvoní"
 }

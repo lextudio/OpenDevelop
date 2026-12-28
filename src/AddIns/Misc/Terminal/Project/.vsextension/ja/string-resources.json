@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "ターミナルの名前変更...",
   "Terminal.SendTo": "ターミナルに送信",
   "Terminal.Toolbar.New": "新しいターミナル",
-  "Terminal.Toolbar.Split": "ターミナルを左右に分割"
+  "Terminal.Toolbar.Split": "ターミナルを左右に分割",
+  "Terminal.Options.DefaultShell": "新しいターミナルの既定のシェル",
+  "Terminal.Options.LoginShell": "(ログイン シェル)",
+  "Terminal.Options.FontFamily": "フォント ファミリ",
+  "Terminal.Options.FontFamily.Description": "コンマ区切り。インストールされている最初のフォントを使用します。すぐに適用されます。",
+  "Terminal.Options.FontSize": "フォント サイズ (ポイント)",
+  "Terminal.Options.FontSize.Description": "すぐに適用されます。",
+  "Terminal.Options.Scrollback": "スクロールバックの行数",
+  "Terminal.Options.Scrollback.Description": "これ以降に起動するターミナルに適用されます。",
+  "Terminal.Options.VisualBell": "プログラムがベルを鳴らしたときにターミナルを点滅させる"
 }

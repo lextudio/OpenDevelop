@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Nimeä terminaali uudelleen...",
   "Terminal.SendTo": "Lähetä terminaaliin",
   "Terminal.Toolbar.New": "Uusi terminaali",
-  "Terminal.Toolbar.Split": "Jaa terminaali vasemmalle ja oikealle"
+  "Terminal.Toolbar.Split": "Jaa terminaali vasemmalle ja oikealle",
+  "Terminal.Options.DefaultShell": "Uusien päätteiden oletuskomentotulkki",
+  "Terminal.Options.LoginShell": "(kirjautumiskomentotulkki)",
+  "Terminal.Options.FontFamily": "Fonttiperhe",
+  "Terminal.Options.FontFamily.Description": "Pilkuilla erotettuna; ensimmäistä asennettua käytetään. Tulee voimaan heti.",
+  "Terminal.Options.FontSize": "Fonttikoko (pistettä)",
+  "Terminal.Options.FontSize.Description": "Tulee voimaan heti.",
+  "Terminal.Options.Scrollback": "Vieritysrivien määrä",
+  "Terminal.Options.Scrollback.Description": "Koskee myöhemmin käynnistettyjä päätteitä.",
+  "Terminal.Options.VisualBell": "Väläytä päätettä, kun ohjelma soittaa kelloa"
 }

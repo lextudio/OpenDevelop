@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Zmień nazwę terminala...",
   "Terminal.SendTo": "Wyślij do terminala",
   "Terminal.Toolbar.New": "Nowy terminal",
-  "Terminal.Toolbar.Split": "Podziel terminal w lewo i w prawo"
+  "Terminal.Toolbar.Split": "Podziel terminal w lewo i w prawo",
+  "Terminal.Options.DefaultShell": "Domyślna powłoka nowych terminali",
+  "Terminal.Options.LoginShell": "(powłoka logowania)",
+  "Terminal.Options.FontFamily": "Rodzina czcionek",
+  "Terminal.Options.FontFamily.Description": "Rozdzielone przecinkami; używana jest pierwsza zainstalowana. Działa od razu.",
+  "Terminal.Options.FontSize": "Rozmiar czcionki (punkty)",
+  "Terminal.Options.FontSize.Description": "Działa od razu.",
+  "Terminal.Options.Scrollback": "Liczba wierszy historii",
+  "Terminal.Options.Scrollback.Description": "Dotyczy terminali uruchomionych później.",
+  "Terminal.Options.VisualBell": "Błyskaj terminalem, gdy program uruchamia dzwonek"
 }

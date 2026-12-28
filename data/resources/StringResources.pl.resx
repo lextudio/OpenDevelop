@@ -5951,4 +5951,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Numer kompilacji to liczba całkowita, na przykład 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Wybrany zestaw SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Wybrany zestaw SDK: brak</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Wybierz folder zawierający plik wykonywalny „dotnet” i podfolder „sdk”</value>
+  </data>
 </root>

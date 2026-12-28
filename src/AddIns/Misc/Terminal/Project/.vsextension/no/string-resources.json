@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Endre navn på terminal...",
   "Terminal.SendTo": "Send til terminal",
   "Terminal.Toolbar.New": "Ny terminal",
-  "Terminal.Toolbar.Split": "Del terminalen i venstre og høyre side"
+  "Terminal.Toolbar.Split": "Del terminalen i venstre og høyre side",
+  "Terminal.Options.DefaultShell": "Standardskall for nye terminaler",
+  "Terminal.Options.LoginShell": "(påloggingsskall)",
+  "Terminal.Options.FontFamily": "Skriftfamilie",
+  "Terminal.Options.FontFamily.Description": "Atskilt med komma; den første som er installert, brukes. Gjelder straks.",
+  "Terminal.Options.FontSize": "Skriftstørrelse (punkt)",
+  "Terminal.Options.FontSize.Description": "Gjelder straks.",
+  "Terminal.Options.Scrollback": "Linjer i historikken",
+  "Terminal.Options.Scrollback.Description": "Gjelder terminaler som startes senere.",
+  "Terminal.Options.VisualBell": "La terminalen blinke når et program ringer med bjellen"
 }

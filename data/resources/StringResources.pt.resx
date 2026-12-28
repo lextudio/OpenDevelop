@@ -5949,4 +5949,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>O número da compilação é um número inteiro, como 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>SDK selecionado: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>SDK selecionado: nenhum</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Selecione uma pasta que contenha um executável "dotnet" e uma subpasta "sdk"</value>
+  </data>
 </root>

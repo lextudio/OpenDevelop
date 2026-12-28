@@ -5946,4 +5946,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Derleme numarası 7 gibi bir tam sayıdır.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Seçili SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Seçili SDK: yok</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>"dotnet" yürütülebilir dosyasını ve "sdk" alt klasörünü içeren bir klasör seçin</value>
+  </data>
 </root>

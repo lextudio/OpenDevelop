@@ -5951,4 +5951,13 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>Číslo sestavení je celé číslo, například 7.</value>
   </data>
+  <data name="DotNetSdk.Selected" xml:space="preserve">
+    <value>Vybraná sada SDK: {0} ({1})</value>
+  </data>
+  <data name="DotNetSdk.NoneSelected" xml:space="preserve">
+    <value>Vybraná sada SDK: žádná</value>
+  </data>
+  <data name="DotNetSdk.SelectFolder" xml:space="preserve">
+    <value>Vyberte složku, která obsahuje spustitelný soubor „dotnet“ a podsložku „sdk“</value>
+  </data>
 </root>

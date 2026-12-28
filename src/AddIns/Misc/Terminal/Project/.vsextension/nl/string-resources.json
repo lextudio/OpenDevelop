@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Terminal hernoemen...",
   "Terminal.SendTo": "Verzenden naar terminal",
   "Terminal.Toolbar.New": "Nieuwe terminal",
-  "Terminal.Toolbar.Split": "Terminal links en rechts splitsen"
+  "Terminal.Toolbar.Split": "Terminal links en rechts splitsen",
+  "Terminal.Options.DefaultShell": "Standaardshell voor nieuwe terminals",
+  "Terminal.Options.LoginShell": "(aanmeldshell)",
+  "Terminal.Options.FontFamily": "Lettertypefamilie",
+  "Terminal.Options.FontFamily.Description": "Gescheiden door komma's; de eerste geïnstalleerde wordt gebruikt. Geldt direct.",
+  "Terminal.Options.FontSize": "Tekengrootte (punten)",
+  "Terminal.Options.FontSize.Description": "Geldt direct.",
+  "Terminal.Options.Scrollback": "Regels in de geschiedenis",
+  "Terminal.Options.Scrollback.Description": "Geldt voor terminals die daarna worden gestart.",
+  "Terminal.Options.VisualBell": "De terminal laten knipperen wanneer een programma de bel laat klinken"
 }

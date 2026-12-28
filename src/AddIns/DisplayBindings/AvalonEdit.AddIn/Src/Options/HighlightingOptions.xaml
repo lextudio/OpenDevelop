@@ -71,7 +71,7 @@
 			<ListBox Name="listBox" SelectionChanged="ListBox_SelectionChanged">
 				<ListBox.ItemTemplate>
 					<DataTemplate>
-						<TextBlock Text="{Binding Name}" FontWeight="{Binding IsCustomized, Converter={x:Static local:BooleanToBoldConverter.Instance}}"/>
+						<TextBlock Text="{Binding DisplayName}" FontWeight="{Binding IsCustomized, Converter={x:Static local:BooleanToBoldConverter.Instance}}"/>
 					</DataTemplate>
 				</ListBox.ItemTemplate>
 			</ListBox>

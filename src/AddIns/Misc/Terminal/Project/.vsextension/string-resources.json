@@ -7,5 +7,14 @@
   "Terminal.View.Rename": "Rename Terminal...",
   "Terminal.SendTo": "Send to Terminal",
   "Terminal.Toolbar.New": "New Terminal",
-  "Terminal.Toolbar.Split": "Split Terminal Left and Right"
+  "Terminal.Toolbar.Split": "Split Terminal Left and Right",
+  "Terminal.Options.DefaultShell": "Default shell for new terminals",
+  "Terminal.Options.LoginShell": "(login shell)",
+  "Terminal.Options.FontFamily": "Font family",
+  "Terminal.Options.FontFamily.Description": "Comma separated; the first installed one is used. Applies immediately.",
+  "Terminal.Options.FontSize": "Font size (points)",
+  "Terminal.Options.FontSize.Description": "Applies immediately.",
+  "Terminal.Options.Scrollback": "Scrollback lines",
+  "Terminal.Options.Scrollback.Description": "Applies to terminals started afterwards.",
+  "Terminal.Options.VisualBell": "Flash the terminal when a program rings the bell"
 }
