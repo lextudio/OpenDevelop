@@ -81,16 +81,26 @@ namespace ICSharpCode.Publishing
 		public override async Task<IReadOnlyList<string>> PublishAsync(PublishRun run, CancellationToken cancellationToken)
 		{
 			var properties = new List<string> { PublishRun.Property("PackageFormat", "msix") };
+			Dictionary<string, string>? environment = null;
 			if (run.Values[Certificate] is { Length: > 0 } thumbprint) {
-				using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
-				store.Open(OpenFlags.ReadOnly);
-				var certificate = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint, false).FirstOrDefault() ?? throw new PublishException(ICSharpCode.Core.StringParser.Parse("${res:Publishing.Error.NoCertificate}"));
+				var certificate = WindowsCertificates.Find().FirstOrDefault(one => one.Thumbprint == thumbprint);
+				string? password = certificate?.File == null ? null : WindowsCertificates.ReadPassword(certificate);
+				if (certificate == null || certificate.File != null && password == null)
+					throw new PublishException(ICSharpCode.Core.StringParser.Parse("${res:Publishing.Error.NoCertificate}"));
 				// Windows takes the package only when both names are the same
-				properties.AddRange(new[] { PublishRun.Property("PackageCertificateThumbprint", thumbprint), PublishRun.Property("MsixPublisher", certificate.Subject) });
+				properties.Add(PublishRun.Property("MsixPublisher", certificate.Subject));
+				if (certificate.File == null) {
+					properties.Add(PublishRun.Property("PackageCertificateThumbprint", thumbprint));
+					run.Report("${res:Publishing.Msix.TokenHint}");
+				} else {
+					properties.Add(PublishRun.Property("PackageCertificateKeyFile", certificate.File));
+					// MSBuild reads it as the property of this name
+					environment = new() { ["PackageCertificatePassword"] = password! };
+				}
 				if (run.Values[TimeStamp].Length > 0)
 					properties.Add(PublishRun.Property("AppxPackageSigningTimestampServerUrl", run.Values[TimeStamp]));
 			}
-			string output = await run.PublishAsync(framework, run.Values[PublishFields.Runtime], properties).ConfigureAwait(false);
+			string output = await run.PublishAsync(framework, run.Values[PublishFields.Runtime], properties, environment).ConfigureAwait(false);
 			string package = DotNetPublishProvider.FindResult(output, "*.msix");
 			return new[] { run.MoveToFolder(package, FileNameOf(run, ".msix")) };
 		}

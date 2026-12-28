@@ -78,7 +78,7 @@ The choice is kept in the user's settings of the project.
 |---|---|---|
 | iOS Signing | teams with a key of App Store Connect, teams of Xcode | store for secrets of the system; certificates in the keychain |
 | Android Signing | alias, place and expiry of keys, new ones or from a file | passwords in the store for secrets, or asked each time |
-| Windows Signing | the certificates for code signing of the user's Windows store, one for tests can be made | Windows |
+| Windows Signing | the certificates for code signing of the user's Windows store; one for tests can be made | Windows; those for tests in a .pfx in the settings folder, their random password in the store for secrets. Not in the store of Windows: the software of signing tokens takes new keys there over and then asks for the PIN |
 
 `AndroidKeyStore` makes and reads PKCS #12 without Java, and reads the older JKS. The IDE never writes over a key file, and never makes Windows
 trust a certificate: that step is the user's. Checked with keytool of Java 11 and 25, and with `apksigner` on a published app; a Java 8 did not

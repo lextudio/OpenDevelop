@@ -10099,6 +10099,12 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Dina certifikat för kodsignering, så som Windows förvarar dem. För att installera ett paket som signerats för test sparar du certifikatet och gör det själv betrott på den datorn.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Om nyckeln finns på en signeringstoken kan ett eget fönster fråga efter PIN-koden.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Vill du ta bort certifikatet {0}? Det kan inte återställas.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Nycklar och certifikat</value>
   </data>

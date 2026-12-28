@@ -10101,6 +10101,12 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Koodin allekirjoitukseen tarkoitetut varmenteesi sellaisina kuin Windows säilyttää ne. Jos haluat asentaa testausta varten allekirjoitetun paketin, tallenna varmenne ja määritä se itse luotetuksi kyseisessä tietokoneessa.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Jos avain on allekirjoitustunnisteessa, erillinen ikkuna voi kysyä PIN-koodia.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Poistetaanko varmenne {0}? Sitä ei voi palauttaa.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Avaimet ja varmenteet</value>
   </data>

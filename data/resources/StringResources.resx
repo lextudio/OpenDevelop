@@ -10256,6 +10256,12 @@ Trust the folder only if you know where it came from.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Your certificates for code signing, as Windows keeps them. To install a package signed for tests, save the certificate and trust it on that computer yourself.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>If the key is on a signing token, a window of its own may ask for the PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Delete the certificate {0}? It cannot be brought back.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Keys and certificates</value>
   </data>

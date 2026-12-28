@@ -10093,6 +10093,12 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Uw certificaten voor ondertekening van code, zoals Windows ze bewaart. Als u een voor tests ondertekend pakket wilt installeren, slaat u het certificaat op en stelt u het op die computer zelf in als vertrouwd.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Als de sleutel op een ondertekeningstoken staat, kan een apart venster om de pincode vragen.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Certificaat {0} verwijderen? Het kan niet worden hersteld.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Sleutels en certificaten</value>
   </data>

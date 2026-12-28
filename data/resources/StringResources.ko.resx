@@ -10099,6 +10099,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Windows에 보관된 코드 서명용 인증서입니다. 테스트용으로 서명한 패키지를 설치하려면 인증서를 저장하고 해당 컴퓨터에서 직접 신뢰하도록 설정하십시오.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>키가 서명 토큰에 있으면 별도의 창에서 PIN을 요청할 수 있습니다.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>인증서 {0}을(를) 삭제하시겠습니까? 복구할 수 없습니다.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>키 및 인증서</value>
   </data>

@@ -56,8 +56,8 @@ namespace ICSharpCode.Publishing.Signing
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken) => Task.FromResult(!OperatingSystem.IsWindows()
 			? new RemoteUserControl(new OptionsPageModel(), OtherSystemXaml)
-			: new RemoteUserControl(new SigningOptionsModel(() => WindowsCertificates.Find().Select(certificate => new SigningRow(certificate.Name, StateOf(certificate), certificate, false)),
-				() => SigningKeyWindow.AskForWindows(null), Save, null, "Key.AddWindows", "Key.SavePublic", "Msix.OptionsHint"), SigningOptionsModel.Xaml));
+			: new RemoteUserControl(new SigningOptionsModel(() => WindowsCertificates.Find().Select(certificate => new SigningRow(certificate.Name, StateOf(certificate), certificate, certificate.File != null)),
+				() => SigningKeyWindow.AskForWindows(null), Save, row => WindowsCertificates.Delete((WindowsCertificate)row.Item), "Key.AddWindows", "Key.SavePublic", "Msix.OptionsHint", "Msix.DeleteQuestion"), SigningOptionsModel.Xaml));
 
 		const string OtherSystemXaml = """
 			<TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:core="http://icsharpcode.net/sharpdevelop/core"
@@ -70,7 +70,7 @@ namespace ICSharpCode.Publishing.Signing
 		static void Save(SigningRow row)
 		{
 			var certificate = (WindowsCertificate)row.Item;
-			if (WindowsCertificates.ReadPublicPart(certificate.Thumbprint) is { } data && SigningOptionsModel.AskForFile(certificate.Name + ".cer", "(*.cer)|*.cer") is { } file)
+			if (WindowsCertificates.ReadPublicPart(certificate) is { } data && SigningOptionsModel.AskForFile(certificate.Name + ".cer", "(*.cer)|*.cer") is { } file)
 				File.WriteAllBytes(file, data);
 		}
 	}
@@ -99,7 +99,7 @@ namespace ICSharpCode.Publishing.Signing
 	{
 		readonly Func<IEnumerable<SigningRow>> read;
 
-		internal SigningOptionsModel(Func<IEnumerable<SigningRow>> read, Func<string?> add, Action<SigningRow> save, Action<SigningRow>? remove, string addText, string saveText, string hint)
+		internal SigningOptionsModel(Func<IEnumerable<SigningRow>> read, Func<string?> add, Action<SigningRow> save, Action<SigningRow> remove, string addText, string saveText, string hint, string removeQuestion = "Key.RemoveQuestion")
 		{
 			this.read = read;
 			AddText = Text(addText);
@@ -111,11 +111,13 @@ namespace ICSharpCode.Publishing.Signing
 			});
 			this.save = save;
 			this.remove = remove;
+			this.removeQuestion = removeQuestion;
 			Load();
 		}
 
 		readonly Action<SigningRow> save;
-		readonly Action<SigningRow>? remove;
+		readonly Action<SigningRow> remove;
+		readonly string removeQuestion;
 
 		internal static string Text(string name) => StringParser.Parse("${res:Publishing." + name + "}");
 
@@ -147,9 +149,9 @@ namespace ICSharpCode.Publishing.Signing
 			foreach (var row in read()) {
 				row.SaveCommand = Create(() => save(row));
 				row.RemoveCommand = Create(() => {
-					if (!SD.MessageService.AskQuestion(string.Format(Text("Key.RemoveQuestion"), row.Name), Text("Key.Remove")))
+					if (!SD.MessageService.AskQuestion(string.Format(Text(removeQuestion), row.Name), Text("Key.Remove")))
 						return;
-					remove!(row);
+					remove(row);
 					Load();
 				});
 				Rows.Add(row);

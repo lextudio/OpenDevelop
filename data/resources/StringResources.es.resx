@@ -10104,6 +10104,12 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Sus certificados de firma de código, tal como los conserva Windows. Para instalar un paquete firmado para pruebas, guarde el certificado y establézcalo usted mismo como de confianza en ese equipo.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Si la clave está en un token de firma, es posible que otra ventana pida el PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>¿Eliminar el certificado {0}? No se puede recuperar.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Claves y certificados</value>
   </data>

@@ -10060,6 +10060,12 @@
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Windows 中保存的你的代码签名证书。要安装用测试证书签名的包，请保存证书，并在那台计算机上自行设为受信任。</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>如果密钥在签名令牌上，可能会有单独的窗口要求输入 PIN。</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>删除证书 {0}？删除后无法恢复。</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>密钥和证书</value>
   </data>

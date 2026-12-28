@@ -10091,6 +10091,12 @@ Todas as traduções são marcadas como a confirmar.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Seus certificados de assinatura de código, como o Windows os guarda. Para instalar um pacote assinado para testes, salve o certificado e defina-o você mesmo como confiável nesse computador.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Se a chave estiver em um token de assinatura, outra janela poderá pedir o PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Excluir o certificado {0}? Não é possível recuperá-lo.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Chaves e certificados</value>
   </data>

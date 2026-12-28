@@ -10063,6 +10063,12 @@
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Windows 中儲存的您的程式碼簽署憑證。若要安裝以測試憑證簽署的套件，請儲存憑證，並在該電腦上自行設為受信任。</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>如果金鑰在簽章權杖上，可能會有另外的視窗要求輸入 PIN。</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>要刪除憑證 {0} 嗎？刪除後無法復原。</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>金鑰和憑證</value>
   </data>

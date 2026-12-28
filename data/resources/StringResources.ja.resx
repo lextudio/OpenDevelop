@@ -10104,6 +10104,12 @@
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Windows に保管されているコード署名用の証明書です。テスト用に署名したパッケージをインストールするには、証明書を保存し、インストール先のコンピューターで自分で信頼してください。</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>キーが署名トークンにある場合、別のウィンドウで PIN の入力を求められることがあります。</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>証明書 {0} を削除しますか? 元に戻すことはできません。</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>キーと証明書</value>
   </data>

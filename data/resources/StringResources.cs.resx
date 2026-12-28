@@ -10099,6 +10099,12 @@ Každý překlad bude označen k ověření.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Vaše certifikáty pro podepisování kódu, jak je uchovává Windows. Chcete-li nainstalovat balíček podepsaný pro testy, uložte certifikát a na daném počítači ho sami označte jako důvěryhodný.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Pokud je klíč na podpisovém tokenu, může se na kód PIN zeptat samostatné okno.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Odstranit certifikát {0}? Nelze ho obnovit.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Klíče a certifikáty</value>
   </data>

@@ -10101,6 +10101,12 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>A kódaláíró tanúsítványai, ahogyan a Windows tárolja őket. Teszteléshez aláírt csomag telepítéséhez mentse a tanúsítványt, és az adott számítógépen Ön jelölje megbízhatónak.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Ha a kulcs aláíró tokenen van, egy külön ablak kérheti a PIN-kódot.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Törli a(z) {0} tanúsítványt? Nem állítható vissza.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Kulcsok és tanúsítványok</value>
   </data>

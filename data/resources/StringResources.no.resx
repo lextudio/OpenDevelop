@@ -10092,6 +10092,12 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Sertifikatene dine for kodesignering, slik Windows oppbevarer dem. For å installere en pakke som er signert for testing, lagrer du sertifikatet og klarerer det selv på den aktuelle datamaskinen.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Hvis nøkkelen ligger på et signeringstoken, kan et eget vindu be om PIN-koden.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Vil du slette sertifikatet {0}? Det kan ikke gjenopprettes.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Nøkler og sertifikater</value>
   </data>

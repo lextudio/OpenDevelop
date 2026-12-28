@@ -10101,6 +10101,12 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Twoje certyfikaty do podpisywania kodu przechowywane w systemie Windows. Aby zainstalować pakiet podpisany do testów, zapisz certyfikat i samodzielnie oznacz go jako zaufany na danym komputerze.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Jeśli klucz znajduje się na tokenie do podpisywania, osobne okno może poprosić o kod PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Usunąć certyfikat {0}? Nie można go przywrócić.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Klucze i certyfikaty</value>
   </data>

@@ -10097,6 +10097,12 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Windows'un sakladığı kod imzalama sertifikalarınız. Test için imzalanmış bir paketi yüklemek için sertifikayı kaydedin ve o bilgisayarda kendiniz güvenilir olarak ayarlayın.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Anahtar bir imzalama belirtecindeyse ayrı bir pencere PIN isteyebilir.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>{0} sertifikası silinsin mi? Geri getirilemez.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Anahtarlar ve sertifikalar</value>
   </data>

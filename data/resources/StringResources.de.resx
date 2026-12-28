@@ -10109,6 +10109,12 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Ihre Zertifikate für die Codesignatur, wie Windows sie verwahrt. Um ein für Tests signiertes Paket zu installieren, speichern Sie das Zertifikat und stufen Sie es auf dem betreffenden Computer selbst als vertrauenswürdig ein.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Wenn der Schlüssel auf einem Signaturtoken liegt, fragt eventuell ein eigenes Fenster nach der PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Zertifikat {0} löschen? Es kann nicht wiederhergestellt werden.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Schlüssel und Zertifikate</value>
   </data>

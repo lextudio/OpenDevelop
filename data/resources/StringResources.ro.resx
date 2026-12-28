@@ -10105,6 +10105,12 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Certificatele dvs. pentru semnarea codului, așa cum le păstrează Windows. Pentru a instala un pachet semnat pentru teste, salvați certificatul și marcați-l chiar dvs. ca fiind de încredere pe computerul respectiv.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Dacă cheia se află pe un token de semnare, o fereastră separată poate cere codul PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Ștergeți certificatul {0}? Nu poate fi recuperat.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Chei și certificate</value>
   </data>

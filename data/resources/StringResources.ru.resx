@@ -10097,6 +10097,12 @@
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Ваши сертификаты для подписывания кода, которые хранит Windows. Чтобы установить пакет, подписанный для тестов, сохраните сертификат и самостоятельно сделайте его доверенным на том компьютере.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Если ключ находится на токене для подписи, отдельное окно может запросить ПИН-код.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Удалить сертификат {0}? Восстановить его нельзя.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Ключи и сертификаты</value>
   </data>

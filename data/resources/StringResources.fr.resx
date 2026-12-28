@@ -10095,6 +10095,12 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
     <value>Vos certificats de signature de code, tels que Windows les conserve. Pour installer un package signé pour des tests, enregistrez le certificat et approuvez-le vous-même sur l'ordinateur concerné.</value>
   </data>
+  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
+    <value>Si la clé se trouve sur un jeton de signature, une autre fenêtre peut demander le code PIN.</value>
+  </data>
+  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
+    <value>Supprimer le certificat {0} ? Il ne pourra pas être récupéré.</value>
+  </data>
   <data name="Publishing.Key.List" xml:space="preserve">
     <value>Clés et certificats</value>
   </data>
