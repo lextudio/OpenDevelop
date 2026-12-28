@@ -50,6 +50,8 @@
     <SolidColorBrush x:Key="Border" Color="#FFC0C0C0" />
     <SolidColorBrush x:Key="Foreground" Color="#FF000000" />
     <SolidColorBrush x:Key="MutedForeground" Color="#FF6E6E6E" />
+    <!-- The text of a problem -->
+    <SolidColorBrush x:Key="ErrorForeground" Color="#FFB22222" />
     <SolidColorBrush x:Key="SearchHighlight" Color="#FFF3B0" />
     <!-- The tab of a decompiled file (DecompiledDocument) -->
     <SolidColorBrush x:Key="DecompiledDocumentTab" Color="#FF7A5BB5" />

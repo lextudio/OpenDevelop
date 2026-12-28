@@ -643,19 +643,19 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			</StackPanel>
 			""")
 		.Replace("<!-- project: column -->", """
-			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="90" IsReadOnly="True" SortMemberPath="File.Name"
+			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
 			                        Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
-			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="OriginText"
+			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="60" IsReadOnly="True" SortMemberPath="OriginText"
 			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
-			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="ReviewText"
+			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="60" IsReadOnly="True" SortMemberPath="ReviewText"
 			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>

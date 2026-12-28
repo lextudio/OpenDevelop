@@ -161,10 +161,10 @@ public sealed class TranslatorEditor : DocumentEditor
 		              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
 		            </Border>
 		            <ControlTemplate.Triggers>
-		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#30808080" /></Trigger>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" /></Trigger>
 		              <Trigger Property="IsChecked" Value="True">
-		                <Setter TargetName="Frame" Property="Background" Value="#30808080" />
-		                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+		                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource ToolBarCheckedBackground}" />
+		                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ToolBarCheckedBorder}" />
 		              </Trigger>
 		            </ControlTemplate.Triggers>
 		          </ControlTemplate>
@@ -237,7 +237,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  </WrapPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="TranslateText" DockPanel.Dock="Bottom" Margin="8,4,8,0" TextWrapping="Wrap" Text="{Binding TranslateMessage}" Visibility="{Binding TranslateMessageVisibility}" />
-		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
+		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="{DynamicResource ErrorForeground}" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
 		  <!-- project: panel -->
 		  <Grid>
 		  <DataGrid x:Name="LanguagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
@@ -267,25 +267,25 @@ public sealed class TranslatorEditor : DocumentEditor
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <!-- project: column -->
-		      <DataGridTemplateColumn Width="0.7*" MinWidth="120" IsReadOnly="True" SortMemberPath="Context"
+		      <DataGridTemplateColumn Width="0.7*" MinWidth="70" IsReadOnly="True" SortMemberPath="Context"
 		                          Header="{Binding DataContext.ContextHeader, Source={x:Reference ColumnSettings}}"
 		                          Visibility="{Binding DataContext.ContextVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Context, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" MinWidth="160" IsReadOnly="True">
+		      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" MinWidth="110" IsReadOnly="True">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Source, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Width="*" MinWidth="160" IsReadOnly="True" Header="{Binding DataContext.ReferenceHeader, Source={x:Reference ColumnSettings}}"
+		      <DataGridTemplateColumn Width="*" MinWidth="110" IsReadOnly="True" Header="{Binding DataContext.ReferenceHeader, Source={x:Reference ColumnSettings}}"
 		                              Visibility="{Binding DataContext.ReferenceVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Reference, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.4*" MinWidth="180">
+		      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.4*" MinWidth="130">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Translation, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -298,13 +298,13 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><CheckBox IsChecked="{Binding IsReplacementSelected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:Translator.Replace.Result}" Width="1.4*" MinWidth="180" IsReadOnly="True"
+		      <DataGridTemplateColumn Header="${res:Translator.Replace.Result}" Width="1.4*" MinWidth="130" IsReadOnly="True"
 		                              Visibility="{Binding DataContext.PreviewVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate>
 		            <StackPanel Margin="4,2,4,2">
 		              <TextBlock Text="{Binding Replacement, Mode=OneWay}" TextWrapping="Wrap" />
-		              <TextBlock Text="{Binding ReplacementProblems, Mode=OneWay}" TextWrapping="Wrap" Foreground="Firebrick" />
+		              <TextBlock Text="{Binding ReplacementProblems, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" />
 		            </StackPanel>
 		          </DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -312,7 +312,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridTemplateColumn Header="${res:Translator.Problems}" Width="0.8*" MinWidth="100" IsReadOnly="True"
 		                              Visibility="{Binding DataContext.ProblemsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Firebrick" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" MinWidth="56" Binding="{Binding IsFuzzy}"
@@ -323,7 +323,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><CheckBox IsChecked="{Binding IsAccepted, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanAccept, Mode=OneWay}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*" MinWidth="100"
+		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*" MinWidth="60"
 		                              Visibility="{Binding DataContext.CommentVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding TranslatorComment, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
@@ -332,7 +332,8 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><TextBox Text="{Binding TranslatorComment, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="True" /></DataTemplate>
 		        </DataGridTemplateColumn.CellEditingTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="${res:Translator.Notes}" Width="0.8*" MinWidth="100" IsReadOnly="True">
+		      <DataGridTemplateColumn Header="${res:Translator.Notes}" Width="0.8*" MinWidth="60" IsReadOnly="True"
+		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Notes, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -737,7 +738,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	private protected virtual void NotifyReplace()
 	{
-		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
+		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CommentVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 
@@ -818,7 +819,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public string ContextVisibility => model.HasContexts && !IsPreviewing ? "Visible" : "Collapsed";
 
-	public string CommentVisibility => model.SupportsComments ? "Visible" : "Collapsed";
+	public string CommentVisibility => model.SupportsComments && !IsPreviewing ? "Visible" : "Collapsed";
 
 	public string FuzzyVisibility => model.SupportsFuzzy ? "Visible" : "Collapsed";
 
