@@ -136,7 +136,7 @@
     <value>Antall bytes per linje</value>
   </data>
   <data name="AddIns.HexEditor.Display" xml:space="preserve">
-    <value>Vis</value>
+    <value>Visning</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Data" xml:space="preserve">
     <value>Data</value>
@@ -169,7 +169,8 @@
     <value>OpenDevelop profilsesjon</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
-    <value>Prosjektet kan ikke startes fordi den kjørbare filen finnes ikke. Vennligst påse at prosjektet og alle avhengigheter er bygget korrekt!</value>
+    <value>Prosjektet kan ikke startes fordi den kjørbare filen ikke ble funnet. Vennligst påse at prosjektet og alle avhengigheter er bygget korrekt!
+</value>
   </data>
   <data name="AddIns.Profiler.Messages.NoStartableProjectFound" xml:space="preserve">
     <value>Ingen startbare prosjekter ble funnet. Avbryter...</value>
@@ -226,7 +227,9 @@
     <value>Kommandolinjeargumenter:</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
-    <value>Velg banen til den kjørbare filen du vil profilere. Du kan også (valgfritt) spesifisere en arbeidskatalog og kommandolinjeargumenter.</value>
+    <value>Velg banen til den kjørbare filen du vil profilere.
+Du kan også (valgfritt) spesifisere en arbeidskatalog og kommandolinjeargumenter.
+</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
     <value>Bane til kjørbar fil:</value>
@@ -331,7 +334,8 @@
     <value>Kjør med profilering</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Prosjektet er konfigurert som en DLL og ingen kjøringskommando er spesifisert. Du kan spesifisere en kjøringskommando i prosjektinnstillingene.</value>
+    <value>Dette prosjektet bygger et klassebibliotek (.dll), som ikke kan startes alene.
+For å kjøre eller feilsøke det, velg Prosjektalternativer &gt; Feilsøking og sett Starthandling til "Start eksternt program", eller sett et kjørbart prosjekt som oppstartsprosjekt.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Kompilering av enkeltfiler støttes ikke, vennligst lag et prosjekt!</value>
@@ -378,10 +382,10 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Den valgte prosjektfilen {0} er kun lesbar. Den nye filen vil ikke bli lagt til prosjektet.</value>
   </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
-    <value>Lag katalog for løsning</value>
+    <value>Lag &amp;katalog for løsning</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
-    <value>Løsningsnavn:</value>
+    <value>Løsnings&amp;navn:</value>
   </data>
   <data name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" xml:space="preserve">
     <value>Konfigurasjon</value>
@@ -528,16 +532,16 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Generelt</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" xml:space="preserve">
-    <value>Last inn endringer automatisk ved lagring</value>
+    <value>Last inn endringer &amp;automatisk ved lagring</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
     <value>Bruk &amp;temp-fil for lagring</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" xml:space="preserve">
-    <value>Standard fil-koding:</value>
+    <value>Standard filko&amp;ding:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" xml:space="preserve">
-    <value>Overvåk eksterne endringer av filer</value>
+    <value>&amp;Overvåk eksterne endringer av filer</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Åpne</value>
@@ -552,7 +556,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Lagre</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
-    <value>Send slettede filer til papirkurven</value>
+    <value>Send slettede filer til &amp;papirkurven</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
     <value>Format</value>
@@ -705,16 +709,16 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Generelt</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
-    <value>Applikasjon</value>
+    <value>Program</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>Applikasjonsikon:</value>
+    <value>Program&amp;ikon:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
     <value>Samlingens &amp;navn:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" xml:space="preserve">
-    <value>{0} er ikke et gyldig ikon.</value>
+    <value>{0} er ikke en gyldig ikonfil.</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest" xml:space="preserve">
     <value>Applikasjons-&amp;manifest:</value>
@@ -732,10 +736,10 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Resultatnavn:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.OutputType" xml:space="preserve">
-    <value>Resultattype:</value>
+    <value>Re&amp;sultattype:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>Prosjektfil:</value>
+    <value>Prosjekt&amp;fil:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
     <value>Prosjektmappe:</value>
@@ -747,10 +751,10 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>&amp;Rot namespace:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" xml:space="preserve">
-    <value>Oppstartsobjekt:</value>
+    <value>&amp;Oppstartsobjekt:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" xml:space="preserve">
-    <value>Win32 ressursfil:</value>
+    <value>Win32-r&amp;essursfil:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
     <value>Avansert</value>
@@ -789,16 +793,16 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Resultat</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Resultatkatalog:</value>
+    <value>Resultat&amp;bane:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
-    <value>Registrer for COM Interop</value>
+    <value>&amp;Registrer for COM Interop</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Skjul advarsler</value>
+    <value>&amp;Skjul advarsler:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>Kompiler for CPU:</value>
+    <value>Kompiler for &amp;CPU:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Alle prosessorer</value>
@@ -816,16 +820,16 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Kompiler for rammeverk:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
-    <value>Alle</value>
+    <value>&amp;Alle</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>Ingen</value>
+    <value>&amp;Ingen</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
-    <value>Spesifikke advarsler:</value>
+    <value>S&amp;pesifikke advarsler:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
-    <value>Advarselnivåer:</value>
+    <value>Advarsels&amp;nivå:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.XmlDocumentationFile" xml:space="preserve">
     <value>&amp;XML dokumentasjons:</value>
@@ -873,13 +877,13 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Verdiene står i prosjektets kildekode (GenerateAssemblyInfo er ikke true). Denne siden endrer ingenting.</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
-    <value>Kommandolinje etter bygging:</value>
+    <value>Kommandolinje &amp;etter bygging:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>Kommandolinje før bygging:</value>
+    <value>Kommandolinje &amp;før bygging:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
-    <value>Kjør kommandolinje etter bygging:</value>
+    <value>&amp;Kjør kommandolinje etter bygging:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions" xml:space="preserve">
     <value>Kompilering</value>
@@ -888,10 +892,10 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Tillat "&amp;Unsafe" kode</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
-    <value>Sjekk for aritmetisk overflyt/underflyt</value>
+    <value>Sjekk for aritmetisk overfl&amp;yt/underflyt</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
-    <value>Prekompileringssymboler:</value>
+    <value>P&amp;rekompileringssymboler:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Generelt</value>
@@ -915,7 +919,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>O&amp;ptimaliser koden</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>Konfigurasjon</value>
+    <value>&amp;Konfigurasjon</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Konfigurasjonsspesifikt</value>
@@ -924,7 +928,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Å endre konfigurasjonen vil lagre de nåværende verdiene. Vil du fortsette?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Kommandolinje argumenter:</value>
+    <value>Kommandolinjear&amp;gumenter:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Feilsøk også maskinkode (C++, på Windows x64)</value>
@@ -942,13 +946,13 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Alternativer for start</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProgram" xml:space="preserve">
-    <value>Start eksternt program:</value>
+    <value>Start e&amp;ksternt program:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProject" xml:space="preserve">
     <value>&amp;Start prosjekt</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>Arbeidskatalog:</value>
+    <value>&amp;Arbeidskatalog:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Full feilsøkingsinformasjon</value>
@@ -990,7 +994,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Velg mappe</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>Endre passord...</value>
+    <value>Endre &amp;passord...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
     <value>Velg nøkkelfil:</value>
@@ -1002,13 +1006,13 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>ClickOnce signering er ikke støttet</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.KeyName" xml:space="preserve">
-    <value>Nøkkelfil:</value>
+    <value>&amp;Navn på nøkkelfil:</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.Title" xml:space="preserve">
     <value>Lag nøkkel</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Kun utsatt signering</value>
+    <value>Kun &amp;utsatt signering</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>Når signering utsettes, kan ikke prosjektet kjøres eller feilsøkes.</value>
@@ -1017,7 +1021,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Det oppsto en feil ved oppretting av nøkkelfilen.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SignAssembly" xml:space="preserve">
-    <value>Signer samlingen</value>
+    <value>Signer &amp;samlingen</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SNnotFound" xml:space="preserve">
     <value>Finner ikke sn.exe. Sørg for at .NET Framework SDK er installert på maskinen.</value>
@@ -1068,10 +1072,10 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>&lt; Tilbake</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Utforsk...</value>
+    <value>&amp;Bla gjennom...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>Velg</value>
+    <value>Bla gjennom</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
     <value>Avbryt</value>
@@ -1086,7 +1090,7 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>&amp;Lukk</value>
   </data>
   <data name="Global.CreateButtonText" xml:space="preserve">
-    <value>Lag</value>
+    <value>Opprett</value>
   </data>
   <data name="Global.Delete" xml:space="preserve">
     <value>Slett</value>
@@ -1137,7 +1141,7 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>OK</value>
   </data>
   <data name="Global.Path" xml:space="preserve">
-    <value>Sti</value>
+    <value>Bane</value>
   </data>
   <data name="Global.Preview" xml:space="preserve">
     <value>Forhåndsvisning</value>
@@ -1152,19 +1156,19 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>&amp;Fjern</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
-    <value>Omdøp</value>
+    <value>&amp;Gi nytt navn</value>
   </data>
   <data name="Global.RetryButtonText" xml:space="preserve">
     <value>Prøv igjen</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>Velg &amp;alle</value>
+    <value>Velg &amp;alt</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>Linje</value>
   </data>
   <data name="Global.UpdateButtonText" xml:space="preserve">
-    <value>Oppdater</value>
+    <value>Opp&amp;dater</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
     <value>Advarsel</value>
@@ -1179,7 +1183,7 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>Åpne</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenFolderInExplorer" xml:space="preserve">
-    <value>Åpne katalog i Utforsker</value>
+    <value>Åpne mappe i Utforsker</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith" xml:space="preserve">
     <value>Åpne med...</value>
@@ -1215,13 +1219,13 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>Farger for kodedekning</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>Vis elementer:</value>
+    <value>&amp;Vis elementer:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Bakgrunn:</value>
+    <value>Element&amp;bakgrunn:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Forgrunn:</value>
+    <value>Element&amp;forgrunn:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1254,7 +1258,7 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
     <value>Vis feil</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.AdditionalOptions" xml:space="preserve">
-    <value>Tilleggsinnstillinger</value>
+    <value>Tilleggsalternativer</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker" xml:space="preserve">
     <value>Linker</value>
@@ -1327,7 +1331,9 @@ Du kan også velge å lagre innstillingen i .user-filen istedet for i prosjektfi
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
     <value>Kan ikke lagre filen ${FileNameWithoutPath} i ${Path}.
-Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang til den katalogen og filen (kanskje filen er skrivebeskyttet?)</value>
+Velg et annet filnavn, eller sjekk om katalogen finnes og at
+du har skrivetilgang til den banen og filen. (kanskje filen er skrivebeskyttet?)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>Feilsøkingslayout</value>
@@ -1426,7 +1432,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Alias</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" xml:space="preserve">
-    <value>En kommaseparert liste med alias. Bruk et alias når du trenger å referere samlinger som inneholder klasser eller navnerom med like navn, for eksempel forskjelige versjoner av den samme samlingen.</value>
+    <value>En kommaseparert liste med alias. Bruk et alias når du trenger en referanse til samlinger som inneholder klasser eller navneområder med like navn, for eksempel forskjellige versjoner av den samme samlingen.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" xml:space="preserve">
     <value>Kultur</value>
@@ -1438,7 +1444,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Lokal kopi</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Angir om den refererte samlingen skal kopieres til resultatkatalogen.</value>
+    <value>Angir om den refererte samlingen skal kopieres til resultatbanen.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>(Navn)</value>
@@ -1498,7 +1504,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Konverter valgte &amp;prosjekter til:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
-    <value>Endre mål-rammeverk:</value>
+    <value>Endre &amp;mål-rammeverk:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeVersionGroupBoxHeader" xml:space="preserve">
     <value>Endre versjon på valgte prosjekter</value>
@@ -1507,7 +1513,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Kompilator-versjon</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ConvertButton" xml:space="preserve">
-    <value>Konverter</value>
+    <value>&amp;Konverter</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.DoNotChange" xml:space="preserve">
     <value>&lt;ikke endre&gt;</value>
@@ -1621,7 +1627,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Feilhistorikk</value>
   </data>
   <data name="MainWindow.Windows.Debug.Local" xml:space="preserve">
-    <value>Lokale</value>
+    <value>Lokal</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
     <value>Definisjonsvisning</value>
@@ -1672,7 +1678,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Kollaps alle</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
-    <value>Ekspander alle</value>
+    <value>Utvid alle</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.FileCount" xml:space="preserve">
     <value>${Count} filer</value>
@@ -1738,10 +1744,10 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Legg til</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>Bygg</value>
+    <value>&amp;Bygg</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
-    <value>Rens</value>
+    <value>R&amp;ens</value>
   </data>
   <data name="ProjectComponent.ContextMenu.CollapseAll" xml:space="preserve">
     <value>Kollaps alle</value>
@@ -1753,10 +1759,10 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Åpne resultatmappe</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
-    <value>Bygg på nytt</value>
+    <value>Bygg på &amp;nytt</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
-    <value>Kjør prosjekt</value>
+    <value>&amp;Kjør prosjekt</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Sett som &amp;oppstartsprosjekt</value>
@@ -1846,7 +1852,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Endre navn</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
-    <value>Endre navn</value>
+    <value>&amp;Gi nytt navn</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
     <value>Skriv det nye navnet til medlemmet</value>
@@ -1879,7 +1885,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Kunne ikke lagre {0}:\n{1}\n\nSjekk at filen er skrivbar.</value>
   </data>
   <data name="SharpDevelop.Solution.UnknownSolutionVersion" xml:space="preserve">
-    <value>Kan ikke lese Microsoft Solution filformat {0}.</value>
+    <value>Kan ikke lese Microsofts løsningsfilformat {0}.</value>
   </data>
   <data name="SharpReport.AddinName" xml:space="preserve">
     <value>SharpDevelop rapporter</value>
@@ -1891,7 +1897,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Baseinnstillinger</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Fil navn</value>
+    <value>Filnavn:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Rapportmodell</value>
@@ -1903,10 +1909,10 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Send data</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Rapportnavn</value>
+    <value>Rapportnavn:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Rapporttype</value>
+    <value>Rapporttype:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>"Send" datamodell</value>
@@ -2140,7 +2146,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Klassebibliotek</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
-    <value>Et prosjekt som lager en konsollapplikasjon.</value>
+    <value>Et prosjekt som lager et kommandolinjeprogram.</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Name" xml:space="preserve">
     <value>Konsollapplikasjon</value>
@@ -2185,7 +2191,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Et prosjekt som lager en ASP.NET Web Service</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web Service</value>
+    <value>ASP.NET webtjeneste</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
     <value>Et prosjekt som lager en Windows applikasjon.</value>
@@ -2218,31 +2224,31 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>&amp;Analyse</value>
   </data>
   <data name="XML.MainMenu.BuildMenu" xml:space="preserve">
-    <value>Bygg</value>
+    <value>&amp;Bygg</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.AbortBuild" xml:space="preserve">
     <value>Avbryt bygging</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildProject" xml:space="preserve">
-    <value>Bygg ${CurrentProjectName}</value>
+    <value>B&amp;ygg ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildSolution" xml:space="preserve">
     <value>&amp;Bygg løsning</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanProject" xml:space="preserve">
-    <value>Rens ${CurrentProjectName}</value>
+    <value>R&amp;ens ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanSolution" xml:space="preserve">
-    <value>Rens løsning</value>
+    <value>&amp;Rens løsning</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.EditConfigurationsPlatforms" xml:space="preserve">
     <value>Endre konfigurasjoner/plattformer</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>Bygg ${CurrentProjectName} på nytt</value>
+    <value>Bygg ${CurrentProjectName} &amp;på nytt</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
-    <value>Bygg løsning på nytt</value>
+    <value>Bygg løsning på &amp;nytt</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.SetConfiguration" xml:space="preserve">
     <value>Angi konfigurasjon</value>
@@ -2257,7 +2263,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Knytt til prosess...</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>Avbryt</value>
+    <value>&amp;Pause</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Avbryt feilsøkingsprosessen</value>
@@ -2290,7 +2296,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Gå ut av metoden</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>Gå over</value>
+    <value>Gå o&amp;ver</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
     <value>Gå over metodekallet</value>
@@ -2323,13 +2329,13 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>&amp;Slett</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
-    <value>Slett utvalg</value>
+    <value>Slett</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
     <value>&amp;Format</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
-    <value>Sett inn</value>
+    <value>Sett &amp;inn</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste" xml:space="preserve">
     <value>&amp;Lim inn</value>
@@ -2377,7 +2383,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>&amp;Fil</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.Project" xml:space="preserve">
-    <value>&amp;Prosjekt</value>
+    <value>&amp;Løsning</value>
   </data>
   <data name="XML.MainMenu.FileMenu.CloseAll" xml:space="preserve">
     <value>Lukk &amp;alle dokumenter</value>
@@ -2425,7 +2431,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Nylige &amp;prosjekter</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Oppfrisk fil</value>
+    <value>&amp;Oppfrisk fil</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
     <value>&amp;Lagre</value>
@@ -2533,7 +2539,9 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Angi argumenter for verktøyet:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
-    <value>Ekstern programkjøring feilet. Feil under oppstart:</value>
+    <value>Ekstern programkjøring feilet.
+Feil under oppstart:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Avsluttet med kode:</value>
@@ -2545,7 +2553,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Sett inn ny &amp;GUID</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.Options" xml:space="preserve">
-    <value>Alternativer...</value>
+    <value>A&amp;lternativer…</value>
   </data>
   <data name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" xml:space="preserve">
     <value>Regulæruttrykk verktøy</value>
@@ -2554,7 +2562,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>&amp;Vis</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Feilsøk</value>
+    <value>&amp;Feilsøking</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
     <value>&amp;Full skjerm</value>
@@ -2578,7 +2586,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Dato:</value>
   </data>
   <data name="XML.StandardHeader.HowToChangeTemplateInformation" xml:space="preserve">
-    <value>For å endre denne malen, bruk Verktøy | Innstillinger | Koding | Rediger standard overskrifter</value>
+    <value>For å endre denne malen, bruk Verktøy | Alternativer | Koding | Rediger standard overskrifter.</value>
   </data>
   <data name="XML.StandardHeader.Time" xml:space="preserve">
     <value>Tid:</value>
@@ -2773,7 +2781,7 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
     <value>Angir om COM-interop-typer som er definert i den refererte assemblyen, bygges inn i målassemblyen.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly" xml:space="preserve">
-    <value>Referer til assembly</value>
+    <value>Referer til samling</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" xml:space="preserve">
     <value>Hvis satt til false, angir denne referansen bare en avhengighet i byggerekkefølgen og fører ikke til at assemblyen refereres.</value>
@@ -3150,7 +3158,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Klasser i valgt prosjekt</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>Sideoppsett</value>
+    <value>Sideoppsett </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>Ingen prosjekt er valgt. Angi feltnavn</value>
@@ -3207,7 +3215,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Slett</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Hvor skal filer du sletter i OpenDevelop havne? Svaret lagres. Du kan endre det senere i alternativene under Åpne/Lagre.</value>
+    <value>Hvor skal filer du sletter i OpenDevelop havne? Svaret lagres. Du kan endre det senere under Verktøy &gt; Alternativer &gt; Generelt &gt; Åpne/Lagre.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Flytt til papirkurven</value>
@@ -4041,7 +4049,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Øk</value>
   </data>
   <data name="Designer.Length.Decrease" xml:space="preserve">
-    <value>Reduser</value>
+    <value>Minsk</value>
   </data>
   <data name="PropertyPad.InvalidHandlerName" xml:space="preserve">
     <value>Navnet på en metode begynner med en bokstav eller _ og inneholder bare bokstaver, sifre og _.</value>
@@ -4074,7 +4082,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Angi et prosjektnavn og en plassering for å forhåndsvise opprettelsesbanen.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Opprett i:</value>
+    <value>Opprett i: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Angi en gyldig prosjektplassering.</value>
@@ -4083,7 +4091,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Velg en mal for å se beskrivelsen.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Kortnavn:</value>
+    <value>Kortnavn: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Angi et gyldig elementnavn. Det kan ikke inneholde tegnsetting som er ugyldig i filnavn.</value>
@@ -4092,7 +4100,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Ser etter oppdateringer...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Kontrollen mislyktes:</value>
+    <value>Kontrollen mislyktes: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>Du har den nyeste versjonen.</value>
@@ -4152,7 +4160,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Plattform</value>
   </data>
   <data name="NewProject.Category.Other" xml:space="preserve">
-    <value>Andre</value>
+    <value>Annet</value>
   </data>
   <data name="NewProject.Type.Console" xml:space="preserve">
     <value>Konsoll</value>
@@ -4611,7 +4619,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Analysatorer</value>
   </data>
   <data name="ProjectBrowser.Dependencies.Assemblies" xml:space="preserve">
-    <value>Assemblyer</value>
+    <value>Samlinger</value>
   </data>
   <data name="ProjectBrowser.Dependencies.FrameworkAssemblies" xml:space="preserve">
     <value>Rammeverksassemblyer</value>
@@ -4773,7 +4781,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Gjeldende funksjon</value>
   </data>
   <data name="AddIns.Profiler.Report.ExpandHotPath" xml:space="preserve">
-    <value>Utvid hot path</value>
+    <value>Utvid kritisk bane</value>
   </data>
   <data name="AddIns.Profiler.Report.Find" xml:space="preserve">
     <value>Finn</value>
@@ -4986,7 +4994,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
     <value>Argumenter:</value>
   </data>
   <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
-    <value>Arbeidsmappe:</value>
+    <value>Arbeidskatalog:</value>
   </data>
   <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
     <value>Start</value>

@@ -1,10 +1,10 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Anse advarsler som feil",
-  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Fjern sjekk for heltallsoverflyt",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Fjern s&jekk for heltallsoverflyt",
   "Dialog.ProjectOptions.DebugOptions": "Feilsøking",
-  "Dialog.ProjectOptions.ProjectImports.AddImport": "Legg til import",
-  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Namespace:",
-  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "Fjern import",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "&Legg til import",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Navneområde:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Fjern import",
   "Dialog.ProjectOptions.ProjectImports.Title": "Prosjekt importer",
   "Dialog.ProjectOptions.Signing": "Signering",
   "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic prosjektfiler"

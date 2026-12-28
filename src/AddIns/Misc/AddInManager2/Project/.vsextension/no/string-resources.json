@@ -52,7 +52,7 @@
   "AddInManager2.OptionPanel.Add": "Legg til",
   "AddInManager2.OptionPanel.AutoCheckForUpdates": "Se etter oppdateringer automatisk",
   "AddInManager2.OptionPanel.Remove": "Fjern",
-  "AddInManager2.OptionPanel.Tree.AddIns": "AddIns",
+  "AddInManager2.OptionPanel.Tree.AddIns": "Tillegg",
   "AddInManager2.OptionPanel.Tree.General": "Generelt",
   "AddInManager2.SDAddInFileFilter": "OpenDevelop AddIns|*.odaddin;*.addin|Alle filer|*.*",
   "AddInManager2.UpdateNotifier.BubbleText": "Klikk her for å se oppdateringene.",

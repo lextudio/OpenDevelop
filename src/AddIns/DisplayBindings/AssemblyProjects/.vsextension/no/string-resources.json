@@ -36,7 +36,7 @@
   "Dialog.Options.Decompiler.RemoveDeadCode": "Fjern død kode og kode uten bivirkninger (bruk med forsiktighet!)",
   "Dialog.Options.Decompiler.RemoveDeadStores": "Fjern døde skrivinger (bruk med forsiktighet!)",
   "Dialog.Options.Decompiler.UsingDeclarations": "Sett inn using-deklarasjoner",
-  "File.Open.Assembly": "Assembly...",
+  "File.Open.Assembly": "Samling...",
   "AssemblyProjects.Assemblies": ".NET-samlinger",
   "AssemblyProjects.AssembliesAndPackages": ".NET-samlinger og NuGet-pakker",
   "AssemblyProjects.Packages": "NuGet-pakker"

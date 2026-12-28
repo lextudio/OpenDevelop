@@ -45,7 +45,7 @@
   "MainWindow.Windows.Debug.ExceptionForm.InnerException": "Indre unntak:",
   "MainWindow.Windows.Debug.ExceptionForm.ShowExceptionDetails": "Vis feildetaljer",
   "MainWindow.Windows.Debug.ExceptionForm.Title.Handled": "Håndtert feil",
-  "MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled": "Uhåndtert feil",
+  "MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled": "Ubehandlet unntak",
   "MainWindow.Windows.Debug.ExceptionHistory.Time": "Tid",
   "MainWindow.Windows.Debug.LocalVariables": "Lokale variabler",
   "MainWindow.Windows.Debug.Autos": "Auto",
