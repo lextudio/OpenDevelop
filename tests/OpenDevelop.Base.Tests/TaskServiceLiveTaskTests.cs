@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -53,6 +54,19 @@ public class TaskServiceLiveTaskTests : IDisposable
 		Assert.Same(kept, TaskService.Tasks.First());
 		TaskService.SetLiveTasks(editor, Array.Empty<SDTask>());
 		Assert.Empty(TaskService.Tasks);
+	}
+
+	[Fact]
+	public void OnlyMatchingBuildErrorsAreRemoved()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("live") });
+		TaskService.Add(Error("other"));
+		TaskService.Add(new SDTask(new BuildError(null, "old")));
+		TaskService.Add(new SDTask(new BuildError(null, "of another project")));
+
+		TaskService.RemoveBuildErrors(error => error.ErrorText == "old");
+
+		Assert.Equal(new[] { "live", "other", "of another project" }, TaskService.Tasks.Select(t => t.Description).ToArray());
 	}
 
 	[Fact]

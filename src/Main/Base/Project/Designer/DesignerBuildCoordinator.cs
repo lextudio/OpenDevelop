@@ -21,6 +21,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		static readonly Dictionary<string, BuildStamp> successfulBuilds = new Dictionary<string, BuildStamp>(StringComparer.OrdinalIgnoreCase);
 		static readonly Dictionary<string, BuildStamp> failedBuilds = new Dictionary<string, BuildStamp>(StringComparer.OrdinalIgnoreCase);
 
+		// What the last designer build of each project put into the Error List. Main thread, inside the gate.
+		static readonly Dictionary<string, HashSet<BuildError>> reportedErrors = new Dictionary<string, HashSet<BuildError>>(StringComparer.OrdinalIgnoreCase);
+
 		public static async Task<DesignerBuildResult> EnsureBuiltAsync(IProject project, bool requireRuntimeGraph = false, Action<string> report = null)
 		{
 			if (project == null)
@@ -106,9 +109,16 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (SD.BuildService.IsBuilding)
 				return await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
 			BuildResults results = null;
+			// This build reports the project's errors anew. Those of the designer's build before it would stay for
+			// good, also after they are mended: only the Build commands clear the Error List. The errors of the user's own
+			// build are not touched.
+			if (reportedErrors.Remove(project.FileName.ToString(), out var reported))
+				TaskService.RemoveBuildErrors(reported.Contains);
 			StartAfterDesignerBuild.Instance.BuildStarts();
 			try {
-				return results = await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
+				results = await SD.BuildService.BuildAsync(project, options).ConfigureAwait(true);
+				reportedErrors[project.FileName.ToString()] = new HashSet<BuildError>(results.Errors, ReferenceEqualityComparer.Instance);
+				return results;
 			} finally {
 				var start = StartAfterDesignerBuild.Instance.BuildEnded(SD.ProjectService.CurrentSolution, results is null or { Result: BuildResultCode.Cancelled });
 				if (start != null)

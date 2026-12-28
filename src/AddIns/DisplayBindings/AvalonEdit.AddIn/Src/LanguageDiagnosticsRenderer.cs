@@ -38,6 +38,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly DispatcherTimer timer;
 		readonly IDisposable workspaceChangedSubscription;
 		readonly IDisposable diagnosticsChangedSubscription;
+		// Raised after the language service has taken the new text of an edited file.
+		static event Action<LanguageDiagnosticsRenderer>? TextTaken;
+		// Longer than TypingDelay: every pause in the typing asks once for each other open file.
+		static readonly TimeSpan OtherFileDelay = TimeSpan.FromMilliseconds(1500);
+		bool textChanged;
 		static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(450);
 		// Workspace recheck: 2 s, 4 s, 8 s ... capped at 60 s. Opening a file gets MaxWorkspaceRefreshes attempts
 		// (about 4 minutes in total, enough for a cold NuGet restore); typing restarts the cycle with only
@@ -66,6 +71,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			editor.Document.TextChanged += OnTextChanged;
 			workspaceChangedSubscription = MessageBus<LanguageWorkspaceChangedMessageEventArgs>.Subscribe(OnWorkspaceChanged);
 			diagnosticsChangedSubscription = MessageBus<LanguageDiagnosticsChangedMessageEventArgs>.Subscribe(OnDiagnosticsChanged);
+			TextTaken += OnOtherTextTaken;
 		}
 
 		// The rechecks after opening or typing have usually ended by the time a build finishes, so without this the
@@ -78,6 +84,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			workspaceRefreshes = 0;
 			workspaceRefreshLimit = TypingWorkspaceRefreshes;
 			Schedule(TypingDelay);
+		}
+
+		// An edit in one file can cause or mend an error in another (a method added, renamed, removed). Without this the
+		// other open files show their old errors until they are edited themselves. The recheck raises no TextTaken.
+		void OnOtherTextTaken(LanguageDiagnosticsRenderer other)
+		{
+			// A request of this file's own that is waiting comes as soon or sooner and sees the new text too.
+			if (disposed || ReferenceEquals(other, this) || editor.FileName == null || other.editor.FileName == null
+				|| timer.IsEnabled && timer.Interval <= OtherFileDelay
+				|| SD.GetService<LanguageServiceRegistry>() is not { } registry
+				|| !registry.TryGetService(editor.FileName, out var service)
+				|| !registry.TryGetService(other.editor.FileName, out var otherService) || !ReferenceEquals(service, otherService))
+				return;
+			CancelRefresh();
+			Schedule(OtherFileDelay);
 		}
 
 		// The service has new diagnostics for this file without an edit (a language server whose project finished loading).
@@ -113,6 +134,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			errorTagger.Clear();
 			workspaceRefreshes = 0;
 			workspaceRefreshLimit = TypingWorkspaceRefreshes;
+			textChanged = true;
 			Schedule(TypingDelay);
 		}
 
@@ -163,8 +185,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return;
 				}
 				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
-					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text)
+					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text) {
 					Apply(diagnostics);
+					if (textChanged) {
+						textChanged = false;
+						TextTaken?.Invoke(this);
+					}
+				}
 			} catch (OperationCanceledException) {
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Language diagnostics failed for '" + fileName + "'. " + ex.Message);
@@ -259,6 +286,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			editor.Document.TextChanged -= OnTextChanged;
 			workspaceChangedSubscription.Dispose();
 			diagnosticsChangedSubscription.Dispose();
+			TextTaken -= OnOtherTextTaken;
 			CancelRefresh();
 			Clear();
 			TaskService.SetLiveTasks(this, Array.Empty<SDTask>());

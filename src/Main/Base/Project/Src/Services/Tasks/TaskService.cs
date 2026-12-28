@@ -246,6 +246,13 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
+		/// <summary>Removes the errors and warnings that builds reported and that match; comment, live and other tasks stay.</summary>
+		internal static void RemoveBuildErrors(Func<BuildError, bool> matches)
+		{
+			foreach (SDTask task in tasks.Where(t => t.BuildError != null && !t.IsLive && matches(t.BuildError)).ToList())
+				Remove(task);
+		}
+
 		public static void UpdateCommentTags(FileName fileName, IEnumerable<TagComment> tagComments)
 		{
 			List<SDTask> newTasks = new List<SDTask>();
