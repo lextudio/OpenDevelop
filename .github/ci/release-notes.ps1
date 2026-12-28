@@ -11,6 +11,7 @@
     The bullets come from doc/releases/<tag>.md when it exists (write them there before tagging). Otherwise the bullets
     GitHub generates for the range are used, and when there are none, a TODO line, so a draft never looks finished when it
     is not. The previous version of a final tag is the highest final tag below it; a release candidate compares with the highest tag below it, candidates included.
+    A notes file may name another one in its first line: <!-- since: v5.1-archival SharpDevelop 5.1 --> (tag, then its name).
 #>
 [CmdletBinding()]
 param(
@@ -53,10 +54,18 @@ $previous = git tag --list 'v*' |
 
 $notesFile = Join-Path $NotesDirectory "$Tag.md"
 $source = 'placeholder'
+$previousName = $previous
 $bullets = ''
 if (Test-Path $notesFile) {
     $bullets = (Get-Content $notesFile -Raw).Trim()
     $source = 'file'
+    if ($bullets -match '^<!-- since: (\S+) (.+?) -->\s*') {
+        $previous = $Matches[1]
+        $previousName = $Matches[2]
+        $bullets = $bullets.Substring($Matches[0].Length)
+        git rev-parse --verify --quiet "refs/tags/$previous" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "$notesFile compares with the tag '$previous', which does not exist." }
+    }
 }
 elseif ($previous -and $Repo) {
     $generated = gh api -X POST "repos/$Repo/releases/generate-notes" -f tag_name=$Tag -f previous_tag_name=$previous --jq .body
@@ -70,7 +79,7 @@ if (-not $bullets) {
     $bullets = "* TODO: describe what changed$since. This draft was not published automatically; edit it, then publish. (Next time, write the bullets in $notesFile before tagging.)"
 }
 
-$heading = if ($previous) { "## Changes since $previous" } else { '## Changes' }
+$heading = if ($previous) { "## Changes since $previousName" } else { '## Changes' }
 $changelog = if ($previous) { "**Full Changelog**: https://github.com/$Repo/compare/$previous...$Tag" } else { '' }
 
 $body = (Get-Content $TemplatePath -Raw).
