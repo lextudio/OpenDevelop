@@ -25,10 +25,10 @@
         <target>アドイン インストール <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk></target>
       </segment>
     </unit>
-    <unit id="u-1dd1a99a1e0f" name="AddInManager.UnknownFileFormat" lx:written="1823a7b34904" its:person="SharpDevelop translators">
+    <unit id="u-1dd1a99a1e0f" name="AddInManager.UnknownFileFormat" lx:written="54ed1f6f16c5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unknown <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format:</source>
-        <target>不明な<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>形式</target>
+        <target>不明な<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>形式:</target>
       </segment>
     </unit>
     <unit id="u-8a1e76e3469d" name="AddInManager2.UnsupportedArchitecture" lx:written="6ac1db0fbdaa" its:tool="Claude Opus 5.5">
@@ -127,10 +127,10 @@
         <target>現在の幅に合わせてサイズ変更</target>
       </segment>
     </unit>
-    <unit id="u-ce2cae3cd3a8" name="AddIns.HtmlHelp2.Contents" lx:written="a8bb7188d671" its:tool="Claude Opus 5.5">
+    <unit id="u-ce2cae3cd3a8" name="AddIns.HtmlHelp2.Contents" lx:written="6763aa62211b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Contents</source>
-        <target>コンテンツ</target>
+        <target>目次</target>
       </segment>
     </unit>
     <unit id="u-520dfba25905" name="AddIns.Profiler.Commands.FindCallsOfSelected.TabTitle" lx:written="e3bf3a629b89" its:tool="Claude Opus 5.5">
@@ -493,11 +493,12 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>プロファイラーで実行</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="35cb2726e331" its:person="SharpDevelop translators">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="a7c4fadcfe63" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (.dll), which cannot be started on its own.
-To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は実行可能コマンドではなくdllとして定義されます。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>で実行可能コマンドとして指定することが出来ます。</target>
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
+To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk> (<mrk id="m4" translate="no">.dll</mrk>) をビルドするため、単独では開始できません。
+実行またはデバッグするには、[<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>] &gt; [デバッグ] で [開始動作] を [外部プログラムを開始] に設定するか、実行可能<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をスタートアップ <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定してください。</target>
       </segment>
     </unit>
     <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="308c9720c3cf" its:tool="Claude Opus 5.5">
@@ -512,10 +513,10 @@ To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-pr
         <target>説明</target>
       </segment>
     </unit>
-    <unit id="u-cd90add317ca" name="CompilerResultView.FileText" lx:written="8941e5af9471" its:person="SharpDevelop translators">
+    <unit id="u-cd90add317ca" name="CompilerResultView.FileText" lx:written="2b39ec3da17e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>名</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk></target>
       </segment>
     </unit>
     <unit id="u-2f2a516f6f00" name="ComponentInspector.AboutDialog.Title" lx:written="4cf2f543e768" its:tool="Claude Opus 5.5">
@@ -824,10 +825,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">式</mrk>の上にマウスを移動したときにヒントを表示する</target>
       </segment>
     </unit>
-    <unit id="u-35a4f4ff3bbc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" lx:written="8c8bf077d421" its:person="SharpDevelop translators">
+    <unit id="u-35a4f4ff3bbc" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" lx:written="246e5af0d6db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Insert blank <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
-        <target>メンバの間に空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を挿入(&amp;I)</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">メンバー</mrk>の間に空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を挿入(&amp;I)</target>
       </segment>
     </unit>
     <unit id="u-7df35297c37e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" lx:written="22c5c639d51b" its:tool="Claude Opus 5.5">
@@ -962,10 +963,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の削除時にごみ箱を使用する(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-9286e51b6d7f" name="Dialog.Options.IDEOptions.OutputPanel.Format" lx:written="9dbd48a9b2d2" its:tool="Claude Opus 5.5">
+    <unit id="u-9286e51b6d7f" name="Dialog.Options.IDEOptions.OutputPanel.Format" lx:written="ba64c4e62c10" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Format</source>
-        <target>形式</target>
+        <target>書式</target>
       </segment>
     </unit>
     <unit id="u-cac639fe18f6" name="Dialog.Options.IDEOptions.OutputPanel.Title" lx:written="6ea3b127361c" its:tool="Claude Opus 5.5">
@@ -1238,10 +1239,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>表示スタイル</target>
       </segment>
     </unit>
-    <unit id="u-01678649e89a" name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" lx:written="42a665629249" its:person="SharpDevelop translators">
+    <unit id="u-01678649e89a" name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" lx:written="c0831fbdaee4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Appearance</source>
-        <target>スタイル</target>
+        <target>表示スタイル</target>
       </segment>
     </unit>
     <unit id="u-a7d60d908bac" name="Dialog.Options.IDEOptions.TaskListOptions.CommentTagsGroupBox" lx:written="633206d419a7" its:person="SharpDevelop translators">
@@ -1364,10 +1365,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-module">モジュール</mrk></target>
       </segment>
     </unit>
-    <unit id="u-52ffd8386f21" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" lx:written="9a4ae9ac57ca" its:person="SharpDevelop translators">
+    <unit id="u-52ffd8386f21" name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" lx:written="45830c0f5f4a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Windows Application</source>
-        <target>Windowsアプリ</target>
+        <target>Windows アプリケーション</target>
       </segment>
     </unit>
     <unit id="u-425a715795b1" name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" lx:written="ae7dfeff7b55" its:person="SharpDevelop translators">
@@ -1382,10 +1383,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk></target>
       </segment>
     </unit>
-    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="66cc9119f2d3" its:tool="Claude Opus 5.6">
+    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="97cda3b3b6c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>OpenDevelopの設定</target>
+        <target>全般</target>
       </segment>
     </unit>
     <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="8908644d824a" its:tool="Claude Opus 5.5">
@@ -2228,10 +2229,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>閉じる(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-cd4bb45f4737" name="Global.CreateButtonText" lx:written="fd6b6462657a" its:person="SharpDevelop translators">
+    <unit id="u-cd4bb45f4737" name="Global.CreateButtonText" lx:written="900f8294213e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create</source>
-        <target>新規</target>
+        <target>作成</target>
       </segment>
     </unit>
     <unit id="u-903467bbcd43" name="Global.Delete" lx:written="e9653dc3edcb" its:tool="Claude Opus 5.5">
@@ -2348,16 +2349,16 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>質問</target>
       </segment>
     </unit>
-    <unit id="u-6c4a2f7a3ee9" name="Global.Refresh" lx:written="3055a035f0eb" its:person="SharpDevelop translators">
+    <unit id="u-6c4a2f7a3ee9" name="Global.Refresh" lx:written="237e550f9fa6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>更新</target>
+        <target>最新の情報に更新</target>
       </segment>
     </unit>
-    <unit id="u-57224bd6eb27" name="Global.RemoveButtonText" lx:written="e3f99d5d5bb2" its:person="SharpDevelop translators">
+    <unit id="u-57224bd6eb27" name="Global.RemoveButtonText" lx:written="8b2d592e895b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>取り除く(&amp;R)</target>
+        <target>削除(&amp;R)</target>
       </segment>
     </unit>
     <unit id="u-6229f93e9172" name="Global.RenameButtonText" lx:written="1d4807b556f8" its:tool="Claude Opus 5.5">
@@ -2722,7 +2723,7 @@ Check the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> pe
 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>のアクセス許可と、その<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>が存在するかどうかを確認してください。</target>
       </segment>
     </unit>
-    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="d879e0c5de5d" its:tool="Claude Opus 5.5">
+    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="911ad2afae9b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> under <mrk id="m3" translate="no">${Path}</mrk>.
 Choose another <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name or check if the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> exists and that
@@ -2731,7 +2732,7 @@ you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.t
         <target><mrk id="m3" translate="no">${Path}</mrk> に<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> を保存できません。
 別の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>名を指定するか、<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">ディレクトリ</mrk>が存在し、
 その<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>と<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>に書き込み権限があるかを確認してください (書き込み保護の問題かもしれません)。
-\t\t\t</target>
+			</target>
       </segment>
     </unit>
     <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="8712a92d1898" its:person="SharpDevelop translators">
@@ -2746,10 +2747,10 @@ you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.t
         <target>デフォルト</target>
       </segment>
     </unit>
-    <unit id="u-247c3af36f47" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" lx:written="fcb8a817ec04" its:tool="Claude Opus 5.5">
+    <unit id="u-247c3af36f47" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" lx:written="f9d37ed4e121" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> '<mrk id="m2" translate="no">${FileName}</mrk>'. It is no valid <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> or <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
-        <target>'<mrk id="m2" translate="no">${FileName}</mrk>'をオープン出来ませんでした。有効な<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>や<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>ではありません。</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> '<mrk id="m2" translate="no">${FileName}</mrk>' を開けませんでした。有効な<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>または<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> ファイルではありません。</target>
       </segment>
     </unit>
     <unit id="u-35dc7902a281" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" lx:written="f4e549178c8b" its:tool="Claude Opus 5.6">
@@ -2834,10 +2835,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>True</target>
       </segment>
     </unit>
-    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="604e9d4ec946" its:tool="Claude Opus 5.6">
+    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="91a1a98ce499" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> types you want to associate with OpenDevelop:</source>
-        <target>Select the file types you want to associate with OpenDevelop:</target>
+        <target>OpenDevelop に関連付ける<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の種類を選択してください:</target>
       </segment>
     </unit>
     <unit id="u-18cfa8c8c3b1" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" lx:written="1339cf72b3ec" its:person="SharpDevelop translators">
@@ -3448,10 +3449,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>変更を保存</target>
       </segment>
     </unit>
-    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="431f7b1dcd5e" its:person="SharpDevelop translators">
+    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="d888e7c7a830" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ready</source>
-        <target>レディ</target>
+        <target>準備完了</target>
       </segment>
     </unit>
     <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="e955a851699e" its:tool="Claude Opus 5.5">
@@ -3472,22 +3473,22 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>すべて有効/無効</target>
       </segment>
     </unit>
-    <unit id="u-67c9621f5f02" name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" lx:written="e94007acdc63" its:tool="Claude Opus 5.5">
+    <unit id="u-67c9621f5f02" name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" lx:written="fc37167ffc77" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto next bookmark</source>
-        <target>次のブックマークへ移動</target>
+        <target>次のブックマークへ移動します</target>
       </segment>
     </unit>
-    <unit id="u-3af6ae0c272e" name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" lx:written="dc671381b352" its:tool="Claude Opus 5.5">
+    <unit id="u-3af6ae0c272e" name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" lx:written="1cbdf9cb021b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto previous bookmark</source>
-        <target>前のブックマークへ移動</target>
+        <target>前のブックマークへ移動します</target>
       </segment>
     </unit>
-    <unit id="u-90ae25e9044f" name="MainWindow.Windows.BookmarkPad.LineText" lx:written="ce1813158020" its:person="SharpDevelop translators">
+    <unit id="u-90ae25e9044f" name="MainWindow.Windows.BookmarkPad.LineText" lx:written="d67ec447d31f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> @<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> <mrk id="m3" translate="no">{1}</mrk></source>
-        <target><mrk id="m1" translate="no">{0}</mrk> @? <mrk id="m3" translate="no">{1}</mrk></target>
+        <target><mrk id="m1" translate="no">{0}</mrk> @<mrk id="m3" translate="no">{1}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>目</target>
       </segment>
     </unit>
     <unit id="u-62fc75bce45d" name="MainWindow.Windows.BookmarkPad.LocationText" lx:written="828d4cec1f3c" its:tool="Claude Opus 5.5">
@@ -3646,10 +3647,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">ドキュメント</mrk>には表示できるアウトラインの内容がありません。</target>
       </segment>
     </unit>
-    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="056c724e1482" its:person="SharpDevelop translators">
+    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="d38a2a54cf74" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output</source>
-        <target>アウトプット</target>
+        <target>出力</target>
       </segment>
     </unit>
     <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="bbffbd972dff" its:person="SharpDevelop translators">
@@ -3706,10 +3707,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>フラット</target>
       </segment>
     </unit>
-    <unit id="u-4b9498b1160c" name="MainWindow.Windows.SearchResultPanel.In" lx:written="582967534d0f" its:person="SharpDevelop translators">
+    <unit id="u-4b9498b1160c" name="MainWindow.Windows.SearchResultPanel.In" lx:written="047be6dc01c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>in</source>
-        <target>in</target>
+        <target>場所:</target>
       </segment>
     </unit>
     <unit id="u-9b16b5323b52" name="MainWindow.Windows.SearchResultPanel.NoProject" lx:written="64230c708826" its:tool="Claude Opus 5.5">
@@ -3814,10 +3815,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>名前を付けて保存(&amp;S)...</target>
       </segment>
     </unit>
-    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="72f9e7c23420" its:person="SharpDevelop translators">
+    <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="cd9bf851e826" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Copy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>/name</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>名をコピー</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>/名前をコピー</target>
       </segment>
     </unit>
     <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="15839ab9f750" its:tool="Claude Opus 5.5">
@@ -4042,10 +4043,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を追加(&amp;F)...</target>
       </segment>
     </unit>
-    <unit id="u-2fdfc8980873" name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" lx:written="15fed55b1aad" its:person="SharpDevelop translators">
+    <unit id="u-2fdfc8980873" name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" lx:written="9c08bed9bf63" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> e&amp;ntry</source>
-        <target>文字列の追加(&amp;N)...</target>
+        <target>文字列の追加(&amp;N)</target>
       </segment>
     </unit>
     <unit id="u-93c8179aeb18" name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" lx:written="cf6f7ad8fa92" its:person="SharpDevelop translators">
@@ -5454,16 +5455,16 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-679705116399" name="XML.MainMenu.FileMenu.CloseAll" lx:written="76fa644c3cf1" its:person="SharpDevelop translators">
+    <unit id="u-679705116399" name="XML.MainMenu.FileMenu.CloseAll" lx:written="3600f44add0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>C&amp;lose All <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
-        <target>すべてのバッファを閉じる(&amp;L)</target>
+        <target>すべての<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">ドキュメント</mrk>を閉じる(&amp;L)</target>
       </segment>
     </unit>
-    <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="639f1b44482c" its:person="SharpDevelop translators">
+    <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="a78f9dbc1b2b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>E&amp;xit</source>
-        <target>アプリケーションの終了(&amp;E)</target>
+        <target>終了(&amp;X)</target>
       </segment>
     </unit>
     <unit id="u-f24e9c61aed9" name="XML.MainMenu.FileMenu.New" lx:written="8390b0640653" its:person="SharpDevelop translators">
@@ -6090,10 +6091,10 @@ Do you want to stop debugging?</source>
         <target>選択した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>内のクラス</target>
       </segment>
     </unit>
-    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="35d283dbe72b" its:tool="Claude Opus 5.5">
+    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="9172b468733c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Layout </source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk> レイアウト</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk> レイアウト </target>
       </segment>
     </unit>
     <unit id="u-e14f24719990" name="SharpReport.Wizard.PushModel.NoProject" lx:written="b3a23c4ba863" its:tool="Claude Opus 5.5">
@@ -6204,10 +6205,10 @@ Do you want to stop debugging?</source>
         <target>削除</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="0eafd148bff1" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="35ec3efb0630" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>OpenDevelop で削除した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>をどこに移しますか? 回答は保存されます。後から<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>の「読み込み/保存」ページで変更できます。</target>
+        <target>OpenDevelop で削除した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>をどこに移しますか? 回答は保存されます。後から [<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>] &gt; [<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>] &gt; [全般] &gt; [読み込み/保存] で変更できます。</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="25f3e2b2c4c8" its:tool="Claude Opus 5.6">
@@ -7968,10 +7969,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>名と場所を指定すると、作成先の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>をプレビューできます。</target>
       </segment>
     </unit>
-    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="8bb0dd7f27e7" its:tool="Claude Opus 5.5">
+    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="ce987f24c8ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create in: </source>
-        <target>作成先:</target>
+        <target>作成先: </target>
       </segment>
     </unit>
     <unit id="u-742114bfd23b" name="NewProject.InvalidLocation" lx:written="51e7ef5bb871" its:tool="Claude Opus 5.5">
@@ -7986,10 +7987,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を選択すると説明が表示されます。</target>
       </segment>
     </unit>
-    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="a27f220d0416" its:tool="Claude Opus 5.5">
+    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="8f9d323946a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Short name: </source>
-        <target>短縮名:</target>
+        <target>短縮名: </target>
       </segment>
     </unit>
     <unit id="u-947d139c76b4" name="NewItem.InvalidItemName" lx:written="5597a607c4c1" its:tool="Claude Opus 5.5">
@@ -8004,10 +8005,10 @@ Do you want to stop debugging?</source>
         <target>確認しています...</target>
       </segment>
     </unit>
-    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="25af78dbf398" its:tool="Claude Opus 5.5">
+    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="5aa9c291177f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Check failed: </source>
-        <target>確認に失敗しました:</target>
+        <target>確認に失敗しました: </target>
       </segment>
     </unit>
     <unit id="u-ab2105d0dba9" name="UpdatesOptions.LatestVersion" lx:written="9c2ee7aad182" its:tool="Claude Opus 5.5">
@@ -8580,10 +8581,10 @@ Do you want to stop debugging?</source>
         <target>ナビゲーション</target>
       </segment>
     </unit>
-    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="f790de778446" its:tool="Claude Opus 5.6">
+    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="f13156650ea4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Other</source>
-        <target>その他の項目</target>
+        <target>その他</target>
       </segment>
     </unit>
     <unit id="u-57cce92a4eba" name="Designer.Category.PropertyChanged" lx:written="dd09dc2a189c" its:tool="Claude Opus 5.6">
@@ -10176,10 +10177,10 @@ Do you want to stop debugging?</source>
         <target>開く</target>
       </segment>
     </unit>
-    <unit id="u-91a66f27d09a" name="AddIns.Profiler.Sessions.Reveal" lx:written="51a03663962f" its:tool="Claude Opus 5.5">
+    <unit id="u-91a66f27d09a" name="AddIns.Profiler.Sessions.Reveal" lx:written="e0ff2bd51d3a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>で表示</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に表示</target>
       </segment>
     </unit>
     <unit id="u-8d3beba89c40" name="AddIns.Profiler.Sessions.Delete" lx:written="e9653dc3edcb" its:tool="Claude Opus 5.5">
@@ -11242,10 +11243,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>F5 キーを押し、開いたウィンドウで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします。</target>
       </segment>
     </unit>
-    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="f8e70bd614a3" its:tool="Claude Opus 5.6">
+    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="95605e29f072" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>で止める</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>で停止する</target>
       </segment>
     </unit>
     <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="f72b8f71b753" its:tool="Claude Opus 5.6">
@@ -12968,10 +12969,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>結果なし</target>
       </segment>
     </unit>
-    <unit id="u-e9bb3d05b0a4" name="MainWindow.Windows.Debug.Search.Position" lx:written="cca770ce6397" its:tool="Claude Opus 5.5">
+    <unit id="u-e9bb3d05b0a4" name="MainWindow.Windows.Debug.Search.Position" lx:written="eb91f332fc67" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
-        <target><mrk id="m1" translate="no">{0}</mrk>/<mrk id="m2" translate="no">{1}</mrk></target>
+        <target><mrk id="m1" translate="no">{0}</mrk> / <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-1abcc0f81e59" name="MainWindow.Windows.Debug.StackTraceExplorer" lx:written="0e030817f9a8" its:tool="Claude Opus 5.5">
@@ -13514,10 +13515,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>ピン留めを外す</target>
       </segment>
     </unit>
-    <unit id="u-d635060e7270" name="Debugger.Tooltip.EditComment" lx:written="63dbf61c5cd6" its:tool="Claude Opus 5.5">
+    <unit id="u-d635060e7270" name="Debugger.Tooltip.EditComment" lx:written="c1e9c4c79431" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comment</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">コメント</mrk>を編集</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">コメント</mrk>の編集</target>
       </segment>
     </unit>
     <unit id="u-3996d1652647" name="AddIns.Profiler.FileFilter.Dump" lx:written="bc426cd95c33" its:tool="Claude Opus 5.5">
@@ -14970,10 +14971,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>サンプル テキスト</target>
       </segment>
     </unit>
-    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="4ec1ce96feab" its:tool="Claude Opus 5.5">
+    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="0bc3cd7a1602" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;case</source>
-        <target>大文字と小文字を区別(&amp;C)</target>
+        <target>大文字と小文字を区別する(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="e3a619c7b548" its:tool="Claude Opus 5.5">
@@ -15210,10 +15211,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>全般<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk></target>
       </segment>
     </unit>
-    <unit id="u-93dbb934ce09" name="Dialog.Options.IDEOptions.TextEditor.General.MouseWheelZoomCheckBoxCheckBox" lx:written="12c1142a3368" its:person="SharpDevelop translators">
+    <unit id="u-93dbb934ce09" name="Dialog.Options.IDEOptions.TextEditor.General.MouseWheelZoomCheckBoxCheckBox" lx:written="46611f0373ac" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>M&amp;ouse wheel zooming</source>
-        <target>マウスホイールでズーム</target>
+        <target>マウスホイールでズーム(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-f115f1e189f2" name="Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox" lx:written="cb3b2756985b" its:person="SharpDevelop translators">
@@ -15618,10 +15619,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>行末のホワイトスペースを削除</target>
       </segment>
     </unit>
-    <unit id="u-2b989e839298" name="XML.MainMenu.EditMenu.FormatMenu.SortLines" lx:written="f5466281ec32" its:person="SharpDevelop translators">
+    <unit id="u-2b989e839298" name="XML.MainMenu.EditMenu.FormatMenu.SortLines" lx:written="6e9aed87f525" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sort <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>...</source>
-        <target>並び替え...</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の並べ替え...</target>
       </segment>
     </unit>
     <unit id="u-3a72bda6bb73" name="XML.MainMenu.EditMenu.FormatMenu.Space2Tab" lx:written="115aaf90b644" its:person="SharpDevelop translators">
@@ -16072,10 +16073,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>コードの表示(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="0b61761e506a" its:person="SharpDevelop translators">
+    <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="056cd1daae38" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F&amp;ormat</source>
-        <target>フォーマット(&amp;O)</target>
+        <target>書式(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="5be310ab67b9" its:tool="Claude Opus 5.5">
@@ -16252,16 +16253,16 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>削除(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-3f9bae5dc3a7" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" lx:written="9316175f606c" its:tool="Claude Opus 5.5">
+    <unit id="u-3f9bae5dc3a7" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" lx:written="333786beccf3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Decrease</source>
-        <target>狭くする(&amp;D)</target>
+        <target>間隔を狭くする(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-62a911f70b58" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease" lx:written="fb62d7a27ba2" its:tool="Claude Opus 5.5">
+    <unit id="u-62a911f70b58" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease" lx:written="6089291644a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Increase</source>
-        <target>広くする(&amp;I)</target>
+        <target>間隔を広くする(&amp;I)</target>
       </segment>
     </unit>
     <unit id="u-0a00c6fe0869" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual" lx:written="67bbdfa42adc" its:tool="Claude Opus 5.5">
@@ -16850,10 +16851,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>XSLT スタイルシートの割り当て</target>
       </segment>
     </unit>
-    <unit id="u-af628e79d316" name="ICSharpCode.XmlEditor.CreateSchemaMenuLabel" lx:written="ee17537478b0" its:person="SharpDevelop translators">
+    <unit id="u-af628e79d316" name="ICSharpCode.XmlEditor.CreateSchemaMenuLabel" lx:written="edf7c1da035d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Create <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">Schema</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">スキーマ</mrk>を生成</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">スキーマ</mrk>を生成(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-76548cb8493d" name="ICSharpCode.XmlEditor.HideXPathResults" lx:written="8805b32d81c7" its:tool="Claude Opus 5.5">
@@ -16916,10 +16917,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>XML 補完</target>
       </segment>
     </unit>
-    <unit id="u-69fff59e73e2" name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionLabelText" lx:written="105b54df95c9" its:person="SharpDevelop translators">
+    <unit id="u-69fff59e73e2" name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionLabelText" lx:written="cca1618c7c7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Extension</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">拡張</mrk>(&amp;E)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">拡張</mrk>子(&amp;E):</target>
       </segment>
     </unit>
     <unit id="u-356bd365af5c" name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionsGroupBoxText" lx:written="c84899f7c9ed" its:tool="Claude Opus 5.5">
@@ -16928,16 +16929,16 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">拡張</mrk>子</target>
       </segment>
     </unit>
-    <unit id="u-84fd3c8e05a4" name="ICSharpCode.XmlEditor.XmlSchemaPanel.NamespacePrefixLabelText" lx:written="cc4566520286" its:person="SharpDevelop translators">
+    <unit id="u-84fd3c8e05a4" name="ICSharpCode.XmlEditor.XmlSchemaPanel.NamespacePrefixLabelText" lx:written="bd537b8b850d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Prefix:</source>
-        <target>接頭辞(&amp;P)</target>
+        <target>接頭辞(&amp;P):</target>
       </segment>
     </unit>
-    <unit id="u-560e0a055f55" name="ICSharpCode.XmlEditor.XmlSchemaPanel.SchemaLabelText" lx:written="c475bbf20918" its:person="SharpDevelop translators">
+    <unit id="u-560e0a055f55" name="ICSharpCode.XmlEditor.XmlSchemaPanel.SchemaLabelText" lx:written="ddff8c551bd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">Schema</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">スキーマ</mrk>(&amp;S)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-schema">スキーマ</mrk>(&amp;S):</target>
       </segment>
     </unit>
     <unit id="u-b1ab1916b04b" name="ICSharpCode.XmlEditor.XmlSchemaPanel.SchemasGroupBoxText" lx:written="21972fd39ada" its:tool="Claude Opus 5.5">
@@ -17206,10 +17207,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>アンインストール</target>
       </segment>
     </unit>
-    <unit id="u-13afc7842a71" name="AddInManager.ActionUpdate" lx:written="3db34c3b08d5" its:person="SharpDevelop translators">
+    <unit id="u-13afc7842a71" name="AddInManager.ActionUpdate" lx:written="3055a035f0eb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Update</source>
-        <target>アップデート</target>
+        <target>更新</target>
       </segment>
     </unit>
     <unit id="u-ece7c0285c29" name="AddInManager.AddInDependencyFailed" lx:written="9a9a20dfb436" its:person="SharpDevelop translators">
@@ -17354,22 +17355,22 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>アドインマネジャーはアンインストールできません。アドインを再インストールするのに必要です！</target>
       </segment>
     </unit>
-    <unit id="u-03ceffeadfa3" name="AddInManager2.Details.CreatedBy" lx:written="77364d773e79" its:person="SharpDevelop translators">
+    <unit id="u-03ceffeadfa3" name="AddInManager2.Details.CreatedBy" lx:written="5b7afec91068" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Created by:</source>
-        <target>作成 :</target>
+        <target>作成者:</target>
       </segment>
     </unit>
-    <unit id="u-fde8163819d2" name="AddInManager2.Details.Dependencies" lx:written="89deb101e887" its:person="SharpDevelop translators">
+    <unit id="u-fde8163819d2" name="AddInManager2.Details.Dependencies" lx:written="5c1bff451a4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Dependencies:</source>
-        <target>依存関係 :</target>
+        <target>依存関係:</target>
       </segment>
     </unit>
-    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="1f3b7e3fdd53" its:person="SharpDevelop translators">
+    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="a6f332605deb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Downloads:</source>
-        <target>ダウンロード :</target>
+        <target>ダウンロード数:</target>
       </segment>
     </unit>
     <unit id="u-2720c162a43f" name="AddInManager2.Details.FileName" lx:written="851ea69d5f29" its:person="SharpDevelop translators">
@@ -17420,10 +17421,10 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
         <target>新<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk> :</target>
       </segment>
     </unit>
-    <unit id="u-c27b96c23ec6" name="AddInManager2.Details.Rating" lx:written="d734f5003fdb" its:person="SharpDevelop translators">
+    <unit id="u-c27b96c23ec6" name="AddInManager2.Details.Rating" lx:written="5f059287b810" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Rating:</source>
-        <target>評価 :</target>
+        <target>評価:</target>
       </segment>
     </unit>
     <unit id="u-94965fe7266c" name="AddInManager2.Details.ReportAbuse" lx:written="4ae743dd1ea1" its:tool="Claude Opus 5.5">
@@ -19152,10 +19153,10 @@ iOS: iPhone または iPad を Mac とペアリングします。<mrk id="m2" ty
         <target>更新</target>
       </segment>
     </unit>
-    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="997a5e6e513f" its:tool="Claude Opus 5.5">
+    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="39a9046f9c8c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent</source>
-        <target>最近</target>
+        <target>最近使用</target>
       </segment>
     </unit>
     <unit id="u-0ede787b93a0" name="RegisteredPackageSources.Name" lx:written="93811e9c9d20" its:tool="Claude Opus 5.5">
@@ -20458,10 +20459,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>未使用のリソース キー</target>
       </segment>
     </unit>
-    <unit id="u-ad81a7a60e92" name="Hornung.ResourceToolkit.Value" lx:written="8a8de823d5ed" its:person="SharpDevelop translators">
+    <unit id="u-ad81a7a60e92" name="Hornung.ResourceToolkit.Value" lx:written="19126213b0d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Value</mrk></source>
-        <target>?</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk></target>
       </segment>
     </unit>
     <unit id="u-194c07639caf" name="Hornung.ResourceToolkit.ValueLabel" lx:written="95d1e56811ef" its:tool="Claude Opus 5.5">
@@ -22936,10 +22937,10 @@ dotnet new gitignore</target>
         <target>GitHub でプロフィールを表示</target>
       </segment>
     </unit>
-    <unit id="u-c6ed48f48428" name="GitHub.Refresh" lx:written="3055a035f0eb" its:tool="Claude Opus 5.6">
+    <unit id="u-c6ed48f48428" name="GitHub.Refresh" lx:written="237e550f9fa6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Refresh</source>
-        <target>更新</target>
+        <target>最新の情報に更新</target>
       </segment>
     </unit>
     <unit id="u-55356346b25b" name="GitHub.ShowPage" lx:written="6b5b31d1846b" its:tool="Claude Opus 5.6">

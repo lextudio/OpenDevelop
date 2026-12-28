@@ -28,7 +28,7 @@
   "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip": "選択すると、ICSharpCode.Core ホスト アプリケーションのリソース ファイルに含まれるリソース キーは一覧に表示されません。",
   "Hornung.ResourceToolkit.UnusedResourceKeys.NotFound": "ソリューション全体で未使用のリソース キーは見つかりませんでした。",
   "Hornung.ResourceToolkit.UnusedResourceKeys.Title": "未使用のリソース キー",
-  "Hornung.ResourceToolkit.Value": "?",
+  "Hornung.ResourceToolkit.Value": "値",
   "Hornung.ResourceToolkit.ValueLabel": "リソース値:",
   "SharpDevelop.Refactoring.FindingReferences": "参照を検索しています..."
 }

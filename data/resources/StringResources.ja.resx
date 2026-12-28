@@ -130,7 +130,7 @@
     <value>アドイン インストール パッケージ</value>
   </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
-    <value>不明なファイル形式</value>
+    <value>不明なファイル形式:</value>
   </data>
   <data name="AddIns.HexEditor.DefaultBytesPerLine" xml:space="preserve">
     <value>行当たりのバイト数</value>
@@ -154,7 +154,7 @@
     <value>現在の幅に合わせてサイズ変更</value>
   </data>
   <data name="AddIns.HtmlHelp2.Contents" xml:space="preserve">
-    <value>コンテンツ</value>
+    <value>目次</value>
   </data>
   <data name="AddIns.Profiler.Commands.FindCallsOfSelected.TabTitle" xml:space="preserve">
     <value>結果</value>
@@ -253,13 +253,14 @@
     <value>上位 20 件</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>プロジェクトは実行可能コマンドではなくdllとして定義されます。プロジェクトオプションで実行可能コマンドとして指定することが出来ます。</value>
+    <value>このプロジェクトはクラス ライブラリ (.dll) をビルドするため、単独では開始できません。
+実行またはデバッグするには、[プロジェクト オプション] &gt; [デバッグ] で [開始動作] を [外部プログラムを開始] に設定するか、実行可能プロジェクトをスタートアップ プロジェクトに設定してください。</value>
   </data>
   <data name="CompilerResultView.DescriptionText" xml:space="preserve">
     <value>説明</value>
   </data>
   <data name="CompilerResultView.FileText" xml:space="preserve">
-    <value>ファイル名</value>
+    <value>ファイル</value>
   </data>
   <data name="Dialog.Componnents.RichMenuItem.NoRecentFilesString" xml:space="preserve">
     <value>最近使ったファイル</value>
@@ -376,7 +377,7 @@
     <value>式の上にマウスを移動したときにヒントを表示する</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" xml:space="preserve">
-    <value>メンバの間に空行を挿入(&amp;I)</value>
+    <value>メンバーの間に空行を挿入(&amp;I)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CodeGenerationOptionsGroupBox" xml:space="preserve">
     <value>コード生成オプション</value>
@@ -487,7 +488,7 @@
     <value>表示スタイル</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectVisualStyle.PanelName" xml:space="preserve">
-    <value>スタイル</value>
+    <value>表示スタイル</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.CommentTagsGroupBox" xml:space="preserve">
     <value>コメントタグ</value>
@@ -529,7 +530,7 @@
     <value>モジュール</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" xml:space="preserve">
-    <value>Windowsアプリ</value>
+    <value>Windows アプリケーション</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
     <value>アセンブリを生成するディレクトリを選択してください.</value>
@@ -538,7 +539,7 @@
     <value>オプション</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>OpenDevelopの設定</value>
+    <value>全般</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
     <value>アプリケーション アイコン(&amp;C):</value>
@@ -712,7 +713,7 @@
     <value>閉じる(&amp;C)</value>
   </data>
   <data name="Global.CreateButtonText" xml:space="preserve">
-    <value>新規</value>
+    <value>作成</value>
   </data>
   <data name="Global.Delete" xml:space="preserve">
     <value>削除</value>
@@ -757,10 +758,10 @@
     <value>質問</value>
   </data>
   <data name="Global.Refresh" xml:space="preserve">
-    <value>更新</value>
+    <value>最新の情報に更新</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
-    <value>取り除く(&amp;R)</value>
+    <value>削除(&amp;R)</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
     <value>名前の変更(&amp;N)</value>
@@ -860,7 +861,7 @@
     <value>${Path} にファイル ${FileNameWithoutPath} を保存できません。
 別のファイル名を指定するか、ディレクトリが存在し、
 そのパスとファイルに書き込み権限があるかを確認してください (書き込み保護の問題かもしれません)。
-\t\t\t</value>
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>デバッグ</value>
@@ -869,7 +870,7 @@
     <value>デフォルト</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" xml:space="preserve">
-    <value>'${FileName}'をオープン出来ませんでした。有効なソリューションやプロジェクトではありません。</value>
+    <value>ファイル '${FileName}' を開けませんでした。有効なソリューション ファイルまたはプロジェクト ファイルではありません。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" xml:space="preserve">
     <value>OpenDevelop はソリューション '${SolutionName}' を読み込みましたが、プロジェクト '${ProjectName}' は含まれていません。</value>
@@ -906,7 +907,7 @@
     <value>True</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>Select the file types you want to associate with OpenDevelop:</value>
+    <value>OpenDevelop に関連付けるファイルの種類を選択してください:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>ファイルタイプ</value>
@@ -1060,7 +1061,7 @@
     <value>変更を保存</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
-    <value>レディ</value>
+    <value>準備完了</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip" xml:space="preserve">
     <value>ブックマークを削除</value>
@@ -1069,13 +1070,13 @@
     <value>すべて有効/無効</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>次のブックマークへ移動</value>
+    <value>次のブックマークへ移動します</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>前のブックマークへ移動</value>
+    <value>前のブックマークへ移動します</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LineText" xml:space="preserve">
-    <value>{0} @? {1}</value>
+    <value>{0} @{1} 行目</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LocationText" xml:space="preserve">
     <value>場所</value>
@@ -1105,7 +1106,7 @@
     <value>警告を一覧に表示するかどうかを選択します。</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow" xml:space="preserve">
-    <value>アウトプット</value>
+    <value>出力</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.BuildCategory" xml:space="preserve">
     <value>ビルド</value>
@@ -1126,7 +1127,7 @@
     <value>フラット</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.In" xml:space="preserve">
-    <value>in</value>
+    <value>場所:</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OneFile" xml:space="preserve">
     <value>1 ファイル</value>
@@ -1162,7 +1163,7 @@
     <value>名前を付けて保存(&amp;S)...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
-    <value>ファイル名をコピー</value>
+    <value>ファイルのパス/名前をコピー</value>
   </data>
   <data name="OpenFileTabEventHandler.FileContainingFolderInExplorer" xml:space="preserve">
     <value>エクスプローラーで含まれているフォルダーを開く</value>
@@ -1195,7 +1196,7 @@
     <value>ファイルを追加(&amp;F)...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
-    <value>文字列の追加(&amp;N)...</value>
+    <value>文字列の追加(&amp;N)</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" xml:space="preserve">
     <value>リソース名をコピー</value>
@@ -1667,10 +1668,10 @@
     <value>ソリューション(&amp;C)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.CloseAll" xml:space="preserve">
-    <value>すべてのバッファを閉じる(&amp;L)</value>
+    <value>すべてのドキュメントを閉じる(&amp;L)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>アプリケーションの終了(&amp;E)</value>
+    <value>終了(&amp;X)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>新規作成(&amp;N)</value>
@@ -2054,7 +2055,7 @@
     <value>ファイルの削除時にごみ箱を使用する(&amp;R)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
-    <value>形式</value>
+    <value>書式</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" xml:space="preserve">
     <value>ビルドと実行のオプション</value>
@@ -3162,7 +3163,7 @@
     <value>選択したプロジェクト内のクラス</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>ページ レイアウト</value>
+    <value>ページ レイアウト </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>プロジェクトが選択されていません。フィールド名を入力してください</value>
@@ -3219,7 +3220,7 @@
     <value>削除</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>OpenDevelop で削除したファイルをどこに移しますか? 回答は保存されます。後からオプションの「読み込み/保存」ページで変更できます。</value>
+    <value>OpenDevelop で削除したファイルをどこに移しますか? 回答は保存されます。後から [ツール] &gt; [オプション] &gt; [全般] &gt; [読み込み/保存] で変更できます。</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>ごみ箱に移動</value>
@@ -4086,7 +4087,7 @@
     <value>プロジェクト名と場所を指定すると、作成先のパスをプレビューできます。</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>作成先:</value>
+    <value>作成先: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>有効なプロジェクトの場所を入力してください。</value>
@@ -4095,7 +4096,7 @@
     <value>テンプレートを選択すると説明が表示されます。</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>短縮名:</value>
+    <value>短縮名: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>有効な項目名を入力してください。ファイル名に使えない記号は含められません。</value>
@@ -4104,7 +4105,7 @@
     <value>確認しています...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>確認に失敗しました:</value>
+    <value>確認に失敗しました: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>最新バージョンです。</value>
@@ -4392,7 +4393,7 @@
     <value>ナビゲーション</value>
   </data>
   <data name="Designer.Category.Other" xml:space="preserve">
-    <value>その他の項目</value>
+    <value>その他</value>
   </data>
   <data name="Designer.Category.PropertyChanged" xml:space="preserve">
     <value>プロパティ変更</value>
@@ -5178,7 +5179,7 @@
     <value>開く</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Reveal" xml:space="preserve">
-    <value>フォルダーで表示</value>
+    <value>フォルダーに表示</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Delete" xml:space="preserve">
     <value>削除</value>
@@ -5735,7 +5736,7 @@ MessageBox.Show("Hello!");</value>
     <value>F5 キーを押し、開いたウィンドウでボタンをクリックします。</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
-    <value>ブレークポイントで止める</value>
+    <value>ブレークポイントで停止する</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
     <value>MessageBox.Show の行の左の余白をクリックしてブレークポイントを設定します。F5 キーを押してもう一度ボタンをクリックすると、この行で停止します。F5 キーで続行、F10 キーで次の行に進みます。</value>
