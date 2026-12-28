@@ -64,3 +64,5 @@ tmp/
 # dist.ps1 builds from a short-lived filtered copy of the solution in the repository root; a run that is
 # interrupted leaves it behind
 .opendevelop-distribution-*.slnx
+# The solution that the IDE makes when translations/OpenDevelop.transproj is opened by itself.
+translations/OpenDevelop.slnx
