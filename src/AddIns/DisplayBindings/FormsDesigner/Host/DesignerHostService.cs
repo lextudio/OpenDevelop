@@ -5328,7 +5328,18 @@ sealed partial class DesignerHostService : IDesignerChildService
 			_ => BorderStyle.None
 		};
 		if (style == BorderStyle.FixedSingle) graphics.DrawRectangle(SystemPens.WindowFrame, 0, 0, control.Width - 1, control.Height - 1);
-		else if (style == BorderStyle.Fixed3D) ControlPaint.DrawBorder3D(graphics, new Rectangle(Point.Empty, control.Size), Border3DStyle.Sunken);
+		else if (style == BorderStyle.Fixed3D) {
+			// The lines of ControlPaint.DrawBorder3D (Sunken), but not through a device context, which does not follow all that has been set
+			// on the graphics.
+			var (right, bottom) = (control.Width - 1, control.Height - 1);
+			foreach (var (at, dark, light) in new[] { (0, SystemPens.ControlDark, SystemPens.ControlLightLight), (1, SystemPens.ControlDarkDark, SystemPens.ControlLight) }) {
+				if (right - at <= at || bottom - at <= at) break;
+				graphics.DrawLine(dark, at, at, right - at - 1, at);
+				graphics.DrawLine(dark, at, at, at, bottom - at - 1);
+				graphics.DrawLine(light, at, bottom - at, right - at, bottom - at);
+				graphics.DrawLine(light, right - at, at, right - at, bottom - at);
+			}
+		}
 	}
 
 	/// <summary>The size of the root's client area, which is what the surface shows: a Form's

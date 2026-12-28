@@ -456,8 +456,13 @@ public sealed class ImageDrawingTests
 		var border = "BorderStyle = System.Windows.Forms.BorderStyle." + style;
 		var names = new[] { "Panel", "FlowLayoutPanel", "TableLayoutPanel", "PictureBox" };
 		var frame = await OpenAsync(client, String.Concat(names.Select((name, index) => Control(name, "a" + name, 10, 10 + 40 * index, 80, 24, border)))
-			+ Control("Panel", "bare", 110, 10, 80, 24), "", timeout.Token);
+			+ Control("Panel", "bare", 110, 10, 80, 24)
+			// The same in a container with a border of its own.
+			+ Control("Panel", "outer", 110, 50, 120, 60, border) + Control("Panel", "inner", 10, 10, 80, 24, border)
+				.Replace("this.Controls.Add(this.inner)", "this.outer.Controls.Add(this.inner)"), "", timeout.Token);
 		var form = frame.Light("bare", -5, 12);
+		Assert.All(new[] { (0, 12), (20, 0) }, at => Assert.True(frame.Light("inner", at.Item1, at.Item2) < form - 40, $"inner {at}: {frame.Light("inner", at.Item1, at.Item2)}"));
+		Assert.All(new[] { (-1, 12), (20, -1) }, at => Assert.Equal((at, form), (at, frame.Light("inner", at.Item1, at.Item2))));
 		Assert.All(names, name => Assert.True(frame.Light("a" + name, 0, 12) < form - 40, name));
 		Assert.All(names, name => Assert.Equal((name, form), (name, frame.Light("a" + name, -1, 12))));
 	}
