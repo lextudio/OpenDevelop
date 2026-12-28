@@ -31,6 +31,9 @@ internal partial class StickyTreeView : UserControl
         InitializeComponent();
         tree.Loaded += TreeOnLoaded;
         tree.AddHandler(RequestBringIntoViewEvent, new RequestBringIntoViewEventHandler(TreeOnRequestBringIntoView), handledEventsToo: true);
+        // Who scrolls or clicks meanwhile is not taken back to the row.
+        PreviewMouseWheel += (_, _) => rowToReveal = null;
+        PreviewMouseDown += (_, _) => rowToReveal = null;
         AddHandler(KeyDownEvent, new KeyEventHandler((_, e) => InPlaceNameEditor.ReleaseKey(e)), handledEventsToo: true);
     }
 
@@ -71,6 +74,7 @@ internal partial class StickyTreeView : UserControl
     /// <summary>The style of the Border around a pinned row, whose DataContext is the row's item.</summary>
     public Style? StickyRowStyle { get; set; }
 
+    /// <summary>The outermost items keep their pinned rows; what is deeper scrolls away as usual.</summary>
     public int MaxStickyRows { get; set; } = 5;
 
     /// <summary>Returns true for expanded container items eligible to be represented by a sticky row.</summary>
@@ -118,8 +122,6 @@ internal partial class StickyTreeView : UserControl
         // control's coordinate space.
         CollectPinnedRows(tree, pinned, 0);
         LeaveScrollBarFree();
-        if (pinned.Count > MaxStickyRows)
-            pinned.RemoveRange(0, pinned.Count - MaxStickyRows);
 
         var offsetChanged = Math.Abs(scrollViewer.VerticalOffset - lastScrollOffset) > 0.01;
         if (!offsetChanged && SameRows(pinned))
@@ -166,7 +168,7 @@ internal partial class StickyTreeView : UserControl
         stickyHeaderPanel.Margin = new Thickness(0, 0, bar == null ? 0 : Math.Max(0, ActualWidth - bar.TranslatePoint(default, this).X), 0);
     }
 
-    private TreeViewItem? rowToReveal;
+    private IReadOnlyList<object>? rowToReveal;
 
     // The keyboard, a new name or a command brings a row to the top of the viewport, where the pinned rows cover it.
     private void TreeOnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
@@ -174,45 +176,51 @@ internal partial class StickyTreeView : UserControl
         if (FindAncestor<TreeViewItem>(e.TargetObject) is not TreeViewItem row)
             return;
         var isScheduled = rowToReveal != null;
-        rowToReveal = row;
+        rowToReveal = AncestorsOf(row).Append(row).Select(item => item.DataContext).ToArray();
         if (!isScheduled)
-            ScheduleReveal(3);
+            ScheduleReveal(8, DispatcherPriority.Loaded);
     }
 
-    // After the layout that follows the scrolling.
-    private void ScheduleReveal(int attempts)
-        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
-            var row = rowToReveal;
+    // After the layout that follows the scrolling. The panel only assumes the height of rows that were never in view, and corrects it
+    // when it is idle, which moves the row away again. So the place counts when it is still right then.
+    private void ScheduleReveal(int attempts, DispatcherPriority priority)
+        => Dispatcher.BeginInvoke(priority, new Action(() => {
+            var path = rowToReveal;
             rowToReveal = null;
-            // Rows that come into view can turn out higher or lower than the panel assumed, so the place is checked again.
-            if (row != null && Reveal(row) && attempts > 1) {
-                rowToReveal = row;
-                ScheduleReveal(attempts - 1);
-            }
+            if (path == null || !Reveal(path) && priority == DispatcherPriority.ContextIdle || attempts == 1)
+                return;
+            rowToReveal = path;
+            ScheduleReveal(attempts - 1, priority == DispatcherPriority.Loaded ? DispatcherPriority.ContextIdle : DispatcherPriority.Loaded);
         }));
 
-    /// <summary>Scrolls a row that is below the pinned ones to the place under those of its own ancestors. False when it is not covered.</summary>
-    private bool Reveal(TreeViewItem row)
+    /// <summary>The rows above a row that contain it, the outermost first.</summary>
+    private static IEnumerable<TreeViewItem> AncestorsOf(TreeViewItem row)
     {
-        if (!EnsureScrollViewer() || GetHeaderElement(row) is not FrameworkElement header || !scrollViewer!.IsAncestorOf(header))
+        var ancestors = new Stack<TreeViewItem>();
+        for (var parent = ItemsControl.ItemsControlFromItemContainer(row) as TreeViewItem; parent != null; parent = ItemsControl.ItemsControlFromItemContainer(parent) as TreeViewItem)
+            ancestors.Push(parent);
+        return ancestors;
+    }
+
+    /// <summary>Scrolls a row that is below the pinned ones to the place under those of its own ancestors, and one out of view into it.
+    /// False when it did not have to move.</summary>
+    private bool Reveal(IReadOnlyList<object> path)
+    {
+        if (!EnsureScrollViewer() || MakeRow(path) is not TreeViewItem row || GetHeaderElement(row) is not FrameworkElement header || !scrollViewer!.IsAncestorOf(header))
             return false;
         UpdateStickyHeaders();
         var top = header.TranslatePoint(default, scrollViewer).Y;
         var covered = stickyHeaderRows.Sum(pinned => pinned.Height);
-        if (top >= covered - 0.5 && !stickyHeaderRows.Any(pinned => ReferenceEquals(pinned.Item, row.DataContext)))
+        var isCovered = top < covered - 0.5 || stickyHeaderRows.Any(pinned => ReferenceEquals(pinned.Item, row.DataContext));
+        var isBelow = top + header.ActualHeight > scrollViewer.ViewportHeight + 0.5;
+        if (!isCovered && !isBelow)
             return false;
 
-        double ancestors = 0;
-        var count = 0;
-        for (var parent = ItemsControl.ItemsControlFromItemContainer(row) as TreeViewItem; parent != null && count < MaxStickyRows;
-            parent = ItemsControl.ItemsControlFromItemContainer(parent) as TreeViewItem) {
-            // Nothing below an item that is not pinned is pinned either.
-            (ancestors, count) = StickyItemPredicate?.Invoke(parent.DataContext) == true
-                ? (ancestors + (GetHeaderElement(parent)?.ActualHeight ?? 0), count + 1) : (0, 0);
-        }
-        var distance = top - ancestors;
+        // Nothing below an item that is not pinned is pinned either.
+        var distance = !isCovered ? top + header.ActualHeight - scrollViewer.ViewportHeight : top - AncestorsOf(row).TakeWhile(ancestor => StickyItemPredicate?.Invoke(ancestor.DataContext) == true).Take(MaxStickyRows)
+            .Sum(ancestor => GetHeaderElement(ancestor)?.ActualHeight ?? 0);
         // At the end of the tree the row cannot go up to that place, but down below what covers it.
-        if (distance > 0 && scrollViewer.VerticalOffset + distance > scrollViewer.ScrollableHeight)
+        if (isCovered && distance > 0 && scrollViewer.VerticalOffset + distance > scrollViewer.ScrollableHeight)
             distance = top - covered;
         if (Math.Abs(distance) <= 0.5)
             return false;
@@ -232,7 +240,7 @@ internal partial class StickyTreeView : UserControl
 
     private void CollectPinnedRows(ItemsControl parent, List<StickyHeaderRow> pinned, double coverThreshold)
     {
-        if (scrollViewer == null)
+        if (scrollViewer == null || pinned.Count >= MaxStickyRows)
             return;
         foreach (var item in parent.Items) {
             if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container
@@ -292,6 +300,25 @@ internal partial class StickyTreeView : UserControl
     /// <summary>Selects the last item of a path from a root item down, also when its row is out of view: rows are only made for what is seen.</summary>
     public void SelectAndBringIntoView(IReadOnlyList<object> path)
     {
+        if (MakeRow(path) is TreeViewItem row) {
+            row.BringIntoView();
+            row.IsSelected = true;
+        }
+    }
+
+    /// <summary>The row of the last item of a path; the tree scrolls to it when it has none yet. Rows made on the way can move the others
+    /// away, so it takes up to three attempts.</summary>
+    private TreeViewItem? MakeRow(IReadOnlyList<object> path)
+    {
+        for (var attempt = 0; attempt < 3; attempt++) {
+            if (TryMakeRow(path) is TreeViewItem row)
+                return row;
+        }
+        return null;
+    }
+
+    private TreeViewItem? TryMakeRow(IReadOnlyList<object> path)
+    {
         ItemsControl parent = tree;
         foreach (var item in path) {
             parent.UpdateLayout();
@@ -300,13 +327,10 @@ internal partial class StickyTreeView : UserControl
                 parent.UpdateLayout();
             }
             if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
-                return;
+                return null;
             parent = container;
         }
-        if (parent is TreeViewItem row) {
-            row.BringIntoView();
-            row.IsSelected = true;
-        }
+        return parent as TreeViewItem;
     }
 
     /// <summary>The row of an item; null while it is scrolled out of view.</summary>
@@ -316,7 +340,8 @@ internal partial class StickyTreeView : UserControl
     {
         if (scrollViewer == null)
             return;
-        scrollViewer.ScrollToVerticalOffset(scrollViewer.VerticalOffset - e.Delta);
+        // The tree scrolls as far as it does for a wheel over its own rows.
+        scrollViewer.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
         e.Handled = true;
     }
 

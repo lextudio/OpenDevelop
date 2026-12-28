@@ -29,7 +29,8 @@ public class StickyTreeViewTests
 	static Node[] Files(string folder, int count) => Enumerable.Range(0, count).Select(i => new Node(folder + i)).ToArray();
 
 	readonly Node solution = new("Solution",
-		new Node("Project", [new Node("A", [new Node("Deep", Files("deep", 20))]), new Node("B", Files("b", 40)), .. Files("p", 3)]));
+		new Node("Project", [new Node("A", [new Node("Deep", Files("deep", 20))]), new Node("B", Files("b", 40)),
+			new Node("L3", new Node("L4", new Node("L5", [new Node("L6", new Node("L7", Files("x", 30))), .. Files("y", 3)]))), .. Files("p", 3)]));
 
 	StickyTreeView Create()
 	{
@@ -77,11 +78,12 @@ public class StickyTreeViewTests
 
 	/// <summary>Rows above the first one in view, also after a branch that is deeper than theirs, and the last ones of the tree.</summary>
 	[UITheory]
-	[InlineData("deep5"), InlineData("Deep"), InlineData("B"), InlineData("b0"), InlineData("b20"), InlineData("p0"), InlineData("p2")]
+	[InlineData("deep5"), InlineData("Deep"), InlineData("B"), InlineData("b0"), InlineData("b20"), InlineData("p0"), InlineData("p2"), InlineData("L7"), InlineData("x0"), InlineData("x15"), InlineData("y0")]
 	public void A_row_brought_into_view_is_not_covered(string name)
 	{
-		var tree = Create();
-		foreach (var offset in new[] { 100000d, 0d }) {
+		// In a tree of which nothing else was seen the panel only assumes how high the rows are.
+		var seen = Create();
+		foreach (var (tree, offset) in new[] { (Create(), 100000d), (Create(), 0d), (seen, 100000d), (seen, 0d) }) {
 			tree.ScrollToVerticalOffset(offset);
 			Settle(tree);
 			var path = PathTo(solution, name)!;
@@ -132,5 +134,43 @@ public class StickyTreeViewTests
 		tree.StickyRowClicked += (_, item) => clicked = item;
 		pinned.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
 		Assert.Equal("Project", clicked?.ToString());
+	}
+
+	[UIFact]
+	public void With_too_many_levels_the_outermost_stay_pinned_and_no_row_is_shown_twice()
+	{
+		var tree = Create();
+		tree.ScrollToVerticalOffset(100000);
+		Settle(tree);
+		for (var i = 0; i < 40; i++) {
+			var layout = tree.GetLayoutSnapshot();
+			// A row in view and pinned at the same time would stand below the pinned ones.
+			Assert.All(layout.Rows, row => Assert.True(row.RealHeader.Y < layout.OverlayPanel.Bottom - 1.5, $"{row.Name} is shown twice at {layout.VerticalOffset}"));
+			Assert.Equal(new[] { "Solution", "Project", "L3", "L4", "L5" }.Take(layout.Rows.Count), layout.Rows.Select(row => row.Name).Select((name, level) => level < 2 || name[0] == 'L' ? name : "L" + (level + 1)));
+			Assert.InRange(layout.Rows.Count, 0, 5);
+			tree.ScrollToVerticalOffset(layout.VerticalOffset - 20);
+			Settle(tree);
+		}
+	}
+
+	[UIFact]
+	public void The_wheel_scrolls_over_the_pinned_rows_as_over_the_tree()
+	{
+		var tree = Create();
+		var scrollViewer = Find<ScrollViewer>(tree, _ => true);
+		Assert.Equal(Turn(scrollViewer, UIElement.MouseWheelEvent), Turn(Find<ItemsControl>(tree, control => control.Name == "stickyHeaders"), UIElement.PreviewMouseWheelEvent));
+
+		double Turn(UIElement element, RoutedEvent routedEvent)
+		{
+			for (var i = 0; i < 2; i++) { // the first time rows are made whose height was only assumed
+				tree.ScrollToVerticalOffset(200);
+				Settle(tree);
+			}
+			element.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = routedEvent });
+			Settle(tree);
+			var moved = tree.GetLayoutSnapshot().VerticalOffset - 200;
+			Assert.True(moved > 0, moved.ToString());
+			return moved;
+		}
 	}
 }
