@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Диспетчер Android SDK...",
+  "AndroidSdkManager.Title": "Android SDK и инструменты",
+  "AndroidSdkManager.SdkLocationLabel": "Расположение Android SDK:",
+  "AndroidSdkManager.SelectSdkLocation": "Выбор расположения Android SDK",
+  "AndroidSdkManager.CouldNotFindSdkManager": "Не удалось найти sdkmanager в «{0}». Сначала укажите расположение Android SDK.",
+  "AndroidSdkManager.UpdateAvailable": "Доступно обновление",
+  "AndroidSdkManager.Installed": "Установлено",
+  "AndroidSdkManager.ReadingPackages": "Чтение установленных и доступных пакетов…",
+  "AndroidSdkManager.ToBeInstalled": "Будет установлено",
+  "AndroidSdkManager.ToBeRemoved": "Будет удалено",
+  "AndroidSdkManager.Platforms": "Платформы",
+  "AndroidSdkManager.Hint": "Установите или снимите флажки, чтобы установить или удалить элементы.",
+  "AndroidSdkManager.Name": "Имя",
+  "AndroidSdkManager.Version": "Версия",
+  "AndroidSdkManager.Size": "Размер",
+  "AndroidSdkManager.Status": "Состояние",
+  "AndroidSdkManager.Tools": "Инструменты",
+  "AndroidSdkManager.InstallCount": "Установить: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "Доступно обновлений: {0}",
+  "AndroidSdkManager.ApplyChanges": "Применить изменения"
+}

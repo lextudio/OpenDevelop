@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Velg prosjekt",
+  "StartPage.StartMenu.LocationTable": "Plassering",
+  "StartPage.StartMenu.ModifiedTable": "Endret",
+  "StartPage.StartMenu.NewCombineButton": "Ny løsning",
+  "StartPage.StartMenu.OpenCombineButton": "Åpne løsning",
+  "StartPage.StartMenu.RemoveRecentProject": "Fjern fra listen over nylige prosjekter",
+  "StartPage.StartPageContentName": "Startside",
+  "StartPage.CopyrightLabel": "Opphavsrett",
+  "StartPage.License": "OpenDevelop er lisensiert under MIT-lisensen.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "&Vis startside"
+}

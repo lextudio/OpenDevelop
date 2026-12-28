@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "终端",
+  "Terminal.View.Show": "终端",
+  "Terminal.View.New": "新建终端",
+  "Terminal.View.Next": "下一个终端",
+  "Terminal.View.Previous": "上一个终端",
+  "Terminal.View.Rename": "重命名终端...",
+  "Terminal.SendTo": "发送到终端",
+  "Terminal.Toolbar.New": "新建终端",
+  "Terminal.Toolbar.Split": "左右拆分终端"
+}

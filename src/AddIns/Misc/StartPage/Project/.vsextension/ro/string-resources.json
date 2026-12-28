@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Alege Proiect",
+  "StartPage.StartMenu.LocationTable": "Locaţie",
+  "StartPage.StartMenu.ModifiedTable": "Modificat",
+  "StartPage.StartMenu.NewCombineButton": "Soluţie nouă",
+  "StartPage.StartMenu.OpenCombineButton": "Deschide soluţie",
+  "StartPage.StartMenu.RemoveRecentProject": "Elimină din lista proiectelor recente",
+  "StartPage.StartPageContentName": "Pagina de Start",
+  "StartPage.CopyrightLabel": "Drepturi de autor",
+  "StartPage.License": "OpenDevelop este distribuit sub licența MIT.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Arata pagina de &start"
+}

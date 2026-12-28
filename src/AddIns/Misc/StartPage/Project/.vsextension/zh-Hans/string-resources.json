@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "选择项目",
+  "StartPage.StartMenu.LocationTable": "位置",
+  "StartPage.StartMenu.ModifiedTable": "已修改",
+  "StartPage.StartMenu.NewCombineButton": "新建解决方案",
+  "StartPage.StartMenu.OpenCombineButton": "打开解决方案",
+  "StartPage.StartMenu.RemoveRecentProject": "从最近的项目列表中移除",
+  "StartPage.StartPageContentName": "起始页",
+  "StartPage.CopyrightLabel": "版权所有",
+  "StartPage.License": "OpenDevelop 采用 MIT 许可证。",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "显示起始页(&S)"
+}

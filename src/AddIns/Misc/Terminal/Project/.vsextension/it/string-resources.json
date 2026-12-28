@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminale",
+  "Terminal.View.Show": "Terminale",
+  "Terminal.View.New": "Nuovo terminale",
+  "Terminal.View.Next": "Terminale successivo",
+  "Terminal.View.Previous": "Terminale precedente",
+  "Terminal.View.Rename": "Rinomina terminale...",
+  "Terminal.SendTo": "Invia al terminale",
+  "Terminal.Toolbar.New": "Nuovo terminale",
+  "Terminal.Toolbar.Split": "Dividi terminale a sinistra e a destra"
+}

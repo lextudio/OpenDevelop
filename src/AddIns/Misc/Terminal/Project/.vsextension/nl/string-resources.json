@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminal",
+  "Terminal.View.Show": "Terminal",
+  "Terminal.View.New": "Nieuwe terminal",
+  "Terminal.View.Next": "Volgende terminal",
+  "Terminal.View.Previous": "Vorige terminal",
+  "Terminal.View.Rename": "Terminal hernoemen...",
+  "Terminal.SendTo": "Verzenden naar terminal",
+  "Terminal.Toolbar.New": "Nieuwe terminal",
+  "Terminal.Toolbar.Split": "Terminal links en rechts splitsen"
+}

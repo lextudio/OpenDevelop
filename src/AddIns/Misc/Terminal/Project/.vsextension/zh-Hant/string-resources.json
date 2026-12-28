@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "終端機",
+  "Terminal.View.Show": "終端機",
+  "Terminal.View.New": "新增終端機",
+  "Terminal.View.Next": "下一個終端機",
+  "Terminal.View.Previous": "上一個終端機",
+  "Terminal.View.Rename": "重新命名終端機...",
+  "Terminal.SendTo": "傳送到終端機",
+  "Terminal.Toolbar.New": "新增終端機",
+  "Terminal.Toolbar.Split": "左右分割終端機"
+}

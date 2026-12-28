@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminaali",
+  "Terminal.View.Show": "Terminaali",
+  "Terminal.View.New": "Uusi terminaali",
+  "Terminal.View.Next": "Seuraava terminaali",
+  "Terminal.View.Previous": "Edellinen terminaali",
+  "Terminal.View.Rename": "Nimeä terminaali uudelleen...",
+  "Terminal.SendTo": "Lähetä terminaaliin",
+  "Terminal.Toolbar.New": "Uusi terminaali",
+  "Terminal.Toolbar.Split": "Jaa terminaali vasemmalle ja oikealle"
+}

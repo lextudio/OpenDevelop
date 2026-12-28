@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Gerenciador do SDK do Android...",
+  "AndroidSdkManager.Title": "SDKs e Ferramentas do Android",
+  "AndroidSdkManager.SdkLocationLabel": "Local do SDK do Android:",
+  "AndroidSdkManager.SelectSdkLocation": "Selecionar Local do SDK do Android",
+  "AndroidSdkManager.CouldNotFindSdkManager": "Não foi possível encontrar o sdkmanager em \"{0}\". Defina primeiro o local do SDK do Android.",
+  "AndroidSdkManager.UpdateAvailable": "Atualização disponível",
+  "AndroidSdkManager.Installed": "Instalado",
+  "AndroidSdkManager.ReadingPackages": "Lendo pacotes instalados e disponíveis…",
+  "AndroidSdkManager.ToBeInstalled": "Para instalar",
+  "AndroidSdkManager.ToBeRemoved": "Para remover",
+  "AndroidSdkManager.Platforms": "Plataformas",
+  "AndroidSdkManager.Hint": "Marque ou desmarque itens para instalar ou remover.",
+  "AndroidSdkManager.Name": "Nome",
+  "AndroidSdkManager.Version": "Versão",
+  "AndroidSdkManager.Size": "Tamanho",
+  "AndroidSdkManager.Status": "Status",
+  "AndroidSdkManager.Tools": "Ferramentas",
+  "AndroidSdkManager.InstallCount": "Instalar: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "{0} Atualizações Disponíveis",
+  "AndroidSdkManager.ApplyChanges": "Aplicar Alterações"
+}

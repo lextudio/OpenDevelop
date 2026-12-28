@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Android SDK Manager...",
+  "AndroidSdkManager.Title": "Android SDKs and Tools",
+  "AndroidSdkManager.SdkLocationLabel": "Android SDK Location:",
+  "AndroidSdkManager.SelectSdkLocation": "Select Android SDK Location",
+  "AndroidSdkManager.CouldNotFindSdkManager": "Could not find sdkmanager under \"{0}\". Set the Android SDK location first.",
+  "AndroidSdkManager.UpdateAvailable": "Update available",
+  "AndroidSdkManager.Installed": "Installed",
+  "AndroidSdkManager.ReadingPackages": "Reading installed and available packages…",
+  "AndroidSdkManager.ToBeInstalled": "To be installed",
+  "AndroidSdkManager.ToBeRemoved": "To be removed",
+  "AndroidSdkManager.Platforms": "Platforms",
+  "AndroidSdkManager.Hint": "Check or uncheck items to install or remove.",
+  "AndroidSdkManager.Name": "Name",
+  "AndroidSdkManager.Version": "Version",
+  "AndroidSdkManager.Size": "Size",
+  "AndroidSdkManager.Status": "Status",
+  "AndroidSdkManager.Tools": "Tools",
+  "AndroidSdkManager.InstallCount": "Install: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "{0} Updates Available",
+  "AndroidSdkManager.ApplyChanges": "Apply Changes"
+}

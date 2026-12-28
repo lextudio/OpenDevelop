@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "터미널",
+  "Terminal.View.Show": "터미널",
+  "Terminal.View.New": "새 터미널",
+  "Terminal.View.Next": "다음 터미널",
+  "Terminal.View.Previous": "이전 터미널",
+  "Terminal.View.Rename": "터미널 이름 바꾸기...",
+  "Terminal.SendTo": "터미널로 보내기",
+  "Terminal.Toolbar.New": "새 터미널",
+  "Terminal.Toolbar.Split": "터미널을 좌우로 분할"
+}

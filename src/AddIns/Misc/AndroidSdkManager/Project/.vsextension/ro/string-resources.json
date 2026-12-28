@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Manager SDK Android...",
+  "AndroidSdkManager.Title": "SDK-uri și instrumente Android",
+  "AndroidSdkManager.SdkLocationLabel": "Locația SDK-ului Android:",
+  "AndroidSdkManager.SelectSdkLocation": "Selectați locația SDK-ului Android",
+  "AndroidSdkManager.CouldNotFindSdkManager": "Nu s-a găsit sdkmanager în \"{0}\". Setați mai întâi locația SDK-ului Android.",
+  "AndroidSdkManager.UpdateAvailable": "Actualizare disponibilă",
+  "AndroidSdkManager.Installed": "Instalate",
+  "AndroidSdkManager.ReadingPackages": "Se citesc pachetele instalate și disponibile…",
+  "AndroidSdkManager.ToBeInstalled": "Urmează să fie instalate",
+  "AndroidSdkManager.ToBeRemoved": "Urmează să fie eliminate",
+  "AndroidSdkManager.Platforms": "Platforme",
+  "AndroidSdkManager.Hint": "Bifați sau debifați elementele pentru a instala sau elimina.",
+  "AndroidSdkManager.Name": "Nume",
+  "AndroidSdkManager.Version": "Versiune",
+  "AndroidSdkManager.Size": "Mărime",
+  "AndroidSdkManager.Status": "Stare",
+  "AndroidSdkManager.Tools": "Instrumente",
+  "AndroidSdkManager.InstallCount": "Instalare: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "{0} actualizări disponibile",
+  "AndroidSdkManager.ApplyChanges": "Aplică modificările"
+}

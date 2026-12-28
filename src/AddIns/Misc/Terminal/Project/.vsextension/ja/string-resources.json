@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "ターミナル",
+  "Terminal.View.Show": "ターミナル",
+  "Terminal.View.New": "新しいターミナル",
+  "Terminal.View.Next": "次のターミナル",
+  "Terminal.View.Previous": "前のターミナル",
+  "Terminal.View.Rename": "ターミナルの名前変更...",
+  "Terminal.SendTo": "ターミナルに送信",
+  "Terminal.Toolbar.New": "新しいターミナル",
+  "Terminal.Toolbar.Split": "ターミナルを左右に分割"
+}

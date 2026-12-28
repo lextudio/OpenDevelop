@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminal",
+  "Terminal.View.Show": "Terminal",
+  "Terminal.View.New": "Yeni Terminal",
+  "Terminal.View.Next": "Sonraki Terminal",
+  "Terminal.View.Previous": "Önceki Terminal",
+  "Terminal.View.Rename": "Terminali Yeniden Adlandır...",
+  "Terminal.SendTo": "Terminale Gönder",
+  "Terminal.Toolbar.New": "Yeni Terminal",
+  "Terminal.Toolbar.Split": "Terminali Sola ve Sağa Böl"
+}

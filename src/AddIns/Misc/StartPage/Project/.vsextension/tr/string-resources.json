@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Proje Seç",
+  "StartPage.StartMenu.LocationTable": "Konum",
+  "StartPage.StartMenu.ModifiedTable": "Değiştirilmiş",
+  "StartPage.StartMenu.NewCombineButton": "Yeni Çözüm",
+  "StartPage.StartMenu.OpenCombineButton": "Çözüm Aç",
+  "StartPage.StartMenu.RemoveRecentProject": "Son projeler listesinden kaldır",
+  "StartPage.StartPageContentName": "Başlangıç Sayfası",
+  "StartPage.CopyrightLabel": "Telif Hakkı",
+  "StartPage.License": "OpenDevelop, MIT Lisansı ile lisanslanmıştır.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Başlangıç sayfasını göster"
+}

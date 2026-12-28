@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Valitse projekti",
+  "StartPage.StartMenu.LocationTable": "Sijainti",
+  "StartPage.StartMenu.ModifiedTable": "Muutettu viimeksi",
+  "StartPage.StartMenu.NewCombineButton": "Uusi kokoelma",
+  "StartPage.StartMenu.OpenCombineButton": "Avaa kokoelma",
+  "StartPage.StartMenu.RemoveRecentProject": "Poista viimeaikaisten projektien luettelosta",
+  "StartPage.StartPageContentName": "Aloitus sivu",
+  "StartPage.CopyrightLabel": "Tekijänoikeus",
+  "StartPage.License": "OpenDevelopin lisenssi on MIT License.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Näytä Alkusivu"
+}

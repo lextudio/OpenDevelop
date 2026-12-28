@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Projekt auswählen",
+  "StartPage.StartMenu.LocationTable": "Pfad",
+  "StartPage.StartMenu.ModifiedTable": "Letzte Änderung",
+  "StartPage.StartMenu.NewCombineButton": "Neue Projektmappe",
+  "StartPage.StartMenu.OpenCombineButton": "Projektmappe öffnen",
+  "StartPage.StartMenu.RemoveRecentProject": "Aus der Liste der kürzlich verwendeten Projekte entfernen",
+  "StartPage.StartPageContentName": "Startseite",
+  "StartPage.CopyrightLabel": "Copyright",
+  "StartPage.License": "OpenDevelop wird unter der MIT-Lizenz lizenziert.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "&Startseite anzeigen"
+}

@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Escolha o Projeto",
+  "StartPage.StartMenu.LocationTable": "Localização",
+  "StartPage.StartMenu.ModifiedTable": "Modificado em",
+  "StartPage.StartMenu.NewCombineButton": "Nova solução",
+  "StartPage.StartMenu.OpenCombineButton": "Abrir solução",
+  "StartPage.StartMenu.RemoveRecentProject": "Remover da lista de projetos recentes",
+  "StartPage.StartPageContentName": "Página Inicial",
+  "StartPage.CopyrightLabel": "Copyright",
+  "StartPage.License": "O OpenDevelop é licenciado sob a Licença MIT.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Página &inicial"
+}

@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Android SDK-kezelő...",
+  "AndroidSdkManager.Title": "Android SDK-k és eszközök",
+  "AndroidSdkManager.SdkLocationLabel": "Az Android SDK helye:",
+  "AndroidSdkManager.SelectSdkLocation": "Android SDK helyének kiválasztása",
+  "AndroidSdkManager.CouldNotFindSdkManager": "Az sdkmanager nem található itt: „{0}”. Először adja meg az Android SDK helyét.",
+  "AndroidSdkManager.UpdateAvailable": "Frissítés érhető el",
+  "AndroidSdkManager.Installed": "Telepítve",
+  "AndroidSdkManager.ReadingPackages": "Telepített és elérhető csomagok beolvasása…",
+  "AndroidSdkManager.ToBeInstalled": "Telepítésre vár",
+  "AndroidSdkManager.ToBeRemoved": "Eltávolításra vár",
+  "AndroidSdkManager.Platforms": "Platformok",
+  "AndroidSdkManager.Hint": "Jelölje be vagy törölje a jelölést a telepítendő vagy eltávolítandó elemeknél.",
+  "AndroidSdkManager.Name": "Név",
+  "AndroidSdkManager.Version": "Verzió",
+  "AndroidSdkManager.Size": "Méret",
+  "AndroidSdkManager.Status": "Állapot",
+  "AndroidSdkManager.Tools": "Eszközök",
+  "AndroidSdkManager.InstallCount": "Telepítés: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "{0} frissítés érhető el",
+  "AndroidSdkManager.ApplyChanges": "Módosítások alkalmazása"
+}

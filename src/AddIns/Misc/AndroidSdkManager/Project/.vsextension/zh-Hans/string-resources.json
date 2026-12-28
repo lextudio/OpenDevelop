@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Android SDK 管理器...",
+  "AndroidSdkManager.Title": "Android SDK 和工具",
+  "AndroidSdkManager.SdkLocationLabel": "Android SDK 位置：",
+  "AndroidSdkManager.SelectSdkLocation": "选择 Android SDK 位置",
+  "AndroidSdkManager.CouldNotFindSdkManager": "在 \"{0}\" 下找不到 sdkmanager。请先设置 Android SDK 位置。",
+  "AndroidSdkManager.UpdateAvailable": "有可用更新",
+  "AndroidSdkManager.Installed": "已安装",
+  "AndroidSdkManager.ReadingPackages": "正在读取已安装和可用的软件包…",
+  "AndroidSdkManager.ToBeInstalled": "待安装",
+  "AndroidSdkManager.ToBeRemoved": "待移除",
+  "AndroidSdkManager.Platforms": "平台",
+  "AndroidSdkManager.Hint": "选中或取消选中项目以安装或移除。",
+  "AndroidSdkManager.Name": "名称",
+  "AndroidSdkManager.Version": "版本",
+  "AndroidSdkManager.Size": "大小",
+  "AndroidSdkManager.Status": "状态",
+  "AndroidSdkManager.Tools": "工具",
+  "AndroidSdkManager.InstallCount": "安装：{0}",
+  "AndroidSdkManager.UpdatesAvailable": "{0} 个更新可用",
+  "AndroidSdkManager.ApplyChanges": "应用更改"
+}

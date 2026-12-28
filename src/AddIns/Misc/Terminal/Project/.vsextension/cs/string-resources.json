@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminál",
+  "Terminal.View.Show": "Terminál",
+  "Terminal.View.New": "Nový terminál",
+  "Terminal.View.Next": "Další terminál",
+  "Terminal.View.Previous": "Předchozí terminál",
+  "Terminal.View.Rename": "Přejmenovat terminál...",
+  "Terminal.SendTo": "Odeslat do terminálu",
+  "Terminal.Toolbar.New": "Nový terminál",
+  "Terminal.Toolbar.Split": "Rozdělit terminál vlevo a vpravo"
+}

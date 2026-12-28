@@ -1,0 +1,22 @@
+{
+  "AndroidSdkManager.Menu.Title": "Android SDK 관리자...",
+  "AndroidSdkManager.Title": "Android SDK 및 도구",
+  "AndroidSdkManager.SdkLocationLabel": "Android SDK 위치:",
+  "AndroidSdkManager.SelectSdkLocation": "Android SDK 위치 선택",
+  "AndroidSdkManager.CouldNotFindSdkManager": "\"{0}\" 아래에서 sdkmanager를 찾을 수 없습니다. 먼저 Android SDK 위치를 설정하십시오.",
+  "AndroidSdkManager.UpdateAvailable": "업데이트 사용 가능",
+  "AndroidSdkManager.Installed": "설치됨",
+  "AndroidSdkManager.ReadingPackages": "설치된 패키지와 사용 가능한 패키지를 읽는 중…",
+  "AndroidSdkManager.ToBeInstalled": "설치 예정",
+  "AndroidSdkManager.ToBeRemoved": "제거 예정",
+  "AndroidSdkManager.Platforms": "플랫폼",
+  "AndroidSdkManager.Hint": "설치하거나 제거할 항목을 선택하거나 선택 취소하십시오.",
+  "AndroidSdkManager.Name": "이름",
+  "AndroidSdkManager.Version": "버전",
+  "AndroidSdkManager.Size": "크기",
+  "AndroidSdkManager.Status": "상태",
+  "AndroidSdkManager.Tools": "도구",
+  "AndroidSdkManager.InstallCount": "설치: {0}",
+  "AndroidSdkManager.UpdatesAvailable": "업데이트 {0}개 사용 가능",
+  "AndroidSdkManager.ApplyChanges": "변경 내용 적용"
+}

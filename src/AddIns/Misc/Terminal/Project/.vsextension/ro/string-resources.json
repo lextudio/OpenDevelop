@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminal",
+  "Terminal.View.Show": "Terminal",
+  "Terminal.View.New": "Terminal nou",
+  "Terminal.View.Next": "Terminalul următor",
+  "Terminal.View.Previous": "Terminalul anterior",
+  "Terminal.View.Rename": "Redenumește terminalul...",
+  "Terminal.SendTo": "Trimite la terminal",
+  "Terminal.Toolbar.New": "Terminal nou",
+  "Terminal.Toolbar.Split": "Împarte terminalul stânga și dreapta"
+}

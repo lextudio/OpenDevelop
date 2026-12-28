@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Терминал",
+  "Terminal.View.Show": "Терминал",
+  "Terminal.View.New": "Новый терминал",
+  "Terminal.View.Next": "Следующий терминал",
+  "Terminal.View.Previous": "Предыдущий терминал",
+  "Terminal.View.Rename": "Переименовать терминал...",
+  "Terminal.SendTo": "Отправить в терминал",
+  "Terminal.Toolbar.New": "Новый терминал",
+  "Terminal.Toolbar.Split": "Разделить терминал слева и справа"
+}

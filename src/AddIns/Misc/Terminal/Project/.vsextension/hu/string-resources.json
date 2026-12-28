@@ -1,0 +1,11 @@
+{
+  "Terminal.Options.Title": "Terminál",
+  "Terminal.View.Show": "Terminál",
+  "Terminal.View.New": "Új terminál",
+  "Terminal.View.Next": "Következő terminál",
+  "Terminal.View.Previous": "Előző terminál",
+  "Terminal.View.Rename": "Terminál átnevezése...",
+  "Terminal.SendTo": "Küldés a terminálnak",
+  "Terminal.Toolbar.New": "Új terminál",
+  "Terminal.Toolbar.Split": "Terminál felosztása balra és jobbra"
+}

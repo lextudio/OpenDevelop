@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Välj projekt",
+  "StartPage.StartMenu.LocationTable": "Plats",
+  "StartPage.StartMenu.ModifiedTable": "Ändrad",
+  "StartPage.StartMenu.NewCombineButton": "Ny Samling",
+  "StartPage.StartMenu.OpenCombineButton": "Öppna Samling",
+  "StartPage.StartMenu.RemoveRecentProject": "Ta bort från listan över senaste projekt",
+  "StartPage.StartPageContentName": "Startsida",
+  "StartPage.CopyrightLabel": "Upphovsrätt",
+  "StartPage.License": "OpenDevelop är licensierat under MIT-licensen.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "V&isa startsida"
+}

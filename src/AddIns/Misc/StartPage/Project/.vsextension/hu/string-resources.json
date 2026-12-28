@@ -1,0 +1,12 @@
+{
+  "StartPage.StartMenu.BarNameName": "Válasszon projektet",
+  "StartPage.StartMenu.LocationTable": "Útvonal",
+  "StartPage.StartMenu.ModifiedTable": "Módosult",
+  "StartPage.StartMenu.NewCombineButton": "Új Megoldás",
+  "StartPage.StartMenu.OpenCombineButton": "Megoldás megnyitása",
+  "StartPage.StartMenu.RemoveRecentProject": "Eltávolítás a legutóbbi projektek listájából",
+  "StartPage.StartPageContentName": "Kezdőlap",
+  "StartPage.CopyrightLabel": "Szerzői jog",
+  "StartPage.License": "Az OpenDevelop MIT licenc alatt áll.",
+  "XML.MainMenu.ViewMenu.ShowStartPage": "&Kezdőlap Megjelenítése"
+}
