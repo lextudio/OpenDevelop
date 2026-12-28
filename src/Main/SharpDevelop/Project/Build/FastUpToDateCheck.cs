@@ -123,7 +123,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (inputs == null || path == null)
 				return;
 			try {
-				Directory.CreateDirectory(Path.GetDirectoryName(path));
+				SolutionCacheFolder.CreateFor(path);
 				File.WriteAllText(path, JsonSerializer.Serialize(new Record {
 					Key = inputs.Key, InputsHash = inputs.Hash, BuildStartedUtcTicks = buildStartedUtc.Ticks,
 					ReferenceOutputTicks = inputs.ReferenceOutputs.ToDictionary(file => file, file => File.GetLastWriteTimeUtc(file).Ticks)

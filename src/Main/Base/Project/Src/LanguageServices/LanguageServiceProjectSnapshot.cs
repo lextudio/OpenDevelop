@@ -152,7 +152,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 return;
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                SolutionCacheFolder.CreateFor(path);
                 var temporary = path + ".tmp";
                 File.WriteAllText(temporary, JsonSerializer.Serialize(snapshots));
                 File.Move(temporary, path, overwrite: true);
@@ -901,7 +901,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     return;
                 try
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    SolutionCacheFolder.CreateFor(path);
                     var temporary = path + ".tmp";
                     // Only a resolution that recorded its analyzers is complete enough to serve later.
                     if (ResolvedAnalyzerPaths.TryGet(project.FileName.ToString()) is not { } analyzers)
@@ -1108,7 +1108,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         ImplicitDefines = true,
                         IncludeSdkCodeQualityAnalyzers = ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers,
                     };
-                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    SolutionCacheFolder.CreateFor(path);
                     File.WriteAllText(path, JsonSerializer.Serialize(entry));
                 }
                 catch (Exception ex)
