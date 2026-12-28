@@ -4335,6 +4335,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	DesignerSessionState CurrentState(long baseVersion)
 	{
+		UpdateLayoutCalls();
 		MoveNewValuesToResources();
 		Trace("CurrentState resolving design host");
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost;

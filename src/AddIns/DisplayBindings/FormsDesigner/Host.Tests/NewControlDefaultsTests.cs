@@ -69,7 +69,7 @@ public sealed class NewControlDefaultsTests
 	[InlineData("ListView")]
 	[InlineData("DateTimePicker")]
 	[InlineData("ProgressBar")]
-	[InlineData("SplitContainer")]
+	[InlineData("SplitContainer", "x.SuspendLayout()", "x.ResumeLayout(false)")]
 	[InlineData("FlowLayoutPanel")]
 	[InlineData("MenuStrip")]
 	[InlineData("Timer")]
