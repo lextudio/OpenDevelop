@@ -2622,7 +2622,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				var list = lists[listIndex];
 				var sorted = list.GetSortedActionItems();
 				for (var itemIndex = 0; itemIndex < sorted.Count; itemIndex++)
-					items.Add(DescribeSmartTagItem(list, sorted[itemIndex], listIndex, itemIndex, elementId));
+					items.Add(DescribeSmartTagItem(list, sorted[itemIndex], listIndex, itemIndex, elementId, component));
 			}
 		}
 		return new DesignerSmartTagActions { Accepted = true, Items = items };
@@ -2657,7 +2657,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 	}
 
-	static DesignerSmartTagActionInfo DescribeSmartTagItem(DesignerActionList list, DesignerActionItem item, int listIndex, int itemIndex, string ownerElementId)
+	static DesignerSmartTagActionInfo DescribeSmartTagItem(DesignerActionList list, DesignerActionItem item, int listIndex, int itemIndex, string ownerElementId, IComponent component)
 	{
 		var info = new DesignerSmartTagActionInfo {
 			ListIndex = listIndex,
@@ -2684,6 +2684,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				try {
 					var value = property.GetValue(list);
 					info.Value = value == null ? "" : (property.Converter.ConvertToInvariantString(value) ?? "");
+					info.IsSetByList = property.PropertyType is { IsEnum: true } or { IsPrimitive: true }
+						&& (TypeDescriptor.GetProperties(component)[property.Name] is not { } own || !Equals(own.GetValue(component), value));
 				} catch { info.Value = ""; }
 			}
 			break;
@@ -2708,8 +2710,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// add/delete RPCs use. Other methods (e.g. ToolStripActionList's "Insert Standard Items") rely
 	/// on a <c>BehaviorService</c> this headless host never registers and so are themselves no-ops
 	/// here - nothing to sync in that case.</summary>
+	/// <param name="value">For a property that the list sets itself (<see cref="DesignerSmartTagActionInfo.IsSetByList"/>).</param>
 	[JsonRpcMethod("design/invoke-smart-tag-method")]
-	public DesignerSessionState InvokeSmartTagMethod(string sessionId, string documentId, long baseVersion, string elementId, int listIndex, int itemIndex)
+	public DesignerSessionState InvokeSmartTagMethod(string sessionId, string documentId, long baseVersion, string elementId, int listIndex, int itemIndex, string? value = null)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "invoke smart tag method for");
 		RefuseInherited(elementId);
@@ -2720,9 +2723,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (lists == null || listIndex < 0 || listIndex >= lists.Count)
 			throw new ArgumentException("Smart tag action list not found.", nameof(listIndex));
 		var sorted = lists[listIndex].GetSortedActionItems();
+		if (value != null && itemIndex >= 0 && itemIndex < sorted.Count && sorted[itemIndex] is DesignerActionPropertyItem propertyItem) {
+			var property = TypeDescriptor.GetProperties(lists[listIndex])[propertyItem.MemberName]
+				?? throw new ArgumentException("Smart tag property not found.", nameof(itemIndex));
+			var converted = property.Converter.ConvertFromInvariantString(value);
+			InvokeAndSyncComponentChanges(host, "Set " + propertyItem.DisplayName, () => property.SetValue(lists[listIndex], converted), component);
+			return CurrentState(baseVersion);
+		}
 		if (itemIndex < 0 || itemIndex >= sorted.Count || sorted[itemIndex] is not DesignerActionMethodItem methodItem)
 			throw new ArgumentException("Smart tag method item not found.", nameof(itemIndex));
-		InvokeAndSyncComponentChanges(host, "Invoke " + methodItem.DisplayName, methodItem.Invoke);
+		InvokeAndSyncComponentChanges(host, "Invoke " + methodItem.DisplayName, methodItem.Invoke, component);
 		return CurrentState(baseVersion);
 	}
 
@@ -2731,29 +2741,48 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// <see cref="IComponent"/> it adds or removes via <see cref="IComponentChangeService"/> (the
 	/// same mechanism the real designer's own undo engine uses to notice this), and syncs each one
 	/// to designer source using the same <see cref="RewriteAddedControl"/>/
-	/// <see cref="RewriteDeletedComponent"/> helpers the explicit add/delete RPCs use. A method or
-	/// verb that only mutates properties the host already knows how to serialize (or that no-ops
-	/// headlessly for lack of a BehaviorService, like ToolStripActionList's "Insert Standard
-	/// Items") simply has nothing to sync here.</summary>
-	void InvokeAndSyncComponentChanges(IDesignerHost host, string transactionName, Action invoke)
+	/// <see cref="RewriteDeletedComponent"/> helpers the explicit add/delete RPCs use. The properties it changes
+	/// on <paramref name="owner"/>, or on a component whose change is announced, are written too, and so is
+	/// another container of a control.</summary>
+	void InvokeAndSyncComponentChanges(IDesignerHost host, string transactionName, Action invoke, IComponent? owner = null)
 	{
 		var changeService = host.GetService(typeof(IComponentChangeService)) as IComponentChangeService;
 		var added = new NewComponents();
 		var removed = new List<string>();
 		ComponentEventHandler onAdded = (s, e) => added.Add(this, e.Component);
 		ComponentEventHandler onRemoved = (s, e) => { if (e.Component?.Site is { Name: { } name } and not INestedSite) removed.Add(name); };
-		if (changeService != null) { changeService.ComponentAdded += onAdded; changeService.ComponentRemoved += onRemoved; }
+		var before = new Dictionary<IComponent, ComponentValues>();
+		ComponentChangingEventHandler onChanging = (s, e) => {
+			if (e.Component is IComponent component && !added.Added.Any(item => item.Component == component)) Remember(component);
+		};
+		void Remember(IComponent component)
+		{
+			if (!before.ContainsKey(component) && (component == host.RootComponent || !DesignedComponents.IsNested(component)) && IsWritten(component)) before.Add(component, ValuesOf(component));
+		}
+		if (owner != null) Remember(owner);
+		var places = host.Container.Components.OfType<Control>().Where(control => control != host.RootComponent)
+			.ToDictionary(control => control, control => (Parent: DesignedComponents.NameOf(control.Parent), control.Location, control.Size));
+		if (changeService != null) { changeService.ComponentAdded += onAdded; changeService.ComponentRemoved += onRemoved; changeService.ComponentChanging += onChanging; }
 		try {
 			using (var transaction = host.CreateTransaction(transactionName)) {
 				invoke();
 				transaction.Commit();
 			}
 		} finally {
-			if (changeService != null) { changeService.ComponentAdded -= onAdded; changeService.ComponentRemoved -= onRemoved; }
+			if (changeService != null) { changeService.ComponentAdded -= onAdded; changeService.ComponentRemoved -= onRemoved; changeService.ComponentChanging -= onChanging; }
 		}
 		foreach (var name in removed)
 			RewriteDeletedComponent(name);
 		WriteAdded(added);
+		foreach (var (component, values) in before)
+			if (component.Site != null) WriteChanged(component, values);
+		foreach (var (control, place) in places) {
+			if (control.Site?.Name is not { } name || place.Parent is not { } from || DesignedComponents.NameOf(control.Parent) is not { } to || from == to || !IsWritten(control)) continue;
+			RewriteParent(from, to, name, null);
+			ClearResourceOriginsForBounds(control);
+			if (control.Location != place.Location) RewriteProperty(name, "Location", control.Location);
+			if (control.Size != place.Size) RewriteProperty(name, "Size", control.Size);
+		}
 	}
 
 	/// <summary>Generic designer-verb listing (VS's own right-click context menu for a selected
@@ -4041,6 +4070,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (designSurface.GetService(typeof(IDesignerHost)) is IServiceContainer surfaceServices
 			&& surfaceServices.GetService(typeof(INameCreationService)) == null)
 			surfaceServices.AddService(typeof(INameCreationService), new DefaultNameCreationService(IsVisualBasicDocument(snapshot), UsedNames));
+		// The task of a SplitContainer that turns its splitter fails without the service that would refresh the tag. The IDE shows the tag, so
+		// there is nothing to refresh. Its constructor is not public; without a provider it does nothing but raise its event.
+		if (designSurface.GetService(typeof(IDesignerHost)) is IServiceContainer tagServices && tagServices.GetService(typeof(DesignerActionUIService)) == null
+			&& Activator.CreateInstance(typeof(DesignerActionUIService), BindingFlags.Instance | BindingFlags.NonPublic, null, [null], null) is { } tags)
+			tagServices.AddService(typeof(DesignerActionUIService), tags);
 		if (designSurface.View is Control view) {
 			Trace("CreateDesignSurface creating view control");
 			view.CreateControl();

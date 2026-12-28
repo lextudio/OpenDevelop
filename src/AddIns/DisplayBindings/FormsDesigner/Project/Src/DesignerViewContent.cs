@@ -1753,6 +1753,10 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None);
 				var verbs = await remoteClient.ListVerbsAsync(remoteDocumentVersion, e.ComponentName,
 					System.Threading.CancellationToken.None);
+				if (IsTableLayoutPanel(remoteControl?.State?.Components, e.ComponentName)) {
+					ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items.Where(item => item.Kind == "Property").ToList() : [], [], TableLayoutTaskEntries(e.ComponentName));
+					return;
+				}
 				var visibleVerbs = verbs.Accepted ? SmartTagText.WithoutTasks(verbs.Items.Where(item => item.Visible), actions) : new List<DesignerVerbInfo>();
 				if ((!actions.Accepted || actions.Items.Count == 0) && visibleVerbs.Count == 0)
 					return;
@@ -1801,7 +1805,7 @@ namespace ICSharpCode.FormsDesigner
 			activeInsertionButtons.Clear();
 		}
 
-		void ShowSmartTagPopup(System.Windows.FrameworkElement anchor, string componentName, IReadOnlyList<DesignerSmartTagActionInfo> items, IReadOnlyList<DesignerVerbInfo> verbs)
+		void ShowSmartTagPopup(System.Windows.FrameworkElement anchor, string componentName, IReadOnlyList<DesignerSmartTagActionInfo> items, IReadOnlyList<DesignerVerbInfo> verbs, IEnumerable<VerbMenuEntry> tasks = null)
 		{
 			CloseActiveDesignerPopup();
 			var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(6) };
@@ -1845,7 +1849,7 @@ namespace ICSharpCode.FormsDesigner
 					if (item.TypeName == "System.Boolean") {
 						var check = new System.Windows.Controls.CheckBox { IsChecked = String.Equals(item.Value, "True", StringComparison.OrdinalIgnoreCase) };
 						check.Click += async (checkSender, checkArgs) =>
-							await CommitSmartTagPropertyAsync(owner, item.MemberName, check.IsChecked == true ? "True" : "False");
+							await CommitSmartTagPropertyAsync(owner, item, check.IsChecked == true ? "True" : "False");
 						editor = check;
 					} else if (item.IsEnum && item.AllowedValues.Count > 0) {
 						var combo = new System.Windows.Controls.ComboBox { Width = 120 };
@@ -1853,16 +1857,16 @@ namespace ICSharpCode.FormsDesigner
 						combo.SelectedItem = item.Value;
 						combo.SelectionChanged += async (comboSender, comboArgs) => {
 							if (combo.SelectedItem is string selected)
-								await CommitSmartTagPropertyAsync(owner, item.MemberName, selected);
+								await CommitSmartTagPropertyAsync(owner, item, selected);
 						};
 						editor = combo;
 					} else {
 						var text = new System.Windows.Controls.TextBox { Text = item.Value, Width = 120 };
 						text.LostFocus += async (textSender, textArgs) =>
-							await CommitSmartTagPropertyAsync(owner, item.MemberName, text.Text);
+							await CommitSmartTagPropertyAsync(owner, item, text.Text);
 						text.KeyDown += async (textSender, keyArgs) => {
 							if (keyArgs.Key == System.Windows.Input.Key.Enter)
-								await CommitSmartTagPropertyAsync(owner, item.MemberName, text.Text);
+								await CommitSmartTagPropertyAsync(owner, item, text.Text);
 						};
 						editor = text;
 					}
@@ -1884,6 +1888,16 @@ namespace ICSharpCode.FormsDesigner
 				button.Click += async (buttonSender, buttonArgs) => {
 					popup.IsOpen = false;
 					await InvokeVerbAsync(componentName, captured);
+				};
+				panel.Children.Add(button);
+			}
+			foreach (var task in tasks ?? []) {
+				var button = new System.Windows.Controls.Button {
+					Content = new System.Windows.Controls.TextBlock { Text = task.Text }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
+				};
+				button.Click += (_, _) => {
+					popup.IsOpen = false;
+					task.Invoke();
 				};
 				panel.Children.Add(button);
 			}
@@ -2131,12 +2145,11 @@ namespace ICSharpCode.FormsDesigner
 					// everything else the .addin declares is still meaningful.
 					AddInLog.Log.Warn("Forms designer: list-verbs failed for " + owner + ": " + exception.Message);
 				}
-				if (verbs?.Accepted != true)
+				// All verbs of TableLayoutPanelDesigner are for rows and columns, and they change only the live table: verb sync never writes the
+				// style list. TableLayoutTrackMenuEntries has the same for the source. Their texts are in the language of Windows.
+				if (verbs?.Accepted != true || IsTableLayoutPanel(components, owner))
 					continue;
-				var ownerIsTable = IsTableLayoutPanel(components, owner);
-				// TableLayoutPanelDesigner's own row/column verbs change only the live table:
-				// verb sync writes added/removed components, never Count or the style list.
-				foreach (var verb in verbs.Items.Where(item => item.Visible && !(ownerIsTable && TableLayoutPanelVerbTexts.Contains(item.Text))))
+				foreach (var verb in verbs.Items.Where(item => item.Visible))
 					gathered.Add((owner, verb));
 			}
 			var entries = new List<VerbMenuEntry>();
@@ -2159,10 +2172,6 @@ namespace ICSharpCode.FormsDesigner
 			return entries;
 		}
 
-		static readonly HashSet<string> TableLayoutPanelVerbTexts = new(StringComparer.OrdinalIgnoreCase) {
-			"Add Column", "Add Row", "Remove Column", "Remove Row", "Edit Rows and Columns..."
-		};
-
 		static bool IsTableLayoutPanel(List<DesignerComponentInfo> components, string name)
 			=> components?.FirstOrDefault(item => item.Name == name)?.Type == "System.Windows.Forms.TableLayoutPanel";
 
@@ -2170,19 +2179,12 @@ namespace ICSharpCode.FormsDesigner
 		/// through the host; the host refuses an unprovable track list or an occupied last track.</summary>
 		IEnumerable<VerbMenuEntry> TableLayoutTrackMenuEntries(string componentName)
 		{
+			foreach (var task in TableLayoutTaskEntries(componentName)) yield return task;
 			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task<DesignerSessionState>> edit) => new() {
 				Text = text, Enabled = true,
 				Invoke = () => ReportRemoteErrors(ExecuteRemoteEditAsync(edit))
 			};
 			var none = System.Threading.CancellationToken.None;
-			yield return new VerbMenuEntry {
-				Text = "Edit Rows and Columns...", Enabled = true,
-				Invoke = () => ReportRemoteErrors(EditTableLayoutTracksAsync(componentName))
-			};
-			yield return Entry("Add Column", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none));
-			yield return Entry("Add Row", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none));
-			yield return Entry("Remove Last Column", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none));
-			yield return Entry("Remove Last Row", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none));
 			// The row/column under the right-click point; the host moves the children or refuses.
 			if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, false) is { } column) {
 				yield return Entry("Insert Column Before", () => remoteClient.InsertTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, column, none));
@@ -2203,6 +2205,18 @@ namespace ICSharpCode.FormsDesigner
 				if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, true) is { } sizedRow)
 					yield return Entry("Row Size: " + captured, () => remoteClient.SetTableLayoutTrackUnitAsync(remoteDocumentVersion, componentName, true, sizedRow, captured, none));
 			}
+		}
+
+		/// <summary>Those that need no place: they are in the tag of the table, too.</summary>
+		IEnumerable<VerbMenuEntry> TableLayoutTaskEntries(string componentName)
+		{
+			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task> edit) => new() { Text = text, Enabled = true, Invoke = () => ReportRemoteErrors(edit()) };
+			var none = System.Threading.CancellationToken.None;
+			yield return Entry("Edit Rows and Columns...", () => EditTableLayoutTracksAsync(componentName));
+			yield return Entry("Add Column", () => ExecuteRemoteEditAsync(() => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none)));
+			yield return Entry("Add Row", () => ExecuteRemoteEditAsync(() => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none)));
+			yield return Entry("Remove Last Column", () => ExecuteRemoteEditAsync(() => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none)));
+			yield return Entry("Remove Last Row", () => ExecuteRemoteEditAsync(() => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none)));
 		}
 
 		async System.Threading.Tasks.Task EditTableLayoutTracksAsync(string componentName)
@@ -2244,11 +2258,12 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		async System.Threading.Tasks.Task CommitSmartTagPropertyAsync(string ownerElementId, string propertyName, string value)
+		async System.Threading.Tasks.Task CommitSmartTagPropertyAsync(string ownerElementId, DesignerSmartTagActionInfo item, string value)
 		{
 			try {
-				await ExecuteRemoteEditAsync(() => remoteClient.SetPropertyAsync(remoteDocumentVersion, ownerElementId, propertyName, value,
-					System.Threading.CancellationToken.None));
+				await ExecuteRemoteEditAsync(() => item.IsSetByList
+					? remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, ownerElementId, item.ListIndex, item.ItemIndex, System.Threading.CancellationToken.None, value)
+					: remoteClient.SetPropertyAsync(remoteDocumentVersion, ownerElementId, item.MemberName, value, System.Threading.CancellationToken.None));
 			} catch (OperationCanceledException exception) {
 				AddInLog.Log.Debug("Forms designer: " + exception.Message);
 			} catch (Exception exception) {

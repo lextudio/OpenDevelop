@@ -308,8 +308,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		/// <summary>Invokes a <c>DesignerActionMethodItem</c> found by (listIndex, itemIndex) from
 		/// the most recent <see cref="ListSmartTagActionsAsync"/> call for the same element.</summary>
-		public Task<DesignerSessionState> InvokeSmartTagMethodAsync(long baseVersion, string elementId, int listIndex, int itemIndex, CancellationToken cancellationToken)
-			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/invoke-smart-tag-method", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, listIndex, itemIndex }, cancellationToken), cancellationToken);
+		public Task<DesignerSessionState> InvokeSmartTagMethodAsync(long baseVersion, string elementId, int listIndex, int itemIndex, CancellationToken cancellationToken, string value = null)
+			=> TrackMutationAsync(connection.InvokeAsync<DesignerSessionState>("design/invoke-smart-tag-method", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, listIndex, itemIndex, value }, cancellationToken), cancellationToken);
 
 		/// <summary>Lists the designer verbs (VS's right-click context-menu items) for a component -
 		/// e.g. <c>TabControlDesigner</c>'s "Add Tab"/"Remove Tab". Distinct from a smart-tag action

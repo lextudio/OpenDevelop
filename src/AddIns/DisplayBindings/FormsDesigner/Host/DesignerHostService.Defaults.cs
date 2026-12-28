@@ -14,8 +14,8 @@ namespace ICSharpCode.FormsDesigner.Host;
 sealed partial class DesignerHostService
 {
 	/// <summary>The values of a component at one time, and whether its code would have each.</summary>
-	/// <param name="TableStyles">The rows and columns of a table that have a style.</param>
-	sealed record ComponentValues(Dictionary<string, (object? Value, bool IsWritten)> Properties, int TableStyles);
+	/// <param name="TableStyles">How many columns and rows of a table have a style.</param>
+	sealed record ComponentValues(Dictionary<string, (object? Value, bool IsWritten)> Properties, (int Columns, int Rows) TableStyles);
 
 	/// <summary>New components with their values from before a designer changed them.</summary>
 	sealed class NewComponents
@@ -75,7 +75,7 @@ sealed partial class DesignerHostService
 				Trace($"{component.GetType().FullName}.{property.Name} has no value: {exception.GetBaseException().Message}");
 			}
 		}
-		return new(values, component is TableLayoutPanel table ? table.ColumnStyles.Count + table.RowStyles.Count : 0);
+		return new(values, component is TableLayoutPanel table ? (table.ColumnStyles.Count, table.RowStyles.Count) : default);
 	}
 
 	void WriteInitialized(NewComponents components)
@@ -100,20 +100,28 @@ sealed partial class DesignerHostService
 	void WriteChanged(IComponent component, ComponentValues before)
 	{
 		var name = component.Site!.Name!;
+		var isRoot = component == GetHost().RootComponent;
 		foreach (var (property, (value, isWritten)) in ValuesOf(component).Properties) {
+			if (!isWritten && before.Properties.TryGetValue(property, out var set) && set.IsWritten && !StructuralComparisons.StructuralEqualityComparer.Equals(set.Value, value)) {
+				snapshotLoader?.ClearResourceOrigin(component, property);
+				RewriteResetProperty(name, property, isRoot);
+				continue;
+			}
 			if (!isWritten || before.Properties.TryGetValue(property, out var old) && old.IsWritten && StructuralComparisons.StructuralEqualityComparer.Equals(old.Value, value))
 				continue;
 			// A part that has no field has no name in the code.
 			if (value is IComponent part && !IsWritten(part)) continue;
 			try {
-				RewriteProperty(name, property, value);
+				RewriteProperty(name, property, value, isRoot);
+				snapshotLoader?.ClearResourceOrigin(component, property);
 			} catch (NotSupportedException exception) {
 				Trace($"{name}.{property} is not written: {exception.Message}");
 			}
 		}
-		if (component is not TableLayoutPanel table || before.TableStyles != 0) return;
-		foreach (ColumnStyle style in table.ColumnStyles) WriteLine(name, StyleStatement(name, false, style.SizeType, style.Width));
-		foreach (RowStyle style in table.RowStyles) WriteLine(name, StyleStatement(name, true, style.SizeType, style.Height));
+		if (component is not TableLayoutPanel table) return;
+		// A designer adds them at the end.
+		foreach (var style in table.ColumnStyles.Cast<ColumnStyle>().Skip(before.TableStyles.Columns)) WriteLine(name, StyleStatement(name, false, style.SizeType, style.Width));
+		foreach (var style in table.RowStyles.Cast<RowStyle>().Skip(before.TableStyles.Rows)) WriteLine(name, StyleStatement(name, true, style.SizeType, style.Height));
 	}
 
 	/// <summary>Whether InitializeComponent creates the component.</summary>

@@ -1360,6 +1360,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// component itself. Lets the client commit an edit through the existing
 		/// <c>design/set-property</c> RPC without a new "set smart tag property" method.</summary>
 		public string PropertyOwnerElementId { get; set; } = "";
+		/// <summary>The property of the list is not simply that of the component: it has another name there, or the opposite value, as "Enable
+		/// Editing" of a grid, which is its ReadOnly. It is set by <c>design/invoke-smart-tag-method</c> with the value then.</summary>
+		public bool IsSetByList { get; set; }
 		public List<string> AllowedValues { get; set; } = new();
 	}
 

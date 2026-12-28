@@ -100,7 +100,7 @@ sealed class MultiDocumentDesignerHostService : IDesignerChildService
 	[JsonRpcMethod("design/list-smart-tag-actions")]
 	public DesignerSmartTagActions ListSmartTagActions(string sessionId, string documentId, long baseVersion, string elementId) => GetChecked(sessionId, documentId).ListSmartTagActions(sessionId, documentId, baseVersion, elementId);
 	[JsonRpcMethod("design/invoke-smart-tag-method")]
-	public DesignerSessionState InvokeSmartTagMethod(string sessionId, string documentId, long baseVersion, string elementId, int listIndex, int itemIndex) => GetChecked(sessionId, documentId).InvokeSmartTagMethod(sessionId, documentId, baseVersion, elementId, listIndex, itemIndex);
+	public DesignerSessionState InvokeSmartTagMethod(string sessionId, string documentId, long baseVersion, string elementId, int listIndex, int itemIndex, string? value = null) => GetChecked(sessionId, documentId).InvokeSmartTagMethod(sessionId, documentId, baseVersion, elementId, listIndex, itemIndex, value);
 	[JsonRpcMethod("design/list-verbs")]
 	public DesignerVerbs ListVerbs(string sessionId, string documentId, long baseVersion, string elementId) => GetChecked(sessionId, documentId).ListVerbs(sessionId, documentId, baseVersion, elementId);
 	[JsonRpcMethod("design/invoke-verb")]
