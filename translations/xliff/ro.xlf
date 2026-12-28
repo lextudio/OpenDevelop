@@ -21932,6 +21932,54 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</targ
         <target>Rămase în această listă: <mrk id="m1" translate="no">{0}</mrk> din <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-fdb4cfafb51f" name="Translator.State.ToReview" lx:written="7f4c94d26251" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>To review</source>
+        <target>De revizuit</target>
+      </segment>
+    </unit>
+    <unit id="u-49b5e2adae43" name="Translator.State.Check" lx:written="17f0d5ae93d9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Needs checking</source>
+        <target>De verificat</target>
+      </segment>
+    </unit>
+    <unit id="u-d7531b67ccaa" name="Translator.State.By" lx:written="da5f95f54acf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translated by <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Tradus de <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-487eafe9a82c" name="Translator.State.SourceChanged" lx:written="13d4e136bcb3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The source text has changed since it was translated.</source>
+        <target>Textul sursă s-a modificat după traducere.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01f61c1a9b5" name="Translator.State.Next.Untranslated" lx:written="06e7d5631583" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the translation, then press Ctrl+Enter.</source>
+        <target>Scrieți traducerea, apoi apăsați Ctrl+Enter.</target>
+      </segment>
+    </unit>
+    <unit id="u-83b06a84fe3c" name="Translator.State.Next.Check" lx:written="ad8e3d3cf28e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Compare it with the source text and correct it. Then press Ctrl+Enter.</source>
+        <target>Comparați-o cu textul sursă și corectați-o. Apoi apăsați Ctrl+Enter.</target>
+      </segment>
+    </unit>
+    <unit id="u-c040b220edd5" name="Translator.State.Next.ToReview" lx:written="04de48deb805" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read the translation and correct it if necessary. Then press Ctrl+Enter.</source>
+        <target>Citiți traducerea și corectați-o dacă este necesar. Apoi apăsați Ctrl+Enter.</target>
+      </segment>
+    </unit>
+    <unit id="u-aa79c8795af1" name="Translator.State.Next.Reviewed" lx:written="e92f0f9104df" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Nothing to do. A changed translation has to be reviewed again.</source>
+        <target>Nu este nimic de făcut. O traducere modificată trebuie revizuită din nou.</target>
+      </segment>
+    </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="ea8f2d99572c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Your name:</source>

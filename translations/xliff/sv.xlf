@@ -21927,6 +21927,54 @@ Varje översättning markeras med att den behöver granskas.</target>
         <target>Kvar i den här listan: <mrk id="m1" translate="no">{0}</mrk> av <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-fdb4cfafb51f" name="Translator.State.ToReview" lx:written="cfb0477507ab" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>To review</source>
+        <target>Att granska</target>
+      </segment>
+    </unit>
+    <unit id="u-49b5e2adae43" name="Translator.State.Check" lx:written="b2c73160e47b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Needs checking</source>
+        <target>Osäker</target>
+      </segment>
+    </unit>
+    <unit id="u-d7531b67ccaa" name="Translator.State.By" lx:written="2bd12c4132ef" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translated by <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Översatt av <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-487eafe9a82c" name="Translator.State.SourceChanged" lx:written="e3bd5387e48d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The source text has changed since it was translated.</source>
+        <target>Källtexten har ändrats sedan översättningen.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01f61c1a9b5" name="Translator.State.Next.Untranslated" lx:written="c6279d68d00a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the translation, then press Ctrl+Enter.</source>
+        <target>Skriv översättningen och tryck på Ctrl+Retur.</target>
+      </segment>
+    </unit>
+    <unit id="u-83b06a84fe3c" name="Translator.State.Next.Check" lx:written="d03abdff67a1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Compare it with the source text and correct it. Then press Ctrl+Enter.</source>
+        <target>Jämför den med källtexten och rätta den. Tryck sedan på Ctrl+Retur.</target>
+      </segment>
+    </unit>
+    <unit id="u-c040b220edd5" name="Translator.State.Next.ToReview" lx:written="2348c5d1ea85" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read the translation and correct it if necessary. Then press Ctrl+Enter.</source>
+        <target>Läs översättningen och rätta den vid behov. Tryck sedan på Ctrl+Retur.</target>
+      </segment>
+    </unit>
+    <unit id="u-aa79c8795af1" name="Translator.State.Next.Reviewed" lx:written="9fb5560a716f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Nothing to do. A changed translation has to be reviewed again.</source>
+        <target>Inget att göra. En ändrad översättning måste granskas igen.</target>
+      </segment>
+    </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="65dcd607656b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Your name:</source>

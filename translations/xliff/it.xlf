@@ -22392,6 +22392,54 @@ Ogni traduzione viene contrassegnata come da verificare.</target>
         <target>Ancora da fare in questo elenco: <mrk id="m1" translate="no">{0}</mrk> di <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-fdb4cfafb51f" name="Translator.State.ToReview" lx:written="6e018e49c50c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>To review</source>
+        <target>Da revisionare</target>
+      </segment>
+    </unit>
+    <unit id="u-49b5e2adae43" name="Translator.State.Check" lx:written="ac4e0792e577" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Needs checking</source>
+        <target>Da verificare</target>
+      </segment>
+    </unit>
+    <unit id="u-d7531b67ccaa" name="Translator.State.By" lx:written="304f51b19f91" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translated by <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Tradotto da <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-487eafe9a82c" name="Translator.State.SourceChanged" lx:written="e82af297224c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The source text has changed since it was translated.</source>
+        <target>Il testo di origine è cambiato dopo la traduzione.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01f61c1a9b5" name="Translator.State.Next.Untranslated" lx:written="d0196d7865c0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the translation, then press Ctrl+Enter.</source>
+        <target>Scrivi la traduzione, poi premi CTRL+INVIO.</target>
+      </segment>
+    </unit>
+    <unit id="u-83b06a84fe3c" name="Translator.State.Next.Check" lx:written="2b59eae91a5d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Compare it with the source text and correct it. Then press Ctrl+Enter.</source>
+        <target>Confrontala con il testo di origine e correggila. Poi premi CTRL+INVIO.</target>
+      </segment>
+    </unit>
+    <unit id="u-c040b220edd5" name="Translator.State.Next.ToReview" lx:written="283e9dd9efa0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read the translation and correct it if necessary. Then press Ctrl+Enter.</source>
+        <target>Leggi la traduzione e correggila se necessario. Poi premi CTRL+INVIO.</target>
+      </segment>
+    </unit>
+    <unit id="u-aa79c8795af1" name="Translator.State.Next.Reviewed" lx:written="0a669bef1717" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Nothing to do. A changed translation has to be reviewed again.</source>
+        <target>Niente da fare. Una traduzione modificata deve essere revisionata di nuovo.</target>
+      </segment>
+    </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0939548aea0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Your name:</source>

@@ -22578,6 +22578,54 @@ Every translation is marked to be checked by you.</source>
         <target>此列表中待处理: <mrk id="m1" translate="no">{0}</mrk>/<mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-fdb4cfafb51f" name="Translator.State.ToReview" lx:written="b92b1ce488db" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>To review</source>
+        <target>待审阅</target>
+      </segment>
+    </unit>
+    <unit id="u-49b5e2adae43" name="Translator.State.Check" lx:written="a8b0bd9c65f7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Needs checking</source>
+        <target>待确认</target>
+      </segment>
+    </unit>
+    <unit id="u-d7531b67ccaa" name="Translator.State.By" lx:written="54bb3af0d261" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translated by <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>译者：<mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-487eafe9a82c" name="Translator.State.SourceChanged" lx:written="5fa920417f1d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The source text has changed since it was translated.</source>
+        <target>翻译之后原文已更改。</target>
+      </segment>
+    </unit>
+    <unit id="u-f01f61c1a9b5" name="Translator.State.Next.Untranslated" lx:written="f6aee013d79e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the translation, then press Ctrl+Enter.</source>
+        <target>写出译文，然后按 Ctrl+Enter。</target>
+      </segment>
+    </unit>
+    <unit id="u-83b06a84fe3c" name="Translator.State.Next.Check" lx:written="eb2e5f8e9567" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Compare it with the source text and correct it. Then press Ctrl+Enter.</source>
+        <target>对照原文并修正译文，然后按 Ctrl+Enter。</target>
+      </segment>
+    </unit>
+    <unit id="u-c040b220edd5" name="Translator.State.Next.ToReview" lx:written="caf39c4490cb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read the translation and correct it if necessary. Then press Ctrl+Enter.</source>
+        <target>阅读译文，必要时修正，然后按 Ctrl+Enter。</target>
+      </segment>
+    </unit>
+    <unit id="u-aa79c8795af1" name="Translator.State.Next.Reviewed" lx:written="3a3569fc3cac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Nothing to do. A changed translation has to be reviewed again.</source>
+        <target>无需操作。译文修改后需要重新审阅。</target>
+      </segment>
+    </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="62510f65d53a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Your name:</source>

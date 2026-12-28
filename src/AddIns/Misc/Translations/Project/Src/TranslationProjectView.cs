@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -83,6 +84,8 @@ public sealed class TranslationProjectView : AbstractViewContent
 				root.DataContext = model;
 				var grid = (System.Windows.Controls.DataGrid)root.FindName("TranslatorGrid");
 				CellTextEditing.Attach(grid);
+				grid.Sorting += (_, e) => SortByWorkflow(grid, e);
+				root.AddHandler(System.Windows.Controls.ToolTipService.ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler(ShowWorkflow));
 				var diagram = new RelatedDiagram(new RelatedDiagramTexts {
 					Name = (relation, term) => StringParser.Format("${res:Translator.Related." + relation + "}", term),
 					Why = (relation, common) => StringParser.Format("${res:Translator.Related.Why." + relation + "}", common),
@@ -104,6 +107,28 @@ public sealed class TranslationProjectView : AbstractViewContent
 			}
 			return root;
 		}
+	}
+
+	// The tip is made when it is wanted: the list has thousands of entries.
+	static void ShowWorkflow(object sender, System.Windows.Controls.ToolTipEventArgs e)
+	{
+		if (e.OriginalSource is not FrameworkElement { Name: "WorkflowLabel", DataContext: TranslatorRow row } label) return;
+		if (WorkflowTip.For(row) is { } tip) label.ToolTip = tip; else e.Handled = true;
+	}
+
+	// What is left to do first: the state, and in it the review.
+	static void SortByWorkflow(System.Windows.Controls.DataGrid grid, System.Windows.Controls.DataGridSortingEventArgs e)
+	{
+		if (e.Column.SortMemberPath != nameof(TranslatorRow.State)) return;
+		e.Handled = true;
+		var direction = e.Column.SortDirection == ListSortDirection.Ascending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+		foreach (var column in grid.Columns) column.SortDirection = null;
+		using (grid.Items.DeferRefresh()) {
+			grid.Items.SortDescriptions.Clear();
+			grid.Items.SortDescriptions.Add(new SortDescription(nameof(TranslatorRow.State), direction));
+			grid.Items.SortDescriptions.Add(new SortDescription(nameof(TranslatorRow.Level), direction));
+		}
+		e.Column.SortDirection = direction;
 	}
 
 	/// <summary>The text box of the selected entry, and the keys that go on to the next one.</summary>
@@ -609,13 +634,17 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	public AsyncCommand OpenNoteLink { get; }
 	static readonly Regex Link = new(@"https://\S+", RegexOptions.Compiled);
 	public string OriginVisibility => Model.HasOrigins ? "Visible" : "Collapsed";
-	public string ReviewColumnVisibility => Model.HasOrigins && !IsPreviewing ? "Visible" : "Collapsed";
+	public string WorkflowVisibility => Model.HasOrigins && !ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
+	// All columns show what the file keeps, the state and the review apart.
+	public override string StateVisibility => Model.HasOrigins && !ShowsAllColumns ? "Collapsed" : DetailsVisibility;
+	public string ReviewColumnVisibility => Model.HasOrigins && ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
 	public string OriginColumnVisibility => Model.HasOrigins && ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
 	private protected override void NotifyReplace()
 	{
 		base.NotifyReplace();
 		RaiseNotifyPropertyChangedEvent(nameof(OriginColumnVisibility));
 		RaiseNotifyPropertyChangedEvent(nameof(ReviewColumnVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(WorkflowVisibility));
 	}
 
 	/// <summary>Shows the files of the language, after they were loaded.</summary>
@@ -1152,6 +1181,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			</Grid>
 			""")
 		.Replace("<!-- project: column -->", """
+			<DataGridTemplateColumn x:Name="WorkflowColumn" Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="120" MinWidth="98" IsReadOnly="True" CanUserSort="True" SortMemberPath="State"
+			                        CellTemplate="{StaticResource WorkflowCell}" Visibility="{Binding DataContext.WorkflowVisibility, Source={x:Reference ColumnSettings}}" />
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
 			                        Visibility="{Binding DataContext.MoreVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
@@ -1269,9 +1300,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			          <DataTemplate><TextBlock Text="{Binding Row.Translation, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 			        </DataGridTemplateColumn.CellTemplate>
 			      </DataGridTemplateColumn>
-			      <DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.5*" MinWidth="80" SortMemberPath="Row.ReviewText">
+			      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="0.5*" MinWidth="80" SortMemberPath="Row.ReviewText">
 			        <DataGridTemplateColumn.CellTemplate>
-			          <DataTemplate><Border DataContext="{Binding Row}" Style="{StaticResource ReviewLabel}"><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
+			          <DataTemplate><ContentControl Focusable="False" Content="{Binding Row, Mode=OneWay}" ContentTemplate="{StaticResource WorkflowCell}" /></DataTemplate>
 			        </DataGridTemplateColumn.CellTemplate>
 			      </DataGridTemplateColumn>
 			    </DataGrid.Columns>

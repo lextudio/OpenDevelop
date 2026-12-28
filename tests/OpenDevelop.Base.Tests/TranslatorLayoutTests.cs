@@ -26,6 +26,10 @@ public sealed class TranslatorLayoutTests
 		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_diagram_draws_a_card_for_each_translation_and_goes_to_its_entry");
 
 	[Fact]
+	public void The_tip_of_a_state_shows_the_step_and_what_to_do()
+		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_tip_of_a_state_shows_the_step_and_what_to_do");
+
+	[Fact]
 	public void The_menu_shows_the_entry_among_the_others_and_marks_a_key_used_twice()
 		=> WpfTestChild.Run("-method", "*TranslatorLayoutChildTests.The_menu_shows_the_entry_among_the_others_and_marks_a_key_used_twice");
 }
@@ -52,7 +56,9 @@ public sealed class TranslatorLayoutChildTests
 		public string MoreVisibility => Shown(AllColumns && !IsPreviewing);
 		public string FuzzyVisibility => Shown(AllColumns);
 		public string AcceptVisibility => Shown(AllColumns);
-		public string ReviewColumnVisibility => Shown(!IsPreviewing);
+		public string ReviewColumnVisibility => Shown(AllColumns && !IsPreviewing);
+		public string WorkflowVisibility => Shown(!AllColumns && !IsPreviewing);
+		public string StateVisibility => Shown(AllColumns && !IsPreviewing);
 		public RelatedRow[] Related => [new("Same text", "SameText", Rows[0]), new("Similar text", "SimilarText", Rows[1]), new("Term: folder", "SameTerm", Rows[1]), new("Same area", "Nearby", Rows[0])];
 		public PlaceRow[] Places => [new("Options \u203A Text Editor \u203A General \u203A Check Box", "GeneralEditorOptions.xaml:12")];
 		public string RelatedVisibility => "Visible";
@@ -141,7 +147,7 @@ public sealed class TranslatorLayoutChildTests
 				}
 				WalkthroughViewChildTests.Picture(view, "translator-" + theme + (preview ? "-preview" : all ? "-all" : ""));
 				var shown = grid.Columns.Where(c => c.Visibility == Visibility.Visible).ToArray();
-				Assert.Equal(preview ? 5 : all ? 13 : 6, shown.Length); // with a reference language and problems
+				Assert.Equal(preview ? 5 : all ? 13 : 5, shown.Length); // with a reference language and problems
 				Assert.InRange(shown.Sum(c => c.ActualWidth), width - 40, width + 3); // the widths are not rounded
 
 				// Nothing that is needed all the time is in the overflow.
@@ -169,10 +175,14 @@ public sealed class TranslatorLayoutChildTests
 				Assert.InRange(related.ActualHeight, 120, 300);
 				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(below), t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100);
 
-				// Each relation and each review state has its colour.
+				// Each relation has its colour, and so has each state, which is in another column.
 				Color Tint(string text) => ((SolidColorBrush)((Border)VisualTreeHelper.GetParent(WalkthroughViewChildTests.All<TextBlock>(below).First(t => t.Text == text))).Background).Color;
-				Assert.Equal(6, new[] { "Same text", "Similar text", "Term: folder", "Same area", "Not reviewed" }.Select(Tint).Append(Colors.Transparent).Distinct().Count());
-				Assert.Equal(Tint("Same text"), Tint("Reviewed"));
+				Assert.Equal(5, new[] { "Same text", "Similar text", "Term: folder", "Same area" }.Select(Tint).Append(Colors.Transparent).Distinct().Count());
+				Assert.NotEqual(Tint("ToReview"), Tint("Done"));
+
+				// The usual view says in one column how far an entry is; all columns keep the state and the review apart.
+				string[] states = WalkthroughViewChildTests.All<TextBlock>(grid).Select(t => t.Text).ToArray();
+				Assert.Equal((!preview && !all, all, all), (states.Contains("ToReview"), states.Contains("Translated"), states.Contains("Not reviewed")));
 
 				TextBlock problem = WalkthroughViewChildTests.All<TextBlock>(grid).First(t => t.Text == row.ProblemText);
 				Assert.Same(view.FindResource("ErrorForeground"), problem.Foreground);
@@ -181,6 +191,35 @@ public sealed class TranslatorLayoutChildTests
 			}
 		} finally {
 			window.RootVisual = null;
+		}
+	}
+
+	[UIFact]
+	public void The_tip_of_a_state_shows_the_step_and_what_to_do()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by TranslatorLayoutTests in a fresh process.");
+		static string NameOf(ICSharpCode.Translations.WorkflowStep step) => step switch { ICSharpCode.Translations.WorkflowStep.Check => "Needs checking", ICSharpCode.Translations.WorkflowStep.ToReview => "To review", _ => step.ToString() };
+		foreach (var dark in new[] { false, true }) {
+			var tips = Enum.GetValues<ICSharpCode.Translations.WorkflowStep>().Select(step => ICSharpCode.Translations.WorkflowTip.Draw(step, ["Translated by Ada Lovelace", "Read the translation and correct it if necessary. Then press Ctrl+Enter."], NameOf)).ToArray();
+			var list = new StackPanel { Margin = new Thickness(8) };
+			foreach (var tip in tips) list.Children.Add(new Border { Child = tip, Margin = new Thickness(0, 0, 0, 12) });
+			var view = new Border { Background = dark ? new SolidColorBrush(Color.FromRgb(0x2D, 0x2D, 0x30)) : Brushes.White, Child = list };
+			System.Windows.Documents.TextElement.SetForeground(view, dark ? Brushes.White : Brushes.Black);
+			var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
+			try {
+				view.Measure(new Size(440, 420));
+				view.Arrange(new Rect(0, 0, 440, 420));
+				view.UpdateLayout();
+				WalkthroughViewChildTests.Picture(view, "state-tip-" + (dark ? "dark" : "light"));
+				// The present step is the only one that is filled; the way back is there only for an entry to check.
+				Assert.Equal([1, 1, 1, 1], tips.Select(t => WalkthroughViewChildTests.All<Border>(t).Count(b => b.Background is SolidColorBrush { Color.A: > 0 and < 255 })));
+				Assert.Equal([2, 3, 2, 2], tips.Select(t => WalkthroughViewChildTests.All<System.Windows.Shapes.Path>(t).Count()));
+				Assert.Equal([0, 1, 1, 2], tips.Select(t => WalkthroughViewChildTests.All<TextBlock>(t).Count(b => b.Text.StartsWith('\u2713'))));
+				Assert.Equal("Needs checking. Translated by Ada Lovelace Read the translation and correct it if necessary. Then press Ctrl+Enter.", System.Windows.Automation.AutomationProperties.GetName(tips[1]));
+			} finally {
+				window.RootVisual = null;
+			}
 		}
 	}
 

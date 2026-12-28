@@ -36,6 +36,15 @@ public sealed class TranslatorHelpTests : IDisposable
 			related.Select(r => (r.Row.Context, r.Relation)));
 	}
 
+	[Fact]
+	public void The_state_says_how_far_an_entry_is()
+	{
+		var rows = Model(("A", "Open", ""), ("B", "Close", "Zu")).AllRows.ToDictionary(r => r.Context);
+		Assert.Equal((WorkflowStep.Untranslated, WorkflowStep.ToReview), (WorkflowTip.StepOf(rows["A"]), WorkflowTip.StepOf(rows["B"])));
+		Assert.Equal(["${res:Translator.State.Next.Untranslated}"], WorkflowTip.Describe(rows["A"]));
+		Assert.Equal(["${res:Translator.State.Next.ToReview}"], WorkflowTip.Describe(rows["B"]));
+	}
+
 	[Theory]
 	[InlineData("Save &As...", "Save As...")]
 	[InlineData("保存(&S)", "保存")]

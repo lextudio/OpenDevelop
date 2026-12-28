@@ -224,6 +224,31 @@ public sealed class TranslatorEditor : DocumentEditor
 		        <DataTrigger Binding="{Binding Level, Mode=OneWay}" Value="Partly"><Setter Property="Background" Value="#38E3A008" /><Setter Property="BorderBrush" Value="#90E3A008" /></DataTrigger>
 		      </Style.Triggers>
 		    </Style>
+		    <!-- The state and the review as one: how far the entry of a translation project has come. -->
+		    <DataTemplate x:Key="WorkflowCell">
+		      <Border x:Name="WorkflowLabel" Style="{StaticResource Label}" Background="#383399FF" BorderBrush="#903399FF" ToolTip="">
+		        <TextBlock x:Name="WorkflowText" Text="${res:Translator.State.ToReview}" TextWrapping="WrapWithOverflow" />
+		      </Border>
+		      <DataTemplate.Triggers>
+		        <DataTrigger Binding="{Binding Level, Mode=OneWay}" Value="Partly"><Setter TargetName="WorkflowText" Property="Text" Value="${res:Translator.Review.Partly}" /></DataTrigger>
+		        <DataTrigger Binding="{Binding Level, Mode=OneWay}" Value="Done">
+		          <Setter TargetName="WorkflowText" Property="Text" Value="${res:Translator.Review.Done}" />
+		          <Setter TargetName="WorkflowLabel" Property="Background" Value="#382EA043" /><Setter TargetName="WorkflowLabel" Property="BorderBrush" Value="#902EA043" />
+		        </DataTrigger>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Fuzzy">
+		          <Setter TargetName="WorkflowText" Property="Text" Value="${res:Translator.State.Check}" />
+		          <Setter TargetName="WorkflowLabel" Property="Background" Value="#38E3A008" /><Setter TargetName="WorkflowLabel" Property="BorderBrush" Value="#90E3A008" />
+		        </DataTrigger>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Untranslated">
+		          <Setter TargetName="WorkflowText" Property="Text" Value="${res:Translator.Untranslated}" />
+		          <Setter TargetName="WorkflowLabel" Property="Background" Value="#38E5534B" /><Setter TargetName="WorkflowLabel" Property="BorderBrush" Value="#90E5534B" />
+		        </DataTrigger>
+		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Obsolete">
+		          <Setter TargetName="WorkflowText" Property="Text" Value="${res:Translator.Obsolete}" />
+		          <Setter TargetName="WorkflowLabel" Property="Background" Value="#20808080" /><Setter TargetName="WorkflowLabel" Property="BorderBrush" Value="#50808080" />
+		        </DataTrigger>
+		      </DataTemplate.Triggers>
+		    </DataTemplate>
 		    <Style x:Key="RelationLabel" TargetType="{x:Type Border}" BasedOn="{StaticResource Label}">
 		      <Style.Triggers>
 		        <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="SameText"><Setter Property="Background" Value="#382EA043" /><Setter Property="BorderBrush" Value="#902EA043" /></DataTrigger>
@@ -332,7 +357,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
 		    <DataGrid.Columns>
 		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="StateText"
-		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
+		                              Visibility="{Binding DataContext.StateVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><Border Style="{StaticResource StateLabel}"><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -779,6 +804,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	public string PreviewVisibility => IsPreviewing ? "Visible" : "Collapsed";
 	/// <summary>A preview takes the room of the columns that it does not need, so that the new texts are in sight.</summary>
 	public string DetailsVisibility => IsPreviewing ? "Collapsed" : "Visible";
+	public virtual string StateVisibility => DetailsVisibility;
 
 	/// <summary>Whether the list has the columns besides the state, the texts, the problems and the review.</summary>
 	public virtual bool ShowsAllColumns { get => true; set { } }
@@ -816,7 +842,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	private protected virtual void NotifyReplace()
 	{
-		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(MoreVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CommentVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
+		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(StateVisibility), nameof(MoreVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CommentVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 
