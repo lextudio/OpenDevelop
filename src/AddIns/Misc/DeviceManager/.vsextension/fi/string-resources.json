@@ -13,7 +13,7 @@
   "AvdEditor.Add": "Lisää",
   "AvdEditor.Save": "Tallenna",
   "AvdEditor.PropertyHeader": "Ominaisuus",
-  "AndroidDeviceManager.Title": "Android Device Manager",
+  "AndroidDeviceManager.Title": "Android-laitehallinta",
   "Devices.Menu.Title": "Laitehallinta...",
   "AndroidDeviceManager.NewAvdAction": "Uusi Android-emulaattori",
   "AndroidDeviceManager.EditAvdAction": "Muokkaa AVD:tä…",

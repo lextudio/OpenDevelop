@@ -18,7 +18,7 @@
   "ICSharpCode.UnitTesting.VsTestNotSupported": "{0}: VSTest-projekteja ei voi suorittaa täällä. Yksikkötestit-paneeli vaatii Microsoft.Testing.Platformin.",
   "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "&Siirry määritelmään",
   "NUnitPad.NUnitPadContent.RunAllTests": "Aja kaikki testit",
-  "NUnitPad.NUnitPadContent.RunItem": "Aja testi",
+  "NUnitPad.NUnitPadContent.RunItem": "Aja testit",
   "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "Aja testit",
   "NUnitPad.NUnitPadContent.StopTests": "Lopeta testit",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Testi '${TestCase}' epäonnistui.",

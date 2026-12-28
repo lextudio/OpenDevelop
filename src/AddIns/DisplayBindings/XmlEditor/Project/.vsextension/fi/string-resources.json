@@ -1,5 +1,5 @@
 {
-  "Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentStyle.None": "Ei Sisennystä",
+  "Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentStyle.None": "Ei sisennystä",
   "ICSharpCode.XmlEditor.AddAttributeDialog.CustomAttributeLabel": "Mukautettu:",
   "ICSharpCode.XmlEditor.AddAttributeDialog.Title": "Lisää ominaisuuksia",
   "ICSharpCode.XmlEditor.AddElementDialog.CustomElementLabel": "Mukautettu:",
@@ -18,9 +18,9 @@
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.Title": "XML asetukset",
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.XmlCompletionGroupLabel": "XML valmistaminen",
   "ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionLabelText": "&Lisäykset::",
-  "ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionsGroupBoxText": "Laajennokset",
+  "ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionsGroupBoxText": "Tiedostotunnisteet",
   "ICSharpCode.XmlEditor.XmlSchemaPanel.NamespacePrefixLabelText": "&Etuliite:",
-  "ICSharpCode.XmlEditor.XmlSchemaPanel.SchemaLabelText": "&Malli",
+  "ICSharpCode.XmlEditor.XmlSchemaPanel.SchemaLabelText": "&Skeema:",
   "ICSharpCode.XmlEditor.XmlSchemaPanel.SchemasGroupBoxText": "Mallit",
   "ICSharpCode.XmlEditor.XmlSchemasPanel.NamespaceExists": "Malliin lisääminen epäonnistui. Nimiavaruus '{0}' on jo olemassa.",
   "ICSharpCode.XmlEditor.XmlSchemasPanel.NoTargetNamespace": "Mallin kohteella '{0}' ei ole nimiavaruutta",
@@ -53,7 +53,7 @@
   "MainWindow.XmlValidationMessages.ValidationSuccess": "Validointi: Onnistui",
   "SharpDevelop.FileFilter.XmlSchemaFiles": "XML Schema tiedostot (*.xsd)",
   "SharpDevelop.FileFilter.XslFiles": "XSL tiedostot",
-  "XML.TextAreaContextMenu.Copy": "Kopoi",
+  "XML.TextAreaContextMenu.Copy": "&Kopioi",
   "XML.TextAreaContextMenu.Cut": "&Leikkaa",
-  "XML.TextAreaContextMenu.Paste": "Liitä"
+  "XML.TextAreaContextMenu.Paste": "Lii&tä"
 }

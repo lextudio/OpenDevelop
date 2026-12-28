@@ -18,7 +18,7 @@
   "AddInManager.AddInUpdated": "AddIn päivitetty",
   "AddInManager.AddInWillBeDisabled": "AddIn poistetaan",
   "AddInManager.CannotDisableAddInManager": "Ei voi poistaa AddInManageria",
-  "AddInManager.FileAssociation": "Tiedosto sidos",
+  "AddInManager.FileAssociation": "Apuohjelman asennuspaketti",
   "AddInManager.Options": "Asetukset",
   "AddInManager.Title": "Lisäosien hallinta",
   "AddInManager2.AddInsView.InstallFromArchive": "Asenna arkistosta...",

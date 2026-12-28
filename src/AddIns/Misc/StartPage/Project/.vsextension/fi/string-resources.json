@@ -8,5 +8,5 @@
   "StartPage.StartPageContentName": "Aloitus sivu",
   "StartPage.CopyrightLabel": "Tekijänoikeus",
   "StartPage.License": "OpenDevelopin lisenssi on MIT License.",
-  "XML.MainMenu.ViewMenu.ShowStartPage": "Näytä Alkusivu"
+  "XML.MainMenu.ViewMenu.ShowStartPage": "Näytä &aloitussivu"
 }

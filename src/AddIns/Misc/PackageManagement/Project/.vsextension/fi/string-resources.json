@@ -39,7 +39,7 @@
   "PackageManagement.Available": "Saatavilla",
   "PackageManagement.Installed": "Asennetut",
   "PackageManagement.Updates": "Päivitykset",
-  "PackageManagement.Recent": "Viimeaikaiset",
+  "PackageManagement.Recent": "Viimeisimmät",
   "RegisteredPackageSources.Name": "Nimi:",
   "RegisteredPackageSources.Source": "Lähde:",
   "Global.Remove": "Poista",

@@ -127,7 +127,7 @@
     <value>Ei voi asentaa kansioon ${ProductName}.</value>
   </data>
   <data name="AddInManager.FileAssociation" xml:space="preserve">
-    <value>Tiedosto sidos</value>
+    <value>Apuohjelman asennuspaketti</value>
   </data>
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Tuntematon tiedostomuoto:</value>
@@ -139,7 +139,7 @@
     <value>Näyttö</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Data" xml:space="preserve">
-    <value>Näytön data</value>
+    <value>Tiedot</value>
   </data>
   <data name="AddIns.HexEditor.NumeralSystem" xml:space="preserve">
     <value>Num.Syst.</value>
@@ -160,7 +160,7 @@
     <value>Sisältö</value>
   </data>
   <data name="AddIns.Profiler.Commands.FindCallsOfSelected.TabTitle" xml:space="preserve">
-    <value>Etsi valitut</value>
+    <value>Tulos</value>
   </data>
   <data name="AddIns.Profiler.Commands.SetAsRoot.TabTitle" xml:space="preserve">
     <value>Aseta yhteys</value>
@@ -169,7 +169,7 @@
     <value>Kaikki funktiot {0}</value>
   </data>
   <data name="AddIns.Profiler.MessageViewCategory" xml:space="preserve">
-    <value>Näytäviestiluokka</value>
+    <value>Profiili</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.EnableDCAtStartup" xml:space="preserve">
     <value>Kerää tietoja, kun istunto on alkanut</value>
@@ -178,7 +178,7 @@
     <value>Tietojen kerääminen</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" xml:space="preserve">
-    <value>Tiedonkeruujoukon koko</value>
+    <value>Väliaikaisen tallennustiedoston koko:</value>
   </data>
   <data name="AddIns.Profiler.Options.Title" xml:space="preserve">
     <value>Profilointi</value>
@@ -187,7 +187,7 @@
     <value>Virheellinen tieto, yritä uudelleen !</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
-    <value>Suoritettava polku</value>
+    <value>Suoritettavan tiedoston polku:</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.StartText" xml:space="preserve">
     <value>Aloita profilointi</value>
@@ -226,7 +226,7 @@
     <value>Yleiskatsaus</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.SearchLabelText" xml:space="preserve">
-    <value>Etsi:</value>
+    <value>Haku:</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.TimeSpentColumnText" xml:space="preserve">
     <value>Kulunut aika</value>
@@ -274,8 +274,9 @@
     <value>Siirry riville</value>
   </data>
   <data name="Dialog.Goto.IntroText" xml:space="preserve">
-    <value>Määritä rivinumero, luokan nimi ja tiedoston nimi.
-Esimerkki: "120", "Main Class", "Main.cs, 120".</value>
+    <value>Anna lauseke, johon haluat siirtyä.
+Voit antaa rivinumeron, luokan nimen tai tiedoston nimen.
+Esimerkkejä: "120", "MainClass", "Main.cs, 120".</value>
   </data>
   <data name="Dialog.NewFile.AddToProjectQuestion" xml:space="preserve">
     <value>Voidaksesi käyttää uutta tiedostoa, sinun täytyy lisätä sen projektiin.
@@ -294,16 +295,16 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Projekti {0} on vain lukumuodossa. Uutta tiedostoa ei lisätä projektiin</value>
   </data>
   <data name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" xml:space="preserve">
-    <value>Asetukset</value>
+    <value>Konfiguraatio</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ArgumentLabel" xml:space="preserve">
-    <value>&amp;Argumentti</value>
+    <value>&amp;Argumentit</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
     <value>&amp;Komento</value>
   </data>
   <data name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" xml:space="preserve">
-    <value>Paikka argumenteille</value>
+    <value>Ky&amp;sy argumentit</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" xml:space="preserve">
     <value>&amp;Kokoelma Kansio</value>
@@ -360,7 +361,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>&amp;Työkalut</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
-    <value>Käytä Ulostuloikkunaan</value>
+    <value>Käytä t&amp;ulosteikkunaa</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
     <value>&amp;Työkansio</value>
@@ -378,19 +379,19 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Tallenna numeron jälkeen</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountBeforeNumber" xml:space="preserve">
-    <value>Tallenna ennen numeroa</value>
+    <value>Tallenna</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseDataUsageCache" xml:space="preserve">
-    <value>Käytä tietomuistivarantoa</value>
+    <value>Esivalitse äskettäin käytetyt jäsenet</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseDebugTooltipsOnly" xml:space="preserve">
     <value>Käytä Debuggia vain työkaluvihjeenä</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseInsight" xml:space="preserve">
-    <value>Näytä Näkyvillä</value>
+    <value>Näytä työkaluvihje metodikutsuja kirjoitettaessa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseTooltips" xml:space="preserve">
-    <value>Näytä vihjeet</value>
+    <value>Näytä työkaluvihje, kun hiiri on lausekkeen päällä</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.BlankLinesBetweenMembersCheckBox" xml:space="preserve">
     <value>&amp;Aseta tyhjät rivit jäsenten väliin</value>
@@ -399,19 +400,19 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Vaihtoehdot Koodisivulle</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CommentGenerationOptionsGroupBox" xml:space="preserve">
-    <value>Kommenttien Optiot</value>
+    <value>Kommenttien luonnin asetukset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
-    <value>&amp;Tallenna Muutokset suljettaessa</value>
+    <value>&amp;Else samalle riville sulkevan sulkeen kanssa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" xml:space="preserve">
-    <value>Luo Lisäkommentit</value>
+    <value>Luo &amp;lisäkommentit</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateDocCommentsCheckBox" xml:space="preserve">
     <value>Luo &amp;Dokumentin Kommentit</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.StartBlockOnTheSameLineCheckBox" xml:space="preserve">
-    <value>&amp;Aloita koodit samasta linjasta</value>
+    <value>&amp;Aloita koodilohko samalta riviltä</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title" xml:space="preserve">
     <value>Asetukset</value>
@@ -423,7 +424,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Koodaus Asetukset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
-    <value>&amp;Header</value>
+    <value>&amp;Ylätunniste</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.LanguageLabel" xml:space="preserve">
     <value>&amp;Kieli</value>
@@ -432,16 +433,16 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Header</value>
   </data>
   <data name="Dialog.Options.IDEOptions.General" xml:space="preserve">
-    <value>Yleistä</value>
+    <value>Yleiset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>Tee Varmuuskopio</value>
+    <value>Käytä &amp;väliaikaista tiedostoa tallennettaessa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Lataa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Lataa Käyttäjätiedot</value>
+    <value>&amp;Lataa käyttäjäkohtaiset asetukset asiakirjan mukana</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Lataa / Tallenna</value>
@@ -450,7 +451,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Tallenna</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
-    <value>Käytä Roskakoria</value>
+    <value>Käytä &amp;roskakoria tiedostoja poistettaessa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
     <value>Muotoile</value>
@@ -462,7 +463,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Rivitä teksti</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" xml:space="preserve">
-    <value>Run</value>
+    <value>Rakentamisen ja ajon asetukset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" xml:space="preserve">
     <value>Väärä Projektipolku</value>
@@ -474,13 +475,13 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Projekti ja Ratkaisut</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" xml:space="preserve">
-    <value>Rakenna Projektit Rinnatusten</value>
+    <value>Rinnakkain rakennettavien projektien määrä:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ProjectLocationLabel" xml:space="preserve">
-    <value>Projektin Sijainti</value>
+    <value>Projektien oletussijainti:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SelectDefaultProjectLocationDialog.Title" xml:space="preserve">
-    <value>Valitse Oletus Sijainti</value>
+    <value>Valitse projektien oletussijainti</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" xml:space="preserve">
     <value>Tallenna Projektit</value>
@@ -492,7 +493,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Ajettaessa; Älä Rakenna</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" xml:space="preserve">
-    <value>Ajettaessa; Rakenna Kaikki</value>
+    <value>Rakenna kaikki projektit</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectCulture.DescriptionText" xml:space="preserve">
     <value>Klikkaa kuvaketta ja valitse kieli.</value>
@@ -501,13 +502,13 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>UI-kieliasetukset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
-    <value>Näytä Laajennokset</value>
+    <value>Näytä ti&amp;edostotunnisteet projektiselaimessa</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
     <value>Näytä &amp;tilarivi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowToolBarCheckBox" xml:space="preserve">
-    <value>Näytä Työkalurivi</value>
+    <value>Näytä työ&amp;kalurivi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" xml:space="preserve">
     <value>Käytä Pro Tyyliä</value>
@@ -528,7 +529,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Tehtävälista</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
-    <value>Merkki Lista</value>
+    <value>&amp;Merkkilista</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Koodin Täydentäminen</value>
@@ -552,7 +553,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Laajennusten luokituksia ei ole vielä näytetty. Avaa tiedosto, jonka laajennus luokittelee, niin ne näkyvät tässä.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
-    <value>Koodin Täydentäminen</value>
+    <value>Ota &amp;koodin täydennys käyttöön</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
     <value>Fontti</value>
@@ -567,13 +568,13 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Tekstieditori</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
-    <value>Työkalu Asetukset</value>
+    <value>Työkalut</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Exe" xml:space="preserve">
-    <value>Kääntäjä Kohde.exe</value>
+    <value>Konsolisovellus</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>Kääntäjä Kohde.kirjasto</value>
+    <value>Luokkakirjasto</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>Kääntäjä Kohde.moduli</value>
@@ -582,19 +583,19 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Windows Sovellus</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
-    <value>Valitse Kansio</value>
+    <value>Valitse kansio, johon kokoonpano luodaan.</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
     <value>Asetukset</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>SharpDev Asetukset</value>
+    <value>Yleiset</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
-    <value>Sovellus Asetukset</value>
+    <value>Sovellus</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>Sovellus Ikoni:</value>
+    <value>&amp;Sovelluksen kuvake:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
     <value>Kokoonpano&amp;Nimi:</value>
@@ -621,16 +622,16 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Projekti Informaatio</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.RootNamespace" xml:space="preserve">
-    <value>&amp;Root Nimiavaruus</value>
+    <value>&amp;Juurinimiavaruus:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.StartupObject" xml:space="preserve">
     <value>&amp;Käynnistys Objekti:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Win32Resource" xml:space="preserve">
-    <value>Win32 r&amp;esurssi:</value>
+    <value>Win32-r&amp;esurssitiedosto:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Advanced" xml:space="preserve">
-    <value>Luo Kehittyneet</value>
+    <value>Lisäasetukset</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Auto" xml:space="preserve">
     <value>Luo Auto</value>
@@ -642,25 +643,25 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Luo Debug&amp;info:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DLLBaseAddress" xml:space="preserve">
-    <value>Luo DLL Perusosoite</value>
+    <value>DLL:n perusosoite:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.ErrorsAndWarnings" xml:space="preserve">
     <value>Luo virheet ja varoitukset</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.FileAlignment" xml:space="preserve">
-    <value>Luo Tiedostotasaus</value>
+    <value>&amp;Tiedostotasaus:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
-    <value>Luo sarjoitus kokoonpano</value>
+    <value>&amp;Luo sarjoituskokoonpano:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.IntermediateOutputPath" xml:space="preserve">
-    <value>Luo Keskiarvo Ulostulopolku</value>
+    <value>Välitulosteen polku:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Off" xml:space="preserve">
-    <value>Off</value>
+    <value>Pois</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.On" xml:space="preserve">
-    <value>On</value>
+    <value>Käytössä</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.Output" xml:space="preserve">
     <value>Ulostulo</value>
@@ -672,10 +673,10 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>&amp;Rekisteröi COM Portti</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Tukahduta Varoitukset</value>
+    <value>&amp;Ohita varoitukset:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>&amp;Kohde CPU</value>
+    <value>&amp;Kohde-CPU:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Mikä Tahansa CPU</value>
@@ -693,16 +694,16 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Tavoite Framework:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
-    <value>Kaikki</value>
+    <value>Kaik&amp;ki</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>Ei mitään</value>
+    <value>&amp;Ei mitään</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
-    <value>Erkoiset</value>
+    <value>&amp;Tietyt varoitukset:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.WarningLevel" xml:space="preserve">
-    <value>Varoitustaso:</value>
+    <value>&amp;Varoitustaso:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.XmlDocumentationFile" xml:space="preserve">
     <value>&amp;XML Dokumentointi:</value>
@@ -753,7 +754,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Käännetty</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" xml:space="preserve">
-    <value>Salli turvaton koodi</value>
+    <value>Salli t&amp;urvaton koodi</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Yleiset</value>
@@ -777,7 +778,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>O&amp;ptimoi koodi</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>&amp;Konfigurointi</value>
+    <value>&amp;Konfiguraatio</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Erityis Konfigurointi</value>
@@ -786,7 +787,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Kokoonpano muutoksiin tallennetaan nykyiset arvot. Jatka ?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Komentoargumentit:</value>
+    <value>Ko&amp;mentoriviargumentit:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Tee virheenkorjaus myös natiivikoodille (C++, Windows x64)</value>
@@ -798,16 +799,16 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Aloita komento</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartBrowser" xml:space="preserve">
-    <value>Aloita selain &amp; URL:</value>
+    <value>Käynnistä selain &amp;URL-osoitteessa:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartOptions" xml:space="preserve">
     <value>Käynnistä Asetukset</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProgram" xml:space="preserve">
-    <value>Aloita ohjelma</value>
+    <value>Käynnistä ulkoinen &amp;ohjelma:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartProject" xml:space="preserve">
-    <value>Aloita Projekti</value>
+    <value>Käynnistä &amp;projekti</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
     <value>&amp;Työkansio:</value>
@@ -822,7 +823,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Vain .pdb tiedostot</value>
   </data>
   <data name="Dialog.ProjectOptions.Platform" xml:space="preserve">
-    <value>Toimintaohjelma</value>
+    <value>Alusta</value>
   </data>
   <data name="Dialog.ProjectOptions.PlatformSpecific" xml:space="preserve">
     <value>Erityis Toimintaohjelma</value>
@@ -846,7 +847,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>Valitse kansio</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>Vaihda salasana</value>
+    <value>Vaihda &amp;salasana...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ClickOnce" xml:space="preserve">
     <value>ClickOnce allekirjoitus</value>
@@ -855,19 +856,19 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>ClickOnce allekirjoitus ei tuettu</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.KeyName" xml:space="preserve">
-    <value>Avain&amp;sana:</value>
+    <value>Avaintiedoston &amp;nimi:</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ErrorCreatingKey" xml:space="preserve">
-    <value>Virhe avainsanaa luotaessa.</value>
+    <value>Virhe avaintiedostoa luotaessa.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.SNnotFound" xml:space="preserve">
     <value>sn.exe ei löydy. Tarkista että .NET Framework SDK on asennettu.</value>
   </data>
   <data name="Dialog.ProjectOptions.StorageLocationHelp" xml:space="preserve">
-    <value>Käyttämällä pientä nappia jokaisen kokoonpanoasetukseen edessä, voit valita, mihin haluat tallentaa tiedoston.
+    <value>Käyttämällä pientä painiketta jokaisen kokoonpanoasetukseen edessä, voit valita, mihin haluat tallentaa tiedoston.
 Erityis konfiguraatio tarkoittaa sitä, että asetus voi olla erillainen kullekin konfiguroinnille (Debug / Release).
 Platform-Specific tarkoittaa, että asetus voi olla eri arvot kullekin alustalle.
-Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, että kehittäjä voi käyttää erilaisia ??arvoja ristiriitojen välttämiseksi.</value>
+Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, että kehittäjä voi käyttää erilaisia arvoja ristiriitojen välttämiseksi.</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
     <value>Tallenna .user tiedostoon</value>
@@ -906,10 +907,10 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>&lt; Takaisin</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Tutki</value>
+    <value>S&amp;elaa...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>Tutki</value>
+    <value>Selaa</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
     <value>Peruuta</value>
@@ -927,13 +928,13 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>Luo</value>
   </data>
   <data name="Global.Delete" xml:space="preserve">
-    <value>Poistaminen</value>
-  </data>
-  <data name="Global.DeleteButtonText" xml:space="preserve">
     <value>Poista</value>
   </data>
+  <data name="Global.DeleteButtonText" xml:space="preserve">
+    <value>Pois&amp;ta</value>
+  </data>
   <data name="Global.EditButtonText" xml:space="preserve">
-    <value>&amp;Editoi</value>
+    <value>&amp;Muokkaa</value>
   </data>
   <data name="Global.ErrorText" xml:space="preserve">
     <value>Error Virhe</value>
@@ -981,7 +982,7 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>kysymys</value>
   </data>
   <data name="Global.Refresh" xml:space="preserve">
-    <value>Virkistä</value>
+    <value>Päivitä</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
     <value>&amp;Poista</value>
@@ -1038,19 +1039,19 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>Loppu sarake</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.NoCodeCoverageResultsGenerated" xml:space="preserve">
-    <value>Ei koodikattavuus tuloksia</value>
+    <value>Koodikattavuuden tulostiedostoa ei luotu:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.CodeCoverageColoursGroupBoxText" xml:space="preserve">
     <value>Koodikattavuus värit</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" xml:space="preserve">
-    <value>Näytä kohteet:</value>
+    <value>&amp;Näytä kohteet:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Kohteen tausta:</value>
+    <value>Kohteen &amp;tausta:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Kohteen etuosa</value>
+    <value>Kohteen &amp;edusta:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1113,7 +1114,7 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>OpenDevelop ratkaisutiedosto</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.VBNetSourceFileAssozisation" xml:space="preserve">
-    <value>VB.NET lähdekoodi</value>
+    <value>VB.NET-lähdekooditiedosto</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" xml:space="preserve">
     <value>XML tiedosto</value>
@@ -1177,7 +1178,7 @@ Kaikki muutokset menetetään.</value>
     <value>Luo komento</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" xml:space="preserve">
-    <value>Tee Build</value>
+    <value>Tämän tiedoston koontitoiminto</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" xml:space="preserve">
     <value>Kopioi tuotos kansioon</value>
@@ -1210,7 +1211,7 @@ Kaikki muutokset menetetään.</value>
     <value>Kopioi paikallisesti</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Viitattu kokoonpano kopioidaan</value>
+    <value>Jos tosi, viitattu kokoonpano kopioidaan tulostepolkuun</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>Nimi</value>
@@ -1324,7 +1325,7 @@ Kaikki muutokset menetetään.</value>
     <value>Kytke rivitys</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title" xml:space="preserve">
-    <value>Poikkeukset</value>
+    <value>Poikkeus</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionHistory" xml:space="preserve">
     <value>Poikkeus Historia</value>
@@ -1333,10 +1334,10 @@ Kaikki muutokset menetetään.</value>
     <value>Paikallinen</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
-    <value>Rinnakkaispinot</value>
+    <value>Rinnakkaiset pinot</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
-    <value>Määritelmät</value>
+    <value>Määritelmänäkymä</value>
   </data>
   <data name="MainWindow.Windows.ErrorList" xml:space="preserve">
     <value>Virheet</value>
@@ -1366,7 +1367,7 @@ Kaikki muutokset menetetään.</value>
     <value>Luo</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.DebugCategory" xml:space="preserve">
-    <value>Debuggaa</value>
+    <value>Virheenkorjaus</value>
   </data>
   <data name="MainWindow.Windows.PropertiesScoutLabel" xml:space="preserve">
     <value>Ominaisuudet</value>
@@ -1375,7 +1376,7 @@ Kaikki muutokset menetetään.</value>
     <value>&lt;Poista historia&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>Pienennä kaikki</value>
+    <value>Tiivistä kaikki</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
     <value>Laajenna kaikki</value>
@@ -1411,7 +1412,7 @@ Kaikki muutokset menetetään.</value>
     <value>Hakutulokset</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
-    <value>Tehtävälista</value>
+    <value>Tehtäväluettelo</value>
   </data>
   <data name="MessageService.ErrorOccurred" xml:space="preserve">
     <value>Tapahtui virhe:</value>
@@ -1420,16 +1421,16 @@ Kaikki muutokset menetetään.</value>
     <value>Tapahtui tuntematon virhe.</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
-    <value>Sulje</value>
+    <value>Su&amp;lje</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>Sulje kaikki paitsi tämä</value>
+    <value>Sulje kaikki &amp;paitsi tämä</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
     <value>&amp;Tallenna</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>Tallenna nimellä</value>
+    <value>Tallenna &amp;nimellä...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>Kopioi tiedoston polku / nimi</value>
@@ -1441,10 +1442,10 @@ Kaikki muutokset menetetään.</value>
     <value>Lisää</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>Luo</value>
+    <value>K&amp;ehitä</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
-    <value>Tyhjennä</value>
+    <value>T&amp;yhjennä</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Open" xml:space="preserve">
     <value>&amp;Avaa</value>
@@ -1453,13 +1454,13 @@ Kaikki muutokset menetetään.</value>
     <value>Avaa projektin ulostulokansio</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
-    <value>Luo uudelleen</value>
+    <value>Kehitä &amp;uudelleen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
-    <value>Aja projekti</value>
+    <value>Aja p&amp;rojekti</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
-    <value>Aseta käynnistysprojektiksi</value>
+    <value>Aseta &amp;käynnistysprojektiksi</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateBitmap" xml:space="preserve">
     <value>Päivitä bittikartta ...</value>
@@ -1480,7 +1481,7 @@ Kaikki muutokset menetetään.</value>
     <value>Lisää &amp;tiedostoja ...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
-    <value>Lisää merkkijono</value>
+    <value>Lisää &amp;merkkijono</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" xml:space="preserve">
     <value>Kopioi resurssi nimi</value>
@@ -1516,7 +1517,7 @@ Kaikki muutokset menetetään.</value>
     <value>Resurssi tiedostot</value>
   </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
-    <value>Näytä koodi</value>
+    <value>Näytä &amp;koodi</value>
   </data>
   <data name="SharpDevelop.Refactoring.DeclaringType" xml:space="preserve">
     <value>Julistamis tyyppi</value>
@@ -1565,7 +1566,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Ei voi tallentaa tiedostoa {0}. Vain lukumuoto</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
-    <value>Ei voi tallentaa {0}:\n{1}\n\n Ei pääsylupaa</value>
+    <value>Ei voi tallentaa {0}:\n{1}\n\nVarmista, että tiedostoon voi kirjoittaa.</value>
   </data>
   <data name="SharpDevelop.Solution.UnknownSolutionVersion" xml:space="preserve">
     <value>Ei voi lukea Microsoft kokoonpano tiedostoa {0}.</value>
@@ -1574,13 +1575,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>SharpDevelop Raportti</value>
   </data>
   <data name="SharpReport.Design" xml:space="preserve">
-    <value>Suunnittele</value>
+    <value>Suunnittelu</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings" xml:space="preserve">
     <value>Perusasetukset</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Tiedostonimi</value>
+    <value>Tiedostonimi:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Raporttimalli</value>
@@ -1592,10 +1593,10 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Lisää raporttimalliin</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Raporttinimi</value>
+    <value>Raportin nimi:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Raporttityyppi</value>
+    <value>Raportin tyyppi:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Syötä tietomalli</value>
@@ -1613,7 +1614,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Rivi ${Line} sarake ${Column} merkki ${Character}</value>
   </data>
   <data name="Templates.File.Categories.Misc" xml:space="preserve">
-    <value>Sekalainen</value>
+    <value>Sekalaiset</value>
   </data>
   <data name="Templates.File.Categories.WindowsApplications" xml:space="preserve">
     <value>Windows sovellukset</value>
@@ -1661,7 +1662,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Uusi moduli</value>
   </data>
   <data name="Templates.File.Module.Name" xml:space="preserve">
-    <value>Moduli</value>
+    <value>Moduuli</value>
   </data>
   <data name="Templates.File.MsBuild.Description" xml:space="preserve">
     <value>Luo MSBuild tiedosto. Tyhjä "Build"</value>
@@ -1748,7 +1749,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>ASP.NET / ASMX web-palvelu</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>ASP.NET web-palvelu</value>
+    <value>ASP.NET-verkkopalvelu</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>Lomake Windows sovellukselle</value>
@@ -1769,7 +1770,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>WinFX sivu</value>
   </data>
   <data name="Templates.File.WinFXPageFunction.Name" xml:space="preserve">
-    <value>WinFX sivun toiminne</value>
+    <value>WPF-sivufunktio</value>
   </data>
   <data name="Templates.File.WinFXResourceDictionary.Name" xml:space="preserve">
     <value>WinFX resurssikirjasto</value>
@@ -1805,13 +1806,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Projekti joka luo luokkia, joita käytetään muissa sovelluksissa.</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Name" xml:space="preserve">
-    <value>Luokka Kirjasto</value>
+    <value>Luokkakirjasto</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
     <value>Projekti, joka luo komentorivi sovelluksen</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Name" xml:space="preserve">
-    <value>Komentorivi sovellus</value>
+    <value>Konsolisovellus</value>
   </data>
   <data name="Templates.Project.EmptyProject.Description" xml:space="preserve">
     <value>Uusi Projekti</value>
@@ -1838,13 +1839,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>ASP.net websivu sovellus</value>
   </data>
   <data name="Templates.Project.WebPage.Name" xml:space="preserve">
-    <value>ASP.net websivu</value>
+    <value>ASP.net-verkkosivuprojekti</value>
   </data>
   <data name="Templates.Project.WebService.Description" xml:space="preserve">
     <value>Projekti joka luo ASP.NET web palvelun</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
-    <value>ASP.NET webpalvelu</value>
+    <value>ASP.NET-verkkopalvelu</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
     <value>Projekti joka luo sovelluksen Windows-alustoille</value>
@@ -1865,7 +1866,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>WinFX sovellus</value>
   </data>
   <data name="Templates.Project.WinFXNavigationApplication.Description" xml:space="preserve">
-    <value>Projekti luo WinFX navigaatiosovelluksen</value>
+    <value>Luo yksinkertaisen WPF-sovelluksen, jossa on yksi navigointisivu.</value>
   </data>
   <data name="Templates.Project.WinFXNavigationApplication.Name" xml:space="preserve">
     <value>WinFX navigaatiosovelluksen</value>
@@ -1877,16 +1878,16 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Analyysi</value>
   </data>
   <data name="XML.MainMenu.BuildMenu" xml:space="preserve">
-    <value>Kehitä</value>
+    <value>&amp;Kehitä</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildProject" xml:space="preserve">
-    <value>Kehitä ${CurrentProjectName}</value>
+    <value>K&amp;ehitä ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildSolution" xml:space="preserve">
     <value>&amp;Kehitä Kokoelma</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanProject" xml:space="preserve">
-    <value>Tyhjennä ${CurrentProjectName}</value>
+    <value>T&amp;yhjennä ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.CleanSolution" xml:space="preserve">
     <value>&amp;Tyhjennä Kokoelma</value>
@@ -1895,7 +1896,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Editoi kokoonpanoja / alustoja</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>Kehitä ${CurrentProjectName} uudelleen</value>
+    <value>Kehitä ${CurrentProjectName} &amp;uudelleen</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
     <value>&amp;Kehitä kokoelma uudelleen</value>
@@ -1907,10 +1908,10 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Valitse Alusta</value>
   </data>
   <data name="XML.MainMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Aja Koodi</value>
+    <value>&amp;Virheenkorjaus</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>Tauko</value>
+    <value>&amp;Keskeytä</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>Lopettaa koodin ajoprosessin</value>
@@ -1931,25 +1932,25 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Aja ohjelmaa ilman kääntäjää</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
-    <value>Pykälä Alas</value>
+    <value>Astu sisään</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto.Description" xml:space="preserve">
     <value>Ajaa ohjelmaa seuraavaan kohtaan</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut" xml:space="preserve">
-    <value>Pykälä Ylös</value>
+    <value>Astu ulos</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOut.Description" xml:space="preserve">
     <value>Ajaa ohjelmaa edelliseen kohtaan</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>&amp;Kierrä Läpi</value>
+    <value>&amp;Astu yli</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
     <value>Kiertää koko koodin läpi</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Stop" xml:space="preserve">
-    <value>Pysäytä</value>
+    <value>Pysäytä prosessi</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Stop.Description" xml:space="preserve">
     <value>Pysäyttää nykyisen prosessin ja viimeistelee debugg kin</value>
@@ -1973,16 +1974,16 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Leikkaa valitun textin leikepöydälle</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
-    <value>Poista</value>
+    <value>Poi&amp;sta</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
-    <value>Poistaa valitun textin</value>
+    <value>Poistaa valitun tekstin</value>
   </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
     <value>&amp;Muotoile</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste" xml:space="preserve">
-    <value>Liitä</value>
+    <value>L&amp;iitä</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste.AsComment" xml:space="preserve">
     <value>Liitä kuin kommentti</value>
@@ -2006,7 +2007,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Peru</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo.Description" xml:space="preserve">
-    <value>&amp;Peru viimeksi tehty</value>
+    <value>Peru viimeksi tehty</value>
   </data>
   <data name="XML.MainMenu.EditMenu.WordCount" xml:space="preserve">
     <value>&amp;Laske Sanat …</value>
@@ -2027,13 +2028,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Tiedosto</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Close.Project" xml:space="preserve">
-    <value>&amp;Kokoelma</value>
+    <value>&amp;Ratkaisu</value>
   </data>
   <data name="XML.MainMenu.FileMenu.CloseAll" xml:space="preserve">
-    <value>Sulje Kaikki</value>
+    <value>Sul&amp;je kaikki</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>Lopeta Ohjelma</value>
+    <value>&amp;Lopeta ohjelma</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>&amp;Uusi</value>
@@ -2066,19 +2067,19 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Avaa projekti / kokoelma</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Print" xml:space="preserve">
-    <value>Tulosta</value>
+    <value>Tul&amp;osta</value>
   </data>
   <data name="XML.MainMenu.FileMenu.PrintPreview" xml:space="preserve">
-    <value>Tulostuksen Esikatselu</value>
+    <value>Tulostuksen &amp;esikatselu</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentFiles" xml:space="preserve">
-    <value>Viimeksi avatut tiedostot</value>
+    <value>&amp;Viimeksi avatut tiedostot</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentProjects" xml:space="preserve">
-    <value>Viimeksi avatut Projektit</value>
+    <value>Viimeksi avatut &amp;projektit</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>Päivitä tiedosto</value>
+    <value>Päivitä t&amp;iedosto</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
     <value>&amp;Tallenna</value>
@@ -2087,16 +2088,16 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>Tallenna avoin tiedosto</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll" xml:space="preserve">
-    <value>Tallenna Kaikki</value>
+    <value>Tallenna &amp;kaikki</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAll.Description" xml:space="preserve">
     <value>Tallenna kaikki avoimet tiedostot</value>
   </data>
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
-    <value>Tallenna Nimellä ...</value>
+    <value>Tallenna &amp;nimellä…</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
-    <value>&amp;Näytä ominaisuudet</value>
+    <value>&amp;Ominaisuudet</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
     <value>&amp;Ohje</value>
@@ -2108,7 +2109,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Aiheet Netissä</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.WebMenu" xml:space="preserve">
-    <value>Web Menu</value>
+    <value>Verkko</value>
   </data>
   <data name="XML.MainMenu.Navigation.Back" xml:space="preserve">
     <value>Takaisin</value>
@@ -2147,13 +2148,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Etsi …</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
-    <value>&amp;Mene -&gt; ..</value>
+    <value>&amp;Siirry...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>Siirry aaltosulkeisiin</value>
+    <value>Siirry &amp;vastaavaan sulkeeseen</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
-    <value>Seuraava Kirjanmerkki</value>
+    <value>Se&amp;uraava kirjanmerkki</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
     <value>Mene seuraavaan kirjanmerkkiin</value>
@@ -2174,19 +2175,21 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Työkalut</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
-    <value>Ajo ulkoisella ohjelmalla epäonnistui virhekoodi:</value>
+    <value>Ulkoisen ohjelman suoritus epäonnistui.
+Virhe käynnistettäessä:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Poistu koodin kanssa:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsColor" xml:space="preserve">
-    <value>&amp;Lisää Väri …</value>
+    <value>Lisää väri…</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsGUID" xml:space="preserve">
     <value>Lisää uusi &amp;GUID</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.Options" xml:space="preserve">
-    <value>&amp;Asetukset</value>
+    <value>&amp;Asetukset…</value>
   </data>
   <data name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" xml:space="preserve">
     <value>Säännöllisten Lauseiden Työkalut</value>
@@ -2195,13 +2198,13 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Näytä</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Debug ikkuna</value>
+    <value>&amp;Virheenkorjaus</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
     <value>&amp;Koko Näyttö</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.ToolsMenu" xml:space="preserve">
-    <value>Työkalut</value>
+    <value>&amp;Työkalut</value>
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
     <value>&amp;Ikkuna</value>
@@ -3216,7 +3219,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Poista</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Minne OpenDevelopissa poistamasi tiedostot siirretään? Vastaus tallennetaan. Voit muuttaa sitä myöhemmin lataus- ja tallennusasetuksissa.</value>
+    <value>Minne OpenDevelopissa poistamasi tiedostot siirretään? Vastaus tallennetaan. Voit muuttaa sitä myöhemmin kohdassa Työkalut &gt; Asetukset &gt; Yleiset &gt; Lataa / Tallenna.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Siirrä roskakoriin</value>
@@ -3744,7 +3747,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Projekti</value>
   </data>
   <data name="SolutionConfiguration.Configuration" xml:space="preserve">
-    <value>Kokoonpano</value>
+    <value>Konfiguraatio</value>
   </data>
   <data name="SolutionConfiguration.Platform" xml:space="preserve">
     <value>Alusta</value>
@@ -4065,7 +4068,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Kirjanmerkit</value>
   </data>
   <data name="Pad.DefinitionView.Title" xml:space="preserve">
-    <value>Määrityksen näkymä</value>
+    <value>Määritelmänäkymä</value>
   </data>
   <data name="ToolsPad.FilterToolTip" xml:space="preserve">
     <value>Suodata ohjausobjektit</value>
@@ -4083,7 +4086,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Esikatsele luontipolkua määrittämällä projektin nimi ja sijainti.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Luo kohteeseen:</value>
+    <value>Luo kohteeseen: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Anna kelvollinen projektin sijainti.</value>
@@ -4092,7 +4095,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Näet mallin kuvauksen valitsemalla mallin.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Lyhytnimi:</value>
+    <value>Lyhytnimi: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Anna kelvollinen kohteen nimi. Se ei saa sisältää tiedostonimen välimerkkejä.</value>
@@ -4101,7 +4104,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Tarkistetaan...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Tarkistus epäonnistui:</value>
+    <value>Tarkistus epäonnistui: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>Sinulla on uusin versio.</value>
@@ -4995,7 +4998,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Argumentit:</value>
   </data>
   <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
-    <value>Työhakemisto:</value>
+    <value>Työkansio:</value>
   </data>
   <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
     <value>Käynnistä</value>
@@ -5016,7 +5019,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Tässä tallenteessa ei ole ajoaikalaskureita. Tämän version tekemät tallenteet kirjaavat ne; vanhemmat eivät.</value>
   </data>
   <data name="AddIns.Profiler.Report.ExportCsv" xml:space="preserve">
-    <value>Vie CSV-muodossa...</value>
+    <value>Vie CSV-tiedostoon...</value>
   </data>
   <data name="AddIns.Profiler.FileFilter.Csv" xml:space="preserve">
     <value>CSV-tiedostot (*.csv)</value>
@@ -5115,7 +5118,7 @@ Haluatko lopettaa debuggauksen?</value>
     <value>Edellinen osuma (Vaihto+Enter, Vaihto+F3)</value>
   </data>
   <data name="AddIns.Profiler.Report.FindResults" xml:space="preserve">
-    <value>{0} / {1}</value>
+    <value>{0}/{1}</value>
   </data>
   <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
     <value>Ei tuloksia</value>
