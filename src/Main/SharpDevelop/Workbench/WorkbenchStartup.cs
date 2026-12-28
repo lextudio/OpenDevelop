@@ -222,9 +222,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (startupFiles.Count == 0)
 				return;
 			await OpenStartupFilesAsync(startupFiles);
-			// As when the previous solution was opened before the window existed: if it fails to load, the user
-			// still gets the start page. (Files named on the command line count as loaded either way, as before.)
-			if (startupIsPreviousSolution && SD.ProjectService.CurrentSolution == null)
+			// If the previous solution or the files named on the command line fail to load, the user still gets the start page.
+			if (startupIsPreviousSolution ? SD.ProjectService.CurrentSolution == null : !IsAnythingLoaded())
 				RunNothingLoadedAutostart();
 		}
 
