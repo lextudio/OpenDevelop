@@ -55,6 +55,11 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				FolderWorkspace.Start(folderRoot, SD.Workbench.ActiveViewContent?.PrimaryFileName?.ToString(), withDebugger);
 				return;
 			}
+			// A file opened alone, without a folder or solution.
+			if (SD.ProjectService.CurrentSolution == null && ShellContextKey.ActiveRunnableFilePath() is { } file) {
+				FileRunners.Start(file, withDebugger);
+				return;
+			}
 			if (StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, () => Run(context)))
 				return;
 			Build build = new BuildBeforeExecute();
