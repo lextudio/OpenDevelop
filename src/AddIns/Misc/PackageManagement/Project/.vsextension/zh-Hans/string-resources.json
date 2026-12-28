@@ -39,7 +39,7 @@
   "PackageManagement.Available": "可用",
   "PackageManagement.Installed": "已安装",
   "PackageManagement.Updates": "更新",
-  "PackageManagement.Recent": "最近",
+  "PackageManagement.Recent": "最近使用",
   "RegisteredPackageSources.Name": "名称：",
   "RegisteredPackageSources.Source": "源：",
   "Global.Remove": "移除",

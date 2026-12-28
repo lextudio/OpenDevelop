@@ -25,7 +25,7 @@
   "Dialog.Options.Decompiler.AlwaysUseBraces": "始终使用大括号",
   "Dialog.Options.Decompiler.AlwaysQualifyMemberReferences": "始终限定成员引用",
   "Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls": "始终强制转换显式接口实现调用的目标",
-  "Dialog.Options.Decompiler.AlwaysShowEnumMemberValues": "始终显示枚举数值",
+  "Dialog.Options.Decompiler.AlwaysShowEnumMemberValues": "始终显示枚举成员值",
   "Dialog.Options.Decompiler.ShowXmlDocumentation": "在反编译代码中包括 XML 文档注释",
   "Dialog.Options.Decompiler.SeparateLocalVariableDeclarations": "如果可能，分离局部变量的声明与初始化（int x = 5; -> int x; x = 5;）",
   "Dialog.Options.Decompiler.AggressiveInlining": "如果可能，始终内联局部变量",

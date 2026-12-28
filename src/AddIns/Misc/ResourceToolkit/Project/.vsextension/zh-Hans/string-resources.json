@@ -25,7 +25,7 @@
   "Hornung.ResourceToolkit.ToolTips.TypeMessage": "对象类型{0}:",
   "Hornung.ResourceToolkit.ToolTips.UnknownKey": "<未知>",
   "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTitle": "隐藏ICSharpCode.Core系统资源",
-  "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip": "选定时，ICSharpCode.Core的系统资源将不会显示在列表中。",
+  "Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip": "选定时，不列出 ICSharpCode.Core 宿主应用程序的资源文件中包含的资源名称。",
   "Hornung.ResourceToolkit.UnusedResourceKeys.NotFound": "在整个解决方案中没有找到未使用的资源。",
   "Hornung.ResourceToolkit.UnusedResourceKeys.Title": "未使用的资源",
   "Hornung.ResourceToolkit.Value": "值",
