@@ -14607,10 +14607,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>Xcode を開く</target>
       </segment>
     </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="73d886ecfc32" its:tool="Claude Opus 5.6">
+    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="4c3431ebddde" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Click the plus sign, choose Apple Account and sign in. Then come back here.</source>
-        <target>2. プラス記号をクリックし、「Apple Account」を選んでサインインします。その後、ここに戻ってください。</target>
+        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
+        <target>2. 「Sign In」をクリックし、Apple Account を入力します。古い Xcode では、先にプラス記号をクリックします。その後、ここに戻ってください。</target>
       </segment>
     </unit>
     <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="ea93f0311403" its:tool="Claude Opus 5.6">
@@ -14685,10 +14685,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">パスワード</mrk>は Xcode で入力します。OpenDevelop からは見えません。</target>
       </segment>
     </unit>
-    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="82a4c6ac7e59" its:tool="Claude Opus 5.6">
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="0c5e25f6f2d0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>1. Click the plus sign and choose Apple Account.</source>
-        <target>1. プラス記号をクリックし、「Apple Account」を選びます。</target>
+        <source>1. Click Sign In. In an older Xcode, click the plus sign and choose Apple Account.</source>
+        <target>1. 「Sign In」をクリックします。古い Xcode では、プラス記号をクリックし、「Apple Account」を選びます。</target>
       </segment>
     </unit>
     <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="75ae500b71d7" its:tool="Claude Opus 5.6">

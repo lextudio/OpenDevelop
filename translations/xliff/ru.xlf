@@ -14529,10 +14529,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>Открыть Xcode</target>
       </segment>
     </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="a2c36e169e64" its:tool="Claude Opus 5.6">
+    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="6c74445b78d0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Click the plus sign, choose Apple Account and sign in. Then come back here.</source>
-        <target>2. Нажмите знак «плюс», выберите «Apple Account» и выполните вход. Затем вернитесь сюда.</target>
+        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
+        <target>2. Нажмите «Sign In» и введите свой Apple Account. В более старой версии Xcode сначала нажмите знак «плюс». Затем вернитесь сюда.</target>
       </segment>
     </unit>
     <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="96850c776fea" its:tool="Claude Opus 5.6">
@@ -14607,10 +14607,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">Пароль</mrk> вводится в Xcode. OpenDevelop его не видит.</target>
       </segment>
     </unit>
-    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="1e8c90031844" its:tool="Claude Opus 5.6">
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="56a7c4d65c36" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>1. Click the plus sign and choose Apple Account.</source>
-        <target>1. Нажмите знак «плюс» и выберите «Apple Account».</target>
+        <source>1. Click Sign In. In an older Xcode, click the plus sign and choose Apple Account.</source>
+        <target>1. Нажмите «Sign In». В более старой версии Xcode нажмите знак «плюс» и выберите «Apple Account».</target>
       </segment>
     </unit>
     <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="bf42c36d7e52" its:tool="Claude Opus 5.6">

@@ -14133,10 +14133,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Xcode megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="67ef4f949e7a" its:tool="Claude Opus 5.6">
+    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="b79582935091" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Click the plus sign, choose Apple Account and sign in. Then come back here.</source>
-        <target>2. Kattintson a pluszjelre, válassza az "Apple Account" lehetőséget, és jelentkezzen be. Utána térjen vissza ide.</target>
+        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
+        <target>2. Kattintson a "Sign In" gombra, és adja meg az Apple Account fiókját. Régebbi Xcode esetén először kattintson a pluszjelre. Utána térjen vissza ide.</target>
       </segment>
     </unit>
     <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="162d4689f520" its:tool="Claude Opus 5.6">
@@ -14211,10 +14211,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">jelszó</mrk>t az Xcode-ban adja meg. Az OpenDevelop nem látja.</target>
       </segment>
     </unit>
-    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="8ac60ecddf2b" its:tool="Claude Opus 5.6">
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="84d9304ae2c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>1. Click the plus sign and choose Apple Account.</source>
-        <target>1. Kattintson a pluszjelre, és válassza az "Apple Account" lehetőséget.</target>
+        <source>1. Click Sign In. In an older Xcode, click the plus sign and choose Apple Account.</source>
+        <target>1. Kattintson a "Sign In" gombra. Régebbi Xcode esetén kattintson a pluszjelre, és válassza az "Apple Account" lehetőséget.</target>
       </segment>
     </unit>
     <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="ebe07f861316" its:tool="Claude Opus 5.6">

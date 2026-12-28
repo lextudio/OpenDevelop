@@ -14132,10 +14132,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Avaa Xcode</target>
       </segment>
     </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="61fdc193bd6b" its:tool="Claude Opus 5.6">
+    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="41b373c641bb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Click the plus sign, choose Apple Account and sign in. Then come back here.</source>
-        <target>2. Klikkaa plusmerkkiä, valitse "Apple Account" ja kirjaudu sisään. Palaa sitten tänne.</target>
+        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
+        <target>2. Klikkaa "Sign In" ja anna Apple Account -tilisi. Vanhemmassa Xcodessa klikkaa ensin plusmerkkiä. Palaa sitten tänne.</target>
       </segment>
     </unit>
     <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="22744d1a2688" its:tool="Claude Opus 5.6">
@@ -14210,10 +14210,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">Salasana</mrk> annetaan Xcodessa. OpenDevelop ei näe sitä.</target>
       </segment>
     </unit>
-    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="3c52ea26869a" its:tool="Claude Opus 5.6">
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="3ddc640a2f95" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>1. Click the plus sign and choose Apple Account.</source>
-        <target>1. Klikkaa plusmerkkiä ja valitse "Apple Account".</target>
+        <source>1. Click Sign In. In an older Xcode, click the plus sign and choose Apple Account.</source>
+        <target>1. Klikkaa "Sign In". Vanhemmassa Xcodessa klikkaa plusmerkkiä ja valitse "Apple Account".</target>
       </segment>
     </unit>
     <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="385f9f1302f3" its:tool="Claude Opus 5.6">

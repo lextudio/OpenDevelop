@@ -14576,10 +14576,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>Xcode 열기</target>
       </segment>
     </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="560d04d86e9a" its:tool="Claude Opus 5.6">
+    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="cea311288de9" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Click the plus sign, choose Apple Account and sign in. Then come back here.</source>
-        <target>2. 더하기 기호를 클릭하고 "Apple Account"를 선택하여 로그인한 다음 여기로 돌아옵니다.</target>
+        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
+        <target>2. "Sign In"을 클릭하고 Apple Account를 입력합니다. 이전 버전의 Xcode에서는 먼저 더하기 기호를 클릭합니다. 그런 다음 여기로 돌아옵니다.</target>
       </segment>
     </unit>
     <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="8cc3bb9959a0" its:tool="Claude Opus 5.6">
@@ -14654,10 +14654,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">암호</mrk>는 Xcode에서 입력합니다. OpenDevelop은 암호를 볼 수 없습니다.</target>
       </segment>
     </unit>
-    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="cd3697ea0e2f" its:tool="Claude Opus 5.6">
+    <unit id="u-e541dec1a310" name="Debugger.IosSigning.Xcode.SignIn.Step1" lx:written="6602e83f8b77" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>1. Click the plus sign and choose Apple Account.</source>
-        <target>1. 더하기 기호를 클릭하고 "Apple Account"를 선택합니다.</target>
+        <source>1. Click Sign In. In an older Xcode, click the plus sign and choose Apple Account.</source>
+        <target>1. "Sign In"을 클릭합니다. 이전 버전의 Xcode에서는 더하기 기호를 클릭하고 "Apple Account"를 선택합니다.</target>
       </segment>
     </unit>
     <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="e15fa9f8986d" its:tool="Claude Opus 5.6">
