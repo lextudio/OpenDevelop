@@ -132,8 +132,8 @@ interpreted.
 - **`git`** is libgit2 in the IDE's process, from the package `LeXtudio.EmbeddedGit`, linked like the terminal's engine: <https://github.com/lextudio/embedded-git> says
   what it can do. `Ide/DeviceGit.cs` runs each command on a thread of its own, one after the other, for the terminal and for the add-ins; the part that the
   web version has too is in `../Browser/Services/Dotnet.cs`. `Library/git/git`, first on the PATH, is an empty file that only shows the IDE that there is one.
-  It is not `Git.IsComplete`, so the Git Workbench and Git Changes only say that they need the full git, and the commands of the Projects pad show git's own
-  output. Commit asks for a message and takes all changes. The settings of a user are in `Documents/.gitconfig`.
+  It is `Git.IsComplete`: the Git Workbench and Git Changes work, and say so when a command needs what this git lacks, such as a rebase or a cherry-pick.
+  What an add-in writes to a command is read to its end before the command starts. The settings of a user are in `Documents/.gitconfig`.
 - **GitHub** gets the token of the GitHub add-in's sign-in, which the keychain keeps. On a tablet that is the sign-in of the GitHub App "OpenDevelop Mobile", which may
   write to the repositories that the user has chosen for it; the app of a desktop only reads. Other servers are asked without a sign-in.
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.

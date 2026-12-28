@@ -8,8 +8,9 @@ The graph opens with View > Git Workbench, or from an item in the Solution Explo
 and works without the graph; it is in the View menu too. The Git menu of the Solution Explorer leads to them: Commit opens Git
 Changes, Diff the side-by-side changes of a file. Log still writes to the output.
 
-**A host that cannot start processes**, such as the web version, has a git with fewer commands, so there `Git.IsComplete` is
-false: Commit, Diff and Log write to the output as they always did, and the two views say that they do not work.
+**A host that cannot start processes**, such as the web version and the one for the iPad, brings a git of its own and says with
+`GitStatusService.IsGitComplete` that it has the commands of the two views. Where it does not, `Git.IsComplete` is false: Commit, Diff
+and Log write to the output as they always did, and the two views say that they do not work.
 
 ## What it does
 
