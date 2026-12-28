@@ -114,4 +114,37 @@ public class ProjectFilePropertiesTests
 		With(isCpp: false, (properties, _) => Assert.Equal(ofWpf, Values(properties, "BuildAction").Intersect(ofWpf)),
 			"  <PropertyGroup>\n    <UseWPF>true</UseWPF>\n  </PropertyGroup>\n");
 	}
+
+	[Fact]
+	public void ARowShowsTheRealValueWhenTheProjectFileIsReadOnly()
+		=> WpfTestChild.Run("-method", "*ProjectFilePropertiesChildTests.ARowShowsTheRealValueWhenTheProjectFileIsReadOnly");
+}
+
+public class ProjectFilePropertiesChildTests
+{
+	[UIFact]
+	public void ARowShowsTheRealValueWhenTheProjectFileIsReadOnly()
+	{
+		if (System.Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by ProjectFilePropertiesTests in a fresh process.");
+		ProjectFilePropertiesTests.With(isCpp: false, (properties, file) => {
+			var grid = new Xceed.Wpf.Toolkit.PropertyGrid.PropertyGrid { AutoGenerateProperties = true, SelectedObject = properties };
+			int messages = 0;
+			SD.Services.AddService(typeof(IPropertyPadHost), FileChangeWatcherTests.Answering<IPropertyPadHost>.Create((name, _) => name == "get_Grid" ? grid : null));
+			SD.Services.RemoveService(typeof(IMessageService));
+			SD.Services.AddService(typeof(IMessageService), FileChangeWatcherTests.Answering<IMessageService>.Create((_, _) => { messages++; return null; }));
+			var row = grid.Properties.Cast<Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem>().Single(item => item.PropertyDescriptor.Name == "BuildAction");
+			Assert.Equal("None", row.Value);
+
+			string before = File.ReadAllText(file);
+			File.SetAttributes(file, FileAttributes.ReadOnly);
+			row.Value = "Special";
+			grid.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+			File.SetAttributes(file, FileAttributes.Normal);
+
+			Assert.Equal(1, messages);
+			Assert.Equal("None", row.Value);
+			Assert.Equal(before, File.ReadAllText(file));
+		});
+	}
 }

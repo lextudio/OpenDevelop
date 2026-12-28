@@ -215,6 +215,9 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ServiceSingleton.GetRequiredService<IMessageService>().ShowHandledException(ex, "Failed to change the project file.");
+            // The row took what was chosen; it reads the value again once it is done with that.
+            if (ServiceSingleton.ServiceProvider.GetService(typeof(IPropertyPadHost)) is IPropertyPadHost { Grid: { } grid })
+                grid.Dispatcher.BeginInvoke(new Action(grid.Update));
         }
     }
 
