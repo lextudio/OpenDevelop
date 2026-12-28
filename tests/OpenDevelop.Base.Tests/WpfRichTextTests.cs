@@ -66,6 +66,15 @@ public sealed class WpfRichTextTests
 		Assert.True(RichTextRuns.HasUnsupportedLocalValue(run));
 	});
 
+	/// <summary>The box of the dialog in the Properties pad gives back what it was opened with.</summary>
+	[Fact]
+	public void TheDialogBox_CanBeSaved() => RunSta(() => {
+		DesignerRichTextRun[] runs = [new() { Text = "Hello " }, new() { Text = "World", Bold = true, Underline = true }];
+		var editor = WpfRichTextEditor.CreateBox(runs);
+		Assert.True(WpfRichTextEditor.TryExtract(editor, out var saved));
+		Assert.True(RichTextRuns.AreEqual(runs, saved));
+	});
+
 	/// <summary>The designer shows the same text as the program, which WPF's own reader loads.</summary>
 	[Theory]
 	[InlineData("Hello <Run FontWeight='Bold'>World</Run>", "Hello World")]

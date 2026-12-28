@@ -32,10 +32,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (item.Instance is not WpfSurfaceElementPropertyAdapter adapter || item.PropertyDescriptor is not WpfSurfacePropertyDescriptor descriptor)
 				return;
-			var editor = new RichTextBox { Margin = new Thickness(8), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-			var paragraph = new Paragraph();
-			foreach (var value in descriptor.RichTextRuns) paragraph.Inlines.Add(CreateRun(value));
-			editor.Document.Blocks.Add(paragraph);
+			var editor = CreateBox(descriptor.RichTextRuns);
 			var dialog = new Window { Title = "Edit formatted text", Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
 			var root = new DockPanel();
 			var toolbar = new ToolBar { Margin = new Thickness(8, 8, 8, 0) };
@@ -76,8 +73,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		static Button Button(string text, Action action) { var button = new Button { Content = text, MinWidth = 26 }; button.Click += (_, _) => action(); return button; }
 		static void ToggleDecoration(RichTextBox editor, TextDecorationLocation location) { var values = editor.Selection.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection; var updated = new TextDecorationCollection(values ?? new TextDecorationCollection()); var existing = updated.FirstOrDefault(value => value.Location == location); if (existing != null) updated.Remove(existing); else updated.Add(location == TextDecorationLocation.Underline ? TextDecorations.Underline[0] : TextDecorations.Strikethrough[0]); editor.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, updated.Count == 0 ? null : updated); }
+		internal static RichTextBox CreateBox(IEnumerable<DesignerRichTextRun> runs)
+		{
+			var paragraph = new Paragraph();
+			foreach (var value in runs) paragraph.Inlines.Add(CreateRun(value));
+			// With a document of its own: the one of a new box has an empty paragraph already, and TryExtract takes a single one.
+			return new RichTextBox { Document = new FlowDocument(paragraph), Margin = new Thickness(8), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+		}
+
 		static Run CreateRun(DesignerRichTextRun value) { var run = new Run(value.Text ?? ""); if (value.Bold) run.FontWeight = FontWeights.Bold; if (value.Italic) run.FontStyle = FontStyles.Italic; if (value.Underline || value.Strikethrough) { var decorations = new TextDecorationCollection(); if (value.Underline) decorations.Add(TextDecorations.Underline[0]); if (value.Strikethrough) decorations.Add(TextDecorations.Strikethrough[0]); run.TextDecorations = decorations; } if (!String.IsNullOrWhiteSpace(value.Foreground)) run.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value.Foreground)!); if (!String.IsNullOrWhiteSpace(value.FontFamily)) run.FontFamily = new FontFamily(value.FontFamily); if (Double.IsFinite(value.FontSize) && value.FontSize > 0) run.FontSize = value.FontSize; return run; }
-		static bool TryExtract(RichTextBox editor, out IReadOnlyList<DesignerRichTextRun> result) {
+		internal static bool TryExtract(RichTextBox editor, out IReadOnlyList<DesignerRichTextRun> result) {
 			result = Array.Empty<DesignerRichTextRun>();
 			RichTextRuns.CompleteTyping(editor);
 			if (editor.Document.Blocks.Count != 1 || editor.Document.Blocks.FirstBlock is not Paragraph paragraph || paragraph.Inlines.Any(inline => inline is not Run and not LineBreak)) return false;
