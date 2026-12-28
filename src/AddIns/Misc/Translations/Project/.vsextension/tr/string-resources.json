@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Yanlış terim",
   "Translator.Problem.Inconsistent": "Başka yerlerdeki çevirisi",
   "Translator.Project.Open": "Çevir",
-  "Translator.Project.NoSources": "{0} projesinde çevrilecek dosyası olan {1} öğesi yok.",
+  "Translator.Project.NoSources": "{0} projesinde çevrilecek dosya yok. Bu klasöre .resx veya string-resources.json dosyaları koyun:\n{1}",
   "Translator.Project.FileNotRead": "{0} okunamıyor: {1}",
   "Translator.File": "Dosya",
   "Translator.AllFiles": "Tüm dosyalar",

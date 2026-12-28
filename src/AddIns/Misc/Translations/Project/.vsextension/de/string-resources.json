@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Falscher Begriff",
   "Translator.Problem.Inconsistent": "Anderswo übersetzt als",
   "Translator.Project.Open": "Übersetzen",
-  "Translator.Project.NoSources": "{0} hat keine {1}-Elemente mit Dateien zum Übersetzen.",
+  "Translator.Project.NoSources": "{0} hat keine Dateien zum Übersetzen. Legen Sie .resx- oder string-resources.json-Dateien in diesen Ordner:\n{1}",
   "Translator.Project.FileNotRead": "{0} kann nicht gelesen werden: {1}",
   "Translator.File": "Datei",
   "Translator.AllFiles": "Alle Dateien",

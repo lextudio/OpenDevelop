@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "用词不符合术语表",
   "Translator.Problem.Inconsistent": "其他地方译为",
   "Translator.Project.Open": "翻译",
-  "Translator.Project.NoSources": "{0} 中没有包含待翻译文件的 {1} 项。",
+  "Translator.Project.NoSources": "{0} 中没有待翻译的文件。请将 .resx 或 string-resources.json 文件放入此文件夹：\n{1}",
   "Translator.Project.FileNotRead": "无法读取 {0}：{1}",
   "Translator.File": "文件",
   "Translator.AllFiles": "所有文件",

@@ -145,6 +145,7 @@ public sealed class XliffFile
 			var programChanged = Written(entry.MsgStr) != written;
 			var changedHere = Written(target) != written;
 			if (!programChanged) {
+				SetEditedElsewhere(unit);
 				entry.MsgStr = target;
 				file.IsDirty = true;
 				changes.Taken++;
@@ -194,6 +195,7 @@ public sealed class XliffFile
 			var written = (string?)unit.Attribute(Od + "written") ?? "";
 			if (Same(target, entry.MsgStr) || Written(target) == written) continue;
 			if (Written(entry.MsgStr) == written) {
+				SetEditedElsewhere(unit);
 				entry.MsgStr = target;
 				file.IsDirty = true;
 				if (target.Length > 0) file.Reviews?.Load(name, ReviewOf(unit, target));
@@ -203,6 +205,16 @@ public sealed class XliffFile
 					reviews.Set(name, entry.MsgId, entry.MsgStr, true, review.Accepted, review.Origin, review.Level, review.Reviewer);
 			}
 		}
+	}
+
+	// Another tool changed the text. Who made and who checked the old one says nothing about it, also when that tool left it there.
+	void SetEditedElsewhere(XElement unit)
+	{
+		SetOrigin(unit, TranslationOrigin.Unknown);
+		SetReview(unit, ReviewLevel.None, "");
+		Set(unit, Od + "accepted", null);
+		if (TargetOf(unit).Length == 0) SetState(unit, "initial", null);
+		else if (StateOf(unit) != "initial" || !unit.Descendants(Xlf + "segment").Any(s => s.Attribute("subState") != null)) SetState(unit, "translated", null);
 	}
 
 	// "" for no text, as the attribute is then missing.

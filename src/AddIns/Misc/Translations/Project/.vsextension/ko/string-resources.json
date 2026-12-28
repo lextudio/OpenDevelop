@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "잘못된 용어",
   "Translator.Problem.Inconsistent": "다른 곳의 번역",
   "Translator.Project.Open": "번역",
-  "Translator.Project.NoSources": "{0}에 번역할 파일이 있는 {1} 항목이 없습니다.",
+  "Translator.Project.NoSources": "{0}에 번역할 파일이 없습니다. 다음 폴더에 .resx 또는 string-resources.json 파일을 넣으세요.\n{1}",
   "Translator.Project.FileNotRead": "{0}을(를) 읽을 수 없습니다: {1}",
   "Translator.File": "파일",
   "Translator.AllFiles": "모든 파일",

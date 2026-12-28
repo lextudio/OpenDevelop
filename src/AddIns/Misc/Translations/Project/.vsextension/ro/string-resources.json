@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Termen greșit",
   "Translator.Problem.Inconsistent": "Tradus în altă parte ca",
   "Translator.Project.Open": "Traducere",
-  "Translator.Project.NoSources": "{0} nu are elemente {1} cu fișiere de tradus.",
+  "Translator.Project.NoSources": "{0} nu are fișiere de tradus. Puneți fișiere .resx sau string-resources.json în acest dosar:\n{1}",
   "Translator.Project.FileNotRead": "{0} nu poate fi citit: {1}",
   "Translator.File": "Fișier",
   "Translator.AllFiles": "Toate fișierele",

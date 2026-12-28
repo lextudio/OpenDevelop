@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "用語の誤り",
   "Translator.Problem.Inconsistent": "他の箇所での訳",
   "Translator.Project.Open": "翻訳",
-  "Translator.Project.NoSources": "{0} には、翻訳するファイルを含む {1} 項目がありません。",
+  "Translator.Project.NoSources": "{0} には翻訳するファイルがありません。次のフォルダーに .resx または string-resources.json ファイルを置いてください:\n{1}",
   "Translator.Project.FileNotRead": "{0} を読み取れません: {1}",
   "Translator.File": "ファイル",
   "Translator.AllFiles": "すべてのファイル",

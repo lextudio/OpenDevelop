@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Onjuiste term",
   "Translator.Problem.Inconsistent": "Elders vertaald als",
   "Translator.Project.Open": "Vertalen",
-  "Translator.Project.NoSources": "{0} heeft geen {1}-items met bestanden om te vertalen.",
+  "Translator.Project.NoSources": "{0} heeft geen bestanden om te vertalen. Plaats .resx- of string-resources.json-bestanden in deze map:\n{1}",
   "Translator.Project.FileNotRead": "{0} kan niet worden gelezen: {1}",
   "Translator.File": "Bestand",
   "Translator.AllFiles": "Alle bestanden",

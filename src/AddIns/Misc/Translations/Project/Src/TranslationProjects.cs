@@ -62,7 +62,7 @@ public static class TranslationProjects
 	{
 		var workspace = WorkspaceOf(project);
 		if (workspace.Sources.Count == 0) {
-			SD.MessageService.ShowMessage(StringParser.Format("${res:Translator.Project.NoSources}", Path.GetFileName(project.FileName), TranslationWorkspace.SourceItem));
+			SD.MessageService.ShowMessage(StringParser.Format("${res:Translator.Project.NoSources}", Path.GetFileName(project.FileName), Path.GetDirectoryName(project.FileName)));
 			return null;
 		}
 		if (SD.Workbench.ViewContentCollection.OfType<TranslationOverviewView>().FirstOrDefault(v => FileUtility.IsEqualFileName(v.Model.Workspace.ProjectFile, workspace.ProjectFile)) is { } open) {

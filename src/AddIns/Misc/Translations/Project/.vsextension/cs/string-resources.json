@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Nesprávný termín",
   "Translator.Problem.Inconsistent": "Jinde přeloženo jako",
   "Translator.Project.Open": "Přeložit",
-  "Translator.Project.NoSources": "{0} nemá žádné položky {1} se soubory k překladu.",
+  "Translator.Project.NoSources": "{0} nemá žádné soubory k překladu. Vložte soubory .resx nebo string-resources.json do této složky:\n{1}",
   "Translator.Project.FileNotRead": "{0} nelze přečíst: {1}",
   "Translator.File": "Soubor",
   "Translator.AllFiles": "Všechny soubory",

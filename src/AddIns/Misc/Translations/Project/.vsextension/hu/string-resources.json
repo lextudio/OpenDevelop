@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Hibás kifejezés",
   "Translator.Problem.Inconsistent": "Máshol így fordítva",
   "Translator.Project.Open": "Fordítás",
-  "Translator.Project.NoSources": "A(z) {0} projektben nincs lefordítható fájlt tartalmazó {1} elem.",
+  "Translator.Project.NoSources": "A(z) {0} projektben nincs lefordítható fájl. Tegyen .resx vagy string-resources.json fájlokat ebbe a mappába:\n{1}",
   "Translator.Project.FileNotRead": "A(z) {0} nem olvasható: {1}",
   "Translator.File": "Fájl",
   "Translator.AllFiles": "Minden fájl",

@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Väärä termi",
   "Translator.Problem.Inconsistent": "Muualla käännetty",
   "Translator.Project.Open": "Käännä",
-  "Translator.Project.NoSources": "Projektissa {0} ei ole {1}-kohteita, joilla on käännettäviä tiedostoja.",
+  "Translator.Project.NoSources": "Projektissa {0} ei ole käännettäviä tiedostoja. Lisää .resx- tai string-resources.json-tiedostoja tähän kansioon:\n{1}",
   "Translator.Project.FileNotRead": "Tiedostoa {0} ei voi lukea: {1}",
   "Translator.File": "Tiedosto",
   "Translator.AllFiles": "Kaikki tiedostot",

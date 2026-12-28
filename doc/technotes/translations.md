@@ -150,7 +150,8 @@ There is one `<file>` for each neutral file (`original` is its path, relative to
 
 `Merge` compares each translation with `od:written`, so it knows which side was edited:
 
-- Only the `.xlf`: the program file gets the text.
+- Only the `.xlf`: the program file gets the text. Its origin is then unknown and it is not reviewed, whatever the `.xlf` says:
+  that was about the old text.
 - Only the program file: the `.xlf` gets the text, as not reviewed and of unknown origin, unless the caller names one.
 - Both: the program file's text stays, the unit is to be checked, and the other text goes into a note (`od:conflict`).
 - A changed source text: the translation is to be checked, unless it was changed in the program file at the same time.

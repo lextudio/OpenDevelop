@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Terme incorrect",
   "Translator.Problem.Inconsistent": "Traduit ailleurs par",
   "Translator.Project.Open": "Traduire",
-  "Translator.Project.NoSources": "{0} n'a aucun élément {1} avec des fichiers à traduire.",
+  "Translator.Project.NoSources": "{0} n'a aucun fichier à traduire. Placez des fichiers .resx ou string-resources.json dans ce dossier :\n{1}",
   "Translator.Project.FileNotRead": "Impossible de lire {0} : {1}",
   "Translator.File": "Fichier",
   "Translator.AllFiles": "Tous les fichiers",

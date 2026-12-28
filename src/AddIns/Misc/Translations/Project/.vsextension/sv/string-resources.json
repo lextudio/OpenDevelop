@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Fel term",
   "Translator.Problem.Inconsistent": "Översatt på andra ställen som",
   "Translator.Project.Open": "Översätt",
-  "Translator.Project.NoSources": "{0} har inga {1}-objekt med filer att översätta.",
+  "Translator.Project.NoSources": "{0} har inga filer att översätta. Lägg .resx- eller string-resources.json-filer i den här mappen:\n{1}",
   "Translator.Project.FileNotRead": "Det går inte att läsa {0}: {1}",
   "Translator.File": "Fil",
   "Translator.AllFiles": "Alla filer",

@@ -55,7 +55,7 @@
   "Translator.Problem.Terminology": "Неверный термин",
   "Translator.Problem.Inconsistent": "В других местах переведено как",
   "Translator.Project.Open": "Перевести",
-  "Translator.Project.NoSources": "В {0} нет элементов {1} с файлами для перевода.",
+  "Translator.Project.NoSources": "В {0} нет файлов для перевода. Поместите файлы .resx или string-resources.json в эту папку:\n{1}",
   "Translator.Project.FileNotRead": "Не удается прочитать {0}: {1}",
   "Translator.File": "Файл",
   "Translator.AllFiles": "Все файлы",

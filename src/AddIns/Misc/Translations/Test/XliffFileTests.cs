@@ -107,6 +107,25 @@ public class XliffFileTests : IDisposable
 		(ReviewLevel, string, string) Known(string source) { var row = Open().Find(source)!; return (row.Level, row.Reviewer, row.Origin.Person); }
 	}
 
+	[Fact]
+	public void ATextThatAnotherToolChanged_LosesTheOriginAndTheReviewOfTheOldOne()
+	{
+		Write(Neutral, ("A", "Open"), ("B", "Close"));
+		Write(German, ("A", "Öffnen"), ("B", "Zu"));
+		Sync(origin: new TranslationOrigin(Tool: "Claude"));
+		var model = Open();
+		model.UserName = "Bernd";
+		model.Find("Open")!.MarkReviewed();
+		model.Find("Close")!.MarkReviewed();
+		Save(model);
+		EditXliff(">Öffnen<", ">Aufmachen<");
+		var row = Open().Find("Open")!;
+		Assert.Equal(("Aufmachen", ReviewLevel.None, "", TranslationOrigin.Unknown, TranslationState.Translated), (row.Translation, row.Level, row.Reviewer, row.Origin, row.State));
+		Assert.Equal(1, Sync(writes: true).Taken);
+		Assert.Equal(ReviewLevel.None, Open().Find("Open")!.Level);
+		Assert.Single(File.ReadAllText(Xliff).Split("revPerson=\"Bernd\"").Skip(1));
+	}
+
 	void Save(TranslatorModel model)
 	{
 		var workspace = Workspace();
