@@ -1331,6 +1331,11 @@ first left out as "for the Marketplace" or "for VS's own flags":
   setting of its name, so reading it, its changes and its use in a condition need nothing new between the processes.
   `ActivationConstraint.FeatureFlag`, `SettingRule.FeatureFlag`, `Setting<T>.AlternateDefault` and
   `Settings().IsFeatureFlagEnabledAsync` take the name, as VS's do.
+- `[Contribution] static Walkthrough` declares a guide of a few steps, as VS Code's `contributes.walkthroughs`. The manifest
+  lists it under `/SharpDevelop/Workbench/Walkthroughs`, so the IDE shows it without loading the extension. A step's
+  `CompletedWhen` and the state of its command are conditions written as XML text into the attributes `donewhen` and
+  `actionwhen`, because a condition around the codon would hide the step. `WalkthroughService` in the IDE keeps the user's
+  progress under the extension's id, the walkthrough's id and the step's id; the user's own mark goes before the condition.
 - A client context has `Extensibility`, and `TextRange` has `StartsWith`, `EndsWith`, `IndexOf` and `LastIndexOf`.
 
 **Taggers that live with their editor, and services shared between processes (2026-12-10).** Two more parts of

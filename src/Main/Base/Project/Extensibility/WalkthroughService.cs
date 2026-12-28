@@ -1,0 +1,269 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows.Input;
+using System.Xml;
+using ICSharpCode.Core;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// The walkthroughs (<c>OpenDevelop.Extensibility.Shell.Walkthrough</c>) of every enabled extension, read from their
+	/// manifests, and the user's progress in them. Used on the main thread only.
+	/// </summary>
+	public sealed class WalkthroughService
+	{
+		/// <summary>Where the manifest generator lists the walkthroughs.</summary>
+		public const string Path = "/SharpDevelop/Workbench/Walkthroughs";
+
+		const string PropertiesKey = "OpenDevelop.Walkthroughs";
+		const string DoneKey = "Done";
+		const string ReopenedKey = "Reopened";
+
+		static WalkthroughService current;
+
+		readonly Func<IEnumerable<Codon>> readWalkthroughs;
+		readonly Func<Codon, IEnumerable<Codon>> readSteps;
+		readonly Properties properties;
+		readonly HashSet<string> done;
+		// Steps the user marked as not done while their condition was true: it must have been false before it counts again.
+		readonly HashSet<string> reopened;
+		readonly Dictionary<Codon, WalkthroughItem> items = new Dictionary<Codon, WalkthroughItem>();
+		string[] shown;
+
+		/// <param name="readWalkthroughs">The Walkthrough codons.</param>
+		/// <param name="readSteps">The Step codons of a Walkthrough codon.</param>
+		/// <param name="properties">Where the progress is kept.</param>
+		public WalkthroughService(Func<IEnumerable<Codon>> readWalkthroughs, Func<Codon, IEnumerable<Codon>> readSteps, Properties properties)
+		{
+			this.readWalkthroughs = readWalkthroughs ?? throw new ArgumentNullException(nameof(readWalkthroughs));
+			this.readSteps = readSteps ?? throw new ArgumentNullException(nameof(readSteps));
+			this.properties = properties ?? throw new ArgumentNullException(nameof(properties));
+			done = new HashSet<string>(properties.GetList<string>(DoneKey), StringComparer.Ordinal);
+			reopened = new HashSet<string>(properties.GetList<string>(ReopenedKey), StringComparer.Ordinal);
+		}
+
+		/// <summary>The IDE's service. From its first use on it follows the state of the IDE, whether or not a view shows it.</summary>
+		public static WalkthroughService Current {
+			get {
+				if (current == null) {
+					current = new WalkthroughService(
+						() => AddInTree.GetTreeNode(Path, false)?.Codons ?? Enumerable.Empty<Codon>(),
+						codon => AddInTree.GetTreeNode(Path + "/" + codon.Id, false)?.Codons ?? Enumerable.Empty<Codon>(),
+						SD.PropertyService.NestedProperties(PropertiesKey));
+					current.FollowTheIde();
+				}
+				return current;
+			}
+		}
+
+		/// <summary>Raised when the list or the state of a step changed.</summary>
+		public event EventHandler Changed;
+
+		/// <summary>The walkthroughs that are visible now, in order. The same walkthrough stays the same object.</summary>
+		public IReadOnlyList<WalkthroughItem> Walkthroughs => readWalkthroughs()
+			.Where(c => c.Name == "Walkthrough" && c.AddIn?.Suspended != true && Condition.GetFailedAction(c.Conditions, null) == ConditionFailedAction.Nothing)
+			.OrderBy(c => int.TryParse(c.Properties["order"], out int order) ? order : 0) // stable: then as the manifests list them
+			.Select(ItemOf).ToArray();
+
+		/// <summary>Marks the steps whose condition is true now as done, and raises <see cref="Changed"/> when anything changed.</summary>
+		public void Refresh()
+		{
+			IReadOnlyList<WalkthroughItem> visible = Walkthroughs;
+			bool stepsChanged = false;
+			foreach (WalkthroughStepItem step in visible.SelectMany(w => w.Steps)) {
+				if (step.IsDone || step.CompletedWhen.Count == 0)
+					continue;
+				if (Condition.GetFailedAction(step.CompletedWhen, null) != ConditionFailedAction.Nothing)
+					stepsChanged |= reopened.Remove(step.Key);
+				else if (!reopened.Contains(step.Key))
+					stepsChanged |= done.Add(step.Key);
+			}
+			if (stepsChanged)
+				Save();
+			string[] ids = visible.Select(w => w.Id).ToArray();
+			bool listChanged = shown != null && !shown.SequenceEqual(ids);
+			shown = ids;
+			if (stepsChanged || listChanged)
+				Changed?.Invoke(this, EventArgs.Empty);
+		}
+
+		internal bool IsDone(string key) => done.Contains(key);
+
+		internal void SetDone(WalkthroughStepItem step, bool value)
+		{
+			if (!(value ? done.Add(step.Key) : done.Remove(step.Key)))
+				return;
+			if (value)
+				reopened.Remove(step.Key);
+			else if (step.CompletedWhen.Count > 0)
+				reopened.Add(step.Key);
+			Save();
+			Changed?.Invoke(this, EventArgs.Empty);
+		}
+
+		void Save()
+		{
+			properties.SetList(DoneKey, done.OrderBy(k => k, StringComparer.Ordinal));
+			properties.SetList(ReopenedKey, reopened.OrderBy(k => k, StringComparer.Ordinal));
+		}
+
+		WalkthroughItem ItemOf(Codon codon)
+		{
+			if (!items.TryGetValue(codon, out WalkthroughItem item))
+				items.Add(codon, item = new WalkthroughItem(this, codon, readSteps(codon).Where(s => s.Name == "Step")));
+			return item;
+		}
+
+		void FollowTheIde()
+		{
+			// WPF suggests a requery with nearly every input; several within half a second make one evaluation.
+			var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+			timer.Tick += (sender, e) => {
+				timer.Stop();
+				Refresh();
+			};
+			requerySuggested = (sender, e) => {
+				if (!timer.IsEnabled)
+					timer.Start();
+			};
+			CommandManager.RequerySuggested += requerySuggested;
+			timer.Start();
+		}
+
+		EventHandler requerySuggested; // CommandManager keeps only a weak reference to it
+
+		/// <summary>Conditions the manifest generator wrote as XML text into an attribute; none for a missing one.</summary>
+		internal static IReadOnlyList<ICondition> ReadConditions(string text, AddIn addIn)
+		{
+			if (string.IsNullOrEmpty(text))
+				return Array.Empty<ICondition>();
+			using (var reader = XmlReader.Create(new StringReader("<When>" + text + "</When>"))) {
+				reader.MoveToContent();
+				return Condition.ReadConditionList(reader, "When", addIn);
+			}
+		}
+	}
+
+	/// <summary>A walkthrough as the IDE shows it.</summary>
+	public sealed class WalkthroughItem
+	{
+		readonly Codon codon;
+
+		internal WalkthroughItem(WalkthroughService service, Codon codon, IEnumerable<Codon> steps)
+		{
+			this.codon = codon;
+			Steps = steps.Select(s => new WalkthroughStepItem(service, this, s)).ToArray();
+		}
+
+		/// <summary>The extension's id and the walkthrough's own, joined: unique among all extensions.</summary>
+		public string Id => codon.Id;
+
+		/// <summary>The title in the IDE's current language, as the other texts are.</summary>
+		public string Title => StringParser.Parse(codon.Properties["title"]);
+
+		public string Description => StringParser.Parse(codon.Properties["description"]);
+
+		public IReadOnlyList<WalkthroughStepItem> Steps { get; }
+
+		public int DoneCount => Steps.Count(s => s.IsDone);
+
+		public bool IsDone => DoneCount == Steps.Count;
+	}
+
+	/// <summary>A step of a <see cref="WalkthroughItem"/>.</summary>
+	public sealed class WalkthroughStepItem
+	{
+		readonly WalkthroughService service;
+		readonly Codon codon;
+
+		internal WalkthroughStepItem(WalkthroughService service, WalkthroughItem walkthrough, Codon codon)
+		{
+			this.service = service;
+			this.codon = codon;
+			Key = walkthrough.Id + "/" + codon.Id;
+			CompletedWhen = WalkthroughService.ReadConditions(codon.Properties["donewhen"], codon.AddIn);
+			if (HasAction)
+				ActionCommand = new StepCommand(this, CreateCommand());
+		}
+
+		internal string Key { get; }
+
+		internal IReadOnlyList<ICondition> CompletedWhen { get; }
+
+		public string Id => codon.Id;
+
+		public string Title => StringParser.Parse(codon.Properties["title"]);
+
+		public string Text => StringParser.Parse(codon.Properties["text"]);
+
+		/// <summary>Whether the step is done; setting it is the user's mark, which goes before the step's condition.</summary>
+		public bool IsDone {
+			get => service.IsDone(Key);
+			set => service.SetDone(this, value);
+		}
+
+		bool HasAction => codon.Properties.Contains("class") || codon.Properties.Contains("link");
+
+		/// <summary>The text of the step's button; null without a button.</summary>
+		public string ActionText => HasAction ? StringParser.Parse(codon.Properties["label"]) : null;
+
+		/// <summary>
+		/// The step's button: runs the extension's command, which loads the extension as its menu item would, or opens the
+		/// page. Null without a button.
+		/// </summary>
+		public ICommand ActionCommand { get; }
+
+		/// <summary>The full path of the picture; null without one or when the file is missing.</summary>
+		public string PicturePath {
+			get {
+				string picture = codon.Properties["picture"], manifest = codon.AddIn?.FileName;
+				if (string.IsNullOrEmpty(picture) || string.IsNullOrEmpty(manifest))
+					return null;
+				string path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(manifest), picture.Replace('/', System.IO.Path.DirectorySeparatorChar));
+				return File.Exists(path) ? path : null;
+			}
+		}
+
+		public string PictureDescription => StringParser.Parse(codon.Properties["picturedescription"]);
+
+		ICommand CreateCommand()
+		{
+			// The same command a menu item with these attributes has.
+			var itemProperties = new Properties();
+			string kind = codon.Properties.Contains("class") ? "class" : "link";
+			itemProperties[kind] = codon.Properties[kind];
+			IReadOnlyList<ICondition> conditions = WalkthroughService.ReadConditions(codon.Properties["actionwhen"], codon.AddIn);
+			return CommandWrapper.CreateLazyCommand(new Codon(codon.AddIn, "MenuItem", itemProperties, conditions), conditions);
+		}
+
+		sealed class StepCommand : ICommand
+		{
+			readonly WalkthroughStepItem step;
+			readonly ICommand command;
+
+			public StepCommand(WalkthroughStepItem step, ICommand command)
+			{
+				this.step = step;
+				this.command = command;
+			}
+
+			public event EventHandler CanExecuteChanged {
+				add => command.CanExecuteChanged += value;
+				remove => command.CanExecuteChanged -= value;
+			}
+
+			public bool CanExecute(object parameter) => command.CanExecute(parameter);
+
+			public void Execute(object parameter)
+			{
+				if (!command.CanExecute(parameter))
+					return;
+				command.Execute(parameter);
+				if (step.CompletedWhen.Count == 0)
+					step.IsDone = true;
+			}
+		}
+	}
+}

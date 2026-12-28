@@ -3640,6 +3640,33 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Description.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Order.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Order.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Steps.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Shell.WalkthroughStep!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Title.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.VisibleWhen.get -> OpenDevelop.Extensibility.ActivationConstraint?
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.VisibleWhen.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Walkthrough(string! id, string! title, string! description, params OpenDevelop.Extensibility.Shell.WalkthroughStep![]! steps) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.Address.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.CommandType.get -> System.Type?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Action.get -> OpenDevelop.Extensibility.Shell.WalkthroughAction?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Action.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.CompletedWhen.get -> OpenDevelop.Extensibility.ActivationConstraint?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.CompletedWhen.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Picture.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Picture.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.PictureDescription.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.PictureDescription.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Text.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Title.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.WalkthroughStep(string! id, string! title, string! text) -> void
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext!
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Debug.get -> bool
@@ -4017,3 +4044,5 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]override OpenDevelop.Extensibility.Shell.FileRunContext.ToString() -> string!
 [ODEXT003]static OpenDevelop.Extensibility.Shell.FileRunContext.operator !=(OpenDevelop.Extensibility.Shell.FileRunContext? left, OpenDevelop.Extensibility.Shell.FileRunContext? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.FileRunContext.operator ==(OpenDevelop.Extensibility.Shell.FileRunContext? left, OpenDevelop.Extensibility.Shell.FileRunContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughAction.Command<T>(string! displayName) -> OpenDevelop.Extensibility.Shell.WalkthroughAction!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughAction.Open(string! displayName, string! address) -> OpenDevelop.Extensibility.Shell.WalkthroughAction!

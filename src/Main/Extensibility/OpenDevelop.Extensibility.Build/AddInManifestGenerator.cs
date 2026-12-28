@@ -310,6 +310,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Where an extension's <see cref="Settings.FeatureFlag"/>s are listed for the IDE's Preview Features options page.</summary>
 		public const string FeatureFlagsPath = "/SharpDevelop/FeatureFlags";
 
+		/// <summary>Where an extension's <see cref="Shell.Walkthrough"/>s are listed.</summary>
+		public const string WalkthroughsPath = "/SharpDevelop/Workbench/Walkthroughs";
+
 		/// <summary>
 		/// The root attribute that carries <see cref="ExtensionMetadata.InstallationTargetArchitecture"/>, as
 		/// <see cref="SupportedOperatingSystemsAttribute"/> does the operating systems.
@@ -1251,10 +1254,27 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				paths.Add((FeatureFlagsPath, flags));
 			}
+			// [Contribution] static Walkthrough properties: the IDE shows them without loading the extension.
+			Shell.Walkthrough[] walkthroughs = staticContributions
+				.Where(p => p.PropertyType == typeof(Shell.Walkthrough))
+				.Select(p => (Shell.Walkthrough?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (walkthroughs.Length > 0) {
+				string? folder = string.IsNullOrEmpty(assembly.Location) ? null : Path.GetDirectoryName(assembly.Location);
+				var list = new XElement("Path", new XAttribute("name", WalkthroughsPath));
+				foreach (Shell.Walkthrough walkthrough in walkthroughs) {
+					if (walkthroughs.Count(w => w.Id == walkthrough.Id) > 1)
+						throw new InvalidOperationException($"Walkthrough {walkthrough.Id} is declared more than once.");
+					list.Add(WalkthroughItem(walkthrough, metadata?.Id ?? assemblyName,
+						type => commands.Where(c => c.Type == type).Select(c => c.Configuration).FirstOrDefault(),
+						picture => folder == null || File.Exists(Path.Combine(folder, picture))));
+				}
+				paths.Add((WalkthroughsPath, list));
+			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var orderedSettings = staticContributions
 				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(Designers.Designer) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
-					&& p.PropertyType != typeof(Settings.FeatureFlag)
+					&& p.PropertyType != typeof(Settings.FeatureFlag) && p.PropertyType != typeof(Shell.Walkthrough)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration)
 					// Classification types and marker styles are read by the extension itself (ClassificationTypeConfiguration.RegisterContributions).
 					&& p.PropertyType != typeof(Editor.ClassificationTypeConfiguration) && p.PropertyType != typeof(Editor.TextMarkerStyleConfiguration))
@@ -1971,16 +1991,68 @@ namespace OpenDevelop.Extensibility.Build
 		/// when none is set and the constraint holds (always, without a constraint).
 		/// </summary>
 		static XElement ConstrainCommand(XElement item, Type type, CommandState state, ActivationConstraint? constraint, string action)
+			=> new XElement("ComplexCondition", new XAttribute("action", action), new XElement("And", CommandCondition(type, state, constraint)), item);
+
+		static XElement CommandCondition(Type type, CommandState state, ActivationConstraint? constraint)
 		{
 			XElement StateIs(string value) => new XElement("Condition",
 				new XAttribute("name", "ExtensionCommandState"),
 				new XAttribute("command", type.FullName!),
 				new XAttribute("state", state.ToString()),
 				new XAttribute("value", value));
-			XElement holds = constraint is null
+			return constraint is null
 				? new XElement("Not", StateIs("False"))
 				: new XElement("Or", StateIs("True"), new XElement("And", new XElement("Not", StateIs("Set")), ToCondition(constraint)));
-			return new XElement("ComplexCondition", new XAttribute("action", action), new XElement("And", holds), item);
+		}
+
+		/// <summary>
+		/// A walkthrough's codon with a Step for each step. Conditions that do not decide whether the item exists (a step is
+		/// done, its button is enabled) are XML text in an attribute, as a shortcut's are.
+		/// </summary>
+		/// <param name="walkthrough">The walkthrough.</param>
+		/// <param name="ownerId">The extension's id, which makes the walkthrough's id unique among all extensions.</param>
+		/// <param name="configurationOf">The configuration of a [Contribution] command of the extension; null for another type.</param>
+		/// <param name="pictureExists">Whether a picture's relative path names a file beside the assembly.</param>
+		public static XElement WalkthroughItem(Shell.Walkthrough walkthrough, string ownerId, Func<Type, CommandConfiguration?> configurationOf, Func<string, bool> pictureExists)
+		{
+			static string Text(XElement condition) => condition.ToString(SaveOptions.DisableFormatting);
+			string id = ownerId + "." + walkthrough.Id;
+			var item = new XElement("Walkthrough",
+				new XAttribute("id", id),
+				new XAttribute("title", walkthrough.Title),
+				new XAttribute("description", walkthrough.Description),
+				new XAttribute("order", walkthrough.Order));
+			foreach (Shell.WalkthroughStep step in walkthrough.Steps) {
+				var element = new XElement("Step",
+					new XAttribute("id", step.Id),
+					new XAttribute("title", step.Title),
+					new XAttribute("text", step.Text));
+				if (step.Action is { } action) {
+					element.Add(new XAttribute("label", action.DisplayName));
+					if (action.CommandType is { } type) {
+						CommandConfiguration configuration = configurationOf(type)
+							?? throw new InvalidOperationException($"Step {step.Id} of the walkthrough {id} runs {type.FullName}, which is not a [Contribution] command of this extension.");
+						element.Add(new XAttribute("class", type.FullName!),
+							new XAttribute("actionwhen", Text(CommandCondition(type, CommandState.Enabled, configuration.EnabledWhen))
+								+ Text(CommandCondition(type, CommandState.Visible, configuration.VisibleWhen))));
+					} else {
+						element.Add(new XAttribute("link", action.Address!));
+					}
+				}
+				if (step.CompletedWhen is not null)
+					element.Add(new XAttribute("donewhen", Text(ToCondition(step.CompletedWhen))));
+				if (!string.IsNullOrEmpty(step.Picture)) {
+					if (Path.IsPathRooted(step.Picture) || step.Picture.Contains('\\') || step.Picture.Split('/').Contains(".."))
+						throw new InvalidOperationException($"The picture {step.Picture} of step {step.Id} of the walkthrough {id} must be a relative path with '/' inside the extension's folder.");
+					if (!pictureExists(step.Picture))
+						throw new InvalidOperationException($"The picture {step.Picture} of step {step.Id} of the walkthrough {id} is not beside the assembly; is it copied to the output?");
+					element.Add(new XAttribute("picture", step.Picture));
+				}
+				if (!string.IsNullOrEmpty(step.PictureDescription))
+					element.Add(new XAttribute("picturedescription", step.PictureDescription));
+				item.Add(element);
+			}
+			return Constrain(item, walkthrough.VisibleWhen, "Exclude");
 		}
 
 		/// <summary>The id of a [Contribution] menu or toolbar property: its declaring type and name, '+' of a nested type as '.'.</summary>
