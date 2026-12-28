@@ -27,7 +27,7 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
 | Razor language server | dotnet/roslyn | lextudio/roslyn | 5.13.0 | not measured | `LeXtudio.Roslyn.LanguageServer.<rid>` 5.13.0-opendevelop.8 |
 | Visual Studio editor API | microsoft/vs-editor-api `main`, no commit since 2022 | lextudio/vs-editor-api `main` | 0209a13c5, 2022-08-31 | 11 / 0 | `Microsoft.VisualStudio.Text.*` 17.3.198.5 |
-| Toolkit for WPF | xceedsoftware/wpftoolkit `master` | lextudio/wpftoolkit `openwpf` | 1e0b826e1, 2019-11-26 | 13 / 79, on purpose | `LeXtudio.Wpf.Toolkit` 3.7.4 |
+| Toolkit for WPF | xceedsoftware/wpftoolkit `master` | lextudio/wpftoolkit `openwpf` | 1e0b826e1, 2019-11-26 | 13 / 79, on purpose | `LeXtudio.Wpf.Toolkit` 3.7.5 |
 | WPF designer | icsharpcode/WpfDesigner `master`, no commit since 2024 | lextudio/WpfDesigner `vscode` | 88127f79f, 2024-10-15 | 7 / 0 | submodule `externals/WpfDesigner` |
 | Packaged WinUI launch | microsoft/WinAppVSCE `main` | lextudio/WinAppVSCE `main` | 437227350, 2026-12-14 | 13 / 45 | submodule `externals/winappvsce` |
 
@@ -112,6 +112,7 @@ patches). AvalonDock's branch begins with our open upstream pull request, Dirkst
 | Date | Part | From, to | Result |
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
+| 2026-12-28 | Wpf.Toolkit | 3.7.4 to 3.7.5 | The Wizard follows the system colours, so it can be read in the dark theme. No upstream base moved. |
 | 2026-12-26 | OpenAvalon, TextCore, AvalonEdit | 12.0.0-preview.223 to 225, 1.4.3 to 2.0.0, 6.3.1.135 to 6.3.1.136 | One step, since OpenAvalon 225 and AvalonEdit 6.3.1.136 both need TextCore 2.0. Drag and drop with other programs, the clipboard from LeXtudio.UI.DataTransfer, title bar colors on Linux, more Windows Forms controls outside Windows. No upstream base moved. |
 | 2026-12-25 | OpenAvalon, Wpf.Toolkit | 12.0.0-preview.220 to 223, 3.7.3 to 3.7.4 | Clipboard repairs for Windows; the name column of the property grid resizes only from its rows. No upstream base moved. |
 | 2026-12-25 | ProGPU, LibreWPF | ProGPU preview.73, LibreWPF's branch of the same day | Rebased, in OpenAvalon 12.0.0-preview.220. |

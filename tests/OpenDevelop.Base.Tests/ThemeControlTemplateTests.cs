@@ -462,7 +462,7 @@ public sealed class ThemeControlTemplateChildTests
 			new("Id", "${res:Publishing.Field.Id}") { Property = "ApplicationId", Value = "App", Check = _ => "${res:Publishing.Error.BadId}" },
 			new("Zip", "${res:Debugger.MacSigning.Result.Zip}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.Flag),
 			ICSharpCode.SharpDevelop.Project.Publishing.PublishFields.CreateRuntime("linux"),
-			new("Key", "${res:Publishing.Android.KeyStore}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.File) { Hint = "${res:Publishing.Android.KeyStoreHint}" },
+			new("Key", "${res:Publishing.Android.KeyStore}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.File) { Hint = "${res:Publishing.Android.OptionsHint}" },
 			new("Password", "${res:Publishing.Android.StorePassword}", ICSharpCode.SharpDevelop.Project.Publishing.PublishFieldKind.Secret),
 			new("Hidden", "Hidden") { IsUsed = _ => false, Check = _ => "Hidden" },
 		};
