@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "必要なときだけ停止する",
   "Walkthrough.Debugging.Condition.Text": "total += Square(i) のある行の左の余白をクリックしてブレークポイントを設定し、そのブレークポイントを右クリックします。「条件付き」を選び、i == 50 と入力して F5 キーを押します。プログラムは 50 回目の繰り返しでだけ停止します。",
   "Walkthrough.Debugging.Inspect.Title": "値を調べて変更する",
-  "Walkthrough.Debugging.Inspect.Text": "total にカーソルを置いて Shift+F9 キーを押します。「クイック ウォッチ」は値を表示し、total / i のような式も評価します。「ローカル変数」パッドで i に別の値を設定すると、プログラムはその値で続行します。",
+  "Walkthrough.Debugging.Inspect.Text": "total にカーソルを置いて Shift+F9 キーを押します。「クイック ウォッチ」は値を表示し、total / i のような式も評価します。「ローカル変数」パッド（表示 > デバッグ > ローカル変数）で i に別の値を設定すると、プログラムはその値で続行します。",
   "Walkthrough.Debugging.Step.Title": "行きたい所までステップ実行する",
   "Walkthrough.Debugging.Step.Text": "F11 キーで Square の中に入り、Shift+F11 キーで戻り、F10 キーで呼び出しをステップ オーバーします。行を右クリックして「カーソル位置まで実行」を選ぶとすぐにそこまで進み、「現在のステートメントの設定」を選ぶと間の行を実行せずにそこから続行します。",
   "Walkthrough.Debugging.Log.Title": "停止せずに出力に書き込む",

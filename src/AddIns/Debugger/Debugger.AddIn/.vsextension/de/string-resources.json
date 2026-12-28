@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Nur anhalten, wenn es darauf ankommt",
   "Walkthrough.Debugging.Condition.Text": "Klicken Sie in den Rand links neben der Zeile mit total += Square(i), um einen Haltepunkt zu setzen, und klicken Sie ihn dann mit der rechten Maustaste an. Wählen Sie „Bedingung“, geben Sie i == 50 ein und drücken Sie F5. Das Programm hält nur im 50. Durchlauf an.",
   "Walkthrough.Debugging.Inspect.Title": "Werte untersuchen und ändern",
-  "Walkthrough.Debugging.Inspect.Text": "Setzen Sie die Einfügemarke auf total und drücken Sie Umschalt+F9. Die „Schnellüberwachung“ zeigt den Wert und wertet auch Ausdrücke wie total / i aus. Im Bereich „Lokale Variablen“ können Sie i einen anderen Wert geben; das Programm arbeitet damit weiter.",
+  "Walkthrough.Debugging.Inspect.Text": "Setzen Sie die Einfügemarke auf total und drücken Sie Umschalt+F9. Die „Schnellüberwachung“ zeigt den Wert und wertet auch Ausdrücke wie total / i aus. Im Bereich „Lokale Variablen“ (Ansicht > Debug > Lokale Variablen) können Sie i einen anderen Wert geben; das Programm arbeitet damit weiter.",
   "Walkthrough.Debugging.Step.Title": "Schrittweise dorthin gehen, wohin Sie wollen",
   "Walkthrough.Debugging.Step.Text": "F11 springt in Square hinein, Umschalt+F11 wieder heraus, F10 überspringt einen Aufruf. Klicken Sie mit der rechten Maustaste auf eine Zeile und wählen Sie „Bis zum Cursor ausführen“, um sofort dorthin zu gelangen, oder „Aktive Anweisung festlegen“, um von dort fortzufahren, ohne die Zeilen dazwischen auszuführen.",
   "Walkthrough.Debugging.Log.Title": "In die Ausgabe schreiben statt anzuhalten",

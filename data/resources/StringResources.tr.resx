@@ -5839,7 +5839,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Kesme noktasında durun</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Kesme noktası koymak için Console.WriteLine bulunan satırın solundaki kenar boşluğuna tıklayın, ardından bu düğmeyle hata ayıklayıcıyı başlatın. Program durunca "Yerel değişkenler" panelinde i ve name değerlerine bakın. F10 sonraki satıra geçer, F5 devam eder.</value>
+    <value>Kesme noktası koymak için Console.WriteLine bulunan satırın solundaki kenar boşluğuna tıklayın, ardından bu düğmeyle hata ayıklayıcıyı başlatın. Program durunca "Yerel değişkenler" panelinde (Görünüm &gt; Hata Ayıklama &gt; Yerel değişkenler) i ve name değerlerine bakın. F10 sonraki satıra geçer, F5 devam eder.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Bir bağımsız değişken verin</value>

@@ -5807,7 +5807,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>在断点处停下</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>单击 Console.WriteLine 那一行左侧的边栏设置断点，然后用此按钮启动调试器。程序停下后，在“局部变量”面板中查看 i 和 name。F10 转到下一行，F5 继续运行。</value>
+    <value>单击 Console.WriteLine 那一行左侧的边栏设置断点，然后用此按钮启动调试器。程序停下后，在“局部变量”面板（查看 &gt; 调试 &gt; 局部变量）中查看 i 和 name。F10 转到下一行，F5 继续运行。</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>传入参数</value>

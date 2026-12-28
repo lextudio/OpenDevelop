@@ -5848,7 +5848,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Opriți la un punct de întrerupere</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Faceți clic pe marginea din stânga liniei cu Console.WriteLine pentru a pune un punct de întrerupere, apoi porniți depanatorul cu acest buton. Când programul se oprește, uitați-vă la i și name în panoul „Variabile locale”. F10 trece la linia următoare, F5 continuă.</value>
+    <value>Faceți clic pe marginea din stânga liniei cu Console.WriteLine pentru a pune un punct de întrerupere, apoi porniți depanatorul cu acest buton. Când programul se oprește, uitați-vă la i și name în panoul „Variabile locale” (Vizualizare &gt; Depanare &gt; Variabile locale). F10 trece la linia următoare, F5 continuă.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Dați-i un argument</value>

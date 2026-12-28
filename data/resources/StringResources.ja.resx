@@ -5847,7 +5847,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>ブレークポイントで停止する</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Console.WriteLine のある行の左の余白をクリックしてブレークポイントを設定し、このボタンでデバッガーを開始します。プログラムが停止したら、「ローカル変数」パッドで i と name を確認します。F10 キーで次の行に進み、F5 キーで続行します。</value>
+    <value>Console.WriteLine のある行の左の余白をクリックしてブレークポイントを設定し、このボタンでデバッガーを開始します。プログラムが停止したら、「ローカル変数」パッド（表示 &gt; デバッグ &gt; ローカル変数）で i と name を確認します。F10 キーで次の行に進み、F5 キーで続行します。</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>引数を渡す</value>

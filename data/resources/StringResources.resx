@@ -5937,7 +5937,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Stop at a breakpoint</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Click in the margin to the left of the line with Console.WriteLine to set a breakpoint, then start the debugger with this button. When the program stops, look at i and name in the Local variables pad. F10 goes to the next line, F5 continues.</value>
+    <value>Click in the margin to the left of the line with Console.WriteLine to set a breakpoint, then start the debugger with this button. When the program stops, look at i and name in the Local variables pad (View &gt; Debug &gt; Local variables). F10 goes to the next line, F5 continues.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Give it an argument</value>

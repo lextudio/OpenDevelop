@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Pysähdy vain, kun sillä on väliä",
   "Walkthrough.Debugging.Condition.Text": "Aseta keskeytyskohta napsauttamalla marginaalia total += Square(i) -rivin vasemmalla puolella ja napsauta sitten sitä hiiren kakkospainikkeella. Valitse \"Ehdollinen\", kirjoita i == 50 ja paina F5. Ohjelma pysähtyy vain 50. kierroksella.",
   "Walkthrough.Debugging.Inspect.Title": "Tarkastele ja muuta arvoja",
-  "Walkthrough.Debugging.Inspect.Text": "Vie kohdistin sanaan total ja paina Vaihto+F9. Pikavalvonta näyttää sen arvon ja laskee myös lausekkeita, kuten total / i. Paikalliset muuttujat -paneelissa voit antaa i:lle toisen arvon, jolla ohjelma jatkaa.",
+  "Walkthrough.Debugging.Inspect.Text": "Vie kohdistin sanaan total ja paina Vaihto+F9. Pikavalvonta näyttää sen arvon ja laskee myös lausekkeita, kuten total / i. Paikalliset muuttujat -paneelissa (Näytä > Debug ikkuna > Paikalliset muuttujat) voit antaa i:lle toisen arvon, jolla ohjelma jatkaa.",
   "Walkthrough.Debugging.Step.Title": "Astu sinne, minne haluat",
   "Walkthrough.Debugging.Step.Text": "F11 siirtyy Square-metodiin, Vaihto+F11 palaa sieltä ja F10 ohittaa kutsun. Napsauta riviä hiiren kakkospainikkeella ja valitse \"Aja kursorilla\" päästäksesi sinne kerralla tai \"Aseta nykytilanne\" jatkaaksesi sieltä suorittamatta välissä olevia rivejä.",
   "Walkthrough.Debugging.Log.Title": "Kirjoita tulosteeseen pysähtymisen sijaan",

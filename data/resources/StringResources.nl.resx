@@ -5835,7 +5835,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Stoppen bij een onderbrekingspunt</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Klik in de marge links van de regel met Console.WriteLine om een onderbrekingspunt in te stellen en start de debugger met deze knop. Als het programma stopt, bekijk dan i en name in het venster "Locale variabelen". F10 gaat naar de volgende regel, F5 gaat door.</value>
+    <value>Klik in de marge links van de regel met Console.WriteLine om een onderbrekingspunt in te stellen en start de debugger met deze knop. Als het programma stopt, bekijk dan i en name in het venster "Locale variabelen" (Weergave &gt; Foutopsporing &gt; Locale variabelen). F10 gaat naar de volgende regel, F5 gaat door.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Geef een argument mee</value>

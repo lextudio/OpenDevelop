@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Stop only when it matters",
   "Walkthrough.Debugging.Condition.Text": "Click in the margin to the left of the line with total += Square(i) to set a breakpoint, then right-click it. Choose Conditional, enter i == 50 and press F5. The program stops in the 50th round only.",
   "Walkthrough.Debugging.Inspect.Title": "Examine and change values",
-  "Walkthrough.Debugging.Inspect.Text": "Put the caret on total and press Shift+F9. QuickWatch shows its value and also evaluates expressions such as total / i. In the Local variables pad you can give i another value; the program goes on with it.",
+  "Walkthrough.Debugging.Inspect.Text": "Put the caret on total and press Shift+F9. QuickWatch shows its value and also evaluates expressions such as total / i. In the Local variables pad (View > Debug > Local variables) you can give i another value; the program goes on with it.",
   "Walkthrough.Debugging.Step.Title": "Step where you want to go",
   "Walkthrough.Debugging.Step.Text": "F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a line and choose Run to cursor to go there at once, or Set current statement to continue from there without running the lines between.",
   "Walkthrough.Debugging.Log.Title": "Write to the output instead of stopping",

@@ -5842,7 +5842,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Stanna vid en brytpunkt</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Klicka i marginalen till vänster om raden med Console.WriteLine för att sätta en brytpunkt och starta sedan felsökaren med den här knappen. När programmet stannar tittar du på i och name i panelen "Lokala variabler". F10 går till nästa rad, F5 fortsätter.</value>
+    <value>Klicka i marginalen till vänster om raden med Console.WriteLine för att sätta en brytpunkt och starta sedan felsökaren med den här knappen. När programmet stannar tittar du på i och name i panelen "Lokala variabler" (Visa &gt; Debug &gt; Lokala variabler). F10 går till nästa rad, F5 fortsätter.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Ge det ett argument</value>

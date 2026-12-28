@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Csak akkor álljon meg, amikor számít",
   "Walkthrough.Debugging.Condition.Text": "Kattintson a margóra a total += Square(i) sorától balra, hogy töréspontot állítson be, majd kattintson rá a jobb gombbal. Válassza a „Feltételes” parancsot, írja be, hogy i == 50, és nyomja le az F5 billentyűt. A program csak az 50. körben áll meg.",
   "Walkthrough.Debugging.Inspect.Title": "Vizsgáljon és módosítson értékeket",
-  "Walkthrough.Debugging.Inspect.Text": "Vigye a kurzort a total szóra, és nyomja le a Shift+F9 billentyűkombinációt. A „Gyorsfigyelés” megmutatja az értékét, és olyan kifejezéseket is kiértékel, mint a total / i. A „Helyi változók” panelen más értéket adhat az i változónak; a program azzal folytatja.",
+  "Walkthrough.Debugging.Inspect.Text": "Vigye a kurzort a total szóra, és nyomja le a Shift+F9 billentyűkombinációt. A „Gyorsfigyelés” megmutatja az értékét, és olyan kifejezéseket is kiértékel, mint a total / i. A „Helyi változók” panelen (Nézet > Nyomkövetés > Helyi változók) más értéket adhat az i változónak; a program azzal folytatja.",
   "Walkthrough.Debugging.Step.Title": "Lépjen oda, ahova szeretne",
   "Walkthrough.Debugging.Step.Text": "Az F11 belép a Square metódusba, a Shift+F11 kilép belőle, az F10 átlép egy hívást. Kattintson a jobb gombbal egy sorra, és válassza a „Futtatás a kurzorig” parancsot, hogy egyből odajusson, vagy a „Jelenlegi kifejezés beállítása” parancsot, hogy onnan folytassa a köztes sorok futtatása nélkül.",
   "Walkthrough.Debugging.Log.Title": "Megállás helyett írjon a kimenetre",

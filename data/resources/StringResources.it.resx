@@ -5847,7 +5847,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Fermati a un punto di interruzione</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Fai clic nel margine a sinistra della riga con Console.WriteLine per impostare un punto di interruzione, poi avvia il debugger con questo pulsante. Quando il programma si ferma, guarda i e name nel riquadro "Variabili locali". F10 passa alla riga successiva, F5 continua.</value>
+    <value>Fai clic nel margine a sinistra della riga con Console.WriteLine per impostare un punto di interruzione, poi avvia il debugger con questo pulsante. Quando il programma si ferma, guarda i e name nel riquadro "Variabili locali" (Visualizza &gt; Debug &gt; Variabili locali). F10 passa alla riga successiva, F5 continua.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Passagli un argomento</value>

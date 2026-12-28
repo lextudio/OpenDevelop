@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "只在需要时停下",
   "Walkthrough.Debugging.Condition.Text": "单击 total += Square(i) 那一行左侧的边栏设置断点，然后右键单击该断点。选择“条件”，输入 i == 50，然后按 F5。程序只在第 50 轮停下。",
   "Walkthrough.Debugging.Inspect.Title": "查看和修改值",
-  "Walkthrough.Debugging.Inspect.Text": "把光标放在 total 上，按 Shift+F9。“快速监视”显示它的值，还能计算 total / i 这样的表达式。在“局部变量”面板中可以给 i 换一个值，程序会用它继续运行。",
+  "Walkthrough.Debugging.Inspect.Text": "把光标放在 total 上，按 Shift+F9。“快速监视”显示它的值，还能计算 total / i 这样的表达式。在“局部变量”面板（查看 > 调试 > 局部变量）中可以给 i 换一个值，程序会用它继续运行。",
   "Walkthrough.Debugging.Step.Title": "单步执行到想去的地方",
   "Walkthrough.Debugging.Step.Text": "F11 进入 Square，Shift+F11 跳出，F10 越过调用。右键单击某一行，选择“运行到光标处”可直接运行到那里，选择“设置当前语句”则从那里继续，中间的行不执行。",
   "Walkthrough.Debugging.Log.Title": "写入输出而不停下",

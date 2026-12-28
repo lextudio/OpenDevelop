@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "只在需要時停下",
   "Walkthrough.Debugging.Condition.Text": "按一下 total += Square(i) 那一行左側的邊界以設定中斷點，然後在中斷點上按右鍵。選擇「條件」，輸入 i == 50，再按 F5。程式只會在第 50 次迴圈停下。",
   "Walkthrough.Debugging.Inspect.Title": "檢查與變更值",
-  "Walkthrough.Debugging.Inspect.Text": "將游標放在 total 上，按 Shift+F9。「快速監看式」會顯示它的值，也能計算 total / i 之類的運算式。在「區域變數」面板中可以給 i 另一個值，程式會以該值繼續執行。",
+  "Walkthrough.Debugging.Inspect.Text": "將游標放在 total 上，按 Shift+F9。「快速監看式」會顯示它的值，也能計算 total / i 之類的運算式。在「區域變數」面板（檢視 > 偵錯 > 區域變數）中可以給 i 另一個值，程式會以該值繼續執行。",
   "Walkthrough.Debugging.Step.Title": "逐步執行到想去的地方",
   "Walkthrough.Debugging.Step.Text": "F11 進入 Square，Shift+F11 跳出，F10 不進入呼叫而直接執行過去。在某一行按右鍵，選擇「執行到游標處」可直接執行到該處，選擇「設定目前陳述式」則從該處繼續，不執行中間的各行。",
   "Walkthrough.Debugging.Log.Title": "寫入輸出而不停下",

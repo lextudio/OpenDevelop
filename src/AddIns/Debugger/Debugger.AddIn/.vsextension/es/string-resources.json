@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Deténgase solo cuando importe",
   "Walkthrough.Debugging.Condition.Text": "Haga clic en el margen a la izquierda de la línea con total += Square(i) para poner un punto de interrupción y después haga clic en él con el botón derecho. Elija «Condicional», escriba i == 50 y pulse F5. El programa se detiene solo en la vuelta 50.",
   "Walkthrough.Debugging.Inspect.Title": "Examine y cambie valores",
-  "Walkthrough.Debugging.Inspect.Text": "Ponga el cursor en total y pulse Mayús+F9. «Inspección rápida» muestra su valor y también evalúa expresiones como total / i. En el panel «Variables locales» puede dar otro valor a i; el programa sigue con él.",
+  "Walkthrough.Debugging.Inspect.Text": "Ponga el cursor en total y pulse Mayús+F9. «Inspección rápida» muestra su valor y también evalúa expresiones como total / i. En el panel «Variables locales» (Ver > Depurar > Variables locales) puede dar otro valor a i; el programa sigue con él.",
   "Walkthrough.Debugging.Step.Title": "Avance hasta donde quiera",
   "Walkthrough.Debugging.Step.Text": "F11 entra en Square, Mayús+F11 vuelve a salir y F10 pasa por encima de una llamada. Haga clic con el botón derecho en una línea y elija «Ejecutar hasta el cursor» para llegar allí de una vez, o «Establecer línea actual» para continuar desde allí sin ejecutar las líneas intermedias.",
   "Walkthrough.Debugging.Log.Title": "Escriba en la salida en lugar de detenerse",

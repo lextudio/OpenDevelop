@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Stanna bara när det behövs",
   "Walkthrough.Debugging.Condition.Text": "Klicka i marginalen till vänster om raden med total += Square(i) för att sätta en brytpunkt och högerklicka sedan på den. Välj \"Villkorlig\", skriv i == 50 och tryck på F5. Programmet stannar bara i det 50:e varvet.",
   "Walkthrough.Debugging.Inspect.Title": "Granska och ändra värden",
-  "Walkthrough.Debugging.Inspect.Text": "Sätt markören på total och tryck på Skift+F9. Snabbövervakning visar värdet och beräknar även uttryck som total / i. I panelen \"Lokala variabler\" kan du ge i ett annat värde; programmet fortsätter med det.",
+  "Walkthrough.Debugging.Inspect.Text": "Sätt markören på total och tryck på Skift+F9. Snabbövervakning visar värdet och beräknar även uttryck som total / i. I panelen \"Lokala variabler\" (Visa > Debug > Lokala variabler) kan du ge i ett annat värde; programmet fortsätter med det.",
   "Walkthrough.Debugging.Step.Title": "Stega dit du vill",
   "Walkthrough.Debugging.Step.Text": "F11 går in i Square, Skift+F11 går ut igen, F10 går förbi ett anrop. Högerklicka på en rad och välj \"Kör till cursor\" för att gå dit direkt, eller \"Ange nuvarande påstående\" för att fortsätta därifrån utan att köra raderna däremellan.",
   "Walkthrough.Debugging.Log.Title": "Skriv till utdata i stället för att stanna",

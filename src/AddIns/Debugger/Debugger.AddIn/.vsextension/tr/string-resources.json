@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Yalnızca gerektiğinde durun",
   "Walkthrough.Debugging.Condition.Text": "Kesme noktası koymak için total += Square(i) bulunan satırın solundaki kenar boşluğuna tıklayın, sonra kesme noktasına sağ tıklayın. \"Koşullu\" seçeneğini belirleyin, i == 50 girin ve F5 tuşuna basın. Program yalnızca 50. turda durur.",
   "Walkthrough.Debugging.Inspect.Title": "Değerleri inceleyin ve değiştirin",
-  "Walkthrough.Debugging.Inspect.Text": "İmleci total üzerine getirip Shift+F9 tuşlarına basın. \"Hızlı İzleme\" değerini gösterir ve total / i gibi ifadeleri de hesaplar. \"Yerel değişkenler\" panelinde i için başka bir değer verebilirsiniz; program onunla devam eder.",
+  "Walkthrough.Debugging.Inspect.Text": "İmleci total üzerine getirip Shift+F9 tuşlarına basın. \"Hızlı İzleme\" değerini gösterir ve total / i gibi ifadeleri de hesaplar. \"Yerel değişkenler\" panelinde (Görünüm > Hata Ayıklama > Yerel değişkenler) i için başka bir değer verebilirsiniz; program onunla devam eder.",
   "Walkthrough.Debugging.Step.Title": "İstediğiniz yere adımlayın",
   "Walkthrough.Debugging.Step.Text": "F11 Square içine girer, Shift+F11 geri çıkar, F10 çağrının üzerinden geçer. Bir satıra sağ tıklayıp hemen oraya gitmek için \"İmleç çalıştır\", aradaki satırları çalıştırmadan oradan devam etmek için \"Geçerli ifadeyi ayarla\" seçeneğini belirleyin.",
   "Walkthrough.Debugging.Log.Title": "Durmak yerine çıktıya yazın",

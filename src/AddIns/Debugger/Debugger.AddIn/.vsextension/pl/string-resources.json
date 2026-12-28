@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Zatrzymuj się tylko wtedy, gdy to ważne",
   "Walkthrough.Debugging.Condition.Text": "Kliknij margines po lewej stronie wiersza z total += Square(i), aby ustawić punkt przerwania, a potem kliknij go prawym przyciskiem myszy. Wybierz „Warunkowy”, wpisz i == 50 i naciśnij F5. Program zatrzyma się tylko w 50. obiegu.",
   "Walkthrough.Debugging.Inspect.Title": "Sprawdzaj i zmieniaj wartości",
-  "Walkthrough.Debugging.Inspect.Text": "Ustaw kursor na total i naciśnij Shift+F9. „Szybki podgląd” pokazuje wartość, a także oblicza wyrażenia takie jak total / i. W panelu „Zmienne lokalne” możesz nadać i inną wartość; program będzie działał dalej z nią.",
+  "Walkthrough.Debugging.Inspect.Text": "Ustaw kursor na total i naciśnij Shift+F9. „Szybki podgląd” pokazuje wartość, a także oblicza wyrażenia takie jak total / i. W panelu „Zmienne lokalne” (Widok > Debug > Zmienne lokalne) możesz nadać i inną wartość; program będzie działał dalej z nią.",
   "Walkthrough.Debugging.Step.Title": "Przechodź tam, gdzie chcesz",
   "Walkthrough.Debugging.Step.Text": "F11 wchodzi do Square, Shift+F11 wychodzi z niej, F10 przechodzi przez wywołanie bez wchodzenia. Kliknij wiersz prawym przyciskiem myszy i wybierz „Uruchom do kursora”, aby od razu tam przejść, albo „Ustaw bieżącą deklarację”, aby kontynuować od tego miejsca bez wykonywania wierszy pomiędzy.",
   "Walkthrough.Debugging.Log.Title": "Zapisuj w wynikach zamiast się zatrzymywać",

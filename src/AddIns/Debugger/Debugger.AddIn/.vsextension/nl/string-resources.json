@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Alleen stoppen als het ertoe doet",
   "Walkthrough.Debugging.Condition.Text": "Klik in de marge links van de regel met total += Square(i) om een onderbrekingspunt in te stellen en klik er dan met de rechtermuisknop op. Kies \"Voorwaardelijk\", voer i == 50 in en druk op F5. Het programma stopt alleen in de 50e ronde.",
   "Walkthrough.Debugging.Inspect.Title": "Waarden bekijken en wijzigen",
-  "Walkthrough.Debugging.Inspect.Text": "Zet de cursor op total en druk op Shift+F9. \"Snel controleren\" toont de waarde en berekent ook expressies zoals total / i. In het venster \"Locale variabelen\" kunt u i een andere waarde geven; het programma gaat daarmee verder.",
+  "Walkthrough.Debugging.Inspect.Text": "Zet de cursor op total en druk op Shift+F9. \"Snel controleren\" toont de waarde en berekent ook expressies zoals total / i. In het venster \"Locale variabelen\" (Weergave > Foutopsporing > Locale variabelen) kunt u i een andere waarde geven; het programma gaat daarmee verder.",
   "Walkthrough.Debugging.Step.Title": "Stap waar u heen wilt",
   "Walkthrough.Debugging.Step.Text": "F11 gaat Square in, Shift+F11 komt er weer uit, F10 stapt over een aanroep heen. Klik met de rechtermuisknop op een regel en kies \"Uitvoeren tot de cursor\" om er meteen heen te gaan, of \"Stel momentele instructie in\" om vanaf daar verder te gaan zonder de tussenliggende regels uit te voeren.",
   "Walkthrough.Debugging.Log.Title": "Naar de uitvoer schrijven in plaats van stoppen",

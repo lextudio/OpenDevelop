@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "필요할 때만 멈추기",
   "Walkthrough.Debugging.Condition.Text": "total += Square(i)가 있는 줄 왼쪽 여백을 클릭해 중단점을 설정한 다음 중단점을 마우스 오른쪽 단추로 클릭합니다. \"조건부\"를 선택하고 i == 50을 입력한 다음 F5 키를 누릅니다. 프로그램은 50번째 반복에서만 멈춥니다.",
   "Walkthrough.Debugging.Inspect.Title": "값 검사 및 변경",
-  "Walkthrough.Debugging.Inspect.Text": "캐럿을 total에 놓고 Shift+F9를 누릅니다. \"간략한 조사식\"은 값을 보여 주고 total / i 같은 식도 계산합니다. \"지역 변수\" 패널에서 i에 다른 값을 주면 프로그램이 그 값으로 계속 실행됩니다.",
+  "Walkthrough.Debugging.Inspect.Text": "캐럿을 total에 놓고 Shift+F9를 누릅니다. \"간략한 조사식\"은 값을 보여 주고 total / i 같은 식도 계산합니다. \"지역 변수\" 패널(보기 > 디버그 > 지역 변수)에서 i에 다른 값을 주면 프로그램이 그 값으로 계속 실행됩니다.",
   "Walkthrough.Debugging.Step.Title": "원하는 곳으로 단계 실행",
   "Walkthrough.Debugging.Step.Text": "F11 키는 Square 안으로 들어가고, Shift+F11 키는 밖으로 나오며, F10 키는 호출을 건너뜁니다. 줄을 마우스 오른쪽 단추로 클릭해 \"커서까지 실행\"을 선택하면 바로 그곳까지 가고, \"현재 문장에 설정\"을 선택하면 사이의 줄을 실행하지 않고 그곳부터 계속합니다.",
   "Walkthrough.Debugging.Log.Title": "멈추지 않고 출력에 기록하기",

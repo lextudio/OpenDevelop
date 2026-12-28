@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Stopp bare når det teller",
   "Walkthrough.Debugging.Condition.Text": "Klikk i margen til venstre for linjen med total += Square(i) for å sette et bruddpunkt, og høyreklikk deretter på det. Velg \"Betinget\", skriv inn i == 50 og trykk på F5. Programmet stopper bare i runde 50.",
   "Walkthrough.Debugging.Inspect.Title": "Undersøk og endre verdier",
-  "Walkthrough.Debugging.Inspect.Text": "Sett markøren på total og trykk på Skift+F9. \"Hurtigovervåking\" viser verdien og beregner også uttrykk som total / i. I panelet \"Lokale variabler\" kan du gi i en annen verdi; programmet fortsetter med den.",
+  "Walkthrough.Debugging.Inspect.Text": "Sett markøren på total og trykk på Skift+F9. \"Hurtigovervåking\" viser verdien og beregner også uttrykk som total / i. I panelet \"Lokale variabler\" (Vis > Feilsøk > Lokale variabler) kan du gi i en annen verdi; programmet fortsetter med den.",
   "Walkthrough.Debugging.Step.Title": "Gå dit du vil",
   "Walkthrough.Debugging.Step.Text": "F11 går inn i Square, Skift+F11 går ut igjen, F10 går over et kall. Høyreklikk på en linje og velg \"Kjør til markør\" for å komme dit med en gang, eller \"Sett som aktiv linje\" for å fortsette derfra uten å kjøre linjene imellom.",
   "Walkthrough.Debugging.Log.Title": "Skriv til resultatet i stedet for å stoppe",

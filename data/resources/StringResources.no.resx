@@ -5835,7 +5835,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Stopp ved et bruddpunkt</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Klikk i margen til venstre for linjen med Console.WriteLine for å sette et bruddpunkt, og start feilsøkeren med denne knappen. Når programmet stopper, kan du se på i og name i panelet "Lokale variabler". F10 går til neste linje, F5 fortsetter.</value>
+    <value>Klikk i margen til venstre for linjen med Console.WriteLine for å sette et bruddpunkt, og start feilsøkeren med denne knappen. Når programmet stopper, kan du se på i og name i panelet "Lokale variabler" (Vis &gt; Feilsøk &gt; Lokale variabler). F10 går til neste linje, F5 fortsetter.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Gi det et argument</value>

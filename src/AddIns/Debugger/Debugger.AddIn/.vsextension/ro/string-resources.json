@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Opriți doar când contează",
   "Walkthrough.Debugging.Condition.Text": "Faceți clic pe marginea din stânga liniei cu total += Square(i) pentru a pune un punct de întrerupere, apoi faceți clic dreapta pe el. Alegeți „Condițional”, introduceți i == 50 și apăsați F5. Programul se oprește doar la a 50-a rundă.",
   "Walkthrough.Debugging.Inspect.Title": "Examinați și schimbați valorile",
-  "Walkthrough.Debugging.Inspect.Text": "Puneți cursorul pe total și apăsați Shift+F9. „Urmărire rapidă” arată valoarea și evaluează și expresii precum total / i. În panoul „Variabile locale” puteți da lui i altă valoare; programul continuă cu ea.",
+  "Walkthrough.Debugging.Inspect.Text": "Puneți cursorul pe total și apăsați Shift+F9. „Urmărire rapidă” arată valoarea și evaluează și expresii precum total / i. În panoul „Variabile locale” (Vizualizare > Depanare > Variabile locale) puteți da lui i altă valoare; programul continuă cu ea.",
   "Walkthrough.Debugging.Step.Title": "Avansați unde doriți",
   "Walkthrough.Debugging.Step.Text": "F11 intră în Square, Shift+F11 iese din el, F10 trece peste un apel. Faceți clic dreapta pe o linie și alegeți „Rulează până la cursor” pentru a ajunge direct acolo sau „Setează instrucțiunea curentă” pentru a continua de acolo fără a rula liniile dintre ele.",
   "Walkthrough.Debugging.Log.Title": "Scrieți în rezultate în loc să opriți",

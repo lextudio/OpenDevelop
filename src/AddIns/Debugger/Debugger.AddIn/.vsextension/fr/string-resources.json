@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "S'arrêter seulement quand c'est utile",
   "Walkthrough.Debugging.Condition.Text": "Cliquez dans la marge à gauche de la ligne contenant total += Square(i) pour placer un point d'arrêt, puis cliquez dessus avec le bouton droit. Choisissez « Conditionnel », saisissez i == 50 et appuyez sur F5. Le programme ne s'arrête qu'au 50e tour.",
   "Walkthrough.Debugging.Inspect.Title": "Examiner et modifier des valeurs",
-  "Walkthrough.Debugging.Inspect.Text": "Placez le point d'insertion sur total et appuyez sur Maj+F9. « Espion express » affiche sa valeur et évalue aussi des expressions comme total / i. Dans le volet « Variables locales », vous pouvez donner une autre valeur à i ; le programme continue avec elle.",
+  "Walkthrough.Debugging.Inspect.Text": "Placez le point d'insertion sur total et appuyez sur Maj+F9. « Espion express » affiche sa valeur et évalue aussi des expressions comme total / i. Dans le volet « Variables locales » (Affichage > Déboguer > Variables locales), vous pouvez donner une autre valeur à i ; le programme continue avec elle.",
   "Walkthrough.Debugging.Step.Title": "Avancer jusqu'où vous voulez",
   "Walkthrough.Debugging.Step.Text": "F11 entre dans Square, Maj+F11 en ressort, F10 passe par-dessus un appel. Cliquez avec le bouton droit sur une ligne et choisissez « Exécuter jusqu'au curseur » pour y aller directement, ou « Définir l'instruction suivante » pour continuer à partir de là sans exécuter les lignes intermédiaires.",
   "Walkthrough.Debugging.Log.Title": "Écrire dans la sortie au lieu de s'arrêter",

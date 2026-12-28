@@ -383,7 +383,7 @@
   "Walkthrough.Debugging.Condition.Title": "Parar só quando importa",
   "Walkthrough.Debugging.Condition.Text": "Clique na margem à esquerda da linha com total += Square(i) para definir um ponto de interrupção e depois clique nele com o botão direito. Escolha \"Condicional\", introduza i == 50 e prima F5. O programa pára apenas na 50.ª volta.",
   "Walkthrough.Debugging.Inspect.Title": "Examinar e alterar valores",
-  "Walkthrough.Debugging.Inspect.Text": "Coloque o cursor em total e prima Shift+F9. A \"Inspeção Rápida\" mostra o valor e também avalia expressões como total / i. No painel \"Variáveis locais\" pode dar outro valor a i; o programa continua com ele.",
+  "Walkthrough.Debugging.Inspect.Text": "Coloque o cursor em total e prima Shift+F9. A \"Inspeção Rápida\" mostra o valor e também avalia expressões como total / i. No painel \"Variáveis locais\" (Ver > Depurar > Variáveis locais) pode dar outro valor a i; o programa continua com ele.",
   "Walkthrough.Debugging.Step.Title": "Avançar para onde quiser",
   "Walkthrough.Debugging.Step.Text": "F11 entra em Square, Shift+F11 volta a sair, F10 passa por cima de uma chamada. Clique com o botão direito numa linha e escolha \"Executar até ao cursor\" para lá ir de imediato, ou \"Estabelecer instrução actual\" para continuar a partir daí sem executar as linhas intermédias.",
   "Walkthrough.Debugging.Log.Title": "Escrever na saída em vez de parar",

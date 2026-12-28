@@ -5810,7 +5810,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>在中斷點停下</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>按一下 Console.WriteLine 那一行左側的邊界以設定中斷點，然後用這個按鈕啟動偵錯工具。程式停下後，在「區域變數」面板查看 i 和 name。F10 移到下一行，F5 繼續執行。</value>
+    <value>按一下 Console.WriteLine 那一行左側的邊界以設定中斷點，然後用這個按鈕啟動偵錯工具。程式停下後，在「區域變數」面板（檢視 &gt; 偵錯 &gt; 區域變數）查看 i 和 name。F10 移到下一行，F5 繼續執行。</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>傳入引數</value>

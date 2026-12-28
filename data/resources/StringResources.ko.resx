@@ -5842,7 +5842,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>중단점에서 멈추기</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Console.WriteLine이 있는 줄 왼쪽 여백을 클릭해 중단점을 설정한 다음 이 단추로 디버거를 시작합니다. 프로그램이 멈추면 "지역 변수" 패널에서 i와 name을 확인합니다. F10 키는 다음 줄로 이동하고 F5 키는 계속 실행합니다.</value>
+    <value>Console.WriteLine이 있는 줄 왼쪽 여백을 클릭해 중단점을 설정한 다음 이 단추로 디버거를 시작합니다. 프로그램이 멈추면 "지역 변수" 패널(보기 &gt; 디버그 &gt; 지역 변수)에서 i와 name을 확인합니다. F10 키는 다음 줄로 이동하고 F5 키는 계속 실행합니다.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>인수 전달하기</value>

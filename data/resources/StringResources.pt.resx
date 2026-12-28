@@ -5842,7 +5842,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Parar num ponto de interrupção</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Clique na margem à esquerda da linha com Console.WriteLine para definir um ponto de interrupção e depois inicie o depurador com este botão. Quando o programa parar, veja i e name no painel "Variáveis locais". F10 avança para a linha seguinte, F5 continua.</value>
+    <value>Clique na margem à esquerda da linha com Console.WriteLine para definir um ponto de interrupção e depois inicie o depurador com este botão. Quando o programa parar, veja i e name no painel "Variáveis locais" (Ver &gt; Depurar &gt; Variáveis locais). F10 avança para a linha seguinte, F5 continua.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Dar-lhe um argumento</value>

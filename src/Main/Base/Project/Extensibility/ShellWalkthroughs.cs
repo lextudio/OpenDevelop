@@ -129,7 +129,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				CompletedWhen = ShellExtension.DebuggeePaused,
 			},
 			new WalkthroughStep("arguments", "${res:Walkthrough.File.Arguments.Title}", "${res:Walkthrough.File.Arguments.Text}") {
-				Action = WalkthroughAction.Command<EditFileBasedAppLaunchSettings>("${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings}"),
+				// Without a button, as the pad folds a step with one when it is done, and the line to type would be gone.
+				CompletedWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"(?i)(\.run|launchSettings)\.json$")
+					& ShellExtension.DocumentNeedsSaving,
 			},
 			new WalkthroughStep("package", "${res:Walkthrough.File.Package.Title}", "${res:Walkthrough.File.Package.Text}"),
 			new WalkthroughStep("convert", "${res:Walkthrough.File.Convert.Title}", "${res:Walkthrough.File.Convert.Text}") {
