@@ -54,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void ShowList()
 		{
-			shown = null;
+			service.Open = shown = null;
 			listPage.Visibility = Visibility.Visible;
 			stepsPage.Visibility = Visibility.Collapsed;
 			showOnStartPage.IsChecked = !WalkthroughCards.IsHidden;
@@ -65,7 +65,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void Show(WalkthroughItem walkthrough)
 		{
-			shown = walkthrough;
+			service.Open = shown = walkthrough;
 			rows = walkthrough.Steps.Select(step => new WalkthroughStepRow(step)).ToArray();
 			titleText.Text = walkthrough.Title;
 			descriptionText.Text = walkthrough.Description;

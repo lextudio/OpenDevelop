@@ -78,7 +78,7 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>The step's button; null for none.</summary>
 		public WalkthroughAction? Action { get; init; }
 
-		/// <summary>The step is done as soon as this has been true once, also when it is false again later.</summary>
+		/// <summary>The step is done as soon as this has been true once while its walkthrough is open, also when it is false again later.</summary>
 		public ActivationConstraint? CompletedWhen { get; init; }
 
 		/// <summary>A picture file beside the extension's assembly, as a relative path with '/', such as <c>Resources/step1.png</c>; null for none.</summary>

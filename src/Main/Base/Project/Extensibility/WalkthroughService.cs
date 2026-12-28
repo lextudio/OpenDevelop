@@ -67,17 +67,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			.OrderBy(c => int.TryParse(c.Properties["order"], out int order) ? order : 0) // stable: then as the manifests list them
 			.Select(ItemOf).ToArray();
 
-		/// <summary>Marks the steps whose condition is true now as done, and raises <see cref="Changed"/> when anything changed.</summary>
+		/// <summary>
+		/// The walkthrough whose steps the pad shows; null while it shows the list. Only its steps are done by what happens in the
+		/// IDE: many walkthroughs have steps like "Create a project", and the others would be finished without having been opened.
+		/// </summary>
+		public WalkthroughItem Open { get; set; }
+
+		/// <summary>
+		/// Marks the steps of <see cref="Open"/> whose condition is true now as done, and raises <see cref="Changed"/> when anything
+		/// changed.
+		/// </summary>
 		public void Refresh()
 		{
 			IReadOnlyList<WalkthroughItem> visible = Walkthroughs;
 			bool stepsChanged = false;
 			foreach (WalkthroughStepItem step in visible.SelectMany(w => w.Steps)) {
-				if (step.IsDone || step.CompletedWhen.Count == 0)
+				bool isOpen = Open?.Steps.Contains(step) == true, isReopened = reopened.Contains(step.Key);
+				if (step.IsDone || step.CompletedWhen.Count == 0 || !isOpen && !isReopened)
 					continue;
 				if (Condition.GetFailedAction(step.CompletedWhen, null) != ConditionFailedAction.Nothing)
 					stepsChanged |= reopened.Remove(step.Key);
-				else if (!reopened.Contains(step.Key))
+				else if (!isReopened)
 					stepsChanged |= done.Add(step.Key);
 			}
 			if (stepsChanged)

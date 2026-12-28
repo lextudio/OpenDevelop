@@ -114,7 +114,7 @@ public sealed class WalkthroughTests : IDisposable
 		WalkthroughService service = Load(facts, properties, Sample);
 		int changes = 0;
 		service.Changed += (_, _) => changes++;
-		WalkthroughItem walkthrough = Assert.Single(service.Walkthroughs);
+		WalkthroughItem walkthrough = service.Open = Assert.Single(service.Walkthroughs);
 		Assert.Equal((Owner + ".first", "First steps", "Learn it", 3), (walkthrough.Id, walkthrough.Title, walkthrough.Description, walkthrough.Steps.Count));
 		WalkthroughStepItem open = walkthrough.Steps[0];
 		Assert.Equal(("Open a solution", "The menu", (string?)null, (ICommand?)null), (open.Text, open.PictureDescription, open.ActionText, open.ActionCommand));
@@ -134,18 +134,36 @@ public sealed class WalkthroughTests : IDisposable
 	}
 
 	[Fact]
+	public void OnlyTheOpenWalkthrough_FollowsWhatHappens()
+	{
+		var facts = new Facts { True = { "SolutionOpen" } };
+		WalkthroughService service = Load(facts, new Properties(), Sample, new Walkthrough("second", "Second", "",
+			new WalkthroughStep("open", "Open", "") { CompletedWhen = ActivationConstraint.SolutionState(SolutionState.Exists) }));
+		WalkthroughItem second = service.Walkthroughs[0], first = service.Walkthroughs[1]; // by their order
+		Assert.Equal((Owner + ".second", Owner + ".first"), (second.Id, first.Id));
+
+		service.Refresh();
+		Assert.Equal((0, 0), (first.DoneCount, second.DoneCount)); // the list is shown
+		service.Open = first;
+		service.Refresh();
+		Assert.Equal((1, 0), (first.DoneCount, second.DoneCount));
+	}
+
+	[Fact]
 	public void TheUsersMark_GoesBeforeTheCondition()
 	{
 		var facts = new Facts { True = { "SolutionOpen" } };
 		var properties = new Properties();
 		WalkthroughService service = Load(facts, properties, Sample);
-		WalkthroughStepItem open = service.Walkthroughs[0].Steps[0];
+		service.Open = service.Walkthroughs[0];
+		WalkthroughStepItem open = service.Open.Steps[0];
 		service.Refresh();
 		open.IsDone = false;
 		service.Refresh();
 		Assert.False(open.IsDone);
 		service = Load(facts, properties, Sample); // also after a restart
-		open = service.Walkthroughs[0].Steps[0];
+		service.Open = service.Walkthroughs[0];
+		open = service.Open.Steps[0];
 		service.Refresh();
 		Assert.False(open.IsDone);
 		facts.True.Clear();
