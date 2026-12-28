@@ -1867,6 +1867,9 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
       </segment>
     </unit>
     <unit id="u-6db0675522fd" name="Dialog.ProjectOptions.BuildOptions.TailCalls" lx:written="f3f20f9980a6" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Generovat volání funkce Tail" is not used, it means calls to a function named Tail: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.FSharp.xaml.cs.xlf#L46</note>
+      </notes>
       <segment state="translated">
         <source>Generate tail calls</source>
         <target>Generovat koncová volání</target>
@@ -1948,6 +1951,9 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
       </segment>
     </unit>
     <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="449d523c469e" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Spustit akci" is not used, it means to run the action, not the action at the start: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.cs.xlf#L11</note>
+      </notes>
       <segment state="translated">
         <source>Start Action</source>
         <target>Akce při spuštění</target>
@@ -8848,6 +8854,9 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="18f687ab7b2c" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Klíč" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.cs.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Klávesa</target>
@@ -20222,6 +20231,9 @@ Telefon se potom objeví v seznamu vedle <mrk id="m4" type="term" ref="../OpenDe
       </segment>
     </unit>
     <unit id="u-753ad5630a3f" name="PackageManagement.Kind.Transitive" lx:written="a0f76b6aa3e5" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Přechodné" is not used, it means temporary: https://github.com/NuGet/NuGet.Client/blob/b9583fa8e2a75ef624c8a351c0e6057012ef7b03/src/NuGet.Clients/NuGet.PackageManagement.UI/xlf/Resources.cs.xlf#L1085</note>
+      </notes>
       <segment state="translated">
         <source>Transitive</source>
         <target>Tranzitivní</target>

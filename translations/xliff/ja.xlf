@@ -1942,6 +1942,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-c2ee76ef940d" name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" lx:written="e71aa9d27816" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "最適化コード" is not used, it means optimized code, not to optimize the code: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/BuildPropPage.ja.xlf#L116</note>
+      </notes>
       <segment state="translated">
         <source>O&amp;ptimize code</source>
         <target>コードを最適化(&amp;P)</target>
@@ -2020,6 +2023,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="93a2dbdec86c" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "スタート プロジェクト" is not used, it names the startup project, but the option starts the project: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ja.xlf#L16</note>
+      </notes>
       <segment state="translated">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を開始(&amp;S)</target>

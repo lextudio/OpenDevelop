@@ -1735,6 +1735,9 @@ Vuoi aggiungere il nuovo <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file
       </segment>
     </unit>
     <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="12daa14cd95f" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Lingua di sistema:" is not used, it means the language of the system: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.it.xlf#L41</note>
+      </notes>
       <segment state="translated">
         <source>Neutral <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Linguaggio</mrk> neutrale:</target>
@@ -3326,6 +3329,9 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="29ddfd8a8643" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Inoltra" is not used, it means to forward a message, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.it.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>Avanti</target>
@@ -8788,6 +8794,9 @@ Vuoi fermare il debug?</target>
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="2175ad549cf8" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Chiave" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.it.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Tasto</target>

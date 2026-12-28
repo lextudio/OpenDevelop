@@ -1429,6 +1429,9 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-ee2687924dd6" name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" lx:written="897f16e1d0bc" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "{0} nie jest prawidłową ikoną pliku." is not used, it means the icon of a file, not an icon file: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.pl.xlf#L207</note>
+      </notes>
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not a valid icon <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
         <target><mrk id="m1" translate="no">{0}</mrk> nie jest prawidłowym <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>iem ikony.</target>
@@ -2101,6 +2104,9 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
       </segment>
     </unit>
     <unit id="u-d50485c2608e" name="Dialog.ProjectOptions.Signing.DelaySignOnly" lx:written="5917ea2de444" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Opóźnij tylko podpisywanie" is not used, it means to delay nothing but the signing: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.xaml.pl.xlf#L41</note>
+      </notes>
       <segment state="translated">
         <source>Dela&amp;y Sign only</source>
         <target>t&amp;ylko Odroczone Podpisywanie</target>
@@ -3355,6 +3361,9 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="e432e4c6ed67" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Prześlij dalej" is not used, it means to forward a message, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.pl.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>Dalej</target>
@@ -8805,6 +8814,9 @@ Czy chcesz zatrzymać debugowanie?</target>
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="91cebfc14267" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Klucz" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.pl.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Klawisz</target>

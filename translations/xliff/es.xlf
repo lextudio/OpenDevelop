@@ -1742,6 +1742,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="acb030e4d1f1" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Lenguaje neutro:" is not used, it is a programming language, not a human one: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.es.xlf#L41</note>
+      </notes>
       <segment state="translated">
         <source>Neutral <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Idioma</mrk> neutro:</target>
@@ -1859,6 +1862,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-c0b92887a744" name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" lx:written="7c8c391c2174" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Versión de idioma:" is not used, it is a human language, not a programming language: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AdvBuildSettingsPropPage.es.xlf#L6</note>
+      </notes>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>:</source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Versión</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">lenguaje</mrk>:</target>
@@ -1946,6 +1952,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="f3388455d71f" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Programa externo de inicio:" is not used, it names a program, but the option starts one: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.es.xlf#L21</note>
+      </notes>
       <segment state="translated">
         <source>Start e&amp;xternal program:</source>
         <target>Iniciar programa e&amp;xterno:</target>
@@ -3338,6 +3347,9 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="fa244127aafb" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Reenviar" is not used, it means to forward a message, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.es.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>Adelante</target>
@@ -8799,6 +8811,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="0138572f2d02" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Llave" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.es.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Tecla</target>
@@ -11229,6 +11244,9 @@ Confíe en la <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">carpet
       </segment>
     </unit>
     <unit id="u-73ab6bb9c9ca" name="XML.TextAreaContextMenu.OrganizeImports" lx:written="1e5bc49132ec" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Quitar y ordenar usos" is not used, it means usages, not using directives: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Workspaces/CSharp/Portable/xlf/CSharpWorkspaceResources.es.xlf#L16</note>
+      </notes>
       <segment state="translated">
         <source>Remove and Sort Usings</source>
         <target>Quitar y ordenar instrucciones using</target>

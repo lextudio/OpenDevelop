@@ -8790,6 +8790,9 @@ Başlatma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata</mrk>s�
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="a1adb77e8558" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Anahtar" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.tr.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Tuş</target>
@@ -11205,6 +11208,9 @@ Derleme <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">araç</mrk>lar�
       </segment>
     </unit>
     <unit id="u-73ab6bb9c9ca" name="XML.TextAreaContextMenu.OrganizeImports" lx:written="64f527ea72f9" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Kaldır ve Sıralama Usings" is not used, it is not a correct sentence: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/Workspaces/CSharp/Portable/xlf/CSharpWorkspaceResources.tr.xlf#L16</note>
+      </notes>
       <segment state="translated">
         <source>Remove and Sort Usings</source>
         <target>Using'leri Kaldır ve Sırala</target>

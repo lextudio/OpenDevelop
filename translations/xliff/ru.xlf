@@ -3385,6 +3385,9 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="fe23379de9dc" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Прямая" is not used, it means a straight line, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.ru.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>Вперёд</target>
@@ -5585,6 +5588,9 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-e1d918446d27" name="XML.MainMenu.EditMenu.Redo" lx:written="588c1200b0f6" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Отмена действия" is not used, it means undo: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.ru.xlf#L1941</note>
+      </notes>
       <segment state="translated">
         <source>&amp;Redo</source>
         <target>&amp;Повторить</target>
@@ -8777,6 +8783,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-190a06e4589d" name="Designer.Category.Content" lx:written="bc3aa967b0fa" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Объект" is not used, it means object: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.ru.xlf#L1211</note>
+      </notes>
       <segment state="translated">
         <source>Content</source>
         <target>Содержимое</target>
@@ -8846,6 +8855,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="3779bad16a9c" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Ключ" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.ru.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>Клавиша</target>
@@ -9425,6 +9437,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-fe611a2f6509" name="ProjectBrowser.Dependencies.Imports" lx:written="8a56338ebad3" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Импортирует" is not used, it is a verb, "it imports": https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/xlf/Resources.ru.xlf#L76</note>
+      </notes>
       <segment state="translated">
         <source>Imports</source>
         <target>Импорты</target>
@@ -11228,6 +11243,9 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
       </segment>
     </unit>
     <unit id="u-a21b166704a8" name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" lx:written="20dbdc90ebce" its:tool="Claude Sonnet 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Открыть документы" is not used, it means to open documents, not the open documents: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.ru.xlf#L956</note>
+      </notes>
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
         <target>Открытые <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">документ</mrk>ы</target>

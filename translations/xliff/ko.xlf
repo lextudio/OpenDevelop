@@ -1996,6 +1996,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-f1afca6a8879" name="Dialog.ProjectOptions.DebugOptions.StartProgram" lx:written="2164cfbd3814" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "시작 외부 프로그램:" is not used, it names a program, but the option starts one: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ko.xlf#L21</note>
+      </notes>
       <segment state="translated">
         <source>Start e&amp;xternal program:</source>
         <target>외부 프로그램 시작(&amp;X):</target>
@@ -2003,9 +2006,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
     </unit>
     <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="17966e48bb72" its:person="SharpDevelop translators">
       <notes>
-        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ko.xlf#L16</note>
+        <note category="review" appliesTo="target">Has the same mistake as Microsoft's: it names the startup project, but the option starts the project: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ko.xlf#L16</note>
       </notes>
-      <segment state="reviewed">
+      <segment state="translated">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
         <target>시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>(&amp;S)</target>
       </segment>
@@ -8755,6 +8758,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-fdcfaf27cfae" name="Designer.Category.Accessibility" lx:written="970823c08f6e" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "액세스 가능성" is not used, it means the possibility of access, not accessibility for people: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.ko.xlf#L801</note>
+      </notes>
       <segment state="translated">
         <source>Accessibility</source>
         <target>접근성</target>
@@ -17048,6 +17054,9 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
       </segment>
     </unit>
     <unit id="u-7e04d99dd56a" name="Designer.Format.Scientific" lx:written="0d32317250d7" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "공학용" is not used, it means engineering, not the scientific notation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.ko.xlf#L211</note>
+      </notes>
       <segment state="translated">
         <source>Scientific</source>
         <target>지수</target>

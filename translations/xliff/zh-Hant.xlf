@@ -766,6 +766,9 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-fa485277287a" name="Dialog.Options.IDEOptions.CodeCompletion.CompleteWhenTyping" lx:written="760ba8be1db9" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "在輸入的字元後方顯示完成清單" is not used, it means the place behind the character, not the time after typing it: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/ServicesVSResources.zh-Hant.xlf#L1336</note>
+      </notes>
       <segment state="translated">
         <source>Show completion list after a character is typed</source>
         <target>鍵入一個字元後顯示完成清單</target>
@@ -16267,6 +16270,9 @@ while (true)
       </segment>
     </unit>
     <unit id="u-43fb93c60ea1" name="Edit.Format.SurroundWith" lx:written="fc981652d32e" its:tool="AI (model unknown)">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "範圍陳述式" is not used, it means a range statement: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/CSharp/Impl/xlf/CSharpVSResources.zh-Hant.xlf#L211</note>
+      </notes>
       <segment state="translated">
         <source>Surround with</source>
         <target>用…包圍</target>

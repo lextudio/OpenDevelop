@@ -3377,6 +3377,9 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="2c8c6ae1272e" its:tool="Claude Opus 5.5">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Weiterleiten" is not used, it means to forward a message, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.de.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>Vorwärts</target>

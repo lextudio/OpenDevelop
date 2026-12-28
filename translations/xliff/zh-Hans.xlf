@@ -1594,12 +1594,18 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       </segment>
     </unit>
     <unit id="u-44a7ddf5f86d" name="Dialog.ProjectOptions.Build.Off" lx:written="3fd47edce45b" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Off" is not used, it is not translated: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.VisualBasic.xaml.zh-Hans.xlf#L306</note>
+      </notes>
       <segment state="translated">
         <source>Off</source>
         <target>关闭</target>
       </segment>
     </unit>
     <unit id="u-d70c7277f659" name="Dialog.ProjectOptions.Build.On" lx:written="c771248e511f" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "On" is not used, it is not translated: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.VisualBasic.xaml.zh-Hans.xlf#L311</note>
+      </notes>
       <segment state="translated">
         <source>On</source>
         <target>打开</target>
@@ -3431,6 +3437,9 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="d681c6e2947a" its:tool="AI (model unknown)">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "转发" is not used, it means to forward a message, not to go forward: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationCore/Resources/xlf/Strings.zh-Hans.xlf#L206</note>
+      </notes>
       <segment state="translated">
         <source>Forward</source>
         <target>前进</target>
@@ -4475,6 +4484,9 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="e695af3ba2ad" its:tool="AI (model unknown)">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "包括备注" is not used, it means remarks, not comments in code: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L1016</note>
+      </notes>
       <segment state="translated">
         <source>Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comments</mrk></source>
         <target>包括<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">注释</mrk></target>
@@ -5638,6 +5650,9 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-e1d918446d27" name="XML.MainMenu.EditMenu.Redo" lx:written="f654c3ac3d3d" its:person="SharpDevelop translators">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "重复" is not used, it means to repeat, not to redo: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L1941</note>
+      </notes>
       <segment state="translated">
         <source>&amp;Redo</source>
         <target>重做(&amp;R)</target>
@@ -8923,6 +8938,9 @@ Do you want to stop debugging?</source>
       </segment>
     </unit>
     <unit id="u-f88d5dab66d3" name="Designer.Category.Key" lx:written="721b00cbfa23" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "钥匙" is not used, it is a key for a lock or a dictionary, not a key of the keyboard: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms/Resources/xlf/SR.zh-Hans.xlf#L861</note>
+      </notes>
       <segment state="translated">
         <source>Key</source>
         <target>键</target>
@@ -16321,6 +16339,9 @@ while (true)
       </segment>
     </unit>
     <unit id="u-43fb93c60ea1" name="Edit.Format.SurroundWith" lx:written="f71b141f9380" its:tool="AI (model unknown)">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "外侧代码" is not used, it means outer code: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/CSharp/Impl/xlf/CSharpVSResources.zh-Hans.xlf#L211</note>
+      </notes>
       <segment state="translated">
         <source>Surround with</source>
         <target>用…包围</target>
