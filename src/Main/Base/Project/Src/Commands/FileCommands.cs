@@ -63,6 +63,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 					                                             "${res:Dialog.NewFile.AddToProjectQuestionProject}",
 					                                             "${res:Dialog.NewFile.AddToProjectQuestionStandalone}");
 					if (result == 0) {
+						SD.UIService.ShowNewFileDialog(project, project.Directory);
 						return;
 					} else if (result == -1) {
 						return;
