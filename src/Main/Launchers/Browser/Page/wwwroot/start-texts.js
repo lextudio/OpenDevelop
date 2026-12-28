@@ -22,6 +22,7 @@ const english = {
 	adapter: 'The browser gives OpenDevelop no graphics adapter. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver.',
 	drawing: 'This browser does not show what OpenDevelop draws. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver. If you start anyway, the page may stay empty.',
 	anyway: 'Start anyway',
+	desktop: { about: 'OpenDevelop is a free IDE for C# and .NET. It also runs on Windows, macOS and Linux.', install: 'Install it on a computer', compare: 'Compare the versions' },
 	signIn: {
 		question: name => `Git needs you to sign in at GitHub for ${name}.`, start: 'Sign in', cancel: 'Cancel',
 		waiting: 'Sign in at GitHub in the other window.', again: 'Open it again', blocked: 'Sign in at GitHub.',
@@ -55,6 +56,7 @@ const simplified = {
 	adapter: '浏览器没有为 OpenDevelop 提供图形适配器。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。',
 	drawing: '此浏览器无法显示 OpenDevelop 绘制的内容。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。如果仍要启动，页面可能一直是空白的。',
 	anyway: '仍要启动',
+	desktop: { about: 'OpenDevelop 是免费的 C# 和 .NET IDE，也有 Windows、macOS 和 Linux 桌面版。', install: '在电脑上安装', compare: '比较各版本' },
 	signIn: {
 		question: name => `对 ${name} 使用 Git 需要登录 GitHub。`, start: '登录', cancel: '取消',
 		waiting: '请在另一个窗口中登录 GitHub。', again: '重新打开', blocked: '登录 GitHub。',
@@ -88,6 +90,7 @@ const traditional = {
 	adapter: '瀏覽器沒有為 OpenDevelop 提供圖形介面卡。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。',
 	drawing: '此瀏覽器無法顯示 OpenDevelop 繪製的內容。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。如果仍要啟動，頁面可能一直是空白的。',
 	anyway: '仍要啟動',
+	desktop: { about: 'OpenDevelop 是免費的 C# 和 .NET IDE，也有 Windows、macOS 和 Linux 桌面版。', install: '在電腦上安裝', compare: '比較各版本' },
 	signIn: {
 		question: name => `對 ${name} 使用 Git 需要登入 GitHub。`, start: '登入', cancel: '取消',
 		waiting: '請在另一個視窗中登入 GitHub。', again: '重新開啟', blocked: '登入 GitHub。',
@@ -110,3 +113,5 @@ function choose() {
 }
 
 export const [language, texts] = choose();
+/** The website in the same language. */
+export const documentation = 'https://opendevelop.net/' + (language === 'en' ? '' : language.toLowerCase() + '/');

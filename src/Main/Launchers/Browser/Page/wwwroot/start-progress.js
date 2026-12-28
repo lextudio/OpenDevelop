@@ -1,6 +1,6 @@
 // What the visitor sees until the first frame: the step that runs, and what helps when nothing moves or the start has failed. Its look is
 // index.html's and page.css's. The console gets the steps too.
-import { language, texts } from './start-texts.js';
+import { documentation, language, texts } from './start-texts.js';
 
 /** For one new try without a question, in this tab, until a start succeeds. */
 const TriedKey = 'opendevelop-start-tried';
@@ -43,11 +43,14 @@ export const progress = {
 		tryAgain = action;
 	},
 
-	/** Trying again would not help. */
+	/** Trying again would not help, but there is the desktop version. */
 	unsupported(reason) {
 		console.error('[page] ' + reason);
 		end(reason);
 		button.hidden = true;
+		const links = document.createElement('nav');
+		links.append(texts.desktop.about, document.createElement('br'), link(texts.desktop.install, 'manual/installation'), link(texts.desktop.compare, 'features/mobile-and-web#at-a-glance'));
+		element.append(links);
 	},
 
 	/** Waits until the user presses the button. */
@@ -76,6 +79,13 @@ export const progress = {
 			end(isDownload ? texts.notDownloaded : texts.notStarted, String(error?.message ?? error));
 	},
 };
+
+function link(name, page) {
+	const a = document.createElement('a');
+	a.textContent = name;
+	a.href = documentation + page;
+	return a;
+}
 
 function offerNewTry() {
 	button.textContent = texts.again;

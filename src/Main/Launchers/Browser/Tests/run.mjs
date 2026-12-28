@@ -27,6 +27,8 @@ const tests = {
 			await browser.open(address);
 			await startSays('failed', part);
 			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => /\\.tar$|\\/parts\\//.test(entry.name)).length`), 0);
+			const website = 'https://opendevelop.net/' + ({ 'zh-CN': 'zh-hans/', 'zh-TW': 'zh-hant/' }[language] ?? '');
+			expect(await browser.evaluate(`[...document.querySelectorAll('#loading nav a')].map(a => a.href).join(' ')`), `${website}manual/installation ${website}features/mobile-and-web#at-a-glance`);
 		});
 		await says('a larger screen', `Object.defineProperty(screen, 'width', { value: 412 });`);
 		await says('no WebGPU', `Object.defineProperty(navigator, 'gpu', { value: undefined });`);

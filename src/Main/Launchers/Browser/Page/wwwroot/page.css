@@ -21,6 +21,10 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 #loading button:hover { background: #6d62f0; }
 #loading.slow button, #loading.failed button { visibility: visible; }
 #loading.failed p { color: #ffb9b9; }
+#loading nav { line-height: 1.6; }
+#loading nav a { display: inline-block; margin: 12px 8px 0; padding: 6px 18px; color: #fff; background: #5b50e0; border-radius: 6px; text-decoration: none; }
+#loading nav a:hover { background: #6d62f0; }
+@media (max-height: 500px) { #loading.failed .logo { display: none; } } /* A phone on its side. */
 #loading.failed .bar, #loading.failed .logo i { visibility: hidden; }
 #loading.failed .logo { animation: none; }
 #loading.program { color: #555; background: #fff; }
