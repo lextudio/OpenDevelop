@@ -49,7 +49,7 @@ namespace ICSharpCode.SharpDevelop
 			var targetDirectory = directory?.ToString();
 			if (string.IsNullOrWhiteSpace(targetDirectory)) {
 				targetDirectory = SD.ProjectService.CurrentSolution?.Directory.ToString()
-					?? Directory.GetCurrentDirectory();
+					?? ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectAndSolutionOptions.DefaultProjectCreationPath;
 			}
 
 			ServiceSingleton.GetRequiredService<Services.IProjectBrowserController>()

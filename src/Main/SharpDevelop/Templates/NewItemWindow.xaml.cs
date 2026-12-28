@@ -21,7 +21,6 @@ namespace ICSharpCode.SharpDevelop.Templates
         const string LastCategoryKey = "Dialogs.NewFileDialog.LastSelectedCategory";
         const string LastTemplateKey = "Dialogs.NewFileDialog.LastSelectedTemplate";
         readonly TemplateDiscoveryService _service;
-        readonly string _targetDirectory;
         readonly Dictionary<string, string?> _templateOptionValues = new(StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyList<TemplateSummary> Templates { get; private set; }
@@ -30,6 +29,9 @@ namespace ICSharpCode.SharpDevelop.Templates
         public TemplateSummary? SelectedTemplate { get; private set; }
 
         public string ItemName => NameBox.Text.Trim();
+
+        /// <summary>The folder of the new item, which the user may have changed.</summary>
+        public string TargetDirectory { get; private set; }
 
         public IReadOnlyDictionary<string, string?> AdditionalParameters
         {
@@ -42,21 +44,23 @@ namespace ICSharpCode.SharpDevelop.Templates
             }
         }
 
-        NewItemWindow(TemplateDiscoveryService service, string targetDirectory)
+        NewItemWindow(TemplateDiscoveryService service, string targetDirectory, bool canChooseDirectory)
         {
             InitializeComponent();
             _service = service ?? throw new ArgumentNullException(nameof(service));
-            _targetDirectory = targetDirectory ?? throw new ArgumentNullException(nameof(targetDirectory));
+            TargetDirectory = targetDirectory ?? throw new ArgumentNullException(nameof(targetDirectory));
             StatusText.Text = ResourceService.GetString("NewProject.Status.LoadingTemplates");
-            CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + targetDirectory;
+            BrowseButton.Visibility = canChooseDirectory ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCreatePath();
         }
 
         public static async Task<NewItemWindow?> ShowAsync(
             TemplateDiscoveryService service,
             string targetDirectory,
+            bool canChooseDirectory,
             Window owner)
         {
-            var dialog = new NewItemWindow(service, targetDirectory);
+            var dialog = new NewItemWindow(service, targetDirectory, canChooseDirectory);
             dialog.Owner = owner;
 
             try
@@ -96,8 +100,20 @@ namespace ICSharpCode.SharpDevelop.Templates
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             UpdateAddButton();
-            CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn")
-                + (string.IsNullOrWhiteSpace(ItemName) ? _targetDirectory : Path.Combine(_targetDirectory, ItemName));
+            UpdateCreatePath();
+        }
+
+        void UpdateCreatePath()
+            => CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn")
+                + (string.IsNullOrWhiteSpace(ItemName) ? TargetDirectory : Path.Combine(TargetDirectory, ItemName));
+
+        void OnBrowseClick(object sender, RoutedEventArgs e)
+        {
+            var folder = FileDialogService.PickFolder();
+            if (string.IsNullOrWhiteSpace(folder))
+                return;
+            TargetDirectory = folder;
+            UpdateCreatePath();
         }
 
         void OnSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyFilter();

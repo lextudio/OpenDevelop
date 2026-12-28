@@ -165,7 +165,7 @@ internal enum ProjectBrowserDrop { None, Copy, Move }
 internal enum ProjectBrowserFileDrop { Cancel, BelowFile, IntoFolder }
 
 /// <summary>Host-neutral result of the "Add New Item" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewItemDialogAsync"/>.</summary>
-internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, IReadOnlyDictionary<string, string?> AdditionalParameters);
+internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, string TargetDirectory, IReadOnlyDictionary<string, string?> AdditionalParameters);
 
 /// <summary>Host-neutral result of the "Add New Project" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewProjectDialogAsync"/>.</summary>
 internal sealed record NewProjectDialogOutcome(TemplateSummary SelectedTemplate, string ProjectName, string Location, IReadOnlyDictionary<string, string?> AdditionalParameters, string? SolutionName = null, bool CreateSolutionDirectory = true);
@@ -196,7 +196,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     }
 
     /// <summary>Shows the host's native "Add New Item" dialog/window. Null return means the user cancelled.</summary>
-    protected abstract Task<NewItemDialogOutcome?> ShowNewItemDialogAsync(TemplateDiscoveryService service, string targetDirectory);
+    /// <param name="canChooseDirectory">Whether the user may take another folder: for a file that belongs to no project.</param>
+    protected abstract Task<NewItemDialogOutcome?> ShowNewItemDialogAsync(TemplateDiscoveryService service, string targetDirectory, bool canChooseDirectory);
 
     /// <summary>Shows the host's native "Add New Project" dialog/window. Null return means the user cancelled.</summary>
     protected abstract Task<NewProjectDialogOutcome?> ShowNewProjectDialogAsync(TemplateDiscoveryService service, string defaultLocation, bool createNewSolution);
@@ -335,7 +336,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             var targetProject = FindProjectOfDirectory(targetDirectory);
             using var service = new TemplateDiscoveryService(targetProject);
-            var dialog = await ShowNewItemDialogAsync(service, targetDirectory);
+            var dialog = await ShowNewItemDialogAsync(service, targetDirectory, canChooseDirectory: targetProject is null);
             if (dialog is null)
                 return;
 
@@ -343,7 +344,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var template = dialog.SelectedTemplate;
 
             var result = await service.InstantiateAsync(
-                template, itemName, targetDirectory, dialog.AdditionalParameters, CancellationToken.None);
+                template, itemName, dialog.TargetDirectory, dialog.AdditionalParameters, CancellationToken.None);
 
             if (!result.Success)
             {
@@ -1882,7 +1883,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         if (selected is null)
         {
-            return Directory.GetCurrentDirectory();
+            // Not the current directory: that is where the IDE was started, such as / on a Mac.
+            return ServiceSingleton.GetRequiredService<IProjectService>().CurrentSolution?.Directory.ToString()
+                ?? ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectAndSolutionOptions.DefaultProjectCreationPath;
         }
 
         if (selected.IsFileLike || selected.Kind == ProjectBrowserNodeKind.Project)

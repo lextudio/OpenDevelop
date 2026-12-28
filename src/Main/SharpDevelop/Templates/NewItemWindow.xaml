@@ -53,8 +53,11 @@
       </Grid>
     </Grid>
 
-    <TextBlock x:Name="CreatePathText" Grid.Row="2" Foreground="{DynamicResource MutedForeground}"
-               TextTrimming="CharacterEllipsis" Margin="0,0,0,4" />
+    <DockPanel Grid.Row="2" Margin="0,0,0,4">
+      <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.NewProject.Browse}" Margin="6,0,0,0" Padding="10,2" Click="OnBrowseClick" />
+      <TextBlock x:Name="CreatePathText" Foreground="{DynamicResource MutedForeground}"
+                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </DockPanel>
     <StackPanel Grid.Row="3" Margin="0,0,0,6">
       <Label Content="{core:Localize Dialog.NewItem.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" Padding="0,0,0,3" />
       <ScrollViewer Height="95" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TemplateOptionsPanel" /></ScrollViewer>
