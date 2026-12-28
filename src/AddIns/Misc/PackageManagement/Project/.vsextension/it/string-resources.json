@@ -5,7 +5,7 @@
   "AddInManager2.LicenseAcceptance.Introduction.Packages": "I seguenti pacchetti richiedono l'accettazione della licenza:",
   "AddInManager2.LicenseAcceptance.Title": "Condizioni di Licenza",
   "AddIns.PackageManagement.Menu.ManagePackages": "Gestisce i Pacchetti...",
-  "AddIns.PackageManagement.Menu.RestorePackages": "Ripristina i Pacchetti",
+  "AddIns.PackageManagement.Menu.RestorePackages": "Ripristina pacchetti",
   "AddIns.PackageManagement.Options.Title": "Gestione del Pacchetto",
   "AddIns.PackageManagement.Options.PackageSources": "Sorgenti del Pacchetto",
   "AddIns.PackageManagement.ConsolePad.Title": "Console per la gestione del Pacchetto",

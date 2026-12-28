@@ -10,7 +10,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone": "Marcatori eseguiti",
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "${Count} sostituzioni eseguite.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "Occorrenze di '${Pattern}'",
-  "XML.MainMenu.SearchMenu.FindNext": "Cerca il &prossimo",
+  "XML.MainMenu.SearchMenu.FindNext": "&Trova successivo",
   "XML.MainMenu.SearchMenu.Replace": "&Sostituisci...",
   "FindInFiles.Title": "Trova nei file",
   "FindInFiles.FindWhat": "Trova:",

@@ -1,7 +1,7 @@
 {
   "AddInManager2.AddInsView.Search": "Cerca:",
   "MainWindow.Windows.Debug.Processes.State": "Stato",
-  "ResourceEditor.ResourceEdit.CommentColumn": "Note",
+  "ResourceEditor.ResourceEdit.CommentColumn": "Commento",
   "Translations.Menu.Title": "Aggiorna traduzioni",
   "Translator.Translate": "Traduci con l'IA",
   "Translator.Translate.Confirm": "{2} tradurrà {0} voci in {1}.\n\nVengono inviati {3} testi in {4} richieste: circa {5} token, più quanto l'agente aggiunge a ogni richiesta.\n\nOgni traduzione viene contrassegnata come da verificare.",

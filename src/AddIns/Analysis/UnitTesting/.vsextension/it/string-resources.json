@@ -19,7 +19,7 @@
   "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "&Vai a definizione",
   "NUnitPad.NUnitPadContent.RunAllTests": "Esegui tutti i tests",
   "NUnitPad.NUnitPadContent.RunItem": "Esegui test",
-  "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "Esegui Tests",
+  "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "Esegui test",
   "NUnitPad.NUnitPadContent.StopTests": "Interrompi i test",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test '${TestCase}' fallito.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Il test '${TestCase}' non è stato eseguito.",
