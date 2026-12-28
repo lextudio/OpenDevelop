@@ -269,7 +269,7 @@ IDE opens in the Translator, and take the languages from its build:
     <TranslationRoot>..</TranslationRoot>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Optional: the terms and translations of OpenDevelop itself. -->
+    <!-- Optional: takes over the terms of OpenDevelop itself. Those in the own Termbase come before them. -->
     <PackageReference Include="OpenDevelop.Translations" Version="6.0.0" />
     <TranslationSource Include="../src/**/.vsextension/string-resources.json" Exclude="../src/**/bin/**;../src/**/obj/**" />
   </ItemGroup>

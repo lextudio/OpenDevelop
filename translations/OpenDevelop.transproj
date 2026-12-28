@@ -14,19 +14,26 @@
     <!-- The texts that the Translator lists under "Start here", for a first round: the main menu, the Start Page, New Project and the
          common buttons. "*" stands for any characters, "!" takes names out again. -->
     <StartHere>XML.MainMenu.*;StartPage.*;Global.*;Dialog.NewProject.*;!*.Description;!Dialog.NewProject.SearchReplace.*;!XML.MainMenu.FormatMenu*;!XML.MainMenu.EditMenu.FormatMenu.*;!*FileBasedApp*;!*.Error.*;!*.ExternalTools.*;!*.StopDebugging*</StartHere>
-    <!-- The package with these terms and translations. A translation project of an add-in that is not in this repository has a
-         reference to it, or to this project, and uses the same words. -->
+    <!-- The package with these terms. A translation project of an add-in that is not in this repository has a reference to it, or to
+         this project: it takes over the words, and has a list of its own for the others. -->
     <PackageId>OpenDevelop.Translations</PackageId>
     <Version Condition="'$(Version)' == ''">6.0.0</Version>
     <Authors>LeXtudio Inc. and the translators of OpenDevelop</Authors>
-    <Description>The terms and the translations of OpenDevelop, for the translation projects of its add-ins.</Description>
+    <Description>The terms of OpenDevelop in all its languages, for the translation projects of its add-ins.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://opendevelop.net</PackageProjectUrl>
     <RepositoryUrl>https://github.com/lextudio/OpenDevelop</RepositoryUrl>
+    <BeforePack>LeaveTextsOutOfPackage</BeforePack>
   </PropertyGroup>
   <ItemGroup>
     <TranslationSource Include="../data/resources/StringResources.resx" Link="StringResources.resx" />
     <TranslationSource Include="../src/AddIns/**/.vsextension/string-resources.json" Exclude="../src/AddIns/**/bin/**;../src/AddIns/**/obj/**"
                        Link="%(RecursiveDir)string-resources.json" />
   </ItemGroup>
+  <!-- Who refers to the package uses its terms only, and the texts are 99 % of its size. -->
+  <Target Name="LeaveTextsOutOfPackage">
+    <ItemGroup>
+      <None Remove="@(None)" Condition="'%(None.PackagePath)' == 'translations/xliff/'" />
+    </ItemGroup>
+  </Target>
 </Project>
