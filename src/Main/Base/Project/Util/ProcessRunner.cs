@@ -417,14 +417,15 @@ namespace ICSharpCode.SharpDevelop
 		}
 		
 		/// <summary>
-		/// Sends the kill signal to the process.
+		/// Sends the kill signal to the process and to those it has started: what the user cancels, such as a publish, does
+		/// its work in them, and it would go on there.
 		/// Does not wait for the process to complete to exit after being killed.
 		/// </summary>
 		public void Kill()
 		{
 			if (!wasStarted)
 				throw new InvalidOperationException("Process was not started");
-			process.Kill(entireProcessTree: false);
+			process.Kill(entireProcessTree: true);
 		}
 		#endregion
 		

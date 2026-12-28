@@ -65,6 +65,18 @@ public class ProcessRunnerTests
 		Assert.NotEmpty(longRunning);
 	}
 
+	/// <summary>The output stays open as long as a process that the killed one has started still runs.</summary>
+	[Fact]
+	public async Task Kill_AlsoEndsWhatTheProcessHasStarted()
+	{
+		using var runner = Shell(windows ? "echo started& ping -n 60 127.0.0.1 >&2" : "echo started; /bin/sleep 60; echo end", r => r.RedirectStandardOutputAndErrorToSingleStream = true);
+		using var reader = runner.OpenStandardOutputReader();
+		Assert.Equal("started", (await reader.ReadLineAsync(TestContext.Current.CancellationToken))?.Trim());
+		await Task.Delay(500, TestContext.Current.CancellationToken); // for the second process to start
+		runner.Kill();
+		await reader.ReadToEndAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+	}
+
 	[Fact]
 	public async Task SingleStream_HasOutputAndError_AndTheExitCode()
 	{
