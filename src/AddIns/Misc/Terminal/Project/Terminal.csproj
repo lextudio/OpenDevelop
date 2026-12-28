@@ -34,6 +34,8 @@
     <!-- Its VT surface is used alongside Porta.Pty. -->
     <PackageReference Include="LibGhostty.Net" GeneratePathProperty="true" />
     <PackageReference Include="Porta.Pty" />
+    <!-- The input method; the IDE ships the assembly, as OpenAvalon needs it. -->
+    <PackageReference Include="LeXtudio.UI.Text.Core" ExcludeAssets="runtime" />
     <!-- Porta.Pty's Windows loader finds conpty.dll in the add-in directory, then requires its
          matching OpenConsole.exe under the process architecture directory. LibGhostty supplies
          the paired assets for both supported Windows RIDs. -->

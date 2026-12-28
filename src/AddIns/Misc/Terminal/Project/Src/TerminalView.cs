@@ -23,6 +23,7 @@ namespace OpenDevelop.Terminal
 		double fontSize = TerminalSettings.FontSize;
 		readonly Dictionary<uint, Brush> brushes = new Dictionary<uint, Brush>();
 		readonly DispatcherTimer refreshTimer;
+		readonly TerminalInputMethod inputMethod;
 		TerminalSession session;
 		TerminalSnapshot snapshot;
 		volatile bool dirty;
@@ -46,6 +47,7 @@ namespace OpenDevelop.Terminal
 			FocusVisualStyle = null;
 			ClipToBounds = true;
 			ContextMenu = new ContextMenu();
+			inputMethod = new TerminalInputMethod(this);
 			MeasureCell();
 			TerminalSettings.Changed += OnSettingsChanged;
 			// Coalesce redraws: the PTY thread only sets `dirty`; the UI thread repaints at most every 16 ms.
@@ -57,6 +59,7 @@ namespace OpenDevelop.Terminal
 				if (++themeTicks >= 60) { // about once a second: the IDE theme can change at any time
 					themeTicks = 0;
 					CheckTheme();
+					inputMethod.Update(); // the pad may have moved without a repaint
 				}
 			};
 			refreshTimer.Start();
@@ -401,6 +404,7 @@ namespace OpenDevelop.Terminal
 				Cursor = null;
 			}
 			InvalidateVisual();
+			inputMethod.Update();
 			Updated?.Invoke();
 		}
 
@@ -558,7 +562,22 @@ namespace OpenDevelop.Terminal
 						break;
 				}
 			}
+
+			if (inputMethod.Composition.Length > 0) {
+				var composed = new FormattedText(inputMethod.Composition, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, fontSize, BrushFor(defaultFg), pixelsPerDip);
+				double width = composed.WidthIncludingTrailingWhitespace;
+				var cursor = CursorBounds;
+				double left = Math.Max(0, Math.Min(cursor.X, ActualWidth - width)); // at the end of a line it moves back rather than out of the view
+				dc.DrawRectangle(BrushFor(defaultBg), null, new Rect(left, cursor.Y, width, cellHeight));
+				dc.DrawText(composed, new Point(left, cursor.Y));
+				dc.DrawRectangle(BrushFor(defaultFg), null, new Rect(left, cursor.Y + cellHeight - 1, width, 1));
+			}
 		}
+
+		/// <summary>The cell of the cursor, also while the program hides it.</summary>
+		public Rect CursorBounds => new Rect(
+			Math.Min(snapshot?.CursorColumn ?? 0, Math.Max(0, (snapshot?.Columns ?? 1) - 1)) * cellWidth,
+			Math.Min(snapshot?.CursorRow ?? 0, Math.Max(0, (snapshot?.Rows ?? 1) - 1)) * cellHeight, cellWidth, cellHeight);
 
 		static bool SameStyle(TerminalCell a, TerminalCell b) => a.Foreground == b.Foreground && a.Background == b.Background && a.Flags == b.Flags;
 
@@ -855,8 +874,8 @@ namespace OpenDevelop.Terminal
 			return true;
 		}
 
-		protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e) { base.OnGotKeyboardFocus(e); dirty = true; }
-		protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e) { base.OnLostKeyboardFocus(e); dirty = true; }
+		protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e) { base.OnGotKeyboardFocus(e); dirty = true; inputMethod.Enter(); }
+		protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e) { base.OnLostKeyboardFocus(e); dirty = true; inputMethod.Leave(); }
 
 		protected override void OnTextInput(TextCompositionEventArgs e)
 		{
