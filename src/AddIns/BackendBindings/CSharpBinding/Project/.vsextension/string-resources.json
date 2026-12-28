@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "Assembly Info",
+  "Dialog.ProjectOptions.DebugOptions": "Debug",
+  "Dialog.ProjectOptions.Signing": "Signing",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# Project Files",
+  "Edit.SendToCSharpInteractive": "Send To C# Interactive"
+}

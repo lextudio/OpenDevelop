@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Oppstart av ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Be om startsiden før nettleseren åpnes",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Dette kjører koden på siden, så et stoppunkt i den stopper programmet før nettleseren er åpnet.",
+  "AspNetCore.LaunchOptions.Profile": "Oppstartsprofil",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Programmets URL-er (atskilt med semikolon)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Start-URL i nettleseren (absolutt eller relativ)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Start nettleseren når serveren er klar",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS-utviklingssertifikat",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Kontroller HTTPS-sertifikatet",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Installer eller stol på sertifikatet",
+  "AspNetCore.LaunchOptions.OtherSettings": "Miljøvariabler og avanserte innstillinger kan fortsatt redigeres i Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Ikke kontrollert.",
+  "AspNetCore.LaunchOptions.NoHttps": "Den valgte profilen bruker ikke HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Kjøre 'dotnet dev-certs https --trust'? Operativsystemet kan be om bekreftelse.",
+  "AspNetCore.LaunchOptions.Checking": "Kontrollerer…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Handlingen med sertifikatet mislyktes.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Et klarert HTTPS-utviklingssertifikat er tilgjengelig.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Det finnes et HTTPS-utviklingssertifikat, men det er ikke klarert.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Fant ikke noe gyldig HTTPS-utviklingssertifikat.",
+  "AspNetCore.PublishToFolder": "Publiser til mappe...",
+  "AspNetCore.AddScaffoldedItem": "Legg til generert element..."
+}

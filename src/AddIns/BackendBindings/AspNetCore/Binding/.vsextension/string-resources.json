@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core Launch",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Request the start page before the browser opens",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "This runs the code of the page, so a breakpoint there stops before the browser has opened.",
+  "AspNetCore.LaunchOptions.Profile": "Launch profile",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Application URLs (separated by semicolons)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Browser launch URL (absolute or relative)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Launch browser when the server is ready",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS development certificate",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Check HTTPS certificate",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Install or trust certificate",
+  "AspNetCore.LaunchOptions.OtherSettings": "Environment variables and advanced settings remain editable in Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Not checked.",
+  "AspNetCore.LaunchOptions.NoHttps": "The selected profile does not use HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Run 'dotnet dev-certs https --trust'? The operating system may ask for confirmation.",
+  "AspNetCore.LaunchOptions.Checking": "Checking…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "The certificate operation failed.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "A trusted HTTPS development certificate is available.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "An HTTPS development certificate exists but is not trusted.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "No valid HTTPS development certificate was found.",
+  "AspNetCore.PublishToFolder": "Publish to Folder...",
+  "AspNetCore.AddScaffoldedItem": "Add Scaffolded Item..."
+}

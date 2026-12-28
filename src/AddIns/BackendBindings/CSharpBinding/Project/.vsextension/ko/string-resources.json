@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "어셈블리 정보",
+  "Dialog.ProjectOptions.DebugOptions": "디버그",
+  "Dialog.ProjectOptions.Signing": "서명",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# 프로젝트 파일",
+  "Edit.SendToCSharpInteractive": "C# Interactive로 보내기"
+}

@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Lansare ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Solicită pagina de pornire înainte de deschiderea browserului",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Astfel se execută codul paginii, deci un punct de întrerupere din acesta oprește programul înainte de deschiderea browserului.",
+  "AspNetCore.LaunchOptions.Profile": "Profil de lansare",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "URL-urile aplicației (separate prin punct și virgulă)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "URL-ul deschis în browser (absolut sau relativ)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Lansează browserul când serverul este gata",
+  "AspNetCore.LaunchOptions.Certificate": "Certificat de dezvoltare HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Verifică certificatul HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Instalează certificatul sau acordă-i încredere",
+  "AspNetCore.LaunchOptions.OtherSettings": "Variabilele de mediu și setările avansate pot fi editate în continuare în Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Neverificat.",
+  "AspNetCore.LaunchOptions.NoHttps": "Profilul selectat nu folosește HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Executați 'dotnet dev-certs https --trust'? Sistemul de operare poate cere o confirmare.",
+  "AspNetCore.LaunchOptions.Checking": "Se verifică…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Operația cu certificatul a eșuat.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Este disponibil un certificat de dezvoltare HTTPS de încredere.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Există un certificat de dezvoltare HTTPS, dar nu este de încredere.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Nu s-a găsit niciun certificat de dezvoltare HTTPS valid.",
+  "AspNetCore.PublishToFolder": "Publică în folder...",
+  "AspNetCore.AddScaffoldedItem": "Adaugă element generat..."
+}

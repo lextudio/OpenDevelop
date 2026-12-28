@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Запуск ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Запрашивать начальную страницу перед открытием браузера",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "При этом выполняется код страницы, поэтому точка останова в нём остановит программу до открытия браузера.",
+  "AspNetCore.LaunchOptions.Profile": "Профиль запуска",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "URL-адреса приложения (через точку с запятой)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "URL-адрес, открываемый в браузере (абсолютный или относительный)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Запускать браузер, когда сервер готов",
+  "AspNetCore.LaunchOptions.Certificate": "Сертификат разработки HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Проверить сертификат HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Установить сертификат или доверять ему",
+  "AspNetCore.LaunchOptions.OtherSettings": "Переменные среды и дополнительные параметры по-прежнему можно изменить в файле Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Не проверено.",
+  "AspNetCore.LaunchOptions.NoHttps": "Выбранный профиль не использует HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Выполнить 'dotnet dev-certs https --trust'? Операционная система может запросить подтверждение.",
+  "AspNetCore.LaunchOptions.Checking": "Проверка…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Не удалось выполнить операцию с сертификатом.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Доступен доверенный сертификат разработки HTTPS.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Сертификат разработки HTTPS существует, но не является доверенным.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Действительный сертификат разработки HTTPS не найден.",
+  "AspNetCore.PublishToFolder": "Опубликовать в папку...",
+  "AspNetCore.AddScaffoldedItem": "Добавить шаблонный элемент..."
+}

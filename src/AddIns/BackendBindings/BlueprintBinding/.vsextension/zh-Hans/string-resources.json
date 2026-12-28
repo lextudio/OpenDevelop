@@ -1,0 +1,4 @@
+{
+  "Blueprint.Menu.Compile": "编译 Blueprint",
+  "Blueprint.Menu.Decompile": "将 .ui 转换为 Blueprint"
+}

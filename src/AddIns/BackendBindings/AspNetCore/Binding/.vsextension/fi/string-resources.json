@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core -käynnistys",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Pyydä aloitussivu ennen selaimen avaamista",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Tämä suorittaa sivun koodin, joten siinä oleva keskeytyskohta pysäyttää ohjelman ennen kuin selain on avautunut.",
+  "AspNetCore.LaunchOptions.Profile": "Käynnistysprofiili",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Sovelluksen URL-osoitteet (puolipisteillä erotettuna)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Selaimen aloitusosoite (absoluuttinen tai suhteellinen)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Käynnistä selain, kun palvelin on valmis",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS-kehitysvarmenne",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Tarkista HTTPS-varmenne",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Asenna varmenne tai luota siihen",
+  "AspNetCore.LaunchOptions.OtherSettings": "Ympäristömuuttujia ja lisäasetuksia voi edelleen muokata tiedostossa Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Ei tarkistettu.",
+  "AspNetCore.LaunchOptions.NoHttps": "Valittu profiili ei käytä HTTPS:ää.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Suoritetaanko 'dotnet dev-certs https --trust'? Käyttöjärjestelmä saattaa pyytää vahvistusta.",
+  "AspNetCore.LaunchOptions.Checking": "Tarkistetaan…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Varmennetoiminto epäonnistui.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Luotettu HTTPS-kehitysvarmenne on käytettävissä.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "HTTPS-kehitysvarmenne on olemassa, mutta siihen ei luoteta.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Kelvollista HTTPS-kehitysvarmennetta ei löytynyt.",
+  "AspNetCore.PublishToFolder": "Julkaise kansioon...",
+  "AspNetCore.AddScaffoldedItem": "Lisää luotu kohde..."
+}

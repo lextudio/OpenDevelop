@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core-start",
+  "AspNetCore.LaunchOptions.RequestStartPage": "De startpagina opvragen voordat de browser wordt geopend",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Hierdoor wordt de code van de pagina uitgevoerd. Een onderbrekingspunt daarin stopt het programma dus voordat de browser is geopend.",
+  "AspNetCore.LaunchOptions.Profile": "Startprofiel",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "URL's van de toepassing (gescheiden door puntkomma's)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Start-URL in de browser (absoluut of relatief)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Browser starten zodra de server gereed is",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS-ontwikkelingscertificaat",
+  "AspNetCore.LaunchOptions.CheckCertificate": "HTTPS-certificaat controleren",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Certificaat installeren of vertrouwen",
+  "AspNetCore.LaunchOptions.OtherSettings": "Omgevingsvariabelen en geavanceerde instellingen kunnen nog steeds worden bewerkt in Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Niet gecontroleerd.",
+  "AspNetCore.LaunchOptions.NoHttps": "Het geselecteerde profiel gebruikt geen HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "'dotnet dev-certs https --trust' uitvoeren? Het besturingssysteem kan om bevestiging vragen.",
+  "AspNetCore.LaunchOptions.Checking": "Bezig met controleren…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "De bewerking met het certificaat is mislukt.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Er is een vertrouwd HTTPS-ontwikkelingscertificaat beschikbaar.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Er is een HTTPS-ontwikkelingscertificaat, maar het wordt niet vertrouwd.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Er is geen geldig HTTPS-ontwikkelingscertificaat gevonden.",
+  "AspNetCore.PublishToFolder": "Publiceren naar map...",
+  "AspNetCore.AddScaffoldedItem": "Scaffolded item toevoegen..."
+}

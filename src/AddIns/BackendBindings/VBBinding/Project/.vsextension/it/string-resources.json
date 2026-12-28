@@ -1,0 +1,11 @@
+{
+  "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Tratta i Warning come gli Errori",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Elimina i &controlli di overflow sugli interi",
+  "Dialog.ProjectOptions.DebugOptions": "Debug",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "&Aggiungi import",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Namespace:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Rimuovi l'importazione",
+  "Dialog.ProjectOptions.ProjectImports.Title": "Import a livello di Progetto",
+  "Dialog.ProjectOptions.Signing": "Firma",
+  "SharpDevelop.FileFilter.VBNetPrjFiles": "Files di Progetto Visual Basic"
+}

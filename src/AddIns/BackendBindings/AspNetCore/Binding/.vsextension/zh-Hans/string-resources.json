@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core 启动",
+  "AspNetCore.LaunchOptions.RequestStartPage": "打开浏览器前先请求起始页",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "这会运行该页面的代码，因此其中的断点会在浏览器打开之前命中。",
+  "AspNetCore.LaunchOptions.Profile": "启动配置文件",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "应用程序 URL（用分号分隔）",
+  "AspNetCore.LaunchOptions.LaunchUrl": "浏览器打开的 URL（绝对或相对）",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "服务器就绪后启动浏览器",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS 开发证书",
+  "AspNetCore.LaunchOptions.CheckCertificate": "检查 HTTPS 证书",
+  "AspNetCore.LaunchOptions.TrustCertificate": "安装或信任证书",
+  "AspNetCore.LaunchOptions.OtherSettings": "环境变量和高级设置仍可在 Properties/launchSettings.json 中编辑。",
+  "AspNetCore.LaunchOptions.NotChecked": "未检查。",
+  "AspNetCore.LaunchOptions.NoHttps": "所选配置文件未使用 HTTPS。",
+  "AspNetCore.LaunchOptions.TrustQuestion": "要运行 'dotnet dev-certs https --trust' 吗？操作系统可能会要求确认。",
+  "AspNetCore.LaunchOptions.Checking": "正在检查…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "证书操作失败。",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "已有受信任的 HTTPS 开发证书。",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "已有 HTTPS 开发证书，但不受信任。",
+  "AspNetCore.LaunchOptions.CertificateMissing": "未找到有效的 HTTPS 开发证书。",
+  "AspNetCore.PublishToFolder": "发布到文件夹...",
+  "AspNetCore.AddScaffoldedItem": "添加基架项..."
+}

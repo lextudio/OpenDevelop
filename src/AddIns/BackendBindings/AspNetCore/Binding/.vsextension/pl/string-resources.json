@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Uruchomienie ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Zażądaj strony startowej przed otwarciem przeglądarki",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Powoduje to wykonanie kodu strony, więc punkt przerwania w tym kodzie zatrzyma program przed otwarciem przeglądarki.",
+  "AspNetCore.LaunchOptions.Profile": "Profil uruchamiania",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Adresy URL aplikacji (rozdzielone średnikami)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Adres URL otwierany w przeglądarce (bezwzględny lub względny)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Uruchom przeglądarkę, gdy serwer będzie gotowy",
+  "AspNetCore.LaunchOptions.Certificate": "Certyfikat deweloperski HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Sprawdź certyfikat HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Zainstaluj certyfikat lub zaufaj mu",
+  "AspNetCore.LaunchOptions.OtherSettings": "Zmienne środowiskowe i ustawienia zaawansowane można nadal edytować w pliku Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Nie sprawdzono.",
+  "AspNetCore.LaunchOptions.NoHttps": "Wybrany profil nie używa protokołu HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Uruchomić 'dotnet dev-certs https --trust'? System operacyjny może poprosić o potwierdzenie.",
+  "AspNetCore.LaunchOptions.Checking": "Sprawdzanie…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Operacja na certyfikacie nie powiodła się.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Dostępny jest zaufany certyfikat deweloperski HTTPS.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Certyfikat deweloperski HTTPS istnieje, ale nie jest zaufany.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Nie znaleziono ważnego certyfikatu deweloperskiego HTTPS.",
+  "AspNetCore.PublishToFolder": "Publikuj do folderu...",
+  "AspNetCore.AddScaffoldedItem": "Dodaj element szkieletu..."
+}

@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "組件資訊",
+  "Dialog.ProjectOptions.DebugOptions": "偵錯",
+  "Dialog.ProjectOptions.Signing": "簽章",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "C#專案檔案",
+  "Edit.SendToCSharpInteractive": "傳送到 C# 互動視窗"
+}

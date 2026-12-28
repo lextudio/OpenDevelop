@@ -1,0 +1,11 @@
+{
+  "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "警告をエラーとして扱う",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "整数オーバーフロー チェックを削除(&C)",
+  "Dialog.ProjectOptions.DebugOptions": "デバッグ",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "インポートの追加(&A)",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "名前空間(&N):",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "インポートを削除(&R)",
+  "Dialog.ProjectOptions.ProjectImports.Title": "プロジェクト全体のインポート",
+  "Dialog.ProjectOptions.Signing": "署名",
+  "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic プロジェクト ファイル"
+}

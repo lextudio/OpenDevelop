@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Spuštění ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Vyžádat úvodní stránku před otevřením prohlížeče",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Tím se spustí kód stránky, takže zarážka v něm zastaví program dříve, než se prohlížeč otevře.",
+  "AspNetCore.LaunchOptions.Profile": "Spouštěcí profil",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Adresy URL aplikace (oddělené středníky)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Adresa URL otevřená v prohlížeči (absolutní nebo relativní)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Spustit prohlížeč, jakmile je server připraven",
+  "AspNetCore.LaunchOptions.Certificate": "Vývojový certifikát HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Zkontrolovat certifikát HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Nainstalovat certifikát nebo mu důvěřovat",
+  "AspNetCore.LaunchOptions.OtherSettings": "Proměnné prostředí a pokročilá nastavení lze nadále upravovat v souboru Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Nezkontrolováno.",
+  "AspNetCore.LaunchOptions.NoHttps": "Vybraný profil nepoužívá HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Spustit 'dotnet dev-certs https --trust'? Operační systém může požádat o potvrzení.",
+  "AspNetCore.LaunchOptions.Checking": "Probíhá kontrola…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Operace s certifikátem se nezdařila.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "K dispozici je důvěryhodný vývojový certifikát HTTPS.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Vývojový certifikát HTTPS existuje, ale není důvěryhodný.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Nebyl nalezen žádný platný vývojový certifikát HTTPS.",
+  "AspNetCore.PublishToFolder": "Publikovat do složky...",
+  "AspNetCore.AddScaffoldedItem": "Přidat generovanou položku..."
+}

@@ -1,0 +1,4 @@
+{
+  "Blueprint.Menu.Compile": "Compilar Blueprint",
+  "Blueprint.Menu.Decompile": "Converter .ui em Blueprint"
+}

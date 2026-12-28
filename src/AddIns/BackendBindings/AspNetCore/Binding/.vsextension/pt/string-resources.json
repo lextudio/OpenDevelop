@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Arranque do ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Pedir a página inicial antes de abrir o browser",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Isto executa o código da página, pelo que um ponto de interrupção nesse código para o programa antes de o browser abrir.",
+  "AspNetCore.LaunchOptions.Profile": "Perfil de arranque",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "URLs da aplicação (separados por ponto e vírgula)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "URL a abrir no navegador (absoluto ou relativo)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Iniciar o navegador quando o servidor estiver pronto",
+  "AspNetCore.LaunchOptions.Certificate": "Certificado de desenvolvimento HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Verificar o certificado HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Instalar o certificado ou confiar nele",
+  "AspNetCore.LaunchOptions.OtherSettings": "As variáveis de ambiente e as definições avançadas continuam a poder ser editadas em Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Não verificado.",
+  "AspNetCore.LaunchOptions.NoHttps": "O perfil selecionado não utiliza HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Executar 'dotnet dev-certs https --trust'? O sistema operativo pode pedir uma confirmação.",
+  "AspNetCore.LaunchOptions.Checking": "A verificar…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "A operação com o certificado falhou.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Está disponível um certificado de desenvolvimento HTTPS fidedigno.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Existe um certificado de desenvolvimento HTTPS, mas não é fidedigno.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Não foi encontrado nenhum certificado de desenvolvimento HTTPS válido.",
+  "AspNetCore.PublishToFolder": "Publicar para pasta...",
+  "AspNetCore.AddScaffoldedItem": "Adicionar item de scaffolding..."
+}

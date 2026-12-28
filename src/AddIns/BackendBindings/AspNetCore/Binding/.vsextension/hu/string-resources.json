@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core indítása",
+  "AspNetCore.LaunchOptions.RequestStartPage": "A kezdőlap lekérése a böngésző megnyitása előtt",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Ez lefuttatja az oldal kódját, ezért az abban lévő töréspont még a böngésző megnyílása előtt megállítja a programot.",
+  "AspNetCore.LaunchOptions.Profile": "Indítási profil",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Az alkalmazás URL-címei (pontosvesszővel elválasztva)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "A böngészőben megnyíló URL-cím (abszolút vagy relatív)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Böngésző indítása, amikor a kiszolgáló készen áll",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS fejlesztői tanúsítvány",
+  "AspNetCore.LaunchOptions.CheckCertificate": "HTTPS-tanúsítvány ellenőrzése",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Tanúsítvány telepítése vagy megbízhatóvá tétele",
+  "AspNetCore.LaunchOptions.OtherSettings": "A környezeti változók és a speciális beállítások továbbra is a Properties/launchSettings.json fájlban szerkeszthetők.",
+  "AspNetCore.LaunchOptions.NotChecked": "Nincs ellenőrizve.",
+  "AspNetCore.LaunchOptions.NoHttps": "A kijelölt profil nem használ HTTPS-t.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Futtatja a 'dotnet dev-certs https --trust' parancsot? Az operációs rendszer megerősítést kérhet.",
+  "AspNetCore.LaunchOptions.Checking": "Ellenőrzés…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "A tanúsítványművelet nem sikerült.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Rendelkezésre áll megbízható HTTPS fejlesztői tanúsítvány.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Van HTTPS fejlesztői tanúsítvány, de nem megbízható.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Nem található érvényes HTTPS fejlesztői tanúsítvány.",
+  "AspNetCore.PublishToFolder": "Közzététel mappába...",
+  "AspNetCore.AddScaffoldedItem": "Állványozott elem hozzáadása..."
+}

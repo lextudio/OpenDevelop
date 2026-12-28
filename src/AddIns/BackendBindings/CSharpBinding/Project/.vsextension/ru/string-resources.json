@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "Данные сборки",
+  "Dialog.ProjectOptions.DebugOptions": "Отладка",
+  "Dialog.ProjectOptions.Signing": "Подписывание",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "Файлы проектов C#",
+  "Edit.SendToCSharpInteractive": "Отправить в C# Interactive"
+}

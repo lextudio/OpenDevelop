@@ -1,0 +1,11 @@
+{
+  "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "將警告視為錯誤",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "去除整數溢出檢查(&C)",
+  "Dialog.ProjectOptions.DebugOptions": "偵錯",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "新增匯入(&A)",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "命名空間(&N):",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "移除匯入(&R)",
+  "Dialog.ProjectOptions.ProjectImports.Title": "全專案匯入",
+  "Dialog.ProjectOptions.Signing": "簽章",
+  "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic專案檔案"
+}

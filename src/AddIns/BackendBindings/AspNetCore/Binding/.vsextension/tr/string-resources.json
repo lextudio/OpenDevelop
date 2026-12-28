@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "ASP.NET Core Başlatma",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Tarayıcı açılmadan önce başlangıç sayfasını iste",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Bu, sayfanın kodunu çalıştırır; bu nedenle koddaki bir kesme noktası programı tarayıcı açılmadan önce durdurur.",
+  "AspNetCore.LaunchOptions.Profile": "Başlatma profili",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Uygulama URL'leri (noktalı virgülle ayrılmış)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Tarayıcıda açılacak URL (mutlak veya göreli)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Sunucu hazır olduğunda tarayıcıyı başlat",
+  "AspNetCore.LaunchOptions.Certificate": "HTTPS geliştirme sertifikası",
+  "AspNetCore.LaunchOptions.CheckCertificate": "HTTPS sertifikasını denetle",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Sertifikayı yükle veya sertifikaya güven",
+  "AspNetCore.LaunchOptions.OtherSettings": "Ortam değişkenleri ve gelişmiş ayarlar Properties/launchSettings.json dosyasında düzenlenmeye devam edilebilir.",
+  "AspNetCore.LaunchOptions.NotChecked": "Denetlenmedi.",
+  "AspNetCore.LaunchOptions.NoHttps": "Seçili profil HTTPS kullanmıyor.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "'dotnet dev-certs https --trust' çalıştırılsın mı? İşletim sistemi onay isteyebilir.",
+  "AspNetCore.LaunchOptions.Checking": "Denetleniyor…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Sertifika işlemi başarısız oldu.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Güvenilen bir HTTPS geliştirme sertifikası var.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Bir HTTPS geliştirme sertifikası var ancak güvenilir değil.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Geçerli bir HTTPS geliştirme sertifikası bulunamadı.",
+  "AspNetCore.PublishToFolder": "Klasöre Yayımla...",
+  "AspNetCore.AddScaffoldedItem": "İskele Öğesi Ekle..."
+}

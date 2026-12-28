@@ -1,0 +1,11 @@
+{
+  "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Behandla varningar som fel",
+  "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Ta bort &kontroller av heltalsöverflöde",
+  "Dialog.ProjectOptions.DebugOptions": "Debug",
+  "Dialog.ProjectOptions.ProjectImports.AddImport": "&Lägg till importering",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "&Namnrymd:",
+  "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Ta bort import",
+  "Dialog.ProjectOptions.ProjectImports.Title": "Projektövergripande importer",
+  "Dialog.ProjectOptions.Signing": "Signering",
+  "SharpDevelop.FileFilter.VBNetPrjFiles": "Visual Basic projektfiler"
+}

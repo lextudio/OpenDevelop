@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "Kokoonpanon tiedot",
+  "Dialog.ProjectOptions.DebugOptions": "Virheenkorjaus",
+  "Dialog.ProjectOptions.Signing": "Allekirjotus",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# projektitiedostot",
+  "Edit.SendToCSharpInteractive": "Lähetä C# Interactiveen"
+}

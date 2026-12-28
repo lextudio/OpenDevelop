@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Inicio de ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Solicitar la página de inicio antes de abrir el navegador",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Esto ejecuta el código de la página, por lo que un punto de interrupción en él detiene el programa antes de que se abra el navegador.",
+  "AspNetCore.LaunchOptions.Profile": "Perfil de inicio",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "Direcciones URL de la aplicación (separadas por punto y coma)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "Dirección URL que abre el explorador (absoluta o relativa)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Iniciar el explorador cuando el servidor esté listo",
+  "AspNetCore.LaunchOptions.Certificate": "Certificado de desarrollo HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Comprobar el certificado HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Instalar el certificado o confiar en él",
+  "AspNetCore.LaunchOptions.OtherSettings": "Las variables de entorno y la configuración avanzada se pueden seguir editando en Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Sin comprobar.",
+  "AspNetCore.LaunchOptions.NoHttps": "El perfil seleccionado no usa HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "¿Ejecutar 'dotnet dev-certs https --trust'? Es posible que el sistema operativo pida confirmación.",
+  "AspNetCore.LaunchOptions.Checking": "Comprobando…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "Error en la operación con el certificado.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Hay disponible un certificado de desarrollo HTTPS de confianza.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Existe un certificado de desarrollo HTTPS, pero no es de confianza.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "No se encontró ningún certificado de desarrollo HTTPS válido.",
+  "AspNetCore.PublishToFolder": "Publicar en carpeta...",
+  "AspNetCore.AddScaffoldedItem": "Agregar elemento con scaffolding..."
+}

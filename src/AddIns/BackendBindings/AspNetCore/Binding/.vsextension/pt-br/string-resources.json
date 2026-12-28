@@ -1,0 +1,23 @@
+{
+  "AspNetCore.LaunchOptions.PanelName": "Inicialização do ASP.NET Core",
+  "AspNetCore.LaunchOptions.RequestStartPage": "Solicitar a página inicial antes de abrir o navegador",
+  "AspNetCore.LaunchOptions.RequestStartPage.Hint": "Isso executa o código da página; portanto, um ponto de interrupção nele para o programa antes que o navegador seja aberto.",
+  "AspNetCore.LaunchOptions.Profile": "Perfil de inicialização",
+  "AspNetCore.LaunchOptions.ApplicationUrls": "URLs do aplicativo (separadas por ponto e vírgula)",
+  "AspNetCore.LaunchOptions.LaunchUrl": "URL a abrir no navegador (absoluta ou relativa)",
+  "AspNetCore.LaunchOptions.LaunchBrowser": "Iniciar o navegador quando o servidor estiver pronto",
+  "AspNetCore.LaunchOptions.Certificate": "Certificado de desenvolvimento HTTPS",
+  "AspNetCore.LaunchOptions.CheckCertificate": "Verificar o certificado HTTPS",
+  "AspNetCore.LaunchOptions.TrustCertificate": "Instalar o certificado ou confiar nele",
+  "AspNetCore.LaunchOptions.OtherSettings": "As variáveis de ambiente e as configurações avançadas continuam editáveis em Properties/launchSettings.json.",
+  "AspNetCore.LaunchOptions.NotChecked": "Não verificado.",
+  "AspNetCore.LaunchOptions.NoHttps": "O perfil selecionado não usa HTTPS.",
+  "AspNetCore.LaunchOptions.TrustQuestion": "Executar 'dotnet dev-certs https --trust'? O sistema operacional pode pedir uma confirmação.",
+  "AspNetCore.LaunchOptions.Checking": "Verificando…",
+  "AspNetCore.LaunchOptions.CertificateFailed": "A operação com o certificado falhou.",
+  "AspNetCore.LaunchOptions.CertificateTrusted": "Há um certificado de desenvolvimento HTTPS confiável disponível.",
+  "AspNetCore.LaunchOptions.CertificateUntrusted": "Existe um certificado de desenvolvimento HTTPS, mas ele não é confiável.",
+  "AspNetCore.LaunchOptions.CertificateMissing": "Nenhum certificado de desenvolvimento HTTPS válido foi encontrado.",
+  "AspNetCore.PublishToFolder": "Publicar em Pasta...",
+  "AspNetCore.AddScaffoldedItem": "Adicionar Item com Scaffold..."
+}

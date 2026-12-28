@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "Assembly-info",
+  "Dialog.ProjectOptions.DebugOptions": "Foutopsporing",
+  "Dialog.ProjectOptions.Signing": "Ondertekenen",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "C# Project bestanden",
+  "Edit.SendToCSharpInteractive": "Verzenden naar C# Interactive"
+}

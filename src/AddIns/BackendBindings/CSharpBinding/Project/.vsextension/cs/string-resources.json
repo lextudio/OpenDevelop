@@ -1,0 +1,7 @@
+{
+  "Dialog.ProjectOptions.AssemblyInfo": "Informace o sestavení",
+  "Dialog.ProjectOptions.DebugOptions": "Ladění",
+  "Dialog.ProjectOptions.Signing": "Podepisování",
+  "SharpDevelop.FileFilter.CSharpPrjFiles": "Projekty C#",
+  "Edit.SendToCSharpInteractive": "Odeslat do C# Interactive"
+}
