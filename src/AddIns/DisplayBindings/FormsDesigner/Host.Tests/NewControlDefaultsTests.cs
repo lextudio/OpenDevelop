@@ -100,6 +100,7 @@ public sealed class NewControlDefaultsTests
 			foreach (var line in new[] { $"tabs.Controls.Add({page})", $"{page}.Text = \"{page}\"", $"{page}.UseVisualStyleBackColor = {isTrue}",
 				$"{page}.Padding = {(visualBasic ? "New" : "new")} System.Windows.Forms.Padding(3, 3, 3, 3)" })
 				Assert.True(lines.Contains(line), line + "\n" + text);
+		Assert.Single(lines, "tabs.SelectedIndex = 0");
 		Assert.True(Array.IndexOf(lines, $"tabs.Controls.Add({first})") < Array.IndexOf(lines, $"tabs.Controls.Add({second})"), text);
 	}
 

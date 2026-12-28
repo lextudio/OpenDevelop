@@ -83,6 +83,8 @@ sealed partial class DesignerHostService
 		WriteAdded(components);
 		// After its parts: a value of it can be one of them.
 		if (components.Main is { } main) WriteChanged(main.Component, main.Before);
+		// Without a window handle, as here, the control still says -1.
+		if (components.Main is { Component: TabControl { TabCount: > 0 } tabs }) RewriteProperty(tabs.Site!.Name!, nameof(TabControl.SelectedIndex), 0, false);
 	}
 
 	/// <summary>Writes the components that a designer has made.</summary>
