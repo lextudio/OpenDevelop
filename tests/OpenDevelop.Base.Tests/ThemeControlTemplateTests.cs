@@ -183,6 +183,16 @@ public sealed class ThemeControlTemplateChildTests
 		dropDown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 		Assert.Equal(150, dropDown.DesiredSize.Height);
 
+		// Short names do not make the drop-down narrower than its box.
+		var wide = new ComboBox { Style = style, Width = 400, ItemsSource = new[] { "C#", "F#" } };
+		wide.Resources.MergedDictionaries.Add(dictionary);
+		wide.Measure(new Size(500, 100));
+		wide.Arrange(new Rect(0, 0, 400, 30));
+		wide.UpdateLayout();
+		var wideDropDown = Assert.IsType<Border>(wide.Template.FindName("DropDownBorder", wide));
+		wideDropDown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+		Assert.Equal(400, wideDropDown.DesiredSize.Width);
+
 		// "Auto" means no limit.
 		longList.MaxDropDownHeight = double.NaN;
 		Assert.Equal(double.PositiveInfinity, dropDown.MaxHeight);
