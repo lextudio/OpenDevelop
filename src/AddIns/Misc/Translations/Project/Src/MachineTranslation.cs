@@ -108,8 +108,6 @@ public sealed class MachineTranslation
 	public long OutputTokens { get; private set; }
 
 	/// <summary>Asks for the translations, one request after the other, and sets each one's as soon as it has answered.</summary>
-	/// <param name="generate">Asks the agent.</param>
-	/// <param name="onModelThread">Runs an action where the model may be used.</param>
 	/// <param name="generate">The agent.</param>
 	/// <param name="onModelThread">Runs what changes the model.</param>
 	/// <param name="cancellationToken">Stops it; what is translated stays.</param>

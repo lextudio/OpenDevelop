@@ -127,6 +127,25 @@ public sealed class TranslatorEditor : DocumentEditor
 		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
 		      </Style.Triggers>
 		    </Style>
+		    <!-- The usual pressed look is light in every theme, and hides the icon in a dark one. -->
+		    <Style x:Key="IconToggle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource IconButton}">
+		      <Setter Property="Template">
+		        <Setter.Value>
+		          <ControlTemplate TargetType="{x:Type ToggleButton}">
+		            <Border x:Name="Frame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}">
+		              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+		            </Border>
+		            <ControlTemplate.Triggers>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#30808080" /></Trigger>
+		              <Trigger Property="IsChecked" Value="True">
+		                <Setter TargetName="Frame" Property="Background" Value="#30808080" />
+		                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+		              </Trigger>
+		            </ControlTemplate.Triggers>
+		          </ControlTemplate>
+		        </Setter.Value>
+		      </Setter>
+		    </Style>
 		    <Style x:Key="Icon" TargetType="{x:Type Image}">
 		      <Setter Property="Width" Value="16" />
 		      <Setter Property="Height" Value="16" />
@@ -158,10 +177,10 @@ public sealed class TranslatorEditor : DocumentEditor
 		            Command="{Binding CancelTranslate}" Visibility="{Binding CancelTranslateVisibility}">
 		      <Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
 		    </Button>
-		    <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
+		    <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
 		      <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
 		    </ToggleButton>
-		    <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
+		    <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
 		      <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
 		    </ToggleButton>
 		    <!-- project: buttons -->
@@ -179,7 +198,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <TextBlock Text="${res:Translator.Replace.With}" VerticalAlignment="Center" Margin="0,0,6,0" />
 		      <TextBox x:Name="ReplaceWithBox" VerticalAlignment="Center" Width="160" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
 		    </StackPanel>
-		    <ToggleButton x:Name="MatchCaseBox" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.MatchCase}" IsChecked="{Binding MatchCase}">
+		    <ToggleButton x:Name="MatchCaseBox" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace.MatchCase}" IsChecked="{Binding MatchCase}">
 		      <Image Source="{core:GetBitmap Icons.16x16.MatchCase}" Style="{StaticResource Icon}" />
 		    </ToggleButton>
 		    <Button x:Name="PreviewButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Preview}" Command="{Binding PreviewReplace}">
@@ -216,7 +235,8 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <DataGrid x:Name="TranslatorGrid" Visibility="{Binding RowsVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
 		    <DataGrid.Columns>
-		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" MinWidth="90" IsReadOnly="True" SortMemberPath="StateText">
+		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" MinWidth="90" IsReadOnly="True" SortMemberPath="StateText"
+		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -533,7 +553,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public string ReferenceHeader => referenceIndex == 0 ? "" : TranslationLanguages.LanguageOf(referenceFiles[referenceIndex - 1]);
 
-	public string ReferenceVisibility => model.HasReference ? "Visible" : "Collapsed";
+	public string ReferenceVisibility => model.HasReference && !IsPreviewing ? "Visible" : "Collapsed";
 
 	/// <summary>What <see cref="OpenReference"/> takes: the files of the other languages.</summary>
 	protected virtual string[] FindReferences() => TranslationLanguages.FilesOf(FilePath).Where(f => !FileUtility.IsEqualFileName(f, FilePath)).ToArray();
@@ -655,7 +675,10 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	public bool CanApplyReplace => model.SelectedReplacementCount > 0;
 
-	public string PreviewVisibility => model.Replacements is { Count: > 0 } ? "Visible" : "Collapsed";
+	private protected bool IsPreviewing => model.Replacements is { Count: > 0 };
+	public string PreviewVisibility => IsPreviewing ? "Visible" : "Collapsed";
+	/// <summary>A preview takes the room of the columns that it does not need, so that the new texts are in sight.</summary>
+	public string DetailsVisibility => IsPreviewing ? "Collapsed" : "Visible";
 
 	/// <summary>How many of the previewed replacements are selected.</summary>
 	public string ReplaceMessage => model.Replacements switch {
@@ -687,9 +710,9 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 		Refresh();
 	}
 
-	void NotifyReplace()
+	private protected virtual void NotifyReplace()
 	{
-		foreach (string name in new[] { nameof(PreviewVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
+		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 
@@ -768,7 +791,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	// Only when there is a problem, so that the texts have the room otherwise.
 	public string ProblemsVisibility => model.ProblemCount > 0 ? "Visible" : "Collapsed";
 
-	public string ContextVisibility => model.HasContexts ? "Visible" : "Collapsed";
+	public string ContextVisibility => model.HasContexts && !IsPreviewing ? "Visible" : "Collapsed";
 
 	public string CommentVisibility => model.SupportsComments ? "Visible" : "Collapsed";
 

@@ -597,9 +597,13 @@ public sealed class TranslatorModel
 			var replaced = new StringBuilder();
 			var from = 0;
 			for (int at; (at = part.IndexOf(find, from, comparison)) >= 0; from = at + find.Length)
-				replaced.Append(part, from, at - from).Append(char.IsUpper(part[at]) ? char.ToUpper(replacement[0]) + replacement.Substring(1) : replacement);
+				replaced.Append(part, from, at - from).Append(FirstLetter(part, at)).Append(replacement, 1, replacement.Length - 1);
 			return replaced.Append(part, from, part.Length - from).ToString();
 		}
+
+		// Inside a compound a German noun has no capital: "Projektordner" becomes "Projektverzeichnis".
+		char FirstLetter(string part, int at) => char.IsUpper(part[at]) ? char.ToUpper(replacement[0])
+			: at > 0 && char.IsLetter(part[at - 1]) && char.IsLower(part[at]) ? char.ToLower(replacement[0]) : replacement[0];
 	}
 
 	/// <summary>Makes the selected replacements and ends the preview; gives their number.</summary>

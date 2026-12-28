@@ -358,6 +358,12 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// <summary>Records that the user read the selected translation.</summary>
 	public AsyncCommand MarkReviewed { get; }
 	public string OriginVisibility => Model.HasOrigins ? "Visible" : "Collapsed";
+	public string OriginColumnVisibility => Model.HasOrigins && !IsPreviewing ? "Visible" : "Collapsed";
+	private protected override void NotifyReplace()
+	{
+		base.NotifyReplace();
+		RaiseNotifyPropertyChangedEvent(nameof(OriginColumnVisibility));
+	}
 
 	/// <summary>Shows the files of the language, after they were loaded.</summary>
 	internal void Show(IReadOnlyList<TranslationFile> files, string error)
@@ -618,7 +624,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			          ToolTip="${res:Translator.File}" AutomationProperties.Name="${res:Translator.File}" />
 			""")
 		.Replace("<!-- project: buttons -->", """
-			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
+			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
 			</ToggleButton>
 			<Button x:Name="MarkReviewedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkTip}" AutomationProperties.Name="${res:Translator.Review.Mark}"
@@ -632,19 +638,20 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			</StackPanel>
 			""")
 		.Replace("<!-- project: column -->", """
-			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="90" IsReadOnly="True" SortMemberPath="File.Name">
+			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="90" IsReadOnly="True" SortMemberPath="File.Name"
+			                        Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			<DataGridTemplateColumn Header="${res:Translator.Origin}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="OriginText"
-			                        Visibility="{Binding DataContext.OriginVisibility, Source={x:Reference ColumnSettings}}">
+			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="80" IsReadOnly="True" SortMemberPath="ReviewText"
-			                        Visibility="{Binding DataContext.OriginVisibility, Source={x:Reference ColumnSettings}}">
+			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
@@ -663,13 +670,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <Button x:Name="ImportTermsButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Import}" Command="{Binding ImportTerms}">
 			      <Image Source="{core:GetBitmap Icons.16x16.Import}" Style="{StaticResource Icon}" />
 			    </Button>
-			    <ToggleButton x:Name="TermsOfEntryButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.OfEntry}" IsChecked="{Binding OnlyTermsOfEntry}">
+			    <ToggleButton x:Name="TermsOfEntryButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms.OfEntry}" IsChecked="{Binding OnlyTermsOfEntry}">
 			      <Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
 			    </ToggleButton>
 			  </WrapPanel>
 			  <StackPanel x:Name="TermPanel" DockPanel.Dock="Bottom" Margin="0,4,8,4" Visibility="{Binding TermVisibility}">
 			    <WrapPanel>
-			      <ToggleButton x:Name="TermEntriesButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.ShowEntries}" IsChecked="{Binding ShowsTermEntries}">
+			      <ToggleButton x:Name="TermEntriesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms.ShowEntries}" IsChecked="{Binding ShowsTermEntries}">
 			        <Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
 			      </ToggleButton>
 			      <Button x:Name="RemoveTermButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Terms.Remove}" Command="{Binding RemoveTerm}">

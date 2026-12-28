@@ -127,6 +127,17 @@ public sealed class TranslationWorkspaceTests : IDisposable
 		Assert.Equal(0, model.TermUses()[0].WrongCount);
 	}
 
+	[Theory]
+	[InlineData("Projektordner öffnen", "Projektverzeichnis öffnen")]
+	[InlineData("Ordner und Projektmappenordner", "Verzeichnis und Projektmappenverzeichnis")]
+	[InlineData("MeinOrdner", "MeinVerzeichnis")]
+	public void InACompound_TheReplacementHasTheLetterOfTheOldWord(string text, string expected)
+	{
+		var model = Open(Workspace(), "fr", Terms());
+		model.AllRows[3].Translation = text;
+		Assert.Equal(expected, Assert.Single(model.PreviewReplacements("Ordner", "Verzeichnis", false, true)).Replacement);
+	}
+
 	[Fact]
 	public void AFilesOwnTerm_GoesBeforeTheProjects()
 	{
