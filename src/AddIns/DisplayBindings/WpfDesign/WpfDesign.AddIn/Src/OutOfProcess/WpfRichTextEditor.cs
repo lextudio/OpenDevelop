@@ -79,6 +79,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		static Run CreateRun(DesignerRichTextRun value) { var run = new Run(value.Text ?? ""); if (value.Bold) run.FontWeight = FontWeights.Bold; if (value.Italic) run.FontStyle = FontStyles.Italic; if (value.Underline || value.Strikethrough) { var decorations = new TextDecorationCollection(); if (value.Underline) decorations.Add(TextDecorations.Underline[0]); if (value.Strikethrough) decorations.Add(TextDecorations.Strikethrough[0]); run.TextDecorations = decorations; } if (!String.IsNullOrWhiteSpace(value.Foreground)) run.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value.Foreground)!); if (!String.IsNullOrWhiteSpace(value.FontFamily)) run.FontFamily = new FontFamily(value.FontFamily); if (Double.IsFinite(value.FontSize) && value.FontSize > 0) run.FontSize = value.FontSize; return run; }
 		static bool TryExtract(RichTextBox editor, out IReadOnlyList<DesignerRichTextRun> result) {
 			result = Array.Empty<DesignerRichTextRun>();
+			RichTextRuns.CompleteTyping(editor);
 			if (editor.Document.Blocks.Count != 1 || editor.Document.Blocks.FirstBlock is not Paragraph paragraph || paragraph.Inlines.Any(inline => inline is not Run and not LineBreak)) return false;
 			var list = new List<DesignerRichTextRun>();
 			foreach (var inline in paragraph.Inlines) {
@@ -93,7 +94,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				if (HasLocal(run, TextElement.FontWeightProperty) && run.FontWeight != FontWeights.Bold || HasLocal(run, TextElement.FontStyleProperty) && run.FontStyle != FontStyles.Italic) return false;
 				list.Add(new DesignerRichTextRun { Text = run.Text ?? "", Bold = HasLocal(run, TextElement.FontWeightProperty) && run.FontWeight == FontWeights.Bold, Italic = HasLocal(run, TextElement.FontStyleProperty) && run.FontStyle == FontStyles.Italic, Underline = HasLocal(run, Inline.TextDecorationsProperty) && decorations?.Any(value => value.Location == TextDecorationLocation.Underline) == true, Strikethrough = HasLocal(run, Inline.TextDecorationsProperty) && decorations?.Any(value => value.Location == TextDecorationLocation.Strikethrough) == true, Foreground = HasLocal(run, TextElement.ForegroundProperty) ? ((SolidColorBrush)run.Foreground).Color.ToString() : "", FontFamily = HasLocal(run, TextElement.FontFamilyProperty) ? run.FontFamily.Source : "", FontSize = HasLocal(run, TextElement.FontSizeProperty) ? run.FontSize : Double.NaN });
 			}
-			result = list.Count == 0 ? new[] { new DesignerRichTextRun() } : list;
+			result = RichTextRuns.WithoutEmpty(list);
 			return true;
 		}
 		static bool HasLocal(DependencyObject value, DependencyProperty property) => value.ReadLocalValue(property) != DependencyProperty.UnsetValue;

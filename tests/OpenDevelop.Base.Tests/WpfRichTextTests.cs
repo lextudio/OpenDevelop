@@ -1,0 +1,79 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Markup;
+
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.WpfDesign.AddIn.OutOfProcess;
+using ICSharpCode.WpfDesign.XamlDom;
+
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+public sealed class WpfRichTextTests
+{
+	static void RunSta(Action action)
+	{
+		ExceptionDispatchInfo? failure = null;
+		var thread = new Thread(() => {
+			try { action(); } catch (Exception ex) { failure = ExceptionDispatchInfo.Capture(ex); }
+		});
+		if (OperatingSystem.IsWindows())
+			thread.SetApartmentState(ApartmentState.STA);
+		thread.Start();
+		thread.Join();
+		failure?.Throw();
+	}
+
+	static string TextOf(RichTextBox editor) => string.Concat(((Paragraph)editor.Document.Blocks.FirstBlock).Inlines.OfType<Run>().Select(run => run.Text));
+
+	[Fact]
+	public void CompleteTyping_BringsTheLastLetterIntoTheDocument() => RunSta(() => {
+		var editor = new RichTextBox { Document = new FlowDocument(new Paragraph(new Run("ab"))) };
+		editor.CaretPosition = editor.Document.ContentEnd;
+		editor.RaiseEvent(new TextCompositionEventArgs(Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, editor, "c")) {
+			RoutedEvent = UIElement.TextInputEvent
+		});
+		// The letter waits for the dispatcher, which does not run here.
+		Assert.Equal("ab", TextOf(editor));
+		RichTextRuns.CompleteTyping(editor);
+		Assert.Equal("abc", TextOf(editor));
+	});
+
+	[Fact]
+	public void WithoutEmpty_LeavesOneRunAtLeast()
+	{
+		Assert.Equal("a", Assert.Single(RichTextRuns.WithoutEmpty([new DesignerRichTextRun { Text = "a" }, new DesignerRichTextRun()])).Text);
+		Assert.Single(RichTextRuns.WithoutEmpty([new DesignerRichTextRun()]));
+	}
+
+	/// <summary>The designer shows the same text as the program, which WPF's own reader loads.</summary>
+	[Theory]
+	[InlineData("Hello <Run FontWeight='Bold'>World</Run>", "Hello World")]
+	[InlineData("See <Hyperlink>this link</Hyperlink> now ", "See this link now")]
+	[InlineData("\n  Hello\n  <Bold>big </Bold>\n  world\n", "Hello big world")]
+	[InlineData("one <LineBreak/> two", "one|two")]
+	[InlineData("w<Run>or</Run>d", "word")]
+	[InlineData("<TextBlock.Foreground>Red</TextBlock.Foreground> Hello <!-- c --> <Run>World</Run>", "Hello World")]
+	public void SpacesBesideInlines_AreThoseOfTheProgram(string content, string expected) => RunSta(() => {
+		var xaml = "<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>" + content + "</TextBlock>";
+		Assert.Equal(expected, TextOf((TextBlock)XamlReader.Parse(xaml)));
+		Assert.Equal(expected, TextOf((TextBlock)XamlParser.Parse(new StringReader(xaml)).RootInstance));
+	});
+
+	static string TextOf(TextBlock block) => string.Concat(block.Inlines.Select(TextOf));
+
+	static string TextOf(Inline inline) => inline switch {
+		Run run => run.Text,
+		LineBreak => "|",
+		Span span => string.Concat(span.Inlines.Select(TextOf)),
+		_ => "?"
+	};
+}

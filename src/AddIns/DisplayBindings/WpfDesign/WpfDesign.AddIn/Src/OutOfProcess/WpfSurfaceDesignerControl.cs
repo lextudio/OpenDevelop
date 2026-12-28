@@ -1500,6 +1500,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			var elementId = richTextElementId;
 			var target = richTextTarget;
+			if (commit)
+				RichTextRuns.CompleteTyping(richTextEditor);
 			var runs = commit ? ExtractRichTextRuns() : null;
 			if (commit && runs == null) {
 				// Pasting an inline graph (for example a Hyperlink) must never turn into a
@@ -1558,7 +1560,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					});
 				}
 			}
-			return result;
+			return RichTextRuns.WithoutEmpty(result);
 		}
 
 		static bool HasLocalValue(DependencyObject element, DependencyProperty property)

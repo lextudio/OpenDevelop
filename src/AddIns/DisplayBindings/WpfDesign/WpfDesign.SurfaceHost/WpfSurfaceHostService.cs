@@ -1280,11 +1280,14 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					}
 					// The reusable in-process helper collapses one Run into TextBlock.Text plus
 					// element formatting.  That shape is deliberately not rich-editable because
-					// inherited element formatting is outside the portable DTO. Keep a harmless
-					// second inline so a one-run edit remains an Inlines-based round trip.
-					if (paragraph.Inlines.Count == 1)
+					// inherited element formatting is outside the portable DTO. A second inline,
+					// which goes away again, keeps a one-run edit an Inlines-based round trip.
+					var isSingle = paragraph.Inlines.Count == 1;
+					if (isSingle)
 						paragraph.Inlines.Add(new Run());
 					FormatedTextEditor.SetTextBlockTextFromRichTextBlox(item, editor);
+					if (isSingle)
+						item.Properties["Inlines"].CollectionElements.RemoveAt(1);
 					changeGroup.Commit();
 					// The runs hold their spaces themselves.
 					foreach (var inline in item.Properties["Inlines"].CollectionElements.OfType<XamlDesignItem>())

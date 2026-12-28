@@ -154,7 +154,7 @@ public sealed class WpfSurfaceHostRpcTests
 		}, timeout.Token);
 		Assert.True(changed.Accepted, changed.Error);
 		var saved = (await client.FlushAsync(changed.Version, timeout.Token)).Files.Single().Text;
-		Assert.Contains("<Run", saved, StringComparison.Ordinal);
+		Assert.Equal(2, saved.Split("<Run").Length);
 		Assert.Contains("FontWeight=\"Bold\"", saved, StringComparison.Ordinal);
 	}
 
