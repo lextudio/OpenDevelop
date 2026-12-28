@@ -200,6 +200,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				Environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk),
 			};
 			terminal.OpenTerminalAsync(request).FireAndForget();
+			Extensibility.WalkthroughService.OnActionDone(typeof(Commands.RunFileBasedApp));
 			return true;
 		}
 
@@ -568,6 +569,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!Prepare(out var sdk) || !Claim(file))
 				return false;
 			DebugAsync(file, sdk).FireAndForget();
+			Extensibility.WalkthroughService.OnActionDone(typeof(Commands.RunFileBasedApp)); // F5 runs the file too
 			return true;
 		}
 

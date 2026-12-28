@@ -99,6 +99,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Changed?.Invoke(this, EventArgs.Empty);
 		}
 
+		/// <summary>
+		/// The IDE did what <paramref name="command"/> does, by another command such as F5: marks the steps of <see cref="Open"/>
+		/// whose button is that command and that have no condition, as the button itself would.
+		/// </summary>
+		internal void MarkAction(Type command)
+		{
+			foreach (WalkthroughStepItem step in Open?.Steps.Where(s => s.CompletedWhen.Count == 0 && s.ActionClass == command.FullName) ?? Enumerable.Empty<WalkthroughStepItem>())
+				step.IsDone = true;
+		}
+
+		/// <summary><see cref="MarkAction"/> for the IDE's service; nothing while no view has used it, as no walkthrough is open then.</summary>
+		internal static void OnActionDone(Type command) => current?.MarkAction(command);
+
 		internal bool IsDone(string key) => done.Contains(key);
 
 		internal void SetDone(WalkthroughStepItem step, bool value)
@@ -140,7 +153,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			};
 			CommandManager.RequerySuggested += requerySuggested;
 			timer.Start();
+			// A text that is pasted and saved at once needs saving for less than the half second.
+			if (SD.Workbench != null) {
+				SD.Workbench.ActiveViewContentChanged += delegate { FollowTheActiveDocument(); };
+				FollowTheActiveDocument();
+			}
 		}
+
+		void FollowTheActiveDocument()
+		{
+			if (followedDocument != null)
+				followedDocument.IsDirtyChanged -= OnDirtyChanged;
+			followedDocument = SD.Workbench.ActiveViewContent;
+			if (followedDocument != null)
+				followedDocument.IsDirtyChanged += OnDirtyChanged;
+		}
+
+		void OnDirtyChanged(object sender, EventArgs e)
+		{
+			if (followedDocument?.IsDirty == true)
+				Refresh();
+		}
+
+		ICanBeDirty followedDocument;
 
 		EventHandler requerySuggested; // CommandManager keeps only a weak reference to it
 
@@ -201,6 +236,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		internal string Key { get; }
 
 		internal IReadOnlyList<ICondition> CompletedWhen { get; }
+
+		/// <summary>The full name of the class of the button's command; null or empty without one.</summary>
+		internal string ActionClass => codon.Properties["class"];
 
 		public string Id => codon.Id;
 

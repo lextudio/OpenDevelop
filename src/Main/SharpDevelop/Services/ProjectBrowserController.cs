@@ -29,7 +29,8 @@ internal static class FileDialogService
         return ok == true ? dialog.FileNames : Array.Empty<string>();
     }
 
-    public static string? PickFolder()
+    /// <param name="initialDirectory">Where the dialog starts; without it, or when it does not exist, where the last one ended.</param>
+    public static string? PickFolder(string? initialDirectory = null)
     {
         if (TestMode.IsActive)
         {
@@ -39,6 +40,8 @@ internal static class FileDialogService
         }
 
         var dialog = new Microsoft.Win32.OpenFolderDialog();
+        if (System.IO.Directory.Exists(initialDirectory))
+            dialog.InitialDirectory = initialDirectory;
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
 }

@@ -197,6 +197,23 @@ public sealed class WalkthroughTests : IDisposable
 	}
 
 	[Fact]
+	public void WhatAnotherCommandDid_MarksTheStepWithThatButton_InTheOpenWalkthroughOnly()
+	{
+		var facts = new Facts();
+		WalkthroughService service = Load(facts, new Properties(), Sample, new Walkthrough("early", "Early", "",
+			new WalkthroughStep("run", "Run", "") { Action = WalkthroughAction.Command<StepCommand>("Run now") },
+			new WalkthroughStep("condition", "Run", "") { Action = WalkthroughAction.Command<StepCommand>("Run now"), CompletedWhen = ActivationConstraint.ClientContext("Test.Busy", "true") }) { Order = 1 });
+		service.MarkAction(typeof(StepCommand)); // none is open
+		service.Open = service.Walkthroughs[0];
+		service.MarkAction(typeof(string));
+		Assert.All(service.Walkthroughs.SelectMany(w => w.Steps), step => Assert.False(step.IsDone));
+
+		service.MarkAction(typeof(StepCommand));
+		Assert.Equal(new[] { true, false }, service.Open.Steps.Select(s => s.IsDone)); // the second one waits for its condition
+		Assert.Equal(0, service.Walkthroughs[1].DoneCount);
+	}
+
+	[Fact]
 	public void TheList_FollowsVisibleWhenAndOrder()
 	{
 		var facts = new Facts();

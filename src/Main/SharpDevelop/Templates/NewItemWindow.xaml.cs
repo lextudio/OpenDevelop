@@ -109,7 +109,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void OnBrowseClick(object sender, RoutedEventArgs e)
         {
-            var folder = FileDialogService.PickFolder();
+            var folder = FileDialogService.PickFolder(TargetDirectory);
             if (string.IsNullOrWhiteSpace(folder))
                 return;
             TargetDirectory = folder;
