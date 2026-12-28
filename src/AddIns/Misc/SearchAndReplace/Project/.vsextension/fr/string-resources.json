@@ -10,7 +10,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone": "Toutes les occurences ont été marquées.",
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "${Count} remplacements effectués.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "Occurrences de '${Pattern}'",
-  "XML.MainMenu.SearchMenu.FindNext": "&Suivant",
+  "XML.MainMenu.SearchMenu.FindNext": "Rechercher &suivant",
   "XML.MainMenu.SearchMenu.Replace": "&Remplacer...",
   "FindInFiles.Title": "Rechercher dans les fichiers",
   "FindInFiles.FindWhat": "Rechercher :",

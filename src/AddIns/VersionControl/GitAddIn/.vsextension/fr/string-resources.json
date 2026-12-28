@@ -1,5 +1,5 @@
 {
-  "AddIns.Subversion.Commit": "Livrer",
+  "AddIns.Subversion.Commit": "Commit",
   "AddIns.Subversion.Diff": "Différences",
   "AddIns.Subversion.ShowLog": "Afficher le journal",
   "AddIns.Git.Abort": "Interrompre",
