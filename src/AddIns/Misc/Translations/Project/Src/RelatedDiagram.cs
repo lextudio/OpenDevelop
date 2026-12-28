@@ -29,6 +29,9 @@ public sealed record RelatedDiagramTexts
 	public string Differs { get; init; } = "";
 	/// <summary>What is said while the mouse is on no card.</summary>
 	public string Hint { get; init; } = "";
+	/// <summary>The button that takes the translation of a card over.</summary>
+	public string Use { get; init; } = "";
+	public ImageSource? UseIcon { get; init; }
 }
 
 /// <summary>
@@ -92,6 +95,8 @@ public sealed class RelatedDiagram : DockPanel
 
 	/// <summary>A card was clicked.</summary>
 	public Action<TranslatorRow> Go { get; init; } = _ => { };
+	/// <summary>The translation of a card is wanted for the entry.</summary>
+	public Action<TranslatorRow>? Use { get; init; }
 	/// <summary>The rest of a branch, for which there is no room, was clicked.</summary>
 	public Action ShowAll { get; init; } = () => { };
 
@@ -231,18 +236,30 @@ public sealed class RelatedDiagram : DockPanel
 		block.Opacity = SourceOpacity;
 	}
 
-	static TextBlock TextsOf(Button card) => (TextBlock)((StackPanel)(card.Content is DockPanel panel ? panel.Children[1] : card.Content)).Children[0];
+	static TextBlock TextsOf(Button card) => (TextBlock)((DockPanel)card.Content).Children.OfType<StackPanel>().First().Children[0];
 
 	Button Card(RelatedCard card, Color color)
 	{
 		var row = card.Row;
 		var block = Texts(row.Source, (card.Differs ? "\u2260 " : "") + row.Translation, 1);
-		object content = block;
+		var content = new DockPanel();
+		if (Use != null && !entry!.IsReadOnly && row.Translation != entry.Translation) {
+			var use = Button(texts.UseIcon == null ? "\u2190" : new Image { Source = texts.UseIcon, Width = 16, Height = 16 }, card.Differs ? Amber : color);
+			(use.Padding, use.Margin, use.VerticalAlignment, use.ToolTip) = (new Thickness(2), new Thickness(4, 0, -3, 0), VerticalAlignment.Center, texts.Use);
+			AutomationProperties.SetName(use, texts.Use + ": " + row.Translation);
+			use.Click += (_, e) => {
+				e.Handled = true; // the card itself goes to its entry
+				Use(row);
+			};
+			SetDock(use, Dock.Right);
+			content.Children.Add(use);
+		}
 		if (card.Count > 1) {
 			var count = new TextBlock { Text = "\u00D7" + card.Count, Opacity = 0.75, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 			SetDock(count, Dock.Right);
-			content = new DockPanel { Children = { count, block } };
+			content.Children.Add(count);
 		}
+		content.Children.Add(block);
 		var button = Button(content, card.Differs ? Amber : color);
 		button.Tag = card;
 		button.ToolTip = string.Join("\n", new[] { row.Source, row.Translation, row.ReviewText, row.Context }.Where(t => t.Length > 0));

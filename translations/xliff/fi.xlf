@@ -21576,6 +21576,30 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
         <target>Piilota tarkistetut</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="cbb21a2abd5f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Aloita tästä</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="f339877a9ad6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>Vain tekstit, jotka <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">käyttäjä</mrk>t näkevät useimmin, ensimmäistä kierrosta varten.</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="d109d6028c32" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>Näytä kaikki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sarak</mrk>keet</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="d69d64e9ae92" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>Valitun merkinnän tiedot</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="03740f00ac6f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -21610,6 +21634,12 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>Siirry tähän merkintään</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="e34a2acc0e32" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>Käytä tätä käännöstä</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="646123153025" its:tool="Claude Opus 5.6">
@@ -21742,6 +21772,36 @@ Jokainen käännös merkitään vahvistamattomaksi.</target>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>Kirjaa, että olet lukenut valitun käännöksen ja että se on oikein.</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="9b885785adf8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>Tarkistettu, seuraava</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="e5e01830f6b4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>Merkitse tarkistetuksi ja siirry seuraavaan merkintään (Ctrl+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="0839e98d32f1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>Ohita</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="931388774240" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>Siirry seuraavaan merkintään merkitsemättä tätä (Ctrl+Vaihto+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="8cf19fbab220" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Tässä luettelossa jäljellä: <mrk id="m1" translate="no">{0}</mrk>/<mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0b5f4205664e" its:tool="Claude Opus 5.6">

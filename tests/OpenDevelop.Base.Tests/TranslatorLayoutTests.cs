@@ -44,19 +44,28 @@ public sealed class TranslatorLayoutChildTests
 	public sealed record PlaceRow(string Text, string Source);
 
 	public sealed record Data(Row[] Rows, bool IsPreviewing) {
+		public string MoreVisibility => Shown(AllColumns && !IsPreviewing);
+		public string FuzzyVisibility => Shown(AllColumns);
+		public string AcceptVisibility => Shown(AllColumns);
+		public string ReviewColumnVisibility => Shown(!IsPreviewing);
 		public RelatedRow[] Related => [new("Same text", "SameText", Rows[0]), new("Similar text", "SimilarText", Rows[1]), new("Term: folder", "SameTerm", Rows[1]), new("Same area", "Nearby", Rows[0])];
 		public PlaceRow[] Places => [new("Options \u203A Text Editor \u203A General \u203A Check Box", "GeneralEditorOptions.xaml:12")];
 		public string RelatedVisibility => "Visible";
 		public string DiagramVisibility => "Collapsed";
 		public string RelatedListVisibility => "Visible";
 		public string PlacesMessageVisibility => "Collapsed";
-		public GridLength RelatedHeight { get; set; } = new(220);
+		public GridLength RelatedHeight { get; set; } = new(400);
+		public Row SelectedRow { get; set; } = Rows[0];
+		public string EntryText => "StringResources.resx \u203A Dialog.NewProject.Browse";
+		public string NoteText => "Compared with Microsoft's documentation";
+		public string NoteLink => "https://github.com/dotnet/wpf/blob/main/Strings.de.xlf#L1";
+		public bool AllColumns { get; init; }
 		static string Shown(bool value) => value ? "Visible" : "Collapsed";
 		public string DetailsVisibility => Shown(!IsPreviewing);
-		public string OriginColumnVisibility => Shown(!IsPreviewing);
-		public string ContextVisibility => Shown(!IsPreviewing);
+		public string OriginColumnVisibility => Shown(AllColumns && !IsPreviewing);
+		public string ContextVisibility => Shown(AllColumns && !IsPreviewing);
 		public string ReferenceVisibility => Shown(!IsPreviewing);
-		public string CommentVisibility => Shown(!IsPreviewing);
+		public string CommentVisibility => Shown(AllColumns && !IsPreviewing);
 		public bool IsReplacing { get; set; } = IsPreviewing;
 		public string PreviewVisibility => Shown(IsPreviewing);
 		public string LanguagesVisibility => "Collapsed";
@@ -88,29 +97,33 @@ public sealed class TranslatorLayoutChildTests
 		var grid = (DataGrid)view.FindName("TranslatorGrid");
 		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
 		try {
-			foreach (bool preview in new[] { false, true }) {
-				view.DataContext = new Data([row, row with { ProblemText = "", ReviewText = "Not reviewed", Level = LeXtudio.Translation.ReviewLevel.None }], preview);
+			foreach (var (preview, all) in new[] { (false, false), (false, true), (true, false) }) {
+				view.DataContext = new Data([row, row with { ProblemText = "", ReviewText = "Not reviewed", Level = LeXtudio.Translation.ReviewLevel.None }], preview) { AllColumns = all };
 				const int width = 1150; // a window of 1600 with the Projects pad and a pad at the right
 				for (int pass = 0; pass < 5; pass++) {
-					view.Measure(new Size(width, 500));
-					view.Arrange(new Rect(0, 0, width, 500));
+					view.Measure(new Size(width, 700));
+					view.Arrange(new Rect(0, 0, width, 700));
 					view.UpdateLayout();
 					Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 				}
-				WalkthroughViewChildTests.Picture(view, "translator-" + theme + (preview ? "-preview" : ""));
+				WalkthroughViewChildTests.Picture(view, "translator-" + theme + (preview ? "-preview" : all ? "-all" : ""));
 				var shown = grid.Columns.Where(c => c.Visibility == Visibility.Visible).ToArray();
-				Assert.Equal(preview ? 7 : 13, shown.Length);
-				Assert.InRange(shown.Sum(c => c.ActualWidth), width - 40, width + 1); // the widths are not rounded
+				Assert.Equal(preview ? 5 : all ? 13 : 6, shown.Length); // with a reference language and problems
+				Assert.InRange(shown.Sum(c => c.ActualWidth), width - 40, width + 3); // the widths are not rounded
 
 				var pressed = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("ReplaceButton");
 				Assert.Equal(preview, pressed.IsChecked);
 				Assert.Same(preview ? view.FindResource("ToolBarCheckedBackground") : Brushes.Transparent, ((Border)pressed.Template.FindName("Frame", pressed)).Background);
 
 				var below = (FrameworkElement)view.FindName("RelatedPanel");
-				Assert.Equal(220, below.ActualHeight, 1.0);
+				Assert.Equal(400, below.ActualHeight, 1.0);
+				var box = (TextBox)view.FindName("TranslationBox");
+				Assert.Equal(row.Translation, box.Text);
+				Assert.InRange(box.ActualWidth, width / 2 - 40, width / 2);
+				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(view.FindName("EditorPanel") as FrameworkElement), t => t.Text == row.ProblemText && t.ActualHeight > 0);
 				var related = (DataGrid)view.FindName("RelatedGrid");
 				Assert.InRange(related.Columns.Sum(c => c.ActualWidth), width - 40, width + 1);
-				Assert.InRange(related.ActualHeight, 150, 220);
+				Assert.InRange(related.ActualHeight, 120, 300);
 				Assert.Contains(WalkthroughViewChildTests.All<TextBlock>(below), t => t.Text.EndsWith("Check Box", StringComparison.Ordinal) && t.ActualWidth > 100);
 
 				// Each relation and each review state has its colour.

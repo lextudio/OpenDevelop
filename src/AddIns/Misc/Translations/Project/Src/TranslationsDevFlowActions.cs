@@ -252,13 +252,13 @@ public static class TranslationsDevFlowActions
 		});
 	}
 
-	[DevFlowAction("od.translation-project.select", Description = "Choose a file ('' for all), hide the reviewed entries or not, and select an entry by its name in the active language of a translation project, which lists the entry's terms")]
-	public static string SelectEntry(string file = "", string context = "", bool hideReviewed = false)
+	[DevFlowAction("od.translation-project.select", Description = "Choose a file ('' for all), hide the reviewed entries or not, list only the texts to start with or not, and select an entry by its name in the active language of a translation project, which lists the entry's terms")]
+	public static string SelectEntry(string file = "", string context = "", bool hideReviewed = false, bool startHere = false)
 	{
 		if (ProjectModel() is not { } model) return JsonSerializer.Serialize(new { success = false });
 		var index = file.Length == 0 ? 0 : Array.IndexOf(model.FileNames, file, 1);
 		if (index >= 0) model.FileIndex = index;
-		model.HidesReviewed = hideReviewed;
+		(model.HidesReviewed, model.StartsHere) = (hideReviewed, startHere);
 		var row = context.Length == 0 ? null : model.Rows.FirstOrDefault(r => r.Context == context);
 		model.SelectedRow = row;
 		return JsonSerializer.Serialize(new { success = index >= 0 && (row != null || context.Length == 0), rows = model.Rows.Count, translation = row?.Translation, terms = model.Terms.Select(t => t.Source) });
@@ -281,6 +281,19 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new { success = true, entry = model.SelectedRow?.Context, listedRows = model.Rows.Count, shown = model.ShowsRelated, message = model.PlacesMessage,
 			places = model.Places.Select(p => new { text = p.Text, source = p.Source }),
 			related = model.Related.Select(r => new { relation = r.Relation, file = r.Row.File.Name, context = r.Row.Context, source = r.Row.Source, translation = r.Row.Translation, review = r.Row.ReviewText }) });
+	}
+
+	[DevFlowAction("od.translation-project.next", Description = "Go on to the next entry with something to do in the active language of a translation project, as the buttons and Ctrl+Enter do; mark marks the selected one as reviewed before, use takes over the translation of the related entry of that name and stays")]
+	public static string NextEntry(bool mark = false, string use = "")
+	{
+		if (ProjectModel() is not { } model) return JsonSerializer.Serialize(new { success = false });
+		if (use.Length > 0) {
+			model.ListRelated();
+			if (model.Related.FirstOrDefault(r => r.Row.Context == use) is not { } related) return JsonSerializer.Serialize(new { success = false });
+			model.Use(related.Row);
+		} else if (mark) model.MarkAndGoOn();
+		else model.GoOn();
+		return JsonSerializer.Serialize(new { success = true, entry = model.SelectedRow?.Context, translation = model.SelectedRow?.Translation, review = model.SelectedRow?.ReviewText, note = model.NoteText, link = model.NoteLink, summary = model.Summary });
 	}
 
 	[DevFlowAction("od.translation-project.term", Description = "Add or select a term in the active language of a translation project and set its parts, several words separated with '|'; null leaves one as it is. Another preferred translation previews the replacements. entries lists only the entries with the term, remove removes it")]

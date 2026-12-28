@@ -22198,6 +22198,30 @@ Every translation is marked to be checked by you.</source>
         <target>レビュー済みを非表示</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="8a4b7450ab72" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>ここから開始</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="06cfb5f20209" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>ユーザーが最もよく目にするテキストのみを表示します。最初の作業に適しています。</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="bdac08fffcdc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>すべての<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>を表示</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="3d526bc083f3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>選択したエントリの詳細</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="120538be6b3a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -22232,6 +22256,12 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>このエントリに移動</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="1687c75dee36" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>この翻訳を使用</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="ece5cdde3840" its:tool="Claude Opus 5.6">
@@ -22364,6 +22394,36 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>選択した翻訳を読み、正しいことを確認したことを記録します。</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="54cdbaa6a9a3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>レビュー済み、次へ</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="06bf52e55c71" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>レビュー済みにして次のエントリに移動 (Ctrl+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="23f1e8f9d0cd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>スキップ</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="90ab14bc4ed6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>このエントリをレビュー済みにせずに次のエントリに移動 (Ctrl+Shift+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="aa16177de5ca" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>この一覧の残り: <mrk id="m1" translate="no">{0}</mrk> / <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="93811e9c9d20" its:tool="Claude Opus 5.6">

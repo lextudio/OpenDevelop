@@ -22084,6 +22084,30 @@ Každý překlad bude označen k ověření.</target>
         <target>Skrýt zkontrolované</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="cf1275c35e4a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Začněte zde</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="3865252ac237" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>Jen texty, které uživatelé vidí nejčastěji, pro první kolo.</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="05db52caeea2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>Zobrazit všechny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sloupc</mrk>e</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="3f29b6e3f94f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>Podrobnosti o vybrané položce</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="841580a3ec04" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -22118,6 +22142,12 @@ Každý překlad bude označen k ověření.</target>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>Přejít na tuto položku</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="0e689c2c299f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>Použít tento překlad</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="e94a3b10682f" its:tool="Claude Opus 5.6">
@@ -22250,6 +22280,36 @@ Každý překlad bude označen k ověření.</target>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>Zaznamená, že jste vybraný překlad přečetli a že je správný.</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="2696b47cf965" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>Zkontrolováno, další</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="08bca6e5f073" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>Označit jako zkontrolované a přejít na další položku (Ctrl+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="95c85aca1b65" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>Přeskočit</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="38519b16f39b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>Přejít na další položku bez označení této (Ctrl+Shift+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="b799a910c138" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>V tomto seznamu zbývá: <mrk id="m1" translate="no">{0}</mrk> z <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="0952254b4390" its:tool="Claude Opus 5.6">

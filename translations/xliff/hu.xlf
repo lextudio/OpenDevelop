@@ -21577,6 +21577,30 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
         <target>Ellenőrzöttek elrejtése</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="7bb7f0b701e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Kezdje itt</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="e6df96bc6db7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>Csak a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk>k által leggyakrabban látott szövegek, az első körhöz.</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="92d6d6aa3239" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>Minden <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">oszlop</mrk> megjelenítése</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="beac1faad710" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>A kijelölt bejegyzés részletei</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="f4bd45b1d82f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -21611,6 +21635,12 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>Ugrás erre a bejegyzésre</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="f51a1e5f3008" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>Ennek a fordításnak a használata</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="2fc1f8b2fcf8" its:tool="Claude Opus 5.6">
@@ -21743,6 +21773,36 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>Rögzíti, hogy elolvasta a kijelölt fordítást, és az helyes.</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="a2b7d428dd52" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>Ellenőrizve, tovább</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="3d33a16ccaef" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>Megjelölés ellenőrzöttként és ugrás a következő bejegyzésre (Ctrl+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="d4d86134df23" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>Kihagyás</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="1a1dc53f9eee" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>Ugrás a következő bejegyzésre ennek megjelölése nélkül (Ctrl+Shift+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="45d8d6874390" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Hátralévő ebben a listában: <mrk id="m1" translate="no">{0}</mrk>, összesen: <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="ab25de11ea80" its:tool="Claude Opus 5.6">

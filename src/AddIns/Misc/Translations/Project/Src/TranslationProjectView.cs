@@ -7,9 +7,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.Win32;
@@ -86,14 +89,40 @@ public sealed class TranslationProjectView : AbstractViewContent
 					Other = StringParser.Parse("${res:Translator.Related.Other}"),
 					Differs = StringParser.Parse("${res:Translator.Related.Differs}"),
 					Hint = StringParser.Parse("${res:Translator.Related.Hint}"),
-				}) { Go = model.GoTo, ShowAll = () => model.ShowsDiagram = false };
+					Use = StringParser.Parse("${res:Translator.Related.Use}"),
+					UseIcon = PresentationResourceService.GetBitmapSource("Icons.16x16.PasteReplace"),
+				}) { Go = model.GoTo, Use = model.Use, ShowAll = () => model.ShowsDiagram = false };
 				((System.Windows.Controls.ContentControl)root.FindName("DiagramHost")).Content = diagram;
 				model.RelatedListed += (_, _) => diagram.Show(model.SelectedRow, model.Related.Select(r => r.Entry));
 				// Another entry can be chosen from outside the list.
 				grid.SelectionChanged += (_, _) => { if (grid.SelectedItem is { } row) grid.ScrollIntoView(row); };
+				ConnectEditor(root, grid);
 			}
 			return root;
 		}
+	}
+
+	/// <summary>The text box of the selected entry, and the keys that go on to the next one.</summary>
+	void ConnectEditor(FrameworkElement root, System.Windows.Controls.DataGrid grid)
+	{
+		var box = (System.Windows.Controls.TextBox)root.FindName("TranslationBox");
+		// What is typed is written a moment later, or when the box loses the focus. Neither may be too late.
+		model.CommitBox = () => box.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+		model.CommitCell = () => grid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
+		var terms = (FrameworkElement)root.FindName("TermsPanel");
+		root.PreviewKeyDown += (_, e) => {
+			var modifiers = Keyboard.Modifiers;
+			if (e.Key != Key.Enter || modifiers != ModifierKeys.Control && modifiers != (ModifierKeys.Control | ModifierKeys.Shift) || terms.IsKeyboardFocusWithin) return;
+			e.Handled = true;
+			var inBox = box.IsKeyboardFocusWithin;
+			var inGrid = grid.IsKeyboardFocusWithin;
+			if (modifiers == ModifierKeys.Control) model.MarkAndGoOn(); else model.GoOn();
+			if (inBox) box.CaretIndex = box.Text.Length;
+			else if (inGrid && grid.SelectedItem is { } row) {
+				grid.Focus();
+				grid.CurrentCell = new(row, grid.CurrentColumn ?? grid.Columns[0]);
+			}
+		};
 	}
 
 	// None of the files is "the" file: with one of them the tab would be opened again as that file's editor.
@@ -135,6 +164,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 
 	public override void Save(OpenedFile file, Stream stream)
 	{
+		model.CommitEdits();
 		var part = PartOf(file);
 		if (part == terms) {
 			if (termsChanged && termbase != null) part.Text = termbase.ToText();
@@ -346,9 +376,13 @@ public sealed class TermRow : NotifyPropertyChangedObject
 /// <summary>A line of the related entries.</summary>
 public sealed class RelatedRow
 {
-	internal RelatedRow(RelatedEntry entry, Action<TranslatorRow> goTo)
+	internal RelatedRow(RelatedEntry entry, Action<TranslatorRow> goTo, Action<TranslatorRow> use)
 	{
 		Entry = entry;
+		Use = new AsyncCommand((_, _) => {
+			use(entry.Row);
+			return Task.CompletedTask;
+		});
 		Go = new AsyncCommand((_, _) => {
 			goTo(entry.Row);
 			return Task.CompletedTask;
@@ -361,6 +395,8 @@ public sealed class RelatedRow
 	public string Kind => Entry.Relation.ToString();
 	public string Relation => StringParser.Format("${res:Translator.Related." + Entry.Relation + "}", Entry.Term);
 	public AsyncCommand Go { get; }
+	/// <summary>Takes its translation over.</summary>
+	public AsyncCommand Use { get; }
 }
 
 /// <summary>A place where the program shows the selected entry.</summary>
@@ -407,6 +443,20 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			SelectedRow?.MarkReviewed();
 			return Task.CompletedTask;
 		});
+		MarkAndNext = new AsyncCommand((_, _) => {
+			MarkAndGoOn();
+			return Task.CompletedTask;
+		});
+		SkipToNext = new AsyncCommand((_, _) => {
+			GoOn();
+			return Task.CompletedTask;
+		});
+		OpenNoteLink = new AsyncCommand((_, _) => {
+			if (NoteLink.Length > 0) SD.FileService.OpenFile(FileName.Create(NoteLink));
+			return Task.CompletedTask;
+		});
+		startHere = new NamePatterns(TranslationProjects.Find(view.Workspace.ProjectFile)?.GetEvaluatedProperty(NamePatterns.StartHereProperty));
+		showsAllColumns = PropertyService.Get(AllColumnsProperty, false);
 		AddTerm = new AsyncCommand((_, _) => {
 			Add(NewTerm);
 			return Task.CompletedTask;
@@ -429,7 +479,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		});
 	}
 
-	const string UserNameProperty = "Translator.UserName";
+	const string UserNameProperty = "Translator.UserName", AllColumnsProperty = "Translator.AllColumns";
 
 	/// <summary>Who translates and checks here, as the XLIFF file names this person.</summary>
 	public string UserName {
@@ -445,12 +495,79 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 
 	/// <summary>Records that the user read the selected translation.</summary>
 	public AsyncCommand MarkReviewed { get; }
+	/// <summary>The same, and selects the next entry that nobody has checked.</summary>
+	public AsyncCommand MarkAndNext { get; }
+	/// <summary>Selects that entry without marking this one.</summary>
+	public AsyncCommand SkipToNext { get; }
+
+	/// <summary>Write what is being typed in the box of the selected entry, and in a cell of the list.</summary>
+	internal Action CommitBox = () => { }, CommitCell = () => { };
+	internal void CommitEdits()
+	{
+		CommitCell();
+		CommitBox();
+	}
+
+	/// <summary>Whether there is still something to do for an entry: a translation, or somebody who checks it.</summary>
+	static bool IsOpen(TranslatorRow row) => !row.IsReadOnly && (row.Level != ReviewLevel.Done || row.State != TranslationState.Translated);
+
+	internal void MarkAndGoOn()
+	{
+		CommitEdits();
+		if (selectedRow is not { State: not TranslationState.Untranslated } row) return;
+		row.MarkReviewed();
+		GoOn();
+	}
+
+	/// <summary>Selects the next entry of the list with something to do, in the order that the list is sorted in, and after its end from
+	/// its beginning. An entry that was marked stays in the list until the next filter, so that the place is not lost.</summary>
+	internal void GoOn()
+	{
+		CommitEdits();
+		var rows = CollectionViewSource.GetDefaultView(Rows).Cast<TranslatorRow>().ToList();
+		var at = selectedRow == null ? -1 : rows.IndexOf(selectedRow);
+		if (rows.Skip(at + 1).Concat(rows.Take(Math.Max(at, 0))).FirstOrDefault(IsOpen) is not { } next) return;
+		Remember();
+		SelectedRow = next;
+	}
+
+	/// <summary>Takes the translation of another entry over. Nobody has checked it here yet.</summary>
+	internal void Use(TranslatorRow other)
+	{
+		CommitEdits();
+		if (selectedRow != null) selectedRow.Translation = other.Translation;
+	}
+
+	bool showsAllColumns;
+	public override bool ShowsAllColumns {
+		get => showsAllColumns;
+		set {
+			if (!SetProperty(ref showsAllColumns, value)) return;
+			PropertyService.Set(AllColumnsProperty, value);
+			NotifyReplace();
+			foreach (var name in new[] { nameof(FuzzyVisibility), nameof(AcceptVisibility) }) RaiseNotifyPropertyChangedEvent(name);
+		}
+	}
+
+	protected override string SummaryOfList => Model.HasOrigins ? StringParser.Format("${res:Translator.Review.Left}", Rows.Count(IsOpen), Rows.Count) : "";
+
+	/// <summary>The file and the name of the selected entry, and what is noted about it.</summary>
+	public string EntryText => selectedRow == null ? "" : selectedRow.File.Name + " \u203A " + selectedRow.Context;
+	public string NoteText => selectedRow == null ? "" : Link.Replace(selectedRow.Notes, "").Trim().TrimEnd(':');
+	public string NoteVisibility => NoteText.Length > 0 ? "Visible" : "Collapsed";
+	/// <summary>The page that the note refers to, such as Microsoft's text.</summary>
+	public string NoteLink => selectedRow == null ? "" : Link.Match(selectedRow.Notes).Value;
+	public string NoteLinkVisibility => NoteLink.Length > 0 ? "Visible" : "Collapsed";
+	public AsyncCommand OpenNoteLink { get; }
+	static readonly Regex Link = new(@"https://\S+", RegexOptions.Compiled);
 	public string OriginVisibility => Model.HasOrigins ? "Visible" : "Collapsed";
-	public string OriginColumnVisibility => Model.HasOrigins && !IsPreviewing ? "Visible" : "Collapsed";
+	public string ReviewColumnVisibility => Model.HasOrigins && !IsPreviewing ? "Visible" : "Collapsed";
+	public string OriginColumnVisibility => Model.HasOrigins && ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
 	private protected override void NotifyReplace()
 	{
 		base.NotifyReplace();
 		RaiseNotifyPropertyChangedEvent(nameof(OriginColumnVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(ReviewColumnVisibility));
 	}
 
 	/// <summary>Shows the files of the language, after they were loaded.</summary>
@@ -511,16 +628,29 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// checked again, because its source was changed, stays. An entry that is marked as reviewed goes with the next filter, not under the mouse.</summary>
 	public bool HidesReviewed {
 		get => hidesReviewed;
-		set {
-			if (!SetProperty(ref hidesReviewed, value)) return;
-			Model.CancelReplacements();
-			var row = SelectedRow;
-			Refresh();
-			if (row != null && Rows.Contains(row)) SelectedRow = row;
-		}
+		set { if (SetProperty(ref hidesReviewed, value)) ListAgain(); }
 	}
 
-	protected override bool IsListed(TranslatorRow row) => !hidesReviewed || row.Level != ReviewLevel.Done || row.State != TranslationState.Translated;
+	readonly NamePatterns startHere;
+	bool startsHere;
+
+	/// <summary>Whether only the texts are listed that the project puts forward for a first round, together with every filter.</summary>
+	public bool StartsHere {
+		get => startsHere;
+		set { if (SetProperty(ref startsHere, value)) ListAgain(); }
+	}
+
+	public string StartHereVisibility => startHere.IsEmpty ? "Collapsed" : "Visible";
+
+	void ListAgain()
+	{
+		Model.CancelReplacements();
+		var row = SelectedRow;
+		Refresh();
+		if (row != null && Rows.Contains(row)) SelectedRow = row;
+	}
+
+	protected override bool IsListed(TranslatorRow row) => (!hidesReviewed || row.Level != ReviewLevel.Done || row.State != TranslationState.Translated) && (!startsHere || startHere.Matches(row.Context));
 
 	// What is hidden is replaced only when the user says so.
 	internal override void Preview()
@@ -550,8 +680,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		get => selectedRow;
 		set {
 			if (selectedRow == value) return;
+			CommitBox();
 			selectedRow = value;
-			RaiseNotifyPropertyChangedEvent(nameof(SelectedRow));
+			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility) }) RaiseNotifyPropertyChangedEvent(name);
 			if (onlyTermsOfEntry) ListTerms();
 			QueueRelated();
 		}
@@ -560,8 +691,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	RelatedEntries? related;
 	Task<TextPlaces>? places;
 	bool showsRelated = true, relatedQueued;
-	GridLength relatedHeight = new(320);
-	readonly Stack<(TranslatorRow Row, int File, int Filter, string Search, string? Concept, bool HidesReviewed)> visited = new();
+	GridLength relatedHeight = new(400);
+	readonly Stack<(TranslatorRow Row, int File, int Filter, string Search, string? Concept, bool HidesReviewed, bool StartsHere)> visited = new();
 
 	/// <summary>The entries whose translations help to judge that of the selected one.</summary>
 	public ObservableCollection<RelatedRow> Related { get; } = new();
@@ -633,7 +764,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		Related.Clear();
 		if (showsRelated && selectedRow != null) {
 			related ??= new RelatedEntries(Model.AllRows);
-			foreach (var entry in related.Of(selectedRow)) Related.Add(new RelatedRow(entry, GoTo));
+			foreach (var entry in related.Of(selectedRow)) Related.Add(new RelatedRow(entry, GoTo, Use));
 		}
 		RelatedListed?.Invoke(this, EventArgs.Empty);
 		ListPlaces();
@@ -680,14 +811,19 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// <summary>Selects an entry. When the list does not have it, the list shows all entries; <see cref="Back"/> brings back what it showed.</summary>
 	internal void GoTo(TranslatorRow row)
 	{
-		if (selectedRow != null) visited.Push((selectedRow, FileIndex, FilterIndex, Search, Model.ConceptId, HidesReviewed));
+		Remember();
 		if (!Rows.Contains(row)) {
 			Show(TranslationFilter.All, "");
 			FileIndex = 0;
 			if (ShowsTermEntries) ListEntries(null);
-			if (!IsListed(row)) HidesReviewed = false;
+			if (!IsListed(row)) (HidesReviewed, StartsHere) = (false, false);
 		}
 		SelectedRow = row;
+	}
+
+	void Remember()
+	{
+		if (selectedRow != null) visited.Push((selectedRow, FileIndex, FilterIndex, Search, Model.ConceptId, HidesReviewed, StartsHere));
 		RaiseNotifyPropertyChangedEvent(nameof(BackVisibility));
 	}
 
@@ -696,8 +832,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		if (!visited.TryPop(out var last)) return;
 		(Search, FilterIndex, FileIndex) = (last.Search, last.Filter, last.File);
 		if (Model.ConceptId != last.Concept) ListEntries(last.Concept);
-		HidesReviewed = last.HidesReviewed && (last.Row.Level != ReviewLevel.Done || last.Row.State != TranslationState.Translated);
+		(HidesReviewed, StartsHere) = (last.HidesReviewed, last.StartsHere);
 		// It may have been done since then.
+		if (!Rows.Contains(last.Row)) HidesReviewed = false;
 		if (!Rows.Contains(last.Row)) Show(TranslationFilter.All, "");
 		SelectedRow = last.Row;
 		RaiseNotifyPropertyChangedEvent(nameof(BackVisibility));
@@ -893,7 +1030,11 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			""")
 		.Replace("<!-- project: buttons -->", """
 			<CheckBox x:Name="HideReviewedBox" Content="${res:Translator.HideReviewed}" IsChecked="{Binding HidesReviewed}" VerticalAlignment="Center" Margin="4,0,12,4" Visibility="{Binding OriginVisibility}" />
-			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Related}" IsChecked="{Binding ShowsRelated}">
+			<CheckBox x:Name="StartHereBox" Content="${res:Translator.StartHere}" ToolTip="${res:Translator.StartHere.Tip}" IsChecked="{Binding StartsHere}" VerticalAlignment="Center" Margin="0,0,12,4" Visibility="{Binding StartHereVisibility}" />
+			<ToggleButton x:Name="AllColumnsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.AllColumns}" IsChecked="{Binding ShowsAllColumns}">
+			  <Image Source="{core:GetBitmap Icons.16x16.ColumnSettings}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Details}" IsChecked="{Binding ShowsRelated}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Relationship}" Style="{StaticResource Icon}" />
 			</ToggleButton>
 			<Button x:Name="BackButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Related.Back}" Command="{Binding GoBack}" Visibility="{Binding BackVisibility}">
@@ -914,7 +1055,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			""")
 		.Replace("<!-- project: column -->", """
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
-			                        Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
+			                        Visibility="{Binding DataContext.MoreVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><TextBlock Text="{Binding File.Name, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
@@ -926,7 +1067,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
 			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="92" IsReadOnly="True" SortMemberPath="ReviewText"
-			                        Visibility="{Binding DataContext.OriginColumnVisibility, Source={x:Reference ColumnSettings}}">
+			                        Visibility="{Binding DataContext.ReviewColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><Border Style="{StaticResource ReviewLabel}"><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
@@ -942,6 +1083,27 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		.Replace("<!-- project: below -->", """
 			<GridSplitter x:Name="RelatedSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" Visibility="{Binding RelatedVisibility}" />
 			<DockPanel x:Name="RelatedPanel" Grid.Row="2" Visibility="{Binding RelatedVisibility}">
+			  <Grid x:Name="EditorPanel" DockPanel.Dock="Top" Margin="8,2,8,6">
+			    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+			    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+			    <TextBlock Text="${res:Translator.Source}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+			    <DockPanel Grid.Column="2" Margin="0,0,0,3">
+			      <Button x:Name="SkipButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="${res:Translator.Review.Skip}" ToolTip="${res:Translator.Review.SkipTip}" Command="{Binding SkipToNext}" />
+			      <Button x:Name="MarkAndNextButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Background="#382EA043" BorderBrush="#902EA043" Content="${res:Translator.Review.MarkAndNext}"
+			              ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}" />
+			      <TextBlock Text="${res:Translator.Translation}" FontWeight="SemiBold" VerticalAlignment="Bottom" />
+			    </DockPanel>
+			    <TextBox x:Name="SourceBox" Grid.Row="1" Text="{Binding SelectedRow.Source, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto"
+			             AutomationProperties.Name="${res:Translator.Source}" />
+			    <TextBox x:Name="TranslationBox" Grid.Row="1" Grid.Column="2" Text="{Binding SelectedRow.Translation, UpdateSourceTrigger=PropertyChanged, Delay=500}" IsReadOnly="{Binding SelectedRow.IsReadOnly, Mode=OneWay, FallbackValue=True}"
+			             AcceptsReturn="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="${res:Translator.Translation}" />
+			    <StackPanel Grid.Row="2" Margin="0,3,0,0">
+			      <TextBlock x:Name="EntryText" Text="{Binding EntryText, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" />
+			      <TextBlock x:Name="NoteText" Text="{Binding NoteText, Mode=OneWay}" TextWrapping="Wrap" Visibility="{Binding NoteVisibility}" />
+			      <TextBlock x:Name="NoteLinkText" TextTrimming="CharacterEllipsis" Visibility="{Binding NoteLinkVisibility}"><Hyperlink Command="{Binding OpenNoteLink}"><Run Text="{Binding NoteLink, Mode=OneWay}" /></Hyperlink></TextBlock>
+			    </StackPanel>
+			    <TextBlock x:Name="ProblemText" Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" Text="{Binding SelectedRow.ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" />
+			  </Grid>
 			  <Border DockPanel.Dock="Top" Margin="8,2,8,6" Padding="8,4,8,4" CornerRadius="4" Background="#223399FF" BorderBrush="#603399FF" BorderThickness="1">
 			  <DockPanel>
 			    <ToggleButton x:Name="DiagramButton" DockPanel.Dock="Right" Style="{StaticResource IconToggle}" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="${res:Translator.Related.Diagram}" IsChecked="{Binding ShowsDiagram}">
@@ -970,9 +1132,14 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			  <DataGrid x:Name="RelatedGrid" Visibility="{Binding RelatedListVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
 			            HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Related}">
 			    <DataGrid.Columns>
-			      <DataGridTemplateColumn Width="32" MinWidth="32">
+			      <DataGridTemplateColumn Width="58" MinWidth="58">
 			        <DataGridTemplateColumn.CellTemplate>
-			          <DataTemplate><Button Style="{StaticResource IconButton}" Margin="2,1,2,1" ToolTip="${res:Translator.Related.Go}" Command="{Binding Go}"><Image Source="{core:GetBitmap Icons.16x16.GoToDefinition}" Style="{StaticResource Icon}" /></Button></DataTemplate>
+			          <DataTemplate>
+			            <StackPanel Orientation="Horizontal">
+			              <Button Style="{StaticResource IconButton}" Margin="2,1,2,1" ToolTip="${res:Translator.Related.Go}" Command="{Binding Go}"><Image Source="{core:GetBitmap Icons.16x16.GoToDefinition}" Style="{StaticResource Icon}" /></Button>
+			              <Button Style="{StaticResource IconButton}" Margin="0,1,2,1" ToolTip="${res:Translator.Related.Use}" Command="{Binding Use}"><Image Source="{core:GetBitmap Icons.16x16.PasteReplace}" Style="{StaticResource Icon}" /></Button>
+			            </StackPanel>
+			          </DataTemplate>
 			        </DataGridTemplateColumn.CellTemplate>
 			      </DataGridTemplateColumn>
 			      <DataGridTemplateColumn Header="${res:Translator.Related}" Width="0.5*" MinWidth="90" SortMemberPath="Relation">

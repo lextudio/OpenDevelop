@@ -21995,6 +21995,30 @@ Her çeviri doğrulanacak olarak işaretlenir.</target>
         <target>İncelenenleri gizle</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="acc1e2352a87" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Buradan başlayın</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="9b34d43b9c29" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>İlk tur için yalnızca <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">kullanıcı</mrk>ların en çok gördüğü metinler.</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="9b6b07acddbb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>Tüm <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">sütun</mrk>ları göster</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="c90364033cc9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>Seçili girdinin ayrıntıları</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="d55a079fc86a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -22029,6 +22053,12 @@ Her çeviri doğrulanacak olarak işaretlenir.</target>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>Bu girdiye git</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="dcae6505c6a5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>Bu çeviriyi kullan</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="5ac2f81bbad3" its:tool="Claude Opus 5.6">
@@ -22161,6 +22191,36 @@ Her çeviri doğrulanacak olarak işaretlenir.</target>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>Seçili çeviriyi okuduğunuzu ve doğru olduğunu kaydeder.</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="c64de65306a6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>İncelendi, sonraki</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="e22d08d8d6b0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>İncelendi olarak işaretle ve sonraki girdiye git (Ctrl+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="d74e88c16bd7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>Atla</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="e5278f5e90c6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>Bunu işaretlemeden sonraki girdiye git (Ctrl+Shift+Enter)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="401f4c3af983" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Bu listede kalan: <mrk id="m1" translate="no">{0}</mrk> / <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="2d676c80a085" its:tool="Claude Opus 5.6">

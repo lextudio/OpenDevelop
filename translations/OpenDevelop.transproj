@@ -11,6 +11,9 @@
     <!-- One XLIFF file for each language, which also says who translated and who checked. -->
     <XliffFolder>xliff</XliffFolder>
     <TranslationRoot>..</TranslationRoot>
+    <!-- The texts that the Translator lists under "Start here", for a first round: the main menu, the Start Page, New Project and the
+         common buttons. "*" stands for any characters, "!" takes names out again. -->
+    <StartHere>XML.MainMenu.*;StartPage.*;Global.*;Dialog.NewProject.*;!*.Description;!Dialog.NewProject.SearchReplace.*;!XML.MainMenu.FormatMenu*;!XML.MainMenu.EditMenu.FormatMenu.*;!*FileBasedApp*;!*.Error.*;!*.ExternalTools.*;!*.StopDebugging*</StartHere>
     <!-- The package with these terms and translations. A translation project of an add-in that is not in this repository has a
          reference to it, or to this project, and uses the same words. -->
     <PackageId>OpenDevelop.Translations</PackageId>

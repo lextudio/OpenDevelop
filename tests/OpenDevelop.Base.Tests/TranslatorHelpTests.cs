@@ -42,6 +42,18 @@ public sealed class TranslatorHelpTests : IDisposable
 	[InlineData("Find & Replace", "Find & Replace")]
 	public void The_access_key_is_left_out(string text, string expected) => Assert.Equal(expected, RelatedEntries.WithoutAccessKey(text));
 
+	[Theory]
+	[InlineData("XML.MainMenu.FileMenu.New", true)]
+	[InlineData("XML.MainMenu.FileMenu.New.Description", false)]
+	[InlineData("Global.OK", true)]
+	[InlineData("My.Global.OK", false)]
+	[InlineData("XMLxMainMenu.FileMenu", false)]
+	public void A_project_names_the_texts_to_start_with(string name, bool expected)
+	{
+		Assert.Equal(expected, new NamePatterns(" XML.MainMenu.*;\n Global.*; !*.Description ").Matches(name));
+		Assert.False(new NamePatterns("").Matches(name));
+	}
+
 	[Fact]
 	public void A_place_says_the_page_the_heading_and_the_control()
 	{

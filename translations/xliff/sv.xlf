@@ -21573,6 +21573,30 @@ Varje översättning markeras med att den behöver granskas.</target>
         <target>Dölj granskade</target>
       </segment>
     </unit>
+    <unit id="u-5a4ff551aef5" name="Translator.StartHere" lx:written="62a71894aa68" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Börja här</target>
+      </segment>
+    </unit>
+    <unit id="u-09fca0f415bf" name="Translator.StartHere.Tip" lx:written="42018e14b3db" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Only the texts that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> see most, for a first round.</source>
+        <target>Endast de texter som <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">användar</mrk>na ser mest, för en första omgång.</target>
+      </segment>
+    </unit>
+    <unit id="u-690968f9247c" name="Translator.AllColumns" lx:written="b92094fdca6f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk></source>
+        <target>Visa alla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>er</target>
+      </segment>
+    </unit>
+    <unit id="u-9441e47b36ba" name="Translator.Details" lx:written="8138b2c0ba5e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Details of the selected entry</source>
+        <target>Information om den valda posten</target>
+      </segment>
+    </unit>
     <unit id="u-1dcb82d4e6f8" name="Translator.Related" lx:written="513c6aa1380f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Related entries</source>
@@ -21607,6 +21631,12 @@ Varje översättning markeras med att den behöver granskas.</target>
       <segment state="translated">
         <source>Go to this entry</source>
         <target>Gå till den här posten</target>
+      </segment>
+    </unit>
+    <unit id="u-347f5c003dcf" name="Translator.Related.Use" lx:written="c1d4ccaea1af" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use this translation</source>
+        <target>Använd den här översättningen</target>
       </segment>
     </unit>
     <unit id="u-c3a180291168" name="Translator.Related.Back" lx:written="ed0b7834e99a" its:tool="Claude Opus 5.6">
@@ -21739,6 +21769,36 @@ Varje översättning markeras med att den behöver granskas.</target>
       <segment state="translated">
         <source>Records that you read the selected translation and that it is right.</source>
         <target>Registrerar att du har läst den valda översättningen och att den är korrekt.</target>
+      </segment>
+    </unit>
+    <unit id="u-b92eb2749943" name="Translator.Review.MarkAndNext" lx:written="f92ff560fa3c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Reviewed, next</source>
+        <target>Granskad, nästa</target>
+      </segment>
+    </unit>
+    <unit id="u-8f212509694e" name="Translator.Review.MarkAndNextTip" lx:written="e06abd6aebd3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Mark as reviewed and go to the next entry (Ctrl+Enter)</source>
+        <target>Markera som granskad och gå till nästa post (Ctrl+Retur)</target>
+      </segment>
+    </unit>
+    <unit id="u-acfd65abbda6" name="Translator.Review.Skip" lx:written="4a9af804ad95" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Skip</source>
+        <target>Hoppa över</target>
+      </segment>
+    </unit>
+    <unit id="u-6f735dd274b9" name="Translator.Review.SkipTip" lx:written="ba0f84fd292b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the next entry without marking this one (Ctrl+Shift+Enter)</source>
+        <target>Gå till nästa post utan att markera den här (Ctrl+Skift+Retur)</target>
+      </segment>
+    </unit>
+    <unit id="u-1917d8aab3de" name="Translator.Review.Left" lx:written="c1278e6a380d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Still to do in this list: <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Kvar i den här listan: <mrk id="m1" translate="no">{0}</mrk> av <mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-adb37cd7e462" name="Translator.YourName" lx:written="65dcd607656b" its:tool="Claude Opus 5.6">

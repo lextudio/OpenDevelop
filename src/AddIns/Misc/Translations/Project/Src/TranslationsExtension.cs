@@ -171,6 +171,34 @@ public sealed class TranslatorEditor : DocumentEditor
 		        </Setter.Value>
 		      </Setter>
 		    </Style>
+		    <!-- A button with a text, in the text colour of the theme. -->
+		    <Style x:Key="TextButton" TargetType="{x:Type ButtonBase}">
+		      <Setter Property="Background" Value="#20808080" />
+		      <Setter Property="BorderBrush" Value="#70808080" />
+		      <Setter Property="Foreground" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType={x:Type DockPanel}}}" />
+		      <Setter Property="Padding" Value="8,2,8,3" />
+		      <Setter Property="Margin" Value="6,0,0,0" />
+		      <Setter Property="VerticalAlignment" Value="Center" />
+		      <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+		      <Setter Property="Template">
+		        <Setter.Value>
+		          <ControlTemplate TargetType="{x:Type ButtonBase}">
+		            <Grid>
+		              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" />
+		              <Border x:Name="Over" Background="{TemplateBinding BorderBrush}" CornerRadius="4" Opacity="0" />
+		              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+		            </Grid>
+		            <ControlTemplate.Triggers>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Opacity" Value="0.35" /></Trigger>
+		              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Over" Property="Opacity" Value="0.35" /></Trigger>
+		            </ControlTemplate.Triggers>
+		          </ControlTemplate>
+		        </Setter.Value>
+		      </Setter>
+		      <Style.Triggers>
+		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+		      </Style.Triggers>
+		    </Style>
 		    <Style x:Key="Icon" TargetType="{x:Type Image}">
 		      <Setter Property="Width" Value="16" />
 		      <Setter Property="Height" Value="16" />
@@ -351,7 +379,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" MinWidth="56" Binding="{Binding IsFuzzy}"
 		                              Visibility="{Binding DataContext.FuzzyVisibility, Source={x:Reference ColumnSettings}}" />
 		      <DataGridTemplateColumn Header="${res:Translator.Accept}" Width="64" MinWidth="64"
-		                              Visibility="{Binding DataContext.ReviewVisibility, Source={x:Reference ColumnSettings}}">
+		                              Visibility="{Binding DataContext.AcceptVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><CheckBox IsChecked="{Binding IsAccepted, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanAccept, Mode=OneWay}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -366,7 +394,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		        </DataGridTemplateColumn.CellEditingTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:Translator.Notes}" Width="0.8*" MinWidth="60" IsReadOnly="True"
-		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
+		                              Visibility="{Binding DataContext.MoreVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Notes, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -740,6 +768,10 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	/// <summary>A preview takes the room of the columns that it does not need, so that the new texts are in sight.</summary>
 	public string DetailsVisibility => IsPreviewing ? "Collapsed" : "Visible";
 
+	/// <summary>Whether the list has the columns besides the state, the texts, the problems and the review.</summary>
+	public virtual bool ShowsAllColumns { get => true; set { } }
+	public string MoreVisibility => ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
+
 	/// <summary>How many of the previewed replacements are selected.</summary>
 	public string ReplaceMessage => model.Replacements switch {
 		null => "",
@@ -772,7 +804,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 
 	private protected virtual void NotifyReplace()
 	{
-		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CommentVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
+		foreach (string name in new[] { nameof(PreviewVisibility), nameof(DetailsVisibility), nameof(MoreVisibility), nameof(ContextVisibility), nameof(ReferenceVisibility), nameof(CommentVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 
@@ -851,15 +883,18 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	// Only when there is a problem, so that the texts have the room otherwise.
 	public string ProblemsVisibility => model.ProblemCount > 0 ? "Visible" : "Collapsed";
 
-	public string ContextVisibility => model.HasContexts && !IsPreviewing ? "Visible" : "Collapsed";
+	public string ContextVisibility => model.HasContexts && ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
 
-	public string CommentVisibility => model.SupportsComments && !IsPreviewing ? "Visible" : "Collapsed";
+	public string CommentVisibility => model.SupportsComments && ShowsAllColumns && !IsPreviewing ? "Visible" : "Collapsed";
 
-	public string FuzzyVisibility => model.SupportsFuzzy ? "Visible" : "Collapsed";
+	public string FuzzyVisibility => model.SupportsFuzzy && ShowsAllColumns ? "Visible" : "Collapsed";
 
 	public string ReviewVisibility => model.Reviews != null ? "Visible" : "Collapsed";
+	public string AcceptVisibility => model.Reviews != null && ShowsAllColumns ? "Visible" : "Collapsed";
 
 	protected virtual string SummaryName => model.Language;
+	/// <summary>What the summary says about the entries that are listed.</summary>
+	protected virtual string SummaryOfList => "";
 
 	public string Summary {
 		get {
@@ -870,6 +905,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 			Add(Describe(TranslationState.Fuzzy), model.FuzzyCount);
 			Add(Describe(TranslationFilter.Problems), model.ProblemCount);
 			Add(Describe(TranslationState.Obsolete), model.ObsoleteCount);
+			if (SummaryOfList is { Length: > 0 } list) parts.Add(list);
 			return string.Join("  \u00B7  ", parts);
 
 			void Add(string label, int count) { if (count > 0) parts.Add(label + ": " + count); }
@@ -975,7 +1011,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows.Where(IsListed))
 			Rows.Add(row);
 		NotifyReplace();
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(AcceptVisibility), nameof(GlossaryVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }
