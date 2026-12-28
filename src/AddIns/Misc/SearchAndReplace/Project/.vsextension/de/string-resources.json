@@ -11,7 +11,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "${Count} Ersetzungen fertig.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "Vorkommnisse von '${Pattern}'",
   "XML.MainMenu.SearchMenu.FindNext": "&Weitersuchen",
-  "XML.MainMenu.SearchMenu.Replace": "&Ersetzen",
+  "XML.MainMenu.SearchMenu.Replace": "&Ersetzen…",
   "FindInFiles.Title": "In Dateien suchen",
   "FindInFiles.FindWhat": "Suchen nach:",
   "FindInFiles.LookIn": "Suchen in:",

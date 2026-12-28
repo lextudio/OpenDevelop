@@ -19,7 +19,7 @@
   "Hornung.ResourceToolkit.ResourceTypeNotSupported": "Die ausgewählte Ressource ist nicht vom Typ 'string' und kann nicht bearbeitet werden.",
   "Hornung.ResourceToolkit.TextEditorContextMenu.AddResource": "Diese Ressource hinzufügen",
   "Hornung.ResourceToolkit.TextEditorContextMenu.EditResource": "Ressource bearbeiten",
-  "Hornung.ResourceToolkit.ToolsMenuLabel": "Resource Toolkit",
+  "Hornung.ResourceToolkit.ToolsMenuLabel": "Ressourcen-Toolkit",
   "Hornung.ResourceToolkit.ToolTips.KeyNotFound": "<SCHLÜSSEL NICHT GEFUNDEN>",
   "Hornung.ResourceToolkit.ToolTips.PlaceMessage": "Ressource in {0}:",
   "Hornung.ResourceToolkit.ToolTips.TypeMessage": "Objekt vom Typ {0}:",
@@ -29,6 +29,6 @@
   "Hornung.ResourceToolkit.UnusedResourceKeys.NotFound": "In der ganzen Projektmappe wurden keine unbenutzten Ressourcenschlüssel gefunden.",
   "Hornung.ResourceToolkit.UnusedResourceKeys.Title": "Unbenutzte Ressourcenschlüssel",
   "Hornung.ResourceToolkit.Value": "Wert",
-  "Hornung.ResourceToolkit.ValueLabel": "Ressourceninhalt:",
+  "Hornung.ResourceToolkit.ValueLabel": "Ressourcenwert:",
   "SharpDevelop.Refactoring.FindingReferences": "Suche Referenzen..."
 }

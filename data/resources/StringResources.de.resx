@@ -220,7 +220,7 @@
     <value>Datensammlung</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" xml:space="preserve">
-    <value>Größe des temporären Zwischenspeichers:</value>
+    <value>Größe der temporären Speicherdatei:</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" xml:space="preserve">
     <value>Ereignisse aufzeichnen</value>
@@ -347,8 +347,8 @@ Optional können Sie auch ein Arbeitsverzeichnis und Kommandozeilen-Argumente an
     <value>Mit Profiler starten</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Das Projekt ist als Bibliothek konfiguriert und kein  Ausführungskommando wurde angegeben.
-Ein Ausführungskommando kann in den Projektoptionen eingestellt werden.</value>
+    <value>Dieses Projekt erstellt eine Klassenbibliothek (.dll), die nicht eigenständig gestartet werden kann.
+Um sie auszuführen oder zu debuggen, wählen Sie Projektoptionen &gt; Debuggen und setzen Sie die Startaktion auf "Externes Programm starten", oder legen Sie ein ausführbares Projekt als Startprojekt fest.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Kompilieren von einer einzelnen Datei ist nicht unterstützt, bitte erstelle ein Projekt!</value>
@@ -417,37 +417,37 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>&amp;Projektmappen-Verzeichnis</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" xml:space="preserve">
-    <value>S&amp;olution-Dateiname</value>
+    <value>Projektmappen-Dateiname</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" xml:space="preserve">
-    <value>Aktuelle &amp;Spalte</value>
+    <value>Aktuelle Spalte</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentLine" xml:space="preserve">
-    <value>A&amp;ktuelle Zeile</value>
+    <value>Aktuelle Zeile</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentText" xml:space="preserve">
-    <value>Aktueller &amp;Text</value>
+    <value>Aktueller Text</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" xml:space="preserve">
     <value>&amp;Elementverzeichnis</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemPath" xml:space="preserve">
-    <value>Element&amp;pfad</value>
+    <value>Elementpfad</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullTargetPath" xml:space="preserve">
-    <value>Ziel&amp;pfad</value>
+    <value>Zielpfad</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemExtension" xml:space="preserve">
-    <value>Ele&amp;menterweiterung</value>
+    <value>Elementerweiterung</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" xml:space="preserve">
-    <value>Element&amp;dateiname</value>
+    <value>Elementdateiname</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" xml:space="preserve">
     <value>Pro&amp;jektverzeichnis</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" xml:space="preserve">
-    <value>P&amp;rojektdateiname</value>
+    <value>Projektdateiname</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
     <value>OpenDevelop Startverzeichnis</value>
@@ -456,16 +456,16 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Zielverzei&amp;chnis</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" xml:space="preserve">
-    <value>Zielerwe&amp;iterung</value>
+    <value>Zielerweiterung</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetName" xml:space="preserve">
-    <value>&amp;Zielname</value>
+    <value>Zielname</value>
   </data>
   <data name="Dialog.Options.ExternalTool.TitleLabel" xml:space="preserve">
     <value>&amp;Titel</value>
   </data>
   <data name="Dialog.Options.ExternalTool.ToolsLabel" xml:space="preserve">
-    <value>&amp;Werkzeuge</value>
+    <value>&amp;Tools</value>
   </data>
   <data name="Dialog.Options.ExternalTool.UseOutputWindow" xml:space="preserve">
     <value>Ausgabe&amp;fenster verwenden</value>
@@ -489,7 +489,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Zeige Code Completion, wenn ein Buchstabe eingegeben wird</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.LanguageDependend" xml:space="preserve">
-    <value>Die folgenden Einstellungen sind sprachabhängig; einige sind nicht in allen Programmiersprachen verfügbar.</value>
+    <value>Die folgenden Optionen sind sprachabhängig; einige sind nicht in allen Programmiersprachen verfügbar.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.SaveItemCountAfterNumber" xml:space="preserve">
     <value>Elemente</value>
@@ -567,7 +567,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Lade Änderungen &amp;automatisch, wenn gespeichert</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>&amp;Immer Kopie erzeugen</value>
+    <value>&amp;Temporäre Datei zum Speichern verwenden</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" xml:space="preserve">
     <value>Standard Dat&amp;eicodierung:</value>
@@ -618,7 +618,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Standard Projektverzeichnis:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SelectDefaultProjectLocationDialog.Title" xml:space="preserve">
-    <value>Wähle Standard-Projekt-Verzeichnis:</value>
+    <value>Standard-Projektverzeichnis auswählen</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" xml:space="preserve">
     <value>Einstellungen</value>
@@ -681,7 +681,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>&amp;Tokenliste</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
-    <value>Code Completion</value>
+    <value>Codevervollständigung</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
     <value>Schriftarten und Farben</value>
@@ -714,7 +714,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Schriftart:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
-    <value>Text Editor</value>
+    <value>Text-Editor</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
     <value>Tools</value>
@@ -723,13 +723,13 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Konsolenanwendung</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>Bibliothek</value>
+    <value>Klassenbibliothek</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>.Net Modul</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.WinExe" xml:space="preserve">
-    <value>Windowsanwendung</value>
+    <value>Windows-Anwendung</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
     <value>Verzeichnis auswählen in dem die Assembly generiert wird.</value>
@@ -741,7 +741,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Optionen</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>OpenDevelop Optionen</value>
+    <value>Allgemein</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
     <value>Anwendung</value>
@@ -771,10 +771,10 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Ausgabename:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.OutputType" xml:space="preserve">
-    <value>Ausgabetyp:</value>
+    <value>Ausgabe&amp;typ:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
-    <value>Projektdatei:</value>
+    <value>Projekt&amp;datei:</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFolder" xml:space="preserve">
     <value>Projektordner:</value>
@@ -810,7 +810,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Fehler und Warnungen</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.FileAlignment" xml:space="preserve">
-    <value>Segmentgröße:</value>
+    <value>&amp;Dateiausrichtung:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.GenerateSerializationAssembly" xml:space="preserve">
     <value>Serialisierte Assembly &amp;generieren:</value>
@@ -828,16 +828,16 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Ausgabe</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.OutputPath" xml:space="preserve">
-    <value>Ausgabepfad:</value>
+    <value>Ausgabe&amp;pfad:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.RegisterForCOM" xml:space="preserve">
     <value>Für COM Interop &amp;registrieren</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>Warnungen unterdrücken:</value>
+    <value>Warnungen &amp;unterdrücken:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
-    <value>Zielprozessor:</value>
+    <value>&amp;Zielprozessor:</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any" xml:space="preserve">
     <value>Jeder Prozessor</value>
@@ -933,10 +933,10 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>&amp;Unsafe code erlauben</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.CheckForOverflow" xml:space="preserve">
-    <value>Auf Überlauf/Unterlauf prüfen</value>
+    <value>&amp;Auf Überlauf/Unterlauf prüfen</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.ConditionalSymbols" xml:space="preserve">
-    <value>Bedingungsabhängige Kompiliersymbole:</value>
+    <value>Be&amp;dingungsabhängige Kompiliersymbole:</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
     <value>Allgemein</value>
@@ -960,7 +960,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Code o&amp;ptimieren</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>Konfiguration</value>
+    <value>&amp;Konfiguration</value>
   </data>
   <data name="Dialog.ProjectOptions.ConfigurationSpecific" xml:space="preserve">
     <value>Konfigurationsspezifisch</value>
@@ -999,7 +999,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>&amp;Startprojekt</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>Arbeitsverzeichnis:</value>
+    <value>&amp;Arbeitsverzeichnis:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Volle Debug-Informationen</value>
@@ -1053,13 +1053,13 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>ClickOnce-Signierung wird momentan nicht unterstützt.</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.KeyName" xml:space="preserve">
-    <value>Name der Schlüsseldatei:</value>
+    <value>&amp;Name der Schlüsseldatei:</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.Title" xml:space="preserve">
     <value>Strong Name Schlüssel erzeugen</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignOnly" xml:space="preserve">
-    <value>Nur verzögertes Signieren</value>
+    <value>Nur &amp;verzögertes Signieren</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.DelaySignWarning" xml:space="preserve">
     <value>Bei verzögerten Signieren wird das Projekt nicht starten oder kann nicht gedebugt werden.</value>
@@ -1080,7 +1080,7 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
     <value>Mit den kleinen Button im Vordergrund jeder Konfiguarationseinstellung können Sie entscheiden, wo die Einstellungen gespeichert sind.
 Konfigurationsspezifisch bedeuted, dass die Einstellungen bei jeder Konfiguration (Debug/Release) unterschiedliche Werte haben können.
 Plattformspezifisch bedeutet, dass die Einstellung bei jeder Plattform unterschiedliche Werte haben können.
-Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdatei speichern, dadurch kann jeder Entwickler verschiedene Werte verwenden ohne Probleme mit dem Source Control System zu bekommen.</value>
+Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdatei speichern, dadurch kann jeder Entwickler verschiedene Werte verwenden ohne Konflikte in der Quellcodeverwaltung zu bekommen.</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
     <value>In .user-Datei speichern</value>
@@ -1116,13 +1116,13 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
     <value>Hin&amp;zufügen</value>
   </data>
   <data name="Global.Advanced" xml:space="preserve">
-    <value>Fortgeschritten</value>
+    <value>Erweitert</value>
   </data>
   <data name="Global.BackButtonText" xml:space="preserve">
     <value>&lt; Zurück</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Suchen...</value>
+    <value>Durch&amp;suchen...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
     <value>Durchsuchen</value>
@@ -1281,10 +1281,10 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
     <value>&amp;Anzeige-Elemente:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemBackgroundLabel" xml:space="preserve">
-    <value>Element &amp;Hintergrund</value>
+    <value>Element&amp;hintergrund:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.ItemForegroundLabel" xml:space="preserve">
-    <value>Element &amp;Vordergrund</value>
+    <value>Element&amp;vordergrund:</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.OptionsPanel.SampleText" xml:space="preserve">
     <value>AaBbCcXxYyZz</value>
@@ -1332,7 +1332,7 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
     <value>Debug-Info generieren</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker.Library" xml:space="preserve">
-    <value>Orte für Bibliotheken</value>
+    <value>Orte für Bibliotheksdateien</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Linker.ManagedResourceFile" xml:space="preserve">
     <value>.NET Ressourcendatei einbetten</value>
@@ -1380,7 +1380,7 @@ Sie können die Einstellungen auch in einer .user-Datei anstelle der Projektdate
     <value>VB.NET Datei</value>
   </data>
   <data name="ICSharpCode.FiletypeRegisterer.XmlFileAssozisation" xml:space="preserve">
-    <value>XML Datei</value>
+    <value>XML-Dokument</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
     <value>Gehe zu &amp;Definition</value>
@@ -1513,7 +1513,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Lokale Kopie</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" xml:space="preserve">
-    <value>Gibt an, ob eine Kopie der Referenz im Ausgabeverzeichnis angelegt wird.</value>
+    <value>Gibt an, ob die referenzierte Assembly in den Ausgabepfad kopiert wird.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" xml:space="preserve">
     <value>(Name)</value>
@@ -1582,7 +1582,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Die Projektmappe wurde extern geändert.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeCompilerVersionLabel" xml:space="preserve">
-    <value>Neue &amp;Compilerversion:</value>
+    <value>Ausgewählte &amp;Projekte konvertieren in:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
     <value>Neues Ziel&amp;framework:</value>
@@ -1669,7 +1669,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Wollen Sie die aktuellen Änderungen speichern?</value>
   </data>
   <data name="MainWindow.SaveChangesMessageHeader" xml:space="preserve">
-    <value>Änderungen speichern:</value>
+    <value>Änderungen speichern in</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
     <value>Bereit</value>
@@ -1726,7 +1726,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Typ</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
-    <value>Parallele Aufrufstacks</value>
+    <value>Parallele Stapel</value>
   </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>Wollen Sie das Debuggen beenden?</value>
@@ -1777,7 +1777,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>&lt;Verlauf löschen&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>Alles zusammenklappen</value>
+    <value>Alles einklappen</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
     <value>Alles aufklappen</value>
@@ -1822,7 +1822,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Suchergebnisse</value>
   </data>
   <data name="MainWindow.Windows.TaskList" xml:space="preserve">
-    <value>Aufgaben</value>
+    <value>Aufgabenliste</value>
   </data>
   <data name="MainWindow.Windows.TaskList.AllOpenedFiles" xml:space="preserve">
     <value>Alle geöffneten Dateien</value>
@@ -1861,13 +1861,13 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Speichern &amp;unter...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
-    <value>Dateip&amp;fad/-namen kopieren</value>
+    <value>Dateipfad/-namen kopieren</value>
   </data>
   <data name="OpenFileTabEventHandler.FileContainingFolderInExplorer" xml:space="preserve">
     <value>Öffne beinhaltenden Ordner im Explorer</value>
   </data>
   <data name="OpenFileTabEventHandler.OpenCommandPromptHere" xml:space="preserve">
-    <value>Kommandozeile hier öffnen</value>
+    <value>Eingabeaufforderung hier öffnen</value>
   </data>
   <data name="PortableLibrary.ChooseTargetFrameworks" xml:space="preserve">
     <value>Ziel-Frameworks wählen</value>
@@ -1888,7 +1888,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Profil für portable Bibliothek auswählen</value>
   </data>
   <data name="PortableLibrary.ToolsInstallationHelp" xml:space="preserve">
-    <value>Um die Portable Class Library Tools ohne Visual Studio zu installieren, laden Sie die Datei (PortableLibraryTools.exe) auf Ihren Computer herunter und führen das Installationsprogramm von der Kommandozeile aus. Geben Sie zusätzlich den /buildmachine Schalter auf der Kommandozeile an.</value>
+    <value>Um die Portable Class Library Tools ohne Visual Studio zu installieren, laden Sie die Datei (PortableLibraryTools.exe) auf Ihren Computer herunter und führen das Installationsprogramm in einem Eingabeaufforderungsfenster aus. Geben Sie zusätzlich den /buildmachine Schalter in der Befehlszeile an.</value>
   </data>
   <data name="ProjectBrowser.Toolbar.CollapseAll" xml:space="preserve">
     <value>Alle Knoten einklappen</value>
@@ -1900,7 +1900,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Hinzufügen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>Erstellen</value>
+    <value>&amp;Erstellen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
     <value>Säuber&amp;n</value>
@@ -1912,10 +1912,10 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Ö&amp;ffnen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" xml:space="preserve">
-    <value>Öffne Ausgabe-Order</value>
+    <value>Ausgabeordner öffnen</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rebuild" xml:space="preserve">
-    <value>Neukompilieren</value>
+    <value>Ne&amp;ukompilieren</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
     <value>Projekt sta&amp;rten</value>
@@ -1945,7 +1945,7 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Filter:</value>
   </data>
   <data name="ResourceEditor.Messages.CantLoadResource" xml:space="preserve">
-    <value>Kann Resource nicht laden:</value>
+    <value>Kann Ressource nicht laden</value>
   </data>
   <data name="ResourceEditor.Messages.CantLoadResourceFromFile" xml:space="preserve">
     <value>Kann Ressource nicht aus Datei laden: {0}</value>
@@ -1957,13 +1957,13 @@ wurde außerhalb der Applikation geändert. Wollen Sie die Datei neu laden?</val
     <value>Inhalt</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddBooleanEntry" xml:space="preserve">
-    <value>Boolean Eintrag hinzufügen</value>
+    <value>&amp;Boolean-Eintrag hinzufügen</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddFiles" xml:space="preserve">
     <value>Dateien hinzu&amp;fügen...</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.AddStringEntry" xml:space="preserve">
-    <value>String hinzufügen...</value>
+    <value>Stri&amp;ng-Eintrag hinzufügen</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" xml:space="preserve">
     <value>Kopiere Resourcenname</value>
@@ -2045,7 +2045,7 @@ Bitte einen anderen verwenden.</value>
     <value>&amp;Umbenennen</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
-    <value>Geben Sie den neuen Namen des Elements ein:</value>
+    <value>Geben Sie den neuen Namen des Elements ein</value>
   </data>
   <data name="SharpDevelop.SideBar.AsciiTable" xml:space="preserve">
     <value>ASCII Tabelle</value>
@@ -2089,13 +2089,13 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>SharpDevelop Reports</value>
   </data>
   <data name="SharpReport.Design" xml:space="preserve">
-    <value>Design</value>
+    <value>Entwurf</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings" xml:space="preserve">
     <value>Grundeinstellungen</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Datei Name</value>
+    <value>Dateiname:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Report-Modell</value>
@@ -2107,10 +2107,10 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Push Daten</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Reportname</value>
+    <value>Reportname:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Reporttyp</value>
+    <value>Reporttyp:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Push Datenmodell</value>
@@ -2170,7 +2170,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Leere Datei</value>
   </data>
   <data name="Templates.File.Exception.Description" xml:space="preserve">
-    <value>Erstellt eine neue Exception-Klasse.</value>
+    <value>Erstellt eine neue Ausnahmeklasse.</value>
   </data>
   <data name="Templates.File.Exception.Name" xml:space="preserve">
     <value>Ausnahme</value>
@@ -2194,7 +2194,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Modul</value>
   </data>
   <data name="Templates.File.MsBuild.Description" xml:space="preserve">
-    <value>Erzeugt ein MSBuild-Skript mit einem leeren "Build"-Target.</value>
+    <value>Erzeugt eine MSBuild-Datei mit einem leeren "Build"-Target.</value>
   </data>
   <data name="Templates.File.MsBuild.Name" xml:space="preserve">
     <value>MSBuild-Datei</value>
@@ -2293,19 +2293,19 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Komponentenrahmen für ASMX Web Service.</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>ASP.NET Web Service</value>
+    <value>ASP.NET Webservice</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>Ein Form für eine Windowsanwendung.</value>
   </data>
   <data name="Templates.File.WindowsForm.Name" xml:space="preserve">
-    <value>Form</value>
+    <value>Formular</value>
   </data>
   <data name="Templates.File.WindowsUserControl.Description" xml:space="preserve">
-    <value>Ein Steuerelement für eine Windowsanwendung.</value>
+    <value>Ein Benutzersteuerelement für eine Windows-Anwendung.</value>
   </data>
   <data name="Templates.File.WindowsUserControl.Name" xml:space="preserve">
-    <value>Steuerelement</value>
+    <value>Benutzersteuerelement</value>
   </data>
   <data name="Templates.File.WinFXFlowDocument.Name" xml:space="preserve">
     <value>WPF Flussdokument</value>
@@ -2317,7 +2317,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>WPF Seitenfunktion</value>
   </data>
   <data name="Templates.File.WinFXResourceDictionary.Name" xml:space="preserve">
-    <value>WPF Resource Dictionary</value>
+    <value>WPF-Ressourcenwörterbuch</value>
   </data>
   <data name="Templates.File.WinFXUserControl.Description" xml:space="preserve">
     <value>Ein WPF Benutzersteuerelement</value>
@@ -2329,7 +2329,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Ein WPF Fenster</value>
   </data>
   <data name="Templates.File.WinFXWindow.Name" xml:space="preserve">
-    <value>WPF Window</value>
+    <value>WPF-Fenster</value>
   </data>
   <data name="Templates.File.Xml.AppConfig.Description" xml:space="preserve">
     <value>Erstellt eine app.config-Datei für Ihre Anwendung. MSBuild wird diese Datei in anwendungsname.exe.config umbenennen, sofern dieses Projekt eine ausführbare Datei erzeugt.</value>
@@ -2365,7 +2365,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Eine Projektvorlage welche eine Konsolenapplikation in nativem (unmanaged) Code erstellt.</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Unmanaged.Name" xml:space="preserve">
-    <value>Unmanaged Konsolenanwendung</value>
+    <value>Unmanaged-Konsolenprojekt</value>
   </data>
   <data name="Templates.Project.EmptyProject.Description" xml:space="preserve">
     <value>Ein leeres Projekt.</value>
@@ -2392,16 +2392,16 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>NotifyIcon-Anwendung</value>
   </data>
   <data name="Templates.Project.UserControlLibrary.Description" xml:space="preserve">
-    <value>Ein Projekt zum Erstellen von Steuerelementen die in  Windowsanwendungen verwendet werden.</value>
+    <value>Ein Projekt zum Erstellen von Benutzersteuerelementen, die in Windows-Anwendungen verwendet werden.</value>
   </data>
   <data name="Templates.Project.UserControlLibrary.Name" xml:space="preserve">
-    <value>Windows Steuerelementbibliothek</value>
+    <value>Windows-Benutzersteuerelementbibliothek</value>
   </data>
   <data name="Templates.Project.WebPage.Description" xml:space="preserve">
     <value>ASP.net Webanwendung</value>
   </data>
   <data name="Templates.Project.WebPage.Name" xml:space="preserve">
-    <value>ASP.net Webanwendung</value>
+    <value>ASP.net Webseitenprojekt</value>
   </data>
   <data name="Templates.Project.WebService.Description" xml:space="preserve">
     <value>Ein Projekt, das einen ASP.NET Webservice erstellt</value>
@@ -2518,7 +2518,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Ausführen bis Rücksprung</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver" xml:space="preserve">
-    <value>Prozedurschritt</value>
+    <value>&amp;Prozedurschritt</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepOver.Description" xml:space="preserve">
     <value>Prozedurschritt</value>
@@ -2545,7 +2545,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>A&amp;usschneiden</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Cut.Description" xml:space="preserve">
-    <value>A&amp;usschneiden und in Zwischenablage kopieren</value>
+    <value>Ausschneiden und in Zwischenablage kopieren</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Delete" xml:space="preserve">
     <value>&amp;Löschen</value>
@@ -2578,7 +2578,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Letzte zurückgenommene Aktion wiederherstellen</value>
   </data>
   <data name="XML.MainMenu.EditMenu.SelectAll" xml:space="preserve">
-    <value>&amp;Alles markieren</value>
+    <value>&amp;Alles auswählen</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo" xml:space="preserve">
     <value>&amp;Rückgängig</value>
@@ -2656,7 +2656,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Letzte &amp;Projekte</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Reload" xml:space="preserve">
-    <value>N&amp;eu laden</value>
+    <value>Datei n&amp;eu laden</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Save" xml:space="preserve">
     <value>&amp;Speichern</value>
@@ -2707,7 +2707,7 @@ Stellen Sie sicher, dass die Datei schreibbar ist.</value>
     <value>Erstellt das aktuelle Projekt.</value>
   </data>
   <data name="XML.MainMenu.RunMenu.BuildSolution.Description" xml:space="preserve">
-    <value>Erstellt alle Projekte in der aktuellen Solution.</value>
+    <value>Erstellt alle Projekte in der aktuellen Projektmappe.</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" xml:space="preserve">
     <value>Sie müssen den Debugger anhalten, um das Projekt zu erstellen.
@@ -2738,7 +2738,7 @@ Soll der Debugger angehalten werden?</value>
     <value>Springe z&amp;u...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>Zur passenden Klammer</value>
+    <value>Zur passenden Kla&amp;mmer</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
     <value>Nä&amp;chstes Lesezeichen</value>
@@ -2756,7 +2756,7 @@ Soll der Debugger angehalten werden?</value>
     <value>Lesezeichen s&amp;etzen</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" xml:space="preserve">
-    <value>Setzt Lesezeichen</value>
+    <value>Setzt/entfernt ein Lesezeichen in der aktuellen Zeile</value>
   </data>
   <data name="XML.MainMenu.ToolMenu" xml:space="preserve">
     <value>E&amp;xtras</value>
@@ -2782,19 +2782,19 @@ Fehler beim Starten:
     <value>O&amp;ptionen...</value>
   </data>
   <data name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" xml:space="preserve">
-    <value>Regular Expressions Toolkit</value>
+    <value>Toolkit für reguläre Ausdrücke</value>
   </data>
   <data name="XML.MainMenu.ViewMenu" xml:space="preserve">
     <value>&amp;Ansicht</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Debug</value>
+    <value>&amp;Debuggen</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
     <value>&amp;Ganzer Bildschirm</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.ToolsMenu" xml:space="preserve">
-    <value>&amp;Werkzeuge</value>
+    <value>&amp;Tools</value>
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
     <value>&amp;Fenster</value>
@@ -2866,7 +2866,7 @@ Fehler beim Starten:
     <value>Keine installierte Erweiterung bietet ein Vorschaufeature.</value>
   </data>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
-    <value>Diese Instanz unterstützt die Installation von AddIns nicht.</value>
+    <value>Diese Instanz unterstützt die Installation von Add-Ins nicht.</value>
   </data>
   <data name="AddInManager2.BuiltIn" xml:space="preserve">
     <value>{0} ist bereits integriert und kann daher nicht als separates Add-In installiert werden.</value>
@@ -3875,7 +3875,7 @@ Fehler beim Starten:
     <value>Identische Einträge anzeigen</value>
   </data>
   <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Alle erweitern</value>
+    <value>Alles aufklappen</value>
   </data>
   <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
     <value>Als JSON in die Zwischenablage kopieren</value>
@@ -4091,7 +4091,7 @@ Fehler beim Starten:
     <value>Geben Sie einen Projektnamen und einen Speicherort an, um den Erstellungspfad in der Vorschau anzuzeigen.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>Erstellen in:</value>
+    <value>Erstellen in: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>Geben Sie einen gültigen Projektspeicherort ein.</value>
@@ -4100,7 +4100,7 @@ Fehler beim Starten:
     <value>Wählen Sie eine Vorlage aus, um ihre Beschreibung anzuzeigen.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>Kurzname:</value>
+    <value>Kurzname: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Geben Sie einen gültigen Elementnamen ein. Er darf keine Satzzeichen enthalten, die in Dateinamen unzulässig sind.</value>
@@ -4109,7 +4109,7 @@ Fehler beim Starten:
     <value>Es wird geprüft...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>Prüfung fehlgeschlagen:</value>
+    <value>Prüfung fehlgeschlagen: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>Sie haben die neueste Version.</value>

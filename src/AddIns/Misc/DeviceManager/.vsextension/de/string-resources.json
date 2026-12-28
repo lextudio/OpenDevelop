@@ -13,7 +13,7 @@
   "AvdEditor.Add": "Hinzufügen",
   "AvdEditor.Save": "Speichern",
   "AvdEditor.PropertyHeader": "Eigenschaft",
-  "AndroidDeviceManager.Title": "Android Device Manager",
+  "AndroidDeviceManager.Title": "Android-Geräte-Manager",
   "Devices.Menu.Title": "Geräte-Manager...",
   "AndroidDeviceManager.NewAvdAction": "Neuer Android-Emulator",
   "AndroidDeviceManager.EditAvdAction": "AVD bearbeiten…",

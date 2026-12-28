@@ -19,7 +19,7 @@
   "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "Zur &Definition gehen",
   "NUnitPad.NUnitPadContent.RunAllTests": "Alle Tests ausführen",
   "NUnitPad.NUnitPadContent.RunItem": "Tests starten",
-  "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "&Tests starten",
+  "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "Tests starten",
   "NUnitPad.NUnitPadContent.StopTests": "Tests abbrechen",
   "NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage": "Test Case '${TestCase}' fehlgeschlagen.",
   "NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage": "Test Case '${TestCase}' wurde nicht ausgeführt.",

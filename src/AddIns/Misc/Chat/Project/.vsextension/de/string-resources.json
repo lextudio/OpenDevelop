@@ -131,7 +131,7 @@
   "OpenDevelop.Chat.Mcp.Enabled": "Aktiviert",
   "OpenDevelop.Chat.Mcp.Name": "Name:",
   "OpenDevelop.Chat.Mcp.Target": "Befehlszeile oder URL:",
-  "OpenDevelop.Chat.Mcp.Variables": "Umgebungsvariablen oder HTTP-Header, ein NAME=value pro Zeile:",
+  "OpenDevelop.Chat.Mcp.Variables": "Umgebungsvariablen oder HTTP-Header, ein NAME=Wert pro Zeile:",
   "OpenDevelop.Chat.Mcp.BadName": "Verwenden Sie einen eindeutigen Namen aus Buchstaben, Ziffern, - und _. Dieser Eintrag wird nicht gespeichert.",
   "OpenDevelop.Chat.Mcp.NoTarget": "Geben Sie eine Befehlszeile oder URL ein. Dieser Eintrag wird nicht gespeichert.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Die geöffnete Projektmappe hat keine .mcp.json-Datei. Ein Repository kann darin eigene Server aufführen.",
