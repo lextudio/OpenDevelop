@@ -1778,10 +1778,13 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk> informelle:</target>
       </segment>
     </unit>
-    <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="47471b3c7b9b" its:person="SharpDevelop translators">
+    <unit id="u-b5f109d6a1b5" name="Dialog.ProjectOptions.AssemblyInfo.NeutralLanguage" lx:written="0f19ad174d36" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Langage neutre :" is not used, it is a programming language, not a human one: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/AssemblyInfoPropPage.fr.xlf#L41</note>
+      </notes>
       <segment state="translated">
         <source>Neutral <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Lang</mrk>uage neutre:</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Langue</mrk> neutre:</target>
       </segment>
     </unit>
     <unit id="u-66b73812b38b" name="Dialog.ProjectOptions.AssemblyInfo.None" lx:written="4679b3b12de0" its:person="SharpDevelop translators">
@@ -1967,10 +1970,13 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">points d'arrêt</mrk>, la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-stack">pile</mrk> des appels et les <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk>s fonctionnent aussi dans le code C++ du programme. Hot Reload est désactivé et le programme se termine quand vous arrêtez le débogage.</target>
       </segment>
     </unit>
-    <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="eb18536bac97" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-28f1186994c8" name="Dialog.ProjectOptions.DebugOptions.StartAction" lx:written="8f4981537a7d" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.fr.xlf#L11</note>
+      </notes>
+      <segment state="reviewed">
         <source>Start Action</source>
-        <target>Démarrer action</target>
+        <target>Action de démarrage</target>
       </segment>
     </unit>
     <unit id="u-cec47ffa16f7" name="Dialog.ProjectOptions.DebugOptions.StartBrowser" lx:written="56b75b1ccebf" its:person="SharpDevelop translators">

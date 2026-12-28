@@ -1408,10 +1408,10 @@ Wollen Sie die neue <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">Dat
         <target>Anwendung</target>
       </segment>
     </unit>
-    <unit id="u-077bc5798822" name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" lx:written="75c98a18d39f" its:person="SharpDevelop translators">
+    <unit id="u-077bc5798822" name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" lx:written="47fb5df66d19" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Application i&amp;con:</source>
-        <target>Anwendingsi&amp;con:</target>
+        <target>Anwendungsi&amp;con:</target>
       </segment>
     </unit>
     <unit id="u-2f8732e4f044" name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" lx:written="d153b622b8b2" its:person="SharpDevelop translators">
@@ -1978,10 +1978,13 @@ Wollen Sie die neue <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">Dat
         <target>E&amp;xternes Programm starten:</target>
       </segment>
     </unit>
-    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="fb9415bc8f61" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="5790d2c67784" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.de.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target>&amp;Start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> &amp;starten</target>
       </segment>
     </unit>
     <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="a8feb756d40a" its:tool="Claude Opus 5.6">

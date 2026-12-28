@@ -1896,10 +1896,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m2" translate="no">mscorlib.dll</mrk>을 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk>하지 않음(&amp;M)</target>
       </segment>
     </unit>
-    <unit id="u-6db0675522fd" name="Dialog.ProjectOptions.BuildOptions.TailCalls" lx:written="14b068a4dc9c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+    <unit id="u-6db0675522fd" name="Dialog.ProjectOptions.BuildOptions.TailCalls" lx:written="fd9969c0f2b3" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/PropertyPages/xlf/BuildPropertyPage.FSharp.xaml.ko.xlf#L46</note>
+      </notes>
+      <segment state="reviewed">
         <source>Generate tail calls</source>
-        <target>비상 호출 생성</target>
+        <target>마무리 호출 생성</target>
       </segment>
     </unit>
     <unit id="u-c0b92887a744" name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" lx:written="c653d3ef3343" its:tool="Claude Opus 5.6">
@@ -2004,13 +2007,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>외부 프로그램 시작(&amp;X):</target>
       </segment>
     </unit>
-    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="17966e48bb72" its:person="SharpDevelop translators">
+    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="6cfc77455903" its:tool="Claude Opus 5.6">
       <notes>
-        <note category="review" appliesTo="target">Has the same mistake as Microsoft's: it names the startup project, but the option starts the project: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ko.xlf#L16</note>
+        <note category="review" appliesTo="target">Microsoft's "시작 프로젝트" is not used, it names the startup project, but the option starts the project: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.ko.xlf#L16</note>
       </notes>
       <segment state="translated">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target>시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>(&amp;S)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 시작(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="d250ca264461" its:person="SharpDevelop translators">

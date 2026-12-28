@@ -1960,10 +1960,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Iniciar programa e&amp;xterno:</target>
       </segment>
     </unit>
-    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="63af43fd6470" its:person="SharpDevelop translators">
+    <unit id="u-120f78bb0a68" name="Dialog.ProjectOptions.DebugOptions.StartProject" lx:written="cd9790b2c3b4" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Microsoft's "Proyecto de inicio" is not used, it names the startup project, but the option starts the project: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/PropPages/xlf/DebugPropPage.es.xlf#L16</note>
+      </notes>
       <segment state="translated">
         <source>&amp;Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk> de &amp;Inicio</target>
+        <target>&amp;Iniciar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="265be5fcfc11" its:person="SharpDevelop translators">
@@ -19536,10 +19539,10 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
     </unit>
   </file>
   <file id="f-487ad9480987" original="../../src/AddIns/Misc/PackageManagement/Project/.vsextension/string-resources.json">
-    <unit id="u-dae5d3c43469" name="AddInManager2.LicenseAcceptance.AcceptButton" lx:written="a383b0fd2fa1" its:person="SharpDevelop translators">
+    <unit id="u-dae5d3c43469" name="AddInManager2.LicenseAcceptance.AcceptButton" lx:written="7409bab0d331" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>I &amp;Accept</source>
-        <target>&amp;Acepo</target>
+        <target>&amp;Acepto</target>
       </segment>
     </unit>
     <unit id="u-f147696e0cc0" name="AddInManager2.LicenseAcceptance.DeclineButton" lx:written="50312b3a008e" its:person="SharpDevelop translators">
