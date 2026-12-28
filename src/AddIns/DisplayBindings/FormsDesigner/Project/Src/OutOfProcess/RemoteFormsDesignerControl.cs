@@ -355,7 +355,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			typeHereEditor.LostKeyboardFocus += (sender, args) => CommitTypeHere(TypeHereCommit.FocusLost);
 			renameEditor = new TextBox {
 				FontSize = 11, BorderThickness = new Thickness(1), BorderBrush = SelectionBrush,
-				Background = Brushes.White, Padding = new Thickness(2, 0, 2, 0), Visibility = Visibility.Collapsed
+				Background = Brushes.White, Foreground = Brushes.Black, Padding = new Thickness(2, 0, 2, 0), Visibility = Visibility.Collapsed
 			};
 			// handledEventsToo: true - see PopupTypeHereEditor's own note on why a plain += is not
 			// enough once an IME is active (it marks IME-routed keydowns Handled before a plain
@@ -367,7 +367,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(typeHereCell);
 			adorners.Children.Add(renameEditor);
 
-			disconnectedText = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+			disconnectedText = new TextBlock { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
 			var restartButton = new Button { Content = "Restart designer", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 5, 12, 5) };
 			restartButton.Click += (sender, args) => RestartRequested?.Invoke(this, EventArgs.Empty);
 			disconnectedOverlay = new Border {

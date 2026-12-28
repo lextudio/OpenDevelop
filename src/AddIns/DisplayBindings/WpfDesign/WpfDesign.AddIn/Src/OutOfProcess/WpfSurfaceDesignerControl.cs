@@ -1728,7 +1728,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				// (Auto) always sits flush against the row's right edge.
 				row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 				row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-				var text = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 4, 8, 4) };
+				var text = new TextBlock { Text = header, Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 4, 8, 4) };
 				Grid.SetColumn(text, 0);
 				row.Children.Add(text);
 				var grip = MakeReorderGrip();
