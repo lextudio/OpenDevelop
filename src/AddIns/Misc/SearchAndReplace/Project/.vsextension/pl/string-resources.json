@@ -10,7 +10,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone": "Zaznaczenie wszystkich zakończone.",
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "Liczba zastąpień: ${Count}.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "Wystąpienia '${Pattern}'",
-  "XML.MainMenu.SearchMenu.FindNext": "Znajdź &Następny",
+  "XML.MainMenu.SearchMenu.FindNext": "Znajdź &następny",
   "XML.MainMenu.SearchMenu.Replace": "&Zamień...",
   "FindInFiles.Title": "Znajdź w plikach",
   "FindInFiles.FindWhat": "Znajdź:",

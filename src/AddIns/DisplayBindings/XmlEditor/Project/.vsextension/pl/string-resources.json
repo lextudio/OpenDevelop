@@ -13,7 +13,7 @@
   "ICSharpCode.XmlEditor.SelectXmlSchema.DialogTitle": "Wybierz Schemat XML",
   "ICSharpCode.XmlEditor.ValidateXmlMenuLabel": "Sprawdź &poprawność XML",
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel": "Zwijanie",
-  "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowAttributesWhenFoldedLabel": "Pokazuj %atrybuty kiedy zwinięte",
+  "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowAttributesWhenFoldedLabel": "Pokazuj &atrybuty kiedy zwinięte",
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowSchemaAnnotationLabel": "Pokazuj adno&tacje schematu",
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.Title": "Opcje XML",
   "ICSharpCode.XmlEditor.XmlEditorOptionsPanel.XmlCompletionGroupLabel": "Kompletowanie XML",
