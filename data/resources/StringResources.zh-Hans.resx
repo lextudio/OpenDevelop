@@ -341,609 +341,6 @@
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
     <value>运行探查器</value>
   </data>
-  <data name="AddIns.Git.Both" xml:space="preserve">
-    <value>两者</value>
-  </data>
-  <data name="AddIns.Git.BranchToShow" xml:space="preserve">
-    <value>要显示的分支</value>
-  </data>
-  <data name="AddIns.Git.Cancel" xml:space="preserve">
-    <value>取消</value>
-  </data>
-  <data name="AddIns.Git.Cancelled" xml:space="preserve">
-    <value>已取消: {0}</value>
-  </data>
-  <data name="AddIns.Git.ChangedFiles" xml:space="preserve">
-    <value>已更改的文件: {0}</value>
-  </data>
-  <data name="AddIns.Git.Changes" xml:space="preserve">
-    <value>Git 更改</value>
-  </data>
-  <data name="AddIns.Git.CheckItOut" xml:space="preserve">
-    <value>创建后检出</value>
-  </data>
-  <data name="AddIns.Git.CheckOut" xml:space="preserve">
-    <value>检出</value>
-  </data>
-  <data name="AddIns.Git.CheckOutCommit" xml:space="preserve">
-    <value>检出此提交</value>
-  </data>
-  <data name="AddIns.Git.CheckOutQuestion" xml:space="preserve">
-    <value>检出 {0}？之后将不在任何分支上；如需保留新提交，请创建分支。</value>
-  </data>
-  <data name="AddIns.Git.CheckOutRemoteQuestion" xml:space="preserve">
-    <value>创建跟踪 {0} 的本地分支并检出。</value>
-  </data>
-  <data name="AddIns.Git.CheckedOutCommit" xml:space="preserve">
-    <value>当前检出的提交</value>
-  </data>
-  <data name="AddIns.Git.CherryPick" xml:space="preserve">
-    <value>拣选</value>
-  </data>
-  <data name="AddIns.Git.CherryPickQuestion" xml:space="preserve">
-    <value>将 {0} ({1}) 的更改应用到 {2}？</value>
-  </data>
-  <data name="AddIns.Git.Commit" xml:space="preserve">
-    <value>提交</value>
-  </data>
-  <data name="AddIns.Git.CommitDate" xml:space="preserve">
-    <value>提交日期</value>
-  </data>
-  <data name="AddIns.Git.CommitMessage" xml:space="preserve">
-    <value>提交消息</value>
-  </data>
-  <data name="AddIns.Git.CommitToolTip" xml:space="preserve">
-    <value>提交已暂存的更改 (Ctrl+Enter)</value>
-  </data>
-  <data name="AddIns.Git.Committer" xml:space="preserve">
-    <value>提交者</value>
-  </data>
-  <data name="AddIns.Git.Comparison" xml:space="preserve">
-    <value>比较</value>
-  </data>
-  <data name="AddIns.Git.ConflictsLeft" xml:space="preserve">
-    <value>剩余冲突: {0}</value>
-  </data>
-  <data name="AddIns.Git.Continue" xml:space="preserve">
-    <value>继续</value>
-  </data>
-  <data name="AddIns.Git.Copy" xml:space="preserve">
-    <value>复制</value>
-  </data>
-  <data name="AddIns.Git.CopyHash" xml:space="preserve">
-    <value>复制提交哈希值</value>
-  </data>
-  <data name="AddIns.Git.CopyName" xml:space="preserve">
-    <value>复制名称</value>
-  </data>
-  <data name="AddIns.Git.CopyPath" xml:space="preserve">
-    <value>复制路径</value>
-  </data>
-  <data name="AddIns.Git.CopySubject" xml:space="preserve">
-    <value>复制提交标题</value>
-  </data>
-  <data name="AddIns.Git.CreateBranch" xml:space="preserve">
-    <value>创建分支</value>
-  </data>
-  <data name="AddIns.Git.CreateBranchQuestion" xml:space="preserve">
-    <value>在 {0} ({1}) 处新建分支</value>
-  </data>
-  <data name="AddIns.Git.CreateTag" xml:space="preserve">
-    <value>创建标签</value>
-  </data>
-  <data name="AddIns.Git.CreateTagQuestion" xml:space="preserve">
-    <value>在 {0} ({1}) 处新建标签</value>
-  </data>
-  <data name="AddIns.Git.Date" xml:space="preserve">
-    <value>日期</value>
-  </data>
-  <data name="AddIns.Git.Delete" xml:space="preserve">
-    <value>删除</value>
-  </data>
-  <data name="AddIns.Git.DeleteBranchQuestion" xml:space="preserve">
-    <value>删除此仓库中的分支 "{0}"？</value>
-  </data>
-  <data name="AddIns.Git.DeleteOn" xml:space="preserve">
-    <value>在 {0} 上删除</value>
-  </data>
-  <data name="AddIns.Git.DeleteRemoteBranchQuestion" xml:space="preserve">
-    <value>删除远程仓库 "{1}" 上的分支 "{0}"？这将影响所有使用者。</value>
-  </data>
-  <data name="AddIns.Git.DeleteRemoteTagQuestion" xml:space="preserve">
-    <value>删除远程仓库 "{1}" 上的标签 "{0}"？这将影响所有使用者。此仓库中的标签会保留。</value>
-  </data>
-  <data name="AddIns.Git.DeleteTagQuestion" xml:space="preserve">
-    <value>删除此仓库中的标签 "{0}"？</value>
-  </data>
-  <data name="AddIns.Git.DeleteUnmerged" xml:space="preserve">
-    <value>即使包含未合并的提交也删除</value>
-  </data>
-  <data name="AddIns.Git.Description" xml:space="preserve">
-    <value>说明</value>
-  </data>
-  <data name="AddIns.Git.DetachedAt" xml:space="preserve">
-    <value>游离于 {0}</value>
-  </data>
-  <data name="AddIns.Git.DiffCount" xml:space="preserve">
-    <value>更改: {0}</value>
-  </data>
-  <data name="AddIns.Git.DiffNoChanges" xml:space="preserve">
-    <value>此文件没有未暂存的更改。</value>
-  </data>
-  <data name="AddIns.Git.DiffNoText" xml:space="preserve">
-    <value>此文件的文本没有变化。</value>
-  </data>
-  <data name="AddIns.Git.DiffNothingStaged" xml:space="preserve">
-    <value>此文件没有已暂存的内容。</value>
-  </data>
-  <data name="AddIns.Git.DiffWholeOnly" xml:space="preserve">
-    <value>只能整体处理: 不是 UTF-8 文本</value>
-  </data>
-  <data name="AddIns.Git.Discard" xml:space="preserve">
-    <value>放弃更改</value>
-  </data>
-  <data name="AddIns.Git.DiscardAll" xml:space="preserve">
-    <value>放弃所有未暂存的更改</value>
-  </data>
-  <data name="AddIns.Git.DiscardBlock" xml:space="preserve">
-    <value>放弃此更改</value>
-  </data>
-  <data name="AddIns.Git.DiscardLines" xml:space="preserve">
-    <value>放弃所选行</value>
-  </data>
-  <data name="AddIns.Git.DiscardLinesQuestion" xml:space="preserve">
-    <value>放弃 {0} 中选定的更改？此操作无法撤销。</value>
-  </data>
-  <data name="AddIns.Git.DiscardNewFiles" xml:space="preserve">
-    <value>将被删除的新文件: {0}</value>
-  </data>
-  <data name="AddIns.Git.DiscardQuestion" xml:space="preserve">
-    <value>放弃 {0} 中未暂存的更改？此操作无法撤销。</value>
-  </data>
-  <data name="AddIns.Git.Dismiss" xml:space="preserve">
-    <value>关闭</value>
-  </data>
-  <data name="AddIns.Git.Fetch" xml:space="preserve">
-    <value>从所有远程仓库获取</value>
-  </data>
-  <data name="AddIns.Git.FileUnchanged" xml:space="preserve">
-    <value>{0} 没有更改。</value>
-  </data>
-  <data name="AddIns.Git.FindHint" xml:space="preserve">
-    <value>查找提交</value>
-  </data>
-  <data name="AddIns.Git.FindToolTip" xml:space="preserve">
-    <value>按消息、作者、分支、标签或哈希值查找 (Enter: 下一个，Shift+Enter: 上一个，Esc: 清除)</value>
-  </data>
-  <data name="AddIns.Git.From" xml:space="preserve">
-    <value>从</value>
-  </data>
-  <data name="AddIns.Git.GitDidNotStart" xml:space="preserve">
-    <value>git 未能启动: {0}</value>
-  </data>
-  <data name="AddIns.Git.GitNotFound" xml:space="preserve">
-    <value>未找到 git。请安装 git，或在 工具 &gt; 选项 &gt; Git AddIn 中设置其路径。</value>
-  </data>
-  <data name="AddIns.Git.Graph" xml:space="preserve">
-    <value>图形</value>
-  </data>
-  <data name="AddIns.Git.Hash" xml:space="preserve">
-    <value>哈希值</value>
-  </data>
-  <data name="AddIns.Git.How" xml:space="preserve">
-    <value>方式</value>
-  </data>
-  <data name="AddIns.Git.Incoming" xml:space="preserve">
-    <value>传入的更改</value>
-  </data>
-  <data name="AddIns.Git.Incomplete" xml:space="preserve">
-    <value>此版本的 OpenDevelop 中的 git 仅支持解决方案资源管理器和终端中的命令。</value>
-  </data>
-  <data name="AddIns.Git.Index" xml:space="preserve">
-    <value>暂存区</value>
-  </data>
-  <data name="AddIns.Git.InvalidName" xml:space="preserve">
-    <value>"{0}" 不是有效的名称。</value>
-  </data>
-  <data name="AddIns.Git.LastCommit" xml:space="preserve">
-    <value>上次提交</value>
-  </data>
-  <data name="AddIns.Git.Left" xml:space="preserve">
-    <value>左侧</value>
-  </data>
-  <data name="AddIns.Git.LoadMore" xml:space="preserve">
-    <value>加载更多</value>
-  </data>
-  <data name="AddIns.Git.Loading" xml:space="preserve">
-    <value>正在加载 {0}…</value>
-  </data>
-  <data name="AddIns.Git.Mainline" xml:space="preserve">
-    <value>这是一个合并提交。所取更改的比较对象</value>
-  </data>
-  <data name="AddIns.Git.MarkersQuestion" xml:space="preserve">
-    <value>{0} 中仍有冲突标记。仍要暂存吗？</value>
-  </data>
-  <data name="AddIns.Git.Merge" xml:space="preserve">
-    <value>合并</value>
-  </data>
-  <data name="AddIns.Git.MergeCommit" xml:space="preserve">
-    <value>始终创建合并提交</value>
-  </data>
-  <data name="AddIns.Git.MergeFastForward" xml:space="preserve">
-    <value>尽可能快进</value>
-  </data>
-  <data name="AddIns.Git.MergeInto" xml:space="preserve">
-    <value>合并到当前分支</value>
-  </data>
-  <data name="AddIns.Git.MergeQuestion" xml:space="preserve">
-    <value>将 {0} 合并到 {1}？</value>
-  </data>
-  <data name="AddIns.Git.MergeSquash" xml:space="preserve">
-    <value>压缩：暂存所有更改，以便作为一个提交</value>
-  </data>
-  <data name="AddIns.Git.Name" xml:space="preserve">
-    <value>名称</value>
-  </data>
-  <data name="AddIns.Git.NameOrigin" xml:space="preserve">
-    <value>在提交消息中注明原提交</value>
-  </data>
-  <data name="AddIns.Git.NewBase" xml:space="preserve">
-    <value>新基底: {0}</value>
-  </data>
-  <data name="AddIns.Git.NextChange" xml:space="preserve">
-    <value>下一处更改 (Alt+Down)</value>
-  </data>
-  <data name="AddIns.Git.NextConflict" xml:space="preserve">
-    <value>下一处冲突 (Alt+Down)</value>
-  </data>
-  <data name="AddIns.Git.NoCommit" xml:space="preserve">
-    <value>仅暂存更改，不提交</value>
-  </data>
-  <data name="AddIns.Git.NoMatch" xml:space="preserve">
-    <value>已加载的提交中没有与 "{0}" 匹配的项。</value>
-  </data>
-  <data name="AddIns.Git.NoMatchMore" xml:space="preserve">
-    <value>加载更多提交可查找更早的记录。</value>
-  </data>
-  <data name="AddIns.Git.NoRemote" xml:space="preserve">
-    <value>此仓库没有远程仓库。</value>
-  </data>
-  <data name="AddIns.Git.NoRemoteFor" xml:space="preserve">
-    <value>找不到 {0} 对应的远程仓库。</value>
-  </data>
-  <data name="AddIns.Git.NotInRepository" xml:space="preserve">
-    <value>{0} 不在 Git 仓库中。</value>
-  </data>
-  <data name="AddIns.Git.NotInWorkingTree" xml:space="preserve">
-    <value>{0} 不在工作区中。</value>
-  </data>
-  <data name="AddIns.Git.NotStagedCount" xml:space="preserve">
-    <value>未暂存 ({0})</value>
-  </data>
-  <data name="AddIns.Git.NotTrusted" xml:space="preserve">
-    <value>{0} 不是受信任的文件夹，因此只能查看。可通过“工具 &gt; 工作区信任”信任它。</value>
-  </data>
-  <data name="AddIns.Git.Nothing" xml:space="preserve">
-    <value>无</value>
-  </data>
-  <data name="AddIns.Git.NothingOpen" xml:space="preserve">
-    <value>请打开 Git 仓库中的解决方案或文件。</value>
-  </data>
-  <data name="AddIns.Git.NothingToPull" xml:space="preserve">
-    <value>当前检出的分支未跟踪任何远程分支，因此没有可拉取的内容。</value>
-  </data>
-  <data name="AddIns.Git.NothingToPush" xml:space="preserve">
-    <value>没有可推送的分支：未检出分支，或分支上还没有提交。</value>
-  </data>
-  <data name="AddIns.Git.OpenFile" xml:space="preserve">
-    <value>打开文件</value>
-  </data>
-  <data name="AddIns.Git.Parent" xml:space="preserve">
-    <value>父提交 {0}: {1}</value>
-  </data>
-  <data name="AddIns.Git.Parents" xml:space="preserve">
-    <value>父提交</value>
-  </data>
-  <data name="AddIns.Git.Pending" xml:space="preserve">
-    <value>正在进行: {0}。</value>
-  </data>
-  <data name="AddIns.Git.PendingConflicts" xml:space="preserve">
-    <value>有冲突的文件: {0}。请逐个打开并合并，然后继续。</value>
-  </data>
-  <data name="AddIns.Git.PendingContinue" xml:space="preserve">
-    <value>选择继续以完成操作，或将其中止。</value>
-  </data>
-  <data name="AddIns.Git.PreviousChange" xml:space="preserve">
-    <value>上一处更改 (Alt+Up)</value>
-  </data>
-  <data name="AddIns.Git.PreviousConflict" xml:space="preserve">
-    <value>上一处冲突 (Alt+Up)</value>
-  </data>
-  <data name="AddIns.Git.Pull" xml:space="preserve">
-    <value>拉取</value>
-  </data>
-  <data name="AddIns.Git.PullConfigured" xml:space="preserve">
-    <value>按 git 中的配置</value>
-  </data>
-  <data name="AddIns.Git.PullFastForward" xml:space="preserve">
-    <value>仅快进</value>
-  </data>
-  <data name="AddIns.Git.PullQuestion" xml:space="preserve">
-    <value>获取 {0} 并将其提交并入 {1}。</value>
-  </data>
-  <data name="AddIns.Git.Push" xml:space="preserve">
-    <value>推送</value>
-  </data>
-  <data name="AddIns.Git.PushFollow" xml:space="preserve">
-    <value>今后跟踪该远程分支</value>
-  </data>
-  <data name="AddIns.Git.PushFollowsQuestion" xml:space="preserve">
-    <value>推送分支 "{0}"，它跟踪 {1}。</value>
-  </data>
-  <data name="AddIns.Git.PushForce" xml:space="preserve">
-    <value>强制：替换远程分支，除非自上次获取后有其他人更改过它</value>
-  </data>
-  <data name="AddIns.Git.PushQuestion" xml:space="preserve">
-    <value>推送分支 "{0}"。</value>
-  </data>
-  <data name="AddIns.Git.PushTagQuestion" xml:space="preserve">
-    <value>推送标签 "{0}"。</value>
-  </data>
-  <data name="AddIns.Git.PushTags" xml:space="preserve">
-    <value>同时推送远程仓库缺少的标签: {0}</value>
-  </data>
-  <data name="AddIns.Git.PushTagsNone" xml:space="preserve">
-    <value>同时推送标签(远程仓库已有此分支的全部标签)</value>
-  </data>
-  <data name="AddIns.Git.PushTagsUnknown" xml:space="preserve">
-    <value>同时推送标签(尚不清楚远程仓库缺少哪些标签，可通过“刷新”查询)</value>
-  </data>
-  <data name="AddIns.Git.Rebase" xml:space="preserve">
-    <value>变基</value>
-  </data>
-  <data name="AddIns.Git.RebaseOnto" xml:space="preserve">
-    <value>将当前分支变基到此处</value>
-  </data>
-  <data name="AddIns.Git.RebaseQuestion" xml:space="preserve">
-    <value>在 {1} 之上重新创建 {0} 的提交？已推送的提交将获得新的哈希值。</value>
-  </data>
-  <data name="AddIns.Git.Rebased" xml:space="preserve">
-    <value>被变基的提交: {0}</value>
-  </data>
-  <data name="AddIns.Git.Refresh" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="AddIns.Git.Refs" xml:space="preserve">
-    <value>分支和标签</value>
-  </data>
-  <data name="AddIns.Git.Remote" xml:space="preserve">
-    <value>远程仓库</value>
-  </data>
-  <data name="AddIns.Git.Rename" xml:space="preserve">
-    <value>重命名</value>
-  </data>
-  <data name="AddIns.Git.RenameQuestion" xml:space="preserve">
-    <value>分支 "{0}" 的新名称</value>
-  </data>
-  <data name="AddIns.Git.ReplaceTag" xml:space="preserve">
-    <value>如果远程仓库中的该标签指向其他提交，则替换它。其他人在强制获取之前仍保留旧标签</value>
-  </data>
-  <data name="AddIns.Git.Repository" xml:space="preserve">
-    <value>仓库</value>
-  </data>
-  <data name="AddIns.Git.Reset" xml:space="preserve">
-    <value>重置</value>
-  </data>
-  <data name="AddIns.Git.ResetChanges" xml:space="preserve">
-    <value>未提交的更改，以及被移出的提交中的更改</value>
-  </data>
-  <data name="AddIns.Git.ResetHard" xml:space="preserve">
-    <value>全部丢弃，包括未提交的更改 (hard)</value>
-  </data>
-  <data name="AddIns.Git.ResetMixed" xml:space="preserve">
-    <value>全部保留，不暂存 (mixed)</value>
-  </data>
-  <data name="AddIns.Git.ResetQuestion" xml:space="preserve">
-    <value>将 {2} 移动到 {0} ({1})？此后不属于任何分支的提交将从图形中消失。</value>
-  </data>
-  <data name="AddIns.Git.ResetSoft" xml:space="preserve">
-    <value>全部保留并暂存 (soft)</value>
-  </data>
-  <data name="AddIns.Git.ResetTo" xml:space="preserve">
-    <value>将当前分支重置到此提交</value>
-  </data>
-  <data name="AddIns.Git.Resolved" xml:space="preserve">
-    <value>标记为已解决</value>
-  </data>
-  <data name="AddIns.Git.ResolvedToolTip" xml:space="preserve">
-    <value>保存文件，并作为已解决的文件暂存</value>
-  </data>
-  <data name="AddIns.Git.Result" xml:space="preserve">
-    <value>结果</value>
-  </data>
-  <data name="AddIns.Git.Revert" xml:space="preserve">
-    <value>还原</value>
-  </data>
-  <data name="AddIns.Git.RevertQuestion" xml:space="preserve">
-    <value>在 {2} 上创建一个提交来撤销 {0} ({1})？</value>
-  </data>
-  <data name="AddIns.Git.Right" xml:space="preserve">
-    <value>右侧</value>
-  </data>
-  <data name="AddIns.Git.SelectHint" xml:space="preserve">
-    <value>选择一个提交可查看其内容，选择两个可进行比较。</value>
-  </data>
-  <data name="AddIns.Git.SettingAskForTags" xml:space="preserve">
-    <value>Git Workbench: 打开仓库时向远程仓库查询标签，以显示哪些标签已推送</value>
-  </data>
-  <data name="AddIns.Git.SettingCommitCount" xml:space="preserve">
-    <value>Git Workbench: 每次加载的提交数</value>
-  </data>
-  <data name="AddIns.Git.ShowChanges" xml:space="preserve">
-    <value>显示更改</value>
-  </data>
-  <data name="AddIns.Git.ShowFileAt" xml:space="preserve">
-    <value>显示 {0} 时的文件</value>
-  </data>
-  <data name="AddIns.Git.ShowInWorkbench" xml:space="preserve">
-    <value>在 Git Workbench 中显示</value>
-  </data>
-  <data name="AddIns.Git.ShowRemotes" xml:space="preserve">
-    <value>显示远程分支</value>
-  </data>
-  <data name="AddIns.Git.Side" xml:space="preserve">
-    <value>采用</value>
-  </data>
-  <data name="AddIns.Git.SideDeleted" xml:space="preserve">
-    <value>{0} (文件已删除)</value>
-  </data>
-  <data name="AddIns.Git.Stage" xml:space="preserve">
-    <value>暂存</value>
-  </data>
-  <data name="AddIns.Git.StageAll" xml:space="preserve">
-    <value>全部暂存</value>
-  </data>
-  <data name="AddIns.Git.StageBlock" xml:space="preserve">
-    <value>暂存此更改</value>
-  </data>
-  <data name="AddIns.Git.StageLines" xml:space="preserve">
-    <value>暂存所选行</value>
-  </data>
-  <data name="AddIns.Git.Staged" xml:space="preserve">
-    <value>已暂存</value>
-  </data>
-  <data name="AddIns.Git.StagedCount" xml:space="preserve">
-    <value>已暂存 ({0})</value>
-  </data>
-  <data name="AddIns.Git.Stash" xml:space="preserve">
-    <value>储藏</value>
-  </data>
-  <data name="AddIns.Git.StashApply" xml:space="preserve">
-    <value>应用</value>
-  </data>
-  <data name="AddIns.Git.StashDrop" xml:space="preserve">
-    <value>删除</value>
-  </data>
-  <data name="AddIns.Git.StashDropQuestion" xml:space="preserve">
-    <value>删除 "{0}"？其中的更改将会丢失。</value>
-  </data>
-  <data name="AddIns.Git.StashEntry" xml:space="preserve">
-    <value>储藏条目</value>
-  </data>
-  <data name="AddIns.Git.StashMessage" xml:space="preserve">
-    <value>消息(可选)</value>
-  </data>
-  <data name="AddIns.Git.StashMoved" xml:space="preserve">
-    <value>储藏在此期间已发生变化。请刷新后重试。</value>
-  </data>
-  <data name="AddIns.Git.StashNewFiles" xml:space="preserve">
-    <value>包括新文件</value>
-  </data>
-  <data name="AddIns.Git.StashPop" xml:space="preserve">
-    <value>应用并删除</value>
-  </data>
-  <data name="AddIns.Git.StashQuestion" xml:space="preserve">
-    <value>将未提交的更改储藏起来。</value>
-  </data>
-  <data name="AddIns.Git.StatusAheadBehind" xml:space="preserve">
-    <value>与 {0} 相比: 领先 {1}，落后 {2}</value>
-  </data>
-  <data name="AddIns.Git.StatusDetached" xml:space="preserve">
-    <value>{0}: 游离于 {1}</value>
-  </data>
-  <data name="AddIns.Git.StatusLoaded" xml:space="preserve">
-    <value>已加载提交: {0}</value>
-  </data>
-  <data name="AddIns.Git.StatusMore" xml:space="preserve">
-    <value>已加载提交: {0}，还有更多</value>
-  </data>
-  <data name="AddIns.Git.StatusOn" xml:space="preserve">
-    <value>{0}: 位于 {1}</value>
-  </data>
-  <data name="AddIns.Git.StatusUpToDate" xml:space="preserve">
-    <value>与 {0} 一致</value>
-  </data>
-  <data name="AddIns.Git.SubmoduleConflict" xml:space="preserve">
-    <value>{0} 是子模块。请在其中检出所需的提交，然后暂存该子模块。</value>
-  </data>
-  <data name="AddIns.Git.TabChanges" xml:space="preserve">
-    <value>{0} (更改)</value>
-  </data>
-  <data name="AddIns.Git.TabMerge" xml:space="preserve">
-    <value>{0} (合并)</value>
-  </data>
-  <data name="AddIns.Git.TabStaged" xml:space="preserve">
-    <value>{0} (已暂存)</value>
-  </data>
-  <data name="AddIns.Git.TagElsewhere" xml:space="preserve">
-    <value>在 {0} 上指向其他提交</value>
-  </data>
-  <data name="AddIns.Git.TagMessage" xml:space="preserve">
-    <value>消息(留空则创建轻量标签)</value>
-  </data>
-  <data name="AddIns.Git.TagNotPushed" xml:space="preserve">
-    <value>未推送到 {0}</value>
-  </data>
-  <data name="AddIns.Git.TagPushed" xml:space="preserve">
-    <value>已推送到 {0}</value>
-  </data>
-  <data name="AddIns.Git.TagUnknown" xml:space="preserve">
-    <value>不清楚 {0} 上是否存在</value>
-  </data>
-  <data name="AddIns.Git.To" xml:space="preserve">
-    <value>到</value>
-  </data>
-  <data name="AddIns.Git.Uncommitted" xml:space="preserve">
-    <value>未提交的更改 ({0})</value>
-  </data>
-  <data name="AddIns.Git.Unsaved" xml:space="preserve">
-    <value>保存并继续</value>
-  </data>
-  <data name="AddIns.Git.UnsavedQuestion" xml:space="preserve">
-    <value>以下文件有未保存的更改，而 git 使用的是磁盘上的文件:</value>
-  </data>
-  <data name="AddIns.Git.Unstage" xml:space="preserve">
-    <value>取消暂存</value>
-  </data>
-  <data name="AddIns.Git.UnstageAll" xml:space="preserve">
-    <value>全部取消暂存</value>
-  </data>
-  <data name="AddIns.Git.UnstageBlock" xml:space="preserve">
-    <value>取消暂存此更改</value>
-  </data>
-  <data name="AddIns.Git.UnstageLines" xml:space="preserve">
-    <value>取消暂存所选行</value>
-  </data>
-  <data name="AddIns.Git.Use" xml:space="preserve">
-    <value>采用 {0}</value>
-  </data>
-  <data name="AddIns.Git.UseBoth" xml:space="preserve">
-    <value>采用两者，{0} 在前</value>
-  </data>
-  <data name="AddIns.Git.UseOneSide" xml:space="preserve">
-    <value>采用其中一方</value>
-  </data>
-  <data name="AddIns.Git.UseOneSideQuestion" xml:space="preserve">
-    <value>整个文件采用其中一方的内容并暂存: {0}。另一方在其中的更改以及你所做的编辑都不会保留。</value>
-  </data>
-  <data name="AddIns.Git.WorkingTree" xml:space="preserve">
-    <value>工作区</value>
-  </data>
-  <data name="AddIns.Git.WorkingTreeHint" xml:space="preserve">
-    <value>可在“Git 更改”窗口中暂存并提交。</value>
-  </data>
-  <data name="AddIns.Git.WorkingTreeText" xml:space="preserve">
-    <value>已暂存: {0}，未暂存: {1}</value>
-  </data>
-  <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
-    <value>这个文件无法保存为当前编码${encoding}，因为它会丢失数据。</value>
-  </data>
-  <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss.Continue" xml:space="preserve">
-    <value>继续</value>
-  </data>
-  <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss.UseUTF8" xml:space="preserve">
-    <value>保存为UTF-8格式</value>
-  </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
     <value>此项目生成的是类库（.dll），无法单独启动。
 要运行或调试它，请选择“项目选项”&gt;“调试”，将“启动操作”设为“启动外部程序”，或将一个可执行项目设为启动项目。</value>
@@ -977,21 +374,6 @@
 你可以输入行数，类名称和文件名。
 比如："120", "MainClass", "Main.cs, 120".</value>
   </data>
-  <data name="Dialog.HighlightingEditor.ColorDlg.Background" xml:space="preserve">
-    <value>背景色</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.ColorDlg.Bold" xml:space="preserve">
-    <value>粗体</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.ColorDlg.Foreground" xml:space="preserve">
-    <value>前景色</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.ColorDlg.Italic" xml:space="preserve">
-    <value>斜体</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.SampleText" xml:space="preserve">
-    <value>示例文本</value>
-  </data>
   <data name="Dialog.NewFile.AddToProjectQuestion" xml:space="preserve">
     <value>如果你要在当前项目中使用新文件，你必须把它添加到项目中。
 你要添加新文件到项目${CurrentProjectName}吗？</value>
@@ -1011,65 +393,8 @@
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
     <value>创建解决方案的目录(&amp;D)</value>
   </data>
-  <data name="Dialog.NewProject.SearchReplace.LookIn.AllOpenDocuments" xml:space="preserve">
-    <value>所有打开文档</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.LookIn.CurrentDocument" xml:space="preserve">
-    <value>当前文档</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.LookIn.CurrentSelection" xml:space="preserve">
-    <value>当前选择</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.LookIn.WholeProject" xml:space="preserve">
-    <value>整个项目</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.LookIn.WholeSolution" xml:space="preserve">
-    <value>整个解决方案</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.MatchCase" xml:space="preserve">
-    <value>匹配大小写(&amp;C)</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.MatchWholeWord" xml:space="preserve">
-    <value>匹配整个单词(&amp;W)</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound" xml:space="preserve">
-    <value>没有找到你要查找的内容！</value>
-  </data>
-  <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
-    <value>没有找到</value>
-  </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>解决方案名称(&amp;M):</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
-    <value>增加新组(&amp;D)</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.Description" xml:space="preserve">
-    <value>说明</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.EditGroupDialog.Text" xml:space="preserve">
-    <value>请输入用分号分隔的文件扩展名列表（例如：.h;.c;.cpp）</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.EditGroupLabel" xml:space="preserve">
-    <value>编辑扩展(&amp;E)</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.ExtensionsLabel" xml:space="preserve">
-    <value>扩展(&amp;X)</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.Keyword" xml:space="preserve">
-    <value>关键字映射</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.PressTabToInsertTemplate" xml:space="preserve">
-    <value>请按Tab键插入这个代码模板。</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.RemoveGroupLabel" xml:space="preserve">
-    <value>移除组(&amp;M)</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplate.Template" xml:space="preserve">
-    <value>模板</value>
-  </data>
-  <data name="Dialog.Options.CodeTemplatesText" xml:space="preserve">
-    <value>代码模板</value>
   </data>
   <data name="Dialog.Options.CombineOptions.Configurations.ConfigurationColumnHeader" xml:space="preserve">
     <value>设置</value>
@@ -1203,51 +528,6 @@
   <data name="Dialog.Options.IDEOptions.CodingOptionsText" xml:space="preserve">
     <value>代码编写</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.Debugging" xml:space="preserve">
-    <value>调试</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.PauseOnHandledExceptions" xml:space="preserve">
-    <value>遇到已处理的异常时暂停</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping" xml:space="preserve">
-    <value>单步执行</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
-    <value>使用"仅我的代码"特性步进调试</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
-    <value>单步执行时保持其他线程挂起</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
-    <value>调试时显示已用时间 PerfTip</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
-    <value>调试时在行末显示变量的值</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
-    <value>调试时将本次调用不会再执行的代码变灰</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
-    <value>逐过程执行所有属性</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverDebuggerAttributes" xml:space="preserve">
-    <value>逐过程执行标记为调试器属性的代码</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverFieldAccessProperties" xml:space="preserve">
-    <value>逐过程执行字段访问属性</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Symbols" xml:space="preserve">
-    <value>符号</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>符号和源代码路径</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
-    <value>符号服务器</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
-    <value>从符号服务器下载缺少的符号</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
     <value>头文件(&amp;H)</value>
   </data>
@@ -1284,14 +564,8 @@
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.SaveLabel" xml:space="preserve">
     <value>保存</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UnixRadioButton" xml:space="preserve">
-    <value>Unix (LF)</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
     <value>删除文件移动到回收站(&amp;R)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.LoadSaveOptions.WindowsRadioButton" xml:space="preserve">
-    <value>Windows (CRLF)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.OutputPanel.Format" xml:space="preserve">
     <value>格式</value>
@@ -1443,42 +717,6 @@
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
     <value>标记(&amp;T)</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.BehaviourGroupBox" xml:space="preserve">
-    <value>行为</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox" xml:space="preserve">
-    <value>标签转为空格(&amp;O)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition" xml:space="preserve">
-    <value>使用Ctrl+单击转到定义</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" xml:space="preserve">
-    <value>自动插入大括号(&amp;U)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CutCopyWholeLine" xml:space="preserve">
-    <value>当选择为空时剪切或复制整行</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.EnableVirtualSpace" xml:space="preserve">
-    <value>启用虚拟空间</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.HideMouseCheckBox" xml:space="preserve">
-    <value>文字输入时自动隐藏鼠标光标(&amp;H)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentLabel" xml:space="preserve">
-    <value>缩进(&amp;N)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.IndentStyle.None" xml:space="preserve">
-    <value>无</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName" xml:space="preserve">
-    <value>行为</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.TabsGroupBox" xml:space="preserve">
-    <value>Tab</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.UseSmartIndent" xml:space="preserve">
-    <value>使用智能缩进</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>代码补全</value>
   </data>
@@ -1503,122 +741,14 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
     <value>启用代码补全(&amp;C)</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.FoldingCheckBox" xml:space="preserve">
-    <value>启用折叠模式(&amp;F)</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
     <value>字体</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox.FileEncodingGroupBox" xml:space="preserve">
-    <value>文件编码</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox.FileEncodingLabel" xml:space="preserve">
-    <value>选择编码：(&amp;E)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" xml:space="preserve">
     <value>尺寸</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.GeneralOptionsGroupBox" xml:space="preserve">
-    <value>常规选项</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.MouseWheelZoomCheckBoxCheckBox" xml:space="preserve">
-    <value>鼠标滑轮缩放(&amp;O)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox" xml:space="preserve">
-    <value>显示快速类浏览器面板(&amp;Q)</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel" xml:space="preserve">
     <value>文本字体：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.EnableAnimationsCheckBox" xml:space="preserve">
-    <value>启用动画效果</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" xml:space="preserve">
-    <value>显示行尾标记(&amp;E)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" xml:space="preserve">
-    <value>突出显示匹配的括号(&amp;M)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightSymbolCheckBox" xml:space="preserve">
-    <value>高亮显示符号</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox" xml:space="preserve">
-    <value>显示行数(&amp;L)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" xml:space="preserve">
-    <value>显示缩略图</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.PanelName" xml:space="preserve">
-    <value>标记和标尺</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.SpacesCheckBox" xml:space="preserve">
-    <value>显示空格(&amp;S)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.TabsCheckBox" xml:space="preserve">
-    <value>显示标签(&amp;T)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.UnderLineErrorsCheckBox" xml:space="preserve">
-    <value>用下划线标记错误(&amp;U)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" xml:space="preserve">
-    <value>显示纵向标尺(&amp;C)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" xml:space="preserve">
-    <value>深色 IDE 主题：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description" xml:space="preserve">
-    <value>适用于由 TextMate 语法文件（目前为 Razor）高亮的文件。使用的主题跟随 IDE 的浅色或深色外观。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
-    <value>浅色 IDE 主题：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent" xml:space="preserve">
-    <value>复制当前主题...</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours" xml:space="preserve">
-    <value>编辑颜色...</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditorTitle" xml:space="preserve">
-    <value>{0} 的颜色</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Item" xml:space="preserve">
-    <value>项</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Foreground" xml:space="preserve">
-    <value>颜色（#RRGGBB，留空则用主题的）</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" xml:space="preserve">
-    <value>粗体</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Reset" xml:space="preserve">
-    <value>重置</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.InvalidColour" xml:space="preserve">
-    <value>“{0}”不是 {1} 的有效颜色。请使用 #RRGGBB，或留空以使用主题的颜色。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
-    <value>自定义语法主题</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
-    <value>你自己的语法主题，每个都以名字保存。导入 Visual Studio .vssettings 或 .vstheme 文件，或 VS Code 颜色主题（.json），即可创建；在“语法主题”中选用。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
-    <value>导入...</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
-    <value>重命名...</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete" xml:space="preserve">
-    <value>删除</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt" xml:space="preserve">
-    <value>主题名称：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion" xml:space="preserve">
-    <value>删除语法主题“{0}”？</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
-    <value>语法主题</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
     <value>文本编辑器</value>
@@ -1640,9 +770,6 @@
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
     <value>选择将创建程序集的目录。</value>
-  </data>
-  <data name="Dialog.Options.TextEditorOptions.EditHighlighting.Title" xml:space="preserve">
-    <value>高亮</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
     <value>选项</value>
@@ -1761,9 +888,6 @@
   <data name="Dialog.ProjectOptions.Build.TargetFramework" xml:space="preserve">
     <value>目标框架：</value>
   </data>
-  <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors" xml:space="preserve">
-    <value>视警告为错误</value>
-  </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
     <value>所有(&amp;L)</value>
   </data>
@@ -1781,9 +905,6 @@
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents" xml:space="preserve">
     <value>生成事件</value>
-  </data>
-  <data name="Dialog.ProjectOptions.AssemblyInfo" xml:space="preserve">
-    <value>程序集信息</value>
   </data>
   <data name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" xml:space="preserve">
     <value>程序集版本：</value>
@@ -1866,9 +987,6 @@
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>优化代码(&amp;P)</value>
   </data>
-  <data name="Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks" xml:space="preserve">
-    <value>去除整数溢出检查(&amp;C)</value>
-  </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
     <value>配置(&amp;C)</value>
   </data>
@@ -1877,9 +995,6 @@
   </data>
   <data name="Dialog.ProjectOptions.ContinueSwitchConfiguration" xml:space="preserve">
     <value>修改配置将保存当前值。继续吗？</value>
-  </data>
-  <data name="Dialog.ProjectOptions.DebugOptions" xml:space="preserve">
-    <value>调试</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
     <value>命令行参数(&amp;M):</value>
@@ -1932,18 +1047,6 @@
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
     <value>导入</value>
   </data>
-  <data name="Dialog.ProjectOptions.ProjectImports.AddImport" xml:space="preserve">
-    <value>添加导入(&amp;A)</value>
-  </data>
-  <data name="Dialog.ProjectOptions.ProjectImports.Namespace" xml:space="preserve">
-    <value>命名空间(&amp;N):</value>
-  </data>
-  <data name="Dialog.ProjectOptions.ProjectImports.RemoveImport" xml:space="preserve">
-    <value>删除导入(&amp;R)</value>
-  </data>
-  <data name="Dialog.ProjectOptions.ProjectImports.Title" xml:space="preserve">
-    <value>项目级导入</value>
-  </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>引用路径</value>
   </data>
@@ -1958,9 +1061,6 @@
   </data>
   <data name="Dialog.ProjectOptions.SelectFolderTitle" xml:space="preserve">
     <value>选择文件夹</value>
-  </data>
-  <data name="Dialog.ProjectOptions.Signing" xml:space="preserve">
-    <value>签名</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
     <value>更改密码(&amp;W)...</value>
@@ -2063,12 +1163,6 @@
   </data>
   <data name="FileUtilityService.FileSizeTooBig" xml:space="preserve">
     <value>文件过大，无法打开。</value>
-  </data>
-  <data name="FormsDesigner.DesignTabPages.DesignTabPage" xml:space="preserve">
-    <value>设计</value>
-  </data>
-  <data name="FormsDesigner.DesignTabPages.SourceTabPage" xml:space="preserve">
-    <value>源代码</value>
   </data>
   <data name="Global.AddButtonText" xml:space="preserve">
     <value>添加(&amp;A)</value>
@@ -2198,96 +1292,6 @@
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" xml:space="preserve">
     <value>资源编辑器</value>
-  </data>
-  <data name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" xml:space="preserve">
-    <value>文本编辑器</value>
-  </data>
-  <data name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditorWithEncoding" xml:space="preserve">
-    <value>文本编辑器（选择编码）</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.CodeCompletion.AddNewDescription" xml:space="preserve">
-    <value>添加新字符串到{0}</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.CodeCompletion.AddNewEntry" xml:space="preserve">
-    <value>&lt;新增&gt;</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.EditStringResourceDialog.Caption" xml:space="preserve">
-    <value>编辑字符串</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey" xml:space="preserve">
-    <value>此资源名称已存在！</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty" xml:space="preserve">
-    <value>资源名称不能为空！</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ErrorProcessingResourceFile" xml:space="preserve">
-    <value>在处理资源文件'{0}'时发生了错误。</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.FindMissingResourceKeys" xml:space="preserve">
-    <value>查找丢失的资源名称</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.FindUnusedResourceKeys" xml:space="preserve">
-    <value>查找未使用的资源名称</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.Key" xml:space="preserve">
-    <value>资源名称</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.KeyLabel" xml:space="preserve">
-    <value>资源名称：</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.KeyNotFoundWarning" xml:space="preserve">
-    <value>在文件"{1}"中没有找到资源"{0}" .</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning" xml:space="preserve">
-    <value>没有查到该资源名称或已被改名。</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.RenameResourceText" xml:space="preserve">
-    <value>输入新的资源名称：</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ResourceTypeNotSupported" xml:space="preserve">
-    <value>选定资源不是字符串，无法编辑。</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.TextEditorContextMenu.AddResource" xml:space="preserve">
-    <value>添加此资源</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.TextEditorContextMenu.EditResource" xml:space="preserve">
-    <value>编辑资源</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ToolsMenuLabel" xml:space="preserve">
-    <value>资源工具包</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ToolTips.KeyNotFound" xml:space="preserve">
-    <value>&lt;键未找到&gt;</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ToolTips.PlaceMessage" xml:space="preserve">
-    <value>资源在{0}:</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ToolTips.TypeMessage" xml:space="preserve">
-    <value>对象类型{0}:</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ToolTips.UnknownKey" xml:space="preserve">
-    <value>&lt;未知&gt;</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTitle" xml:space="preserve">
-    <value>隐藏ICSharpCode.Core系统资源</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip" xml:space="preserve">
-    <value>选定时，ICSharpCode.Core的系统资源将不会显示在列表中。</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.NotFound" xml:space="preserve">
-    <value>在整个解决方案中没有找到未使用的资源。</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.Title" xml:space="preserve">
-    <value>未使用的资源</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.Value" xml:space="preserve">
-    <value>值</value>
-  </data>
-  <data name="Hornung.ResourceToolkit.ValueLabel" xml:space="preserve">
-    <value>值：</value>
-  </data>
-  <data name="ICSharpCode.AvalonEdit.AddIn.SharpDevelopCompletionWindow.EmptyText" xml:space="preserve">
-    <value>按 Ctrl+Space 显示所有命名空间中的项。</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.CodeCovered" xml:space="preserve">
     <value>覆盖到的代码</value>
@@ -2421,12 +1425,6 @@
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
     <value>跳转到定义(&amp;G)</value>
   </data>
-  <data name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" xml:space="preserve">
-    <value>单元测试</value>
-  </data>
-  <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
-    <value>选中的对象不是类或者可重载的成员方法，因此无法显示派生属性。</value>
-  </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
     <value>在${Path}无法读取文件 ${FileNameWithoutPath}.请确认是否有权限读取文件或者该文件是否存在。</value>
   </data>
@@ -2476,78 +1474,6 @@
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.TextEditorDisplayBinding.FileAlteredMessage" xml:space="preserve">
     <value>文件${File}已在外部修改过，要重新加载吗？</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" xml:space="preserve">
-    <value>常规</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GenerateVisualStudioStyleEventHandlers" xml:space="preserve">
-    <value>生成Visual Studio样式的事件处理程序</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.GridPropertiesGroupBox" xml:space="preserve">
-    <value>网格属性</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.HeightLabel" xml:space="preserve">
-    <value>高度(&amp;H)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.InPlaceEditCheckBox" xml:space="preserve">
-    <value>启用工具条的原地编辑功能</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.OptimizedCodeGenerationCheckBox" xml:space="preserve">
-    <value>使用优化代码生成</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PanelName" xml:space="preserve">
-    <value>网格选项</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PropertyGridGroupBox" xml:space="preserve">
-    <value>属性面板设置</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PropertyGridSortCheckBox" xml:space="preserve">
-    <value>按字母顺序排列属性</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.ShowGridComboBox" xml:space="preserve">
-    <value>显示网格(&amp;S)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SmartTagAutoShowCheckBox" xml:space="preserve">
-    <value>自动打开智能标记</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SmartTagsCheckBox" xml:space="preserve">
-    <value>使用智能标记</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SnapLinesRadioButton" xml:space="preserve">
-    <value>对齐线</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SnapModeGroupBox" xml:space="preserve">
-    <value>对齐方式</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.SnapToGridRadioButton" xml:space="preserve">
-    <value>对齐网格</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.WidthLabel" xml:space="preserve">
-    <value>宽度(&amp;W)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.InsertTodoCommentInEventHandlers" xml:space="preserve">
-    <value>在新事件处理程序中加入注释"TODO"</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.AssignmentRadioButton" xml:space="preserve">
-    <value>指派属性 （数量少时很快，但数量很大时可扩展性很差）</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.DefaultLocalizationModel" xml:space="preserve">
-    <value>默认的本地化模式</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.KeepModelCheckBox" xml:space="preserve">
-    <value>保持现有的本地化模式不变</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.PanelName" xml:space="preserve">
-    <value>本地化模型</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.ReflectionRadioButton" xml:space="preserve">
-    <value>属性反射（属性较少时较慢，但属性较多时可扩展性较好，尤其是有许多默认值时）</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.PanelName" xml:space="preserve">
-    <value>Windows窗体设计器</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" xml:space="preserve">
-    <value>加载设计器出错。 请检查源码是否有符号错误， 以及是否所有引用都仍然存在。</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Components.BooleanTypeConverter.FalseString" xml:space="preserve">
     <value>错误</value>
   </data>
@@ -2560,32 +1486,8 @@
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>文件格式关联</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.CaseSensitiveCheckBox" xml:space="preserve">
-    <value>大小写敏感(&amp;C)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.DialogName" xml:space="preserve">
-    <value>排序选项</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.IgnoreTrailingWhitespacesCheckBox" xml:space="preserve">
-    <value>忽略结尾空格(&amp;I)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.RemoveDuplicateLinesCheckBox" xml:space="preserve">
-    <value>移除重复的行(&amp;R)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox" xml:space="preserve">
-    <value>排序方向</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Ascending" xml:space="preserve">
-    <value>升序(&amp;A)</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Descending" xml:space="preserve">
-    <value>降序(&amp;D)</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Gui.OutlinePad" xml:space="preserve">
     <value>大纲</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Gui.OutlinePad.NotAvailable" xml:space="preserve">
-    <value>当前文档没有大纲视图。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.ParserService.Parsing" xml:space="preserve">
     <value>解析</value>
@@ -2732,215 +1634,14 @@
     <value>这个解决方案是用OpenDevelop的旧版本创建的。
 您需要转换为新版本的解决方案，因为它支持新语言或框架的新特性。</value>
   </data>
-  <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
-    <value>完成全部标记。</value>
-  </data>
-  <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" xml:space="preserve">
-    <value>已完成${Count}次替换。</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" xml:space="preserve">
-    <value>所有测试</value>
-  </data>
   <data name="ICSharpCode.UnitTesting.CodeCoverage" xml:space="preserve">
     <value>代码覆盖率</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" xml:space="preserve">
-    <value>创建XML输出文件</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.LabelEachTest" xml:space="preserve">
-    <value>为每个测试添加标签</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.ShadowCopy" xml:space="preserve">
-    <value>阴影复制</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.ShowLogo" xml:space="preserve">
-    <value>查看日志</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.ShowProgress" xml:space="preserve">
-    <value>显示进度</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
-    <value>在不同的线程上运行测试</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
-    <value>总计: ${Count}</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
-    <value>正在加载测试…</value>
   </data>
   <data name="ICSharpCode.UnitTesting.RunAllWithCoverage" xml:space="preserve">
     <value>运行所有代码覆盖率测试</value>
   </data>
-  <data name="ICSharpCode.UnitTesting.RunProjectTests" xml:space="preserve">
-    <value>在当前项目中运行单元测试。</value>
-  </data>
   <data name="ICSharpCode.UnitTesting.RunWithCoverage" xml:space="preserve">
     <value>运行代码覆盖率</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.RunWithDebugger" xml:space="preserve">
-    <value>带调试器运行</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.StatusBarProgressLabel" xml:space="preserve">
-    <value>正在测试${Name}...</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.TestMenu" xml:space="preserve">
-    <value>测试(&amp;T)</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" xml:space="preserve">
-    <value>无法运行单元测试。找不到文件'{0}'。</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.VsTestLearnMore" xml:space="preserve">
-    <value>如何切换</value>
-  </data>
-  <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
-    <value>{0}：这里无法运行 VSTest 项目。“单元测试”面板需要 Microsoft.Testing.Platform。</value>
-  </data>
-  <data name="ICSharpCode.WPFDesigner.ContextMenu.ViewXAML" xml:space="preserve">
-    <value>查看XAML</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AddAttributeDialog.CustomAttributeLabel" xml:space="preserve">
-    <value>自定义：</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AddAttributeDialog.Title" xml:space="preserve">
-    <value>添加属性</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AddElementDialog.CustomElementLabel" xml:space="preserve">
-    <value>自定义：</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AddElementDialog.Title" xml:space="preserve">
-    <value>添加元素</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AssignXSLT" xml:space="preserve">
-    <value>指定XSLT(&amp;A)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.AssignXSLT.Title" xml:space="preserve">
-    <value>指定XSLT Stylesheet</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.CreateSchemaMenuLabel" xml:space="preserve">
-    <value>创建 XML 架构(&amp;C)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.HideXPathResults" xml:space="preserve">
-    <value>隐藏XPath结果(&amp;X)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.OpenXSLT" xml:space="preserve">
-    <value>打开XSLT(&amp;O)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.RunXSLT" xml:space="preserve">
-    <value>执行XSL&amp;T</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.SelectXmlSchema.DialogTitle" xml:space="preserve">
-    <value>选择XML架构</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.ValidateXmlMenuLabel" xml:space="preserve">
-    <value>验证XML(&amp;V)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel" xml:space="preserve">
-    <value>折叠</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowAttributesWhenFoldedLabel" xml:space="preserve">
-    <value>折叠时显示属性(&amp;A)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowSchemaAnnotationLabel" xml:space="preserve">
-    <value>显示架构注释(&amp;T)</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.Title" xml:space="preserve">
-    <value>XML选项</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.XmlCompletionGroupLabel" xml:space="preserve">
-    <value>XML 补全</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionLabelText" xml:space="preserve">
-    <value>扩展(&amp;E)：</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionsGroupBoxText" xml:space="preserve">
-    <value>文件扩展名</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.NamespacePrefixLabelText" xml:space="preserve">
-    <value>前缀(&amp;P):</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.SchemaLabelText" xml:space="preserve">
-    <value>架构(&amp;S):</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.SchemasGroupBoxText" xml:space="preserve">
-    <value>架构</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.NamespaceExists" xml:space="preserve">
-    <value>无法添加架构。 因为命名空间'{0}'已经存在。</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.NoTargetNamespace" xml:space="preserve">
-    <value>架构'{0}'没有目标命名空间。</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.Title" xml:space="preserve">
-    <value>XML 架构</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.UnableToAddSchema" xml:space="preserve">
-    <value>无法添加架构。</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.UnableToSaveChanges" xml:space="preserve">
-    <value>无法保存更改。</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.AddAttributeMenuLabel" xml:space="preserve">
-    <value>新增属性...</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildCommentMenuLabel" xml:space="preserve">
-    <value>添加子注释</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildElementMenuLabel" xml:space="preserve">
-    <value>添加子元素...</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildTextNodeAfterMenuLabel" xml:space="preserve">
-    <value>插入子文本节点</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertCommentAfterMenuLabel" xml:space="preserve">
-    <value>在此之后插入注释</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertCommentBeforeMenuLabel" xml:space="preserve">
-    <value>在此之前插入注释</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel" xml:space="preserve">
-    <value>在此之后插入元素</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementBeforeMenuLabel" xml:space="preserve">
-    <value>在此之前插入元素</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeAfterMenuLabel" xml:space="preserve">
-    <value>在此之后插入文本节点</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeBeforeMenuLabel" xml:space="preserve">
-    <value>在此之前插入文本节点</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel" xml:space="preserve">
-    <value>删除属性</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XmlTreeView.Title" xml:space="preserve">
-    <value>XML树</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.NamespaceColumnHeaderTitle" xml:space="preserve">
-    <value>命名空间</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" xml:space="preserve">
-    <value>命名空间</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" xml:space="preserve">
-    <value>XPath查询没有找到任何项</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle" xml:space="preserve">
-    <value>前缀</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.QueryButton" xml:space="preserve">
-    <value>查询</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.ResultsTab" xml:space="preserve">
-    <value>结果</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.Title" xml:space="preserve">
-    <value>XPath查询</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.XPathLabel" xml:space="preserve">
-    <value>XPath:</value>
-  </data>
-  <data name="ICSharpCode.XmlEditor.XPathQueryPad.XPathMatchColumnHeaderTitle" xml:space="preserve">
-    <value>匹配</value>
   </data>
   <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
     <value>打开ILSpy</value>
@@ -3058,166 +1759,20 @@
   <data name="MainWindow.Windows.CompilerMessageView.ToggleWordWrapButton.ToolTip" xml:space="preserve">
     <value>自动换行</value>
   </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints" xml:space="preserve">
-    <value>断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack" xml:space="preserve">
-    <value>调用堆栈</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" xml:space="preserve">
-    <value>当调试器在运行时无法切换方法</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>此堆栈帧没有源代码。若要在此处查看反编译的代码，请在反编译器选项中打开“调试时反编译没有符号的代码”。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
-    <value>无法显示此堆栈帧的代码：其模块未能反编译。原因见“输出”面板的“${Category}”类别。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
-    <value>[外部方法]</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.FunctionSwitch" xml:space="preserve">
-    <value>函数切换</value>
-  </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.Condition" xml:space="preserve">
     <value>条件</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.ConditionalColumnHeader" xml:space="preserve">
-    <value>条件</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" xml:space="preserve">
-    <value>禁用断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint" xml:space="preserve">
-    <value>启用断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
-    <value>控制台</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
-    <value>复制详细信息</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>中断</value>
   </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
-    <value>隐藏异常详细信息</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
-    <value>内部异常:</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.ShowExceptionDetails" xml:space="preserve">
-    <value>显示异常详细信息</value>
-  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title" xml:space="preserve">
     <value>异常</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.Title.Handled" xml:space="preserve">
-    <value>处理异常</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled" xml:space="preserve">
-    <value>未处理的异常</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionHistory" xml:space="preserve">
     <value>异常历史</value>
   </data>
-  <data name="MainWindow.Windows.Debug.ExceptionHistory.Time" xml:space="preserve">
-    <value>时间</value>
-  </data>
   <data name="MainWindow.Windows.Debug.Local" xml:space="preserve">
     <value>局部</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
-    <value>局部变量</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
-    <value>自动窗口</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
-    <value>复制值到剪贴板</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
-    <value>{0} 已返回</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
-    <value>删除对象 ID</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
-    <value>创建对象 ID</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.ShowFullError" xml:space="preserve">
-    <value>查看完整的错误...</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" xml:space="preserve">
-    <value>显示十六进制值</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
-    <value>内存</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
-    <value>请输入 {0} 个字节，每个字节两位十六进制数字。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
-    <value>没有找到地址{0} ！</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.JumpTo" xml:space="preserve">
-    <value>跳转到地址：</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.NextAddress" xml:space="preserve">
-    <value>下一个虚拟地址</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.PreviousAddress" xml:space="preserve">
-    <value>前一个虚拟地址</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Modules" xml:space="preserve">
-    <value>已装载的模块</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Modules.AddressColumn" xml:space="preserve">
-    <value>地址</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Modules.OrderColumn" xml:space="preserve">
-    <value>排序</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Modules.SymbolsColumn" xml:space="preserve">
-    <value>符号</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
-    <value>运行到光标处</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
-    <value>强制运行到光标处</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
-    <value>重新附加到进程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
-    <value>没有名为 ${Name} 的进程在运行。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
-    <value>将转储另存为...</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
-    <value>无法保存转储。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
-    <value>运行到此处</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
-    <value>清除所有数据提示</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
-    <value>已用时间 ≤ ${Milliseconds} 毫秒</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
-    <value>重新启动</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.AndroidDevice" xml:space="preserve"><value>Android 设备</value></data>
-  <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve"><value>自动</value></data>
-  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
-    <value>iOS 设备</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
-    <value>自动（已启动的或最新的 iPhone）</value>
   </data>
   <data name="MainWindow.Windows.Debug.LaunchTarget.ToolTip" xml:space="preserve">
     <value>启动目标：启动配置文件及其对应的目标框架</value>
@@ -3228,326 +1783,8 @@
   <data name="MainWindow.Windows.Debug.LaunchTarget.EditLaunchSettings" xml:space="preserve">
     <value>编辑 launchSettings.json…</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator.Refreshing" xml:space="preserve">
-    <value>正在查找模拟器...</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.InsertLogpoint" xml:space="preserve">
-    <value>插入日志断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.NoBreakpointHere" xml:space="preserve">
-    <value>此行没有可供中断的代码。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
-    <value>删除所有断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
-    <value>导出断点…</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
-    <value>导入断点…</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
-    <value>断点文件</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
-    <value>标签</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
-    <value>搜索位置、条件和标签</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
-    <value>将断点分组</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
-    <value>不分组</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
-    <value>按标签分组</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
-    <value>按文件分组</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
-    <value>(无标签)</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
-    <value>函数断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
-    <value>启用或停用该组的断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
-    <value>快速监视…</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
-    <value>快速监视</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
-    <value>表达式:</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
-    <value>重新计算</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
-    <value>新建函数断点…</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
-    <value>进入此名称的方法 (任意重载) 时中断 (例如 ComputeGreeting 或 Program.Main):</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
-    <value>调试适配器不支持函数断点。</value>
-  </data>
-  <data name="BreakpointEditor.Log" xml:space="preserve">
-    <value>记录</value>
-  </data>
-  <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
-    <value>记录消息而不中断</value>
-  </data>
-  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
-    <value>快照</value>
-  </data>
-  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
-    <value>记录变量和调用堆栈而不中断</value>
-  </data>
-  <data name="BreakpointEditor.Temporary" xml:space="preserve">
-    <value>临时</value>
-  </data>
-  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
-    <value>断点使程序停止后即将其删除</value>
-  </data>
-  <data name="BreakpointEditor.Filter" xml:space="preserve">
-    <value>筛选器</value>
-  </data>
-  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
-    <value>仅在某些线程或进程中中断: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp"，可用 &amp;、|| 和 ! 组合</value>
-  </data>
-  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
-    <value>等待</value>
-  </data>
-  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
-    <value>在本次调试会话中命中所选断点之前保持不活动</value>
-  </data>
-  <data name="BreakpointEditor.Labels" xml:space="preserve">
-    <value>标签</value>
-  </data>
-  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
-    <value>以逗号分隔的标签，断点窗口会搜索这些标签</value>
-  </data>
-  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
-    <value>快照上限:</value>
-  </data>
-  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
-    <value>一次调试会话中拍摄的快照数量；0 表示不限</value>
-  </data>
-  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
-    <value>同时记录:</value>
-  </data>
-  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
-    <value>每个快照同时记录的表达式，以分号分隔</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
-    <value>显示外部代码</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.AttachProcess.Title" xml:space="preserve">
-    <value>附加到进程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.AttachProcess.ListLabel" xml:space="preserve">
-    <value>可用进程：</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.AttachProcess.AttachButton" xml:space="preserve">
-    <value>附加</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
-    <value>设置当前语句</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
-    <value>显示下一语句</value>
-  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>你要停止调试？</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
-    <value>进程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
-    <value>并行堆栈</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
-    <value>并行监视</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
-    <value>寄存器</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
-    <value>反汇编</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
-    <value>快照</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
-    <value>插入快照点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
-    <value>插入临时断点</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
-    <value>选择调试窗口显示的进程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
-    <value>选择调试窗口显示的线程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
-    <value>选择调试窗口显示的栈帧</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
-    <value>搜索名称、值和类型 (Enter: 下一个匹配项，Shift+Enter: 上一个匹配项)</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
-    <value>查找上一个</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
-    <value>查找下一个</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
-    <value>搜索深度: 搜索展开的行层数</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
-    <value>无结果</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
-    <value>第 {0} 个，共 {1} 个</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
-    <value>堆栈跟踪资源管理器</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
-    <value>粘贴</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
-    <value>在此粘贴堆栈跟踪；双击下方的帧可转到其代码</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
-    <value>在解决方案中找不到此帧的代码</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
-    <value>任务</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
-    <value>状态</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
-    <value>任务</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
-    <value>线程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
-    <value>活动</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
-    <value>等待中</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
-    <value>已计划</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
-    <value>实时可视化树</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
-    <value>实时属性资源管理器</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
-    <value>仅我的 XAML</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
-    <value>选择元素</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
-    <value>在正在运行的程序中单击元素，即可在此处选中它。按 Esc 结束。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
-    <value>请启用热重载启动 WPF 程序，以查看其实时可视化树。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
-    <value>程序已暂停。程序运行时才能读取其实时可视化树。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
-    <value>无法读取程序的实时可视化树：</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
-    <value>属性</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
-    <value>值</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
-    <value>来源</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
-    <value>在实时可视化树中选择一个元素以查看其属性。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
-    <value>正在运行</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Processes.State" xml:space="preserve">
-    <value>状态</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Processes.Stopped" xml:space="preserve">
-    <value>已停止</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
-    <value>线程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.CannotFreezeWhileRunning" xml:space="preserve">
-    <value>调试器在运行时， 不能冻结或解冻线程。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning" xml:space="preserve">
-    <value>调试器在运行时您不能切换线程。</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
-    <value>冻结</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
-    <value>标记</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
-    <value>取消标记</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
-    <value>标记</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
-    <value>仅显示已标记的线程</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
-    <value>冻结（暂停）</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
-    <value>解冻</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
-    <value>优先级</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Threads.ThreadSwitch" xml:space="preserve">
-    <value>线程切换</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Watch" xml:space="preserve">
-    <value>监视</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Watch.AddWatch" xml:space="preserve">
-    <value>添加监视</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Watch.EnterExpression" xml:space="preserve">
-    <value>输入一个表达式：</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Watch.RemoveAll" xml:space="preserve">
-    <value>全部删除</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.Watch.RemoveWatch" xml:space="preserve">
-    <value>移除监视</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
     <value>定义视图</value>
@@ -3615,9 +1852,6 @@
   <data name="MainWindow.Windows.SearchResultPanel.OccurrencesCount" xml:space="preserve">
     <value>${Count} 个匹配项</value>
   </data>
-  <data name="MainWindow.Windows.SearchResultPanel.OccurrencesOf" xml:space="preserve">
-    <value>匹配项是'${Pattern}'</value>
-  </data>
   <data name="MainWindow.Windows.SearchResultPanel.OneFile" xml:space="preserve">
     <value>一个文件</value>
   </data>
@@ -3644,36 +1878,6 @@
   </data>
   <data name="MessageService.UnknownError" xml:space="preserve">
     <value>发生未知错误。</value>
-  </data>
-  <data name="MainWindow.XmlValidationMessages.ValidationFailed" xml:space="preserve">
-    <value>验证：失败</value>
-  </data>
-  <data name="MainWindow.XmlValidationMessages.ValidationStarted" xml:space="preserve">
-    <value>------ 验证XML ------</value>
-  </data>
-  <data name="MainWindow.XmlValidationMessages.ValidationSuccess" xml:space="preserve">
-    <value>验证：成功</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" xml:space="preserve">
-    <value>转到定义(&amp;G)</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.RunAllTests" xml:space="preserve">
-    <value>运行所有测试</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.RunItem" xml:space="preserve">
-    <value>运行测试</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.RunTestsContextMenuLabel" xml:space="preserve">
-    <value>运行测试</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.StopTests" xml:space="preserve">
-    <value>停止测试</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" xml:space="preserve">
-    <value>测试用例'${TestCase}'未通过测试</value>
-  </data>
-  <data name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" xml:space="preserve">
-    <value>测试用例'${TestCase}'没有执行。</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
     <value>关闭(&amp;L)</value>
@@ -3705,9 +1909,6 @@
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>添加已存在的文件</value>
   </data>
-  <data name="ProjectComponent.ContextMenu.AddExistingFiles.Copy" xml:space="preserve">
-    <value>复制</value>
-  </data>
   <data name="ProjectComponent.ContextMenu.AddMenu" xml:space="preserve">
     <value>添加</value>
   </data>
@@ -3734,12 +1935,6 @@
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>设为启动项目(&amp;A)</value>
-  </data>
-  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
-    <value>启动新实例</value>
-  </data>
-  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
-    <value>单步执行新实例</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateBitmap" xml:space="preserve">
     <value>更新位图文件...</value>
@@ -3783,9 +1978,6 @@
   <data name="SharpDevelop.FileFilter.BinaryFiles" xml:space="preserve">
     <value>二进制文件</value>
   </data>
-  <data name="SharpDevelop.FileFilter.CSharpPrjFiles" xml:space="preserve">
-    <value>C#项目文件</value>
-  </data>
   <data name="SharpDevelop.FileFilter.CursorFiles" xml:space="preserve">
     <value>光标资源文件</value>
   </data>
@@ -3807,39 +1999,15 @@
   <data name="SharpDevelop.FileFilter.SolutionFiles" xml:space="preserve">
     <value>解决方案(*.sln)</value>
   </data>
-  <data name="SharpDevelop.FileFilter.VBNetPrjFiles" xml:space="preserve">
-    <value>Visual Basic项目文件</value>
-  </data>
-  <data name="SharpDevelop.FileFilter.XmlSchemaFiles" xml:space="preserve">
-    <value>XML 架构文件 (*.xsd)</value>
-  </data>
-  <data name="SharpDevelop.FileFilter.XslFiles" xml:space="preserve">
-    <value>XSL文件</value>
-  </data>
-  <data name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" xml:space="preserve">
-    <value>对齐网格(&amp;G)</value>
-  </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
     <value>查看代码(&amp;C)
 </value>
-  </data>
-  <data name="SharpDevelop.Refactoring.BaseClassesOf" xml:space="preserve">
-    <value>${Name}的基类</value>
-  </data>
-  <data name="SharpDevelop.Refactoring.ClassesDerivingFrom" xml:space="preserve">
-    <value>从${Name}派生的类</value>
   </data>
   <data name="SharpDevelop.Refactoring.DeclaringType" xml:space="preserve">
     <value>声明类型</value>
   </data>
   <data name="SharpDevelop.Refactoring.ExtractInterfaceCommand" xml:space="preserve">
     <value>提取接口</value>
-  </data>
-  <data name="SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand" xml:space="preserve">
-    <value>查找派生符号</value>
-  </data>
-  <data name="SharpDevelop.Refactoring.FindingReferences" xml:space="preserve">
-    <value>查找引用...</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferences" xml:space="preserve">
     <value>查找引用</value>
@@ -3861,9 +2029,6 @@
   </data>
   <data name="SharpDevelop.SideBar.AsciiTable" xml:space="preserve">
     <value>ASCII码表</value>
-  </data>
-  <data name="SharpDevelop.SideBar.ClipboardRing" xml:space="preserve">
-    <value>剪贴板循环</value>
   </data>
   <data name="SharpDevelop.SideBar.CSharpDocumentationTags" xml:space="preserve">
     <value>C#文档标记</value>
@@ -3929,32 +2094,8 @@
   <data name="SharpReport.Wizard.PushModel.AvailableFields" xml:space="preserve">
     <value>可用字段</value>
   </data>
-  <data name="StartPage.StartMenu.BarNameName" xml:space="preserve">
-    <value>选择项目</value>
-  </data>
-  <data name="StartPage.StartMenu.LocationTable" xml:space="preserve">
-    <value>位置</value>
-  </data>
-  <data name="StartPage.StartMenu.ModifiedTable" xml:space="preserve">
-    <value>已修改</value>
-  </data>
-  <data name="StartPage.StartMenu.NewCombineButton" xml:space="preserve">
-    <value>新建解决方案</value>
-  </data>
-  <data name="StartPage.StartMenu.OpenCombineButton" xml:space="preserve">
-    <value>打开解决方案</value>
-  </data>
-  <data name="StartPage.StartPageContentName" xml:space="preserve">
-    <value>起始页</value>
-  </data>
-  <data name="StartPage.CopyrightLabel" xml:space="preserve">
-    <value>版权所有</value>
-  </data>
   <data name="StartPage.Copyright" xml:space="preserve">
     <value>© {0} AlphaSierraPapa（SharpDevelop 团队）；© {1} AlphaSierraPapa 及 ILSpy 贡献者；© {2} LeXtudio Inc.</value>
-  </data>
-  <data name="StartPage.License" xml:space="preserve">
-    <value>OpenDevelop 采用 MIT 许可证。</value>
   </data>
   <data name="StatusBarService.CaretModes.Insert" xml:space="preserve">
     <value>插入</value>
@@ -4319,12 +2460,6 @@
   <data name="XML.MainMenu.DebugMenu.Detach" xml:space="preserve">
     <value>分离</value>
   </data>
-  <data name="XML.MainMenu.DebugMenu.Error.Debugging" xml:space="preserve">
-    <value>无法执行该动作，因为一些程序正在调试。</value>
-  </data>
-  <data name="XML.MainMenu.DebugMenu.Error.NotDebugging" xml:space="preserve">
-    <value>无法执行该动作，因为没有进程在调试</value>
-  </data>
   <data name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" xml:space="preserve">
     <value>移除所有断点</value>
   </data>
@@ -4336,9 +2471,6 @@
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>不使用调试器运行程序。</value>
-  </data>
-  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
-    <value>逐语句执行特定函数</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>逐语句</value>
@@ -4388,53 +2520,8 @@
   <data name="XML.MainMenu.EditMenu.Delete.Description" xml:space="preserve">
     <value>删除</value>
   </data>
-  <data name="XML.MainMenu.EditMenu.FoldingMenu" xml:space="preserve">
-    <value>折叠(&amp;O)</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" xml:space="preserve">
-    <value>只显示定义(&amp;D)</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FoldingMenu.ToggleAllFoldings" xml:space="preserve">
-    <value>展开所有文件夹(&amp;A)</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FoldingMenu.ToggleFolding" xml:space="preserve">
-    <value>展开文件夹(&amp;T)</value>
-  </data>
   <data name="XML.MainMenu.EditMenu.FormatMenu" xml:space="preserve">
     <value>格式化(&amp;F)</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.Capitalize" xml:space="preserve">
-    <value>字首大写</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.InvertCase" xml:space="preserve">
-    <value>大小写互换</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.LdSpace2Tab" xml:space="preserve">
-    <value>行首空格转Tab</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.LdTab2Space" xml:space="preserve">
-    <value>行首Tab转空格</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.LowerCase" xml:space="preserve">
-    <value>转为小写</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.RlWs" xml:space="preserve">
-    <value>去掉行首空格</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.RtWs" xml:space="preserve">
-    <value>去掉行尾空格</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.SortLines" xml:space="preserve">
-    <value>排序行...</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.Space2Tab" xml:space="preserve">
-    <value>空格转Tab</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.Tab2Space" xml:space="preserve">
-    <value>Tab转空格</value>
-  </data>
-  <data name="XML.MainMenu.EditMenu.FormatMenu.UpperCase" xml:space="preserve">
-    <value>转为大写</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
     <value>插入(&amp;I)</value>
@@ -4553,110 +2640,8 @@
   <data name="XML.MainMenu.FileMenu.SaveAs" xml:space="preserve">
     <value>另存为(&amp;A)...</value>
   </data>
-  <data name="XML.MainMenu.FileMenu.SaveWithEncoding" xml:space="preserve">
-    <value>以编码保存(&amp;E)...</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu" xml:space="preserve">
-    <value>格式化(&amp;O)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu" xml:space="preserve">
-    <value>对齐方式(&amp;A)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignBottom" xml:space="preserve">
-    <value>底边对齐(&amp;B)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalCenters" xml:space="preserve">
-    <value>居中对齐(&amp;C)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalLeft" xml:space="preserve">
-    <value>左对齐(&amp;L)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight" xml:space="preserve">
-    <value>右对齐(&amp;R)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid" xml:space="preserve">
-    <value>对齐到网格(&amp;G)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignTop" xml:space="preserve">
-    <value>顶端对齐(&amp;S)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" xml:space="preserve">
-    <value>垂直居中(&amp;M)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.CenterMenu" xml:space="preserve">
-    <value>窗体中部(&amp;C)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.CenterMenu.CenterHorizontally" xml:space="preserve">
-    <value>水平(&amp;H)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.CenterMenu.CenterVertically" xml:space="preserve">
-    <value>垂直(&amp;V)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu" xml:space="preserve">
-    <value>水平间距(&amp;H)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" xml:space="preserve">
-    <value>置于顶层(&amp;B)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" xml:space="preserve">
-    <value>删除(&amp;R)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceDecrease" xml:space="preserve">
-    <value>减少(&amp;D)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceIncrease" xml:space="preserve">
-    <value>增加(&amp;I)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceMakeEqual" xml:space="preserve">
-    <value>均匀分布(&amp;E)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.Lock" xml:space="preserve">
-    <value>锁定控制(&amp;L)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.OrderMenu" xml:space="preserve">
-    <value>顺序(&amp;O)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" xml:space="preserve">
-    <value>置于顶层(&amp;B)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" xml:space="preserve">
-    <value>置于底层(&amp;S)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.SameSizeMenu" xml:space="preserve">
-    <value>使用相同尺寸(&amp;M)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" xml:space="preserve">
-    <value>两者都(&amp;B)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight" xml:space="preserve">
-    <value>高度(&amp;H)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlWidth" xml:space="preserve">
-    <value>宽度(&amp;W)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToGrid" xml:space="preserve">
-    <value>适应网格(&amp;D)</value>
-  </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
     <value>属性(&amp;P)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.ShowTabOrder" xml:space="preserve">
-    <value>显示 Tab 顺序(&amp;T)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" xml:space="preserve">
-    <value>垂直间距(&amp;V)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" xml:space="preserve">
-    <value>删除(&amp;R)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" xml:space="preserve">
-    <value>减少(&amp;D)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease" xml:space="preserve">
-    <value>增加(&amp;I)</value>
-  </data>
-  <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual" xml:space="preserve">
-    <value>均匀分布(&amp;E)</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
     <value>帮助(&amp;H)</value>
@@ -4716,9 +2701,6 @@
   <data name="XML.MainMenu.SearchMenu.Find" xml:space="preserve">
     <value>查找(&amp;F)...</value>
   </data>
-  <data name="XML.MainMenu.SearchMenu.FindNext" xml:space="preserve">
-    <value>查找下一个(&amp;N)</value>
-  </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
     <value>转到行数(&amp;G)...</value>
   </data>
@@ -4736,9 +2718,6 @@
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
     <value>转到前一个书签</value>
-  </data>
-  <data name="XML.MainMenu.SearchMenu.Replace" xml:space="preserve">
-    <value>替换(&amp;R)...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>设置/取消书签(&amp;T)</value>
@@ -4779,9 +2758,6 @@
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
     <value>全屏模式(&amp;F)</value>
-  </data>
-  <data name="XML.MainMenu.ViewMenu.ShowStartPage" xml:space="preserve">
-    <value>显示起始页(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.ToolsMenu" xml:space="preserve">
     <value>工具(&amp;T)</value>
@@ -4831,17 +2807,8 @@
   <data name="XML.TextAreaContextMenu.CommentUncommentSelection" xml:space="preserve">
     <value>设为注释区</value>
   </data>
-  <data name="XML.TextAreaContextMenu.Copy" xml:space="preserve">
-    <value>复制(&amp;C)</value>
-  </data>
-  <data name="XML.TextAreaContextMenu.Cut" xml:space="preserve">
-    <value>剪切(&amp;T)</value>
-  </data>
   <data name="XML.TextAreaContextMenu.Indent" xml:space="preserve">
     <value>缩进</value>
-  </data>
-  <data name="XML.TextAreaContextMenu.Paste" xml:space="preserve">
-    <value>粘贴(&amp;P)</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
     <value>新建项目</value>
@@ -5007,9 +2974,6 @@
   <data name="ProjectBrowser.ContextMenu.Add" xml:space="preserve">
     <value>添加</value>
   </data>
-  <data name="AndroidSdkManager.Menu.Title" xml:space="preserve">
-    <value>Android SDK 管理器...</value>
-  </data>
   <data name="Profiler.Menu.Title" xml:space="preserve">
     <value>探查器</value>
   </data>
@@ -5021,69 +2985,6 @@
   </data>
   <data name="HexEditor.CopyAsHexString" xml:space="preserve">
     <value>作为十六进制字符串</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
-    <value>ASP.NET Core 启动</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.RequestStartPage" xml:space="preserve">
-    <value>打开浏览器前先请求起始页</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
-    <value>这会运行该页面的代码，因此其中的断点会在浏览器打开之前命中。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
-    <value>启动配置文件</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
-    <value>应用程序 URL（用分号分隔）</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
-    <value>浏览器打开的 URL（绝对或相对）</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
-    <value>服务器就绪后启动浏览器</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
-    <value>HTTPS 开发证书</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
-    <value>检查 HTTPS 证书</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
-    <value>安装或信任证书</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
-    <value>环境变量和高级设置仍可在 Properties/launchSettings.json 中编辑。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
-    <value>未检查。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
-    <value>所选配置文件未使用 HTTPS。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
-    <value>要运行 'dotnet dev-certs https --trust' 吗？操作系统可能会要求确认。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
-    <value>正在检查…</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
-    <value>证书操作失败。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
-    <value>已有受信任的 HTTPS 开发证书。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
-    <value>已有 HTTPS 开发证书，但不受信任。</value>
-  </data>
-  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
-    <value>未找到有效的 HTTPS 开发证书。</value>
-  </data>
-  <data name="AspNetCore.PublishToFolder" xml:space="preserve">
-    <value>发布到文件夹...</value>
-  </data>
-  <data name="AspNetCore.AddScaffoldedItem" xml:space="preserve">
-    <value>添加基架项...</value>
   </data>
   <data name="ClassDiagram.PadTitle" xml:space="preserve">
     <value>类图</value>
@@ -5097,38 +2998,8 @@
   <data name="AddIns.Debugger.Console.DeleteHistory" xml:space="preserve">
     <value>删除历史记录</value>
   </data>
-  <data name="AddIns.PackageManagement.ConsolePad.Title" xml:space="preserve">
-    <value>包管理控制台</value>
-  </data>
-  <data name="AddIns.PackageManagement.Menu.ManagePackages" xml:space="preserve">
-    <value>管理包...</value>
-  </data>
-  <data name="AddIns.PackageManagement.Menu.RestorePackages" xml:space="preserve">
-    <value>还原包</value>
-  </data>
-  <data name="AddIns.PackageManagement.Options.PackageSources" xml:space="preserve">
-    <value>包源</value>
-  </data>
-  <data name="AddIns.PackageManagement.Options.Title" xml:space="preserve">
-    <value>包管理</value>
-  </data>
   <data name="Dialog.Options.ServicesReferencesText" xml:space="preserve">
     <value>服务引用</value>
-  </data>
-  <data name="ICSharpCode.WpfDesign.AddIn.Options.Title" xml:space="preserve">
-    <value>WPF 编辑器</value>
-  </data>
-  <data name="ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad" xml:space="preserve">
-    <value>WPF 设计器缩略图视图</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.AddWatchExpression" xml:space="preserve">
-    <value>添加监视表达式</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
-    <value>调试内存转储...</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
-    <value>调试可执行文件</value>
   </data>
   <data name="OpenFileTabEventHandler.OpenCommandPromptHere" xml:space="preserve">
     <value>在此处打开命令提示符</value>
@@ -5163,12 +3034,6 @@
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditComment" xml:space="preserve">
     <value>编辑注释</value>
   </data>
-  <data name="SharpDevelop.Refactoring.ClipboardRingCommand" xml:space="preserve">
-    <value>从剪贴板环粘贴...</value>
-  </data>
-  <data name="SharpDevelop.Refactoring.FindBaseClassesOrMembersCommand" xml:space="preserve">
-    <value>查找基符号</value>
-  </data>
   <data name="XML.MainMenu.DebugMenu.ApplyHotReload" xml:space="preserve">
     <value>应用热重载更改</value>
   </data>
@@ -5199,27 +3064,6 @@
   <data name="AddInManager2.InvalidPackage" xml:space="preserve">
     <value>所选包不包含有效的 OpenDevelop 插件。</value>
   </data>
-  <data name="Debugger.Visualizers.ColumnPickerLabel" xml:space="preserve">
-    <value>列：</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.ColorDlg.Underline" xml:space="preserve">
-    <value>带下划线</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.Export" xml:space="preserve">
-    <value>导出语法高亮颜色</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.Import" xml:space="preserve">
-    <value>导入语法高亮颜色</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.NotSupportedMessage" xml:space="preserve">
-    <value>不支持该设置版本！</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.OverwriteCustomizationsMessage" xml:space="preserve">
-    <value>这将重置所有现有自定义设置，然后导入所选文件。要继续吗？</value>
-  </data>
-  <data name="Dialog.HighlightingEditor.ResetAll" xml:space="preserve">
-    <value>全部重置为默认值</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" xml:space="preserve">
     <value>键入以下字符时插入选定的代码完成项：</value>
   </data>
@@ -5238,80 +3082,8 @@
   <data name="Dialog.Options.IDEOptions.CodeCompletion.TooltipLinkTargetDocumentation" xml:space="preserve">
     <value>文档（如果有）</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.AskForArguments" xml:space="preserve">
-    <value>启动可执行文件时询问参数和工作目录。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
-    <value>在执行的第一个语句处中断。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
-    <value>在终端窗口中运行控制台程序，由它接收程序的输入</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
-    <value>一个程序停止时中断所有程序</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
-    <value>选择异常</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
-    <value>完整异常名称</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
-    <value>模块</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
-    <value>中断条件</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle" xml:space="preserve">
-    <value>选择希望调试器中断的异常</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.Exceptions" xml:space="preserve">
-    <value>异常</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.SuppressJITOptimization" xml:space="preserve">
-    <value>禁止 JIT 优化</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.SuppressNGENOptimization" xml:space="preserve">
-    <value>禁止 NGEN 优化</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
-    <value>无源代码调试</value>
-  </data>
   <data name="Dialog.Options.IDEOptions.SelectCulture.CurrentUILanguageLabel" xml:space="preserve">
     <value>当前界面语言：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.ChangeMarkerMarginCheckBox" xml:space="preserve">
-    <value>启用更改标记边距</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
-    <value>显示 OpenLens 引用/实现计数(&amp;O)</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
-    <value>行内补全</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
-    <value>在光标处建议代码（Alt+\ 请求，Tab 接受）</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" xml:space="preserve">
-    <value>停止输入时也自动建议（每次请求都会消耗代理的额度）</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" xml:space="preserve">
-    <value>来源：</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource" xml:space="preserve">
-    <value>第一个可用的</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
-    <value>尚未安装行内补全来源（Chat 插件提供 Codex）。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
-    <value>正在生成...</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightCurrentLineCheckBox" xml:space="preserve">
-    <value>突出显示当前行</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.ShowHiddenDefinitionsCheckBox" xml:space="preserve">
-    <value>显示隐藏的定义(&amp;H)（仅括号）</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.Any32" xml:space="preserve">
     <value>任何处理器（首选 32 位）</value>
@@ -5337,9 +3109,6 @@
   <data name="ICSharpCode.CodeCoverage.Content" xml:space="preserve">
     <value>内容</value>
   </data>
-  <data name="ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError" xml:space="preserve">
-    <value>在光标位置找不到类型定义或类型成员。</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly" xml:space="preserve">
     <value>引用程序集</value>
   </data>
@@ -5349,29 +3118,14 @@
   <data name="ICSharpCode.SharpDevelop.Project.CloseSolution" xml:space="preserve">
     <value>关闭解决方案</value>
   </data>
-  <data name="ICSharpCode.WpfDesign.AddIn.Options.EnableAppXamlParsing" xml:space="preserve">
-    <value>启用 App.xaml 分析</value>
-  </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>不支持生成项目 ${Name}。</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.OpenAssemblyFromGAC" xml:space="preserve">
     <value>从 GAC 打开程序集...</value>
   </data>
-  <data name="MainWindow.Windows.Debug.ExceptionForm.BreakOnHandled" xml:space="preserve">
-    <value>在已处理的 ${ExceptionName} 上中断</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.NameColumn" xml:space="preserve">
-    <value>名称</value>
-  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" xml:space="preserve">
     <value>类型</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.LocalVariables.ValueColumn" xml:space="preserve">
-    <value>值</value>
-  </data>
-  <data name="MainWindow.Windows.Debug.MemoryPad.UnableToReadFormat" xml:space="preserve">
-    <value>无法读取地址 {0} 处大小为 {1} 的数据。</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
     <value>并行堆栈</value>
@@ -5448,9 +3202,6 @@
   <data name="SharpDevelop.FileFilter.AllKnownFiles" xml:space="preserve">
     <value>所有已知文件扩展名</value>
   </data>
-  <data name="SharpDevelop.Refactoring.ClipboardRingEmpty" xml:space="preserve">
-    <value>剪贴板环为空</value>
-  </data>
   <data name="SharpDevelop.Refactoring.PartsOfClass" xml:space="preserve">
     <value>${Name} 的各部分</value>
   </data>
@@ -5477,9 +3228,6 @@
   </data>
   <data name="SharpReport.Wizard.Welcome" xml:space="preserve">
     <value>欢迎使用 SharpReport 向导</value>
-  </data>
-  <data name="StartPage.StartMenu.RemoveRecentProject" xml:space="preserve">
-    <value>从最近的项目列表中移除</value>
   </data>
   <data name="StatusBarService.SelectionStatusBarPanelTextMulti" xml:space="preserve">
     <value>长度 ${Rows} * ${Cols}（${Total}）</value>
@@ -5613,69 +3361,6 @@
   <data name="Dialog.Options.IDEOptions.IdeTheme.Note" xml:space="preserve">
     <value>主题在您选择“确定”后应用，并在下次启动时恢复。</value>
   </data>
-  <data name="AndroidSdkManager.Title" xml:space="preserve">
-    <value>Android SDK 和工具</value>
-  </data>
-  <data name="AndroidSdkManager.SdkLocationLabel" xml:space="preserve">
-    <value>Android SDK 位置：</value>
-  </data>
-  <data name="AndroidSdkManager.SelectSdkLocation" xml:space="preserve">
-    <value>选择 Android SDK 位置</value>
-  </data>
-  <data name="AndroidSdkManager.CouldNotFindSdkManager" xml:space="preserve">
-    <value>在 "{0}" 下找不到 sdkmanager。请先设置 Android SDK 位置。</value>
-  </data>
-  <data name="AndroidSdkManager.UpdateAvailable" xml:space="preserve">
-    <value>有可用更新</value>
-  </data>
-  <data name="AndroidSdkManager.Installed" xml:space="preserve">
-    <value>已安装</value>
-  </data>
-  <data name="AndroidSdkManager.ReadingPackages" xml:space="preserve">
-    <value>正在读取已安装和可用的软件包…</value>
-  </data>
-  <data name="AndroidSdkManager.ToBeInstalled" xml:space="preserve">
-    <value>待安装</value>
-  </data>
-  <data name="AndroidSdkManager.ToBeRemoved" xml:space="preserve">
-    <value>待移除</value>
-  </data>
-  <data name="AndroidDeviceManager.CouldNotFindEmulator" xml:space="preserve">
-    <value>在 "{0}" 下找不到模拟器可执行文件。</value>
-  </data>
-  <data name="AndroidDeviceManager.CouldNotFindTool" xml:space="preserve">
-    <value>在 "{1}" 下找不到 {0}。请先设置 Android SDK 位置。</value>
-  </data>
-  <data name="AndroidSdkManager.Platforms" xml:space="preserve">
-    <value>平台</value>
-  </data>
-  <data name="AndroidSdkManager.Hint" xml:space="preserve">
-    <value>选中或取消选中项目以安装或移除。</value>
-  </data>
-  <data name="AndroidSdkManager.Name" xml:space="preserve">
-    <value>名称</value>
-  </data>
-  <data name="AndroidSdkManager.Version" xml:space="preserve">
-    <value>版本</value>
-  </data>
-  <data name="AndroidSdkManager.Size" xml:space="preserve">
-    <value>大小</value>
-  </data>
-  <data name="AndroidSdkManager.Status" xml:space="preserve">
-    <value>状态</value>
-  </data>
-  <data name="AndroidSdkManager.Tools" xml:space="preserve">
-    <value>工具</value>
-  </data>
-  <data name="AndroidSdkManager.InstallCount" xml:space="preserve">
-    <value>安装：{0}</value>
-  </data>
-  <data name="AndroidSdkManager.UpdatesAvailable" xml:space="preserve">
-    <value>{0} 个更新可用</value>
-  </data>
-  <data name="AndroidSdkManager.ApplyChanges" xml:space="preserve">
-    <value>应用更改</value>
-  </data>
   <data name="RegExpTk.Title" xml:space="preserve">
     <value>正则表达式工具包</value>
   </data>
@@ -5720,135 +3405,6 @@
   </data>
   <data name="RegExpTk.Ready" xml:space="preserve">
     <value>就绪</value>
-  </data>
-  <data name="PackageManagement.Add" xml:space="preserve">
-    <value>添加</value>
-  </data>
-  <data name="PackageManagement.Remove" xml:space="preserve">
-    <value>移除</value>
-  </data>
-  <data name="PackageManagement.Manage" xml:space="preserve">
-    <value>管理</value>
-  </data>
-  <data name="PackageManagement.CreatedBy" xml:space="preserve">
-    <value>创建者：</value>
-  </data>
-  <data name="PackageManagement.Id" xml:space="preserve">
-    <value>ID：</value>
-  </data>
-  <data name="PackageManagement.Version" xml:space="preserve">
-    <value>版本：</value>
-  </data>
-  <data name="PackageManagement.LastPublished" xml:space="preserve">
-    <value>上次发布：</value>
-  </data>
-  <data name="PackageManagement.Downloads" xml:space="preserve">
-    <value>下载次数：</value>
-  </data>
-  <data name="PackageManagement.Rating" xml:space="preserve">
-    <value>评分：</value>
-  </data>
-  <data name="PackageManagement.ViewLicenseTerms" xml:space="preserve">
-    <value>查看许可条款</value>
-  </data>
-  <data name="PackageManagement.MoreInformation" xml:space="preserve">
-    <value>详细信息</value>
-  </data>
-  <data name="PackageManagement.ReportAbuse" xml:space="preserve">
-    <value>报告滥用</value>
-  </data>
-  <data name="PackageManagement.Dependencies" xml:space="preserve">
-    <value>依赖项：</value>
-  </data>
-  <data name="PackageManagement.None" xml:space="preserve">
-    <value>无</value>
-  </data>
-  <data name="PackageManagement.IncludePrerelease" xml:space="preserve">
-    <value>包括预发行版</value>
-  </data>
-  <data name="PackageManagement.Update" xml:space="preserve">
-    <value>更新</value>
-  </data>
-  <data name="PackageManagement.UpdateAll" xml:space="preserve">
-    <value>全部更新</value>
-  </data>
-  <data name="AvdEditor.Title" xml:space="preserve">
-    <value>Android 虚拟设备编辑器</value>
-  </data>
-  <data name="AvdEditor.Name" xml:space="preserve">
-    <value>名称：</value>
-  </data>
-  <data name="AvdEditor.BaseDevice" xml:space="preserve">
-    <value>基础设备：</value>
-  </data>
-  <data name="AvdEditor.Processor" xml:space="preserve">
-    <value>处理器：</value>
-  </data>
-  <data name="AvdEditor.Os" xml:space="preserve">
-    <value>操作系统：</value>
-  </data>
-  <data name="AvdEditor.Property" xml:space="preserve">
-    <value>属性</value>
-  </data>
-  <data name="AvdEditor.Value" xml:space="preserve">
-    <value>值</value>
-  </data>
-  <data name="AvdEditor.Details" xml:space="preserve">
-    <value>详细信息</value>
-  </data>
-  <data name="AvdEditor.AddProperty" xml:space="preserve">
-    <value>添加属性：</value>
-  </data>
-  <data name="AvdEditor.Add" xml:space="preserve">
-    <value>添加</value>
-  </data>
-  <data name="AvdEditor.Save" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="AvdEditor.PropertyHeader" xml:space="preserve">
-    <value>属性</value>
-  </data>
-  <data name="FindInFiles.Title" xml:space="preserve">
-    <value>在文件中查找</value>
-  </data>
-  <data name="FindInFiles.FindWhat" xml:space="preserve">
-    <value>查找内容：</value>
-  </data>
-  <data name="FindInFiles.LookIn" xml:space="preserve">
-    <value>查找范围：</value>
-  </data>
-  <data name="FindInFiles.CurrentDocument" xml:space="preserve">
-    <value>当前文档</value>
-  </data>
-  <data name="FindInFiles.AllOpenFiles" xml:space="preserve">
-    <value>所有打开的文件</value>
-  </data>
-  <data name="FindInFiles.CurrentProject" xml:space="preserve">
-    <value>当前项目</value>
-  </data>
-  <data name="FindInFiles.EntireSolution" xml:space="preserve">
-    <value>整个解决方案</value>
-  </data>
-  <data name="FindInFiles.FileTypes" xml:space="preserve">
-    <value>文件类型：</value>
-  </data>
-  <data name="FindInFiles.MatchCase" xml:space="preserve">
-    <value>区分大小写</value>
-  </data>
-  <data name="FindInFiles.MatchWholeWord" xml:space="preserve">
-    <value>全字匹配</value>
-  </data>
-  <data name="FindInFiles.UseRegex" xml:space="preserve">
-    <value>使用正则表达式</value>
-  </data>
-  <data name="FindInFiles.FindAll" xml:space="preserve">
-    <value>全部查找</value>
-  </data>
-  <data name="FindInFiles.FindNext" xml:space="preserve">
-    <value>查找下一个</value>
-  </data>
-  <data name="AndroidDeviceManager.Title" xml:space="preserve">
-    <value>Android 设备管理器</value>
   </data>
   <data name="Devices.Title" xml:space="preserve">
     <value>管理设备</value>
@@ -5967,60 +3523,6 @@
   <data name="Devices.NoCompatibleRuntime" xml:space="preserve">
     <value>没有已安装的运行时支持该机型</value>
   </data>
-  <data name="Devices.Menu.Title" xml:space="preserve">
-    <value>设备管理器...</value>
-  </data>
-  <data name="Blueprint.Menu.Compile" xml:space="preserve">
-    <value>编译 Blueprint</value>
-  </data>
-  <data name="Blueprint.Menu.Decompile" xml:space="preserve">
-    <value>将 .ui 转换为 Blueprint</value>
-  </data>
-  <data name="TextTemplating.Menu.Title" xml:space="preserve">
-    <value>处理 T4 模板...</value>
-  </data>
-  <data name="Translations.Menu.Title" xml:space="preserve">
-    <value>更新翻译</value>
-  </data>
-  <data name="Terminal.Options.Title" xml:space="preserve">
-    <value>终端</value>
-  </data>
-  <data name="Terminal.View.Show" xml:space="preserve">
-    <value>终端</value>
-  </data>
-  <data name="Terminal.View.New" xml:space="preserve">
-    <value>新建终端</value>
-  </data>
-  <data name="Terminal.View.Next" xml:space="preserve">
-    <value>下一个终端</value>
-  </data>
-  <data name="Terminal.View.Previous" xml:space="preserve">
-    <value>上一个终端</value>
-  </data>
-  <data name="Terminal.View.Rename" xml:space="preserve">
-    <value>重命名终端...</value>
-  </data>
-  <data name="Terminal.SendTo" xml:space="preserve">
-    <value>发送到终端</value>
-  </data>
-  <data name="Terminal.Toolbar.New" xml:space="preserve">
-    <value>新建终端</value>
-  </data>
-  <data name="Terminal.Toolbar.Split" xml:space="preserve">
-    <value>左右拆分终端</value>
-  </data>
-  <data name="Edit.Format.SurroundWith" xml:space="preserve">
-    <value>用…包围</value>
-  </data>
-  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
-    <value>发送到 C# 交互窗口</value>
-  </data>
-  <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
-    <value>发送到 F# 交互窗口</value>
-  </data>
-  <data name="File.Open.Assembly" xml:space="preserve">
-    <value>程序集...</value>
-  </data>
   <data name="Analysis.AnalyzeCodeQuality" xml:space="preserve">
     <value>分析代码质量</value>
   </data>
@@ -6044,33 +3546,6 @@
   </data>
   <data name="Help.Web.Sponsor" xml:space="preserve">
     <value>赞助 OpenDevelop</value>
-  </data>
-  <data name="AndroidDeviceManager.NewAvdAction" xml:space="preserve">
-    <value>新建 Android 模拟器</value>
-  </data>
-  <data name="AndroidDeviceManager.EditAvdAction" xml:space="preserve">
-    <value>编辑 AVD…</value>
-  </data>
-  <data name="AndroidDeviceManager.SdkRequired" xml:space="preserve">
-    <value>请先设置 Android SDK 位置，再编辑 AVD。</value>
-  </data>
-  <data name="AndroidDeviceManager.AvdNotFound" xml:space="preserve">
-    <value>找不到 AVD "{0}"。</value>
-  </data>
-  <data name="AvdEditor.EnterName" xml:space="preserve">
-    <value>请输入设备名称。</value>
-  </data>
-  <data name="AvdEditor.SelectSystemImage" xml:space="preserve">
-    <value>请选择系统映像 (OS)。</value>
-  </data>
-  <data name="AvdEditor.CreateFailed" xml:space="preserve">
-    <value>avdmanager 创建 AVD 失败。请检查 SDK 位置并确认已安装所选系统映像。</value>
-  </data>
-  <data name="AvdEditor.GoogleApis" xml:space="preserve">
-    <value>Google APIs</value>
-  </data>
-  <data name="AvdEditor.GooglePlayStore" xml:space="preserve">
-    <value>Google Play Store</value>
   </data>
   <data name="AndroidDeviceManager.Edit" xml:space="preserve">
     <value>编辑...</value>
@@ -6150,33 +3625,6 @@
   <data name="AboutDialog.KiloBytes" xml:space="preserve">
     <value>{0} KB</value>
   </data>
-  <data name="BreakpointEditor.Break" xml:space="preserve">
-    <value>中断</value>
-  </data>
-  <data name="BreakpointEditor.Break.ToolTip" xml:space="preserve">
-    <value>中断</value>
-  </data>
-  <data name="BreakpointEditor.Conditional" xml:space="preserve">
-    <value>条件</value>
-  </data>
-  <data name="BreakpointEditor.Conditional.ToolTip" xml:space="preserve">
-    <value>条件</value>
-  </data>
-  <data name="BreakpointEditor.HitCount" xml:space="preserve">
-    <value>命中次数</value>
-  </data>
-  <data name="BreakpointEditor.HitCount.ToolTip" xml:space="preserve">
-    <value>仅当命中次数满足此表达式时中断（例如 5、&gt;=5、%3）</value>
-  </data>
-  <data name="BreakpointEditor.Enabled" xml:space="preserve">
-    <value>已启用</value>
-  </data>
-  <data name="BreakpointEditor.Enabled.ToolTip" xml:space="preserve">
-    <value>已启用</value>
-  </data>
-  <data name="BreakpointEditor.HitCountExpression.ToolTip" xml:space="preserve">
-    <value>命中次数表达式，例如 5、&gt;=5、%3</value>
-  </data>
   <data name="SolutionConfiguration.Title" xml:space="preserve">
     <value>编辑解决方案配置</value>
   </data>
@@ -6219,50 +3667,8 @@
   <data name="RegExpTk.GroupForm.Title" xml:space="preserve">
     <value>匹配组</value>
   </data>
-  <data name="PackageManagement.ClearRecentPackages" xml:space="preserve">
-    <value>清除最近的包</value>
-  </data>
-  <data name="PackageManagement.NoRecentPackages" xml:space="preserve">
-    <value>没有最近的包</value>
-  </data>
-  <data name="PackageManagement.PackagesCache" xml:space="preserve">
-    <value>包缓存(_C)</value>
-  </data>
-  <data name="PackageManagement.ClearPackageCache" xml:space="preserve">
-    <value>清除包缓存</value>
-  </data>
-  <data name="PackageManagement.NoCachedPackages" xml:space="preserve">
-    <value>没有缓存的包</value>
-  </data>
-  <data name="PackageManagement.RestorePackages" xml:space="preserve">
-    <value>还原包(_E)</value>
-  </data>
-  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
-    <value>在 Windows 上，NuGet 始终会检查签名。</value>
-  </data>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>不检查 NuGet 包的签名</value>
-  </data>
-  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
-    <value>不检查签名，就无法发现伪造或被篡改的包。仅当检查在此计算机上失败时才关闭。</value>
-  </data>
-  <data name="PackageManagement.EnableRestore" xml:space="preserve">
-    <value>启用包还原</value>
-  </data>
-  <data name="ExecuteProcess.Title" xml:space="preserve">
-    <value>选择要调试的进程...</value>
-  </data>
-  <data name="ExecuteProcess.Executable" xml:space="preserve">
-    <value>可执行文件</value>
-  </data>
-  <data name="ExecuteProcess.Arguments" xml:space="preserve">
-    <value>参数</value>
-  </data>
-  <data name="ExecuteProcess.WorkingDirectory" xml:space="preserve">
-    <value>工作目录</value>
-  </data>
-  <data name="ExecuteProcess.Execute" xml:space="preserve">
-    <value>执行</value>
   </data>
   <data name="ProjectBrowser.Toolbar.Properties" xml:space="preserve">
     <value>属性</value>
@@ -6294,18 +3700,6 @@
   <data name="ExceptionBox.Exit" xml:space="preserve">
     <value>退出</value>
   </data>
-  <data name="PackageManagement.Available" xml:space="preserve">
-    <value>可用</value>
-  </data>
-  <data name="PackageManagement.Installed" xml:space="preserve">
-    <value>已安装</value>
-  </data>
-  <data name="PackageManagement.Updates" xml:space="preserve">
-    <value>更新</value>
-  </data>
-  <data name="PackageManagement.Recent" xml:space="preserve">
-    <value>最近</value>
-  </data>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop 正以管理员身份运行。</value>
   </data>
@@ -6335,12 +3729,6 @@
   </data>
   <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
     <value>添加入口程序集</value>
-  </data>
-  <data name="RegisteredPackageSources.Name" xml:space="preserve">
-    <value>名称：</value>
-  </data>
-  <data name="RegisteredPackageSources.Source" xml:space="preserve">
-    <value>源：</value>
   </data>
   <data name="Global.Remove" xml:space="preserve">
     <value>移除</value>
@@ -6390,15 +3778,6 @@
   <data name="Data.ConnectionWizard.ConnectionString" xml:space="preserve">
     <value>连接字符串</value>
   </data>
-  <data name="PackageManagement.FileConflict.Title" xml:space="preserve">
-    <value>文件冲突</value>
-  </data>
-  <data name="PackageManagement.FileConflict.YesToAll" xml:space="preserve">
-    <value>全部是</value>
-  </data>
-  <data name="PackageManagement.FileConflict.NoToAll" xml:space="preserve">
-    <value>全部选否</value>
-  </data>
   <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
     <value>报表类型：</value>
   </data>
@@ -6423,254 +3802,20 @@
   <data name="Global.Height" xml:space="preserve">
     <value>高度</value>
   </data>
-  <data name="WpfDesign.DocumentError.Title" xml:space="preserve">
-    <value>加载时出现问题</value>
-  </data>
-  <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
-    <value>文档包含错误，需先修复才能加载设计器。请切换到 XAML 选项卡修复错误。</value>
-  </data>
-  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
-    <value>设计器出错，无法显示此文档。文档没有被更改。若要重试，请关闭该文档后重新打开。</value>
-  </data>
-  <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
-    <value>其他信息</value>
-  </data>
-  <data name="FormsDesigner.General.OutOfProcessHost" xml:space="preserve">
-    <value>进程外设计器宿主</value>
-  </data>
-  <data name="FormsDesigner.General.LoadingTimeout" xml:space="preserve">
-    <value>加载超时（秒）：</value>
-  </data>
-  <data name="FormsDesigner.General.LoadingTimeoutHelp" xml:space="preserve">
-    <value>IDE 等待 WinForms 设计器宿主打开/更新文档的时间，超过后视为挂起并重启。对于非常大的窗体请增大此值。</value>
-  </data>
-  <data name="PackageManagement.SelectProjects.Title" xml:space="preserve">
-    <value>选择项目</value>
-  </data>
-  <data name="PackageManagement.SelectProjects.Prompt" xml:space="preserve">
-    <value>将包安装到以下项目：</value>
-  </data>
   <data name="PackageManagement.Console.PackageSource" xml:space="preserve">
     <value>包源：</value>
   </data>
   <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
     <value>默认项目：</value>
   </data>
-  <data name="PackageManagement.DialogTitle" xml:space="preserve">
-    <value>{0} - 管理包</value>
-  </data>
-  <data name="PackageManagement.DependenciesTab" xml:space="preserve">
-    <value>依赖项</value>
-  </data>
-  <data name="PackageManagement.Consolidate" xml:space="preserve">
-    <value>合并</value>
-  </data>
-  <data name="PackageManagement.CentralPackages" xml:space="preserve">
-    <value>中央包</value>
-  </data>
-  <data name="PackageManagement.EditSourceMapping" xml:space="preserve">
-    <value>编辑源映射</value>
-  </data>
-  <data name="PackageManagement.ApplyCandidate" xml:space="preserve">
-    <value>应用所选候选版本</value>
-  </data>
-  <data name="PackageManagement.OpenCentralFile" xml:space="preserve">
-    <value>打开所选的 Directory.Packages.props</value>
-  </data>
-  <data name="PackageManagement.RecentPackagesGroup" xml:space="preserve">
-    <value>最近使用的包(&amp;R)</value>
-  </data>
-  <data name="PackageManagement.Column.MappedSource" xml:space="preserve">
-    <value>映射的源</value>
-  </data>
-  <data name="PackageManagement.Column.PackagePattern" xml:space="preserve">
-    <value>包模式</value>
-  </data>
-  <data name="PackageManagement.Column.HealthFinding" xml:space="preserve">
-    <value>运行状况问题</value>
-  </data>
-  <data name="PackageManagement.Column.Version" xml:space="preserve">
-    <value>版本</value>
-  </data>
-  <data name="PackageManagement.Column.HighestSeverity" xml:space="preserve">
-    <value>最高严重性</value>
-  </data>
-  <data name="PackageManagement.Column.Vulnerabilities" xml:space="preserve">
-    <value>漏洞</value>
-  </data>
   <data name="PackageManagement.Deprecated" xml:space="preserve">
     <value>已弃用</value>
-  </data>
-  <data name="PackageManagement.Column.Advisories" xml:space="preserve">
-    <value>安全公告</value>
-  </data>
-  <data name="PackageManagement.Column.UseInstead" xml:space="preserve">
-    <value>改用</value>
-  </data>
-  <data name="PackageManagement.Column.Projects" xml:space="preserve">
-    <value>项目</value>
-  </data>
-  <data name="PackageManagement.Column.Project" xml:space="preserve">
-    <value>项目</value>
-  </data>
-  <data name="PackageManagement.Column.Target" xml:space="preserve">
-    <value>目标</value>
-  </data>
-  <data name="PackageManagement.Column.Package" xml:space="preserve">
-    <value>包</value>
-  </data>
-  <data name="PackageManagement.Column.VersionOrigin" xml:space="preserve">
-    <value>版本来源</value>
-  </data>
-  <data name="PackageManagement.Column.Kind" xml:space="preserve">
-    <value>类型</value>
-  </data>
-  <data name="PackageManagement.Column.DependsOn" xml:space="preserve">
-    <value>依赖于</value>
-  </data>
-  <data name="PackageManagement.Column.SourceMapping" xml:space="preserve">
-    <value>源映射</value>
-  </data>
-  <data name="PackageManagement.Column.MappingPattern" xml:space="preserve">
-    <value>映射模式</value>
-  </data>
-  <data name="PackageManagement.Column.MappingStatus" xml:space="preserve">
-    <value>映射状态</value>
-  </data>
-  <data name="PackageManagement.Column.MappingConfigFiles" xml:space="preserve">
-    <value>映射配置文件</value>
-  </data>
-  <data name="PackageManagement.Column.Health" xml:space="preserve">
-    <value>运行状况</value>
-  </data>
-  <data name="PackageManagement.Column.CurrentVersions" xml:space="preserve">
-    <value>当前版本</value>
-  </data>
-  <data name="PackageManagement.Column.Candidate" xml:space="preserve">
-    <value>候选版本</value>
-  </data>
-  <data name="PackageManagement.Column.Validation" xml:space="preserve">
-    <value>验证</value>
-  </data>
-  <data name="PackageManagement.Column.ImpactPreview" xml:space="preserve">
-    <value>已解析影响预览</value>
-  </data>
-  <data name="PackageManagement.Column.Condition" xml:space="preserve">
-    <value>条件</value>
-  </data>
-  <data name="PackageManagement.Filter.AllFindings" xml:space="preserve">
-    <value>所有问题</value>
-  </data>
-  <data name="PackageManagement.Filter.Critical" xml:space="preserve">
-    <value>严重</value>
-  </data>
-  <data name="PackageManagement.Filter.HighOrAbove" xml:space="preserve">
-    <value>高或更高</value>
-  </data>
-  <data name="PackageManagement.Message.ReadFailed" xml:space="preserve">
-    <value>无法读取“{0}”的已还原依赖项: {1}</value>
-  </data>
-  <data name="PackageManagement.Message.NoMappingConfig" xml:space="preserve">
-    <value>NuGet 未报告任何用于源映射的配置文件。</value>
-  </data>
-  <data name="PackageManagement.Message.SelectCentralFirst" xml:space="preserve">
-    <value>请先选择一个中央包版本。</value>
-  </data>
-  <data name="PackageManagement.Message.CentralFileMissing" xml:space="preserve">
-    <value>所选的 Directory.Packages.props 文件已不存在。</value>
-  </data>
-  <data name="PackageManagement.Message.CandidateNotValidated" xml:space="preserve">
-    <value>所选候选版本未通过兼容性验证。</value>
-  </data>
-  <data name="PackageManagement.Message.ConsolidateQuestion" xml:space="preserve">
-    <value>将 {2} 中的 {0} 更新到 {1}？如果更新或还原失败，所有受影响的项目文件都将回滚。</value>
-  </data>
-  <data name="PackageManagement.Message.ConsolidationFailed" xml:space="preserve">
-    <value>合并失败，已回滚: {0}</value>
-  </data>
-  <data name="PackageManagement.Message.ValidateFailed" xml:space="preserve">
-    <value>无法验证合并候选版本: {0}</value>
-  </data>
-  <data name="PackageManagement.Message.HealthScanFailed" xml:space="preserve">
-    <value>运行状况扫描失败: {0}</value>
-  </data>
-  <data name="PackageManagement.Message.HealthReadFailed" xml:space="preserve">
-    <value>无法扫描包运行状况: {0}</value>
-  </data>
-  <data name="PackageManagement.Status.Checking" xml:space="preserve">
-    <value>正在检查框架支持…</value>
-  </data>
-  <data name="PackageManagement.Status.NotFixedVersion" xml:space="preserve">
-    <value>候选版本不是固定的 NuGet 版本</value>
-  </data>
-  <data name="PackageManagement.Status.NoFrameworkData" xml:space="preserve">
-    <value>没有目标框架数据；候选版本未经验证</value>
-  </data>
-  <data name="PackageManagement.Status.Compatible" xml:space="preserve">
-    <value>与列出的目标兼容</value>
-  </data>
-  <data name="PackageManagement.Status.NotCompatible" xml:space="preserve">
-    <value>并非与所有列出的目标都兼容</value>
-  </data>
-  <data name="PackageManagement.Status.NotFound" xml:space="preserve">
-    <value>在所选源中未找到</value>
-  </data>
-  <data name="PackageManagement.AllConfigurations" xml:space="preserve">
-    <value>所有配置</value>
-  </data>
-  <data name="PackageManagement.Kind.Direct" xml:space="preserve">
-    <value>直接</value>
-  </data>
-  <data name="PackageManagement.Kind.Transitive" xml:space="preserve">
-    <value>间接</value>
-  </data>
-  <data name="PackageManagement.Origin.Central" xml:space="preserve">
-    <value>中央 PackageVersion</value>
-  </data>
-  <data name="PackageManagement.Origin.Project" xml:space="preserve">
-    <value>项目 Version</value>
-  </data>
-  <data name="PackageManagement.Origin.NotDeclared" xml:space="preserve">
-    <value>未声明版本</value>
-  </data>
-  <data name="PackageManagement.Mapping.AllSources" xml:space="preserve">
-    <value>所有已启用的源</value>
-  </data>
-  <data name="PackageManagement.Mapping.NoSource" xml:space="preserve">
-    <value>没有匹配的源</value>
-  </data>
-  <data name="PackageManagement.Mapping.NotConfigured" xml:space="preserve">
-    <value>未配置</value>
-  </data>
-  <data name="PackageManagement.Mapping.NoPattern" xml:space="preserve">
-    <value>没有匹配的模式</value>
-  </data>
-  <data name="PackageManagement.Mapping.NotEnabled" xml:space="preserve">
-    <value>未启用源映射</value>
-  </data>
-  <data name="PackageManagement.Mapping.NoPatternMatches" xml:space="preserve">
-    <value>没有与此包匹配的源映射模式</value>
-  </data>
-  <data name="PackageManagement.Mapping.Multiple" xml:space="preserve">
-    <value>有多个映射的源与此包匹配</value>
-  </data>
-  <data name="PackageManagement.Mapping.NoSelectedSource" xml:space="preserve">
-    <value>没有与此映射匹配的已选启用源</value>
-  </data>
-  <data name="PackageManagement.Mapping.Available" xml:space="preserve">
-    <value>映射的源可用</value>
   </data>
   <data name="PackageManagement.Health.UseInstead" xml:space="preserve">
     <value>改用: {0}</value>
   </data>
   <data name="PackageManagement.Health.Vulnerability" xml:space="preserve">
     <value>已知漏洞，严重性 {0}: {1}</value>
-  </data>
-  <data name="PackageManagement.NotRestoredYet" xml:space="preserve">
-    <value>尚未还原: 请还原项目以查看此包的详细信息。</value>
-  </data>
-  <data name="PackageManagement.Console.StartFailed" xml:space="preserve">
-    <value>程序包管理器控制台无法启动 pwsh: {0}</value>
   </data>
   <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
     <value>拉取模型当前不可用</value>
@@ -6687,9 +3832,6 @@
   <data name="Global.Search" xml:space="preserve">
     <value>搜索</value>
   </data>
-  <data name="AvalonEdit.ContextActions.Enable" xml:space="preserve">
-    <value>启用上下文操作</value>
-  </data>
   <data name="IconEditor.PickFormat.Title" xml:space="preserve">
     <value>图像格式</value>
   </data>
@@ -6704,69 +3846,6 @@
   </data>
   <data name="Data.DatabasesTreeView.Databases" xml:space="preserve">
     <value>数据库</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection" xml:space="preserve">
-    <value>集合可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
-    <value>筛选: 只显示有单元格包含此文本的行</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
-    <value>导出为 CSV...</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
-    <value>{0} 项</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
-    <value>只读取前 {0} 项</value>
-  </data>
-  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
-    <value>CSV 文件</value>
-  </data>
-  <data name="Debugger.Visualizer.Text" xml:space="preserve">
-    <value>文本可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.Json" xml:space="preserve">
-    <value>JSON 可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.Html" xml:space="preserve">
-    <value>HTML 可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
-    <value>XML 可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
-    <value>在浏览器中打开</value>
-  </data>
-  <data name="Debugger.Visualizer.Image" xml:space="preserve">
-    <value>图像可视化工具</value>
-  </data>
-  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
-    <value>树</value>
-  </data>
-  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
-    <value>文本</value>
-  </data>
-  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
-    <value>复制到剪贴板</value>
-  </data>
-  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
-    <value>${Width} × ${Height} 像素，${Bytes} 字节</value>
-  </data>
-  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
-    <value>这些字节不是可以显示的图像。</value>
-  </data>
-  <data name="Debugger.Tooltip.Text" xml:space="preserve">
-    <value>文本</value>
-  </data>
-  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
-    <value>固定到源</value>
-  </data>
-  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
-    <value>取消固定</value>
-  </data>
-  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
-    <value>编辑注释</value>
   </data>
   <data name="UpdatesOptions.Updates" xml:space="preserve">
     <value>更新</value>
@@ -6785,9 +3864,6 @@
   </data>
   <data name="Global.LoadingOptionPanel" xml:space="preserve">
     <value>正在加载…</value>
-  </data>
-  <data name="AvdEditor.Loading" xml:space="preserve">
-    <value>正在加载设备定义和系统映像…</value>
   </data>
   <data name="DotNetSdk.AddCustomPath" xml:space="preserve">
     <value>添加自定义路径...</value>
@@ -7058,87 +4134,6 @@
   </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>所有项类型</value>
-  </data>
-  <data name="FormsDesigner.DesignerStartupFailed" xml:space="preserve">
-    <value>无法启动 WinForms 设计器：{0}</value>
-  </data>
-  <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
-    <value>加载设计器失败：{0}</value>
-  </data>
-  <data name="FormsDesigner.EditedByHand" xml:space="preserve">
-    <value>InitializeComponent 被手动编辑过（第 {0} 行：{1}）。设计器可能会更改或删除这段代码。</value>
-  </data>
-  <data name="FormsDesigner.MissingPackage" xml:space="preserve">
-    <value>此组件在 NuGet 包 {0} 中。请在此项目中安装该包并生成项目，然后重新添加此组件。</value>
-  </data>
-  <data name="FormsDesigner.MissingComponents" xml:space="preserve">
-    <value>未加载，因为找不到类型：{1}。代码保持不变。请添加缺少的包或引用，或者生成项目，然后重新打开窗体。</value>
-  </data>
-  <data name="FormsDesigner.FailedComponents" xml:space="preserve">
-    <value>未加载，因为构造函数失败：{1}。代码保持不变。</value>
-  </data>
-  <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
-    <value>正在启动 {0} 设计宿主…</value>
-  </data>
-  <data name="WpfDesign.Status.HostError" xml:space="preserve">
-    <value>{0} 设计宿主：{1}</value>
-  </data>
-  <data name="WpfDesign.Status.OperationRejected" xml:space="preserve">
-    <value>该操作被拒绝。</value>
-  </data>
-  <data name="WpfDesign.Status.NothingRenderedYet" xml:space="preserve">
-    <value>{0} 设计宿主：尚未渲染任何内容。</value>
-  </data>
-  <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
-    <value>由 {0} 设计宿主渲染（{1}×{2}）。</value>
-  </data>
-  <data name="WpfDesign.Status.RenderedDifferently" xml:space="preserve">
-    <value>Windows 自带的 WPF 渲染失败：此画面（{0}，{1}×{2}）可能与运行中的程序不同。</value>
-  </data>
-  <data name="WpfDesign.Status.SourceUnfinished" xml:space="preserve">
-    <value>设计显示的是最后一份完整的内容。源代码有错误：{0}</value>
-  </data>
-  <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
-    <value>该拖放被拒绝。</value>
-  </data>
-  <data name="WpfDesign.Status.NeedsWindowsForms" xml:space="preserve">
-    <value>项目未使用 Windows 窗体。要使用 WindowsFormsHost，请在项目文件中将 UseWindowsForms 设置为 true，然后生成项目。</value>
-  </data>
-  <data name="WpfDesign.Toolbox.CommonControls" xml:space="preserve">
-    <value>常用 WPF 控件</value>
-  </data>
-  <data name="WpfDesign.Toolbox.AllControls" xml:space="preserve">
-    <value>所有 WPF 控件</value>
-  </data>
-  <data name="WpfDesign.Toolbox.ProjectControls" xml:space="preserve">
-    <value>{0} 控件</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.AllWindowsForms" xml:space="preserve">
-    <value>所有 Windows 窗体</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.CommonControls" xml:space="preserve">
-    <value>公共控件</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.Containers" xml:space="preserve">
-    <value>容器</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.MenusAndToolbars" xml:space="preserve">
-    <value>菜单和工具栏</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.Data" xml:space="preserve">
-    <value>数据</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.Components" xml:space="preserve">
-    <value>组件</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.Printing" xml:space="preserve">
-    <value>打印</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.Dialogs" xml:space="preserve">
-    <value>对话框</value>
-  </data>
-  <data name="FormsDesigner.Toolbox.ProjectComponents" xml:space="preserve">
-    <value>{0} 组件</value>
   </data>
   <data name="Designer.Brush.NoBrush" xml:space="preserve">
     <value>无画笔</value>
@@ -7422,113 +4417,8 @@
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>放入容器</value>
   </data>
-  <data name="Designer.Settings.Title" xml:space="preserve">
-    <value>应用程序设置</value>
-  </data>
-  <data name="Designer.Settings.Description" xml:space="preserve">
-    <value>将属性绑定到项目的应用程序设置。</value>
-  </data>
-  <data name="Designer.Settings.BoundTo" xml:space="preserve">
-    <value>已绑定到应用程序设置：</value>
-  </data>
-  <data name="Designer.Settings.NoneFits" xml:space="preserve">
-    <value>项目中没有与此组件的属性类型相同的设置。</value>
-  </data>
-  <data name="Designer.Format.Title" xml:space="preserve">
-    <value>格式字符串</value>
-  </data>
-  <data name="Designer.Format.None" xml:space="preserve">
-    <value>无格式</value>
-  </data>
-  <data name="Designer.Format.Number" xml:space="preserve">
-    <value>数字</value>
-  </data>
-  <data name="Designer.Format.Currency" xml:space="preserve">
-    <value>货币</value>
-  </data>
-  <data name="Designer.Format.DateTime" xml:space="preserve">
-    <value>日期和时间</value>
-  </data>
-  <data name="Designer.Format.Scientific" xml:space="preserve">
-    <value>科学记数</value>
-  </data>
-  <data name="Designer.Format.Custom" xml:space="preserve">
-    <value>自定义</value>
-  </data>
-  <data name="Designer.Format.Decimals" xml:space="preserve">
-    <value>小数位数：</value>
-  </data>
-  <data name="Designer.Format.Type" xml:space="preserve">
-    <value>类型：</value>
-  </data>
-  <data name="Designer.Format.CustomText" xml:space="preserve">
-    <value>自定义格式：</value>
-  </data>
-  <data name="Designer.Format.Sample" xml:space="preserve">
-    <value>示例：</value>
-  </data>
-  <data name="Designer.Format.Invalid" xml:space="preserve">
-    <value>无效</value>
-  </data>
-  <data name="Designer.Mask.Title" xml:space="preserve">
-    <value>输入掩码</value>
-  </data>
-  <data name="Designer.Mask.Digits" xml:space="preserve">
-    <value>数字（5 位）</value>
-  </data>
-  <data name="Designer.Mask.Phone" xml:space="preserve">
-    <value>电话号码</value>
-  </data>
-  <data name="Designer.Mask.Date" xml:space="preserve">
-    <value>日期</value>
-  </data>
-  <data name="Designer.Mask.Time" xml:space="preserve">
-    <value>时间</value>
-  </data>
-  <data name="Designer.Mask.PostalCode" xml:space="preserve">
-    <value>邮政编码</value>
-  </data>
-  <data name="Designer.Mask.Mask" xml:space="preserve">
-    <value>掩码：</value>
-  </data>
-  <data name="Designer.Mask.Try" xml:space="preserve">
-    <value>试用：</value>
-  </data>
-  <data name="Designer.Mask.Shown" xml:space="preserve">
-    <value>框中显示：</value>
-  </data>
-  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
-    <value>找不到资源 {0} 的定义。</value>
-  </data>
-  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
-    <value>转换为新资源...</value>
-  </data>
-  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
-    <value>转换为新资源</value>
-  </data>
-  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
-    <value>资源名称:</value>
-  </data>
-  <data name="Designer.EventHandler.InvalidName" xml:space="preserve">
-    <value>“{0}”不能用作方法名。</value>
-  </data>
-  <data name="Designer.EventHandler.NoClass" xml:space="preserve">
-    <value>无法创建方法“{0}”：“{1}”没有代码隐藏类。</value>
-  </data>
-  <data name="Designer.EventHandler.NoFSharpClass" xml:space="preserve">
-    <value>无法创建方法“{0}”：项目中没有继承“{1}”的类。请在源文件中添加一个，例如：type Main() = inherit {1}()</value>
-  </data>
-  <data name="Designer.EventHandler.NotWritten" xml:space="preserve">
-    <value>无法创建方法“{0}”：{1}</value>
-  </data>
-  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
-    <value>从文件...</value>
-  </data>
   <data name="Designer.Properties.None" xml:space="preserve">
     <value>(无)</value>
-  </data>
-  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
-    <value>无法读取此图像。文件可能已损坏。</value>
   </data>
   <data name="Designer.Properties.Font.Choose" xml:space="preserve">
     <value>选择字体</value>
@@ -7541,12 +4431,6 @@
   </data>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>显示各个属性</value>
-  </data>
-  <data name="Designer.Paste.Refused" xml:space="preserve">
-    <value>此窗体无法接收:</value>
-  </data>
-  <data name="Designer.Rename.NewName" xml:space="preserve">
-    <value>输入元素的新名称：</value>
   </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>此项目使用 {0}，它只能在 Windows 上运行，因此在此操作系统上不支持其设计视图。{1} 项目可在此处设计。</value>
@@ -7565,9 +4449,6 @@
   </data>
   <data name="Profiler.Window.LoadSession" xml:space="preserve">
     <value>加载会话</value>
-  </data>
-  <data name="AvalonEdit.ContextActions.AvailableActions" xml:space="preserve">
-    <value>可用操作 (Ctrl+T)</value>
   </data>
   <data name="Data.AddConnection" xml:space="preserve">
     <value>添加连接...</value>
@@ -8520,24 +5401,6 @@
   <data name="Output.CodeCoverage.Instrumenting" xml:space="preserve">
     <value>正在对 {0} 插桩...</value>
   </data>
-  <data name="Output.UnitTesting.Running" xml:space="preserve">
-    <value>正在运行 {0} 个测试...</value>
-  </data>
-  <data name="Output.WinForms.HostFailed" xml:space="preserve">
-    <value>未能为 {0} 启动设计宿主：{1}</value>
-  </data>
-  <data name="Output.WinForms.HostRejected" xml:space="preserve">
-    <value>设计宿主拒绝了 {0}：{1}</value>
-  </data>
-  <data name="Output.WinForms.HostOpened" xml:space="preserve">
-    <value>已为 {0} 打开设计宿主</value>
-  </data>
-  <data name="Output.WinForms.HostDisposed" xml:space="preserve">
-    <value>设计宿主已释放</value>
-  </data>
-  <data name="Output.WinForms.HostRecovered" xml:space="preserve">
-    <value>已为 {0} 恢复设计宿主</value>
-  </data>
   <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
     <value>范围</value>
   </data>
@@ -8574,9 +5437,6 @@
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>无法在此处安装 {0}：它仅支持 {1}，而当前系统是 {2}。</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
-    <value>启用字体连字(&amp;E)</value>
-  </data>
   <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
     <value>${Count} 个错误</value>
   </data>
@@ -8609,166 +5469,6 @@
   </data>
   <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
     <value>语言服务在此位置未找到任何内容。</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
-    <value>显示内联参数和类型提示</value>
-  </data>
-  <data name="Translator.Translate" xml:space="preserve">
-    <value>用 AI 翻译</value>
-  </data>
-  <data name="Translator.Translate.Confirm" xml:space="preserve">
-    <value>{2} 将把 {0} 个条目翻译为 {1}。
-
-共发送 {3} 条文本，分 {4} 次请求：约 {5} 个 token，另加智能体在每次请求中附带的内容。
-
-所有译文都会标记为待确认。</value>
-  </data>
-  <data name="Translator.Translate.Nothing" xml:space="preserve">
-    <value>列表中没有未翻译的条目。</value>
-  </data>
-  <data name="Translator.Translate.Done" xml:space="preserve">
-    <value>已翻译 {1} 个条目中的 {0} 个（发送 {2} 个 token，接收 {3} 个）</value>
-  </data>
-  <data name="Translator.Title" xml:space="preserve">
-    <value>翻译</value>
-  </data>
-  <data name="Translator.Source" xml:space="preserve">
-    <value>原文</value>
-  </data>
-  <data name="Translator.Translation" xml:space="preserve">
-    <value>译文</value>
-  </data>
-  <data name="Translator.Notes" xml:space="preserve">
-    <value>说明</value>
-  </data>
-  <data name="Translator.NeedsWork" xml:space="preserve">
-    <value>待处理</value>
-  </data>
-  <data name="Translator.Untranslated" xml:space="preserve">
-    <value>未翻译</value>
-  </data>
-  <data name="Translator.Fuzzy" xml:space="preserve">
-    <value>待确认</value>
-  </data>
-  <data name="Translator.Translated" xml:space="preserve">
-    <value>已翻译</value>
-  </data>
-  <data name="Translator.Obsolete" xml:space="preserve">
-    <value>已过时</value>
-  </data>
-  <data name="Translator.Problems" xml:space="preserve">
-    <value>问题</value>
-  </data>
-  <data name="Translator.SameAsSource" xml:space="preserve">
-    <value>与原文相同</value>
-  </data>
-  <data name="Translator.NoNeutralFile" xml:space="preserve">
-    <value>没有可供对照翻译的中性资源文件 {0}。</value>
-  </data>
-  <data name="Translator.NotACultureFile" xml:space="preserve">
-    <value>只能翻译特定语言的资源文件（例如 Form1.fr.resx）。</value>
-  </data>
-  <data name="Translator.Problem.Damaged" xml:space="preserve">
-    <value>文本已损坏</value>
-  </data>
-  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
-    <value>大括号不配对</value>
-  </data>
-  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
-    <value>原文中没有</value>
-  </data>
-  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
-    <value>缺少</value>
-  </data>
-  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
-    <value>没有访问键</value>
-  </data>
-  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
-    <value>原文没有访问键</value>
-  </data>
-  <data name="Translator.Problem.Whitespace" xml:space="preserve">
-    <value>开头或结尾的空格不同</value>
-  </data>
-  <data name="Translator.Problem.Ending" xml:space="preserve">
-    <value>结尾的冒号或省略号不同</value>
-  </data>
-  <data name="Translator.Update.NoProject" xml:space="preserve">
-    <value>请选择要更新翻译的项目。</value>
-  </data>
-  <data name="Translator.Update.NoStrings" xml:space="preserve">
-    <value>项目中没有找到可翻译的字符串。</value>
-  </data>
-  <data name="Translator.Update.Done" xml:space="preserve">
-    <value>{1} 中的可翻译字符串：{0}。已更新的 .po 文件：{2}。</value>
-  </data>
-  <data name="Translator.Accept" xml:space="preserve">
-    <value>接受</value>
-  </data>
-  <data name="Translator.ConfirmListed" xml:space="preserve">
-    <value>确认列出的译文</value>
-  </data>
-  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
-    <value>原文已更改</value>
-  </data>
-  <data name="Translator.ReviewNotRead" xml:space="preserve">
-    <value>无法读取 {0} 中的复核状态：{1}</value>
-  </data>
-  <data name="Translator.ReviewNotSaved" xml:space="preserve">
-    <value>无法将复核状态保存到 {0}：{1}</value>
-  </data>
-  <data name="Translator.Glossary" xml:space="preserve">
-    <value>术语表</value>
-  </data>
-  <data name="Translator.GlossaryLines" xml:space="preserve">
-    <value>{0} 第 {1} 行不是术语</value>
-  </data>
-  <data name="Translator.Replace" xml:space="preserve">
-    <value>替换</value>
-  </data>
-  <data name="Translator.Replace.Find" xml:space="preserve">
-    <value>查找：</value>
-  </data>
-  <data name="Translator.Replace.With" xml:space="preserve">
-    <value>替换为：</value>
-  </data>
-  <data name="Translator.Replace.MatchCase" xml:space="preserve">
-    <value>区分大小写</value>
-  </data>
-  <data name="Translator.Replace.Preview" xml:space="preserve">
-    <value>预览</value>
-  </data>
-  <data name="Translator.Replace.Apply" xml:space="preserve">
-    <value>替换所选项</value>
-  </data>
-  <data name="Translator.Replace.Result" xml:space="preserve">
-    <value>替换后</value>
-  </data>
-  <data name="Translator.Replace.NoMatch" xml:space="preserve">
-    <value>列出的译文中没有可替换的内容。</value>
-  </data>
-  <data name="Translator.Languages" xml:space="preserve">
-    <value>所有语言</value>
-  </data>
-  <data name="Translator.Language" xml:space="preserve">
-    <value>语言</value>
-  </data>
-  <data name="Translator.Progress" xml:space="preserve">
-    <value>进度</value>
-  </data>
-  <data name="Translator.Open" xml:space="preserve">
-    <value>打开</value>
-  </data>
-  <data name="Translator.Reference" xml:space="preserve">
-    <value>参照语言：</value>
-  </data>
-  <data name="Translator.NoReference" xml:space="preserve">
-    <value>（无）</value>
-  </data>
-  <data name="Translator.Problem.Terminology" xml:space="preserve">
-    <value>用词不符合术语表</value>
-  </data>
-  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
-    <value>其他地方译为</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
     <value>生成基于文件的应用</value>
@@ -8821,15 +5521,6 @@
   <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
     <value>删除并对 using 排序</value>
   </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
-    <value>在“保存”和“全部保存”时设置文档格式</value>
-  </data>
-  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
-    <value>在“保存”和“全部保存”时删除并对 using 排序 (C#、Visual Basic)</value>
-  </data>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>自底向上</value>
   </data>
@@ -8841,36 +5532,6 @@
   </data>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>复制此报告的摘要，供 AI 助手使用</value>
-  </data>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>.NET 程序集</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>.NET 程序集和 NuGet 包</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>NuGet 包</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
-    <value>建议的操作 (Ctrl+.)</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
-    <value>常用属性</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
-    <value>绑定</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
-    <value>属性:</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
-    <value>路径:</value>
-  </data>
-  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
-    <value>绑定</value>
-  </data>
-  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
-    <value>在新列表中显示示例数据</value>
   </data>
   <data name="ILSpy.Toolbar.Options" xml:space="preserve">
     <value>选项...</value>
@@ -8910,36 +5571,6 @@
   </data>
   <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
     <value>提取所有包条目</value>
-  </data>
-  <data name="CodeCompletion.Filter.Namespace" xml:space="preserve">
-    <value>命名空间</value>
-  </data>
-  <data name="CodeCompletion.Filter.Class" xml:space="preserve">
-    <value>类型</value>
-  </data>
-  <data name="CodeCompletion.Filter.Method" xml:space="preserve">
-    <value>方法</value>
-  </data>
-  <data name="CodeCompletion.Filter.Property" xml:space="preserve">
-    <value>属性</value>
-  </data>
-  <data name="CodeCompletion.Filter.Field" xml:space="preserve">
-    <value>字段</value>
-  </data>
-  <data name="CodeCompletion.Filter.Event" xml:space="preserve">
-    <value>事件</value>
-  </data>
-  <data name="CodeCompletion.Filter.Local" xml:space="preserve">
-    <value>变量</value>
-  </data>
-  <data name="CodeCompletion.Filter.Keyword" xml:space="preserve">
-    <value>关键字</value>
-  </data>
-  <data name="CodeCompletion.Filter.NotImported" xml:space="preserve">
-    <value>未导入</value>
-  </data>
-  <data name="CodeCompletion.Filter.NotImported.ToolTip" xml:space="preserve">
-    <value>显示尚未导入命名空间的项</value>
   </data>
   <data name="Walkthrough.Title" xml:space="preserve">
     <value>学习导览</value>
@@ -9250,562 +5881,6 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Walkthrough.Extension.More.Button" xml:space="preserve">
     <value>打开指南</value>
   </data>
-  <data name="GitHub.SignIn" xml:space="preserve">
-    <value>登录</value>
-  </data>
-  <data name="GitHub.SignIn.ToolTip" xml:space="preserve">
-    <value>登录 GitHub</value>
-  </data>
-  <data name="GitHub.SignOut" xml:space="preserve">
-    <value>退出登录</value>
-  </data>
-  <data name="GitHub.SignedInAs" xml:space="preserve">
-    <value>已登录：{0}</value>
-  </data>
-  <data name="GitHub.OpenRepository.Menu" xml:space="preserve">
-    <value>打开 GitHub 仓库...</value>
-  </data>
-  <data name="GitHub.OpenRepository.Title" xml:space="preserve">
-    <value>打开 GitHub 仓库</value>
-  </data>
-  <data name="GitHub.ManageAccess" xml:space="preserve">
-    <value>管理仓库访问权限...</value>
-  </data>
-  <data name="GitHub.ShowProfile" xml:space="preserve">
-    <value>在 GitHub 上查看个人资料</value>
-  </data>
-  <data name="GitHub.Refresh" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="GitHub.ShowPage" xml:space="preserve">
-    <value>在 GitHub 上查看仓库</value>
-  </data>
-  <data name="GitHub.Owner" xml:space="preserve">
-    <value>所有者</value>
-  </data>
-  <data name="GitHub.AllOwners" xml:space="preserve">
-    <value>全部所有者</value>
-  </data>
-  <data name="GitHub.Search" xml:space="preserve">
-    <value>搜索仓库</value>
-  </data>
-  <data name="GitHub.Updated" xml:space="preserve">
-    <value>更新日期</value>
-  </data>
-  <data name="GitHub.Description" xml:space="preserve">
-    <value>说明</value>
-  </data>
-  <data name="GitHub.Repository" xml:space="preserve">
-    <value>仓库：</value>
-  </data>
-  <data name="GitHub.Repository.Hint" xml:space="preserve">
-    <value>所有者/名称，或 github.com 上的地址</value>
-  </data>
-  <data name="GitHub.Branch" xml:space="preserve">
-    <value>分支：</value>
-  </data>
-  <data name="GitHub.Folder" xml:space="preserve">
-    <value>文件夹：</value>
-  </data>
-  <data name="GitHub.Folder.Browse" xml:space="preserve">
-    <value>选择存放仓库的文件夹</value>
-  </data>
-  <data name="GitHub.Clone" xml:space="preserve">
-    <value>克隆</value>
-  </data>
-  <data name="GitHub.Open" xml:space="preserve">
-    <value>打开</value>
-  </data>
-  <data name="GitHub.AlreadyHere" xml:space="preserve">
-    <value>此仓库已在该文件夹中。</value>
-  </data>
-  <data name="GitHub.Loading" xml:space="preserve">
-    <value>正在获取你的仓库...</value>
-  </data>
-  <data name="GitHub.NoMatch" xml:space="preserve">
-    <value>没有匹配的仓库。</value>
-  </data>
-  <data name="GitHub.NoRepositories" xml:space="preserve">
-    <value>你还没有仓库。私有仓库需先授权 OpenDevelop 访问，然后才会显示。</value>
-  </data>
-  <data name="GitHub.Cloning" xml:space="preserve">
-    <value>正在克隆 {0}...</value>
-  </data>
-  <data name="GitHub.NoGit" xml:space="preserve">
-    <value>找不到 Git。请安装 Git 后重新启动 OpenDevelop。</value>
-  </data>
-  <data name="GitHub.NothingToOpen" xml:space="preserve">
-    <value>仓库位于 {0}，其中没有可打开的解决方案、项目或 README.md。</value>
-  </data>
-  <data name="GitHub.Code.Instruction" xml:space="preserve">
-    <value>请在 GitHub 上输入此代码以登录：</value>
-  </data>
-  <data name="GitHub.Code.Copy" xml:space="preserve">
-    <value>复制代码</value>
-  </data>
-  <data name="GitHub.Code.CopyAndOpen" xml:space="preserve">
-    <value>复制代码并打开 GitHub</value>
-  </data>
-  <data name="GitHub.Code.Waiting" xml:space="preserve">
-    <value>正在等待 GitHub...</value>
-  </data>
-  <data name="GitHub.Compare.Intro" xml:space="preserve">
-    <value>不登录 GitHub 也能使用 OpenDevelop。登录后会增加这些功能：</value>
-  </data>
-  <data name="GitHub.Compare.Without" xml:space="preserve">
-    <value>不登录</value>
-  </data>
-  <data name="GitHub.Compare.With" xml:space="preserve">
-    <value>已登录</value>
-  </data>
-  <data name="GitHub.Compare.Projects" xml:space="preserve">
-    <value>创建、编辑、构建和调试项目</value>
-  </data>
-  <data name="GitHub.Compare.Public" xml:space="preserve">
-    <value>克隆公开仓库</value>
-  </data>
-  <data name="GitHub.Compare.List" xml:space="preserve">
-    <value>查看和搜索自己的仓库</value>
-  </data>
-  <data name="GitHub.Compare.Private" xml:space="preserve">
-    <value>克隆私有仓库</value>
-  </data>
-  <data name="GitHub.Compare.Push" xml:space="preserve">
-    <value>将更改推送到 GitHub</value>
-  </data>
-  <data name="GitHub.Compare.GitSignIn" xml:space="preserve">
-    <value>Git 自身能登录时可用</value>
-  </data>
-  <data name="GitHub.Compare.Yes" xml:space="preserve">
-    <value>可以</value>
-  </data>
-  <data name="GitHub.Compare.No" xml:space="preserve">
-    <value>不可以</value>
-  </data>
-  <data name="Debugger.IosSigning.Title" xml:space="preserve">
-    <value>iOS 签名</value>
-  </data>
-  <data name="Debugger.IosSigning.OnlyMac" xml:space="preserve">
-    <value>iOS 设备上的应用需要在装有 Xcode 的 Mac 上签名。请在那台 Mac 上打开此页。</value>
-  </data>
-  <data name="Debugger.IosSigning.Team" xml:space="preserve">
-    <value>团队</value>
-  </data>
-  <data name="Debugger.IosSigning.Teams" xml:space="preserve">
-    <value>团队</value>
-  </data>
-  <data name="Debugger.IosSigning.TeamFree" xml:space="preserve">
-    <value>{0}（免费）</value>
-  </data>
-  <data name="Debugger.IosSigning.TeamPaid" xml:space="preserve">
-    <value>{0}（付费）</value>
-  </data>
-  <data name="Debugger.IosSigning.AddTeam" xml:space="preserve">
-    <value>添加团队</value>
-  </data>
-  <data name="Debugger.IosSigning.RemoveTeam" xml:space="preserve">
-    <value>移除团队</value>
-  </data>
-  <data name="Debugger.IosSigning.RemoveQuestion" xml:space="preserve">
-    <value>要移除 {0} 吗？它的密钥会从这台 Mac 的钥匙串中删除，Apple 账号中的内容不受影响。</value>
-  </data>
-  <data name="Debugger.IosSigning.CheckTeam" xml:space="preserve">
-    <value>检查连接</value>
-  </data>
-  <data name="Debugger.IosSigning.DefaultTeam" xml:space="preserve">
-    <value>新项目使用此团队</value>
-  </data>
-  <data name="Debugger.IosSigning.TeamsHint" xml:space="preserve">
-    <value>选中的团队用于新项目。来自 Xcode 的团队在 Xcode 中管理。</value>
-  </data>
-  <data name="Debugger.IosSigning.NoTeams" xml:space="preserve">
-    <value>还没有团队。添加一个团队后，才能在 iPhone 或 iPad 上运行应用。</value>
-  </data>
-  <data name="Debugger.IosSigning.SourceKey" xml:space="preserve">
-    <value>App Store Connect 密钥</value>
-  </data>
-  <data name="Debugger.IosSigning.SourceXcode" xml:space="preserve">
-    <value>通过 Xcode 登录</value>
-  </data>
-  <data name="Debugger.IosSigning.Connected" xml:space="preserve">
-    <value>已连接</value>
-  </data>
-  <data name="Debugger.IosSigning.NewProjects" xml:space="preserve">
-    <value>新项目</value>
-  </data>
-  <data name="Debugger.IosSigning.Prefix" xml:space="preserve">
-    <value>应用 ID 前缀</value>
-  </data>
-  <data name="Debugger.IosSigning.PrefixHint" xml:space="preserve">
-    <value>例如 com.example。用来代替项目模板中的 com.companyname。每个团队有自己的前缀。</value>
-  </data>
-  <data name="Debugger.IosSigning.Creation" xml:space="preserve">
-    <value>描述文件</value>
-  </data>
-  <data name="Debugger.IosSigning.Creation.Ask" xml:space="preserve">
-    <value>为项目创建前先询问</value>
-  </data>
-  <data name="Debugger.IosSigning.Creation.Automatic" xml:space="preserve">
-    <value>项目选定团队后自动创建和续期</value>
-  </data>
-  <data name="Debugger.IosSigning.Creation.Never" xml:space="preserve">
-    <value>只使用已有的</value>
-  </data>
-  <data name="Debugger.IosSigning.Profiles" xml:space="preserve">
-    <value>这台 Mac 上的描述文件</value>
-  </data>
-  <data name="Debugger.IosSigning.ProfilesHint" xml:space="preserve">
-    <value>过期的描述文件会在下次于设备上启动项目时续期。</value>
-  </data>
-  <data name="Debugger.IosSigning.RefreshProfiles" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="Debugger.IosSigning.Expires" xml:space="preserve">
-    <value>有效期至 {0}</value>
-  </data>
-  <data name="Debugger.IosSigning.Expired" xml:space="preserve">
-    <value>已于 {0} 过期</value>
-  </data>
-  <data name="Debugger.IosSigning.Next" xml:space="preserve">
-    <value>下一步 &gt;</value>
-  </data>
-  <data name="Debugger.IosSigning.Finish" xml:space="preserve">
-    <value>完成</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.Title" xml:space="preserve">
-    <value>要使用哪种账号？</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.Description" xml:space="preserve">
-    <value>Apple 要求应用由某个团队签名后，才能在设备上运行。</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.Company" xml:space="preserve">
-    <value>Apple 开发者计划中的团队（付费）</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.CompanyHint" xml:space="preserve">
-    <value>适用于公司和付费的个人会员。只需在 Apple 网站上创建一次密钥，然后导入到这里，不用打开 Xcode。</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.Personal" xml:space="preserve">
-    <value>自己的 Apple 账号（免费）</value>
-  </data>
-  <data name="Debugger.IosSigning.Kind.PersonalHint" xml:space="preserve">
-    <value>适合试用。需要在 Xcode 中登录一次。描述文件有效期为 7 天，每台设备上最多 3 个这样的应用。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Title" xml:space="preserve">
-    <value>在 Apple 网站上创建密钥</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Description" xml:space="preserve">
-    <value>保持此窗口打开，在浏览器中按以下步骤操作。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Step1" xml:space="preserve">
-    <value>1. 打开网页，用公司的 Apple 账号登录。会进入“用户和访问 &gt; 集成 &gt; App Store Connect API”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Open" xml:space="preserve">
-    <value>打开网页</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Step2" xml:space="preserve">
-    <value>2. 选择“团队密钥”，不要选“个人密钥”。如果页面上只有“请求访问权限”，需要由账号持有人点一次。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Step3" xml:space="preserve">
-    <value>3. 点加号。名称可以填 OpenDevelop，在“访问权限”中选“管理”，然后点“生成”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Step4" xml:space="preserve">
-    <value>4. 点新密钥旁边的“下载”。文件 AuthKey_….p8 只能下载一次，请妥善保存。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Step5" xml:space="preserve">
-    <value>5. 先不要关闭网页：下一步要用到密钥列表上方的“Issuer ID”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Create.Hint" xml:space="preserve">
-    <value>已经有密钥文件？直接点“下一步”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Title" xml:space="preserve">
-    <value>导入密钥</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Description" xml:space="preserve">
-    <value>选择刚下载的文件，再从网页上复制 Issuer ID。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.File" xml:space="preserve">
-    <value>密钥文件 (.p8)</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Browse" xml:space="preserve">
-    <value>浏览</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Filter" xml:space="preserve">
-    <value>App Store Connect 密钥</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Id" xml:space="preserve">
-    <value>密钥 ID</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Issuer" xml:space="preserve">
-    <value>Issuer ID</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.IssuerHint" xml:space="preserve">
-    <value>在密钥列表上方，旁边有“拷贝”按钮，形如 12345678-90ab-cdef-1234-567890abcdef。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.Keychain" xml:space="preserve">
-    <value>密钥保存在这台 Mac 的钥匙串中，不会写入项目。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.NoKeyFile" xml:space="preserve">
-    <value>这不是 App Store Connect 的密钥文件。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.BadId" xml:space="preserve">
-    <value>密钥 ID 由 10 个字母和数字组成，文件名中就有。</value>
-  </data>
-  <data name="Debugger.IosSigning.Key.BadIssuer" xml:space="preserve">
-    <value>Issuer ID 不完整。</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.Title" xml:space="preserve">
-    <value>检查连接</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.Description" xml:space="preserve">
-    <value>OpenDevelop 向 Apple 确认密钥是否可用，不会更改账号中的任何内容。</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.Running" xml:space="preserve">
-    <value>正在询问 Apple…</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.Found" xml:space="preserve">
-    <value>密钥可用，属于 {0}（团队 {1}）。点“完成”添加此团队。</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.NoTeam" xml:space="preserve">
-    <value>密钥可用，但账号中还没有能说明所属团队的内容。请填写团队 ID。</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.TeamId" xml:space="preserve">
-    <value>团队 ID</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.TeamIdHint" xml:space="preserve">
-    <value>10 个字母和数字，在 Apple 网站的“会员资格详细信息”中。</value>
-  </data>
-  <data name="Debugger.IosSigning.Check.OpenMembership" xml:space="preserve">
-    <value>打开会员资格详细信息</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Title" xml:space="preserve">
-    <value>在 Xcode 中登录</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Description" xml:space="preserve">
-    <value>免费账号只能通过 Xcode 登录。</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Step1" xml:space="preserve">
-    <value>1. 打开 Xcode，选择“Xcode &gt; Settings &gt; Apple Accounts”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Open" xml:space="preserve">
-    <value>打开 Xcode</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Step2" xml:space="preserve">
-    <value>2. 点加号，选择“Apple Account”并登录，然后回到这里。</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Step3" xml:space="preserve">
-    <value>3. 选择团队。如果列表中没有，点“刷新”。</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.Refresh" xml:space="preserve">
-    <value>刷新</value>
-  </data>
-  <data name="Debugger.IosSigning.Personal.None" xml:space="preserve">
-    <value>Xcode 还没有登录账号。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Title" xml:space="preserve">
-    <value>为 iOS 设备签名</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Introduction" xml:space="preserve">
-    <value>{0} 还没有可用于 {1} 的有效描述文件。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Id" xml:space="preserve">
-    <value>应用 ID</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Device" xml:space="preserve">
-    <value>设备</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.NoTeam" xml:space="preserve">
-    <value>请先用列表旁边的按钮添加团队。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Consequence" xml:space="preserve">
-    <value>将在 {0} 的账号中创建应用 ID 和开发描述文件；如果缺少开发证书或设备尚未登记，也会一并创建和登记。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.ConsequenceFree" xml:space="preserve">
-    <value>将在 {0} 的账号中创建应用 ID 和有效期为 7 天的描述文件。每台设备上最多 3 个这样的应用。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Renew" xml:space="preserve">
-    <value>过期后自动续期</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.BadId" xml:space="preserve">
-    <value>应用 ID 由字母、数字和连字符组成，各部分用点分隔，例如 com.example.app。</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Create" xml:space="preserve">
-    <value>创建并继续</value>
-  </data>
-  <data name="Debugger.IosSigning.Sign.Simulator" xml:space="preserve">
-    <value>改用模拟器</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.KeyRefused" xml:space="preserve">
-    <value>Apple 不接受此密钥。请检查密钥 ID 和 Issuer ID，并确认密钥没有被撤销。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.KeyForbidden" xml:space="preserve">
-    <value>密钥权限不足，或者有新的 Apple 协议等待账号持有人同意。请创建权限为“管理”的密钥。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.Server" xml:space="preserve">
-    <value>Apple 服务器返回错误 {0}。请稍后再试。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.NoConnection" xml:space="preserve">
-    <value>无法连接 Apple 服务器。请检查网络连接。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.Keychain" xml:space="preserve">
-    <value>无法将密钥保存到钥匙串，没有添加任何内容。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.KeyMissing" xml:space="preserve">
-    <value>钥匙串中已没有此团队的密钥。请在“工具 &gt; 选项 &gt; iOS 签名”中重新添加。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.NoAccount" xml:space="preserve">
-    <value>Xcode 没有登录此团队，也没有它的密钥。请重新添加此团队。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.IdTaken" xml:space="preserve">
-    <value>应用 ID {0} 已属于其他团队。请换一个。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.NoProfile" xml:space="preserve">
-    <value>没有可用于 {1} 上 {0} 的有效描述文件。“工具 &gt; 选项 &gt; iOS 签名”中已关闭创建描述文件。</value>
-  </data>
-  <data name="Debugger.IosSigning.Error.Xcode" xml:space="preserve">
-    <value>Xcode 无法创建描述文件：
-{0}</value>
-  </data>
-  <data name="Debugger.MacSigning.Command" xml:space="preserve">
-    <value>签名 Mac 应用程序…</value>
-  </data>
-  <data name="Debugger.MacSigning.Title" xml:space="preserve">
-    <value>签名 Mac 应用程序</value>
-  </data>
-  <data name="Debugger.MacSigning.Application.Title" xml:space="preserve">
-    <value>选择应用程序</value>
-  </data>
-  <data name="Debugger.MacSigning.Application.Description" xml:space="preserve">
-    <value>应用程序本身不会改动。</value>
-  </data>
-  <data name="Debugger.MacSigning.Application" xml:space="preserve">
-    <value>应用程序</value>
-  </data>
-  <data name="Debugger.MacSigning.TeamHint" xml:space="preserve">
-    <value>这里列出已添加 App Store Connect 密钥的团队。免费团队不能使用此功能。</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Title" xml:space="preserve">
-    <value>获取证书</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Description" xml:space="preserve">
-    <value>这台 Mac 上还没有该团队的“Developer ID Application”证书。只需要做一次，证书的有效期有好几年。</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Step1" xml:space="preserve">
-    <value>1. 单击下面的按钮。它会把证书请求存到“下载”文件夹，并打开苹果的网页。请用团队的账户持有人（Account Holder）登录。</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Request" xml:space="preserve">
-    <value>保存请求并打开网页</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Saved" xml:space="preserve">
-    <value>已保存：{0}</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Step2" xml:space="preserve">
-    <value>2. 在网页上选择“Developer ID Application”并继续。如果苹果询问中间证书，请选择“G2 Sub-CA”。然后上传刚才保存的请求。</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Step3" xml:space="preserve">
-    <value>3. 下载证书，然后在这里选择它，或者把它拖到输入框上。</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.File" xml:space="preserve">
-    <value>证书</value>
-  </data>
-  <data name="Debugger.MacSigning.Certificate.Hint" xml:space="preserve">
-    <value>私钥在这台 Mac 上生成，只保存在它的钥匙串里，不会发给苹果。请做好备份：私钥丢失后无法恢复。</value>
-  </data>
-  <data name="Debugger.MacSigning.Run.Title" xml:space="preserve">
-    <value>生成并检查</value>
-  </data>
-  <data name="Debugger.MacSigning.Run.Description" xml:space="preserve">
-    <value>使用证书时，结果会发送到 Apple 的公证服务，由它检查是否含有恶意代码，需要几分钟。macOS 可能会要求输入钥匙串的密码。</value>
-  </data>
-  <data name="Debugger.MacSigning.Step.Sign" xml:space="preserve">
-    <value>正在签名应用程序…</value>
-  </data>
-  <data name="Debugger.MacSigning.Step.Image" xml:space="preserve">
-    <value>正在制作磁盘映像…</value>
-  </data>
-  <data name="Debugger.MacSigning.Step.Notarize" xml:space="preserve">
-    <value>正在等待苹果检查…</value>
-  </data>
-  <data name="Debugger.MacSigning.Step.Staple" xml:space="preserve">
-    <value>正在附加苹果的凭据并检查结果…</value>
-  </data>
-  <data name="Debugger.MacSigning.Run.Done" xml:space="preserve">
-    <value>完成。已签名并通过公证：
-{0}</value>
-  </data>
-  <data name="Debugger.MacSigning.Run.Show" xml:space="preserve">
-    <value>在文件夹中显示</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.NoApplication" xml:space="preserve">
-    <value>这不是 Mac 应用程序。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.NoCertificate" xml:space="preserve">
-    <value>这个文件不是证书。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.WrongKind" xml:space="preserve">
-    <value>这是另一种证书。请创建“Developer ID Application”类型的证书。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.WrongTeam" xml:space="preserve">
-    <value>这个证书不属于团队 {0}。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.Expired" xml:space="preserve">
-    <value>这个证书已过期。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.NoPrivateKey" xml:space="preserve">
-    <value>这台 Mac 上没有这个证书的私钥。请用在这里保存的请求创建证书。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.NotTrusted" xml:space="preserve">
-    <value>macOS 不信任这个证书，因为缺少苹果的中间证书。请从 https://www.apple.com/certificateauthority/ 安装“Developer ID - G2”，然后重试。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.Tool" xml:space="preserve">
-    <value>操作失败：
-{0}</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.Refused" xml:space="preserve">
-    <value>苹果没有接受这个应用程序：
-{0}</value>
-  </data>
-  <data name="Publishing.Command" xml:space="preserve">
-    <value>发布…</value>
-  </data>
-  <data name="Publishing.Title" xml:space="preserve">
-    <value>发布</value>
-  </data>
-  <data name="Publishing.Next" xml:space="preserve">
-    <value>下一步 &gt;</value>
-  </data>
-  <data name="Publishing.Finish" xml:space="preserve">
-    <value>完成</value>
-  </data>
-  <data name="Publishing.Browse" xml:space="preserve">
-    <value>浏览…</value>
-  </data>
-  <data name="Publishing.Format.Title" xml:space="preserve">
-    <value>选择格式</value>
-  </data>
-  <data name="Publishing.Format.Description" xml:space="preserve">
-    <value>选择提供给用户的文件形式。</value>
-  </data>
-  <data name="Publishing.Project.Title" xml:space="preserve">
-    <value>应用程序信息</value>
-  </data>
-  <data name="Publishing.Project.Description" xml:space="preserve">
-    <value>这些值会保存到项目文件中。</value>
-  </data>
-  <data name="Publishing.Options.Title" xml:space="preserve">
-    <value>选项</value>
-  </data>
-  <data name="Publishing.Options.Description" xml:space="preserve">
-    <value>这些是你的个人选择，不会更改项目。</value>
-  </data>
-  <data name="Publishing.Folder" xml:space="preserve">
-    <value>结果文件夹</value>
-  </data>
-  <data name="Publishing.Customize" xml:space="preserve">
-    <value>自定义…</value>
-  </data>
-  <data name="Publishing.CustomizeHint" xml:space="preserve">
-    <value>“自定义”会关闭此窗口，并打开项目中的文件供你添加其他信息。以后发布时会使用这些文件。</value>
-  </data>
   <data name="Publishing.Field.Title" xml:space="preserve">
     <value>名称</value>
   </data>
@@ -9821,42 +5896,11 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Publishing.Field.Processor" xml:space="preserve">
     <value>处理器</value>
   </data>
-  <data name="Publishing.Run.Title" xml:space="preserve">
-    <value>发布</value>
-  </data>
-  <data name="Publishing.Run.Description" xml:space="preserve">
-    <value>详细信息见“输出”面板。</value>
-  </data>
-  <data name="Publishing.Run.Done" xml:space="preserve">
-    <value>完成：
-{0}</value>
-  </data>
-  <data name="Publishing.Run.Show" xml:space="preserve">
-    <value>在文件夹中显示</value>
-  </data>
-  <data name="Publishing.Run.Command" xml:space="preserve">
-    <value>所用的命令，可用于你自己的脚本：</value>
-  </data>
   <data name="Publishing.Step.Build" xml:space="preserve">
     <value>正在以 Release 配置生成项目</value>
   </data>
   <data name="Publishing.Error.Build" xml:space="preserve">
     <value>项目生成失败。原因见“输出”面板。</value>
-  </data>
-  <data name="Publishing.Error.NoResult" xml:space="preserve">
-    <value>生成过程没有产生预期的结果。详细信息见“输出”面板。</value>
-  </data>
-  <data name="Publishing.Error.NoFormat" xml:space="preserve">
-    <value>已安装的插件无法发布此项目。</value>
-  </data>
-  <data name="Publishing.Error.NoSdk" xml:space="preserve">
-    <value>找不到 .NET SDK。请在“选项”中选择一个。</value>
-  </data>
-  <data name="Publishing.Error.NoFolder" xml:space="preserve">
-    <value>请输入文件夹的完整路径。</value>
-  </data>
-  <data name="Publishing.Error.NoFile" xml:space="preserve">
-    <value>文件 {0} 不存在。</value>
   </data>
   <data name="Publishing.Error.NoName" xml:space="preserve">
     <value>请输入名称。</value>
@@ -9869,266 +5913,5 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   </data>
   <data name="Publishing.Error.BadBuild" xml:space="preserve">
     <value>内部版本号是整数，例如 7。</value>
-  </data>
-  <data name="Publishing.Error.WindowsOnly" xml:space="preserve">
-    <value>只能在 Windows 上生成。</value>
-  </data>
-  <data name="Publishing.Error.UnixOnly" xml:space="preserve">
-    <value>只能在 Linux 和 macOS 上生成。</value>
-  </data>
-  <data name="Publishing.Error.OldSdk" xml:space="preserve">
-    <value>项目需要更新版本的 OpenAvalon.Sdk。</value>
-  </data>
-  <data name="Publishing.Error.NoCertificate" xml:space="preserve">
-    <value>该证书已不存在。请选择其他证书。</value>
-  </data>
-  <data name="Publishing.Error.BadPublisher" xml:space="preserve">
-    <value>请按证书中的形式输入发布者，例如 CN=Example。</value>
-  </data>
-  <data name="Publishing.Error.BadAddress" xml:space="preserve">
-    <value>请输入网址，或留空。</value>
-  </data>
-  <data name="Publishing.Error.BadMaintainer" xml:space="preserve">
-    <value>请按“姓名 &lt;name@example.com&gt;”的形式输入。</value>
-  </data>
-  <data name="Publishing.Msix.Title" xml:space="preserve">
-    <value>Windows：安装包 (.msix)</value>
-  </data>
-  <data name="Publishing.Msix.Publisher" xml:space="preserve">
-    <value>发布者</value>
-  </data>
-  <data name="Publishing.Msix.PublisherHint" xml:space="preserve">
-    <value>用于 Microsoft Store 时，填写合作伙伴中心显示的发布者。使用证书时采用证书中的名称。</value>
-  </data>
-  <data name="Publishing.Msix.Certificate" xml:space="preserve">
-    <value>签名</value>
-  </data>
-  <data name="Publishing.Msix.NoCertificate" xml:space="preserve">
-    <value>不签名，用于 Microsoft Store</value>
-  </data>
-  <data name="Publishing.Msix.CertificateHint" xml:space="preserve">
-    <value>这里列出你的代码签名证书。Windows 只安装证书受信任的包；Store 会自行签名。</value>
-  </data>
-  <data name="Publishing.Msix.TimeStamp" xml:space="preserve">
-    <value>时间戳服务器</value>
-  </data>
-  <data name="Publishing.Msix.TimeStampHint" xml:space="preserve">
-    <value>有时间戳时，证书过期后签名仍然有效。</value>
-  </data>
-  <data name="Publishing.Deb.Title" xml:space="preserve">
-    <value>Linux：Debian 和 Ubuntu 安装包 (.deb)</value>
-  </data>
-  <data name="Publishing.Deb.Maintainer" xml:space="preserve">
-    <value>维护者</value>
-  </data>
-  <data name="Publishing.Deb.MaintainerHint" xml:space="preserve">
-    <value>获得此包的任何人都能看到。</value>
-  </data>
-  <data name="Publishing.Android.Title" xml:space="preserve">
-    <value>Android：应用 (.aab、.apk)</value>
-  </data>
-  <data name="Publishing.Android.Package" xml:space="preserve">
-    <value>包</value>
-  </data>
-  <data name="Publishing.Android.Aab" xml:space="preserve">
-    <value>用于 Google Play 的应用包 (.aab)</value>
-  </data>
-  <data name="Publishing.Android.Apk" xml:space="preserve">
-    <value>用于直接安装的文件 (.apk)</value>
-  </data>
-  <data name="Publishing.Android.KeyStore" xml:space="preserve">
-    <value>密钥库</value>
-  </data>
-  <data name="Publishing.Android.Alias" xml:space="preserve">
-    <value>密钥别名</value>
-  </data>
-  <data name="Publishing.Android.StorePassword" xml:space="preserve">
-    <value>密钥库密码</value>
-  </data>
-  <data name="Publishing.Android.KeyPassword" xml:space="preserve">
-    <value>密钥密码</value>
-  </data>
-  <data name="Publishing.Android.KeyPasswordHint" xml:space="preserve">
-    <value>如果相同可以留空。密码不会保存。</value>
-  </data>
-  <data name="Publishing.Browser.Title" xml:space="preserve">
-    <value>Web 浏览器：用于 Web 服务器的文件夹</value>
-  </data>
-  <data name="Publishing.Android.Signing" xml:space="preserve">
-    <value>Android 签名</value>
-  </data>
-  <data name="Publishing.Android.KeyHint" xml:space="preserve">
-    <value>测试密钥仅供试用，应用商店不会接受。更新应用时必须使用原来的密钥。</value>
-  </data>
-  <data name="Publishing.Android.TestKey" xml:space="preserve">
-    <value>测试密钥</value>
-  </data>
-  <data name="Publishing.Android.OptionsHint" xml:space="preserve">
-    <value>用于 Android 应用的密钥。从列表中移除密钥不会删除文件。</value>
-  </data>
-  <data name="Publishing.Msix.Signing" xml:space="preserve">
-    <value>Windows 签名</value>
-  </data>
-  <data name="Publishing.Msix.OnlyWindows" xml:space="preserve">
-    <value>Windows 安装包的证书在 Windows 上管理。</value>
-  </data>
-  <data name="Publishing.Msix.SelfSigned" xml:space="preserve">
-    <value>供测试，仅在信任它的计算机上有效</value>
-  </data>
-  <data name="Publishing.Msix.OptionsHint" xml:space="preserve">
-    <value>Windows 中保存的你的代码签名证书。要安装用测试证书签名的包，请保存证书，并在那台计算机上自行设为受信任。</value>
-  </data>
-  <data name="Publishing.Msix.TokenHint" xml:space="preserve">
-    <value>如果密钥在签名令牌上，可能会有单独的窗口要求输入 PIN。</value>
-  </data>
-  <data name="Publishing.Msix.DeleteQuestion" xml:space="preserve">
-    <value>删除证书 {0}？删除后无法恢复。</value>
-  </data>
-  <data name="Publishing.Key.List" xml:space="preserve">
-    <value>密钥和证书</value>
-  </data>
-  <data name="Publishing.Key.AddAndroid" xml:space="preserve">
-    <value>添加 Android 密钥…</value>
-  </data>
-  <data name="Publishing.Key.AddWindows" xml:space="preserve">
-    <value>创建测试证书…</value>
-  </data>
-  <data name="Publishing.Key.New" xml:space="preserve">
-    <value>新建密钥</value>
-  </data>
-  <data name="Publishing.Key.Existing" xml:space="preserve">
-    <value>文件中的密钥</value>
-  </data>
-  <data name="Publishing.Key.Owner" xml:space="preserve">
-    <value>你的姓名或公司</value>
-  </data>
-  <data name="Publishing.Key.Repeat" xml:space="preserve">
-    <value>再次输入密码</value>
-  </data>
-  <data name="Publishing.Key.Keep" xml:space="preserve">
-    <value>将密码保存在系统的安全存储中</value>
-  </data>
-  <data name="Publishing.Key.NewHint" xml:space="preserve">
-    <value>你的姓名或公司会写入密钥，任何人都能看到。</value>
-  </data>
-  <data name="Publishing.Key.ExistingHint" xml:space="preserve">
-    <value>文件保留在原位置。如果密钥密码相同，可以留空。</value>
-  </data>
-  <data name="Publishing.Key.WindowsHint" xml:space="preserve">
-    <value>有效期一年。只有在信任该证书的计算机上，Windows 才会安装用它签名的包；此窗口不会设置信任。</value>
-  </data>
-  <data name="Publishing.Key.BackUp" xml:space="preserve">
-    <value>密钥保存在 {0}。
-
-请将此文件的副本和密码存放在安全的地方。丢失后可能无法更新已经发布的应用。</value>
-  </data>
-  <data name="Publishing.Key.NoStore" xml:space="preserve">
-    <value>此系统没有安全存储，或无法保存密码。以后每次都需要输入。</value>
-  </data>
-  <data name="Publishing.Key.Choose" xml:space="preserve">
-    <value>文件中有多个密钥，请选择一个。</value>
-  </data>
-  <data name="Publishing.Key.SaveCopy" xml:space="preserve">
-    <value>保存副本…</value>
-  </data>
-  <data name="Publishing.Key.SavePublic" xml:space="preserve">
-    <value>保存证书…</value>
-  </data>
-  <data name="Publishing.Key.Remove" xml:space="preserve">
-    <value>移除</value>
-  </data>
-  <data name="Publishing.Key.RemoveQuestion" xml:space="preserve">
-    <value>要从列表中移除 {0} 吗？保存的密码会被删除，文件会保留。</value>
-  </data>
-  <data name="Publishing.Key.FileMissing" xml:space="preserve">
-    <value>文件缺失</value>
-  </data>
-  <data name="Publishing.Key.NotKept" xml:space="preserve">
-    <value>未保存密码</value>
-  </data>
-  <data name="Publishing.Key.Expires" xml:space="preserve">
-    <value>有效期至 {0}</value>
-  </data>
-  <data name="Publishing.Key.Expired" xml:space="preserve">
-    <value>已于 {0} 过期</value>
-  </data>
-  <data name="Publishing.Error.NoPassword" xml:space="preserve">
-    <value>请输入密钥库密码。</value>
-  </data>
-  <data name="Publishing.Error.BadPassword" xml:space="preserve">
-    <value>密码至少需要六个字符，只能使用英文字母、数字和英文符号。</value>
-  </data>
-  <data name="Publishing.Error.OtherPassword" xml:space="preserve">
-    <value>两次输入的密码不一致。</value>
-  </data>
-  <data name="Publishing.Error.WrongPassword" xml:space="preserve">
-    <value>密码错误。</value>
-  </data>
-  <data name="Publishing.Error.NoKeyStore" xml:space="preserve">
-    <value>此文件不是密钥库。</value>
-  </data>
-  <data name="Publishing.Error.NoKeyInside" xml:space="preserve">
-    <value>此密钥库中没有密钥。</value>
-  </data>
-  <data name="Publishing.Error.FileExists" xml:space="preserve">
-    <value>文件 {0} 已存在。请使用其他名称。</value>
-  </data>
-  <data name="Publishing.Error.KeyGone" xml:space="preserve">
-    <value>该密钥已不在列表中。请选择其他密钥。</value>
-  </data>
-  <data name="Publishing.Error.PasswordGone" xml:space="preserve">
-    <value>安全存储中已没有该密码。请在“选项”的“Android 签名”中重新添加密钥。</value>
-  </data>
-  <data name="Debugger.MacSigning.Format.Image" xml:space="preserve">
-    <value>macOS：磁盘映像 (.dmg)</value>
-  </data>
-  <data name="Debugger.MacSigning.Format.Bare" xml:space="preserve">
-    <value>macOS：应用程序 (.app)</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.MacOnly" xml:space="preserve">
-    <value>只能在 macOS 上生成。</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.Missing" xml:space="preserve">
-    <value>找不到团队 {0} 的有效证书。</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Signature" xml:space="preserve">
-    <value>签名</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.SignatureHint" xml:space="preserve">
-    <value>不使用证书时，macOS 最初会阻止下载的应用程序，用户需要在“系统设置”&gt;“隐私与安全性”中允许打开。使用证书需要付费的 Apple 团队和 App Store Connect 密钥。</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Title" xml:space="preserve">
-    <value>发布结果</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Description" xml:space="preserve">
-    <value>选择提供给用户的文件形式和签名方式。</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Image" xml:space="preserve">
-    <value>磁盘映像 (.dmg)</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Bare" xml:space="preserve">
-    <value>应用程序 (.app)</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Zip" xml:space="preserve">
-    <value>同时生成供下载的 .zip</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Unsigned" xml:space="preserve">
-    <value>不使用证书</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.UnsignedHint" xml:space="preserve">
-    <value>不需要 Apple 账户。macOS 最初会阻止下载的应用程序，用户需要在“系统设置”&gt;“隐私与安全性”中允许打开。</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Signed" xml:space="preserve">
-    <value>签名并通过 Apple 公证</value>
-  </data>
-  <data name="Debugger.MacSigning.Result.Folder" xml:space="preserve">
-    <value>文件夹</value>
-  </data>
-  <data name="Debugger.MacSigning.Run.DoneUnsigned" xml:space="preserve">
-    <value>完成，未使用证书：
-{0}</value>
-  </data>
-  <data name="Debugger.MacSigning.Error.NoBundle" xml:space="preserve">
-    <value>生成过程没有产生 macOS 应用程序。</value>
   </data>
 </root>
