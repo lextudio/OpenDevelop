@@ -10,7 +10,9 @@
 #                               (CFBundleIconFile of OpenDevelop.app)
 #
 # images/opendevelop-16.png, -20.png and -24.png are drawn by hand for these sizes, pixel by pixel: the frame of the
-# master turns into a haze there. Both icons take them; every other size is scaled from the master.
+# master turns into a haze there. The Windows icon takes them; every other size is scaled from the master.
+# images/opendevelop-macos.png is the same artwork on the tile of a macOS icon (824 of 1024 pixels, continuous corners):
+# macOS 26 and later puts an icon of any other shape on a grey tile of its own, and makes it smaller for that.
 #
 # Only the serialisation is scripted; the masters stay hand-made. The running window icon comes from
 # the .ico on every platform (WpfWorkbench.xaml sets Window.Icon explicitly, because the app runs as
@@ -91,11 +93,13 @@ resize() {
 }
 
 # The ten files iconutil expects. 512@2x is 1024, the largest an .icns carries.
+mac_master="$master"
+if [[ $custom_master == 0 ]]; then mac_master="$repo_root/images/opendevelop-macos.png"; fi
 iconset="$work_dir/opendevelop.iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
-  resize "$size" "$iconset/icon_${size}x${size}.png"
-  sips -z "$((size * 2))" "$((size * 2))" "$master" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+  sips -z "$size" "$size" "$mac_master" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z "$((size * 2))" "$((size * 2))" "$mac_master" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 
 mkdir -p "$(dirname "$icns_out")" "$(dirname "$ico_out")"
