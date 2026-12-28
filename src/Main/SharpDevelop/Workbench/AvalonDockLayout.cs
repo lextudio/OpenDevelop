@@ -371,12 +371,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			dockWorkspace.RemoveDocument(window);
 		}
 		
-		public void LoadConfigurationKeepingOpenPads()
+		public void LoadSwitchedConfiguration(bool keepOpenPads)
 		{
 			var open = dockWorkspace.ToolPanes.Where(pane => pane.IsVisible).ToList();
+			ToolPaneModel walkthroughs = open.FirstOrDefault(pane => pane.LegacyPadClass == typeof(WalkthroughPad).FullName
+				&& dockWorkspace.FindAnchorable(pane) is { IsHidden: false, IsSelected: true });
 			LoadConfiguration();
-			if (dockingManager.IsLoaded)
+			if (!dockingManager.IsLoaded)
+				return;
+			if (keepOpenPads)
 				dockWorkspace.ReopenToolPanes(open);
+			if (walkthroughs != null)
+				dockWorkspace.BringForward(walkthroughs);
 		}
 
 		public void SaveLayout(string fileName) => dockWorkspace.SaveLayout(fileName);

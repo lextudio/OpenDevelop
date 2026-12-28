@@ -32,6 +32,17 @@ static class DockedPadPlace
         anchorable.AddToLayout(dockingManager, strategy);
     }
 
+    /// <summary>Shows a pad in front of those that share its place, and leaves the focus where it is.</summary>
+    public static void BringForward(DockingManager dockingManager, LayoutAnchorable anchorable)
+    {
+        var active = dockingManager.ActiveContent;
+        if (anchorable.IsHidden)
+            anchorable.Show();
+        anchorable.IsSelected = true;
+        if (!ReferenceEquals(dockingManager.ActiveContent, active))
+            dockingManager.ActiveContent = active;
+    }
+
     static AnchorableShowStrategy ToShowStrategy(AnchorSide side) => side switch {
         AnchorSide.Left => AnchorableShowStrategy.Left,
         AnchorSide.Right => AnchorableShowStrategy.Right,

@@ -147,10 +147,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					// ToolPaneModel yet).
 					GetLayout(value).onActivating?.Invoke();
 					// Nobody asked for the Debug layout: starting the debugger must not take away a pad that is open.
-					if (value == DebugLayoutName)
-						((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfigurationKeepingOpenPads();
-					else
-						((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfiguration();
+					((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadSwitchedConfiguration(keepOpenPads: value == DebugLayoutName);
 					OnLayoutChanged(EventArgs.Empty);
 				}
 			}

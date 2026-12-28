@@ -48,6 +48,34 @@ public sealed class DockedPadPlaceTests
 		GC.KeepAlive(manager);
 	}
 
+	/// <summary>The Walkthroughs pad after a change of the layout, which showed Chat in its place or hid it.</summary>
+	[UITheory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void APadIsBroughtForward_WithoutTheFocus(bool hidden)
+	{
+		var chat = new LayoutAnchorable { Title = "Chat", Content = "chat" };
+		var walkthroughs = new LayoutAnchorable { Title = "Walkthroughs", Content = "walkthroughs" };
+		var terminal = new LayoutAnchorable { Title = "Terminal", Content = "terminal" };
+		var right = new LayoutAnchorablePane { Children = { chat, walkthroughs } };
+		var root = new LayoutPanel(new LayoutDocumentPane()) { Children = { new LayoutAnchorablePane(terminal), right } };
+		var manager = new DockingManager { Layout = new LayoutRoot { RootPanel = root } };
+		if (hidden)
+			walkthroughs.HideAnchorable(false);
+		chat.IsSelected = true;
+		terminal.IsActive = true;
+		Assert.Equal("terminal", manager.ActiveContent);
+
+		DockedPadPlace.BringForward(manager, walkthroughs);
+
+		Assert.False(walkthroughs.IsHidden);
+		Assert.Same(walkthroughs, right.SelectedContent);
+		Assert.False(chat.IsSelected);
+		Assert.Equal("terminal", manager.ActiveContent);
+		Assert.True(terminal.IsActive);
+		Assert.False(walkthroughs.IsActive);
+	}
+
 	/// <summary>What DockWorkspace does for a pad of the bottom, without the workbench.</summary>
 	sealed class Strategy : ILayoutUpdateStrategy
 	{

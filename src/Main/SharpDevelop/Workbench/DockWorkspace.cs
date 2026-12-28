@@ -234,6 +234,14 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         dockingManager.ActiveContent = active;
     }
 
+    /// <summary>Shows a pane, in front of those that share its place, and leaves the focus where it is.</summary>
+    internal void BringForward(ToolPaneModel pane)
+    {
+        pane.IsVisible = true;
+        if (FindAnchorable(pane) is { } anchorable)
+            DockedPadPlace.BringForward(dockingManager, anchorable);
+    }
+
     internal LayoutAnchorable FindAnchorable(ToolPaneModel pane)
         => Layout?.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == pane.ContentId);
 

@@ -127,10 +127,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void LoadConfiguration();
 
 		/// <summary>
-		/// Loads the arrangement of the current layout but hides no pad that is open now, for a layout the IDE switches to by
-		/// itself.
+		/// Loads the arrangement of the layout that was switched to. The Walkthroughs pad stays in front if it is there now: its
+		/// next step often starts the debugger, and so another layout.
 		/// </summary>
-		void LoadConfigurationKeepingOpenPads();
+		/// <param name="keepOpenPads">Hides no pad that is open now, for a layout the IDE switches to by itself.</param>
+		void LoadSwitchedConfiguration(bool keepOpenPads);
 		void StoreConfiguration();
 		
 		/// <summary>Writes the arrangement of now into a file.</summary>
