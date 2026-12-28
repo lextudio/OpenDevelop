@@ -136,8 +136,8 @@
     <value>Cuprins</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Proiectul este configurat ca dll şi nici o comandă de executat nu a fost specificată.
-Puteţi specifica o comandă de executat în opţiunile proiectului.</value>
+    <value>Acest proiect generează o bibliotecă de clase (.dll), care nu poate fi pornită singură.
+Pentru a o rula sau a o depana, alegeți Opțiuni proiect &gt; Depanare și setați „Acțiuni start” la „Start program extern”, sau alegeți un proiect executabil ca proiect de pornire.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Compilarea fisierelor nu este suportata, va rugam creati un proiect!</value>
@@ -187,7 +187,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>&amp;Argumente</value>
   </data>
   <data name="Dialog.Options.ExternalTool.CommandLabel" xml:space="preserve">
-    <value>&amp;Comanda</value>
+    <value>&amp;Comandă</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" xml:space="preserve">
     <value>Director &amp;Soluţii</value>
@@ -400,7 +400,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Aplicaţie Consolă</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>Biblioteca Claselor</value>
+    <value>Bibliotecă de clase</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>Modul .Net</value>
@@ -412,13 +412,13 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Selectare director în care va fi creat codul asamblat.</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
-    <value>Opţiuni</value>
+    <value>Opțiuni</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
     <value>General</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
-    <value>Aplicaţie</value>
+    <value>Aplicație</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
     <value>I&amp;con-ul aplicaţiei:</value>
@@ -505,13 +505,13 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>O&amp;ptimizare cod</value>
   </data>
   <data name="Dialog.ProjectOptions.Configuration" xml:space="preserve">
-    <value>&amp;Configurare</value>
+    <value>&amp;Configurație</value>
   </data>
   <data name="Dialog.ProjectOptions.ContinueSwitchConfiguration" xml:space="preserve">
     <value>Schimbarea configuraţiei va salva valorile curente. Continuaţi?</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>Argumente linie de co&amp;mandă:</value>
+    <value>Argumente la linia de co&amp;mandă:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" xml:space="preserve">
     <value>Depanează și codul nativ (C++, pe Windows x64)</value>
@@ -532,7 +532,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>&amp;Start proiect</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>Director de &amp;Lucru:</value>
+    <value>Director de &amp;lucru:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Informaţii complete pentru depanare</value>
@@ -559,7 +559,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Întotdeauna</value>
   </data>
   <data name="Dialog.ProjectOptions.SelectFolderTitle" xml:space="preserve">
-    <value>Selectează dosar</value>
+    <value>Selectează folderul</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
     <value>Schimbare Par&amp;olă...</value>
@@ -592,7 +592,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>&lt; Înapoi</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Explorare...</value>
+    <value>Răs&amp;foiește...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
     <value>Răsfoire</value>
@@ -616,7 +616,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Ş&amp;tergere</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
-    <value>&amp;Editeaza</value>
+    <value>&amp;Editare</value>
   </data>
   <data name="Global.ErrorText" xml:space="preserve">
     <value>Eroare</value>
@@ -746,8 +746,9 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
 Verificaţi permisiunile asupra fişierului sau existenţa acelui fişier.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>Nu se poate încărca fişierul ${FileNameWithoutPath} din ${Path}.
-Alegeţi un alt nume de fişier sau asiguraţi-vă că directorul există şi că aveţi permisiunea de a scrie în acel fişier sau în locaţia acestuia. (Sau poate e o problemă de protecţie la scriere?)
+    <value>Nu se poate salva fișierul ${FileNameWithoutPath} în ${Path}.
+Alegeți un alt nume de fișier sau asigurați-vă că directorul există și că
+aveți permisiunea de a scrie în acea cale și în acel fișier. (Sau poate e o problemă de protecție la scriere?)
 			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
@@ -757,7 +758,7 @@ Alegeţi un alt nume de fişier sau asiguraţi-vă că directorul există şi c�
     <value>Aspect implicit</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" xml:space="preserve">
-    <value>Nu pot deschide '${FileName}'.Nu e o Combinaţie sau Proiect valid.</value>
+    <value>Nu se poate deschide fișierul '${FileName}'. Nu este un fișier de soluție sau de proiect valid.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError" xml:space="preserve">
     <value>Nu am putut crea PrintDocument-ul</value>
@@ -860,10 +861,10 @@ Toate modificările se vor pierde.</value>
     <value>Actvare/Dezactvare totală</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>Următorul marcaj</value>
+    <value>Poziționare pe următorul marcaj</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>Întoarcere la marcajul anterior</value>
+    <value>Poziționare pe marcajul anterior</value>
   </data>
   <data name="MainWindow.Windows.BookmarksLabel" xml:space="preserve">
     <value>Marcaje</value>
@@ -884,13 +885,13 @@ Toate modificările se vor pierde.</value>
     <value>Erori</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow" xml:space="preserve">
-    <value>Jurnal Ieşiri</value>
+    <value>Ieșire</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.BuildCategory" xml:space="preserve">
-    <value>Build</value>
+    <value>Construiește</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.DebugCategory" xml:space="preserve">
-    <value>Debug</value>
+    <value>Depanare</value>
   </data>
   <data name="MainWindow.Windows.PropertiesScoutLabel" xml:space="preserve">
     <value>Proprietăţi</value>
@@ -1058,7 +1059,7 @@ Toate modificările se vor pierde.</value>
     <value>Valori iniţiale</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Nume Fişier</value>
+    <value>Nume fișier:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel.AvailableFields" xml:space="preserve">
     <value>Câmpuri disponibile</value>
@@ -1112,7 +1113,7 @@ Toate modificările se vor pierde.</value>
     <value>Fişier MSBuild</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Description" xml:space="preserve">
-    <value>Un şablon pentru o clasă care extinde spaţiul de nume "My".</value>
+    <value>Un șablon pentru o clasă care extinde spațiul de nume "My".</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
     <value>Extensia "Mea"</value>
@@ -1139,7 +1140,7 @@ Toate modificările se vor pierde.</value>
     <value>Context</value>
   </data>
   <data name="Templates.File.Properties.OptionCategory" xml:space="preserve">
-    <value>Optiuni</value>
+    <value>Opțiuni</value>
   </data>
   <data name="Templates.File.Resource.EmptyResourceFile.Description" xml:space="preserve">
     <value>Creare fişier de resurse gol</value>
@@ -1172,7 +1173,7 @@ Toate modificările se vor pierde.</value>
     <value>Control Web ASP.NET</value>
   </data>
   <data name="Templates.File.WebService.Name" xml:space="preserve">
-    <value>Derviciu Web ASP.NET</value>
+    <value>Serviciu Web ASP.NET</value>
   </data>
   <data name="Templates.File.WindowsForm.Description" xml:space="preserve">
     <value>Un formular pentru o aplicaţie windows.</value>
@@ -1226,7 +1227,7 @@ Toate modificările se vor pierde.</value>
     <value>Un proiect pentru crearea claselor folosite în alte aplicaţii.</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Name" xml:space="preserve">
-    <value>Biblioteca de clase</value>
+    <value>Bibliotecă de clase</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
     <value>Un proiect care crează o aplicaţie în linie de comandă.</value>
@@ -1295,10 +1296,10 @@ Toate modificările se vor pierde.</value>
     <value>Continua executia procesului.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug" xml:space="preserve">
-    <value>Ruleaza &amp;fara debugger</value>
+    <value>Rulează &amp;fără depanator</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
-    <value>Ruleaza programul fara debugger-ul atasat.</value>
+    <value>Rulează programul fără depanator atașat.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Un pas înainte</value>
@@ -1391,7 +1392,7 @@ Toate modificările se vor pierde.</value>
     <value>Înc&amp;hiderea tuturor Documentelor</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>&amp;Ieşire</value>
+    <value>&amp;Ieșire</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>&amp;Nou</value>
@@ -1451,13 +1452,13 @@ Toate modificările se vor pierde.</value>
     <value>Salvare C&amp;a…</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
-    <value>&amp;Proprietati</value>
+    <value>&amp;Proprietăți</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
     <value>&amp;Asistenţă</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.About" xml:space="preserve">
-    <value>&amp;Despre</value>
+    <value>&amp;Despre…</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.ContextHelp" xml:space="preserve">
     <value>Ajutor contextual</value>
@@ -1511,13 +1512,13 @@ Toate modificările se vor pierde.</value>
     <value>Ur&amp;mătorul Marcaj</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
-    <value>Poziţionare pe Următorul Marcaj</value>
+    <value>Poziționare pe următorul marcaj</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
     <value>Marcajul &amp;Anterior</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>Poziţionare pe Marcajul Anterior</value>
+    <value>Poziționare pe marcajul anterior</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>&amp;Selectare Marcaj</value>
@@ -1573,7 +1574,7 @@ Eroare la pornire:
     <value>Data:</value>
   </data>
   <data name="XML.StandardHeader.HowToChangeTemplateInformation" xml:space="preserve">
-    <value>Pentru a modifica acest şablon folosiţi etichetele standard Tools | Options | Coding | Edit</value>
+    <value>Pentru a modifica acest șablon folosiți Tools | Options | Coding | Edit Standard Headers.</value>
   </data>
   <data name="XML.StandardHeader.Time" xml:space="preserve">
     <value>Timpul:</value>
@@ -2819,7 +2820,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de limbaj 
     <value>Comentariu</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditComment" xml:space="preserve">
-    <value>Editați comentariul</value>
+    <value>Editează comentariul</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditCommentText" xml:space="preserve">
     <value>Introduceți noul text pentru comentariul resursei:</value>
@@ -3157,7 +3158,7 @@ Dorești să oprești depanarea?</value>
     <value>Fişier</value>
   </data>
   <data name="MainWindow.Windows.TaskList.Namespace" xml:space="preserve">
-    <value>Namespace</value>
+    <value>Spațiu de nume</value>
   </data>
   <data name="MainWindow.Windows.TaskList.CurrentClass" xml:space="preserve">
     <value>Clasă/Modul</value>
@@ -3229,7 +3230,7 @@ Dorești să oprești depanarea?</value>
     <value>Folder nou de soluție</value>
   </data>
   <data name="ProjectBrowser.NewSolutionFolder.DefaultName" xml:space="preserve">
-    <value>Dosar nou</value>
+    <value>Folder nou</value>
   </data>
   <data name="ProjectBrowser.NewSolutionFolder.Failed" xml:space="preserve">
     <value>Folderul de soluție nu a putut fi creat.</value>
@@ -3241,7 +3242,7 @@ Dorești să oprești depanarea?</value>
     <value>Element nou...</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewFolder" xml:space="preserve">
-    <value>Dosar nou</value>
+    <value>Folder nou</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewFile" xml:space="preserve">
     <value>Fişier Nou</value>
@@ -3334,7 +3335,7 @@ Dorești să oprești depanarea?</value>
     <value>Sub acel fișier</value>
   </data>
   <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
-    <value>În dosarul lui</value>
+    <value>În folderul lui</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>
@@ -3433,7 +3434,7 @@ Dorești să oprești depanarea?</value>
     <value>Numele fișierului soluției creat pentru acest proiect.</value>
   </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" xml:space="preserve">
-    <value>Plasați proiectul într-un dosar cu numele soluției.</value>
+    <value>Plasați proiectul într-un folder cu numele soluției.</value>
   </data>
   <data name="Dialog.NewProject.ProjectTypeToolTip" xml:space="preserve">
     <value>Filtrează șabloanele după clasificarea motorului de șabloane.</value>
@@ -3571,10 +3572,10 @@ Dorești să oprești depanarea?</value>
     <value>Gestionează dispozitivele</value>
   </data>
   <data name="Devices.Start" xml:space="preserve">
-    <value>Start</value>
+    <value>Pornește</value>
   </data>
   <data name="Devices.Stop" xml:space="preserve">
-    <value>Stop</value>
+    <value>Oprește</value>
   </data>
   <data name="Devices.Delete" xml:space="preserve">
     <value>Șterge…</value>
@@ -5230,7 +5231,7 @@ Dorești să oprești depanarea?</value>
     <value>Deschidere</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Reveal" xml:space="preserve">
-    <value>Arată în folder</value>
+    <value>Afișează în folder</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Delete" xml:space="preserve">
     <value>Ştergere</value>

@@ -3,7 +3,7 @@
   "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Elimină &verificările de depășire a intervalului întreg",
   "Dialog.ProjectOptions.DebugOptions": "Depanare",
   "Dialog.ProjectOptions.ProjectImports.AddImport": "&Adăugare import",
-  "Dialog.ProjectOptions.ProjectImports.Namespace": "Spaşiu de &nume",
+  "Dialog.ProjectOptions.ProjectImports.Namespace": "Spațiu de &nume:",
   "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Elimină importul",
   "Dialog.ProjectOptions.ProjectImports.Title": "Importuri la nivel de proiect",
   "Dialog.ProjectOptions.Signing": "Semnare",

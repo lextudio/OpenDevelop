@@ -10,7 +10,7 @@
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone": "Marchează-le pe toate ca fiind rezolvate.",
   "ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone": "${Count} înlocuiri efectuate.",
   "MainWindow.Windows.SearchResultPanel.OccurrencesOf": "Apariții ale lui '${Pattern}'",
-  "XML.MainMenu.SearchMenu.FindNext": "Caută În Co&ntinuare",
+  "XML.MainMenu.SearchMenu.FindNext": "Găsește &următorul",
   "XML.MainMenu.SearchMenu.Replace": "Înlocui&re…",
   "FindInFiles.Title": "Caută în fișiere",
   "FindInFiles.FindWhat": "Caută:",

@@ -104,7 +104,7 @@
   "PackageManagement.Kind.Direct": "Directă",
   "PackageManagement.Kind.Transitive": "Tranzitivă",
   "PackageManagement.Origin.Central": "PackageVersion central",
-  "PackageManagement.Origin.Project": "Version din proiect",
+  "PackageManagement.Origin.Project": "Versiunea proiectului",
   "PackageManagement.Origin.NotDeclared": "Versiune nedeclarată",
   "PackageManagement.Mapping.AllSources": "Toate sursele activate",
   "PackageManagement.Mapping.NoSource": "Nicio sursă potrivită",
