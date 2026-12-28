@@ -164,7 +164,7 @@
   "MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip": "실행 중인 프로그램의 요소를 클릭하면 여기에서 선택됩니다. Esc 키를 누르면 끝납니다.",
   "MainWindow.Windows.Debug.LiveVisualTree.NoSession": "라이브 시각적 트리를 보려면 핫 다시 로드로 WPF 프로그램을 시작하세요.",
   "MainWindow.Windows.Debug.LiveVisualTree.Paused": "프로그램이 일시 중지되었습니다. 라이브 시각적 트리는 실행 중에 읽을 수 있습니다.",
-  "MainWindow.Windows.Debug.LiveVisualTree.Unavailable": "프로그램의 라이브 시각적 트리를 읽을 수 없습니다.",
+  "MainWindow.Windows.Debug.LiveVisualTree.Unavailable": "프로그램의 라이브 시각적 트리를 읽을 수 없습니다:",
   "MainWindow.Windows.Debug.LivePropertyExplorer.Property": "속성",
   "MainWindow.Windows.Debug.LivePropertyExplorer.Value": "값",
   "MainWindow.Windows.Debug.LivePropertyExplorer.Source": "원본",

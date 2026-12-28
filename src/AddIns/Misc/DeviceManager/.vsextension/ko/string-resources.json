@@ -5,7 +5,7 @@
   "AvdEditor.Name": "이름:",
   "AvdEditor.BaseDevice": "기본 장치:",
   "AvdEditor.Processor": "프로세서:",
-  "AvdEditor.Os": "OS:",
+  "AvdEditor.Os": "운영 체제:",
   "AvdEditor.Property": "속성",
   "AvdEditor.Value": "값",
   "AvdEditor.Details": "세부 정보",

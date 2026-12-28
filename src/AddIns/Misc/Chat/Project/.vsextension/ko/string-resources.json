@@ -59,7 +59,7 @@
   "OpenDevelop.Chat.ChosenByAgent": "에이전트가 선택",
   "OpenDevelop.Chat.Effort.Default": "기본값",
   "OpenDevelop.Chat.Effort.DefaultOf": "기본값 ({0})",
-  "OpenDevelop.Chat.Effort.None": "끄기",
+  "OpenDevelop.Chat.Effort.None": "꺼짐",
   "OpenDevelop.Chat.Effort.Minimal": "최소",
   "OpenDevelop.Chat.Effort.Low": "낮음",
   "OpenDevelop.Chat.Effort.Medium": "보통",

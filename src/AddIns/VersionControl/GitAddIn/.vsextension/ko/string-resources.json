@@ -1,5 +1,5 @@
 {
-  "AddIns.Subversion.Commit": "시행",
+  "AddIns.Subversion.Commit": "커밋",
   "AddIns.Subversion.Diff": "차이",
   "AddIns.Subversion.ShowLog": "기록 보이기",
   "AddIns.Git.Abort": "중단",
@@ -48,7 +48,7 @@
   "AddIns.Git.CreateTag": "태그 만들기",
   "AddIns.Git.CreateTagQuestion": "{0} ({1})에 새 태그 만들기",
   "AddIns.Git.Date": "날짜",
-  "AddIns.Git.Delete": "지우기",
+  "AddIns.Git.Delete": "삭제",
   "AddIns.Git.DeleteBranchQuestion": "이 저장소에서 브랜치 \"{0}\"을(를) 삭제하시겠습니까?",
   "AddIns.Git.DeleteOn": "{0}에서 삭제",
   "AddIns.Git.DeleteRemoteBranchQuestion": "원격 \"{1}\"에서 브랜치 \"{0}\"을(를) 삭제하시겠습니까? 모든 사용자에게 영향을 줍니다.",

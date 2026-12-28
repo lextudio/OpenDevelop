@@ -397,10 +397,10 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>쿼리 실행</target>
       </segment>
     </unit>
-    <unit id="u-b2692ff00904" name="AddIns.Profiler.ProfilingView.ExpandHotPathSubtreeText" lx:written="aef519da10f3" its:tool="Claude Opus 5.5">
+    <unit id="u-b2692ff00904" name="AddIns.Profiler.ProfilingView.ExpandHotPathSubtreeText" lx:written="e1dd827ed854" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Expand selected hot <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk></source>
-        <target>선택한 핫 패스 확장</target>
+        <target>선택한 핫 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk> 확장</target>
       </segment>
     </unit>
     <unit id="u-da4542cf26a0" name="AddIns.Profiler.ProfilingView.NameColumnText" lx:written="253d1510caf5" its:tool="Claude Opus 5.5">
@@ -493,11 +493,12 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>프로파일러로 실행</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="cf15784e7d20" its:person="SharpDevelop translators">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="4af3085d4c94" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (.dll), which cannot be started on its own.
-To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 dll로 설정되었으나 실행 명령을 지정하지 않았습니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>에서 실행 명령을 지정하실 수 있습니다.</target>
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
+To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>는 단독으로 시작할 수 없는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>(<mrk id="m4" translate="no">.dll</mrk>)를 빌드합니다.
+실행하거나 디버그하려면 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk> &gt; 디버그에서 시작 행동을 "외부 프로그램 시작"으로 설정하거나, 실행 가능한 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 시작 <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>로 설정하십시오.</target>
       </segment>
     </unit>
     <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="82e826ee212e" its:person="SharpDevelop translators">
@@ -1004,10 +1005,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>와 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk></target>
       </segment>
     </unit>
-    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="560099f90276" its:person="SharpDevelop translators">
+    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="e1c7962caf43" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Number of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> to build in parallel:</source>
-        <target>동시에 빌드할 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 수</target>
+        <target>동시에 빌드할 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 수:</target>
       </segment>
     </unit>
     <unit id="u-6ed5634f6132" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ProjectLocationLabel" lx:written="cab2fba5e90c" its:person="SharpDevelop translators">
@@ -1628,10 +1629,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>모두(&amp;L)</target>
       </segment>
     </unit>
-    <unit id="u-ffaa30a9b507" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" lx:written="7dd9ac760c13" its:person="SharpDevelop translators">
+    <unit id="u-ffaa30a9b507" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" lx:written="756c4ad52277" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;None</source>
-        <target>하지 않음(&amp;N)</target>
+        <target>없음(&amp;N)</target>
       </segment>
     </unit>
     <unit id="u-317f2f43540c" name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" lx:written="535d3132272d" its:person="SharpDevelop translators">
@@ -1934,10 +1935,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>올바른 숫자를 넣으십시오.</target>
       </segment>
     </unit>
-    <unit id="u-eb7392437c33" name="Dialog.ProjectOptions.ProjectImports" lx:written="7df60b64e7ef" its:person="SharpDevelop translators">
+    <unit id="u-eb7392437c33" name="Dialog.ProjectOptions.ProjectImports" lx:written="c3b2704b9425" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Imports</source>
-        <target>Imports</target>
+        <target>가져오기</target>
       </segment>
     </unit>
     <unit id="u-2cdc97cd31dd" name="Dialog.ProjectOptions.ReferencePaths" lx:written="010aca72cd36" its:person="SharpDevelop translators">
@@ -1970,10 +1971,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk> 선택</target>
       </segment>
     </unit>
-    <unit id="u-acdd3f3e1b75" name="Dialog.ProjectOptions.Signing.ChangePassword" lx:written="b0a9f8a81e06" its:person="SharpDevelop translators">
+    <unit id="u-acdd3f3e1b75" name="Dialog.ProjectOptions.Signing.ChangePassword" lx:written="2d757c3db3ec" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Change <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">Pass&amp;word</mrk>...</source>
-        <target>비밀번호 바꾸기(&amp;W)...</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">암호</mrk> 바꾸기(&amp;W)...</target>
       </segment>
     </unit>
     <unit id="u-dfaa9960c126" name="Dialog.ProjectOptions.Signing.ChooseKeyFile" lx:written="ee2586e81e5e" its:person="SharpDevelop translators">
@@ -2192,22 +2193,22 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>&lt;뒤로</target>
       </segment>
     </unit>
-    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="9a992f462e78" its:person="SharpDevelop translators">
+    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="288042d89324" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Browse...</source>
-        <target>찾아 보기(&amp;B)...</target>
+        <target>찾아보기(&amp;B)...</target>
       </segment>
     </unit>
-    <unit id="u-8fef3a0bb496" name="Global.BrowseText" lx:written="75f4a6d3c815" its:person="SharpDevelop translators">
+    <unit id="u-8fef3a0bb496" name="Global.BrowseText" lx:written="c536d125279e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Browse</source>
-        <target>찾아 보기</target>
+        <target>찾아보기</target>
       </segment>
     </unit>
-    <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="4876846df819" its:person="SharpDevelop translators">
+    <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="be876433993a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cancel</source>
-        <target>무르기</target>
+        <target>취소</target>
       </segment>
     </unit>
     <unit id="u-9a55e47f6564" name="Global.ChangeButtonText" lx:written="e8291b3c4127" its:person="SharpDevelop translators">
@@ -2234,10 +2235,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>만들기</target>
       </segment>
     </unit>
-    <unit id="u-903467bbcd43" name="Global.Delete" lx:written="c8dbc399b924" its:person="SharpDevelop translators">
+    <unit id="u-903467bbcd43" name="Global.Delete" lx:written="6139b6c3ed73" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete</source>
-        <target>지우기</target>
+        <target>삭제</target>
       </segment>
     </unit>
     <unit id="u-166fb3ec9f27" name="Global.DeleteButtonText" lx:written="59c504b28d06" its:person="SharpDevelop translators">
@@ -2372,10 +2373,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>재시도</target>
       </segment>
     </unit>
-    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="f5e5d0487d4a" its:person="SharpDevelop translators">
+    <unit id="u-47ad40a72957" name="Global.SelectAllButtonText" lx:written="9719548784a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select &amp;All</source>
-        <target>모두 선택</target>
+        <target>모두 선택(&amp;L)</target>
       </segment>
     </unit>
     <unit id="u-725524cc8f4e" name="Global.TextLine" lx:written="4e04e3938cc9" its:person="SharpDevelop translators">
@@ -2384,10 +2385,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk></target>
       </segment>
     </unit>
-    <unit id="u-11ff4d380e3c" name="Global.UpdateButtonText" lx:written="bf0f01bb0a39" its:person="SharpDevelop translators">
+    <unit id="u-11ff4d380e3c" name="Global.UpdateButtonText" lx:written="c51b75bd7821" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Update</source>
-        <target>새로 고침(&amp;U)</target>
+        <target>업데이트(&amp;U)</target>
       </segment>
     </unit>
     <unit id="u-26dce7eee06b" name="Global.WarningText" lx:written="6c0f751064e5" its:person="SharpDevelop translators">
@@ -2721,13 +2722,16 @@ Check the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> pe
         <target><mrk id="m3" translate="no">${Path}</mrk>에서 <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk>를 읽을 수 없습니다. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 권한과 존재 여부를 점검하십시오.</target>
       </segment>
     </unit>
-    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="284654808502" its:person="SharpDevelop translators">
+    <unit id="u-cfc3b4ca76c9" name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" lx:written="1bceef369574" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> under <mrk id="m3" translate="no">${Path}</mrk>.
 Choose another <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name or check if the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> exists and that
 you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> and <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. (maybe a write protection problem?)
 			</source>
-        <target><mrk id="m3" translate="no">${Path}</mrk>에 <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk>를 저장할 수 없습니다. 다른 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름을 선택하시든지 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk>가 존재하고 당신이 그 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>와 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 쓸 권한이 있는 지 점검하십시오. (쓰기 보호 문제일 수 있습니다.)</target>
+        <target><mrk id="m3" translate="no">${Path}</mrk>에 <mrk id="m2" translate="no">${FileNameWithoutPath}</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 저장할 수 없습니다.
+다른 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름을 선택하거나, <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk>가 존재하는지와
+그 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>와 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 쓰기 권한이 있는지 확인하십시오. (쓰기 보호 문제일 수 있습니다.)
+			</target>
       </segment>
     </unit>
     <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="35dbee45a526" its:person="SharpDevelop translators">
@@ -3283,10 +3287,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk> 선택</target>
       </segment>
     </unit>
-    <unit id="u-b684c5a9ef7a" name="Internal.ExternalTool.CantLoadToolConfigWarining" lx:written="357f451401d3" its:person="SharpDevelop translators">
+    <unit id="u-b684c5a9ef7a" name="Internal.ExternalTool.CantLoadToolConfigWarining" lx:written="d7e44c566dcf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't load external <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>외부 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> 설정 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 읽을 수 없습니다</target>
+        <target>외부 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 읽을 수 없습니다</target>
       </segment>
     </unit>
     <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="89c6b98e90db" its:person="SharpDevelop translators">
@@ -3445,10 +3449,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>저장 확인 :</target>
       </segment>
     </unit>
-    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="f296cb19f0a2" its:person="SharpDevelop translators">
+    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="9ce364fc9c6f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ready</source>
-        <target>준비됨</target>
+        <target>준비</target>
       </segment>
     </unit>
     <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="3c0f3deec912" its:person="SharpDevelop translators">
@@ -3541,10 +3545,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">예외</mrk> 이력</target>
       </segment>
     </unit>
-    <unit id="u-386dc9af9883" name="MainWindow.Windows.Debug.Local" lx:written="770eb9e292c1" its:person="SharpDevelop translators">
+    <unit id="u-386dc9af9883" name="MainWindow.Windows.Debug.Local" lx:written="0f61584c58c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Local</source>
-        <target>지역</target>
+        <target>로컬</target>
       </segment>
     </unit>
     <unit id="u-870cb9161a35" name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" lx:written="d1a42ea591bb" its:tool="Claude Opus 5.5">
@@ -3679,16 +3683,16 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>&lt;목록 비우기&gt;</target>
       </segment>
     </unit>
-    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="9776b19ae7c0" its:person="SharpDevelop translators">
+    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="d465becb962f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Collapse all</source>
-        <target>모두 접기</target>
+        <target>모두 축소</target>
       </segment>
     </unit>
-    <unit id="u-f1625df81b90" name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" lx:written="b7221557315b" its:person="SharpDevelop translators">
+    <unit id="u-f1625df81b90" name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" lx:written="199b475cc311" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Expand all</source>
-        <target>모두 펴기</target>
+        <target>모두 확장</target>
       </segment>
     </unit>
     <unit id="u-4d850444fb90" name="MainWindow.Windows.SearchResultPanel.FileCount" lx:written="e5cb392df7ee" its:person="SharpDevelop translators">
@@ -3793,10 +3797,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>닫기(&amp;L)</target>
       </segment>
     </unit>
-    <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="2dc9a227fbb6" its:person="SharpDevelop translators">
+    <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="8164dbfacfc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Close all &amp;but this</source>
-        <target>이 탭을 제외한 나머지 탭 모두 닫기</target>
+        <target>이 탭을 제외한 나머지 탭 모두 닫기(&amp;B)</target>
       </segment>
     </unit>
     <unit id="u-3d3bd575457b" name="OpenFileTabEventHandler.ContextMenu.Save" lx:written="797f27ba5351" its:person="SharpDevelop translators">
@@ -3805,10 +3809,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>저장(&amp;A)</target>
       </segment>
     </unit>
-    <unit id="u-ae19dd547bcf" name="OpenFileTabEventHandler.ContextMenu.SaveAs" lx:written="fd4130d8bcb0" its:person="SharpDevelop translators">
+    <unit id="u-ae19dd547bcf" name="OpenFileTabEventHandler.ContextMenu.SaveAs" lx:written="48b8e71c4043" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Save A&amp;s...</source>
-        <target>다른 이름으로 저장(&amp;S)</target>
+        <target>다른 이름으로 저장(&amp;S)...</target>
       </segment>
     </unit>
     <unit id="u-67cd3a8f0b73" name="OpenFileTabEventHandler.CopyPathName" lx:written="777c64c24cfe" its:person="SharpDevelop translators">
@@ -3895,10 +3899,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>기존 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 더하기</target>
       </segment>
     </unit>
-    <unit id="u-8ff059966825" name="ProjectComponent.ContextMenu.AddMenu" lx:written="8bfb4afcb29e" its:person="SharpDevelop translators">
+    <unit id="u-8ff059966825" name="ProjectComponent.ContextMenu.AddMenu" lx:written="b73accca8a4a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add</source>
-        <target>더하기</target>
+        <target>추가</target>
       </segment>
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="a0f73b38cad7" its:person="SharpDevelop translators">
@@ -4123,10 +4127,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>아이콘 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> (*<mrk id="m2" translate="no">.ico</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="82cc7ccf56c4" its:person="SharpDevelop translators">
+    <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="4becf8bbde97" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target>그림 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
       </segment>
     </unit>
     <unit id="u-bd29303a3671" name="SharpDevelop.FileFilter.KeyFiles" lx:written="0a3a5c6d5226" its:person="SharpDevelop translators">
@@ -4305,10 +4309,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" translate="no">{0}</mrk>을(를) 저장할 수 없습니다:\n<mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-0f13ee0e2014" name="SharpDevelop.Solution.CannotSave.ReadOnly" lx:written="bb782f55a4d7" its:person="SharpDevelop translators">
+    <unit id="u-0f13ee0e2014" name="SharpDevelop.Solution.CannotSave.ReadOnly" lx:written="053c18eeeff1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cannot save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk>. It is marked readonly.</source>
-        <target><mrk id="m3" translate="no">{0}</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>은 읽기 전용으로 설정되어 있기 때문에 저장할 수 없습니다.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> <mrk id="m3" translate="no">{0}</mrk>을(를) 저장할 수 없습니다. 읽기 전용으로 표시되어 있습니다.</target>
       </segment>
     </unit>
     <unit id="u-3a0efad943e7" name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" lx:written="5033f2de686e" its:person="SharpDevelop translators">
@@ -4341,10 +4345,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>기본 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk></target>
       </segment>
     </unit>
-    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="1b4dcf3b4694" its:person="SharpDevelop translators">
+    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="5984f3db9fa5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name :</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름 :</target>
       </segment>
     </unit>
     <unit id="u-0820f7455131" name="SharpReport.Wizard.BaseSettings.ReportModel" lx:written="d2f7f44404b9" its:person="SharpDevelop translators">
@@ -4353,28 +4357,28 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>보고서 모델</target>
       </segment>
     </unit>
-    <unit id="u-0ea302497b1f" name="SharpReport.Wizard.BaseSettings.ReportModel.Pull" lx:written="c1a3a4eba48f" its:person="SharpDevelop translators">
+    <unit id="u-0ea302497b1f" name="SharpReport.Wizard.BaseSettings.ReportModel.Pull" lx:written="b1a15c1d980b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Pull Data</source>
-        <target>Pull Data</target>
+        <target>데이터 끌어오기</target>
       </segment>
     </unit>
-    <unit id="u-50605532c4ad" name="SharpReport.Wizard.BaseSettings.ReportModel.Push" lx:written="1f2970c58e50" its:person="SharpDevelop translators">
+    <unit id="u-50605532c4ad" name="SharpReport.Wizard.BaseSettings.ReportModel.Push" lx:written="86c26fcffd4f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Push Data</source>
-        <target>Push Data</target>
+        <target>데이터 밀어넣기</target>
       </segment>
     </unit>
-    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="03e7ba567a15" its:person="SharpDevelop translators">
+    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="579cfc39b871" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Name :</source>
-        <target>보고서 이름</target>
+        <target>보고서 이름 :</target>
       </segment>
     </unit>
-    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="4b8d17f49563" its:person="SharpDevelop translators">
+    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="2b07f44083d9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Type :</source>
-        <target>보고서 형식</target>
+        <target>보고서 형식 :</target>
       </segment>
     </unit>
     <unit id="u-e611e121c677" name="SharpReport.Wizard.PushModel" lx:written="41fa63b6bf30" its:person="SharpDevelop translators">
@@ -4443,10 +4447,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>ConfigurationElement를 구현하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>입니다.</target>
       </segment>
     </unit>
-    <unit id="u-43d3e7b0857f" name="Templates.File.ConfigurationElement.Name" lx:written="fbcc1fda1acb" its:person="SharpDevelop translators">
+    <unit id="u-43d3e7b0857f" name="Templates.File.ConfigurationElement.Name" lx:written="53c996caa40f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk></source>
-        <target>설정 저장 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk></target>
       </segment>
     </unit>
     <unit id="u-b1787fa1ae12" name="Templates.File.ConfigurationElementCollection.Description" lx:written="848cd435a086" its:person="SharpDevelop translators">
@@ -4455,10 +4459,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>ConfigurationElementCollection을 상속하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>입니다.</target>
       </segment>
     </unit>
-    <unit id="u-4068964ca79b" name="Templates.File.ConfigurationElementCollection.Name" lx:written="549eeea8d71c" its:person="SharpDevelop translators">
+    <unit id="u-4068964ca79b" name="Templates.File.ConfigurationElementCollection.Name" lx:written="1be728596a7f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk> Collection</source>
-        <target>설정 저장 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk> 컬렉션</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk> 컬렉션</target>
       </segment>
     </unit>
     <unit id="u-e04ab3178de0" name="Templates.File.ConfigurationSection.Description" lx:written="9575647f9101" its:person="SharpDevelop translators">
@@ -4467,10 +4471,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>ConfigurationSection을 구현하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>입니다.</target>
       </segment>
     </unit>
-    <unit id="u-5b0b2252124d" name="Templates.File.ConfigurationSection.Name" lx:written="d1625737e5b9" its:person="SharpDevelop translators">
+    <unit id="u-5b0b2252124d" name="Templates.File.ConfigurationSection.Name" lx:written="5a9ed5465e5a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Configuration</mrk> Section</source>
-        <target>설정 저장 부분</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> 섹션</target>
       </segment>
     </unit>
     <unit id="u-d2d078002872" name="Templates.File.EmptyClass.Description" lx:written="b7f53cebdcf6" its:person="SharpDevelop translators">
@@ -4485,10 +4489,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f24b9c620cd5" name="Templates.File.EmptyFile.Description" lx:written="735ed3f9a253" its:person="SharpDevelop translators">
+    <unit id="u-f24b9c620cd5" name="Templates.File.EmptyFile.Description" lx:written="adc892db19e1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
-        <target>빈 판을 만듭니다.</target>
+        <target>빈 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 만듭니다.</target>
       </segment>
     </unit>
     <unit id="u-d53f53b9dd56" name="Templates.File.EmptyFile.Name" lx:written="8ebf0f1a650b" its:person="SharpDevelop translators">
@@ -4497,16 +4501,16 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>빈 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
       </segment>
     </unit>
-    <unit id="u-74ab28bd92fe" name="Templates.File.Exception.Description" lx:written="025dd6e6742c" its:tool="Claude Opus 5.5">
+    <unit id="u-74ab28bd92fe" name="Templates.File.Exception.Description" lx:written="291864e44b6e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Exception</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>.</source>
-        <target>새 Exception <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>를 만듭니다.</target>
+        <target>새 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">예외</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>를 만듭니다.</target>
       </segment>
     </unit>
-    <unit id="u-08294b8acd21" name="Templates.File.Exception.Name" lx:written="b4fe3d529dee" its:tool="Claude Opus 5.5">
+    <unit id="u-08294b8acd21" name="Templates.File.Exception.Name" lx:written="31f743d21461" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Exception</mrk></source>
-        <target>Exception</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">예외</mrk></target>
       </segment>
     </unit>
     <unit id="u-8187f2c7eda3" name="Templates.File.Html.EmptyHtml.Name" lx:written="247d75bec9e9" its:person="SharpDevelop translators">
@@ -4545,10 +4549,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-module">모듈</mrk></target>
       </segment>
     </unit>
-    <unit id="u-de20e67e2484" name="Templates.File.MsBuild.Description" lx:written="474b7ed559d5" its:person="SharpDevelop translators">
+    <unit id="u-de20e67e2484" name="Templates.File.MsBuild.Description" lx:written="4a1a24b0acb0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a MSBuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with an empty "<mrk id="m2" translate="no">Build</mrk>" target.</source>
-        <target>빈 "<mrk id="m2" translate="no">Build</mrk>" 대상을 가지고 MSBuild를 만듭니다.</target>
+        <target>빈 "<mrk id="m2" translate="no">Build</mrk>" 대상이 있는 MSBuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 만듭니다.</target>
       </segment>
     </unit>
     <unit id="u-078124abdd9d" name="Templates.File.MsBuild.Name" lx:written="e62c20420f86" its:person="SharpDevelop translators">
@@ -4557,10 +4561,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>MSBuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
       </segment>
     </unit>
-    <unit id="u-52f6192849c6" name="Templates.File.MyExtensionClass.Description" lx:written="b5d8ed2a9bff" its:person="SharpDevelop translators">
+    <unit id="u-52f6192849c6" name="Templates.File.MyExtensionClass.Description" lx:written="b6ef3cc2b75b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> extending the "<mrk id="m3" translate="no">My</mrk>" <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk>.</source>
-        <target>"<mrk id="m3" translate="no">My</mrk>" <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">네임스페이스</mrk>를 확장하는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>를 만드는 템플리트입니다.</target>
+        <target>"<mrk id="m3" translate="no">My</mrk>" <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">네임스페이스</mrk>를 확장하는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>를 만드는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>입니다.</target>
       </segment>
     </unit>
     <unit id="u-b5ececc9e636" name="Templates.File.MyExtensionClass.Name" lx:written="d2d61eae57f2" its:person="SharpDevelop translators">
@@ -5457,10 +5461,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>모든 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">문서</mrk> 닫기(&amp;L)</target>
       </segment>
     </unit>
-    <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="72b6dba8aac5" its:person="SharpDevelop translators">
+    <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="ff30708064b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>E&amp;xit</source>
-        <target>종료(&amp;X)</target>
+        <target>끝내기(&amp;X)</target>
       </segment>
     </unit>
     <unit id="u-f24e9c61aed9" name="XML.MainMenu.FileMenu.New" lx:written="69ec710d06c2" its:person="SharpDevelop translators">
@@ -5469,10 +5473,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>새로 만들기(&amp;N)</target>
       </segment>
     </unit>
-    <unit id="u-33a5368c5f21" name="XML.MainMenu.FileMenu.New.File" lx:written="1a7771fff113" its:person="SharpDevelop translators">
+    <unit id="u-33a5368c5f21" name="XML.MainMenu.FileMenu.New.File" lx:written="a8b7078f12da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>…</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>(&amp;F)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>(&amp;F)...</target>
       </segment>
     </unit>
     <unit id="u-5612a9d72e46" name="XML.MainMenu.FileMenu.New.File.Description" lx:written="dc520373a569" its:person="SharpDevelop translators">
@@ -5704,10 +5708,10 @@ Do you want to stop debugging?</source>
         <target>현재 버퍼의 모든 책갈피를 지웁니다.</target>
       </segment>
     </unit>
-    <unit id="u-1dfb4b90c1d9" name="XML.MainMenu.SearchMenu.Find" lx:written="82dde4d0b9db" its:person="SharpDevelop translators">
+    <unit id="u-1dfb4b90c1d9" name="XML.MainMenu.SearchMenu.Find" lx:written="6ff9f2f08b71" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Find…</source>
-        <target>찾기(&amp;F)</target>
+        <target>찾기(&amp;F)...</target>
       </segment>
     </unit>
     <unit id="u-79a3b0d8d0f7" name="XML.MainMenu.SearchMenu.Goto" lx:written="e3eceb3c50c3" its:person="SharpDevelop translators">
@@ -5728,10 +5732,10 @@ Do you want to stop debugging?</source>
         <target>다음 책갈피(&amp;X)</target>
       </segment>
     </unit>
-    <unit id="u-8ebd503f51a7" name="XML.MainMenu.SearchMenu.NextBookmark.Description" lx:written="ad132046b09e" its:person="SharpDevelop translators">
+    <unit id="u-8ebd503f51a7" name="XML.MainMenu.SearchMenu.NextBookmark.Description" lx:written="3a12118210da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto next bookmark</source>
-        <target>다음 책갈피로 갑니다.</target>
+        <target>다음 책갈피로 가기</target>
       </segment>
     </unit>
     <unit id="u-1ae04f4be415" name="XML.MainMenu.SearchMenu.PrevBookmark" lx:written="4bd84b11e815" its:person="SharpDevelop translators">
@@ -5740,10 +5744,10 @@ Do you want to stop debugging?</source>
         <target>이전 책갈피(&amp;P)</target>
       </segment>
     </unit>
-    <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="75196645b9cc" its:person="SharpDevelop translators">
+    <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="3abb87657ec6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto previous bookmark</source>
-        <target>이전 책갈피로 갑니다.</target>
+        <target>이전 책갈피로 가기</target>
       </segment>
     </unit>
     <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="5ceb8fb1fed8" its:person="SharpDevelop translators">
@@ -5770,13 +5774,14 @@ Do you want to stop debugging?</source>
         <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk>를 위한 인수를 넣으십시오:</target>
       </segment>
     </unit>
-    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="7309de755685" its:person="SharpDevelop translators">
+    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="05a668f90dd4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>External program execution failed.
 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while starting:
 </source>
-        <target>외부 프로그램 실행에 실패했습니다.
-다음 프로그램을 실행할 수 없습니다:</target>
+        <target>외부 프로그램을 실행하지 못했습니다.
+시작하는 동안 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">오류</mrk>가 발생했습니다:
+</target>
       </segment>
     </unit>
     <unit id="u-ba23cd9276c7" name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" lx:written="45bfa32f76f7" its:person="SharpDevelop translators">
@@ -5899,10 +5904,10 @@ Do you want to stop debugging?</source>
         <target>날짜:</target>
       </segment>
     </unit>
-    <unit id="u-757095fe4813" name="XML.StandardHeader.HowToChangeTemplateInformation" lx:written="d64428c256de" its:person="SharpDevelop translators">
+    <unit id="u-757095fe4813" name="XML.StandardHeader.HowToChangeTemplateInformation" lx:written="669f3e4850c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>To change this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> use <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> | <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> | Coding | Edit Standard Headers.</source>
-        <target>이 템플리트를 변경하려면 [<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk>-&gt;<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>-&gt;코드 작성-&gt;표준 헤더 편집]을 이용하십시오.</target>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>을 변경하려면 [<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk>-&gt;<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>-&gt;코드 작성-&gt;표준 헤더 편집]을 이용하십시오.</target>
       </segment>
     </unit>
     <unit id="u-64be3017ca86" name="XML.StandardHeader.Time" lx:written="29f9cc8f2e33" its:person="SharpDevelop translators">
@@ -6085,10 +6090,10 @@ Do you want to stop debugging?</source>
         <target>선택한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 클래스</target>
       </segment>
     </unit>
-    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="fa9858525ee3" its:tool="Claude Opus 5.5">
+    <unit id="u-efdd601462e7" name="SharpReport.Wizard.PageLayout" lx:written="8f0c6e9d3209" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Layout </source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk> 레이아웃</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk> 레이아웃 </target>
       </segment>
     </unit>
     <unit id="u-e14f24719990" name="SharpReport.Wizard.PushModel.NoProject" lx:written="cf920535047a" its:tool="Claude Opus 5.5">
@@ -6199,10 +6204,10 @@ Do you want to stop debugging?</source>
         <target>삭제</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="48e9bd819870" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="cb58620092a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>OpenDevelop에서 삭제한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 어떻게 할까요? 선택한 내용은 저장됩니다. 나중에 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>의 읽기/저장 페이지에서 바꿀 수 있습니다.</target>
+        <target>OpenDevelop에서 삭제한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 어떻게 할까요? 선택한 내용은 저장됩니다. 나중에 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk> &gt; 일반 &gt; 읽기/저장에서 바꿀 수 있습니다.</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="fb1f440d02fd" its:tool="Claude Opus 5.6">
@@ -7963,10 +7968,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 이름과 위치를 지정하면 만들어질 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>를 미리 볼 수 있습니다.</target>
       </segment>
     </unit>
-    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="3cbb1611a159" its:tool="Claude Opus 5.5">
+    <unit id="u-0f51dbda6da3" name="NewProject.CreateIn" lx:written="380544bea2c9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create in: </source>
-        <target>만들 위치:</target>
+        <target>만들 위치: </target>
       </segment>
     </unit>
     <unit id="u-742114bfd23b" name="NewProject.InvalidLocation" lx:written="10909bc95292" its:tool="Claude Opus 5.5">
@@ -7981,10 +7986,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>을 선택하면 설명을 볼 수 있습니다.</target>
       </segment>
     </unit>
-    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="2882ef876c9d" its:tool="Claude Opus 5.5">
+    <unit id="u-ef1f184d0152" name="NewItem.ShortName" lx:written="dfb82d0b76ad" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Short name: </source>
-        <target>짧은 이름:</target>
+        <target>짧은 이름: </target>
       </segment>
     </unit>
     <unit id="u-947d139c76b4" name="NewItem.InvalidItemName" lx:written="198501775076" its:tool="Claude Opus 5.5">
@@ -7999,10 +8004,10 @@ Do you want to stop debugging?</source>
         <target>확인하는 중...</target>
       </segment>
     </unit>
-    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="5c1d6d6e53ab" its:tool="Claude Opus 5.5">
+    <unit id="u-d3984c3fb3e9" name="UpdatesOptions.CheckFailed" lx:written="f2e82e8f781d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Check failed: </source>
-        <target>확인 실패:</target>
+        <target>확인 실패: </target>
       </segment>
     </unit>
     <unit id="u-ab2105d0dba9" name="UpdatesOptions.LatestVersion" lx:written="2bee8f5faca0" its:tool="Claude Opus 5.5">
@@ -8575,10 +8580,10 @@ Do you want to stop debugging?</source>
         <target>탐색</target>
       </segment>
     </unit>
-    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="6eb26e22b5da" its:tool="Claude Opus 5.6">
+    <unit id="u-650a6f72fba7" name="Designer.Category.Other" lx:written="2991f61ced07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Other</source>
-        <target>그 외</target>
+        <target>기타</target>
       </segment>
     </unit>
     <unit id="u-57cce92a4eba" name="Designer.Category.PropertyChanged" lx:written="f5353ecb8eb0" its:tool="Claude Opus 5.6">
@@ -9379,10 +9384,10 @@ Do you want to stop debugging?</source>
         <target>이 중 <mrk id="m1" translate="no">{0}</mrk>이(가) 외부 코드에 있습니다. 보려면 내 코드만을 끄세요.</target>
       </segment>
     </unit>
-    <unit id="u-fb8ae3a3da4a" name="AddIns.Profiler.Report.ExpandHotPath" lx:written="e70b0ac121ad" its:tool="Claude Opus 5.5">
+    <unit id="u-fb8ae3a3da4a" name="AddIns.Profiler.Report.ExpandHotPath" lx:written="d46d0404be6c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Expand Hot <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk></source>
-        <target>핫 패스 확장</target>
+        <target>핫 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk> 확장</target>
       </segment>
     </unit>
     <unit id="u-40ac78471e4a" name="AddIns.Profiler.Report.Find" lx:written="832f7474f0cc" its:tool="Claude Opus 5.5">
@@ -10051,10 +10056,10 @@ Do you want to stop debugging?</source>
         <target>이전 일치 항목(Shift+Enter, Shift+F3)</target>
       </segment>
     </unit>
-    <unit id="u-70274cc2dbcc" name="AddIns.Profiler.Report.FindResults" lx:written="aeeac98c812e" its:tool="Claude Opus 5.5">
+    <unit id="u-70274cc2dbcc" name="AddIns.Profiler.Report.FindResults" lx:written="cca770ce6397" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk></source>
-        <target><mrk id="m2" translate="no">{1}</mrk>개 중 <mrk id="m1" translate="no">{0}</mrk>번째</target>
+        <target><mrk id="m1" translate="no">{0}</mrk>/<mrk id="m2" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-f86b2a8d47fd" name="AddIns.Profiler.Report.FindNoResults" lx:written="ed683b6b5882" its:tool="Claude Opus 5.5">
@@ -13083,10 +13088,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>프로그램이 일시 중지되었습니다. 라이브 시각적 트리는 실행 중에 읽을 수 있습니다.</target>
       </segment>
     </unit>
-    <unit id="u-11822f545ee1" name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" lx:written="193318192a36" its:tool="Claude Opus 5.5">
+    <unit id="u-11822f545ee1" name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" lx:written="c1bd37da82bc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The program's live visual tree could not be read:</source>
-        <target>프로그램의 라이브 시각적 트리를 읽을 수 없습니다.</target>
+        <target>프로그램의 라이브 시각적 트리를 읽을 수 없습니다:</target>
       </segment>
     </unit>
     <unit id="u-b9f6e7b01d0a" name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" lx:written="286d43f0f3cf" its:tool="Claude Opus 5.5">
@@ -14965,16 +14970,16 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>샘플 텍스트</target>
       </segment>
     </unit>
-    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="db78c246320c" its:person="SharpDevelop translators">
+    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="01aedf723442" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;case</source>
-        <target>대/소문자 일치(&amp;C)</target>
+        <target>대/소문자 구분(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="96976909f755" its:person="SharpDevelop translators">
+    <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="b484c4e35942" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;whole word</source>
-        <target>모든 단어 일치(&amp;W)</target>
+        <target>전체 단어 일치(&amp;W)</target>
       </segment>
     </unit>
     <unit id="u-d2a7517637d1" name="Dialog.NewProject.SearchReplace.SearchStringNotFound" lx:written="886d38c40aea" its:person="SharpDevelop translators">
@@ -15019,10 +15024,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>키워드 매핑</target>
       </segment>
     </unit>
-    <unit id="u-f13f41fc75c4" name="Dialog.Options.CodeTemplate.PressTabToInsertTemplate" lx:written="48c99a1307c1" its:person="SharpDevelop translators">
+    <unit id="u-f13f41fc75c4" name="Dialog.Options.CodeTemplate.PressTabToInsertTemplate" lx:written="0f6e76c39e75" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press Tab to insert this code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk>.</source>
-        <target>이 코드 템플리트를 넣으려면 탭 키를 누르십시오.</target>
+        <target>이 코드 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>을 넣으려면 탭 키를 누르십시오.</target>
       </segment>
     </unit>
     <unit id="u-db8a9adde58c" name="Dialog.Options.CodeTemplate.RemoveGroupLabel" lx:written="0ea8ba8099e7" its:person="SharpDevelop translators">
@@ -15031,16 +15036,16 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>그룹 제거(&amp;M)</target>
       </segment>
     </unit>
-    <unit id="u-09cf3c2a26de" name="Dialog.Options.CodeTemplate.Template" lx:written="dd16883aace6" its:person="SharpDevelop translators">
+    <unit id="u-09cf3c2a26de" name="Dialog.Options.CodeTemplate.Template" lx:written="203cc67e9f10" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk></source>
-        <target>템플리트</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk></target>
       </segment>
     </unit>
-    <unit id="u-69a78904805c" name="Dialog.Options.CodeTemplatesText" lx:written="de64c8b3613a" its:person="SharpDevelop translators">
+    <unit id="u-69a78904805c" name="Dialog.Options.CodeTemplatesText" lx:written="c38adf3949cc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk></source>
-        <target>코드 템플리트</target>
+        <target>코드 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk></target>
       </segment>
     </unit>
     <unit id="u-1fe859154d31" name="Dialog.Options.IDEOptions.LoadSaveOptions.UnixRadioButton" lx:written="64b02eb5ad4b" its:person="SharpDevelop translators">
@@ -15055,10 +15060,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>Windows</target>
       </segment>
     </unit>
-    <unit id="u-bd4a11698dfd" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.BehaviourGroupBox" lx:written="c0a59131a2a5" its:person="SharpDevelop translators">
+    <unit id="u-bd4a11698dfd" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.BehaviourGroupBox" lx:written="e032a269ebf5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Behavior</source>
-        <target>행동</target>
+        <target>동작 방식</target>
       </segment>
     </unit>
     <unit id="u-6116720c6d19" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox" lx:written="1f596102b3be" its:person="SharpDevelop translators">
@@ -15103,10 +15108,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>들여 쓰기(&amp;N)</target>
       </segment>
     </unit>
-    <unit id="u-08650c2741c6" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName" lx:written="c0a59131a2a5" its:person="SharpDevelop translators">
+    <unit id="u-08650c2741c6" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName" lx:written="e032a269ebf5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Behavior</source>
-        <target>행동</target>
+        <target>동작 방식</target>
       </segment>
     </unit>
     <unit id="u-2314243edd0c" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.TabsGroupBox" lx:written="28badb093c23" its:person="SharpDevelop translators">
@@ -15223,10 +15228,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>애니메이션 사용</target>
       </segment>
     </unit>
-    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="74404139a9bc" its:person="SharpDevelop translators">
+    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="58b57d254502" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;end-of-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> markers</source>
-        <target>EOL 표식 보이기(&amp;E)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 끝 표식 보이기(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-a37c22c4c277" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" lx:written="66d332c3810c" its:person="SharpDevelop translators">
@@ -15289,10 +15294,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">오류</mrk>에 밑줄 긋기(&amp;U)</target>
       </segment>
     </unit>
-    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="751b908204f2" its:person="SharpDevelop translators">
+    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="1990908f88f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> ruler</source>
-        <target>가로 눈금자 보이기(&amp;C)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 눈금자 보이기(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-89ec62b9b277" name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" lx:written="6c3d8a7edff1" its:tool="Claude Opus 5.5">
@@ -15415,10 +15420,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>구문강조</target>
       </segment>
     </unit>
-    <unit id="u-88bea8c81241" name="FormsDesigner.DesignTabPages.SourceTabPage" lx:written="f3cd31eef45b" its:person="SharpDevelop translators">
+    <unit id="u-88bea8c81241" name="FormsDesigner.DesignTabPages.SourceTabPage" lx:written="ffa449b18142" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Source</source>
-        <target>코드</target>
+        <target>소스</target>
       </segment>
     </unit>
     <unit id="u-4796585c5dce" name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" lx:written="8ca7665927c6" its:person="SharpDevelop translators">
@@ -16073,10 +16078,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>형식(&amp;O)</target>
       </segment>
     </unit>
-    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="794aba1a869a" its:person="SharpDevelop translators">
+    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="980d2f06367b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Align</source>
-        <target>줄맞춤(&amp;A)</target>
+        <target>맞춤(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-e792264c889b" name="XML.MainMenu.FormatMenu.AlignMenu.AlignBottom" lx:written="01af920c1f05" its:person="SharpDevelop translators">
@@ -16145,10 +16150,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>수직 간격 맞춤(&amp;H)</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="d3cc224a35f8" its:person="SharpDevelop translators">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="04532e387e29" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>앞으로 가져오기(&amp;B)</target>
+        <target>맨 앞으로 가져오기(&amp;B)</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="4ec7f5cf5f74" its:person="SharpDevelop translators">
@@ -16163,10 +16168,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>줄이기(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-b6fc0dbe7ab5" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceIncrease" lx:written="0d01ee440df0" its:person="SharpDevelop translators">
+    <unit id="u-b6fc0dbe7ab5" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceIncrease" lx:written="a2a784141b32" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Increase</source>
-        <target>늘이기(&amp;I)</target>
+        <target>늘리기(&amp;I)</target>
       </segment>
     </unit>
     <unit id="u-9784eac09ef4" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceMakeEqual" lx:written="cb6f350f17d9" its:person="SharpDevelop translators">
@@ -16187,16 +16192,16 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>순서(&amp;O)</target>
       </segment>
     </unit>
-    <unit id="u-6f075f53d864" name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" lx:written="d3cc224a35f8" its:person="SharpDevelop translators">
+    <unit id="u-6f075f53d864" name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" lx:written="04532e387e29" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>앞으로 가져오기(&amp;B)</target>
+        <target>맨 앞으로 가져오기(&amp;B)</target>
       </segment>
     </unit>
-    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="44373603bc80" its:person="SharpDevelop translators">
+    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="b26279bb93ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Send to Back</source>
-        <target>뒤로 보내기(&amp;S)</target>
+        <target>맨 뒤로 보내기(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="94d606f72689" its:person="SharpDevelop translators">
@@ -16205,10 +16210,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>같은 크기로 만들기(&amp;M)</target>
       </segment>
     </unit>
-    <unit id="u-aedd961acdc1" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" lx:written="a79465733fcc" its:person="SharpDevelop translators">
+    <unit id="u-aedd961acdc1" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" lx:written="219f1a665a19" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Both</source>
-        <target>모두(&amp;B)</target>
+        <target>둘 다(&amp;B)</target>
       </segment>
     </unit>
     <unit id="u-a8a6e72a637f" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight" lx:written="6d61566e5ddc" its:person="SharpDevelop translators">
@@ -16253,10 +16258,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>줄이기(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-62a911f70b58" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease" lx:written="0d01ee440df0" its:person="SharpDevelop translators">
+    <unit id="u-62a911f70b58" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease" lx:written="a2a784141b32" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Increase</source>
-        <target>늘이기(&amp;I)</target>
+        <target>늘리기(&amp;I)</target>
       </segment>
     </unit>
     <unit id="u-0a00c6fe0869" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual" lx:written="cb6f350f17d9" its:person="SharpDevelop translators">
@@ -16881,10 +16886,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>XML 검증(&amp;V)</target>
       </segment>
     </unit>
-    <unit id="u-d501e71a74ee" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel" lx:written="aba0885359f9" its:person="SharpDevelop translators">
+    <unit id="u-d501e71a74ee" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.FoldingGroupLabel" lx:written="93152fbda7f6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Folding</source>
-        <target>접기</target>
+        <target>코드 접기</target>
       </segment>
     </unit>
     <unit id="u-b44f950cdceb" name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.ShowAttributesWhenFoldedLabel" lx:written="05b1a05fe1fc" its:person="SharpDevelop translators">
@@ -17055,10 +17060,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">네임스페이스</mrk></target>
       </segment>
     </unit>
-    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="05bf11c39b8b" its:person="SharpDevelop translators">
+    <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="6fc36dfa9d8c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>XPath query found 0 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>.</source>
-        <target>XPath 질의 결과가 하나도 없습니다.</target>
+        <target>XPath 쿼리에서 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 0개 찾았습니다.</target>
       </segment>
     </unit>
     <unit id="u-6d0f144bd4c8" name="ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle" lx:written="68d826877e47" its:person="SharpDevelop translators">
@@ -18011,10 +18016,10 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>기본값 (<mrk id="m1" translate="no">{0}</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-af1ccd4e8667" name="OpenDevelop.Chat.Effort.None" lx:written="dd8b273b7cee" its:tool="Claude Opus 5.5">
+    <unit id="u-af1ccd4e8667" name="OpenDevelop.Chat.Effort.None" lx:written="6609ccb10fbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Off</source>
-        <target>끄기</target>
+        <target>꺼짐</target>
       </segment>
     </unit>
     <unit id="u-15beb59dd07f" name="OpenDevelop.Chat.Effort.Minimal" lx:written="01eebd534919" its:tool="Claude Opus 5.5">
@@ -18625,10 +18630,10 @@ opencode auth login
         <target>프로세서:</target>
       </segment>
     </unit>
-    <unit id="u-617d2fc94b74" name="AvdEditor.Os" lx:written="049f4de91586" its:tool="Claude Opus 5.5">
+    <unit id="u-617d2fc94b74" name="AvdEditor.Os" lx:written="18cc5e6ad1c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>OS:</source>
-        <target>OS:</target>
+        <target>운영 체제:</target>
       </segment>
     </unit>
     <unit id="u-c403fed2274e" name="AvdEditor.Property" lx:written="286d43f0f3cf" its:tool="Claude Opus 5.5">
@@ -19147,10 +19152,10 @@ iOS: iPhone 또는 iPad를 Mac과 페어링합니다. <mrk id="m2" type="term" r
         <target>업데이트</target>
       </segment>
     </unit>
-    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="8124e8864e49" its:tool="Claude Opus 5.5">
+    <unit id="u-ca454e23c7df" name="PackageManagement.Recent" lx:written="dc6b7e830d97" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent</source>
-        <target>최근</target>
+        <target>최근 항목</target>
       </segment>
     </unit>
     <unit id="u-0ede787b93a0" name="RegisteredPackageSources.Name" lx:written="2dd859f951a0" its:tool="Claude Opus 5.5">
@@ -19537,10 +19542,10 @@ iOS: iPhone 또는 iPad를 Mac과 페어링합니다. <mrk id="m2" type="term" r
         <target>중앙 PackageVersion</target>
       </segment>
     </unit>
-    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="6f15a57101a0" its:tool="Claude Opus 5.5">
+    <unit id="u-8cd677ab3bb4" name="PackageManagement.Origin.Project" lx:written="a3b5ca614bd8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> Version</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk></target>
       </segment>
     </unit>
     <unit id="u-cde78c27cb9e" name="PackageManagement.Origin.NotDeclared" lx:written="af1bf5668522" its:tool="Claude Opus 5.5">
@@ -21465,10 +21470,10 @@ Every translation is marked to be checked by you.</source>
     </unit>
   </file>
   <file id="f-cb9fb9614242" original="../../src/AddIns/VersionControl/GitAddIn/.vsextension/string-resources.json">
-    <unit id="u-fb2173b5663f" name="AddIns.Subversion.Commit" lx:written="18e5db684e5d" its:person="SharpDevelop translators">
+    <unit id="u-fb2173b5663f" name="AddIns.Subversion.Commit" lx:written="a5d6612cd595" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Commit</source>
-        <target>시행</target>
+        <target>커밋</target>
       </segment>
     </unit>
     <unit id="u-922258fc8aa2" name="AddIns.Subversion.Diff" lx:written="b9b47d9dee08" its:person="SharpDevelop translators">
@@ -21759,10 +21764,10 @@ Every translation is marked to be checked by you.</source>
         <target>날짜</target>
       </segment>
     </unit>
-    <unit id="u-b8528b161cba" name="AddIns.Git.Delete" lx:written="c8dbc399b924" its:tool="Claude Opus 5.6">
+    <unit id="u-b8528b161cba" name="AddIns.Git.Delete" lx:written="6139b6c3ed73" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete</source>
-        <target>지우기</target>
+        <target>삭제</target>
       </segment>
     </unit>
     <unit id="u-a2c1ee249307" name="AddIns.Git.DeleteBranchQuestion" lx:written="b655c4157ecc" its:tool="Claude Opus 5.6">

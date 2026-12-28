@@ -142,7 +142,8 @@
     <value>결과</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>프로젝트가 dll로 설정되었으나 실행 명령을 지정하지 않았습니다. 프로젝트 옵션에서 실행 명령을 지정하실 수 있습니다.</value>
+    <value>이 프로젝트는 단독으로 시작할 수 없는 클래스 라이브러리(.dll)를 빌드합니다.
+실행하거나 디버그하려면 프로젝트 옵션 &gt; 디버그에서 시작 행동을 "외부 프로그램 시작"으로 설정하거나, 실행 가능한 프로젝트를 시작 프로젝트로 설정하십시오.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>파일 하나를 컴파일하는 것은 지원되지 않습니다. 프로젝트를 만드십시오!</value>
@@ -385,7 +386,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>프로젝트와 솔루션</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" xml:space="preserve">
-    <value>동시에 빌드할 프로젝트의 수</value>
+    <value>동시에 빌드할 프로젝트의 수:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ProjectLocationLabel" xml:space="preserve">
     <value>기본 프로젝트 위치:</value>
@@ -616,7 +617,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>모두(&amp;L)</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.None" xml:space="preserve">
-    <value>하지 않음(&amp;N)</value>
+    <value>없음(&amp;N)</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.Specific" xml:space="preserve">
     <value>특정 경고(&amp;E):</value>
@@ -769,7 +770,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>올바른 숫자를 넣으십시오.</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Imports</value>
+    <value>가져오기</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>참조 경로</value>
@@ -787,7 +788,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>폴더 선택</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>비밀번호 바꾸기(&amp;W)...</value>
+    <value>암호 바꾸기(&amp;W)...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
     <value>강력한 이름 키 파일을 선택하십시오:</value>
@@ -862,13 +863,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>&lt;뒤로</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>찾아 보기(&amp;B)...</value>
+    <value>찾아보기(&amp;B)...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>찾아 보기</value>
+    <value>찾아보기</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
-    <value>무르기</value>
+    <value>취소</value>
   </data>
   <data name="Global.ChangeButtonText" xml:space="preserve">
     <value>바꾸기(&amp;C)</value>
@@ -883,7 +884,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>만들기</value>
   </data>
   <data name="Global.Delete" xml:space="preserve">
-    <value>지우기</value>
+    <value>삭제</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
     <value>삭제(&amp;D)</value>
@@ -949,13 +950,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>재시도</value>
   </data>
   <data name="Global.SelectAllButtonText" xml:space="preserve">
-    <value>모두 선택</value>
+    <value>모두 선택(&amp;L)</value>
   </data>
   <data name="Global.TextLine" xml:space="preserve">
     <value>줄</value>
   </data>
   <data name="Global.UpdateButtonText" xml:space="preserve">
-    <value>새로 고침(&amp;U)</value>
+    <value>업데이트(&amp;U)</value>
   </data>
   <data name="Global.WarningText" xml:space="preserve">
     <value>경고</value>
@@ -1069,7 +1070,10 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>${Path}에서 ${FileNameWithoutPath}를 읽을 수 없습니다. 파일 권한과 존재 여부를 점검하십시오.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>${Path}에 ${FileNameWithoutPath}를 저장할 수 없습니다. 다른 파일 이름을 선택하시든지 디렉터리가 존재하고 당신이 그 경로와 파일에 쓸 권한이 있는 지 점검하십시오. (쓰기 보호 문제일 수 있습니다.)</value>
+    <value>${Path}에 ${FileNameWithoutPath} 파일을 저장할 수 없습니다.
+다른 파일 이름을 선택하거나, 디렉터리가 존재하는지와
+그 경로와 파일에 쓰기 권한이 있는지 확인하십시오. (쓰기 보호 문제일 수 있습니다.)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
     <value>디버그 배치</value>
@@ -1227,7 +1231,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>코드 커버리지와 함께 실행</value>
   </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
-    <value>외부 도구 설정 파일을 읽을 수 없습니다</value>
+    <value>외부 도구 구성 파일을 읽을 수 없습니다</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildCancelled" xml:space="preserve">
     <value>빌드가 물러졌습니다.</value>
@@ -1278,7 +1282,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>저장 확인 :</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
-    <value>준비됨</value>
+    <value>준비</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" xml:space="preserve">
     <value>모든 버퍼에서 모든 책갈피 지우기</value>
@@ -1317,7 +1321,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>예외 이력</value>
   </data>
   <data name="MainWindow.Windows.Debug.Local" xml:space="preserve">
-    <value>지역</value>
+    <value>로컬</value>
   </data>
   <data name="MainWindow.Windows.DefinitionViewLabel" xml:space="preserve">
     <value>정의 보기</value>
@@ -1359,10 +1363,10 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>&lt;목록 비우기&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>모두 접기</value>
+    <value>모두 축소</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
-    <value>모두 펴기</value>
+    <value>모두 확장</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.FileCount" xml:space="preserve">
     <value>${Count} 파일</value>
@@ -1407,13 +1411,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>닫기(&amp;L)</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>이 탭을 제외한 나머지 탭 모두 닫기</value>
+    <value>이 탭을 제외한 나머지 탭 모두 닫기(&amp;B)</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
     <value>저장(&amp;A)</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.SaveAs" xml:space="preserve">
-    <value>다른 이름으로 저장(&amp;S)</value>
+    <value>다른 이름으로 저장(&amp;S)...</value>
   </data>
   <data name="OpenFileTabEventHandler.CopyPathName" xml:space="preserve">
     <value>파일 경로/이름 복사</value>
@@ -1425,7 +1429,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>기존 파일 더하기</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddMenu" xml:space="preserve">
-    <value>더하기</value>
+    <value>추가</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
     <value>빌드(&amp;U)</value>
@@ -1500,7 +1504,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>아이콘 파일 (*.ico)</value>
   </data>
   <data name="SharpDevelop.FileFilter.ImageFiles" xml:space="preserve">
-    <value>그림 파일</value>
+    <value>이미지 파일</value>
   </data>
   <data name="SharpDevelop.FileFilter.KeyFiles" xml:space="preserve">
     <value>키 파일</value>
@@ -1560,7 +1564,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>{0}을(를) 저장할 수 없습니다:\n{1}</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.ReadOnly" xml:space="preserve">
-    <value>{0} 솔루션은 읽기 전용으로 설정되어 있기 때문에 저장할 수 없습니다.</value>
+    <value>솔루션 파일 {0}을(를) 저장할 수 없습니다. 읽기 전용으로 표시되어 있습니다.</value>
   </data>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>{0}을(를) 저장할 수 없습니다:\n{1}\n\n이 파일에 쓰기가 가능한지 확인하십시오.</value>
@@ -1578,22 +1582,22 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>기본 설정</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>파일 이름</value>
+    <value>파일 이름 :</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>보고서 모델</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel.Pull" xml:space="preserve">
-    <value>Pull Data</value>
+    <value>데이터 끌어오기</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel.Push" xml:space="preserve">
-    <value>Push Data</value>
+    <value>데이터 밀어넣기</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>보고서 이름</value>
+    <value>보고서 이름 :</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>보고서 형식</value>
+    <value>보고서 형식 :</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Push Data 모델</value>
@@ -1620,19 +1624,19 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>ConfigurationElement를 구현하는 클래스입니다.</value>
   </data>
   <data name="Templates.File.ConfigurationElement.Name" xml:space="preserve">
-    <value>설정 저장 요소</value>
+    <value>구성 요소</value>
   </data>
   <data name="Templates.File.ConfigurationElementCollection.Description" xml:space="preserve">
     <value>ConfigurationElementCollection을 상속하는 클래스입니다.</value>
   </data>
   <data name="Templates.File.ConfigurationElementCollection.Name" xml:space="preserve">
-    <value>설정 저장 요소 컬렉션</value>
+    <value>구성 요소 컬렉션</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Description" xml:space="preserve">
     <value>ConfigurationSection을 구현하는 클래스입니다.</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Name" xml:space="preserve">
-    <value>설정 저장 부분</value>
+    <value>구성 섹션</value>
   </data>
   <data name="Templates.File.EmptyClass.Description" xml:space="preserve">
     <value>빈 클래스 선언입니다.</value>
@@ -1641,7 +1645,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>클래스</value>
   </data>
   <data name="Templates.File.EmptyFile.Description" xml:space="preserve">
-    <value>빈 판을 만듭니다.</value>
+    <value>빈 파일을 만듭니다.</value>
   </data>
   <data name="Templates.File.EmptyFile.Name" xml:space="preserve">
     <value>빈 파일</value>
@@ -1665,13 +1669,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>모듈</value>
   </data>
   <data name="Templates.File.MsBuild.Description" xml:space="preserve">
-    <value>빈 "Build" 대상을 가지고 MSBuild를 만듭니다.</value>
+    <value>빈 "Build" 대상이 있는 MSBuild 파일을 만듭니다.</value>
   </data>
   <data name="Templates.File.MsBuild.Name" xml:space="preserve">
     <value>MSBuild 파일</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Description" xml:space="preserve">
-    <value>"My" 네임스페이스를 확장하는 클래스를 만드는 템플리트입니다.</value>
+    <value>"My" 네임스페이스를 확장하는 클래스를 만드는 템플릿입니다.</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
     <value>"My" 확장</value>
@@ -2043,13 +2047,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>모든 문서 닫기(&amp;L)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>종료(&amp;X)</value>
+    <value>끝내기(&amp;X)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>새로 만들기(&amp;N)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File" xml:space="preserve">
-    <value>파일(&amp;F)</value>
+    <value>파일(&amp;F)...</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New.File.Description" xml:space="preserve">
     <value>새 버퍼를 엽니다.</value>
@@ -2157,7 +2161,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>현재 버퍼의 모든 책갈피를 지웁니다.</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Find" xml:space="preserve">
-    <value>찾기(&amp;F)</value>
+    <value>찾기(&amp;F)...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
     <value>지정한 줄로 가기(&amp;G)...</value>
@@ -2169,13 +2173,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>다음 책갈피(&amp;X)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
-    <value>다음 책갈피로 갑니다.</value>
+    <value>다음 책갈피로 가기</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
     <value>이전 책갈피(&amp;P)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>이전 책갈피로 갑니다.</value>
+    <value>이전 책갈피로 가기</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>책갈피 표시/지우기(&amp;T)</value>
@@ -2190,8 +2194,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>이 도구를 위한 인수를 넣으십시오:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
-    <value>외부 프로그램 실행에 실패했습니다.
-다음 프로그램을 실행할 수 없습니다:</value>
+    <value>외부 프로그램을 실행하지 못했습니다.
+시작하는 동안 오류가 발생했습니다:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>종료 코드:</value>
@@ -2236,7 +2241,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>날짜:</value>
   </data>
   <data name="XML.StandardHeader.HowToChangeTemplateInformation" xml:space="preserve">
-    <value>이 템플리트를 변경하려면 [도구-&gt;옵션-&gt;코드 작성-&gt;표준 헤더 편집]을 이용하십시오.</value>
+    <value>이 템플릿을 변경하려면 [도구-&gt;옵션-&gt;코드 작성-&gt;표준 헤더 편집]을 이용하십시오.</value>
   </data>
   <data name="XML.StandardHeader.Time" xml:space="preserve">
     <value>시간:</value>
@@ -2452,7 +2457,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>쿼리 실행</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ExpandHotPathSubtreeText" xml:space="preserve">
-    <value>선택한 핫 패스 확장</value>
+    <value>선택한 핫 경로 확장</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.NameColumnText" xml:space="preserve">
     <value>이름</value>
@@ -2992,10 +2997,10 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>길이 ${Length}</value>
   </data>
   <data name="Templates.File.Exception.Description" xml:space="preserve">
-    <value>새 Exception 클래스를 만듭니다.</value>
+    <value>새 예외 클래스를 만듭니다.</value>
   </data>
   <data name="Templates.File.Exception.Name" xml:space="preserve">
-    <value>Exception</value>
+    <value>예외</value>
   </data>
   <data name="Templates.File.Structure.Description" xml:space="preserve">
     <value>Equals() 및 GetHashCode() 구현을 포함한 구조체 선언입니다.</value>
@@ -3157,7 +3162,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>선택한 프로젝트의 클래스</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>페이지 레이아웃</value>
+    <value>페이지 레이아웃 </value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>선택한 프로젝트가 없습니다. 필드 이름을 입력하십시오</value>
@@ -3214,7 +3219,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>삭제</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>OpenDevelop에서 삭제한 파일을 어떻게 할까요? 선택한 내용은 저장됩니다. 나중에 옵션의 읽기/저장 페이지에서 바꿀 수 있습니다.</value>
+    <value>OpenDevelop에서 삭제한 파일을 어떻게 할까요? 선택한 내용은 저장됩니다. 나중에 도구 &gt; 옵션 &gt; 일반 &gt; 읽기/저장에서 바꿀 수 있습니다.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>휴지통으로 이동</value>
@@ -4081,7 +4086,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>프로젝트 이름과 위치를 지정하면 만들어질 경로를 미리 볼 수 있습니다.</value>
   </data>
   <data name="NewProject.CreateIn" xml:space="preserve">
-    <value>만들 위치:</value>
+    <value>만들 위치: </value>
   </data>
   <data name="NewProject.InvalidLocation" xml:space="preserve">
     <value>올바른 프로젝트 위치를 입력하십시오.</value>
@@ -4090,7 +4095,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>템플릿을 선택하면 설명을 볼 수 있습니다.</value>
   </data>
   <data name="NewItem.ShortName" xml:space="preserve">
-    <value>짧은 이름:</value>
+    <value>짧은 이름: </value>
   </data>
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>올바른 항목 이름을 입력하십시오. 파일 이름에 사용할 수 없는 문장 부호는 포함할 수 없습니다.</value>
@@ -4099,7 +4104,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>확인하는 중...</value>
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
-    <value>확인 실패:</value>
+    <value>확인 실패: </value>
   </data>
   <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
     <value>최신 버전을 사용하고 있습니다.</value>
@@ -4387,7 +4392,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>탐색</value>
   </data>
   <data name="Designer.Category.Other" xml:space="preserve">
-    <value>그 외</value>
+    <value>기타</value>
   </data>
   <data name="Designer.Category.PropertyChanged" xml:space="preserve">
     <value>속성 변경</value>
@@ -4780,7 +4785,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>현재 함수</value>
   </data>
   <data name="AddIns.Profiler.Report.ExpandHotPath" xml:space="preserve">
-    <value>핫 패스 확장</value>
+    <value>핫 경로 확장</value>
   </data>
   <data name="AddIns.Profiler.Report.Find" xml:space="preserve">
     <value>찾기</value>
@@ -5113,7 +5118,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>이전 일치 항목(Shift+Enter, Shift+F3)</value>
   </data>
   <data name="AddIns.Profiler.Report.FindResults" xml:space="preserve">
-    <value>{1}개 중 {0}번째</value>
+    <value>{0}/{1}</value>
   </data>
   <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
     <value>결과 없음</value>
