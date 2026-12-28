@@ -597,7 +597,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		}
 	}
 
-	protected override string SummaryOfList => Model.HasOrigins ? StringParser.Format("${res:Translator.Review.Left}", Rows.Count(IsOpen), Rows.Count) : "";
+	public override string Progress => Model.HasOrigins ? StringParser.Format("${res:Translator.Review.Left}", Rows.Count(IsOpen), Rows.Count) : "";
 
 	/// <summary>The file and the name of the selected entry, and what is noted about it.</summary>
 	public string EntryText => selectedRow == null ? "" : selectedRow.File.Name + " \u203A " + selectedRow.Context;
@@ -1161,7 +1161,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <DataTemplate><TextBlock Text="{Binding OriginText, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" Margin="4,2,4,2" /></DataTemplate>
 			  </DataGridTemplateColumn.CellTemplate>
 			</DataGridTemplateColumn>
-			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="92" IsReadOnly="True" SortMemberPath="ReviewText"
+			<DataGridTemplateColumn Header="${res:Translator.Review}" Width="0.4*" MinWidth="98" IsReadOnly="True" SortMemberPath="ReviewText"
 			                        Visibility="{Binding DataContext.ReviewColumnVisibility, Source={x:Reference ColumnSettings}}">
 			  <DataGridTemplateColumn.CellTemplate>
 			    <DataTemplate><Border Style="{StaticResource ReviewLabel}"><TextBlock Text="{Binding ReviewText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
@@ -1184,11 +1184,11 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <TextBlock Text="${res:Translator.Source}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
 			    <DockPanel Grid.Column="2" Margin="0,0,0,1">
 			      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-			        <Button x:Name="MarkAndNextButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}"
+			        <Button x:Name="MarkAndNextButton" Style="{StaticResource MainButton}" ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}"
 			                IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
 			          <StackPanel Orientation="Horizontal">
-			            <Image Source="{core:GetBitmap Icons.16x16.StatusOK}" Style="{StaticResource Icon}" />
-			            <TextBlock Text="${res:Translator.Review.MarkAndNext}" Style="{StaticResource Caption}" />
+			            <TextBlock Text="${res:Translator.Review.MarkAndNext}" FontWeight="SemiBold" VerticalAlignment="Center" />
+			            <TextBlock Text="Ctrl+Enter" Opacity="0.85" Margin="8,0,0,0" VerticalAlignment="Center" />
 			          </StackPanel>
 			        </Button>
 			        <Button x:Name="SkipButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.SkipTip}" Command="{Binding SkipToNext}">
@@ -1199,6 +1199,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			        </Button>
 			      </StackPanel>
 			      <TextBlock Text="${res:Translator.Translation}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+			      <TextBlock x:Name="ProgressText" Text="{Binding Progress}" Opacity="0.75" TextTrimming="CharacterEllipsis" ToolTip="{Binding Progress}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,10,0" />
 			    </DockPanel>
 			    <TextBox x:Name="SourceBox" Grid.Row="1" Text="{Binding SelectedRow.Source, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto"
 			             AutomationProperties.Name="${res:Translator.Source}" />
@@ -1207,7 +1208,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <StackPanel Grid.Row="2" Margin="0,3,0,0">
 			      <TextBlock x:Name="EntryText" Text="{Binding EntryText, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.75" />
 			      <TextBlock x:Name="NoteText" Text="{Binding NoteText, Mode=OneWay}" TextWrapping="Wrap" Visibility="{Binding NoteVisibility}" />
-			      <TextBlock x:Name="NoteLinkText" TextTrimming="CharacterEllipsis" Visibility="{Binding NoteLinkVisibility}"><Hyperlink Command="{Binding OpenNoteLink}"><Run Text="{Binding NoteLink, Mode=OneWay}" /></Hyperlink></TextBlock>
+			      <TextBlock x:Name="NoteLinkText" TextTrimming="CharacterEllipsis" Visibility="{Binding NoteLinkVisibility}"><Hyperlink Command="{Binding OpenNoteLink}" Foreground="{DynamicResource EditorHyperlinkForeground}"><Run Text="{Binding NoteLink, Mode=OneWay}" /></Hyperlink></TextBlock>
 			    </StackPanel>
 			    <TextBlock x:Name="ProblemText" Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" Text="{Binding SelectedRow.ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" />
 			  </Grid>

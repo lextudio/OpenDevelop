@@ -177,6 +177,24 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <Setter Property="Width" Value="16" />
 		      <Setter Property="Height" Value="16" />
 		    </Style>
+		    <!-- The one button that is pressed for every entry. White on this green is readable in every theme. -->
+		    <Style x:Key="MainButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource IconButton}">
+		      <Setter Property="Padding" Value="10,3,10,4" />
+		      <Setter Property="Foreground" Value="White" />
+		      <Setter Property="Template">
+		        <Setter.Value>
+		          <ControlTemplate TargetType="{x:Type ButtonBase}">
+		            <Border x:Name="Frame" Background="#FF2E7D32" CornerRadius="3" Padding="{TemplateBinding Padding}">
+		              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+		            </Border>
+		            <ControlTemplate.Triggers>
+		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#FF276B2B" /></Trigger>
+		              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="#FF1B5E20" /></Trigger>
+		            </ControlTemplate.Triggers>
+		          </ControlTemplate>
+		        </Setter.Value>
+		      </Setter>
+		    </Style>
 		    <!-- The text beside the icon of a button. -->
 		    <Style x:Key="Caption" TargetType="{x:Type TextBlock}">
 		      <Setter Property="Margin" Value="4,0,2,0" />
@@ -305,7 +323,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <DataGrid x:Name="TranslatorGrid" Visibility="{Binding RowsVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Border}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
 		    <DataGrid.Columns>
-		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" MinWidth="90" IsReadOnly="True" SortMemberPath="StateText"
+		      <DataGridTemplateColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="StateText"
 		                              Visibility="{Binding DataContext.DetailsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><Border Style="{StaticResource StateLabel}"><TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="WrapWithOverflow" /></Border></DataTemplate>
@@ -440,11 +458,13 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 			OnEdited();
 			NotifyReplace(); // typing ends a preview
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
+			RaiseNotifyPropertyChangedEvent(nameof(Progress));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
 		model.Reviewed += (_, _) => {
 			SaveSettledReviews();
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
+			RaiseNotifyPropertyChangedEvent(nameof(Progress));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
 		model.ReplacementSelected += (_, _) => NotifyReplace();
@@ -877,8 +897,8 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 	public string AcceptVisibility => model.Reviews != null && ShowsAllColumns ? "Visible" : "Collapsed";
 
 	protected virtual string SummaryName => model.Language;
-	/// <summary>What the summary says about the entries that are listed.</summary>
-	protected virtual string SummaryOfList => "";
+	/// <summary>How many of the listed entries still have something to do.</summary>
+	public virtual string Progress => "";
 
 	public string Summary {
 		get {
@@ -889,7 +909,6 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 			Add(Describe(TranslationState.Fuzzy), model.FuzzyCount);
 			Add(Describe(TranslationFilter.Problems), model.ProblemCount);
 			Add(Describe(TranslationState.Obsolete), model.ObsoleteCount);
-			if (SummaryOfList is { Length: > 0 } list) parts.Add(list);
 			return string.Join("  \u00B7  ", parts);
 
 			void Add(string label, int count) { if (count > 0) parts.Add(label + ": " + count); }
@@ -995,7 +1014,7 @@ public class TranslatorEditorModel : TextDocumentModel, IDisposable
 		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows.Where(IsListed))
 			Rows.Add(row);
 		NotifyReplace();
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(AcceptVisibility), nameof(GlossaryVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(Progress), nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(CommentVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(AcceptVisibility), nameof(GlossaryVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }

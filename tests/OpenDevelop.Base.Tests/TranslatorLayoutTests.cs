@@ -85,6 +85,7 @@ public sealed class TranslatorLayoutChildTests
 		public int FileIndex { get; set; }
 		public string UserName { get; set; } = "Ada Lovelace";
 		public string UserNameTip => "From Git";
+		public string Progress => "Still to do in this list: 3120 of 3879";
 		public string TermsVisibility => "Collapsed";
 		public string ContextHeader => "Key";
 		public string ReferenceHeader => "French";
@@ -151,6 +152,10 @@ public sealed class TranslatorLayoutChildTests
 				var pressed = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("ReplaceButton");
 				Assert.Equal(preview, pressed.IsChecked);
 				Assert.Same(preview ? view.FindResource("ToolBarCheckedBackground") : Brushes.Transparent, ((Border)pressed.Template.FindName("Frame", pressed)).Background);
+
+				var progress = (TextBlock)view.FindName("ProgressText");
+				Assert.Equal("Still to do in this list: 3120 of 3879", progress.Text);
+				Assert.True(progress.ActualWidth > 150);
 
 				var below = (FrameworkElement)view.FindName("RelatedPanel");
 				Assert.Equal(400, below.ActualHeight, 1.0);
