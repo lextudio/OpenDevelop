@@ -76,10 +76,12 @@ public sealed class FSharpEventHandlerTests(OpenDevelopAppFixture app)
 		Assert.Contains("""
 			type Main() =
 			    inherit MainWindow()
-			    member this.okButton_Click(sender: obj, e: System.Windows.RoutedEventArgs) = ()
+			    member this.okButton_Click(sender: obj, e: System.Windows.RoutedEventArgs) =
+			        ~
+			        ()
 
 			[<EntryPoint; STAThread>]
-			""", await File.ReadAllTextAsync(codePath));
+			""".Replace("~", ""), await File.ReadAllTextAsync(codePath));
 		await app.InvokeAsync("od.file.save", xamlPath);
 		Assert.Contains("Click=\"okButton_Click\"", await File.ReadAllTextAsync(xamlPath));
 		var build = await app.InvokeAsync("od.build-solution");

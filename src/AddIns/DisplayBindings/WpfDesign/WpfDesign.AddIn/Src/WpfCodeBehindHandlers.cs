@@ -359,7 +359,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			{
 				if (SD.FileService.OpenFile(FileName.Create(CodePath))?.GetService(typeof(ITextEditor)) is not ITextEditor editor)
 					return;
-				var (line, column) = IsFSharp(CodePath) ? (0, 0)
+				var (line, column) = IsFSharp(CodePath) ? FSharpCodeBehind.FindPlace(editor.Document.Text, Line)
 					: HandlerDeclaration.FindPlace(editor.Document.Text, ClassName, Name, CodePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase));
 				if (line == 0)
 					(line, column) = (Line, 1);

@@ -58,7 +58,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 					lines[i] = lines[i][..at].TrimEnd() + (newLine == "\r\n" ? "\r" : "");
 					end++;
 				}
-				var added = indent + MemberText(handlerName, argsType);
+				// "()" is the empty body; what is written on the line above it comes before it.
+				var added = string.Join(newLine, indent + MemberText(handlerName, argsType), indent + "    ", indent + "    ()");
 				if (end == lines.Count - 1)
 					lines[end] = lines[end].TrimEnd('\r') + (newLine == "\r\n" ? "\r" : "");
 				else if (newLine == "\r\n")
@@ -75,16 +76,51 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			var lines = source.Split('\n').ToList();
 			var index = lines.FindIndex(text => text.Trim() == MemberText(handlerName, argsType));
-			if (index < 0)
+			if (index < 0 || index + 2 >= lines.Count || !string.IsNullOrWhiteSpace(lines[index + 1]) || lines[index + 2].Trim() != "()")
 				return null;
-			lines.RemoveAt(index);
+			// A line below that is not further left still belongs to the body.
+			var next = lines.Skip(index + 3).FirstOrDefault(text => !string.IsNullOrWhiteSpace(text));
+			if (next != null && Indentation(next) >= Indentation(lines[index + 2]))
+				return null;
+			lines.RemoveRange(index, 3);
 			return string.Join("\n", lines);
 		}
 
-		static string MemberText(string handlerName, string argsType)
-			=> "member this." + handlerName + "(sender: obj, e: " + argsType.Replace("global::", "", StringComparison.Ordinal) + ") = ()";
+		static int Indentation(string line) => line.Length - line.TrimStart().Length;
 
-		/// <summary>The source with blanks for its comments and the texts of its strings, at the same places, and for every line whether
+		/// <summary>Where the user goes on to write in the member that begins on the 1-based <paramref name="line"/>: its first expression,
+		/// or the empty line above the "()" of an empty one. Line and column begin with 1; both are 0 when it has no body.</summary>
+		public static (int Line, int Column) FindPlace(string source, int line)
+		{
+			var lines = source.Split('\n');
+			var code = CodeOnly(source, out _).Split('\n');
+			int depth = 0;
+			int body = -1; // the line with the "=" in front of the body
+			for (int i = Math.Max(0, line - 1); i < code.Length; i++) {
+				for (int column = 0; column < code[i].Length; column++) {
+					var character = code[i][column];
+					if (body >= 0) {
+						if (char.IsWhiteSpace(character))
+							continue;
+						return i > body + 1 && code[i].Trim() == "()" && string.IsNullOrWhiteSpace(lines[i - 1])
+							? (i, lines[i - 1].TrimEnd('\r').Length + 1)
+							: (i + 1, column + 1);
+					}
+					if (character is '(' or '[' or '{')
+						depth++;
+					else if (character is ')' or ']' or '}')
+						depth--;
+					else if (character == '=' && depth == 0)
+						body = i;
+				}
+			}
+			return (0, 0);
+		}
+
+		static string MemberText(string handlerName, string argsType)
+			=> "member this." + handlerName + "(sender: obj, e: " + argsType.Replace("global::", "", StringComparison.Ordinal) + ") =";
+
+		/// <summary>The source with blanks for its comments and the texts of its strings (their first quote stays), at the same places, and for every line whether
 		/// it starts in one of them.</summary>
 		static string CodeOnly(string source, out IReadOnlyList<bool> insideText)
 		{
@@ -117,10 +153,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					} while (depth > 0 && at < source.Length);
 				} else if (Is("\"\"\"")) {
 					var end = source.IndexOf("\"\"\"", at + 3, StringComparison.Ordinal);
+					at++;
 					Skip((end < 0 ? source.Length : end + 3) - at);
 				} else if (source[at] == '"') {
 					bool verbatim = at > 0 && (source[at - 1] == '@' || (source[at - 1] == '$' && at > 1 && source[at - 2] == '@'));
-					Skip(1);
+					at++;
 					while (at < source.Length) {
 						if (verbatim ? Is("\"\"") : source[at] == '\\') { Skip(2); continue; }
 						bool closes = source[at] == '"';

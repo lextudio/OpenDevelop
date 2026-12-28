@@ -192,6 +192,31 @@ public sealed class WpfCodeBehindHandlersTests
 	}
 
 	[Theory]
+	[InlineData("()", 3, 7)]
+	[InlineData("\n    \n    ()", 4, 5)]
+	[InlineData("\r\n    \r\n    ()", 4, 5)]
+	[InlineData("\n    ()", 4, 5)]
+	[InlineData("\n\n    // note = 1\n    this.Close()", 6, 5)]
+	[InlineData("\n    \"text\" |> printfn \"%s\"", 4, 5)]
+	[InlineData("\n    \"\"\"text\"\"\" |> ignore", 4, 5)]
+	public void TheCaretGoesIntoTheFSharpMember(string body, int line, int column)
+		=> Assert.Equal((line, column), FSharpCodeBehind.FindPlace("type Main() =\n  member this.Go(sender: obj, [<A(B = 1)>] e: C (* = *))\n    = " + body, 2));
+
+	[Fact]
+	public void AnFSharpMemberIsRemovedOnlyWhileItIsEmpty()
+	{
+		const string source = "type Main() =\n  inherit MainWindow()\n\nlet x = 1\n";
+		var added = FSharpCodeBehind.AddHandler(source, "sample.MainWindow", "Go", "global::System.EventArgs", out var line)!;
+		Assert.Equal("type Main() =\n  inherit MainWindow()\n  member this.Go(sender: obj, e: System.EventArgs) =\n      \n      ()\n\nlet x = 1\n", added);
+		Assert.Equal((4, 7), FSharpCodeBehind.FindPlace(added, line));
+		Assert.Equal(source, FSharpCodeBehind.RemoveEmptyHandler(added, "Go", "global::System.EventArgs"));
+		foreach (var written in new[] { added.Replace("      \n", "      this.Close()\n"), added.Replace("      \n", "      // note\n"), added.Replace("      ()\n", "      ()\n\n      this.Close()\n") }) {
+			Assert.NotEqual(added, written);
+			Assert.Null(FSharpCodeBehind.RemoveEmptyHandler(written, "Go", "global::System.EventArgs"));
+		}
+	}
+
+	[Theory]
 	[InlineData(".cs", "class MainWindow\n{\n}\n", 5, 9)] // a new method: its empty line
 	[InlineData(".vb", "Class MainWindow\nEnd Class\n", 3, 9)]
 	[InlineData(".cs", "class MainWindow\n{\n    void Go(object sender, System.EventArgs e)\n    {\n        Close();\n    }\n}\n", 5, 9)] // one with code: its first statement
