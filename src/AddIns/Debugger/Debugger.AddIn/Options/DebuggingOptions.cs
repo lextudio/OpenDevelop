@@ -46,7 +46,8 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		/// <summary>Whether a console program being debugged runs in the Terminal window, which takes its input, rather than with its output in the Debug window.</summary>
 		public bool RunConsoleProgramsInTerminal {
-			get { return PS.Get<bool>("Debugger.RunConsoleProgramsInTerminal", false); }
+			// The integration tests read a program's output in the Debug window; the one about the terminal turns this on.
+			get { return PS.Get<bool>("Debugger.RunConsoleProgramsInTerminal", !TestMode.IsActive); }
 			set { PS.Set<bool>("Debugger.RunConsoleProgramsInTerminal", value); }
 		}
 

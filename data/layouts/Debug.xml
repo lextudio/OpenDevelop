@@ -4,7 +4,17 @@
     <LayoutAnchorablePane DockWidth="280" Name="LeftPane">
       <LayoutAnchorable Title="Projects" ContentId="ProjectBrowser" IsSelected="true" AutoHideMinWidth="100" AutoHideMinHeight="100" />
     </LayoutAnchorablePane>
-    <LayoutDocumentPane />
+    <LayoutPanel Orientation="Vertical">
+      <LayoutDocumentPane />
+      <LayoutAnchorablePaneGroup Orientation="Horizontal" DockHeight="220">
+        <LayoutAnchorablePane>
+          <LayoutAnchorable Title="Call Stack" ContentId="ICSharpCode.SharpDevelop.Gui.Pads.CallStackPad" IsSelected="true" AutoHideMinWidth="100" AutoHideMinHeight="100" />
+        </LayoutAnchorablePane>
+        <LayoutAnchorablePane>
+          <LayoutAnchorable Title="Local variables" ContentId="ICSharpCode.SharpDevelop.Gui.Pads.LocalVarPad" IsSelected="true" AutoHideMinWidth="100" AutoHideMinHeight="100" />
+        </LayoutAnchorablePane>
+      </LayoutAnchorablePaneGroup>
+    </LayoutPanel>
   </RootPanel>
   <TopSide />
   <RightSide />

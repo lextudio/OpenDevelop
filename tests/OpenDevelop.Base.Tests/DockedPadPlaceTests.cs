@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using AvalonDock;
 using AvalonDock.Layout;
@@ -46,6 +47,31 @@ public sealed class DockedPadPlaceTests
 			Assert.Equal(!nothingAtTheBottom, ReferenceEquals(bottom, terminal.Parent));
 		}
 		GC.KeepAlive(manager);
+	}
+
+	[UIFact]
+	public void TheDebugLayout_ShowsVariablesAndCalls_AndTheTerminalDoesNotCoverTheVariables()
+	{
+		var folder = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
+		while (!System.IO.File.Exists(System.IO.Path.Combine(folder.FullName, "data", "layouts", "Debug.xml")))
+			folder = folder.Parent;
+		var manager = new DockingManager { LayoutUpdateStrategy = new Strategy() };
+		var serializer = new AvalonDock.Serializer.Xml.XmlLayoutSerializer(manager);
+		serializer.LayoutSerializationCallback += (_, e) => e.Content = e.Model.ContentId;
+		serializer.Deserialize(System.IO.Path.Combine(folder.FullName, "data", "layouts", "Debug.xml"));
+		LayoutAnchorablePane PaneOf(string pad) => (LayoutAnchorablePane)manager.Layout.Descendents().OfType<LayoutAnchorable>()
+			.Single(a => a.ContentId == "ICSharpCode.SharpDevelop.Gui.Pads." + pad && a.IsSelected).Parent;
+		var variables = PaneOf("LocalVarPad");
+		var calls = PaneOf("CallStackPad");
+		Assert.Equal(AnchorSide.Bottom, variables.GetSide());
+		Assert.Equal(AnchorSide.Bottom, calls.GetSide());
+
+		var terminal = new LayoutAnchorable { Title = "Terminal" };
+		manager.Layout.Hidden.Add(terminal);
+		terminal.Show();
+
+		Assert.Same(calls, terminal.Parent);
+		Assert.NotSame(variables, terminal.Parent);
 	}
 
 	/// <summary>The Walkthroughs pad after a change of the layout, which showed Chat in its place or hid it.</summary>
