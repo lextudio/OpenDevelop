@@ -48,6 +48,8 @@ public class MacNotarizationTests
 		Assert.DoesNotContain("<false", text);
 		Assert.Equal(3, text.Split("<true/>").Length - 1);
 		Assert.Contains("allow-unsigned-executable-memory", MacNotarization.CreateEntitlements("not signed at all"));
+		Assert.DoesNotContain("disable-library-validation", MacNotarization.CreateEntitlements(""));
+		Assert.Contains("disable-library-validation", MacNotarization.CreateEntitlements("", usesSharedRuntime: true));
 	}
 
 	[Fact]
@@ -96,7 +98,8 @@ public class MacNotarizationTests
 				string copy = Path.Combine(volume, "My App.app");
 				Assert.Equal(0, (await IosProvisioning.RunToolAsync("/usr/bin/codesign", new[] { "--verify", "--deep", "--strict", copy }, default)).ExitCode);
 				string details = (await IosProvisioning.RunToolAsync("/usr/bin/codesign", new[] { "-dv", "--entitlements", "-", copy }, default)).Output;
-				Assert.Contains("runtime", details);
+				// The hardened runtime without a certificate keeps a .NET program from loading its own libraries
+				Assert.DoesNotContain("runtime", details);
 				Assert.Contains("allow-jit", details);
 				Assert.True(new DirectoryInfo(Path.Combine(volume, "Applications")).LinkTarget == "/Applications");
 			} finally {

@@ -19,7 +19,7 @@ the wizard reads what a project has and asks for what is missing.
 |---|---|
 | Where to? | Own distribution; Mac App Store (always signed, always `.pkg`) |
 | Result | `.app` (also as `.zip` if wanted), `.dmg` |
-| Signature | none, that is ad hoc, which Apple silicon needs; Developer ID, notarized |
+| Signature | none, that is ad hoc, which Apple silicon needs (without the hardened runtime: .NET would refuse its own libraries); Developer ID, notarized |
 | Processor | Apple silicon, Intel |
 
 Default: with a paid team `.dmg` and notarized, without one `.app` and ad hoc.

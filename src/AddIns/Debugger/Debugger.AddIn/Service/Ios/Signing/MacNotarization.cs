@@ -194,7 +194,9 @@ namespace Debugger.AddIn.Ios.Signing
 		static async Task SignAsync(string application, string identity, string? entitlements, string work, CancellationToken cancellationToken)
 		{
 			string file = Path.Combine(work, "entitlements.plist");
-			var options = new[] { "--force", "--sign", identity, Timestamp(identity), "--options", "runtime" };
+			// With the hardened runtime a program loads only libraries of its own team, and without a certificate there is no team: it would not start
+			var options = new[] { "--force", "--sign", identity, Timestamp(identity) }.Concat(identity == "-" ? Array.Empty<string>() : new[] { "--options", "runtime" }).ToArray();
+			bool usesSharedRuntime = UsesSharedRuntime(application);
 			var plain = new List<string>();
 			foreach (string item in await FindCodeAsync(application, cancellationToken).ConfigureAwait(false)) {
 				bool isProgram = Directory.Exists(item) ? !item.EndsWith(".framework", StringComparison.OrdinalIgnoreCase) : IsProgram(item);
@@ -207,7 +209,7 @@ namespace Debugger.AddIn.Ios.Signing
 				if (isProgram) {
 					string existing = item == application && entitlements != null ? await File.ReadAllTextAsync(entitlements, cancellationToken).ConfigureAwait(false)
 						: (await IosProvisioning.RunToolAsync("/usr/bin/codesign", new[] { "-d", "--entitlements", "-", "--xml", item }, cancellationToken).ConfigureAwait(false)).Output;
-					await File.WriteAllTextAsync(file, CreateEntitlements(existing), cancellationToken).ConfigureAwait(false);
+					await File.WriteAllTextAsync(file, CreateEntitlements(existing, usesSharedRuntime), cancellationToken).ConfigureAwait(false);
 					await RunAsync("/usr/bin/codesign", options.Concat(new[] { "--entitlements", file, item }), cancellationToken).ConfigureAwait(false);
 				} else {
 					await RunAsync("/usr/bin/codesign", options.Append(item), cancellationToken).ConfigureAwait(false);
@@ -287,15 +289,23 @@ namespace Debugger.AddIn.Ios.Signing
 			return stream.ReadAtLeast(header, 16, false) == 16 && BitConverter.ToUInt32(header) is 0xFEEDFACF or 0xFEEDFACE ? BitConverter.ToInt32(header[12..]) : -1;
 		}
 
+		/// <summary>It runs on the .NET that is installed on the user's Mac, and not on one of its own.</summary>
+		public static bool UsesSharedRuntime(string application) =>
+			Directory.EnumerateFiles(application, "*.runtimeconfig.json", SearchOption.AllDirectories).Any() && !Directory.EnumerateFiles(application, "libhostfxr.dylib", SearchOption.AllDirectories).Any();
+
+		/// <param name="usesSharedRuntime">Microsoft signs that .NET, so the program must be allowed to load libraries of another team.</param>
 		/// <summary>The rights that the program had, what the .NET runtime needs to compile code, and without the right to be debugged, which Apple refuses.</summary>
-		public static string CreateEntitlements(string existing)
+		public static string CreateEntitlements(string existing, bool usesSharedRuntime = false)
 		{
 			XElement? old = null;
 			int start = existing.IndexOf("<?xml", StringComparison.Ordinal), end = existing.IndexOf("</plist>", StringComparison.Ordinal);
 			if (start >= 0 && end > start)
 				old = XDocument.Parse(existing[start..(end + "</plist>".Length)]).Root?.Element("dict");
 			var dict = old == null ? new XElement("dict") : new XElement(old);
-			foreach (string name in new[] { "com.apple.security.get-task-allow", "com.apple.security.cs.allow-jit", "com.apple.security.cs.allow-unsigned-executable-memory" }) {
+			var names = new List<string> { "com.apple.security.get-task-allow", "com.apple.security.cs.allow-jit", "com.apple.security.cs.allow-unsigned-executable-memory" };
+			if (usesSharedRuntime)
+				names.Add("com.apple.security.cs.disable-library-validation");
+			foreach (string name in names) {
 				if (dict.Elements("key").FirstOrDefault(key => key.Value == name) is { } key) {
 					key.ElementsAfterSelf().First().Remove();
 					key.Remove();
