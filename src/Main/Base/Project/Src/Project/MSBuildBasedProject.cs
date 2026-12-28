@@ -1469,6 +1469,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		static readonly ItemType[] wpfFileItems = new[] { "ApplicationDefinition", "Page", "Resource", "SplashScreen", "DesignData", "DesignDataWithDesignTimeCreatableTypes" }
+			.Select(name => new ItemType(name)).ToArray();
+
 		/// <summary>
 		/// re-creates the list of project items and the list of available item types
 		/// </summary>
@@ -1488,6 +1491,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				foreach (var item in c.Project.GetItems("AvailableItemName")) {
 					availableFileItemTypes.Add(new ItemType(item.EvaluatedInclude));
 				}
+				// The targets of WPF name these only to Visual Studio (BuildingInsideVisualStudio), which this evaluation is not.
+				if (string.Equals(c.Project.GetPropertyValue("UseWPF"), "true", StringComparison.OrdinalIgnoreCase))
+					availableFileItemTypes.AddRange(wpfFileItems);
 				this.availableFileItemTypes = availableFileItemTypes.Distinct().OrderBy(i => i.ItemName).ToArray();
 				
 				foreach (var item in c.Project.AllEvaluatedItems) {

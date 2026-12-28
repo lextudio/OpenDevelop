@@ -28,7 +28,7 @@ public class ProjectFilePropertiesTests
 		public override bool IsBuiltByDotNet => false;
 	}
 
-	static void With(bool isCpp, System.Action<ICustomTypeDescriptor, string> test)
+	internal static void With(bool isCpp, System.Action<ICustomTypeDescriptor, string> test, string properties = "")
 	{
 		var directory = Directory.CreateTempSubdirectory("od-file-properties");
 		SD.InitializeForUnitTests();
@@ -38,7 +38,7 @@ public class ProjectFilePropertiesTests
 			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((_, _) => null));
 			string file = Path.Combine(directory.FullName, "App.proj");
 			File.WriteAllText(Path.Combine(directory.FullName, "a.txt"), "");
-			File.WriteAllText(file, "<Project>\n  <ItemGroup>\n    <AvailableItemName Include=\"Special\" />\n    <None Include=\"*.txt\" />\n  </ItemGroup>\n</Project>\n");
+			File.WriteAllText(file, "<Project>\n" + properties + "  <ItemGroup>\n    <AvailableItemName Include=\"Special\" />\n    <None Include=\"*.txt\" />\n  </ItemGroup>\n</Project>\n");
 			using var collection = new ProjectCollection();
 			var solution = FileChangeWatcherTests.Answering<IMSBuildSolution>.Create((name, _) => name == "get_MSBuildProjectCollection" ? collection : null);
 			var information = new ProjectLoadInformation(solution, FileName.Create(file), "App") { ActiveProjectConfiguration = new ConfigurationAndPlatform("Debug", "AnyCPU") };
@@ -71,7 +71,7 @@ public class ProjectFilePropertiesTests
 		public bool OnComponentChanging() => true;
 	}
 
-	static string[] Values(ICustomTypeDescriptor properties, string row)
+	internal static string[] Values(ICustomTypeDescriptor properties, string row)
 	{
 		var property = properties.GetProperties()[row]!;
 		return property.Converter.GetStandardValues(new Context(properties, property))!.Cast<string>().ToArray();
@@ -105,4 +105,13 @@ public class ProjectFilePropertiesTests
 	[Fact]
 	public void AFileOfACppProjectStaysAsItWas()
 		=> With(isCpp: true, (properties, _) => Assert.Equal(["ItemType (read only)"], Rows(properties)));
+
+	[Fact]
+	public void AWpfProjectOffersTheBuildActionsOfWpf()
+	{
+		string[] ofWpf = ["ApplicationDefinition", "Page", "Resource"];
+		With(isCpp: false, (properties, _) => Assert.Empty(Values(properties, "BuildAction").Intersect(ofWpf)));
+		With(isCpp: false, (properties, _) => Assert.Equal(ofWpf, Values(properties, "BuildAction").Intersect(ofWpf)),
+			"  <PropertyGroup>\n    <UseWPF>true</UseWPF>\n  </PropertyGroup>\n");
+	}
 }
