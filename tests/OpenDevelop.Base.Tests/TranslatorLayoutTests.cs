@@ -62,6 +62,8 @@ public sealed class TranslatorLayoutChildTests
 		public RelatedRow[] Related => [new("Same text", "SameText", Rows[0]), new("Similar text", "SimilarText", Rows[1]), new("Term: folder", "SameTerm", Rows[1]), new("Same area", "Nearby", Rows[0])];
 		public PlaceRow[] Places => [new("Options \u203A Text Editor \u203A General \u203A Check Box", "GeneralEditorOptions.xaml:12")];
 		public string RelatedVisibility => "Visible";
+		public string MarkVisibility => "Collapsed";
+		public bool CanGoOn => true;
 		public string DiagramVisibility => "Collapsed";
 		public string RelatedListVisibility => "Visible";
 		public string PlacesMessageVisibility => "Collapsed";
@@ -137,7 +139,7 @@ public sealed class TranslatorLayoutChildTests
 		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
 		try {
 			foreach (var (preview, all) in new[] { (false, false), (false, true), (true, false) }) {
-				view.DataContext = new Data([row, row with { ProblemText = "", ReviewText = "Not reviewed", Level = LeXtudio.Translation.ReviewLevel.None }], preview) { AllColumns = all };
+				view.DataContext = new Data([row, row with { ProblemText = "The term is not the preferred one.", ReviewText = "Not reviewed", Level = LeXtudio.Translation.ReviewLevel.None }], preview) { AllColumns = all };
 				const int width = 1150; // a window of 1600 with the Projects pad and a pad at the right
 				for (int pass = 0; pass < 5; pass++) {
 					view.Measure(new Size(width, 700));
@@ -152,7 +154,7 @@ public sealed class TranslatorLayoutChildTests
 
 				// Nothing that is needed all the time is in the overflow.
 				var bar = (ToolBar)view.FindName("MainToolBar");
-				Assert.All(new[] { "FileBox", "HideReviewedBox", "StartHereBox", "MarkReviewedButton", "RelatedButton", "ReplaceButton", "UserNamePanel" }, name => Assert.False(ToolBar.GetIsOverflowItem((DependencyObject)view.FindName(name)), name));
+				Assert.All(new[] { "FileBox", "HideReviewedBox", "StartHereBox", "RelatedButton", "ReplaceButton", "UserNamePanel" }, name => Assert.False(ToolBar.GetIsOverflowItem((DependencyObject)view.FindName(name)), name));
 				Assert.InRange(bar.ActualHeight, 22, 36);
 
 				var pressed = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("ReplaceButton");
@@ -184,7 +186,11 @@ public sealed class TranslatorLayoutChildTests
 				string[] states = WalkthroughViewChildTests.All<TextBlock>(grid).Select(t => t.Text).ToArray();
 				Assert.Equal((!preview && !all, all, all), (states.Contains("ToReview"), states.Contains("Translated"), states.Contains("Not reviewed")));
 
-				TextBlock problem = WalkthroughViewChildTests.All<TextBlock>(grid).First(t => t.Text == row.ProblemText);
+				TextBlock problem = WalkthroughViewChildTests.All<TextBlock>(grid).First(t => t.Text == "The term is not the preferred one." && t.ActualHeight > 0);
+				// A problem of a reviewed entry has the usual colour of a text.
+				Assert.All(WalkthroughViewChildTests.All<TextBlock>(view).Where(t => t.Text == row.ProblemText), t => Assert.Equal((0.75, view.FindResource(SystemColors.ControlTextBrushKey)), (t.Opacity, (object)t.Foreground)));
+				Assert.Equal(Visibility.Collapsed, ((FrameworkElement)view.FindName("MarkReviewedButton")).Visibility);
+				Assert.True(((FrameworkElement)view.FindName("MarkAndNextButton")).IsEnabled);
 				Assert.Same(view.FindResource("ErrorForeground"), problem.Foreground);
 				Assert.InRange(problem.TransformToAncestor(view).TransformBounds(new Rect(problem.RenderSize)).Right, 0, width);
 				Assert.InRange(Contrast(((SolidColorBrush)problem.Foreground).Color, ((SolidColorBrush)view.FindResource("WindowBackground")).Color), 4.5, 21);

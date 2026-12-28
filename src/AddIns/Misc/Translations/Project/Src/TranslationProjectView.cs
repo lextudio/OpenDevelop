@@ -584,11 +584,14 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// <summary>Whether there is still something to do for an entry: a translation, or somebody who checks it.</summary>
 	static bool IsOpen(TranslatorRow row) => !row.IsReadOnly && (row.Level != ReviewLevel.Done || row.State != TranslationState.Translated);
 
+	/// <summary>Whether <see cref="MarkAndNext"/> does something. An entry that is reviewed already is left as it is, and the next one is selected.</summary>
+	public bool CanGoOn => selectedRow is { State: not TranslationState.Untranslated };
+
 	internal void MarkAndGoOn()
 	{
 		CommitEdits();
-		if (selectedRow is not { State: not TranslationState.Untranslated } row) return;
-		row.MarkReviewed();
+		if (!CanGoOn) return;
+		selectedRow!.MarkReviewed();
 		GoOn();
 	}
 
@@ -665,6 +668,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		Refresh();
 		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
 		RaiseNotifyPropertyChangedEvent(nameof(OriginVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(MarkVisibility));
 	}
 
 	internal void ShowError(string message) => Error = message;
@@ -761,7 +765,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			if (selectedRow != null) selectedRow.PropertyChanged -= SelectedRowChanged;
 			selectedRow = value;
 			if (selectedRow != null) selectedRow.PropertyChanged += SelectedRowChanged;
-			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility) }) RaiseNotifyPropertyChangedEvent(name);
+			foreach (var name in new[] { nameof(SelectedRow), nameof(EntryText), nameof(NoteText), nameof(NoteVisibility), nameof(NoteLink), nameof(NoteLinkVisibility), nameof(CanGoOn) }) RaiseNotifyPropertyChangedEvent(name);
 			if (onlyTermsOfEntry) ListTerms();
 			QueueRelated();
 		}
@@ -771,6 +775,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	void SelectedRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		if (e.PropertyName == nameof(TranslatorRow.Translation)) QueueRelated();
+		else if (e.PropertyName == nameof(TranslatorRow.State)) RaiseNotifyPropertyChangedEvent(nameof(CanGoOn));
 	}
 
 	RelatedEntries? related;
@@ -822,9 +827,12 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	void NotifyRelated()
 	{
 		RaiseNotifyPropertyChangedEvent(nameof(RelatedVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(MarkVisibility));
 		RaiseNotifyPropertyChangedEvent(nameof(RelatedHeight));
 	}
 
+	// The part below the list has the button for this itself.
+	public string MarkVisibility => Model.HasOrigins && RelatedVisibility != "Visible" ? "Visible" : "Collapsed";
 	public string RelatedVisibility => showsRelated && !ShowsLanguages ? "Visible" : "Collapsed";
 
 	/// <summary>The height of the part below the list, which the user can change.</summary>
@@ -1158,7 +1166,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			  <Image Source="{core:GetBitmap Icons.16x16.Backwards}" Style="{StaticResource Icon}" />
 			</Button>
 			<Button x:Name="MarkReviewedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkTip}" AutomationProperties.Name="${res:Translator.Review.Mark}"
-			        Command="{Binding MarkReviewed}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
+			        Command="{Binding MarkReviewed}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding MarkVisibility}">
 			  <Image Source="{core:GetBitmap Icons.16x16.StatusOKOutline}" Style="{StaticResource Icon}" />
 			</Button>
 			""")
@@ -1219,7 +1227,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <DockPanel Grid.Column="2" Margin="0,0,0,1">
 			      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
 			        <Button x:Name="MarkAndNextButton" Style="{StaticResource MainButton}" ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}"
-			                IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
+			                IsEnabled="{Binding CanGoOn}" Visibility="{Binding OriginVisibility}">
 			          <StackPanel Orientation="Horizontal">
 			            <TextBlock Text="${res:Translator.Review.MarkAndNext}" FontWeight="SemiBold" VerticalAlignment="Center" />
 			            <TextBlock Text="Ctrl+Enter" Opacity="0.85" Margin="8,0,0,0" VerticalAlignment="Center" />
@@ -1244,7 +1252,7 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			      <TextBlock x:Name="NoteText" Text="{Binding NoteText, Mode=OneWay}" TextWrapping="Wrap" Visibility="{Binding NoteVisibility}" />
 			      <TextBlock x:Name="NoteLinkText" TextTrimming="CharacterEllipsis" Visibility="{Binding NoteLinkVisibility}"><Hyperlink Command="{Binding OpenNoteLink}" Foreground="{DynamicResource EditorHyperlinkForeground}"><Run Text="{Binding NoteLink, Mode=OneWay}" /></Hyperlink></TextBlock>
 			    </StackPanel>
-			    <TextBlock x:Name="ProblemText" Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" Text="{Binding SelectedRow.ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" />
+			    <TextBlock x:Name="ProblemText" Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" DataContext="{Binding SelectedRow}" Text="{Binding ProblemText, Mode=OneWay}" Style="{StaticResource ProblemText}" />
 			  </Grid>
 			  <Border DockPanel.Dock="Top" Margin="8,2,8,6" Padding="8,4,8,4" CornerRadius="4" Background="#223399FF" BorderBrush="#603399FF" BorderThickness="1">
 			  <DockPanel>

@@ -211,6 +211,19 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <Setter Property="Background" Value="#20808080" />
 		      <Setter Property="BorderBrush" Value="#50808080" />
 		    </Style>
+		    <!-- What is wrong with a translation; quieter when somebody has reviewed it all the same. -->
+		    <Style x:Key="ProblemText" TargetType="{x:Type TextBlock}">
+		      <Setter Property="Foreground" Value="{DynamicResource ErrorForeground}" />
+		      <Setter Property="TextWrapping" Value="Wrap" />
+		      <Style.Triggers>
+		        <MultiDataTrigger>
+		          <MultiDataTrigger.Conditions>
+		            <Condition Binding="{Binding Level, Mode=OneWay}" Value="Done" /><Condition Binding="{Binding State, Mode=OneWay}" Value="Translated" />
+		          </MultiDataTrigger.Conditions>
+		          <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" /><Setter Property="Opacity" Value="0.75" />
+		        </MultiDataTrigger>
+		      </Style.Triggers>
+		    </Style>
 		    <Style x:Key="StateLabel" TargetType="{x:Type Border}" BasedOn="{StaticResource Label}">
 		      <Style.Triggers>
 		        <DataTrigger Binding="{Binding State, Mode=OneWay}" Value="Translated"><Setter Property="Background" Value="#383399FF" /><Setter Property="BorderBrush" Value="#903399FF" /></DataTrigger>
@@ -408,7 +421,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridTemplateColumn Header="${res:Translator.Problems}" Width="0.8*" MinWidth="100" IsReadOnly="True"
 		                              Visibility="{Binding DataContext.ProblemsVisibility, Source={x:Reference ColumnSettings}}">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForeground}" Margin="4,2,4,2" /></DataTemplate>
+		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" Style="{StaticResource ProblemText}" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" MinWidth="56" Binding="{Binding IsFuzzy}"
