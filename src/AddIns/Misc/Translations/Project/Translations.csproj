@@ -14,13 +14,23 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
+  <ItemGroup>
+    <Using Include="LeXtudio.Translation" />
+  </ItemGroup>
   <!-- The New Project template that TranslationProjects.Templates declares, beside the assembly. -->
   <ItemGroup>
     <None Include="Templates\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The translation SDK, where the IDE finds the SDKs of its add-ins (AddInMSBuildSdks), so that it opens and builds a
+         translation project without a download. -->
+    <None Include="$(PkgLeXtudio_Translation_Sdk)\Sdk\*" Link="Sdks\LeXtudio.Translation.Sdk\Sdk\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgLeXtudio_Translation_Sdk)\tools\*" Link="Sdks\LeXtudio.Translation.Sdk\tools\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <!-- The catalogues, the XLIFF and TBX files and the checks: the library of the translation SDK, which the build uses too. -->
+    <PackageReference Include="LeXtudio.Translation" />
+    <PackageReference Include="LeXtudio.Translation.Sdk" ExcludeAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
     <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
          the [Contribution] classes, and the host provides the contracts. -->

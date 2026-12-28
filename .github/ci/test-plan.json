@@ -253,7 +253,7 @@
         "linux-x64": "observe",
         "linux-arm64": "observe"
       },
-      "note": "108 tests when measured on macOS arm64: the Translator's model, .po and .resx formats, checks, review state, glossary and replacement, without the IDE. New entry, so every platform starts as observe."
+      "note": "21 tests when measured on macOS arm64: the Translator's project update, language server and machine translation, without the IDE; the library has its tests in lextudio/translation-sdk. New entry, so every platform starts as observe."
     },
     {
       "id": "chat-tests",

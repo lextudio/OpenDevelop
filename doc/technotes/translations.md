@@ -112,7 +112,8 @@ same view with rows keyed by resource name.
 A translation project puts all files that belong together into one work area: this repository's own is
 `translations/OpenDevelop.transproj`, with the IDE's `StringResources.resx` and every add-in's `string-resources.json`.
 
-- It is an MSBuild project without an SDK (`TranslationProjects.Language`) whose targets do nothing. `TranslationSource` items
+- It is an MSBuild project of `LeXtudio.Translation.Sdk` (`TranslationProjects.Language`), whose build writes the culture files; see
+  "The translation SDK". One without an SDK works too: its targets do nothing. `TranslationSource` items
   name the neutral files, usually by patterns, so a new add-in is in it without a change. `Languages` lists the languages (empty:
   those the files have), `SourceLanguage` is `en` by default, `Termbase` names the TBX file. The view takes what MSBuild
   evaluated; `TranslationWorkspace` turns it into names, culture files and progress, without WPF or MSBuild.
@@ -129,8 +130,8 @@ A translation project puts all files that belong together into one work area: th
 
 The files the program reads have no place for who made a translation or who checked it. A project whose `XliffFolder` names a
 folder therefore keeps one `<language>.xlf` there with the texts of all its files; this repository's are in
-`translations/xliff`. Translators work on them, the `.resx` and `string-resources.json` files are written from them, and both are
-committed. The program never reads an `.xlf`. Without `XliffFolder` a project has none, and nothing else changes.
+`translations/xliff`. Translators work on them, and the `.resx` and `string-resources.json` files are written from them. The program
+never reads an `.xlf`. Without `XliffFolder` a project has none, and nothing else changes.
 
 There is one `<file>` for each neutral file (`original` is its path, relative to the `.xlf`), and in it one `<unit>` with one
 `<segment>` for each text (`name` is the resource key):
@@ -139,38 +140,55 @@ There is one `<file>` for each neutral file (`original` is its path, relative to
 |---|---|
 | not translated | `state="initial"`, no `<target>` |
 | translated, checked by nobody | `state="translated"` |
-| to be checked again | `state="initial"` with a `<target>`; `subState` is `od:unconfirmed` (a proposal, or changed on both sides) or `od:source-changed` |
-| a person checked a part of the change it came with | `state="translated"`, `subState="od:partly-reviewed"` |
+| to be checked again | `state="initial"` with a `<target>`; `subState` is `lx:unconfirmed` (a proposal, or changed on both sides) or `lx:source-changed` |
+| a person checked a part of the change it came with | `state="translated"`, `subState="lx:partly-reviewed"` |
 | checked by a person | `state="reviewed"`, `its:revPerson` |
 | who translated | `its:person` or `its:tool` (an AI model by its name); neither when it is not known. Never guess it |
 | a term, or code that stays as it is | `<mrk type="term" ref="...tbx#<concept>">`, `<mrk translate="no">` |
-| the text both files had when they were last the same | `od:written`, a hash. Do not edit it |
-| the text that origin and review are about, while the program file still waits to be saved | `od:current`, a hash; missing when it is the one of `od:written` |
+| the text both files had when they were last the same | `lx:written`, a hash. Do not edit it |
+| the text that origin and review are about, while the program file still waits to be saved | `lx:current`, a hash; missing when it is the one of `lx:written` |
 
 `XliffFile` reads and writes them, without WPF or files. What other tools wrote into a file stays.
 
-`Merge` compares each translation with `od:written`, so it knows which side was edited. A text in the `.xlf` that neither hash
+`Merge` compares each translation with `lx:written`, so it knows which side was edited. A text in the `.xlf` that neither hash
 knows came from another tool:
 
 - Only the `.xlf`: the program file gets the text. Its origin is then unknown and it is not reviewed, whatever the `.xlf` says:
   that was about the old text.
 - Only the program file: the `.xlf` gets the text, as not reviewed and of unknown origin, unless the caller names one.
-- Both: the program file's text stays, the unit is to be checked, and the other text goes into a note (`od:conflict`).
+- Both: the program file's text stays, the unit is to be checked, and the other text goes into a note (`lx:conflict`).
 - A changed source text: the translation is to be checked, unless it was changed in the program file at the same time.
 - New texts are added in the order of the neutral file, and removed ones leave.
 
+All this is for a project without the SDK, where both sides are committed. With the SDK the `.xlf` is the only side
+(`TranslationWorkspace.BuildsCultureFiles`): a culture file beside its neutral file is neither read nor written, new, changed and
+removed source texts are treated as above, and a text that another tool changed loses its origin and review.
+
 Opening a language does this in memory, and saving writes both sides. For all languages at once the project's menu has **Update
-Translation Files**, which writes only the `.xlf` files, and **Write Program Files**, which writes the program's files too.
+Translation Files**, which writes only the `.xlf` files, and **Write Program Files**, which writes the program's files too (with the SDK the build does, and it only updates the `.xlf`).
 `od.translation-project.synchronize` (DevFlow) does the same.
 
-What to edit and commit:
+What to edit and commit in this repository:
 
-- **Translators** edit in the Translator, or the `.xlf` with another tool followed by **Write Program Files**. Commit the `.xlf`
-  and the program files that changed together.
-- **Developers** who add or change a text edit the neutral file, and the translations if they have them, as before. Then choose
-  **Update Translation Files** and commit the `.xlf` files as well.
-- After a merge conflict in an `.xlf`, solve the program files first, take either side of the `.xlf` as a whole and choose
-  **Update Translation Files**. The texts are right then, but origins and reviews of the other side are lost, so compare them.
+- **Translators** edit in the Translator, or the `.xlf` with another tool, and commit the `.xlf`. A build of the IDE shows the result.
+- **Developers** who add or change a text edit the neutral file, choose **Update Translation Files** and commit the `.xlf` files with it.
+  Translations go into the `.xlf` files, not into culture files.
+- An `.xlf` has one unit for each text, so changes of different texts merge like code.
+
+### The translation SDK
+
+https://github.com/lextudio/translation-sdk has the library that reads and writes all these files (`LeXtudio.Translation`, used by this
+add-in) and the MSBuild SDK whose build writes the culture files with it (`LeXtudio.Translation.Sdk`). Changes and tests of the library
+belong there. Its CI publishes both packages to lextudio's GitHub Packages when it is started by hand with `publish`. To take a new
+version, move `LeXtudio.Translation.Sdk` in `global.json` and `TranslationSdkVersion` in `Directory.Packages.props` together, then run
+`sync-openavalon-feed.ps1`. The add-in ships the SDK in `Sdks/LeXtudio.Translation.Sdk`, so the IDE opens a translation project without
+a download.
+
+`translations/OpenDevelop.CultureFiles.targets` starts that build for the projects that need the files: `SharpDevelop.csproj` embeds
+`translations/obj/culture/data/resources/StringResources.<culture>.resx`, and `OpenDevelop.Extensibility.Build.targets` copies an add-in's
+`string-resources.json` files from the same folder. The files are written only where they differ, and once in a build of the solution.
+The generator is in the package of the SDK. Without `.xlf` files the culture files beside the neutral
+ones are used, as in an extension outside of this repository.
 
 ### The termbase
 
@@ -221,8 +239,8 @@ The result on 2026-12-28, compared with the first version of the file (28 words)
 
 ## Tests
 
-`src/AddIns/Misc/Translations/Test` (pure: catalogue round trip, merge, project update, registry, the translator
-model) and
+The library's tests are in the translation SDK's repository. Here are `src/AddIns/Misc/Translations/Test` (pure: project update, registry,
+language server, machine translation) and
 `GtkDesigner.Tests.GtkTranslationsTests` (the `.ui` extraction). The integration test
 `GtkDesigner_UpdateTranslations_WritesThePotFromUiFilesAndMergesPoFiles` runs `od.translations.update` against the
 real host, so the addin discovery, the source registration and the merge are exercised together;

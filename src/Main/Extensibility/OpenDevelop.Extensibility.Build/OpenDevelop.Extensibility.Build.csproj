@@ -10,9 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
-    <!-- Writes the culture files of the IDE and its add-ins (translations/OpenDevelop.CultureFiles.targets). Referenced here because
-         every project that has such files references this one. -->
-    <ProjectReference Include="../../../../externals/translation-sdk/src/LeXtudio.Translation.Sdk/LeXtudio.Translation.Sdk.csproj" ReferenceOutputAssembly="false" Private="false" />
     <!-- Not used by the generator: referenced so the analyzers land beside it, where OpenDevelop.Extensibility.Build.targets
          and the installed IDE's ExtensibilityBuild/ folder find them. -->
     <ProjectReference Include="../OpenDevelop.Extensibility.Analyzers/OpenDevelop.Extensibility.Analyzers.csproj" />

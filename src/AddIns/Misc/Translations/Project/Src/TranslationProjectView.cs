@@ -20,7 +20,7 @@ namespace ICSharpCode.Translations;
 /// One language of a translation project: the entries of all its files as one list, with the project's terms beside it. Each
 /// culture file and the termbase is a file of the view, so that the IDE saves the changed ones, reloads what changes on disk and
 /// shares them with other views (the termbase with every other language). A culture file that is missing becomes one with its
-/// first translation.
+/// first translation. In a project of the translation SDK the build writes the culture files, and the view has the XLIFF file only.
 /// </summary>
 public sealed class TranslationProjectView : AbstractViewContent
 {
@@ -60,7 +60,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 		if (workspace.XliffPathFor(language) is { } xliffPath) parts.Add(interchange = new Part { Path = xliffPath });
 		model = new ProjectTranslatorModel(this);
 		foreach (var part in parts)
-			if (File.Exists(part.Path) || SD.FileService.GetOpenedFile(FileName.Create(part.Path)) != null) Open(part);
+			if (!IsBuilt(part) && (File.Exists(part.Path) || SD.FileService.GetOpenedFile(FileName.Create(part.Path)) != null)) Open(part);
 		QueueRebuild();
 	}
 
@@ -87,6 +87,9 @@ public sealed class TranslationProjectView : AbstractViewContent
 	public override FileName? PrimaryFileName => null;
 	public override bool IsViewOnly => false;
 	public override bool CloseWithSolution => true;
+
+	/// <summary>Whether the build writes the file: its translations are in the XLIFF file only, and it is no file of the view.</summary>
+	bool IsBuilt(Part part) => part.Source != null && Workspace.BuildsCultureFiles;
 
 	void Open(Part part)
 	{
@@ -127,6 +130,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 				var glossary = termbase?.GlossaryFor(Language);
 				foreach (var other in parts) {
 					if (other.File == null) continue;
+					if (IsBuilt(other)) other.File.MarkSaved();
 					xliff.Take(other.File, Workspace.OriginalOf(other.Source!), glossary);
 					other.File.Reviews?.MarkSaved();
 				}
@@ -170,6 +174,8 @@ public sealed class TranslationProjectView : AbstractViewContent
 			var reviews = interchange == null && part.File?.Reviews is { IsDirty: true } waiting ? waiting : null;
 			if (xliff != null && part.File is { IsDirty: false, Reviews.IsDirty: true }) xliff.Take(part.File, Workspace.OriginalOf(part.Source!), null);
 			part.File = null;
+			// A broken XLIFF file was reported. Shown without its translations, the texts would be saved without them.
+			if (xliff == null && IsBuilt(part)) continue;
 			try {
 				part.File = xliff == null ? TranslationWorkspace.OpenFile(part.Source!, Language, part.Text, reviews) : Workspace.OpenFile(part.Source!, Language, xliff, text: part.Text);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
@@ -188,7 +194,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 		// What was translated in the XLIFF file has to be saved in the file of the program.
 		foreach (var part in parts) {
 			if (part.File is not { IsDirty: true }) continue;
-			if (part.Opened is not { IsDirty: true }) MakeDirty(part);
+			if (!IsBuilt(part) && part.Opened is not { IsDirty: true }) MakeDirty(part);
 			// The XLIFF file on the disk still says who made and checked the old text. Read again, it counts as saved.
 			if (xliff != null && interchange!.Opened is not { IsDirty: true }) MakeDirty(interchange);
 		}
@@ -199,7 +205,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 	internal void OnTranslationsEdited()
 	{
 		foreach (var part in parts)
-			if (part.File is { IsDirty: true }) MakeDirty(part);
+			if (part.File is { IsDirty: true } && !IsBuilt(part)) MakeDirty(part);
 		if (xliff != null) MakeDirty(interchange!);
 	}
 

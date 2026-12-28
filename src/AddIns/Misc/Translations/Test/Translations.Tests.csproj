@@ -9,23 +9,13 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="StreamJsonRpc" />
-    <!-- The catalogue, the source contract and the project workflow are pure (no IDE services), so they
-         are tested here without the IDE; the addin only adds the commands and DevFlow actions. -->
-    <Compile Include="..\Project\Src\PoCatalog.cs" Link="PoCatalog.cs" />
+    <Using Include="LeXtudio.Translation" />
+    <PackageReference Include="LeXtudio.Translation" />
+    <!-- The source contract, the project workflow and the language server are pure (no IDE services), so they are tested here
+         without the IDE. The tests of the library are in the repository of the translation SDK. -->
     <Compile Include="..\Project\Src\TranslatableStringSource.cs" Link="TranslatableStringSource.cs" />
     <Compile Include="..\Project\Src\TranslationProject.cs" Link="TranslationProject.cs" />
-    <Compile Include="..\Project\Src\TranslatorModel.cs" Link="TranslatorModel.cs" />
-    <Compile Include="..\Project\Src\TranslationFormats.cs" Link="TranslationFormats.cs" />
-    <Compile Include="..\Project\Src\JsonStringsFormat.cs" Link="JsonStringsFormat.cs" />
-    <Compile Include="..\Project\Src\TranslationLanguages.cs" Link="TranslationLanguages.cs" />
-    <Compile Include="..\Project\Src\TranslationGlossary.cs" Link="TranslationGlossary.cs" />
     <Compile Include="..\Project\Src\MachineTranslation.cs" Link="MachineTranslation.cs" />
-    <Compile Include="..\Project\Src\TranslationReviews.cs" Link="TranslationReviews.cs" />
-    <Compile Include="..\Project\Src\Termbase.cs" Link="Termbase.cs" />
-    <Compile Include="..\Project\Src\TranslationWorkspace.cs" Link="TranslationWorkspace.cs" />
-    <Compile Include="..\Project\Src\XliffFile.cs" Link="XliffFile.cs" />
-    <Compile Include="..\Project\Src\TranslationChecker.cs" Link="TranslationChecker.cs" />
-    <Compile Include="..\Project\Src\PoAnalyzer.cs" Link="PoAnalyzer.cs" />
     <Compile Include="..\Project\Src\PoLanguageServer.cs" Link="PoLanguageServer.cs" />
   </ItemGroup>
 </Project>

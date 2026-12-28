@@ -40,6 +40,10 @@
          publish.yml; the TypeScript add-in ships it. Empty means "not published yet": the feed sync and the restore skip
          it, and the add-in takes the SDK from a sibling opendevelop-node-sdk checkout instead. -->
     <OpenDevelopNodeSdkVersion>0.1.0-preview.1.1</OpenDevelopNodeSdkVersion>
+    <!-- lextudio/translation-sdk, published by its CI: LeXtudio.Translation, the library of the Translator, and
+         LeXtudio.Translation.Sdk, which writes the culture files during the build and which the Translator ships. global.json
+         pins the SDK too, as MSBuild reads it there. Move both pins together: they read and write the same files. -->
+    <TranslationSdkVersion>0.1.0-preview.3.1</TranslationSdkVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
@@ -110,6 +114,8 @@
     <PackageVersion Include="LeXtudio.EmbeddedGit" Version="$(EmbeddedGitVersion)" />
     <PackageVersion Include="LeXtudio.AndroidGit" Version="$(AndroidGitVersion)" />
     <PackageVersion Include="LeXtudio.WebGit" Version="$(WebGitVersion)" />
+    <PackageVersion Include="LeXtudio.Translation" Version="$(TranslationSdkVersion)" />
+    <PackageVersion Include="LeXtudio.Translation.Sdk" Version="$(TranslationSdkVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />
     <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.22" />
     <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.5" />

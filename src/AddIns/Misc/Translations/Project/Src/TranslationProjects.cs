@@ -55,7 +55,9 @@ public static class TranslationProjects
 	internal static TranslationWorkspace WorkspaceOf(MSBuildBasedProject project) => new(project.FileName,
 		project.GetItemsOfType(new ItemType(TranslationWorkspace.SourceItem)).Select(item => item.FileName?.ToString()).OfType<string>(),
 		project.GetEvaluatedProperty(TranslationWorkspace.LanguagesProperty), project.GetEvaluatedProperty(TranslationWorkspace.TermbaseProperty),
-		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty), project.GetEvaluatedProperty(TranslationWorkspace.XliffFolderProperty));
+		project.GetEvaluatedProperty(TranslationWorkspace.SourceLanguageProperty), project.GetEvaluatedProperty(TranslationWorkspace.XliffFolderProperty)) {
+		BuildsCultureFiles = string.Equals(project.GetEvaluatedProperty(TranslationWorkspace.SdkProperty), "true", StringComparison.OrdinalIgnoreCase),
+	};
 
 	/// <summary>Shows the project's languages and files, in the tab that has them already if there is one.</summary>
 	internal static TranslationOverviewView? ShowOverview(MSBuildBasedProject project)
@@ -82,6 +84,7 @@ public static class TranslationProjects
 	internal static async Task<(XliffChanges Changes, int Written, string Message)> SynchronizeAsync(MSBuildBasedProject project, bool writesProgramFiles, TranslationOrigin? origin = null)
 	{
 		var workspace = WorkspaceOf(project);
+		if (workspace.BuildsCultureFiles) writesProgramFiles = false; // the build does it
 		foreach (var view in SD.Workbench.ViewContentCollection.OfType<TranslationProjectView>().Where(v => FileUtility.IsEqualFileName(v.Workspace.ProjectFile, workspace.ProjectFile)))
 			foreach (var file in ((IViewContent)view).Files.Where(f => f.IsDirty).ToList()) file.SaveToDisk();
 		var results = await Task.Run(() => {

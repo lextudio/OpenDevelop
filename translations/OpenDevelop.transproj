@@ -1,9 +1,8 @@
 <!-- All texts of OpenDevelop, for the Translator: choose Translate in this project's menu in the Projects pad. The texts of an
      add-in that keeps them in the usual place are in it without any change here. Its build writes the files that the program reads
-     from the XLIFF files, below obj/culture; OpenDevelop.CultureFiles.targets has them made for the projects that need them. -->
-<Project DefaultTargets="Build">
-  <!-- By its path: nothing has to be installed to build the repository. Other projects write Sdk="LeXtudio.Translation.Sdk". -->
-  <Import Project="../externals/translation-sdk/src/LeXtudio.Translation.Sdk/Sdk/Sdk.props" />
+     from the XLIFF files, below obj/culture; OpenDevelop.CultureFiles.targets has them made for the projects that need them.
+     The version of the SDK is in global.json. -->
+<Project Sdk="LeXtudio.Translation.Sdk">
   <PropertyGroup>
     <SourceLanguage>en</SourceLanguage>
     <Languages>cs;de;es;es-mx;fi;fr;hu;it;ja;ko;nl;no;pl;pt;pt-br;ro;ru;sv;tr;zh-Hans;zh-Hant</Languages>
@@ -12,13 +11,10 @@
     <!-- One XLIFF file for each language, which also says who translated and who checked. -->
     <XliffFolder>xliff</XliffFolder>
     <TranslationRoot>..</TranslationRoot>
-    <!-- Empty when a project of the IDE starts this build: it has built the generator already. -->
-    <TranslationBuildToolProject>$(MSBuildThisFileDirectory)../externals/translation-sdk/src/LeXtudio.Translation.Sdk/LeXtudio.Translation.Sdk.csproj</TranslationBuildToolProject>
   </PropertyGroup>
   <ItemGroup>
     <TranslationSource Include="../data/resources/StringResources.resx" Link="StringResources.resx" />
     <TranslationSource Include="../src/AddIns/**/.vsextension/string-resources.json" Exclude="../src/AddIns/**/bin/**;../src/AddIns/**/obj/**"
                        Link="%(RecursiveDir)string-resources.json" />
   </ItemGroup>
-  <Import Project="../externals/translation-sdk/src/LeXtudio.Translation.Sdk/Sdk/Sdk.targets" />
 </Project>
