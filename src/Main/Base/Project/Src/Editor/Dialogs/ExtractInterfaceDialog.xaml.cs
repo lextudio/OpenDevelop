@@ -25,9 +25,11 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices;
 
 namespace ICSharpCode.SharpDevelop.Editor.Dialogs
@@ -95,6 +97,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 				MessageBox.Show(this, "Please choose a valid interface name, file name, and at least one member.");
 				return;
 			}
+			// The file is written at once, and nothing would bring back what was in it.
+			if (File.Exists(NewFileName) && !SD.MessageService.AskQuestion(
+				StringParser.Parse("${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile}", new StringTagPair("FileName", Path.GetFileName(NewFileName))),
+				"${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title}"))
+				return;
 			DialogResult = true;
 		}
 	}
