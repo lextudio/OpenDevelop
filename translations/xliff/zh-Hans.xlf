@@ -22470,6 +22470,18 @@ Every translation is marked to be checked by you.</source>
         <target>你的姓名：</target>
       </segment>
     </unit>
+    <unit id="u-e16fc2237468" name="Translator.YourName.Git" lx:written="d19d4456b760" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk>.</source>
+        <target>取自你的 Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-df9ce7eb32d3" name="Translator.YourName.GitHub" lx:written="b6df3c94562d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your GitHub account.</source>
+        <target>取自你的 GitHub 帐户。</target>
+      </segment>
+    </unit>
     <unit id="u-41d8e2ef21bf" name="Translator.YourNameTip" lx:written="3631da0bea8f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>It is written into the translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> with what you translate or review.</source>

@@ -22296,6 +22296,18 @@ Todas las traducciones se marcan como sin confirmar.</target>
         <target>Su nombre:</target>
       </segment>
     </unit>
+    <unit id="u-e16fc2237468" name="Translator.YourName.Git" lx:written="4c0df2e33170" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk>.</source>
+        <target>Tomado de su configuración de Git.</target>
+      </segment>
+    </unit>
+    <unit id="u-df9ce7eb32d3" name="Translator.YourName.GitHub" lx:written="6fa0ab53cf14" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your GitHub account.</source>
+        <target>Tomado de su cuenta de GitHub.</target>
+      </segment>
+    </unit>
     <unit id="u-41d8e2ef21bf" name="Translator.YourNameTip" lx:written="adf8da571a65" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>It is written into the translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> with what you translate or review.</source>

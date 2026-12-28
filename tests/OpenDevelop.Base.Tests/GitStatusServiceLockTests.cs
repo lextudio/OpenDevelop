@@ -39,6 +39,14 @@ public sealed class GitStatusServiceLockTests : IDisposable
 	}
 
 	[Fact]
+	public async System.Threading.Tasks.Task The_name_of_the_committer_is_read_from_the_folder()
+	{
+		Git("config", "user.name", "Zo\u00EB Example");
+		Assert.Equal("Zo\u00EB Example", await GitStatusService.GetUserNameAsync(repo));
+		Assert.Equal("", await GitStatusService.GetUserNameAsync(Path.Combine(repo, "missing")));
+	}
+
+	[Fact]
 	public void Refresh_DoesNotRewriteTheIndex()
 	{
 		var tracked = Path.Combine(repo, "tracked.txt");

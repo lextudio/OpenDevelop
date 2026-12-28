@@ -316,6 +316,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 	{
 		foreach (var part in parts)
 			if (part.Opened != null) part.Opened.IsDirtyChanged -= OnFileIsDirtyChanged;
+		model.ForgetAccount();
 		model.Dispose();
 		base.Dispose();
 	}
@@ -439,7 +440,13 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		this.view = view;
 		Extensibility = TranslationsService.Extensibility;
 		if (view.Workspace.XliffFolder != null) Filters = [.. Filters, StringParser.Parse("${res:Translator.Review.None}")];
+		nameSource = !PropertyService.Contains(UserNameProperty) ? NameSource.None : Enum.TryParse(PropertyService.Get(UserNameSourceProperty, ""), out NameSource source) ? source : NameSource.User;
 		Model.UserName = PropertyService.Get(UserNameProperty, Environment.UserName);
+		if (nameSource < NameSource.GitHub) {
+			account = SD.GetService<IGitHubAccount>();
+			if (account != null) account.Changed += FindUserName;
+			FindUserName(this, EventArgs.Empty);
+		}
 		Model.DescribeOrigin = origin => origin.Person.Length > 0 ? origin.Person : origin.Tool.Length > 0 ? origin.Tool : StringParser.Parse("${res:Translator.Origin.Unknown}");
 		Model.DescribeReview = (level, reviewer) => level == ReviewLevel.Done && reviewer.Length > 0 ? StringParser.Format("${res:Translator.Review.By}", reviewer) : StringParser.Parse("${res:Translator.Review." + level + "}");
 		Model.DescribeOther = other => StringParser.Parse("${res:Translator.Xliff.Conflict}") + "\n" + other;
@@ -483,17 +490,54 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 		});
 	}
 
-	const string UserNameProperty = "Translator.UserName", AllColumnsProperty = "Translator.AllColumns";
+	const string UserNameProperty = "Translator.UserName", UserNameSourceProperty = "Translator.UserName.Source", AllColumnsProperty = "Translator.AllColumns";
+
+	// Where the name comes from, the best last. A name is kept, and only a better one replaces it.
+	enum NameSource { None, Git, GitHub, User }
+	NameSource nameSource;
+	bool readsGitName;
+	readonly IGitHubAccount? account;
+
+	/// <summary>Takes the name of the GitHub account, or else that of the user's commits, so that nobody has to type it.</summary>
+	async void FindUserName(object? sender, EventArgs e)
+	{
+		if (account?.DisplayName is { Length: > 0 } name) {
+			SetUserName(name, NameSource.GitHub);
+		} else if (nameSource == NameSource.None && !readsGitName && Path.GetDirectoryName(view.Workspace.ProjectFile) is { } folder) {
+			readsGitName = true;
+			SetUserName(await ICSharpCode.SharpDevelop.Services.GitStatusService.GetUserNameAsync(folder), NameSource.Git);
+		}
+	}
+
+	void SetUserName(string name, NameSource source)
+	{
+		if (name.Length == 0 || source < nameSource) return;
+		nameSource = source;
+		PropertyService.Set(UserNameProperty, name);
+		PropertyService.Set(UserNameSourceProperty, source.ToString());
+		Model.UserName = name;
+		RaiseNotifyPropertyChangedEvent(nameof(UserName));
+		RaiseNotifyPropertyChangedEvent(nameof(UserNameTip));
+	}
+
+	/// <summary>What the name is for, and where it was found.</summary>
+	public string UserNameTip => StringParser.Parse("${res:Translator.YourNameTip}") + (nameSource switch {
+		NameSource.Git => "\n" + StringParser.Parse("${res:Translator.YourName.Git}"),
+		NameSource.GitHub => "\n" + StringParser.Parse("${res:Translator.YourName.GitHub}"),
+		_ => "",
+	});
+
+	internal void ForgetAccount()
+	{
+		if (account != null) account.Changed -= FindUserName;
+	}
 
 	/// <summary>Who translates and checks here, as the XLIFF file names this person.</summary>
 	public string UserName {
 		get => Model.UserName;
 		set {
 			value = (value ?? "").Trim();
-			if (value.Length == 0 || value == Model.UserName) return;
-			Model.UserName = value;
-			PropertyService.Set(UserNameProperty, value);
-			RaiseNotifyPropertyChangedEvent(nameof(UserName));
+			if (value.Length > 0 && value != Model.UserName) SetUserName(value, NameSource.User);
 		}
 	}
 
@@ -1048,33 +1092,46 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	/// <summary>The translator's markup with the parts of a project.</summary>
 	internal static string Xaml => TranslatorEditor.Xaml
 		.Replace("<!-- project: filter -->", """
-			<ComboBox x:Name="FileBox" VerticalAlignment="Center" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding FileNames}" SelectedIndex="{Binding FileIndex}"
+			<ComboBox x:Name="FileBox" Style="{DynamicResource {x:Type ComboBox}}" VerticalAlignment="Center" MinWidth="120" MaxWidth="200" Margin="1,0,4,0" ItemsSource="{Binding FileNames}" SelectedIndex="{Binding FileIndex}"
 			          ToolTip="${res:Translator.File}" AutomationProperties.Name="${res:Translator.File}" />
 			""")
 		.Replace("<!-- project: buttons -->", """
-			<CheckBox x:Name="HideReviewedBox" Content="${res:Translator.HideReviewed}" IsChecked="{Binding HidesReviewed}" VerticalAlignment="Center" Margin="4,0,12,4" Visibility="{Binding OriginVisibility}" />
-			<CheckBox x:Name="StartHereBox" Content="${res:Translator.StartHere}" ToolTip="${res:Translator.StartHere.Tip}" IsChecked="{Binding StartsHere}" VerticalAlignment="Center" Margin="0,0,12,4" Visibility="{Binding StartHereVisibility}" />
-			<ToggleButton x:Name="AllColumnsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.AllColumns}" IsChecked="{Binding ShowsAllColumns}">
-			  <Image Source="{core:GetBitmap Icons.16x16.ColumnSettings}" Style="{StaticResource Icon}" />
+			<ToggleButton x:Name="HideReviewedBox" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.HideReviewed}" IsChecked="{Binding HidesReviewed}" Visibility="{Binding OriginVisibility}">
+			  <StackPanel Orientation="Horizontal">
+			    <Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
+			    <TextBlock Text="${res:Translator.HideReviewed}" Style="{StaticResource Caption}" />
+			  </StackPanel>
 			</ToggleButton>
-			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Details}" IsChecked="{Binding ShowsRelated}">
-			  <Image Source="{core:GetBitmap Icons.16x16.Relationship}" Style="{StaticResource Icon}" />
+			<ToggleButton x:Name="StartHereBox" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.StartHere.Tip}" AutomationProperties.Name="${res:Translator.StartHere}" IsChecked="{Binding StartsHere}" Visibility="{Binding StartHereVisibility}">
+			  <StackPanel Orientation="Horizontal">
+			    <Image Source="{core:GetBitmap Icons.16x16.StartPoint}" Style="{StaticResource Icon}" />
+			    <TextBlock Text="${res:Translator.StartHere}" Style="{StaticResource Caption}" />
+			  </StackPanel>
 			</ToggleButton>
+			<Separator />
 			<Button x:Name="BackButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Related.Back}" Command="{Binding GoBack}" Visibility="{Binding BackVisibility}">
 			  <Image Source="{core:GetBitmap Icons.16x16.Backwards}" Style="{StaticResource Icon}" />
 			</Button>
-			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
-			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
-			</ToggleButton>
 			<Button x:Name="MarkReviewedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkTip}" AutomationProperties.Name="${res:Translator.Review.Mark}"
 			        Command="{Binding MarkReviewed}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
 			  <Image Source="{core:GetBitmap Icons.16x16.StatusOKOutline}" Style="{StaticResource Icon}" />
 			</Button>
-			<StackPanel Orientation="Horizontal" Margin="0,0,12,4" Visibility="{Binding OriginVisibility}">
-			  <TextBlock Text="${res:Translator.YourName}" VerticalAlignment="Center" Margin="0,0,6,0" />
-			  <TextBox x:Name="UserNameBox" VerticalAlignment="Center" Width="120" Text="{Binding UserName, UpdateSourceTrigger=LostFocus}" ToolTip="${res:Translator.YourNameTip}"
+			<ToggleButton x:Name="AllColumnsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.AllColumns}" IsChecked="{Binding ShowsAllColumns}">
+			  <Image Source="{core:GetBitmap Icons.16x16.ColumnSettings}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			<ToggleButton x:Name="RelatedButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Details}" IsChecked="{Binding ShowsRelated}">
+			  <Image Source="{core:GetBitmap Icons.16x16.ShowDetailsPane}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			<ToggleButton x:Name="TermsButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms}" IsChecked="{Binding ShowsTerms}">
+			  <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			""")
+		.Replace("<!-- project: user -->", """
+			<Grid x:Name="UserNamePanel" Margin="4,0,1,0" VerticalAlignment="Center" Visibility="{Binding OriginVisibility}">
+			  <TextBox x:Name="UserNameBox" Width="120" Padding="20,1,2,1" VerticalContentAlignment="Center" Text="{Binding UserName, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding UserNameTip, Mode=OneWay}"
 			           AutomationProperties.Name="${res:Translator.YourName}" />
-			</StackPanel>
+			  <Image Source="{core:GetBitmap Icons.16x16.User}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.8" IsHitTestVisible="False" />
+			</Grid>
 			""")
 		.Replace("<!-- project: column -->", """
 			<DataGridTemplateColumn Header="${res:Translator.File}" Width="0.5*" MinWidth="60" IsReadOnly="True" SortMemberPath="File.Name"
@@ -1110,11 +1167,23 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 			    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 			    <TextBlock Text="${res:Translator.Source}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
-			    <DockPanel Grid.Column="2" Margin="0,0,0,3">
-			      <Button x:Name="SkipButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="${res:Translator.Review.Skip}" ToolTip="${res:Translator.Review.SkipTip}" Command="{Binding SkipToNext}" />
-			      <Button x:Name="MarkAndNextButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Background="#382EA043" BorderBrush="#902EA043" Content="${res:Translator.Review.MarkAndNext}"
-			              ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}" IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}" />
-			      <TextBlock Text="${res:Translator.Translation}" FontWeight="SemiBold" VerticalAlignment="Bottom" />
+			    <DockPanel Grid.Column="2" Margin="0,0,0,1">
+			      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+			        <Button x:Name="MarkAndNextButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.MarkAndNextTip}" Command="{Binding MarkAndNext}"
+			                IsEnabled="{Binding SelectedRow.CanMarkReviewed, FallbackValue=False}" Visibility="{Binding OriginVisibility}">
+			          <StackPanel Orientation="Horizontal">
+			            <Image Source="{core:GetBitmap Icons.16x16.StatusOK}" Style="{StaticResource Icon}" />
+			            <TextBlock Text="${res:Translator.Review.MarkAndNext}" Style="{StaticResource Caption}" />
+			          </StackPanel>
+			        </Button>
+			        <Button x:Name="SkipButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Review.SkipTip}" Command="{Binding SkipToNext}">
+			          <StackPanel Orientation="Horizontal">
+			            <Image Source="{core:GetBitmap Icons.16x16.GoToNext}" Style="{StaticResource Icon}" />
+			            <TextBlock Text="${res:Translator.Review.Skip}" Style="{StaticResource Caption}" />
+			          </StackPanel>
+			        </Button>
+			      </StackPanel>
+			      <TextBlock Text="${res:Translator.Translation}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
 			    </DockPanel>
 			    <TextBox x:Name="SourceBox" Grid.Row="1" Text="{Binding SelectedRow.Source, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontSize="14" Padding="4" MinHeight="48" MaxHeight="120" VerticalScrollBarVisibility="Auto"
 			             AutomationProperties.Name="${res:Translator.Source}" />
@@ -1193,8 +1262,9 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			""")
 		.Replace("<!-- project: panel -->", """
 			<DockPanel x:Name="TermsPanel" DockPanel.Dock="Right" Width="330" Margin="8,0,0,0" Visibility="{Binding TermsVisibility}">
-			  <WrapPanel DockPanel.Dock="Top" Margin="0,4,8,0">
-			    <TextBox x:Name="NewTermBox" VerticalAlignment="Center" Width="160" Margin="0,0,4,4" Text="{Binding NewTerm, UpdateSourceTrigger=PropertyChanged}"
+			  <ToolBarTray DockPanel.Dock="Top" IsLocked="True" Background="Transparent" Margin="0,2,8,2">
+			  <ToolBar x:Name="TermsToolBar" Background="Transparent">
+			    <TextBox x:Name="NewTermBox" Style="{DynamicResource {x:Type TextBox}}" VerticalAlignment="Center" Width="160" Margin="1,0,4,0" Text="{Binding NewTerm, UpdateSourceTrigger=PropertyChanged}"
 			             ToolTip="${res:Translator.Terms.Add}" AutomationProperties.Name="${res:Translator.Terms.Add}">
 			      <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding AddTerm}" /></TextBox.InputBindings>
 			    </TextBox>
@@ -1207,7 +1277,8 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 			    <ToggleButton x:Name="TermsOfEntryButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms.OfEntry}" IsChecked="{Binding OnlyTermsOfEntry}">
 			      <Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
 			    </ToggleButton>
-			  </WrapPanel>
+			  </ToolBar>
+			  </ToolBarTray>
 			  <StackPanel x:Name="TermPanel" DockPanel.Dock="Bottom" Margin="0,4,8,4" Visibility="{Binding TermVisibility}">
 			    <WrapPanel>
 			      <ToggleButton x:Name="TermEntriesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Terms.ShowEntries}" IsChecked="{Binding ShowsTermEntries}">

@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Xunit;
 
@@ -73,6 +74,17 @@ public sealed class TranslatorLayoutChildTests
 		public bool IsReplacing { get; set; } = IsPreviewing;
 		public string PreviewVisibility => Shown(IsPreviewing);
 		public string LanguagesVisibility => "Collapsed";
+		public string ReviewVisibility => "Collapsed";
+		public string BackVisibility => "Collapsed";
+		public string GlossaryVisibility => "Collapsed";
+		public string CancelTranslateVisibility => "Collapsed";
+		public string ReplaceVisibility => Shown(IsPreviewing);
+		public string[] Filters => ["All entries"];
+		public int FilterIndex { get; set; }
+		public string[] FileNames => ["All files"];
+		public int FileIndex { get; set; }
+		public string UserName { get; set; } = "Ada Lovelace";
+		public string UserNameTip => "From Git";
 		public string TermsVisibility => "Collapsed";
 		public string ContextHeader => "Key";
 		public string ReferenceHeader => "French";
@@ -84,6 +96,21 @@ public sealed class TranslatorLayoutChildTests
 	[UIFact]
 	public void The_columns_fit_and_problems_are_readable_Dark() => Check("Dark");
 
+	// The icons of the toolbars, for the pictures. Each one has to be there. The IDE changes their black for a dark theme.
+	static void ShowIcons(DependencyObject parent, string theme)
+	{
+		if (parent is Image { Tag: string icon } image) {
+			string file = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "ICSharpCode.Core.Presentation", "Resources", "VS2026", icon, icon + "_16x.xaml");
+			var drawing = (FrameworkElement)XamlReader.Parse(File.ReadAllText(file).Replace("#202020", theme == "Dark" ? "#F1F1F1" : "#202020"));
+			drawing.Measure(new Size(16, 16));
+			drawing.Arrange(new Rect(0, 0, 16, 16));
+			var bitmap = new RenderTargetBitmap(32, 32, 192, 192, PixelFormats.Pbgra32);
+			bitmap.Render(drawing);
+			image.Source = bitmap;
+		}
+		foreach (var child in LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>()) ShowIcons(child, theme);
+	}
+
 	static void Check(string theme)
 	{
 		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
@@ -93,12 +120,13 @@ public sealed class TranslatorLayoutChildTests
 		string xaml = Regex.Match(File.ReadAllText(Path.Combine(sources, "TranslationsExtension.cs")), "const string Xaml = \"\"\"(.*?)\"\"\";", RegexOptions.Singleline).Groups[1].Value;
 		foreach (Match part in Regex.Matches(File.ReadAllText(Path.Combine(sources, "TranslationProjectView.cs")), "\\.Replace\\(\"(<!-- project: \\w+ -->)\", \"\"\"(.*?)\"\"\"\\)", RegexOptions.Singleline))
 			xaml = xaml.Replace(part.Groups[1].Value, part.Groups[2].Value);
-		xaml = Regex.Replace(Regex.Replace(xaml, @"Source=""\{core:GetBitmap [^}]+\}""", ""), @"\$\{res:[\w.]*?(\w+)\}", "$1");
+		xaml = Regex.Replace(Regex.Replace(xaml, @"Source=""\{core:GetBitmap Icons\.16x16\.([^}]+)\}""", "Tag=\"$1\""), @"\$\{res:[\w.]*?(\w+)\}", "$1");
 		var view = (FrameworkElement)XamlReader.Parse(xaml);
 		view.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + theme + ".xaml", UriKind.Relative) });
 		var row = new Row("Translated", new("StringResources.resx"), "Machine", "Reviewed", "Dialog.NewProject.Browse", "Choose the folder of the new project.",
 			"Choisissez le dossier du nouveau projet.", "Projektverzeichnis auswählen", "The full stop at the end is missing.", "", "Button", "Projektordner auswählen.", "The term is not the preferred one.");
 		var grid = (DataGrid)view.FindName("TranslatorGrid");
+		ShowIcons(view, theme);
 		var window = new WalkthroughViewChildTests.NoWindow { RootVisual = view };
 		try {
 			foreach (var (preview, all) in new[] { (false, false), (false, true), (true, false) }) {
@@ -114,6 +142,11 @@ public sealed class TranslatorLayoutChildTests
 				var shown = grid.Columns.Where(c => c.Visibility == Visibility.Visible).ToArray();
 				Assert.Equal(preview ? 5 : all ? 13 : 6, shown.Length); // with a reference language and problems
 				Assert.InRange(shown.Sum(c => c.ActualWidth), width - 40, width + 3); // the widths are not rounded
+
+				// Nothing that is needed all the time is in the overflow.
+				var bar = (ToolBar)view.FindName("MainToolBar");
+				Assert.All(new[] { "FileBox", "HideReviewedBox", "StartHereBox", "MarkReviewedButton", "RelatedButton", "ReplaceButton", "UserNamePanel" }, name => Assert.False(ToolBar.GetIsOverflowItem((DependencyObject)view.FindName(name)), name));
+				Assert.InRange(bar.ActualHeight, 22, 36);
 
 				var pressed = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("ReplaceButton");
 				Assert.Equal(preview, pressed.IsChecked);

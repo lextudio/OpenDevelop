@@ -21823,6 +21823,18 @@ Minden fordítás ellenőrizendő jelölést kap.</target>
         <target>Az Ön neve:</target>
       </segment>
     </unit>
+    <unit id="u-e16fc2237468" name="Translator.YourName.Git" lx:written="354073b0a531" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk>.</source>
+        <target>A Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk>aiból származik.</target>
+      </segment>
+    </unit>
+    <unit id="u-df9ce7eb32d3" name="Translator.YourName.GitHub" lx:written="bb50356f11df" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Taken from your GitHub account.</source>
+        <target>A GitHub-fiókjából származik.</target>
+      </segment>
+    </unit>
     <unit id="u-41d8e2ef21bf" name="Translator.YourNameTip" lx:written="3b9987f499db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>It is written into the translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> with what you translate or review.</source>

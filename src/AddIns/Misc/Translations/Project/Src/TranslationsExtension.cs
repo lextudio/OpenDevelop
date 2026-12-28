@@ -123,14 +123,16 @@ public sealed class TranslatorEditor : DocumentEditor
 	internal const string Xaml = """
 		<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 		           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-		           xmlns:core="http://icsharpcode.net/sharpdevelop/core">
+		           xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+		           Background="{DynamicResource ToolWindowBackground}" TextElement.Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
 		  <DockPanel.Resources>
 		    <!-- A 16x16 icon; its text is the tool tip, and the name for a screen reader. -->
 		    <Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
 		      <Setter Property="Padding" Value="3" />
 		      <Setter Property="Background" Value="Transparent" />
 		      <Setter Property="BorderBrush" Value="Transparent" />
-		      <Setter Property="Margin" Value="0,0,4,4" />
+		      <Setter Property="Margin" Value="1,0,1,0" />
+		      <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
 		      <Setter Property="VerticalAlignment" Value="Center" />
 		      <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
 		      <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
@@ -171,37 +173,14 @@ public sealed class TranslatorEditor : DocumentEditor
 		        </Setter.Value>
 		      </Setter>
 		    </Style>
-		    <!-- A button with a text, in the text colour of the theme. -->
-		    <Style x:Key="TextButton" TargetType="{x:Type ButtonBase}">
-		      <Setter Property="Background" Value="#20808080" />
-		      <Setter Property="BorderBrush" Value="#70808080" />
-		      <Setter Property="Foreground" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType={x:Type DockPanel}}}" />
-		      <Setter Property="Padding" Value="8,2,8,3" />
-		      <Setter Property="Margin" Value="6,0,0,0" />
-		      <Setter Property="VerticalAlignment" Value="Center" />
-		      <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-		      <Setter Property="Template">
-		        <Setter.Value>
-		          <ControlTemplate TargetType="{x:Type ButtonBase}">
-		            <Grid>
-		              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" />
-		              <Border x:Name="Over" Background="{TemplateBinding BorderBrush}" CornerRadius="4" Opacity="0" />
-		              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-		            </Grid>
-		            <ControlTemplate.Triggers>
-		              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Opacity" Value="0.35" /></Trigger>
-		              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Over" Property="Opacity" Value="0.35" /></Trigger>
-		            </ControlTemplate.Triggers>
-		          </ControlTemplate>
-		        </Setter.Value>
-		      </Setter>
-		      <Style.Triggers>
-		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
-		      </Style.Triggers>
-		    </Style>
 		    <Style x:Key="Icon" TargetType="{x:Type Image}">
 		      <Setter Property="Width" Value="16" />
 		      <Setter Property="Height" Value="16" />
+		    </Style>
+		    <!-- The text beside the icon of a button. -->
+		    <Style x:Key="Caption" TargetType="{x:Type TextBlock}">
+		      <Setter Property="Margin" Value="4,0,2,0" />
+		      <Setter Property="VerticalAlignment" Value="Center" />
 		    </Style>
 		    <!-- A coloured label. The tint is translucent and the text has the usual colour, so that it is readable in every theme. -->
 		    <Style x:Key="Label" TargetType="{x:Type Border}">
@@ -237,64 +216,69 @@ public sealed class TranslatorEditor : DocumentEditor
 		    </Style>
 		  </DockPanel.Resources>
 		  <FrameworkElement x:Name="ColumnSettings" DockPanel.Dock="Top" Visibility="Collapsed" />
-		  <!-- Wrapping: between two tool windows there is room for half of it. -->
-		  <WrapPanel DockPanel.Dock="Top" Margin="8,6,8,2">
-		    <ComboBox x:Name="FilterBox" VerticalAlignment="Center" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
-		    <!-- project: filter -->
-		    <Grid Margin="0,0,8,4" VerticalAlignment="Center">
-		      <TextBox x:Name="SearchBox" Width="180" Padding="20,1,2,1" VerticalContentAlignment="Center" ToolTip="${res:AddInManager2.AddInsView.Search}"
-		               AutomationProperties.Name="${res:AddInManager2.AddInsView.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
-		      <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.6" IsHitTestVisible="False" />
-		    </Grid>
-		    <Button x:Name="ConfirmListedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.ConfirmListed}"
-		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}">
-		      <Image Source="{core:GetBitmap Icons.16x16.Checkmark}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <Button x:Name="GlossaryButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Glossary}"
-		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}">
-		      <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <Button x:Name="TranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Translate}"
-		            Command="{Binding Translate}" Visibility="{Binding TranslateVisibility}">
-		      <Image Source="{core:GetBitmap Icons.16x16.PenSparkle}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <Button x:Name="CancelTranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Global.CancelButtonText}"
-		            Command="{Binding CancelTranslate}" Visibility="{Binding CancelTranslateVisibility}">
-		      <Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
-		      <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
-		    </ToggleButton>
-		    <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
-		      <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
-		    </ToggleButton>
-		    <!-- project: buttons -->
-		    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-		      <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <ComboBox x:Name="ReferenceBox" VerticalAlignment="Center" MinWidth="100" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
-		    </StackPanel>
-		  </WrapPanel>
-		  <WrapPanel x:Name="ReplacePanel" DockPanel.Dock="Top" Margin="8,0,8,2" Visibility="{Binding ReplaceVisibility}">
-		    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-		      <TextBlock Text="${res:Translator.Replace.Find}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <TextBox x:Name="FindBox" VerticalAlignment="Center" Width="160" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" />
-		    </StackPanel>
-		    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-		      <TextBlock Text="${res:Translator.Replace.With}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <TextBox x:Name="ReplaceWithBox" VerticalAlignment="Center" Width="160" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
-		    </StackPanel>
-		    <ToggleButton x:Name="MatchCaseBox" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace.MatchCase}" IsChecked="{Binding MatchCase}">
-		      <Image Source="{core:GetBitmap Icons.16x16.MatchCase}" Style="{StaticResource Icon}" />
-		    </ToggleButton>
-		    <Button x:Name="PreviewButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Preview}" Command="{Binding PreviewReplace}">
-		      <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <Button x:Name="ApplyButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Apply}"
-		            Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}">
-		      <Image Source="{core:GetBitmap Icons.16x16.ReplaceAll}" Style="{StaticResource Icon}" />
-		    </Button>
-		    <TextBlock x:Name="ReplaceText" Text="{Binding ReplaceMessage}" VerticalAlignment="Center" Margin="0,0,0,4" />
-		  </WrapPanel>
+		  <!-- What has no room between two tool windows goes into the overflow of the toolbar, the last first.
+		       The boxes name the usual styles, because a toolbar gives its own to them: without a border, or light in every theme. -->
+		  <ToolBarTray x:Name="MainToolBarTray" DockPanel.Dock="Top" IsLocked="True" Background="Transparent" Margin="4,2,4,2">
+		    <ToolBar x:Name="MainToolBar" Background="Transparent">
+		      <ComboBox x:Name="FilterBox" Style="{DynamicResource {x:Type ComboBox}}" VerticalAlignment="Center" MinWidth="120" MaxWidth="180" Margin="1,0,4,0" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
+		      <!-- project: filter -->
+		      <Grid Margin="1,0,4,0" VerticalAlignment="Center">
+		        <TextBox x:Name="SearchBox" Width="140" Padding="20,1,2,1" VerticalContentAlignment="Center" ToolTip="${res:AddInManager2.AddInsView.Search}"
+		                 AutomationProperties.Name="${res:AddInManager2.AddInsView.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+		        <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.6" IsHitTestVisible="False" />
+		      </Grid>
+		      <!-- project: buttons -->
+		      <Separator />
+		      <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
+		        <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
+		      </ToggleButton>
+		      <Button x:Name="ConfirmListedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.ConfirmListed}"
+		              Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}">
+		        <Image Source="{core:GetBitmap Icons.16x16.Checkmark}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <Button x:Name="GlossaryButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Glossary}"
+		              Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}">
+		        <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <Button x:Name="TranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Translate}"
+		              Command="{Binding Translate}" Visibility="{Binding TranslateVisibility}">
+		        <Image Source="{core:GetBitmap Icons.16x16.PenSparkle}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <Button x:Name="CancelTranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Global.CancelButtonText}"
+		              Command="{Binding CancelTranslate}" Visibility="{Binding CancelTranslateVisibility}">
+		        <Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <Separator />
+		      <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
+		        <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
+		      </ToggleButton>
+		      <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
+		        <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="0,0,4,0" />
+		        <ComboBox x:Name="ReferenceBox" VerticalAlignment="Center" MinWidth="90" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
+		      </StackPanel>
+		      <!-- project: user -->
+		    </ToolBar>
+		  </ToolBarTray>
+		  <ToolBarTray x:Name="ReplacePanel" DockPanel.Dock="Top" IsLocked="True" Background="Transparent" Margin="4,0,4,2" Visibility="{Binding ReplaceVisibility}">
+		    <ToolBar x:Name="ReplaceToolBar" Background="Transparent">
+		      <TextBlock Text="${res:Translator.Replace.Find}" VerticalAlignment="Center" Margin="2,0,4,0" />
+		      <TextBox x:Name="FindBox" Style="{DynamicResource {x:Type TextBox}}" VerticalAlignment="Center" Width="160" Margin="0,0,8,0" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" />
+		      <TextBlock Text="${res:Translator.Replace.With}" VerticalAlignment="Center" Margin="0,0,4,0" />
+		      <TextBox x:Name="ReplaceWithBox" Style="{DynamicResource {x:Type TextBox}}" VerticalAlignment="Center" Width="160" Margin="0,0,4,0" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
+		      <ToggleButton x:Name="MatchCaseBox" Style="{StaticResource IconToggle}" ToolTip="${res:Translator.Replace.MatchCase}" IsChecked="{Binding MatchCase}">
+		        <Image Source="{core:GetBitmap Icons.16x16.MatchCase}" Style="{StaticResource Icon}" />
+		      </ToggleButton>
+		      <Separator />
+		      <Button x:Name="PreviewButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Preview}" Command="{Binding PreviewReplace}">
+		        <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <Button x:Name="ApplyButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Apply}"
+		              Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}">
+		        <Image Source="{core:GetBitmap Icons.16x16.ReplaceAll}" Style="{StaticResource Icon}" />
+		      </Button>
+		      <TextBlock x:Name="ReplaceText" Text="{Binding ReplaceMessage}" VerticalAlignment="Center" Margin="4,0,0,0" />
+		    </ToolBar>
+		  </ToolBarTray>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="TranslateText" DockPanel.Dock="Bottom" Margin="8,4,8,0" TextWrapping="Wrap" Text="{Binding TranslateMessage}" Visibility="{Binding TranslateMessageVisibility}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="{DynamicResource ErrorForeground}" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />

@@ -29,6 +29,7 @@ public sealed class StartGitHubCommand : Command
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => SD.MainThread.InvokeAsync(() => {
 		AddInSlot.Add(AddInSlot.TitleBar, () => new AccountButton());
 		AddInSlot.Add(AddInSlot.StartPage, () => new StartPageView());
+		SD.Services.AddService(typeof(IGitHubAccount), GitHubAccount.Current);
 		GitHubAccount.Current.RefreshAsync().FireAndForget();
 	});
 }

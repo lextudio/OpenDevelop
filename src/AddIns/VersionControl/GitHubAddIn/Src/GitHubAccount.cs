@@ -15,7 +15,7 @@ using ICSharpCode.SharpDevelop;
 namespace ICSharpCode.GitHubAddIn;
 
 /// <summary>Who has signed in at GitHub. For the main thread, where its events come too.</summary>
-public sealed class GitHubAccount
+public sealed class GitHubAccount : IGitHubAccount
 {
 	static GitHubAccount? current;
 
@@ -38,6 +38,10 @@ public sealed class GitHubAccount
 
 	/// <summary>Null: nobody has signed in.</summary>
 	public Account? Account { get; private set; }
+
+	public string? Login => Account?.Login;
+
+	public string? DisplayName => Account?.DisplayName;
 
 	public ImageSource? Picture { get; private set; }
 

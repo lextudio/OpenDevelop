@@ -348,6 +348,23 @@ public static class GitStatusService
         return null;
     }
 
+    /// <summary>
+    /// The name that git writes into the user's commits in a folder (<c>user.name</c>), or "" when it is not set or there is no git.
+    /// </summary>
+    public static async Task<string> GetUserNameAsync(string folder)
+    {
+        try
+        {
+            if (RunGitAsync is not null)
+                return (await RunGitAsync(folder, ["config", "user.name"])).Trim();
+            return FindGit() is { } git ? (await Task.Run(() => RunGit(git, folder, "config user.name"))).Trim() : "";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
+        {
+            return "";
+        }
+    }
+
     /// <summary>The first git on the PATH, or null.</summary>
     public static string? FindGit()
     {

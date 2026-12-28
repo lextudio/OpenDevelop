@@ -120,6 +120,8 @@
   "Translator.Review.SkipTip": "Go to the next entry without marking this one (Ctrl+Shift+Enter)",
   "Translator.Review.Left": "Still to do in this list: {0} of {1}",
   "Translator.YourName": "Your name:",
+  "Translator.YourName.Git": "Taken from your Git settings.",
+  "Translator.YourName.GitHub": "Taken from your GitHub account.",
   "Translator.YourNameTip": "It is written into the translation files with what you translate or review.",
   "Translator.Xliff.Update": "Update Translation Files",
   "Translator.Xliff.Write": "Write Program Files",
