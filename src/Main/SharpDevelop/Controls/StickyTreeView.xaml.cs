@@ -104,6 +104,11 @@ internal partial class StickyTreeView : UserControl
         if (scrollViewer == null)
             return false;
         scrollViewer.ScrollChanged += (_, _) => ScheduleUpdateStickyHeaders();
+        // Before the TreeView, which is above it.
+        scrollViewer.KeyDown += (_, e) => {
+            if (e.Key == Key.PageUp && (Keyboard.Modifiers & ~ModifierKeys.Shift) == 0 && FindAncestor<TreeViewItem>(e.OriginalSource as DependencyObject) is TreeViewItem row)
+                e.Handled = PageUp(row);
+        };
         ScheduleUpdateStickyHeaders();
         return true;
     }
@@ -236,6 +241,47 @@ internal partial class StickyTreeView : UserControl
                 return (FrameworkElement)element;
         }
         return null;
+    }
+
+    /// <summary>Page Up below pinned rows. The TreeView goes to the first row of the viewport, which they cover, so it would only move by their
+    /// height. As it does, this goes to the first free row, and from there one page up. False when the TreeView can do it.</summary>
+    internal bool PageUp(TreeViewItem current)
+    {
+        if (!EnsureScrollViewer() || GetHeaderElement(current) is not FrameworkElement header || !scrollViewer!.IsAncestorOf(header))
+            return false;
+        UpdateStickyHeaders();
+        if (stickyHeaderRows.Count == 0)
+            return false;
+        var item = current.DataContext; // the scrolling can give its row to another one
+        var top = header.TranslatePoint(default, scrollViewer).Y;
+        if (top < Covered() + 2.5 * header.ActualHeight) {
+            // It is the first free row, or the second one when the panel has corrected its heights by a row since the last page.
+            // It becomes the last one in view.
+            scrollViewer.ScrollToVerticalOffset(scrollViewer.VerticalOffset + top + header.ActualHeight - scrollViewer.ViewportHeight);
+            tree.UpdateLayout();
+            UpdateStickyHeaders();
+        }
+        if (FirstFree(tree) is not TreeViewItem row || ReferenceEquals(row.DataContext, item))
+            return false;
+        row.Focus();
+        row.IsSelected = true;
+        row.BringIntoView();
+        return true;
+
+        double Covered() => stickyHeaderRows.Sum(pinned => pinned.Height);
+
+        TreeViewItem? FirstFree(ItemsControl parent)
+        {
+            foreach (var child in parent.Items) {
+                if (parent.ItemContainerGenerator.ContainerFromItem(child) is not TreeViewItem row || GetHeaderElement(row) is not FrameworkElement rowHeader)
+                    continue;
+                if (rowHeader.TranslatePoint(default, scrollViewer).Y >= Covered() - 0.5)
+                    return row;
+                if (row.IsExpanded && FirstFree(row) is TreeViewItem below)
+                    return below;
+            }
+            return null;
+        }
     }
 
     /// <summary>The row whose free part, left or right of what it shows, is at a point of the tree. Null when the element there belongs to a row

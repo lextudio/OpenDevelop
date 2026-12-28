@@ -199,4 +199,36 @@ public class StickyTreeViewTests
 		tree = Create();
 		Assert.Null(tree.RowBeside(tree.Tree, new Point(100, 100)));
 	}
+
+	[UIFact]
+	public void Page_up_moves_by_the_height_below_the_pinned_rows()
+	{
+		var tree = Create();
+		tree.SelectAndBringIntoView([solution, solution.Children[0], solution.Children[0].Children[^1]]);
+		Settle(tree);
+		var rows = new List<Node>();
+		Add(solution);
+		var index = rows.Count - 1;
+		var steps = new List<int>();
+		while (tree.PageUp(tree.ContainerOf(rows[index])!)) {
+			Settle(tree);
+			var next = rows.IndexOf((Node)tree.Tree.SelectedItem);
+			steps.Add(index - next);
+			index = next;
+			var layout = tree.GetLayoutSnapshot();
+			var top = TopOf(tree, rows[index]);
+			Assert.True(top >= (layout.Rows.Count == 0 ? 0 : layout.OverlayPanel.Bottom - 1.5) && top < 184, $"{rows[index].Name} at {top}, covered to {layout.OverlayPanel.Bottom}");
+			Assert.True(steps.Count < 40);
+		}
+
+		// 200 px are 12 rows, of which at most 5 are pinned. The first step only goes to the first free row, the last one is what is left.
+		Assert.All(steps.Skip(1).SkipLast(1), step => Assert.InRange(step, 5, 12));
+		Assert.True(index <= 12, $"stopped at {rows[index].Name} after {string.Join(",", steps)}"); // nothing is pinned there and the TreeView goes on
+
+		void Add(Node node)
+		{
+			rows.Add(node);
+			foreach (var child in node.Children) Add(child);
+		}
+	}
 }
