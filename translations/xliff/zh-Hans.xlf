@@ -189,16 +189,16 @@
         <target>正在准备分析...</target>
       </segment>
     </unit>
-    <unit id="u-3655f61e092f" name="AddIns.Profiler.Messages.RegisterFailed" lx:written="be1885ab6a06" its:tool="Claude Opus 5.6">
+    <unit id="u-3655f61e092f" name="AddIns.Profiler.Messages.RegisterFailed" lx:written="296a07c05a86" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Could not register the profiler into COM Registry. Cannot start profiling!</source>
-        <target>无法注册分析器到COM注册表。不能启动分析器！</target>
+        <target>无法注册性能探查器到COM注册表。不能启动性能探查器！</target>
       </segment>
     </unit>
-    <unit id="u-c9b903e1eeeb" name="AddIns.Profiler.Messages.UnregisterFailed" lx:written="472f4617ccaa" its:tool="Claude Opus 5.6">
+    <unit id="u-c9b903e1eeeb" name="AddIns.Profiler.Messages.UnregisterFailed" lx:written="68fe92ad33ef" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Could not unregister the profiler from COM Registry!</source>
-        <target>不能从COM注册表撤销分析器！</target>
+        <target>不能从COM注册表撤销性能探查器！</target>
       </segment>
     </unit>
     <unit id="u-6601646ad904" name="AddIns.Profiler.MessageViewCategory" lx:written="2af437d328db" its:person="SharpDevelop translators">
@@ -325,10 +325,10 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>停止</target>
       </segment>
     </unit>
-    <unit id="u-f740224a616d" name="AddIns.Profiler.ProfilerControlWindow.Title" lx:written="cf11099c08b7" its:tool="AI (model unknown)">
+    <unit id="u-f740224a616d" name="AddIns.Profiler.ProfilerControlWindow.Title" lx:written="fb4fb15e7b57" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Profiler control window</source>
-        <target>分析器控制窗口</target>
+        <target>性能探查器控制窗口</target>
       </segment>
     </unit>
     <unit id="u-471cedf8624b" name="AddIns.Profiler.ProfilingView.CallCountColumnText" lx:written="aaf803e22bc4" its:person="SharpDevelop translators">
@@ -487,10 +487,10 @@ Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelo
         <target>刷新视图，请稍等...</target>
       </segment>
     </unit>
-    <unit id="u-0cd7ec60292a" name="AddIns.Profiler.UnitTests.RunWithProfiler" lx:written="086cbf27a940" its:tool="Claude Opus 5.6">
+    <unit id="u-0cd7ec60292a" name="AddIns.Profiler.UnitTests.RunWithProfiler" lx:written="6f70f864c444" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run with profiler</source>
-        <target>运行分析器</target>
+        <target>运行性能探查器</target>
       </segment>
     </unit>
     <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="1bb8918767d7" its:tool="AI (model unknown)">
@@ -6462,10 +6462,13 @@ Do you want to stop debugging?</source>
         <target>添加</target>
       </segment>
     </unit>
-    <unit id="u-96bee8797ba6" name="Profiler.Menu.Title" lx:written="3ea2908c2b8d" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+    <unit id="u-96bee8797ba6" name="Profiler.Menu.Title" lx:written="8443ec6fd8cf" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/profiling/profiling-feature-tour?view=vs-2022</note>
+      </notes>
       <segment state="reviewed">
         <source>Profiler</source>
-        <target>分析器</target>
+        <target>性能探查器</target>
       </segment>
     </unit>
     <unit id="u-ff220683ef0c" name="HexEditor.Copy" lx:written="63d90d977348" its:tool="AI (model unknown)">
@@ -9192,10 +9195,10 @@ Do you want to stop debugging?</source>
         <target>抓取快照</target>
       </segment>
     </unit>
-    <unit id="u-0ef62699b179" name="AddIns.Profiler.Attach.Title" lx:written="25f23cd66e49" its:tool="AI (model unknown)">
+    <unit id="u-0ef62699b179" name="AddIns.Profiler.Attach.Title" lx:written="751262ba4c21" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach Profiler to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk></source>
-        <target>将分析器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk></target>
+        <target>将性能探查器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk></target>
       </segment>
     </unit>
     <unit id="u-6e49d3d1ec33" name="AddIns.Profiler.Capture.Failed" lx:written="bb4b766ddca7" its:tool="AI (model unknown)">
@@ -9246,22 +9249,22 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" translate="no">{0}</mrk> 已退出。显示迄今收集的采样。</target>
       </segment>
     </unit>
-    <unit id="u-0ad9b1327c84" name="AddIns.Profiler.Capture.UnexpectedFailure" lx:written="ed074691a1a0" its:tool="AI (model unknown)">
+    <unit id="u-0ad9b1327c84" name="AddIns.Profiler.Capture.UnexpectedFailure" lx:written="e8924788e2d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The profiler hit an unexpected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>.</source>
-        <target>分析器遇到意外<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk>。</target>
+        <target>性能探查器遇到意外<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-9bbf9491db78" name="AddIns.Profiler.FileFilter.Capture" lx:written="26a4f1a82a81" its:tool="AI (model unknown)">
+    <unit id="u-9bbf9491db78" name="AddIns.Profiler.FileFilter.Capture" lx:written="a0e541566980" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Profiler captures (*<mrk id="m1" translate="no">.nettrace</mrk>)</source>
-        <target>分析器捕获文件 (*<mrk id="m1" translate="no">.nettrace</mrk>)</target>
+        <target>性能探查器捕获文件 (*<mrk id="m1" translate="no">.nettrace</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-36de09cfc8e3" name="AddIns.Profiler.Menu.AttachCpu" lx:written="03d9c66fb0eb" its:tool="AI (model unknown)">
+    <unit id="u-36de09cfc8e3" name="AddIns.Profiler.Menu.AttachCpu" lx:written="2d780a17bf00" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach CPU Profiler to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>将 CPU 分析器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk>…</target>
+        <target>将 CPU 探查器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk>…</target>
       </segment>
     </unit>
     <unit id="u-26d76bbfee4f" name="AddIns.Profiler.Menu.CaptureHeap" lx:written="71548fa1a45e" its:tool="AI (model unknown)">
@@ -9648,10 +9651,10 @@ Do you want to stop debugging?</source>
         <target>空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk></target>
       </segment>
     </unit>
-    <unit id="u-38919c27526a" name="AddIns.Profiler.Report.ContentsNone" lx:written="b0347618288d" its:tool="AI (model unknown)">
+    <unit id="u-38919c27526a" name="AddIns.Profiler.Report.ContentsNone" lx:written="b24c3645736a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The contents of this snapshot were not read. Turn on "also read the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-memory">memory</mrk>" in Profiler <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> and capture again to see duplicate <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-string">strings</mrk> and sparse arrays.</source>
-        <target>未读取此快照的内容。请在分析器<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk>中打开“还读取<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-memory">内存</mrk>”，然后重新捕获，即可查看重复字符串和稀疏数组。</target>
+        <target>未读取此快照的内容。请在性能探查器<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk>中打开“还读取<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-memory">内存</mrk>”，然后重新捕获，即可查看重复字符串和稀疏数组。</target>
       </segment>
     </unit>
     <unit id="u-ee6533b33a3b" name="AddIns.Profiler.Report.ContentsSummary" lx:written="0623168c3db2" its:tool="AI (model unknown)">
@@ -9660,10 +9663,10 @@ Do you want to stop debugging?</source>
         <target>已读取 <mrk id="m1" translate="no">{0:N0}</mrk> 个<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-object">对象</mrk>。重复字符串约浪费 <mrk id="m4" translate="no">{1}</mrk>；稀疏数组约浪费 <mrk id="m5" translate="no">{2}</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-3bc37c93ff6c" name="AddIns.Profiler.Menu.ProfileDebugged" lx:written="7afafcc19966" its:tool="AI (model unknown)">
+    <unit id="u-3bc37c93ff6c" name="AddIns.Profiler.Menu.ProfileDebugged" lx:written="8c79c25bdcd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach CPU Profiler to Debugged <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk></source>
-        <target>将 CPU 分析器附加到被调试的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk></target>
+        <target>将 CPU 探查器附加到被调试的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk></target>
       </segment>
     </unit>
     <unit id="u-121b12dcf77c" name="AddIns.Profiler.Messages.NotDebugging" lx:written="549738a310f4" its:tool="AI (model unknown)">
@@ -9684,16 +9687,16 @@ Do you want to stop debugging?</source>
         <target>对当前<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>进行内存分配分析</target>
       </segment>
     </unit>
-    <unit id="u-160c434e8f74" name="AddIns.Profiler.Menu.Settings" lx:written="3f2e15d48cab" its:tool="AI (model unknown)">
+    <unit id="u-160c434e8f74" name="AddIns.Profiler.Menu.Settings" lx:written="20fa95898e37" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Profiler <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk>...</source>
-        <target>分析器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk>…</target>
+        <target>性能探查器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk>…</target>
       </segment>
     </unit>
-    <unit id="u-52a1e442a6c4" name="AddIns.Profiler.Settings.Title" lx:written="af08a29e3264" its:tool="AI (model unknown)">
+    <unit id="u-52a1e442a6c4" name="AddIns.Profiler.Settings.Title" lx:written="b62f0b0d5643" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Profiler <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk></source>
-        <target>分析器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk></target>
+        <target>性能探查器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk></target>
       </segment>
     </unit>
     <unit id="u-bfb56da1a829" name="AddIns.Profiler.Settings.Retained" lx:written="3c4b490fc8c8" its:tool="AI (model unknown)">
@@ -9876,10 +9879,10 @@ Do you want to stop debugging?</source>
         <target>已导出到 <mrk id="m1" translate="no">{0}</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-2aefa7f3d98f" name="AddIns.Profiler.Menu.AttachAllocation" lx:written="249b10ea1fba" its:tool="AI (model unknown)">
+    <unit id="u-2aefa7f3d98f" name="AddIns.Profiler.Menu.AttachAllocation" lx:written="fb0d4033945f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach Allocation Profiler to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>将分配分析器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk>…</target>
+        <target>将分配探查器附加到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">进程</mrk>…</target>
       </segment>
     </unit>
     <unit id="u-8e2fe55549e1" name="AddIns.Profiler.Attach.AllocationPrompt" lx:written="6189303518f6" its:tool="AI (model unknown)">
@@ -10038,10 +10041,10 @@ Do you want to stop debugging?</source>
         <target>类型</target>
       </segment>
     </unit>
-    <unit id="u-98857d8f38f4" name="AddIns.Profiler.ReportViewTitle" lx:written="03f72380f99f" its:tool="AI (model unknown)">
+    <unit id="u-98857d8f38f4" name="AddIns.Profiler.ReportViewTitle" lx:written="6554a962caf9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Profiler Report</source>
-        <target>分析器报告</target>
+        <target>性能探查器报告</target>
       </segment>
     </unit>
     <unit id="u-97775738defe" name="AddIns.Profiler.Report.FindNext" lx:written="b05b829110c7" its:tool="AI (model unknown)">
