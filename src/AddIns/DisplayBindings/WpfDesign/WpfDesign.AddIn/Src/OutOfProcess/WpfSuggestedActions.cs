@@ -60,7 +60,13 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				ToolTip = ResourceService.GetString("WpfDesign.SuggestedActions.ToolTip"),
 				Child = new Image { Source = PresentationResourceService.GetImageSource("Icons.16x16.IntellisenseLightBulb") }
 			};
-			Glyph.MouseLeftButtonDown += (_, e) => {
+			// On the release: a popup that opens on the press closes with the release, which is outside of it.
+			var isPressed = false;
+			Glyph.MouseLeftButtonDown += (_, e) => e.Handled = isPressed = true;
+			Glyph.MouseLeave += (_, _) => isPressed = false;
+			Glyph.MouseLeftButtonUp += (_, e) => {
+				if (!isPressed) return;
+				isPressed = false;
 				e.Handled = true;
 				Open();
 			};
