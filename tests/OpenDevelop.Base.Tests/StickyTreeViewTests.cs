@@ -173,4 +173,30 @@ public class StickyTreeViewTests
 			return moved;
 		}
 	}
+
+	[UIFact]
+	public void The_free_part_of_a_row_belongs_to_it()
+	{
+		var tree = Create();
+		var seen = 0;
+		foreach (var node in new[] { solution, solution.Children[0], solution.Children[0].Children[0], solution.Children[0].Children[0].Children[0], solution.Children[0].Children[0].Children[0].Children[1] }) {
+			var row = tree.ContainerOf(node)!;
+			var middle = row.TranslatePoint(new Point(0, 8), tree.Tree);
+			foreach (var x in new[] { 1d, 250d }) {
+				var hit = VisualTreeHelper.HitTest(tree.Tree, new Point(x, middle.Y))?.VisualHit;
+				Assert.NotNull(hit); // or the tree would not hear of the click
+				if (tree.RowOf(hit) == null) {
+					seen++;
+					Assert.Same(row, tree.RowBeside(hit, new Point(x, middle.Y)));
+				}
+			}
+			Assert.Null(tree.RowBeside(row, middle)); // on the row itself the TreeView does its work
+		}
+		Assert.True(seen >= 5, seen.ToString());
+		Assert.Null(tree.RowBeside(Find<ScrollBar>(tree, bar => bar.Orientation == Orientation.Vertical), new Point(290, 8)));
+
+		solution.IsExpanded = false;
+		tree = Create();
+		Assert.Null(tree.RowBeside(tree.Tree, new Point(100, 100)));
+	}
 }

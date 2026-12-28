@@ -223,7 +223,7 @@ internal partial class ProjectBrowserView : UserControl
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
             return;
-        if (FindAncestor<TreeViewItem>(source)?.DataContext is not ProjectBrowserNodeModel node)
+        if ((FindAncestor<TreeViewItem>(source) ?? RowBeside(source, e))?.DataContext is not ProjectBrowserNodeModel node)
             return;
         ReleaseRow(node);
         if (!_openedByDoubleClick && ReferenceEquals(node, ViewModel.SelectedNode))
@@ -268,7 +268,25 @@ internal partial class ProjectBrowserView : UserControl
                 return;
             _dragCandidate = node;
             _dragStart = e.GetPosition(treeView.Tree);
+        } else if (RowBeside(source, e) is { DataContext: ProjectBrowserNodeModel nodeBeside } row) {
+            // Only the icon and the name are the row for the TreeView, so it does nothing here.
+            e.Handled = PressRow(nodeBeside, Keyboard.Modifiers);
+            if (!e.Handled) {
+                row.IsSelected = true;
+                row.Focus();
+            }
+        } else if (FindAncestor<System.Windows.Controls.Primitives.ScrollBar>(source) == null) {
+            FocusTree();
         }
+    }
+
+    private TreeViewItem RowBeside(DependencyObject element, MouseEventArgs e) => treeView.RowBeside(element, e.GetPosition(treeView.Tree));
+
+    /// <summary>Gives the keyboard to the selected row, or to the tree when there is none. The selection stays.</summary>
+    private void FocusTree()
+    {
+        if (!treeView.Tree.IsKeyboardFocusWithin)
+            treeView.Tree.Focus();
     }
 
     private void TreeViewOnPreviewMouseMove(object sender, MouseEventArgs e)
@@ -434,11 +452,15 @@ internal partial class ProjectBrowserView : UserControl
     {
         if (e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
-        var item = treeView.RowOf(source);
-        if (item?.DataContext is not ProjectBrowserNodeModel node)
+        var item = treeView.RowOf(source) ?? RowBeside(source, e);
+        if (item?.DataContext is not ProjectBrowserNodeModel node) {
+            if (FindAncestor<System.Windows.Controls.Primitives.ScrollBar>(source) == null)
+                FocusTree();
             return;
+        }
         e.Handled = true;
         var menu = CreateMenuOfRow(node);
+        FocusTree(); // the menu gives the keyboard back to where it was
         if (menu == null)
             return;
         menu.PlacementTarget = item;

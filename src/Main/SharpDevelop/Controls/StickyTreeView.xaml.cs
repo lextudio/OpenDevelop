@@ -238,6 +238,26 @@ internal partial class StickyTreeView : UserControl
         return null;
     }
 
+    /// <summary>The row whose free part, left or right of what it shows, is at a point of the tree. Null when the element there belongs to a row
+    /// or a scroll bar, and below the last row.</summary>
+    public TreeViewItem? RowBeside(DependencyObject? element, Point point)
+    {
+        return RowOf(element) == null && FindAncestor<System.Windows.Controls.Primitives.ScrollBar>(element) == null ? RowAt(tree) : null;
+
+        TreeViewItem? RowAt(ItemsControl parent)
+        {
+            foreach (var item in parent.Items) {
+                if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem row || GetHeaderElement(row) is not FrameworkElement header)
+                    continue;
+                var top = row.TranslatePoint(default, tree).Y;
+                if (point.Y < top || point.Y >= top + row.ActualHeight)
+                    continue;
+                return point.Y < header.TranslatePoint(new Point(0, header.ActualHeight), tree).Y ? row : RowAt(row);
+            }
+            return null;
+        }
+    }
+
     private void CollectPinnedRows(ItemsControl parent, List<StickyHeaderRow> pinned, double coverThreshold)
     {
         if (scrollViewer == null || pinned.Count >= MaxStickyRows)
