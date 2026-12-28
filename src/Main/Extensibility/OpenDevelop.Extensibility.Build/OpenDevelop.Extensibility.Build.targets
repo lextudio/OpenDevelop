@@ -4,12 +4,20 @@
        hand-written .addin. The project also references OpenDevelop.Extensibility.Build.csproj with
        ReferenceOutputAssembly="false", which builds the generator first. -->
   <!-- VisualStudio.Extensibility's localized strings (.vsextension/string-resources.json and its culture folders)
-       go beside the assembly, where the generated manifest registers them. The SDK's default items skip dot folders. -->
+       go beside the assembly, where the generated manifest registers them. The SDK's default items skip dot folders.
+       Copied by a target of their own: as items with CopyToOutputDirectory they would also go to every project that refers to
+       this one, and an extension without strings would register another one's. -->
   <ItemGroup>
-    <None Include=".vsextension/**/string-resources.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include=".vsextension/**/string-resources.json" />
+    <_OpenDevelopStringResourcesToCopy Include=".vsextension/**/string-resources.json" />
     <!-- Whether the neutral file exists decides the manifest's StringResources element. -->
     <_OpenDevelopStringResources Include=".vsextension/string-resources.json" Condition="Exists('.vsextension/string-resources.json')" />
   </ItemGroup>
+  <Target Name="_OpenDevelopCopyStringResources" AfterTargets="CopyFilesToOutputDirectory">
+    <Copy SourceFiles="@(_OpenDevelopStringResourcesToCopy)" DestinationFiles="@(_OpenDevelopStringResourcesToCopy->'$(OutDir)%(Identity)')" SkipUnchangedFiles="true">
+      <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
   <!-- Keystone's analyzers (ODEXT100: AddInTree API in an extension part): beside this file in an installed IDE's
        ExtensibilityBuild/, in the generator's output folder in this repository. Added in a target, because in this
        repository the analyzer is built by a project reference, after this project was evaluated. -->
@@ -32,6 +40,13 @@
       <!-- Preset by the IDE's own assemblies, whose manifests go to AddIns/. -->
       <OpenDevelopAddInManifest Condition="'$(OpenDevelopAddInManifest)' == ''">$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
     </PropertyGroup>
+    <!-- A manifest that was written before the strings came (or while they did) can be newer than they are, and would never
+         register them: the add-in would show its keys. The same the other way when they are gone. -->
+    <PropertyGroup Condition="Exists('$(OpenDevelopAddInManifest)')">
+      <_OpenDevelopManifestHasStrings>$([System.IO.File]::ReadAllText('$(OpenDevelopAddInManifest)').Contains('&lt;StringResources '))</_OpenDevelopManifestHasStrings>
+      <_OpenDevelopOutputHasStrings>$([System.IO.File]::Exists('$(TargetDir).vsextension/string-resources.json'))</_OpenDevelopOutputHasStrings>
+    </PropertyGroup>
+    <Delete Files="$(OpenDevelopAddInManifest)" Condition="'$(_OpenDevelopManifestHasStrings)' != '$(_OpenDevelopOutputHasStrings)'" />
   </Target>
 
   <Target Name="GenerateOpenDevelopAddInManifest"
