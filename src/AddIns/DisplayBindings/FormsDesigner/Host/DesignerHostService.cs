@@ -2622,7 +2622,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				var list = lists[listIndex];
 				var sorted = list.GetSortedActionItems();
 				for (var itemIndex = 0; itemIndex < sorted.Count; itemIndex++)
-					items.Add(DescribeSmartTagItem(list, sorted[itemIndex], listIndex, itemIndex, elementId, component));
+					if (!OpensDialog(list, sorted[itemIndex]))
+						items.Add(DescribeSmartTagItem(list, sorted[itemIndex], listIndex, itemIndex, elementId, component));
 			}
 		}
 		return new DesignerSmartTagActions { Accepted = true, Items = items };
@@ -2639,6 +2640,32 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static DesignerActionListCollection? GetActionLists(IDesignerHost host, IComponent component)
 		=> (host.GetDesigner(component) as ComponentDesigner)?.ActionLists;
 
+	/// <summary>The tasks of the designers of Windows Forms that open a dialog, by the names in their code: nothing else tells them apart.</summary>
+	static readonly HashSet<string> dialogTasks = new(StringComparer.Ordinal) {
+		"InvokeItemsDialog", "InvokeColumnsDialog", "InvokeGroupsDialog", "InvokeNodesDialog", "EditColumns", "AddColumn", "EditRowAndCol",
+		"ChooseImage", "ChooseImages", "ChooseIcon", "SetMask", "EditLines"
+	};
+
+	/// <summary>The handlers of their verbs that do.</summary>
+	static readonly HashSet<string> dialogVerbs = new(StringComparer.Ordinal) { "OnEditItems", "OnEditColumns", "OnAddColumn", "OnVerbSetMask", "OnVerbEdit" };
+
+	static bool IsOfWindowsForms(Type? type) => type?.Assembly == typeof(ComponentDesigner).Assembly;
+
+	/// <summary>Whether the task opens a dialog in this process. It would be behind the IDE, the call would time out, and what it changes in a
+	/// collection is not written. The Properties pad has editors for most of them. A control of somebody else keeps all its tasks.</summary>
+	static bool OpensDialog(DesignerActionList list, DesignerActionItem item)
+	{
+		if (item is not DesignerActionMethodItem method || !IsOfWindowsForms(list.GetType())) return false;
+		// A task that is made from a verb has no name.
+		if (String.IsNullOrEmpty(method.MemberName))
+			return item.GetType().GetField("_targetVerb", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(item) is DesignerVerb verb && OpensDialog(verb);
+		return dialogTasks.Contains(method.MemberName) && !(method.MemberName == "AddColumn" && list.Component is TableLayoutPanel);
+	}
+
+	static bool OpensDialog(DesignerVerb verb)
+		=> typeof(MenuCommand).GetField("_execHandler", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(verb) is EventHandler { Method: var handler }
+			&& IsOfWindowsForms(handler.DeclaringType) && dialogVerbs.Contains(handler.Name);
+
 	readonly System.Runtime.CompilerServices.ConditionalWeakTable<IComponent, object> hasTasks = new();
 
 	/// <summary>Whether the tag of the component would list anything. Its designer is asked once: it may build its lists each time.</summary>
@@ -2647,8 +2674,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (hasTasks.TryGetValue(component, out var known)) return (bool)known;
 		try {
 			var result = GetActionLists(host, component)?.Cast<DesignerActionList>()
-					.Any(list => list.GetSortedActionItems().Cast<DesignerActionItem>().Any(item => item is DesignerActionMethodItem or DesignerActionPropertyItem)) == true
-				|| (host.GetDesigner(component) as ComponentDesigner)?.Verbs?.Cast<DesignerVerb>().Any(verb => verb.Visible) == true;
+					.Any(list => list.GetSortedActionItems().Cast<DesignerActionItem>().Any(item => item is DesignerActionMethodItem or DesignerActionPropertyItem && !OpensDialog(list, item))) == true
+				|| (host.GetDesigner(component) as ComponentDesigner)?.Verbs?.Cast<DesignerVerb>().Any(verb => verb.Visible && !OpensDialog(verb)) == true;
 			hasTasks.Add(component, result);
 			return result;
 		} catch (Exception exception) {
@@ -2802,6 +2829,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (verbs != null) {
 			for (var index = 0; index < verbs.Count; index++) {
 				var verb = verbs[index];
+				if (verb == null || OpensDialog(verb)) continue;
 				items.Add(new DesignerVerbInfo {
 					Index = index,
 					Text = verb.Text ?? "",
