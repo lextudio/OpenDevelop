@@ -2364,7 +2364,7 @@ Vous pouvez aussi choisir de stocker la configuration dans le fichier .user-file
     <value>Sélectionner les membres publics</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
-    <value>Chargement impossible ${File}.Fichier absent.</value>
+    <value>Impossible de charger ${File}. Fichier introuvable.</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
     <value>Erreur lors du chargement</value>

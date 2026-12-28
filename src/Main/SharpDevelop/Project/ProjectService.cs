@@ -167,6 +167,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				ShowNotASolutionOrProjectError(fileName);
 				return false;
 			}
+			if (ReportMissingFile(fileName))
+				return false;
 			SupersedeLoadsInProgress();
 			solutionBuilder.WaitUntilIdle();
 			if (!CloseSolution(allowCancel: true))
@@ -207,6 +209,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		public async Task<bool> OpenSolutionOrProjectAsync(FileName fileName, CancellationToken cancellationToken = default)
 		{
 			SD.MainThread.VerifyAccess();
+			if (ReportMissingFile(fileName))
+				return false;
 			try {
 				await BundledDotNetSdk.WhenLoaded(fileName);
 			} catch (IOException ex) {
@@ -339,6 +343,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		static bool IsSolutionFile(FileName fileName) => fileName.HasExtension(".sln") || fileName.HasExtension(".slnx") || fileName.HasExtension(".slnf");
+
+		/// <summary>Says so when the file is not there, before the solution that is open is closed for it.</summary>
+		static bool ReportMissingFile(FileName fileName)
+		{
+			// A .sln that was migrated opens as the .slnx beside it (MigrateToSlnxIfPossible).
+			if (SD.FileSystem.FileExists(fileName)
+			    || fileName.HasExtension(".sln") && SD.FileSystem.FileExists(new FileName(Path.ChangeExtension(fileName, ".slnx"))))
+				return false;
+			SD.MessageService.ShowError(StringParser.Parse("${res:Fileutility.CantFindFileError}", new StringTagPair("FILE", fileName)));
+			return true;
+		}
 
 		void ShowNotASolutionOrProjectError(FileName fileName)
 		{

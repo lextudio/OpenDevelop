@@ -59,13 +59,14 @@ namespace ICSharpCode.SharpDevelop.Commands
 				else
 				{
 					int result = SD.MessageService.ShowCustomDialog("${res:Dialog.NewFile.AddToProjectQuestionTitle}",
-					                                             "${res:Dialog.NewFile.AddToProjectQuestion}", -1, -1,
+					                                             "${res:Dialog.NewFile.AddToProjectQuestion}", 0, 2,
 					                                             "${res:Dialog.NewFile.AddToProjectQuestionProject}",
-					                                             "${res:Dialog.NewFile.AddToProjectQuestionStandalone}");
+					                                             "${res:Dialog.NewFile.AddToProjectQuestionStandalone}",
+					                                             "${res:Global.CancelButtonText}");
 					if (result == 0) {
 						SD.UIService.ShowNewFileDialog(project, project.Directory);
 						return;
-					} else if (result == -1) {
+					} else if (result != 1) {
 						return;
 					}
 				}

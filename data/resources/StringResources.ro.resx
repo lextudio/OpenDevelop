@@ -1525,7 +1525,7 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
     <value>Stocare în fişierul utilizatorului</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
-    <value>Fişier ${File} nu poate fi incărcat.Fişier negăsit.</value>
+    <value>Fişier ${File} nu poate fi încărcat. Fişier negăsit.</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
     <value>Eroare la incarcare</value>

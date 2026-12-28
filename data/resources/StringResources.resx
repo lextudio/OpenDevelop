@@ -2601,7 +2601,7 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>Save Window Layout</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
-    <value>Can't load ${File}.File not found.</value>
+    <value>Can't load ${File}. File not found.</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
     <value>Error while loading</value>
