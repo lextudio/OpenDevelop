@@ -22,6 +22,10 @@ public sealed class PropertyPadRowsTests
 		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.Events_are_listed_only_while_they_show");
 
 	[Fact]
+	public void A_name_without_the_searched_text_stays_as_it_is()
+		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.A_name_without_the_searched_text_stays_as_it_is");
+
+	[Fact]
 	public void The_place_stays_while_new_rows_get_their_height()
 		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.The_place_stays_while_new_rows_get_their_height");
 }
@@ -69,6 +73,18 @@ public sealed class PropertyPadRowsChildTests
 		Assert.True(PropertyItemCommands.ResetValue.CanExecute(row, row));
 		PropertyItemCommands.ResetValue.Execute(row, row);
 		Assert.Equal(1, tracks.Resets);
+	}
+
+	[UIFact]
+	public void A_name_without_the_searched_text_stays_as_it_is()
+	{
+		OnlyInChild();
+		var name = new PropertyNameText { Text = "KeyDown" };
+		foreach (var (search, parts) in new[] { ("down", 3), ("Name", 1), ("", 1), ("key", 3), (null, 1) }) {
+			name.HighlightedText = search;
+			Assert.Equal("KeyDown", name.Text);
+			Assert.Equal((search, parts), (search, name.Inlines.Count));
+		}
 	}
 
 	sealed class First { public event EventHandler? Closed { add { } remove { } } public event EventHandler? Activated { add { } remove { } } }

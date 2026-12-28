@@ -149,7 +149,7 @@
                                     <ToggleButton Template="{StaticResource ArrowButton}" OverridesDefaultStyle="True"
                                                   IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
                                                   Visibility="{Binding IsExpandable, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                    <pg:TrimmedTextBlock x:Name="_text" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <gui:PropertyNameText x:Name="_text" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                          Text="{Binding DisplayName, RelativeSource={RelativeSource TemplatedParent}}"
                                                          HighlightedText="{Binding HighlightedText, RelativeSource={RelativeSource TemplatedParent}}"
                                                          HighlightedBrush="{DynamicResource SearchHighlight}" />
@@ -248,7 +248,7 @@
                 <ColumnDefinition Width="16" />
             </Grid.ColumnDefinitions>
             <Border x:Name="NameCell" Background="Transparent" Margin="0,0,2,0" ToolTip="{Binding HandlerTypeName}">
-                <pg:TrimmedTextBlock Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Foreground}"
+                <gui:PropertyNameText Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Foreground}"
                                      Text="{Binding DisplayName}" HighlightedBrush="{DynamicResource SearchHighlight}"
                                      HighlightedText="{Binding Filter, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
             </Border>
