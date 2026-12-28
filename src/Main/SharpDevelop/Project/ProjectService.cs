@@ -711,7 +711,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			FileName solutionFile = new FileName(Path.ChangeExtension(fileName, ".sln"));
 			if (!SD.FileSystem.FileExists(solutionFile)) {
 				FileName solutionFileX = new FileName(Path.ChangeExtension(fileName, ".slnx"));
-				if (SD.FileSystem.FileExists(solutionFileX))
+				// "dotnet" cannot read the .sln written for a project type that no SDK knows.
+				if (SD.FileSystem.FileExists(solutionFileX) || StandaloneProjectFile.Is(fileName))
 					solutionFile = solutionFileX;
 			}
 			ISolution solution = null;

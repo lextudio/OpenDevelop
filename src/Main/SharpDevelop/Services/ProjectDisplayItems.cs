@@ -26,7 +26,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				return Array.Empty<ProjectDisplayItem>();
 			}
 			
-			if (project is MSBuildBasedProject msbuildProject && msbuildProject.IsSdkStyleProject) {
+			// The items of a standalone project are of its own types, which project.Items does not know as files.
+			if (project is MSBuildBasedProject msbuildProject && (msbuildProject.IsSdkStyleProject || StandaloneProjectFile.Is(msbuildProject.FileName))) {
 				return GetEvaluatedProjectDisplayItems(msbuildProject);
 			}
 

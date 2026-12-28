@@ -7,6 +7,7 @@
 // to whom the Software is furnished to do so, subject to the following conditions:
 
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -76,6 +77,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				return;
 			}
 			CancelRestore();
+			if (automatic && HasNothingToRestore(solution))
+				return;
 			var cancellation = new CancellationTokenSource();
 			restoreCancellation = cancellation;
 			long requestGeneration = ++generation;
@@ -84,6 +87,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			lastRestore = Task.WhenAll(lastRestore, restore);
 			restore.FireAndForget();
 		}
+
+		static bool HasNothingToRestore(ISolution solution)
+			=> solution.Projects.Count > 0 && solution.Projects.All(project => project is MSBuildBasedProject && StandaloneProjectFile.Is(project.FileName));
 
 		public async Task WaitForRestoreAsync(CancellationToken cancellationToken)
 		{
