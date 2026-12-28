@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Windows;
+using System.Windows.Data;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 
@@ -37,7 +39,13 @@ namespace ICSharpCode.Core.Presentation
 		
 		public override object ProvideValue(IServiceProvider serviceProvider)
 		{
-			return PresentationResourceService.GetBitmapSource(key);
+			var image = PresentationResourceService.GetBitmapSource(key);
+			// A template and a setter freeze the value they get. The icon is shared by the whole IDE, and a frozen one keeps the colors of
+			// the theme it was frozen in. They do not freeze what a binding gives.
+			var target = serviceProvider?.GetService(typeof(IProvideValueTarget)) as IProvideValueTarget;
+			if (image is { IsFrozen: false } && (target?.TargetObject is Setter || target?.TargetProperty is DependencyProperty && target.TargetObject is not DependencyObject))
+				return new Binding { Source = image }.ProvideValue(serviceProvider);
+			return image;
 		}
 	}
 }

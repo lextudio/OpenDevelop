@@ -55,6 +55,10 @@ public sealed class TranslationProjectView : AbstractViewContent
 	FrameworkElement? root;
 	bool adding, rebuildQueued, termsChanged;
 
+	// ToolTipOpening goes to the element of the tip only and does not bubble, so the view cannot listen to it for its labels.
+	static TranslationProjectView() => EventManager.RegisterClassHandler(typeof(System.Windows.Controls.Border),
+		System.Windows.Controls.ToolTipService.ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler(ShowWorkflow));
+
 	public TranslationProjectView(TranslationWorkspace workspace, string language)
 	{
 		Workspace = workspace;
@@ -85,7 +89,6 @@ public sealed class TranslationProjectView : AbstractViewContent
 				var grid = (System.Windows.Controls.DataGrid)root.FindName("TranslatorGrid");
 				CellTextEditing.Attach(grid);
 				grid.Sorting += (_, e) => SortByWorkflow(grid, e);
-				root.AddHandler(System.Windows.Controls.ToolTipService.ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler(ShowWorkflow));
 				var diagram = new RelatedDiagram(new RelatedDiagramTexts {
 					Name = (relation, term) => StringParser.Format("${res:Translator.Related." + relation + "}", term),
 					Why = (relation, common) => StringParser.Format("${res:Translator.Related.Why." + relation + "}", common),
