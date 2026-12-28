@@ -475,9 +475,10 @@ secondary designer's `IHasPropertyContainer` for a split document
 Outline and then editing XAML therefore leaves that element's property adapter in place; source
 focus is only the text-editing target. If a source edit invalidates or removes the element, the
 designer clears or refreshes its own container and the shared grid follows it. A source-only
-document keeps its ordinary property-container behavior. The pad no longer carries a "previous
-content" fallback across view switches: focus is a weak signal, so the container is re-resolved
-from the document instead of being remembered.
+document keeps its ordinary property-container behavior. The properties of a document
+are never remembered across view switches: focus is a weak signal, so the container is re-resolved
+from the document. Those of a pad (the file selected in Projects) stay while a pad without
+properties of its own has the focus - Properties itself, first of all - until a document is active.
 
 ### The look of the Properties pad
 

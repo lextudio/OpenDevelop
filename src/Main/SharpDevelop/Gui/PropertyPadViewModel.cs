@@ -371,19 +371,31 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         var activeDockContent = context?.ActiveDockContent ?? SD.Workbench.ActiveDockContent;
         var activeViewOrPad = context?.ActiveContent ?? SD.Workbench.ActiveContent;
 
-        // A real tool pane (Project Browser, for example) owns Properties while it has focus.
-        // A document's source pane does not: for a side-by-side document its secondary designer
-        // owns the selected design object even while the source pane receives keyboard input.
-        IHasPropertyContainer c = activeDockContent is not IViewContent
-            ? activeDockContent as IHasPropertyContainer
-            : null;
         var view = activeDockContent as IViewContent
             ?? context?.ActiveViewContent
             ?? SD.Workbench.ActiveViewContent;
-        c = c ?? DocumentPropertyContainer(view)
+        var c = Choose(activeDockContent, view, activeViewOrPad, ref ownerPad);
+        SetActiveContainer(c?.PropertyContainer);
+    }
+
+    /// <summary>The pad whose properties are shown; null while they are those of a document.</summary>
+    IHasPropertyContainer ownerPad;
+
+    /// <summary>
+    /// Whose properties the pad shows next. A tool pane with properties of its own (Project Browser, for example) owns the pad
+    /// until a document or another such pane has the focus: one without them (Properties itself, Output, Task List) changes nothing.
+    /// The properties of a document are looked up each time, never remembered, so those of a closed one go.
+    /// A document's source pane does not own the pad: for a side-by-side document its secondary designer owns the selected design
+    /// object even while the source pane receives keyboard input.
+    /// </summary>
+    static IHasPropertyContainer Choose(object activeDockContent, IViewContent view, object activeViewOrPad, ref IHasPropertyContainer ownerPad)
+    {
+        // The dock names a document by its window.
+        ownerPad = activeDockContent is IViewContent or IWorkbenchWindow ? null : activeDockContent as IHasPropertyContainer ?? ownerPad;
+        return ownerPad
+            ?? DocumentPropertyContainer(view)
             ?? activeViewOrPad as IHasPropertyContainer
             ?? (activeViewOrPad as IServiceProvider)?.GetService<IHasPropertyContainer>();
-        SetActiveContainer(c?.PropertyContainer);
     }
 
     /// <summary>
