@@ -124,7 +124,7 @@
     <value>Detta AddIn måste ha en &lt;Identity&gt; för att kunna användas tillsammans med AddIn-hanteraren.</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
-    <value>Det går inte att installera tillägg i foldern ${ProductName}, dessa kommer automatiskt att hamna under de förinstallerade tilläggen.</value>
+    <value>Det går inte att installera tillägg i katalogen ${ProductName}, dessa kommer automatiskt att hamna under de förinstallerade tilläggen.</value>
   </data>
   <data name="AddInManager.FileAssociation" xml:space="preserve">
     <value>Installationspaket för tillägg</value>
@@ -136,7 +136,7 @@
     <value>Antal bytes per rad</value>
   </data>
   <data name="AddIns.HexEditor.Display" xml:space="preserve">
-    <value>Display</value>
+    <value>Visning</value>
   </data>
   <data name="AddIns.HexEditor.Display.Elements.Data" xml:space="preserve">
     <value>Data</value>
@@ -211,7 +211,7 @@
     <value>Datasamling</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" xml:space="preserve">
-    <value>Storlek av temporär data fil.</value>
+    <value>Storlek på temporär lagringsfil:</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" xml:space="preserve">
     <value>Spåra händelser</value>
@@ -310,8 +310,8 @@
     <value>Kör med profilerare</value>
   </data>
   <data name="BackendBindings.ExecutionManager.CantExecuteDLLError" xml:space="preserve">
-    <value>Projektet är konfigurerat som dll och inga startcommandon är specificerat.
-Du kan specificera ett startcommando i projektinställningarna.</value>
+    <value>Det här projektet bygger ett klassbibliotek (.dll), som inte kan startas på egen hand.
+Om du vill köra eller felsöka det väljer du Projektinställningar &gt; Felsök och ställer in Starta kommando på "Starta externt program", eller anger ett körbart projekt som startprojekt.</value>
   </data>
   <data name="BackendBindings.ExecutionManager.NoSingleFileCompilation" xml:space="preserve">
     <value>Kompilering av enstaka filer stödjs ej, vänligen skapa ett projekt först!</value>
@@ -368,7 +368,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>&amp;Kommando</value>
   </data>
   <data name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" xml:space="preserve">
-    <value>Plats för argument</value>
+    <value>&amp;Fråga efter argument</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" xml:space="preserve">
     <value>&amp;Samlingens mapp</value>
@@ -470,7 +470,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Kommentera valmöjligheter för genereringar</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
-    <value>&amp;Else på samma linje som slutparentes</value>
+    <value>&amp;Else på samma rad som slutparentes</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" xml:space="preserve">
     <value>Skapa &amp;tilläggskommentarer</value>
@@ -503,13 +503,13 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Allmänt</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" xml:space="preserve">
-    <value>Skapa &amp;alltid säkerhetskopia</value>
+    <value>&amp;Använd temporär fil vid sparning</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadLabel" xml:space="preserve">
     <value>Ladda</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" xml:space="preserve">
-    <value>Ladda användarspecifika inställningar för dokumentet</value>
+    <value>Ladda användarspecifika inställningar &amp;för dokumentet</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" xml:space="preserve">
     <value>Ladda/Spara</value>
@@ -623,7 +623,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Aktivera &amp;kodkomplettering</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" xml:space="preserve">
-    <value>Font</value>
+    <value>Teckensnitt</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" xml:space="preserve">
     <value>Storlek:</value>
@@ -659,7 +659,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Allmänt</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
-    <value>Applikation</value>
+    <value>Program</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
     <value>Applikationsi&amp;kon:</value>
@@ -866,7 +866,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Starta kommando</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartBrowser" xml:space="preserve">
-    <value>Starta webläsare med &amp;URL:</value>
+    <value>Starta webbläsare med &amp;URL:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartOptions" xml:space="preserve">
     <value>Startinställngar</value>
@@ -878,7 +878,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>&amp;Startprojekt</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.WorkingDir" xml:space="preserve">
-    <value>&amp;Arbetsmapp:</value>
+    <value>&amp;Arbetskatalog:</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugSymbolType.Full" xml:space="preserve">
     <value>Fullständig debug information</value>
@@ -899,7 +899,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Vänligen ange ett giltigt nummer.</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports" xml:space="preserve">
-    <value>Importeringar</value>
+    <value>Importer</value>
   </data>
   <data name="Dialog.ProjectOptions.ReferencePaths" xml:space="preserve">
     <value>Referenssökvägar</value>
@@ -914,7 +914,7 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
     <value>Välj mapp</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>Ändra lösen&amp;ord</value>
+    <value>Ändra lösen&amp;ord...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ClickOnce" xml:space="preserve">
     <value>ClickOnce signering</value>
@@ -959,10 +959,10 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
     <value>Kan inte ladda ${File}. Filen hittades inte.</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
-    <value>Error uppstod vid laddning</value>
+    <value>Fel uppstod vid laddning</value>
   </data>
   <data name="FileUtilityService.ErrorWhileSaving" xml:space="preserve">
-    <value>Error uppstod vid sparning</value>
+    <value>Fel uppstod vid sparning</value>
   </data>
   <data name="FileUtilityService.FileSizeTooBig" xml:space="preserve">
     <value>Filen är för stor för att kunna öppnas.</value>
@@ -971,16 +971,16 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
     <value>&amp;Lägg till</value>
   </data>
   <data name="Global.Advanced" xml:space="preserve">
-    <value>Avancerad</value>
+    <value>Avancerat</value>
   </data>
   <data name="Global.BackButtonText" xml:space="preserve">
     <value>&lt; Tillbaka</value>
   </data>
   <data name="Global.BrowseButtonText" xml:space="preserve">
-    <value>&amp;Utforska</value>
+    <value>Blä&amp;ddra...</value>
   </data>
   <data name="Global.BrowseText" xml:space="preserve">
-    <value>Utforska</value>
+    <value>Bläddra</value>
   </data>
   <data name="Global.CancelButtonText" xml:space="preserve">
     <value>Avbryt</value>
@@ -1001,13 +1001,13 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
     <value>Ta bort</value>
   </data>
   <data name="Global.DeleteButtonText" xml:space="preserve">
-    <value>Ra&amp;dera</value>
+    <value>Ta b&amp;ort</value>
   </data>
   <data name="Global.EditButtonText" xml:space="preserve">
-    <value>&amp;Ändra</value>
+    <value>&amp;Redigera</value>
   </data>
   <data name="Global.ErrorText" xml:space="preserve">
-    <value>Error</value>
+    <value>Fel</value>
   </data>
   <data name="Global.FileName" xml:space="preserve">
     <value>Filnamn</value>
@@ -1214,7 +1214,7 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
     <value>XML Dokument</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>&amp;Goto Definition</value>
+    <value>&amp;Gå till definition</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
     <value>Kunde inte ladda ${FileNameWithoutPath} i ${Path}. Kontrollera behörigheterna för filen och att filen existerar.</value>
@@ -1224,7 +1224,7 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
 Välj ett annat filnamn eller kontrollera att mappen finns och att du har de behörigheter som krävs för att skriva till den valda mappen. (Det kanske är ett skrivskydds-problem?)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
-    <value>Debug layout</value>
+    <value>Felsökningslayout</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Standard layout</value>
@@ -1399,7 +1399,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Spara ändringar i</value>
   </data>
   <data name="MainWindow.StatusBar.ReadyMessage" xml:space="preserve">
-    <value>Redo</value>
+    <value>Klar</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip" xml:space="preserve">
     <value>Ta bort Bokmärke</value>
@@ -1465,7 +1465,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Bygg</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.DebugCategory" xml:space="preserve">
-    <value>Debug</value>
+    <value>Felsök</value>
   </data>
   <data name="MainWindow.Windows.PropertiesScoutLabel" xml:space="preserve">
     <value>Egenskaper</value>
@@ -1474,7 +1474,7 @@ Alla ändringar kommer att förloras.</value>
     <value>&lt;Rensa historik&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" xml:space="preserve">
-    <value>Minimera alla</value>
+    <value>Fäll ihop alla</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" xml:space="preserve">
     <value>Expandera alla</value>
@@ -1486,7 +1486,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Platt</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.In" xml:space="preserve">
-    <value>in</value>
+    <value>i</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OccurrencesCount" xml:space="preserve">
     <value>${Count} förekomster</value>
@@ -1678,7 +1678,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Grundinställningar</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>Filnamn</value>
+    <value>Filnamn:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportModel" xml:space="preserve">
     <value>Rapportmodell</value>
@@ -1690,10 +1690,10 @@ Alla ändringar kommer att förloras.</value>
     <value>Lägg in data</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportName" xml:space="preserve">
-    <value>Rapportnamn</value>
+    <value>Rapportnamn:</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.ReportType" xml:space="preserve">
-    <value>Rapporttyp</value>
+    <value>Rapporttyp:</value>
   </data>
   <data name="SharpReport.Wizard.PushModel" xml:space="preserve">
     <value>Lägg in datamodell</value>
@@ -1768,7 +1768,7 @@ Alla ändringar kommer att förloras.</value>
     <value>MSBuild-fil</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Description" xml:space="preserve">
-    <value>En mall för en klass som utökar "My" namespace.</value>
+    <value>En mall för en klass som utökar namnområdet "My".</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
     <value>"Mitt" tillägg</value>
@@ -1852,7 +1852,7 @@ Alla ändringar kommer att förloras.</value>
     <value>En form för en windows application.</value>
   </data>
   <data name="Templates.File.WindowsForm.Name" xml:space="preserve">
-    <value>Form</value>
+    <value>Formulär</value>
   </data>
   <data name="Templates.File.WindowsUserControl.Description" xml:space="preserve">
     <value>En användarkontroll för en Windows-applikation.</value>
@@ -1993,7 +1993,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Ändra konfigurationer/plattformer</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildProject" xml:space="preserve">
-    <value>Bygg om ${CurrentProjectName}</value>
+    <value>Bygg &amp;om ${CurrentProjectName}</value>
   </data>
   <data name="XML.MainMenu.BuildMenu.RebuildSolution" xml:space="preserve">
     <value>&amp;Bygg om Samling</value>
@@ -2005,7 +2005,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Välj plattform</value>
   </data>
   <data name="XML.MainMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Debug</value>
+    <value>F&amp;elsök</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
     <value>Av&amp;bryt</value>
@@ -2104,7 +2104,7 @@ Alla ändringar kommer att förloras.</value>
     <value>&amp;Ångra</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo.Description" xml:space="preserve">
-    <value>&amp;Ångra senaste</value>
+    <value>Ångra senaste</value>
   </data>
   <data name="XML.MainMenu.EditMenu.WordCount" xml:space="preserve">
     <value>&amp;Räkna ord…</value>
@@ -2170,7 +2170,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Skriv &amp;ut förhandsgranskning</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentFiles" xml:space="preserve">
-    <value>Senaste filer</value>
+    <value>Senaste &amp;filer</value>
   </data>
   <data name="XML.MainMenu.FileMenu.RecentProjects" xml:space="preserve">
     <value>Senaste P&amp;rojekten</value>
@@ -2260,7 +2260,7 @@ Alla ändringar kommer att förloras.</value>
     <value>&amp;Föregående Bokmärke</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>Gå till tidigare Bokmärke</value>
+    <value>Gå till föregående Bokmärke</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>&amp;Växla Bokmärken</value>
@@ -2272,13 +2272,15 @@ Alla ändringar kommer att förloras.</value>
     <value>&amp;Verktyg</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" xml:space="preserve">
-    <value>Körning av det externa programmet misslyckades med felkod:</value>
+    <value>Körning av det externa programmet misslyckades.
+Fel vid start:
+</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Avslutades med kod:</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsColor" xml:space="preserve">
-    <value>&amp;Infoga färg…</value>
+    <value>Infoga färg…</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.InsGUID" xml:space="preserve">
     <value>Infoga nu &amp;GUID</value>
@@ -2293,7 +2295,7 @@ Alla ändringar kommer att förloras.</value>
     <value>&amp;Visa</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.DebugMenu" xml:space="preserve">
-    <value>&amp;Debug</value>
+    <value>&amp;Felsök</value>
   </data>
   <data name="XML.MainMenu.ViewMenu.FullScreen" xml:space="preserve">
     <value>&amp;Helskärm</value>
@@ -2335,7 +2337,7 @@ Alla ändringar kommer att förloras.</value>
     <value>Omfång</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
-    <value>Hela lösningen</value>
+    <value>Hela samlingen</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
     <value>Öppna dokument</value>
@@ -3214,7 +3216,7 @@ Vill du sluta felsöka?</value>
     <value>Ta bort</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Vart ska filer som du tar bort i OpenDevelop flyttas? Svaret sparas. Du kan ändra det senare i alternativen under Ladda/Spara.</value>
+    <value>Vart ska filer som du tar bort i OpenDevelop flyttas? Svaret sparas. Du kan ändra det senare under Verktyg &gt; Inställningar &gt; Allmänt &gt; Ladda/Spara.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Flytta till Papperskorgen</value>
@@ -3883,7 +3885,7 @@ Vill du sluta felsöka?</value>
     <value>Anslutningssträng</value>
   </data>
   <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
-    <value>ReportType :</value>
+    <value>Rapporttyp:</value>
   </data>
   <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
     <value>Stående</value>
@@ -5155,7 +5157,7 @@ Vill du sluta felsöka?</value>
     <value>Profileringssessioner</value>
   </data>
   <data name="AddIns.Profiler.Sessions.Kind" xml:space="preserve">
-    <value>Slag</value>
+    <value>Typ</value>
   </data>
   <data name="AddIns.Profiler.Sessions.KindCpu" xml:space="preserve">
     <value>CPU</value>

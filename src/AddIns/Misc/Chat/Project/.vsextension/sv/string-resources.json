@@ -131,7 +131,7 @@
   "OpenDevelop.Chat.Mcp.Enabled": "Aktiverad",
   "OpenDevelop.Chat.Mcp.Name": "Namn:",
   "OpenDevelop.Chat.Mcp.Target": "Kommandorad eller URL:",
-  "OpenDevelop.Chat.Mcp.Variables": "Miljövariabler eller HTTP-huvuden, ett NAME=value per rad:",
+  "OpenDevelop.Chat.Mcp.Variables": "Miljövariabler eller HTTP-huvuden, ett NAME=värde per rad:",
   "OpenDevelop.Chat.Mcp.BadName": "Använd ett unikt namn med bokstäver, siffror, - och _. Posten sparas inte.",
   "OpenDevelop.Chat.Mcp.NoTarget": "Ange en kommandorad eller URL. Posten sparas inte.",
   "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Den öppna lösningen har ingen .mcp.json-fil. En lagringsplats kan lista egna servrar i den.",

@@ -40,7 +40,7 @@
   "ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel": "Ta bort attribut",
   "ICSharpCode.XmlEditor.XmlTreeView.Title": "XML träd",
   "ICSharpCode.XmlEditor.XPathQueryPad.NamespaceColumnHeaderTitle": "Namnrymd",
-  "ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab": "Namnrymd",
+  "ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab": "Namnområden",
   "ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage": "XPath-frågan hittade 0 objekt.",
   "ICSharpCode.XmlEditor.XPathQueryPad.PrefixColumnHeaderTitle": "Prefix",
   "ICSharpCode.XmlEditor.XPathQueryPad.QueryButton": "Fråga",

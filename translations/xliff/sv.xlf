@@ -13,10 +13,10 @@
         <target>Detta AddIn måste ha en <mrk id="m1" translate="no">&lt;Identity</mrk>&gt; för att kunna användas tillsammans med AddIn-hanteraren.</target>
       </segment>
     </unit>
-    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="d46eb564870a" its:person="SharpDevelop translators">
+    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="4090cfeb1078" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot install AddIns inside the <mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>, they will be picked up as pre-installed AddIns automatically.</source>
-        <target>Det går inte att installera tillägg i foldern <mrk id="m1" translate="no">${ProductName}</mrk>, dessa kommer automatiskt att hamna under de förinstallerade tilläggen.</target>
+        <target>Det går inte att installera tillägg i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk>en <mrk id="m1" translate="no">${ProductName}</mrk>, dessa kommer automatiskt att hamna under de förinstallerade tilläggen.</target>
       </segment>
     </unit>
     <unit id="u-9f08c782bf66" name="AddInManager.FileAssociation" lx:written="a66911bced42" its:person="SharpDevelop translators">
@@ -79,10 +79,10 @@
         <target>Antal bytes per <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk></target>
       </segment>
     </unit>
-    <unit id="u-69ebd086a07f" name="AddIns.HexEditor.Display" lx:written="34e108c0896d" its:person="SharpDevelop translators">
+    <unit id="u-69ebd086a07f" name="AddIns.HexEditor.Display" lx:written="26ebfd9d6e9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Display</source>
-        <target>Display</target>
+        <target>Visning</target>
       </segment>
     </unit>
     <unit id="u-f99691a980d3" name="AddIns.HexEditor.Display.Elements.Data" lx:written="cec3a9b89b2e" its:person="SharpDevelop translators">
@@ -236,10 +236,10 @@
         <target>Datasamling</target>
       </segment>
     </unit>
-    <unit id="u-e72efbd330ca" name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" lx:written="8e7daaa75f20" its:person="SharpDevelop translators">
+    <unit id="u-e72efbd330ca" name="AddIns.Profiler.Options.General.DataCollection.SizeOfStorageDescription" lx:written="35e92389a886" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Size of temporary storage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
-        <target>Storlek av temporär data <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>.</target>
+        <target>Storlek på temporär lagrings<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-3802752191b3" name="AddIns.Profiler.Options.General.DataCollection.TrackEvents" lx:written="9dfe7c57eab5" its:person="SharpDevelop translators">
@@ -492,12 +492,12 @@ Du kan även ange en arbets<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-di
         <target>Kör med profilerare</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="a62c45d22245" its:person="SharpDevelop translators">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="3437b920f3ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (.dll), which cannot be started on its own.
-To run or debug it, choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>et är konfigurerat som dll och inga startcommandon är specificerat.
-Du kan specificera ett startcommando i <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>inställningarna.</target>
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
+To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Det här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et bygger ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">klass</mrk>bibliotek (<mrk id="m4" translate="no">.dll</mrk>), som inte kan startas på egen hand.
+Om du vill köra eller felsöka det väljer du <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>inställningar &gt; Felsök och ställer in Starta kommando på "Starta externt program", eller anger ett körbart <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> som start<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="084e0567b7f2" its:person="SharpDevelop translators">
@@ -620,10 +620,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Kommando</mrk></target>
       </segment>
     </unit>
-    <unit id="u-1a07cd1b2ac6" name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" lx:written="682201cbad1a" its:person="SharpDevelop translators">
+    <unit id="u-1a07cd1b2ac6" name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" lx:written="2dc120214ce5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Prompt for Arguments</source>
-        <target>Plats för argument</target>
+        <target>&amp;Fråga efter argument</target>
       </segment>
     </unit>
     <unit id="u-abd05d296ff4" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" lx:written="2c58541db3fc" its:person="SharpDevelop translators">
@@ -842,10 +842,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">Komment</mrk>era valmöjligheter för genereringar</target>
       </segment>
     </unit>
-    <unit id="u-d0f9d01f3a7e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" lx:written="bf7690ca1268" its:person="SharpDevelop translators">
+    <unit id="u-d0f9d01f3a7e" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" lx:written="6cc0c76e3caa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Else on same <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> as closing bracket</source>
-        <target>&amp;Else på samma linje som slutparentes</target>
+        <target>&amp;Else på samma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk> som slutparentes</target>
       </segment>
     </unit>
     <unit id="u-222b9c177043" name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.GenerateAdditionalCommentsCheckBox" lx:written="81f7ad932ab3" its:person="SharpDevelop translators">
@@ -914,10 +914,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>&amp;Läs automatiskt in ändringar om de sparats</target>
       </segment>
     </unit>
-    <unit id="u-984e4228c7a6" name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" lx:written="ed6bc46deae3" its:person="SharpDevelop translators">
+    <unit id="u-984e4228c7a6" name="Dialog.Options.IDEOptions.LoadSaveOptions.CreateBackupCopyCheckBox" lx:written="befa5644909b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use &amp;temporary <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> for saving</source>
-        <target>Skapa &amp;alltid säkerhetskopia</target>
+        <target>&amp;Använd temporär <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> vid sparning</target>
       </segment>
     </unit>
     <unit id="u-8283626cbf01" name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" lx:written="5126a6c4b320" its:tool="Claude Opus 5.5">
@@ -938,10 +938,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Ladda</target>
       </segment>
     </unit>
-    <unit id="u-47b84723a1c1" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" lx:written="2e5de05838a3" its:person="SharpDevelop translators">
+    <unit id="u-47b84723a1c1" name="Dialog.Options.IDEOptions.LoadSaveOptions.LoadUserDataCheckBox" lx:written="94f80f07ea20" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>-specific <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> with the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk></source>
-        <target>Ladda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">användar</mrk>specifika <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">inställning</mrk>ar för <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>et</target>
+        <target>Ladda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">användar</mrk>specifika <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">inställning</mrk>ar &amp;för <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>et</target>
       </segment>
     </unit>
     <unit id="u-1dfd51a10e8f" name="Dialog.Options.IDEOptions.LoadSaveOptions.PanelName" lx:written="11950a7abc28" its:person="SharpDevelop translators">
@@ -1316,10 +1316,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Aktivera &amp;kodkomplettering</target>
       </segment>
     </unit>
-    <unit id="u-5196f775e482" name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" lx:written="64d0b3adcd2d" its:person="SharpDevelop translators">
+    <unit id="u-5196f775e482" name="Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox" lx:written="0df8acf60174" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Font</source>
-        <target>Font</target>
+        <target>Teckensnitt</target>
       </segment>
     </unit>
     <unit id="u-58e873e04a8f" name="Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel" lx:written="c00042acb11f" its:person="SharpDevelop translators">
@@ -1388,10 +1388,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Allmänt</target>
       </segment>
     </unit>
-    <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="41035d50bd6b" its:person="SharpDevelop translators">
+    <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="90920d93e2c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Application</source>
-        <target>Applikation</target>
+        <target>Program</target>
       </segment>
     </unit>
     <unit id="u-077bc5798822" name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" lx:written="d08ad2e244df" its:person="SharpDevelop translators">
@@ -1862,10 +1862,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Starta kommando</target>
       </segment>
     </unit>
-    <unit id="u-cec47ffa16f7" name="Dialog.ProjectOptions.DebugOptions.StartBrowser" lx:written="124b00ca18b0" its:person="SharpDevelop translators">
+    <unit id="u-cec47ffa16f7" name="Dialog.ProjectOptions.DebugOptions.StartBrowser" lx:written="f349bdfdaf71" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> in &amp;URL:</source>
-        <target>Starta webläsare med &amp;URL:</target>
+        <target>Starta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">webbläsare</mrk> med &amp;URL:</target>
       </segment>
     </unit>
     <unit id="u-cb9bfce89875" name="Dialog.ProjectOptions.DebugOptions.StartOptions" lx:written="67faf5c2f561" its:person="SharpDevelop translators">
@@ -1886,10 +1886,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>&amp;Start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="c54f9b4e0b2f" its:person="SharpDevelop translators">
+    <unit id="u-300ea650b74e" name="Dialog.ProjectOptions.DebugOptions.WorkingDir" lx:written="b927fab002f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>:</source>
-        <target>&amp;Arbets<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">mapp</mrk>:</target>
+        <target>&amp;Arbets<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-7df7f474a8ed" name="Dialog.ProjectOptions.DebugSymbolType.Full" lx:written="3d0777a551dc" its:person="SharpDevelop translators">
@@ -1934,10 +1934,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Vänligen ange ett giltigt nummer.</target>
       </segment>
     </unit>
-    <unit id="u-eb7392437c33" name="Dialog.ProjectOptions.ProjectImports" lx:written="90554e136642" its:person="SharpDevelop translators">
+    <unit id="u-eb7392437c33" name="Dialog.ProjectOptions.ProjectImports" lx:written="ed2c9cb3830e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Imports</source>
-        <target>Importeringar</target>
+        <target>Importer</target>
       </segment>
     </unit>
     <unit id="u-2cdc97cd31dd" name="Dialog.ProjectOptions.ReferencePaths" lx:written="f42abc5ab8eb" its:person="SharpDevelop translators">
@@ -1970,10 +1970,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>Välj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk></target>
       </segment>
     </unit>
-    <unit id="u-acdd3f3e1b75" name="Dialog.ProjectOptions.Signing.ChangePassword" lx:written="5a0b8b83a3ca" its:person="SharpDevelop translators">
+    <unit id="u-acdd3f3e1b75" name="Dialog.ProjectOptions.Signing.ChangePassword" lx:written="57688afd7e90" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Change <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">Pass&amp;word</mrk>...</source>
-        <target>Ändra <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">lösen&amp;ord</mrk></target>
+        <target>Ändra <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">lösen&amp;ord</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-dfaa9960c126" name="Dialog.ProjectOptions.Signing.ChooseKeyFile" lx:written="9a6f15782e6b" its:tool="Claude Opus 5.5">
@@ -2156,16 +2156,16 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
         <target>Kan inte ladda <mrk id="m1" translate="no">${File}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk>en hittades inte.</target>
       </segment>
     </unit>
-    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="bfda6efa986e" its:person="SharpDevelop translators">
+    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="3af3a5ace24a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while loading</source>
-        <target>Error uppstod vid laddning</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Fel</mrk> uppstod vid laddning</target>
       </segment>
     </unit>
-    <unit id="u-b03437693ddb" name="FileUtilityService.ErrorWhileSaving" lx:written="60e0094df005" its:person="SharpDevelop translators">
+    <unit id="u-b03437693ddb" name="FileUtilityService.ErrorWhileSaving" lx:written="ab651372050a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while saving</source>
-        <target>Error uppstod vid sparning</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Fel</mrk> uppstod vid sparning</target>
       </segment>
     </unit>
     <unit id="u-7b3d3bc9cbf5" name="FileUtilityService.FileSizeTooBig" lx:written="9105f8d705cb" its:person="SharpDevelop translators">
@@ -2180,10 +2180,10 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
         <target>&amp;Lägg till</target>
       </segment>
     </unit>
-    <unit id="u-f8695bc03f1f" name="Global.Advanced" lx:written="d9e664b9917f" its:person="SharpDevelop translators">
+    <unit id="u-f8695bc03f1f" name="Global.Advanced" lx:written="dd9e14b5567a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>
-        <target>Avancerad</target>
+        <target>Avancerat</target>
       </segment>
     </unit>
     <unit id="u-f309f61cba4e" name="Global.BackButtonText" lx:written="f3fb6f2feac2" its:person="SharpDevelop translators">
@@ -2192,16 +2192,16 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
         <target>&lt; Tillbaka</target>
       </segment>
     </unit>
-    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="83bbe5fa11d4" its:person="SharpDevelop translators">
+    <unit id="u-a4978abeff35" name="Global.BrowseButtonText" lx:written="514d497e5491" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Browse...</source>
-        <target>&amp;Utforska</target>
+        <target>Blä&amp;ddra...</target>
       </segment>
     </unit>
-    <unit id="u-8fef3a0bb496" name="Global.BrowseText" lx:written="9c30e7e7af31" its:person="SharpDevelop translators">
+    <unit id="u-8fef3a0bb496" name="Global.BrowseText" lx:written="336d04aff8c1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Browse</source>
-        <target>Utforska</target>
+        <target>Bläddra</target>
       </segment>
     </unit>
     <unit id="u-aa4f42ca2450" name="Global.CancelButtonText" lx:written="fc965dadc98c" its:person="SharpDevelop translators">
@@ -2240,22 +2240,22 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
         <target>Ta bort</target>
       </segment>
     </unit>
-    <unit id="u-166fb3ec9f27" name="Global.DeleteButtonText" lx:written="24625031a9d4" its:person="SharpDevelop translators">
+    <unit id="u-166fb3ec9f27" name="Global.DeleteButtonText" lx:written="a4bd2ac5a439" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Delete</source>
-        <target>Ra&amp;dera</target>
+        <target>Ta b&amp;ort</target>
       </segment>
     </unit>
-    <unit id="u-1269c0edc8c8" name="Global.EditButtonText" lx:written="40dd997006b1" its:person="SharpDevelop translators">
+    <unit id="u-1269c0edc8c8" name="Global.EditButtonText" lx:written="7e426d8b02c8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Edit</source>
-        <target>&amp;Ändra</target>
+        <target>&amp;Redigera</target>
       </segment>
     </unit>
-    <unit id="u-51be539b6695" name="Global.ErrorText" lx:written="54a0e8c17ebb" its:person="SharpDevelop translators">
+    <unit id="u-51be539b6695" name="Global.ErrorText" lx:written="15544af0a255" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk></source>
-        <target>Error</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Fel</mrk></target>
       </segment>
     </unit>
     <unit id="u-744a9f15c147" name="Global.FileName" lx:written="7f4c7f689145" its:person="SharpDevelop translators">
@@ -2708,10 +2708,10 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
         <target>XML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Dokument</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="5000642e5e2c" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="2a31bbe28025" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto Definition</source>
-        <target>&amp;Goto Definition</target>
+        <target>&amp;Gå till definition</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="74c42e7f4deb" its:person="SharpDevelop translators">
@@ -2731,10 +2731,10 @@ you have write permission in that <mrk id="m6" type="term" ref="../OpenDevelop.t
 Välj ett annat <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>namn eller kontrollera att <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-directory">mapp</mrk>en finns och att du har de behörigheter som krävs för att skriva till den valda mappen. (Det kanske är ett skrivskydds-problem?)</target>
       </segment>
     </unit>
-    <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="846efc2e617f" its:person="SharpDevelop translators">
+    <unit id="u-73a384956082" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" lx:written="505e15b362cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug layout</source>
-        <target>Debug layout</target>
+        <target>Felsökningslayout</target>
       </segment>
     </unit>
     <unit id="u-6cd50c491cfd" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" lx:written="4830e3b6f6e3" its:person="SharpDevelop translators">
@@ -3445,10 +3445,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Spara ändringar i</target>
       </segment>
     </unit>
-    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="74273989b096" its:person="SharpDevelop translators">
+    <unit id="u-a7f8325cdc79" name="MainWindow.StatusBar.ReadyMessage" lx:written="79aac70a1219" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ready</source>
-        <target>Redo</target>
+        <target>Klar</target>
       </segment>
     </unit>
     <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="3c2ed9e747e6" its:tool="Claude Opus 5.5">
@@ -3655,10 +3655,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Bygg</target>
       </segment>
     </unit>
-    <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="1a03bd2fd107" its:person="SharpDevelop translators">
+    <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="adf4447b04cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug</source>
-        <target>Debug</target>
+        <target>Felsök</target>
       </segment>
     </unit>
     <unit id="u-9309cd7e2595" name="MainWindow.Windows.OutputWindow.RestoreCategory" lx:written="250991a06afc" its:tool="Claude Opus 5.5">
@@ -3679,10 +3679,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>&lt;Rensa historik&gt;</target>
       </segment>
     </unit>
-    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="5a8c1486216b" its:person="SharpDevelop translators">
+    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="5e2e70ce08a6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Collapse all</source>
-        <target>Minimera alla</target>
+        <target>Fäll ihop alla</target>
       </segment>
     </unit>
     <unit id="u-f1625df81b90" name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" lx:written="6e860551bf1b" its:person="SharpDevelop translators">
@@ -3703,10 +3703,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Platt</target>
       </segment>
     </unit>
-    <unit id="u-4b9498b1160c" name="MainWindow.Windows.SearchResultPanel.In" lx:written="582967534d0f" its:person="SharpDevelop translators">
+    <unit id="u-4b9498b1160c" name="MainWindow.Windows.SearchResultPanel.In" lx:written="de7d1b721a1e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>in</source>
-        <target>in</target>
+        <target>i</target>
       </segment>
     </unit>
     <unit id="u-9b16b5323b52" name="MainWindow.Windows.SearchResultPanel.NoProject" lx:written="413e22bf4af9" its:tool="Claude Opus 5.5">
@@ -4341,10 +4341,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>Grund<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">inställning</mrk>ar</target>
       </segment>
     </unit>
-    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="7f4c7f689145" its:person="SharpDevelop translators">
+    <unit id="u-ca3f34a733d4" name="SharpReport.Wizard.BaseSettings.FileName" lx:written="68871116d6e8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Name :</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk>namn</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk>namn:</target>
       </segment>
     </unit>
     <unit id="u-0820f7455131" name="SharpReport.Wizard.BaseSettings.ReportModel" lx:written="891aab0ceb28" its:person="SharpDevelop translators">
@@ -4365,16 +4365,16 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>Lägg in data</target>
       </segment>
     </unit>
-    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="4ceb73eed6e2" its:person="SharpDevelop translators">
+    <unit id="u-f9bd121c0914" name="SharpReport.Wizard.BaseSettings.ReportName" lx:written="1d3ecb661511" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Name :</source>
-        <target>Rapportnamn</target>
+        <target>Rapportnamn:</target>
       </segment>
     </unit>
-    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="8404e365bea8" its:person="SharpDevelop translators">
+    <unit id="u-94ca1091a964" name="SharpReport.Wizard.BaseSettings.ReportType" lx:written="4d724bfb56d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Report Type :</source>
-        <target>Rapporttyp</target>
+        <target>Rapporttyp:</target>
       </segment>
     </unit>
     <unit id="u-e611e121c677" name="SharpReport.Wizard.PushModel" lx:written="c90caccee722" its:person="SharpDevelop translators">
@@ -4557,10 +4557,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>MSBuild-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
-    <unit id="u-52f6192849c6" name="Templates.File.MyExtensionClass.Description" lx:written="091666f28fb7" its:person="SharpDevelop translators">
+    <unit id="u-52f6192849c6" name="Templates.File.MyExtensionClass.Description" lx:written="8cafc7a14746" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> extending the "<mrk id="m3" translate="no">My</mrk>" <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk>.</source>
-        <target>En <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">mall</mrk> för en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">klass</mrk> som utökar "<mrk id="m3" translate="no">My</mrk>" namespace.</target>
+        <target>En <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">mall</mrk> för en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">klass</mrk> som utökar <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">namnområde</mrk>t "<mrk id="m3" translate="no">My</mrk>".</target>
       </segment>
     </unit>
     <unit id="u-b5ececc9e636" name="Templates.File.MyExtensionClass.Name" lx:written="6a409fb275e8" its:person="SharpDevelop translators">
@@ -4755,10 +4755,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>En form för en windows application.</target>
       </segment>
     </unit>
-    <unit id="u-43e548f690cb" name="Templates.File.WindowsForm.Name" lx:written="2e0e960ab320" its:person="SharpDevelop translators">
+    <unit id="u-43e548f690cb" name="Templates.File.WindowsForm.Name" lx:written="1a1c0b8756da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Form</source>
-        <target>Form</target>
+        <target>Formulär</target>
       </segment>
     </unit>
     <unit id="u-66d49b352d53" name="Templates.File.WindowsUserControl.Description" lx:written="949f3bb9cc63" its:person="SharpDevelop translators">
@@ -5127,10 +5127,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>Ändra <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">konfiguration</mrk>er/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">plattform</mrk>er</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="6bd0a9f215c3" its:person="SharpDevelop translators">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="383a9da62b58" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Bygg om <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>Bygg &amp;om <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="0b58a30c49e9" its:person="SharpDevelop translators">
@@ -5151,10 +5151,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>Välj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">plattform</mrk></target>
       </segment>
     </unit>
-    <unit id="u-768e81960e0c" name="XML.MainMenu.DebugMenu" lx:written="6747520222c5" its:person="SharpDevelop translators">
+    <unit id="u-768e81960e0c" name="XML.MainMenu.DebugMenu" lx:written="a2fb640034ec" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Debug</source>
-        <target>&amp;Debug</target>
+        <target>F&amp;elsök</target>
       </segment>
     </unit>
     <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="387e26d487d1" its:tool="Claude Opus 5.5">
@@ -5403,10 +5403,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>&amp;Ångra</target>
       </segment>
     </unit>
-    <unit id="u-1e434a54c8b0" name="XML.MainMenu.EditMenu.Undo.Description" lx:written="f2b9f9d97d19" its:person="SharpDevelop translators">
+    <unit id="u-1e434a54c8b0" name="XML.MainMenu.EditMenu.Undo.Description" lx:written="77c77709da5a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Undo last action</source>
-        <target>&amp;Ångra senaste</target>
+        <target>Ångra senaste</target>
       </segment>
     </unit>
     <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="dd0483b55c20" its:person="SharpDevelop translators">
@@ -5535,10 +5535,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>Skriv &amp;ut förhandsgranskning</target>
       </segment>
     </unit>
-    <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="062db4761e49" its:person="SharpDevelop translators">
+    <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="dc9daaad3a1b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk></source>
-        <target>Senaste <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er</target>
+        <target>Senaste &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er</target>
       </segment>
     </unit>
     <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="12570bb4a1c4" its:person="SharpDevelop translators">
@@ -5741,10 +5741,10 @@ Vill du sluta felsöka?</target>
         <target>&amp;Föregående Bokmärke</target>
       </segment>
     </unit>
-    <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="c004565bdfc9" its:person="SharpDevelop translators">
+    <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="699a72eef681" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Goto previous bookmark</source>
-        <target>Gå till tidigare Bokmärke</target>
+        <target>Gå till föregående Bokmärke</target>
       </segment>
     </unit>
     <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="d729d2f8fec4" its:person="SharpDevelop translators">
@@ -5771,12 +5771,14 @@ Vill du sluta felsöka?</target>
         <target>Ange argument för <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">verktyg</mrk>et:</target>
       </segment>
     </unit>
-    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="423d8555b3b7" its:person="SharpDevelop translators">
+    <unit id="u-55d69710c5bc" name="XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed" lx:written="4a8f2db594b3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>External program execution failed.
 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while starting:
 </source>
-        <target>Körning av det externa programmet misslyckades med <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk>kod:</target>
+        <target>Körning av det externa programmet misslyckades.
+<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Fel</mrk> vid start:
+</target>
       </segment>
     </unit>
     <unit id="u-ba23cd9276c7" name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" lx:written="a32eda0d758d" its:person="SharpDevelop translators">
@@ -5785,10 +5787,10 @@ Vill du sluta felsöka?</target>
         <target>Avslutades med kod:</target>
       </segment>
     </unit>
-    <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="fb19a478385b" its:person="SharpDevelop translators">
+    <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="6e50c8b380a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>
-        <target>&amp;Infoga färg…</target>
+        <target>Infoga färg…</target>
       </segment>
     </unit>
     <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="0dbfb785d864" its:person="SharpDevelop translators">
@@ -5815,10 +5817,10 @@ Vill du sluta felsöka?</target>
         <target>&amp;Visa</target>
       </segment>
     </unit>
-    <unit id="u-15fa1be58051" name="XML.MainMenu.ViewMenu.DebugMenu" lx:written="6747520222c5" its:person="SharpDevelop translators">
+    <unit id="u-15fa1be58051" name="XML.MainMenu.ViewMenu.DebugMenu" lx:written="67f3f6d93799" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Debug</source>
-        <target>&amp;Debug</target>
+        <target>&amp;Felsök</target>
       </segment>
     </unit>
     <unit id="u-b8a8b8b51df2" name="XML.MainMenu.ViewMenu.FullScreen" lx:written="639fc700f4b2" its:person="SharpDevelop translators">
@@ -6199,10 +6201,10 @@ Vill du sluta felsöka?</target>
         <target>Ta bort</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="381312fa23c3" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="77c0069fe8ec" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>Vart ska <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er som du tar bort i OpenDevelop flyttas? Svaret sparas. Du kan ändra det senare i alternativen under Ladda/Spara.</target>
+        <target>Vart ska <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er som du tar bort i OpenDevelop flyttas? Svaret sparas. Du kan ändra det senare under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Verktyg</mrk> &gt; Inställningar &gt; Allmänt &gt; Ladda/Spara.</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="4d5f34ff59d8" its:tool="Claude Opus 5.6">
@@ -7567,10 +7569,10 @@ Vill du sluta felsöka?</target>
         <target>Anslutnings<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">sträng</mrk></target>
       </segment>
     </unit>
-    <unit id="u-7a4473a373da" name="Reporting.BaseSettings.ReportType" lx:written="425ceaf89854" its:tool="Claude Opus 5.5">
+    <unit id="u-7a4473a373da" name="Reporting.BaseSettings.ReportType" lx:written="4d724bfb56d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ReportType :</source>
-        <target>ReportType :</target>
+        <target>Rapporttyp:</target>
       </segment>
     </unit>
     <unit id="u-ea7868f0a48c" name="Reporting.BaseSettings.Portrait" lx:written="9bd4f53fb383" its:tool="Claude Opus 5.5">
@@ -10135,10 +10137,10 @@ Vill du sluta felsöka?</target>
         <target>Profilerings<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>er</target>
       </segment>
     </unit>
-    <unit id="u-48111eeb00c0" name="AddIns.Profiler.Sessions.Kind" lx:written="470634953f84" its:tool="Claude Opus 5.5">
+    <unit id="u-48111eeb00c0" name="AddIns.Profiler.Sessions.Kind" lx:written="1b024183cb33" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Kind</source>
-        <target>Slag</target>
+        <target>Typ</target>
       </segment>
     </unit>
     <unit id="u-22c9b2f18d3c" name="AddIns.Profiler.Sessions.KindCpu" lx:written="db9a4c7d4c19" its:tool="Claude Opus 5.5">
@@ -10861,10 +10863,10 @@ Lita på <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>e
         <target>Omfång</target>
       </segment>
     </unit>
-    <unit id="u-ec8edb1168ce" name="MainWindow.Windows.ErrorList.Scope.EntireSolution" lx:written="ba5be894589d" its:tool="Claude Sonnet 5.5">
+    <unit id="u-ec8edb1168ce" name="MainWindow.Windows.ErrorList.Scope.EntireSolution" lx:written="c19a08f06e86" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Entire <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>Hela lösningen</target>
+        <target>Hela samlingen</target>
       </segment>
     </unit>
     <unit id="u-a21b166704a8" name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" lx:written="14c6785badd2" its:tool="Claude Sonnet 5.5">
@@ -11799,10 +11801,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target><mrk id="m1" translate="no">{0}</mrk>: VSTest-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> kan inte köras här. Enhetstestpanelen kräver <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="6818a473563a" its:person="SharpDevelop translators">
+    <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="2a31bbe28025" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto definition</source>
-        <target>&amp;Goto definition</target>
+        <target>&amp;Gå till definition</target>
       </segment>
     </unit>
     <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="9165b197dc56" its:person="SharpDevelop translators">
@@ -12003,10 +12005,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Sammansättningsinformation</target>
       </segment>
     </unit>
-    <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="1a03bd2fd107" its:person="SharpDevelop translators">
+    <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="adf4447b04cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug</source>
-        <target>Debug</target>
+        <target>Felsök</target>
       </segment>
     </unit>
     <unit id="u-88cccdc5ff57" name="Dialog.ProjectOptions.Signing" lx:written="3d9b55d7f366" its:person="SharpDevelop translators">
@@ -12049,10 +12051,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Ta bort &amp;kontroller av heltalsöverflöde</target>
       </segment>
     </unit>
-    <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="1a03bd2fd107" its:person="SharpDevelop translators">
+    <unit id="u-0d4e9b91ee96" name="Dialog.ProjectOptions.DebugOptions" lx:written="adf4447b04cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug</source>
-        <target>Debug</target>
+        <target>Felsök</target>
       </segment>
     </unit>
     <unit id="u-77695b3deffc" name="Dialog.ProjectOptions.ProjectImports.AddImport" lx:written="21da38dd0ec4" its:person="SharpDevelop translators">
@@ -12093,10 +12095,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
     </unit>
   </file>
   <file id="f-3bf6859166b7" original="../../src/AddIns/Debugger/Debugger.AddIn/.vsextension/string-resources.json">
-    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="47fc5bfb5680" its:person="SharpDevelop translators">
+    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="5f047fef961a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debugging</source>
-        <target>Debugging</target>
+        <target>Felsökning</target>
       </segment>
     </unit>
     <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="a9b9b8ecd5e4" its:tool="Claude Opus 5.5">
@@ -12321,10 +12323,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Aktivera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">brytpunkt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f65a2110ba79" name="MainWindow.Windows.Debug.Console" lx:written="27596171ce67" its:person="SharpDevelop translators">
+    <unit id="u-f65a2110ba79" name="MainWindow.Windows.Debug.Console" lx:written="bdd3ebb36f16" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk>l</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk></target>
       </segment>
     </unit>
     <unit id="u-764a4e639c9a" name="MainWindow.Windows.Debug.DebugMemoryDump" lx:written="8a7a01015fe1" its:tool="Claude Opus 5.5">
@@ -12369,10 +12371,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Hanterat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">undantag</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f9cd2f47316b" name="MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled" lx:written="d58ca08704f7" its:person="SharpDevelop translators">
+    <unit id="u-f9cd2f47316b" name="MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled" lx:written="abcbd947876f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unhandled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">exception</mrk></source>
-        <target>Ej hanterat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">undantag</mrk></target>
+        <target>Ohanterat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">undantag</mrk></target>
       </segment>
     </unit>
     <unit id="u-b27c71b08b66" name="MainWindow.Windows.Debug.ExceptionHistory.Time" lx:written="cdefbb07a3b8" its:person="SharpDevelop translators">
@@ -13971,10 +13973,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target><mrk id="m1" translate="no">{0}</mrk> har ännu ingen giltig provisionerings<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> för <mrk id="m3" translate="no">{1}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-65a5b5a3b113" name="Debugger.IosSigning.Sign.Id" lx:written="b6e2e025c433" its:tool="Claude Opus 5.6">
+    <unit id="u-65a5b5a3b113" name="Debugger.IosSigning.Sign.Id" lx:written="dcc87ebe06d8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Application ID</source>
-        <target>App-ID</target>
+        <target>Program-ID</target>
       </segment>
     </unit>
     <unit id="u-a9e572f3564b" name="Debugger.IosSigning.Sign.Device" lx:written="4c7445460ed0" its:tool="Claude Opus 5.6">
@@ -14869,10 +14871,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Sök föregående</target>
       </segment>
     </unit>
-    <unit id="u-50dab9dd8338" name="AddIns.AvalonEdit.SearchPanel.UseRegexText" lx:written="d537cc401711" its:person="SharpDevelop translators">
+    <unit id="u-50dab9dd8338" name="AddIns.AvalonEdit.SearchPanel.UseRegexText" lx:written="5a1f23b3242a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use regular <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
-        <target>Använd regular expressions</target>
+        <target>Använd reguljära <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">uttryck</mrk></target>
       </segment>
     </unit>
     <unit id="u-fd9584763d80" name="AddIns.Subversion.Revert" lx:written="250991a06afc" its:tool="Claude Opus 5.5">
@@ -14965,10 +14967,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Textexempel</target>
       </segment>
     </unit>
-    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="a9ede4e43be1" its:person="SharpDevelop translators">
+    <unit id="u-7dc6dddb9849" name="Dialog.NewProject.SearchReplace.MatchCase" lx:written="00bda362deeb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match &amp;case</source>
-        <target>Matcha gemener/VER&amp;SALER</target>
+        <target>Matcha s&amp;kiftläge</target>
       </segment>
     </unit>
     <unit id="u-2ed64de914ed" name="Dialog.NewProject.SearchReplace.MatchWholeWord" lx:written="d45f34540298" its:person="SharpDevelop translators">
@@ -15001,10 +15003,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Ange listan över <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>namns<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">tillägg</mrk> avgränsad med semikolon. (Exempel: .h;.c;.cpp)</target>
       </segment>
     </unit>
-    <unit id="u-d6e597638728" name="Dialog.Options.CodeTemplate.EditGroupLabel" lx:written="bfa2aae773d9" its:person="SharpDevelop translators">
+    <unit id="u-d6e597638728" name="Dialog.Options.CodeTemplate.EditGroupLabel" lx:written="1c679340d278" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk></source>
-        <target>Redigera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">tillägg</mrk></target>
+        <target>&amp;Redigera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">tillägg</mrk></target>
       </segment>
     </unit>
     <unit id="u-511f63a3143a" name="Dialog.Options.CodeTemplate.ExtensionsLabel" lx:written="a8222450f117" its:person="SharpDevelop translators">
@@ -15061,10 +15063,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Beteende</target>
       </segment>
     </unit>
-    <unit id="u-6116720c6d19" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox" lx:written="0c6d01e55439" its:person="SharpDevelop translators">
+    <unit id="u-6116720c6d19" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox" lx:written="b4035beb7b20" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>C&amp;onvert Tabs to Spaces</source>
-        <target>Gör om Tabtryckningar till Mellanslag</target>
+        <target>G&amp;ör om Tabtryckningar till Mellanslag</target>
       </segment>
     </unit>
     <unit id="u-0f54640c0255" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition" lx:written="33d0765865b6" its:tool="Claude Opus 5.5">
@@ -15223,10 +15225,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Aktivera animationer</target>
       </segment>
     </unit>
-    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="5498efb1de68" its:person="SharpDevelop translators">
+    <unit id="u-4f8e6ab7e228" name="Dialog.Options.IDEOptions.TextEditor.Markers.EOLMarkersCheckBox" lx:written="674055bce186" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;end-of-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> markers</source>
-        <target>Visa &amp;EOL-markeringar</target>
+        <target>Visa markeringar för <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>&amp;slut</target>
       </segment>
     </unit>
     <unit id="u-a37c22c4c277" name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" lx:written="795ce1125ec1" its:person="SharpDevelop translators">
@@ -15289,10 +15291,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Stryk &amp;under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk></target>
       </segment>
     </unit>
-    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="98541a566adc" its:person="SharpDevelop translators">
+    <unit id="u-9a8a7c480d41" name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" lx:written="928915789bd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> ruler</source>
-        <target>Visa &amp;vertikal linjal</target>
+        <target>Visa &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>linjal</target>
       </segment>
     </unit>
     <unit id="u-89ec62b9b277" name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" lx:written="d226b448f036" its:tool="Claude Opus 5.5">
@@ -15343,10 +15345,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Färg (<mrk id="m1" translate="no">#RRGGBB</mrk>, tomt: temats)</target>
       </segment>
     </unit>
-    <unit id="u-4c7bf75a8ebb" name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" lx:written="11c99bca76e8" its:tool="Claude Opus 5.5">
+    <unit id="u-4c7bf75a8ebb" name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" lx:written="518bcd6b0adf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Bold</source>
-        <target>Fetstil</target>
+        <target>Fet</target>
       </segment>
     </unit>
     <unit id="u-2c77f3f79afa" name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Reset" lx:written="250991a06afc" its:tool="Claude Opus 5.5">
@@ -15469,10 +15471,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>&amp;Ignorera spårande blanksteg</target>
       </segment>
     </unit>
-    <unit id="u-6c6e5cccdf2b" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.RemoveDuplicateLinesCheckBox" lx:written="83b9825f3eb4" its:person="SharpDevelop translators">
+    <unit id="u-6c6e5cccdf2b" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.RemoveDuplicateLinesCheckBox" lx:written="e13a2ffdccd8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove duplicate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk></source>
-        <target>&amp;Ta bort dubbletter av linjer</target>
+        <target>&amp;Ta bort dubblett<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>er</target>
       </segment>
     </unit>
     <unit id="u-af6e3264e718" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox" lx:written="67f1a808793b" its:person="SharpDevelop translators">
@@ -15745,10 +15747,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Visa objekt vars <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namnområde</mrk> inte har importerats än</target>
       </segment>
     </unit>
-    <unit id="u-ff86224e5ebb" name="Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition" lx:written="404ede080c77" its:tool="Claude Opus 5.6">
+    <unit id="u-ff86224e5ebb" name="Dialog.Options.IDEOptions.TextEditor.Markers.ColumnRulerPosition" lx:written="6268f6504a5b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> ruler position</source>
-        <target>Den vertikala linjalens position</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Kolumn</mrk>linjalens position</target>
       </segment>
     </unit>
     <unit id="u-060b351fd286" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote" lx:written="3de3bb99703d" its:tool="Claude Opus 5.6">
@@ -15853,10 +15855,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Aktuell sats</target>
       </segment>
     </unit>
-    <unit id="u-99b9377b1a9c" name="Dialog.HighlightingEditor.Item.ColumnRuler" lx:written="fd542dcbc295" its:tool="Claude Opus 5.6">
+    <unit id="u-99b9377b1a9c" name="Dialog.HighlightingEditor.Item.ColumnRuler" lx:written="63a7aeee824c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> ruler</source>
-        <target>Vertikal linjal</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Kolumn</mrk>linjal</target>
       </segment>
     </unit>
     <unit id="u-bd29e8044a88" name="XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings" lx:written="2a5ec11ab663" its:tool="Claude Opus 5.6">
@@ -16073,10 +16075,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>F&amp;ormat</target>
       </segment>
     </unit>
-    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="27cffce79f54" its:person="SharpDevelop translators">
+    <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="40a08ce5256e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Align</source>
-        <target>&amp;Placering</target>
+        <target>&amp;Justera</target>
       </segment>
     </unit>
     <unit id="u-e792264c889b" name="XML.MainMenu.FormatMenu.AlignMenu.AlignBottom" lx:written="e22d2d7fb9a3" its:person="SharpDevelop translators">
@@ -17049,10 +17051,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namnrymd</mrk></target>
       </segment>
     </unit>
-    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="bc91154fcd04" its:person="SharpDevelop translators">
+    <unit id="u-054f6c1a4b09" name="ICSharpCode.XmlEditor.XPathQueryPad.NamespacesTab" lx:written="ca7940bc4e79" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespaces</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namnrymd</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">Namnområde</mrk>n</target>
       </segment>
     </unit>
     <unit id="u-19986390d892" name="ICSharpCode.XmlEditor.XPathQueryPad.NoXPathResultsMessage" lx:written="de6644c4a84a" its:tool="Claude Opus 5.5">
@@ -17361,10 +17363,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Beroenden:</target>
       </segment>
     </unit>
-    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="685be44c821e" its:person="SharpDevelop translators">
+    <unit id="u-cb100d048e66" name="AddInManager2.Details.DownloadCount" lx:written="a2db7a636c42" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Downloads:</source>
-        <target>Nerladdningar:</target>
+        <target>Nedladdningar:</target>
       </segment>
     </unit>
     <unit id="u-2720c162a43f" name="AddInManager2.Details.FileName" lx:written="651fc6b7fb47" its:person="SharpDevelop translators">
@@ -17403,10 +17405,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target>Förhandsversion</target>
       </segment>
     </unit>
-    <unit id="u-b88451f72115" name="AddInManager2.Details.MoreInformation" lx:written="2624398897f3" its:person="SharpDevelop translators">
+    <unit id="u-b88451f72115" name="AddInManager2.Details.MoreInformation" lx:written="19b4864214f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>More information</source>
-        <target>Mer information:</target>
+        <target>Mer information</target>
       </segment>
     </unit>
     <unit id="u-38ef4cfa4756" name="AddInManager2.Details.NewVersion" lx:written="8097f897d93b" its:person="SharpDevelop translators">
@@ -17433,10 +17435,10 @@ Tryck på F5. Ändra sedan n * n till n + n och välj "Debug &gt; Tillämpa Hot 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Version</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-17e31be3e508" name="AddInManager2.Details.ViewLicenseTerms" lx:written="63540662ac65" its:person="SharpDevelop translators">
+    <unit id="u-17e31be3e508" name="AddInManager2.Details.ViewLicenseTerms" lx:written="dd7d069bf320" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>View License Terms</source>
-        <target>Visa licensavtal</target>
+        <target>Visa licensvillkor</target>
       </segment>
     </unit>
     <unit id="u-1f47b1a21513" name="AddInManager2.DisableDependentWarning" lx:written="49eaab477755" its:person="SharpDevelop translators">
@@ -17485,10 +17487,10 @@ De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?
         <target>Ta bort</target>
       </segment>
     </unit>
-    <unit id="u-46ea24a5f551" name="AddInManager2.OptionPanel.Tree.AddIns" lx:written="f741430adef4" its:person="SharpDevelop translators">
+    <unit id="u-46ea24a5f551" name="AddInManager2.OptionPanel.Tree.AddIns" lx:written="345da90c0585" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIns</source>
-        <target>AddIns</target>
+        <target>Tillägg</target>
       </segment>
     </unit>
     <unit id="u-10fa373ca861" name="AddInManager2.OptionPanel.Tree.General" lx:written="4cf3a10d54cf" its:person="SharpDevelop translators">
@@ -18443,10 +18445,10 @@ De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Kommandorad</mrk> eller URL:</target>
       </segment>
     </unit>
-    <unit id="u-e64331f07760" name="OpenDevelop.Chat.Mcp.Variables" lx:written="d4267e5eca3c" its:tool="Claude Opus 5.6">
+    <unit id="u-e64331f07760" name="OpenDevelop.Chat.Mcp.Variables" lx:written="51df0a3c6f17" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Environment <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> or HTTP headers, one NAME=<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> per <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>:</source>
-        <target>Miljö<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er eller HTTP-huvuden, ett NAME=value per <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>:</target>
+        <target>Miljö<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er eller HTTP-huvuden, ett NAME=<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">värde</mrk> per <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-be9663a44b64" name="OpenDevelop.Chat.Mcp.BadName" lx:written="e9db83b2ef95" its:tool="Claude Opus 5.6">
@@ -19671,10 +19673,10 @@ Telefonen visas sedan i listan bredvid kör<mrk id="m4" type="term" ref="../Open
         <target>De här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">värde</mrk>na sparas i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en.</target>
       </segment>
     </unit>
-    <unit id="u-6a1130b1a3a4" name="Publishing.Options.Title" lx:written="795c3815eda0" its:tool="Claude Opus 5.6">
+    <unit id="u-6a1130b1a3a4" name="Publishing.Options.Title" lx:written="8a545ebb6beb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk></source>
-        <target>Alternativ</target>
+        <target>Inställningar</target>
       </segment>
     </unit>
     <unit id="u-cb1a7ea2d85c" name="Publishing.Options.Description" lx:written="e92a4fbb1f96" its:tool="Claude Opus 5.6">
@@ -20399,10 +20401,10 @@ Förvara en kopia av <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fi
         <target>Redigera resurs</target>
       </segment>
     </unit>
-    <unit id="u-1d39b2f10443" name="Hornung.ResourceToolkit.ToolsMenuLabel" lx:written="01569b06f63d" its:tool="Claude Opus 5.5">
+    <unit id="u-1d39b2f10443" name="Hornung.ResourceToolkit.ToolsMenuLabel" lx:written="488054f81c21" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Resource Toolkit</source>
-        <target>Resource Toolkit</target>
+        <target>Resursverktyg</target>
       </segment>
     </unit>
     <unit id="u-ba1627f218aa" name="Hornung.ResourceToolkit.ToolTips.KeyNotFound" lx:written="d0812e10c04f" its:person="SharpDevelop translators">
@@ -21143,10 +21145,10 @@ Varje översättning markeras med att den behöver granskas.</target>
         <target>Ersätt med:</target>
       </segment>
     </unit>
-    <unit id="u-5c9cc8845fe3" name="Translator.Replace.MatchCase" lx:written="b6f3221b4451" its:tool="Claude Opus 5.5">
+    <unit id="u-5c9cc8845fe3" name="Translator.Replace.MatchCase" lx:written="107b70aee1a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Match case</source>
-        <target>Matcha gemener/VERSALER</target>
+        <target>Matcha skiftläge</target>
       </segment>
     </unit>
     <unit id="u-059eb36654e1" name="Translator.Replace.Preview" lx:written="3a188925ff1d" its:tool="Claude Opus 5.5">
@@ -21203,10 +21205,10 @@ Varje översättning markeras med att den behöver granskas.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Referens</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-f806e578103d" name="Translator.NoReference" lx:written="e5a08bb8d5e2" its:tool="Claude Opus 5.5">
+    <unit id="u-f806e578103d" name="Translator.NoReference" lx:written="54b7a03ec662" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>(none)</source>
-        <target>(inget)</target>
+        <target>(ingen)</target>
       </segment>
     </unit>
     <unit id="u-ae9532e55af6" name="Translator.Problem.Terminology" lx:written="6ce1a91a3b0a" its:tool="Claude Opus 5.5">

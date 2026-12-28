@@ -28,7 +28,7 @@
   "SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid": "Anpassa till &Rutorna",
   "SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand": "Visa &Kod",
   "XML.MainMenu.FormatMenu": "F&ormat",
-  "XML.MainMenu.FormatMenu.AlignMenu": "&Placering",
+  "XML.MainMenu.FormatMenu.AlignMenu": "&Justera",
   "XML.MainMenu.FormatMenu.AlignMenu.AlignBottom": "&Bottnar",
   "XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalCenters": "&Centrar",
   "XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalLeft": "&Vänstrar",

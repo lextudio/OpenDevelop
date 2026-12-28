@@ -19,7 +19,7 @@
   "Hornung.ResourceToolkit.ResourceTypeNotSupported": "Den markerade resursen är inte av typen 'string' och kan inte redigeras.",
   "Hornung.ResourceToolkit.TextEditorContextMenu.AddResource": "Lägg till denna resurs",
   "Hornung.ResourceToolkit.TextEditorContextMenu.EditResource": "Redigera resurs",
-  "Hornung.ResourceToolkit.ToolsMenuLabel": "Resource Toolkit",
+  "Hornung.ResourceToolkit.ToolsMenuLabel": "Resursverktyg",
   "Hornung.ResourceToolkit.ToolTips.KeyNotFound": "<NYCKEL EJ FUNNEN>",
   "Hornung.ResourceToolkit.ToolTips.PlaceMessage": "Resurs i {0}:",
   "Hornung.ResourceToolkit.ToolTips.TypeMessage": "Objekt av typen {0}:",

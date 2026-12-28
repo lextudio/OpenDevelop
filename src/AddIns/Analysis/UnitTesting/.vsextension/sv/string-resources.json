@@ -16,7 +16,7 @@
   "ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat": "Kunde inte köra enhetstesten. Filen '{0}' kunde inte hittas.",
   "ICSharpCode.UnitTesting.VsTestLearnMore": "Så byter du",
   "ICSharpCode.UnitTesting.VsTestNotSupported": "{0}: VSTest-projekt kan inte köras här. Enhetstestpanelen kräver Microsoft.Testing.Platform.",
-  "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "&Goto definition",
+  "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "&Gå till definition",
   "NUnitPad.NUnitPadContent.RunAllTests": "Kör alla tester",
   "NUnitPad.NUnitPadContent.RunItem": "Kör tester",
   "NUnitPad.NUnitPadContent.RunTestsContextMenuLabel": "Kör tester",

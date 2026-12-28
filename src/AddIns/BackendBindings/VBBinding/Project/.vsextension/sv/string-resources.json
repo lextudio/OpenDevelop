@@ -1,7 +1,7 @@
 {
   "Dialog.ProjectOptions.Build.TreatWarningsAsErrors": "Behandla varningar som fel",
   "Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks": "Ta bort &kontroller av heltalsöverflöde",
-  "Dialog.ProjectOptions.DebugOptions": "Debug",
+  "Dialog.ProjectOptions.DebugOptions": "Felsök",
   "Dialog.ProjectOptions.ProjectImports.AddImport": "&Lägg till importering",
   "Dialog.ProjectOptions.ProjectImports.Namespace": "&Namnrymd:",
   "Dialog.ProjectOptions.ProjectImports.RemoveImport": "&Ta bort import",
