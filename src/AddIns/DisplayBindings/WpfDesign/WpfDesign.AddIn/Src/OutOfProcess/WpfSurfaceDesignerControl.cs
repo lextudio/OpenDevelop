@@ -106,7 +106,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		Rect richTextEditRect;
 		string? richTextElementId;
 		/// <summary>What the editor was opened with, as it gives it back.</summary>
-		List<DesignerRichTextRun>? richTextBefore;
+		IReadOnlyList<DesignerRichTextRun>? richTextBefore;
 		DesignerElementReference richTextTarget;
 		bool textEditing;
 		/// <summary>Whether the open edit is multi-line text (a TextBlock's Text), where
@@ -1503,8 +1503,6 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			var elementId = richTextElementId;
 			var target = richTextTarget;
-			if (commit)
-				RichTextRuns.CompleteTyping(richTextEditor);
 			var runs = commit ? ExtractRichTextRuns() : null;
 			if (commit && runs == null) {
 				// Pasting an inline graph (for example a Hyperlink) must never turn into a
@@ -1521,53 +1519,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			Report(EditElementsAsync(new[] { target }, async (version, ids) => await client.SetRichTextAsync(version, ids[0], runs)));
 		}
 
-		List<DesignerRichTextRun>? ExtractRichTextRuns()
-		{
-			var result = new List<DesignerRichTextRun>();
-			// A paragraph boundary is not representable by the direct-Run wire contract.
-			// Refuse rather than joining paragraphs and changing visible text.
-			if (richTextEditor.Document.Blocks.Count != 1)
-				return null;
-			foreach (var block in richTextEditor.Document.Blocks) {
-				if (block is not Paragraph paragraph)
-					return null;
-				foreach (var inline in paragraph.Inlines) {
-					// Shift+Enter creates a LineBreak in a WPF RichTextBox.  The portable
-					// direct-Run protocol represents it as a newline character, which has
-					// the same TextBlock rendering and remains editable on the next pass.
-					if (inline is LineBreak) {
-						result.Add(new DesignerRichTextRun { Text = Environment.NewLine });
-						continue;
-					}
-					if (inline is not Run run) return null;
-					if (RichTextRuns.HasUnsupportedLocalValue(run) || HasLocalValue(run, TextElement.ForegroundProperty) && run.Foreground is not SolidColorBrush)
-						return null;
-					var hasWeight = HasLocalValue(run, TextElement.FontWeightProperty);
-					var hasStyle = HasLocalValue(run, TextElement.FontStyleProperty);
-					var hasDecorations = HasLocalValue(run, Inline.TextDecorationsProperty);
-					var hasForeground = HasLocalValue(run, TextElement.ForegroundProperty);
-					var hasFamily = HasLocalValue(run, TextElement.FontFamilyProperty);
-					var hasSize = HasLocalValue(run, TextElement.FontSizeProperty);
-					var decorations = run.TextDecorations;
-					if (hasWeight && run.FontWeight != FontWeights.Bold || hasStyle && run.FontStyle != FontStyles.Italic
-						|| hasDecorations && decorations?.Any(item => item.Location is not TextDecorationLocation.Underline and not TextDecorationLocation.Strikethrough || item.Pen != null) == true)
-						return null;
-					result.Add(new DesignerRichTextRun {
-						Text = run.Text ?? "", Bold = hasWeight && run.FontWeight == FontWeights.Bold,
-						Italic = hasStyle && run.FontStyle == FontStyles.Italic,
-						Underline = hasDecorations && decorations?.Any(item => item.Location == TextDecorationLocation.Underline) == true,
-						Strikethrough = hasDecorations && decorations?.Any(item => item.Location == TextDecorationLocation.Strikethrough) == true,
-						Foreground = hasForeground ? (run.Foreground as SolidColorBrush)?.Color.ToString() ?? "" : "",
-						FontFamily = hasFamily ? run.FontFamily?.Source ?? "" : "",
-						FontSize = hasSize ? run.FontSize : Double.NaN
-					});
-				}
-			}
-			return RichTextRuns.WithoutEmpty(result);
-		}
-
-		static bool HasLocalValue(DependencyObject element, DependencyProperty property)
-			=> element.ReadLocalValue(property) != DependencyProperty.UnsetValue;
+		IReadOnlyList<DesignerRichTextRun>? ExtractRichTextRuns() => WpfRichTextEditor.TryExtract(richTextEditor, out var runs) ? runs : null;
 
 		void LayoutTextEditor()
 		{
