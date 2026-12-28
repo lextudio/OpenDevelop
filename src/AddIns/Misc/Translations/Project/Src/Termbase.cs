@@ -60,7 +60,8 @@ public sealed class Termbase
 	{
 		try {
 			// Older files name a DTD, which is neither needed nor looked for.
-			using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
+			// The line breaks between elements are made anew when it is written: with the old ones kept, what is added would get none.
+			using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null, IgnoreWhitespace = true });
 			return XDocument.Load(reader);
 		} catch (XmlException ex) {
 			throw new FormatException(ex.Message, ex);

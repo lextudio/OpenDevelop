@@ -48,6 +48,22 @@ public sealed class TermbaseTests
 		Assert.Equal(new[] { Preferred("dossier"), new Term("répertoire", TermStatus.Deprecated) }, new Termbase(text).Concepts[0].In("fr"));
 	}
 
+	[Fact]
+	public void AChange_KeepsTheFormOfTheFile()
+	{
+		var terms = new Termbase();
+		var id = terms.Add("folder");
+		terms.SetTerms(id, "de", [Preferred("Ordner")]);
+		terms.SetTerms(id, "fr", [Preferred("dossier")]);
+		var before = terms.ToText();
+		var read = new Termbase(before);
+		Assert.Equal(before, read.ToText());
+		read.SetTerms(id, "de", [Preferred("Verzeichnis")]);
+		read.SetTerms(id, "es", [Preferred("carpeta")]);
+		read.SetTerms(id, "es", []);
+		Assert.Equal(before.Replace("Ordner", "Verzeichnis"), read.ToText());
+	}
+
 	[Theory]
 	[InlineData("<tbx>")]
 	[InlineData("<other/>")]
