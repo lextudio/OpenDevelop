@@ -1027,12 +1027,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public bool CloseAllSolutionViews(bool force)
 		{
 			bool result = true;
-			foreach (IWorkbenchWindow window in this.WorkbenchWindowCollection.ToArray()) {
+			foreach (IWorkbenchWindow window in ChangedOnesFirst()) {
 				if (window.ActiveViewContent != null && window.ActiveViewContent.CloseWithSolution)
 					result &= window.CloseWindow(force);
+				if (!result && !force)
+					return false;
 			}
 			return result;
 		}
+
+		/// <summary>The documents in the order in which they are closed: those that ask to be saved come first. When the user answers Cancel
+		/// there, the closing ends and the others are still open.</summary>
+		IWorkbenchWindow[] ChangedOnesFirst()
+			=> this.WorkbenchWindowCollection.OrderBy(window => !window.ViewContents.Any(content => content.IsDirty)).ToArray();
 		
 		#region ViewContent Memento Handling
 		FileName viewContentMementosFileName;
@@ -1161,7 +1168,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		bool CloseRemainingWindows()
 		{
-			foreach (IWorkbenchWindow window in this.WorkbenchWindowCollection.ToArray()) {
+			foreach (IWorkbenchWindow window in ChangedOnesFirst()) {
 				if (!window.CloseWindow(false))
 					return false;
 			}

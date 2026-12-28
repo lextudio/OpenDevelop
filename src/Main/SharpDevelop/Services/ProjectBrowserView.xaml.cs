@@ -226,6 +226,8 @@ internal partial class ProjectBrowserView : UserControl
     // expander is not on the file.
     private void TreeViewOnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        // Otherwise a drag that starts elsewhere, such as at the title of a pad, and comes over the tree would take this row along.
+        _dragCandidate = null;
         if (Keyboard.Modifiers != ModifierKeys.None || e.OriginalSource is not DependencyObject source || Controls.InPlaceNameEditor.IsIn(source))
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
