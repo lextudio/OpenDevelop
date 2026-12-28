@@ -377,6 +377,15 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 		}
 
+		static readonly bool traceTimes = Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE") == "1";
+
+		/// <summary>The IDE's part of the times that the host writes with the same clock, see its StartTrace.</summary>
+		static void Trace(string message)
+		{
+			if (traceTimes)
+				DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), $"IDE: {Environment.TickCount64} ms: {message}");
+		}
+
 		/// <summary>
 		/// Acquires the shared surface host (first load only) and opens/updates the document,
 		/// never blocking the dispatcher. Every <c>await</c> here resumes back on the dispatcher
@@ -395,9 +404,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), line);
 				DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName),
 					"Opening " + PrimaryFile.FileName + " with " + WpfSurfaceHostClient.GetBackendName(selectedBackend) + " host.");
+				Trace("load begins");
 				if (surfaceControl == null)
 				{
 					await BuildProjectForDesignerAsync();
+					Trace("build checked");
 					if (generation != loadGeneration || IsDisposed)
 						return;
 					AddInLog.Log.Info("WPF designer: acquiring shared surface host");
@@ -410,6 +421,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 							"It must be built and deployed there before this backend can be used.");
 					var acquiredClient = await WpfSurfaceHostClient.AcquireSharedAsync(hostDllPath, CancellationToken.None, managedRenderer: shownManagedRenderer);
 					AddInLog.Log.Info($"WPF designer: acquired surface host pid={acquiredClient.ProcessId}");
+					Trace("host ready");
 					if (generation != loadGeneration || IsDisposed) { acquiredClient.Dispose(); return; }
 					client = acquiredClient;
 					client.Recovered += OnHostRecovered;
@@ -427,6 +439,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.ResourceNavigation = FindResourceNavigation;
 					surfaceControl.EventHandlers = WpfCodeBehindHandlers.FindsMethods(PrimaryFile.FileName) ? FindEventHandlers : null;
 					InitWpfToolbox();
+					Trace("designer control and toolbox made");
 				}
 
 				var control = surfaceControl;
@@ -434,12 +447,14 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (generation != loadGeneration || IsDisposed)
 						return false;
 					var snapshot = CreateSnapshot(++documentVersion);
+					Trace("snapshot made");
 					AddInLog.Log.Info($"WPF designer: opening document version={snapshot.Version}");
 					inFlightTextSent = true;
 					var state = hasLoadedOnce
 						? await control.UpdateAsync(snapshot)
 						: await control.OpenAsync(snapshot);
 					AddInLog.Log.Info($"WPF designer: document response accepted={state.Accepted}");
+					Trace("answer received");
 
 					if (generation != loadGeneration || IsDisposed)
 						return false; // a newer load (or Dispose) superseded this one while in flight
@@ -477,6 +492,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 					lastLoadedSourceText = sourceText;
 					this.UserContent = surfaceControl;
 					AddInLog.Log.Info("WPF designer: initial document baseline ready");
+					Trace("page shown");
+					if (traceTimes)
+						SD.MainThread.InvokeAsyncAndForget(() => Trace("IDE idle"), System.Windows.Threading.DispatcherPriority.ContextIdle);
 					// In this turn: an edit that waits for the next one must find the load finished.
 					inFlightSourceText = null;
 					return true;

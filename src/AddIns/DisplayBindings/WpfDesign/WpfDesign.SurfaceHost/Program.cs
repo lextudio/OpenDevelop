@@ -15,6 +15,7 @@ static class Program
 	{
 		try
 		{
+			StartTrace.WriteProgramBegins();
 			// The portable LibreWPF package describes System.Windows.Extensions as a Windows
 			// runtime asset. On macOS the child host's deps graph consequently has no selected
 			// candidate, although the host payload contains the portable DLL beside this entry
@@ -37,6 +38,7 @@ static class Program
 			// MainWindow, no Run() - this process pumps its own dispatcher loop below.
 			if (Application.Current == null)
 				new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+			StartTrace.Write("application made");
 			var host = Task.Run(() => DesignerChildHost.Run(args, "WpfDesign.SurfaceHost",
 				token => new MultiDocumentWpfSurfaceHostService(token, dispatcher),
 				afterShutdown: dispatcher.Shutdown));

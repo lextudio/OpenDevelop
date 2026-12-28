@@ -23,6 +23,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		readonly IReadOnlyList<string> referencedAssemblyPaths;
 		readonly IReadOnlySet<string>? runtimeAssemblies;
 		Assembly? projectAssembly;
+		/// <summary>Only while the references are loaded, and only for the trace.</summary>
+		StepTimes? times = StartTrace.IsOn ? new StepTimes() : null;
 
 		/// <summary>The project's own loaded assembly (null if <c>projectAssemblyPath</c> was
 		/// empty or failed to load) - lets a caller reflect it for design-time conventions such
@@ -39,6 +41,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			ImportFrom(CreateWpfTypeFinder());
 			if (RuntimeHasWindowsFormsHost)
 				RegisterAssembly(Assembly.Load("WindowsFormsIntegration"));
+			StartTrace.Write("types of WPF registered");
 
 			foreach (var path in referencedAssemblyPaths)
 			{
@@ -47,7 +50,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				try
 				{
 					var reference = LoadReference(path);
-					RegisterAssembly(reference);
+					Timed("register", path, () => { RegisterAssembly(reference); return true; });
 					StartWindowsForms(reference);
 				}
 				catch (Exception)
@@ -72,7 +75,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					Console.Error.WriteLine($"design-host: could not load project assembly '{projectAssemblyPath}': {e.GetBaseException().Message}");
 				}
 			}
+			if (times != null)
+				StartTrace.Write($"{referencedAssemblyPaths.Count} references and the project: {times}");
+			times = null;
 		}
+
+		T Timed<T>(string step, string path, Func<T> action) => times is { } running ? running.Measure(step, Path.GetFileName(path), action) : action();
 
 		static readonly HashSet<Assembly> startedWindowsForms = new HashSet<Assembly>();
 
@@ -196,7 +204,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// <summary>The assembly's name when the runtime has one of that name itself, otherwise null.</summary>
 		string? RuntimeAssemblyName(string path)
 		{
-			var name = AssemblyName.GetAssemblyName(path).Name;
+			var name = Timed("name", path, () => AssemblyName.GetAssemblyName(path).Name);
+			if (!WpfAssemblies.IsValueCreated)
+				Timed("list WPF's own", "(WPF's own)", () => WpfAssemblies.Value.Count);
 			return name != null && (WpfAssemblies.Value.Contains(name) || runtimeAssemblies?.Contains(name) == true) ? name : null;
 		}
 
@@ -259,7 +269,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		{
 			var info = new FileInfo(path);
 			var key = info.FullName + "|" + info.LastWriteTimeUtc.Ticks + "|" + info.Length;
-			var assembly = loadedAssemblies.GetOrAdd(key, _ => Assembly.Load(File.ReadAllBytes(info.FullName)));
+			var assembly = loadedAssemblies.GetOrAdd(key, _ => {
+				var bytes = Timed("read", path, () => File.ReadAllBytes(info.FullName));
+				return Timed("load", path, () => Assembly.Load(bytes));
+			});
 			loadedFor[assembly] = this;
 			return assembly;
 		}

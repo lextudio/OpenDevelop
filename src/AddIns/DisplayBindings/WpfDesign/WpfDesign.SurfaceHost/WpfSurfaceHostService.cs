@@ -240,15 +240,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		public DesignerSessionState Update(DesignerDocumentRequest request)
 			=> dispatcher.Dispatch(() => OpenCore(request.Snapshot));
 
-		static readonly bool traceTimes = Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE") == "1";
-
-		/// <summary>With the milliseconds of a clock and those spent in the JIT compiler so far, which tell where a slow machine takes its
-		/// time: the difference to the line before is the step the message names. The Forms designer's host writes the same.</summary>
-		static void Trace(string message)
-		{
-			if (traceTimes)
-				Console.Error.WriteLine($"WpfDesign.SurfaceHost: {Environment.TickCount64} ms, {System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds:0} ms compiling: {message}");
-		}
+		static void Trace(string message) => StartTrace.Write(message);
 
 		DesignerSessionState OpenCore(DesignerDocumentSnapshot snapshot)
 		{

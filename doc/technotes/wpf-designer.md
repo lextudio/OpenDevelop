@@ -161,6 +161,9 @@ software fallback frame (`0`/`false`/`off`/`no` all disable it).
 
 With `OPENDEVELOP_DESIGNER_TRACE=1` the host also writes a line after each step of opening a document (references, application
 resources, parsing, layout, element tree, picture) with a clock in milliseconds and the time the JIT compiler has used so far.
+For the references it adds up the steps (name, list of WPF's own, read, load, register) and names the five slowest files; the first
+line says how long the runtime took to reach the program. The IDE writes its own steps (build check, host, toolbox, snapshot,
+answer, idle) to the same Output channel with the same clock ("IDE: ... ms").
 A host that is still computing is waited for up to five minutes, as in the Windows Forms designer.
 
 ## Current Baseline
