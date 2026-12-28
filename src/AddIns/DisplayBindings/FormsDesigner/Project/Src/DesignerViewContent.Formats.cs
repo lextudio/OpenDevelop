@@ -27,11 +27,10 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Sets the format of a list. The list uses it only when its FormattingEnabled is true, so that is part of the same step.</summary>
 		internal System.Threading.Tasks.Task SetFormatStringAsync(string componentName, string format)
 			=> ReplaceRemoteDocumentsAsync(target => {
-				var sourceName = DesignerCodeFile.FileName.ToString();
-				var (source, component) = (target.SourceTexts[sourceName], NameInCode(componentName));
+				var (source, component) = (target.SourceTexts[DesignerCodeFile], NameInCode(componentName));
 				if (format.Length > 0)
 					source = ResourceImageSourceBinding.SetAssignment(source, IsVisualBasicForm, component, "FormattingEnabled", IsVisualBasicForm ? "True" : "true");
-				target.SourceTexts[sourceName] = ResourceImageSourceBinding.SetAssignment(source, IsVisualBasicForm, component, "FormatString", format.Length == 0 ? ""
+				target.SourceTexts[DesignerCodeFile] = ResourceImageSourceBinding.SetAssignment(source, IsVisualBasicForm, component, "FormatString", format.Length == 0 ? ""
 					: IsVisualBasicForm ? "\"" + format.Replace("\"", "\"\"") + "\"" : Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(format, quote: true));
 			});
 

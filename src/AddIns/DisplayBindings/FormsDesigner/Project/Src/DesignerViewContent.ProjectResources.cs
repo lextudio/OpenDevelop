@@ -19,6 +19,7 @@ using ICSharpCode.FormsDesigner.Services;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Workbench;
 
 using OpenDevelop.Extensibility;
 
@@ -88,17 +89,16 @@ namespace ICSharpCode.FormsDesigner
 			});
 
 		/// <summary>The form's own .resx file that has the value of the property, or null when it is a resource of the project.</summary>
-		string OwnResource(DesignerPropertyInfo property) => String.IsNullOrEmpty(property.ResourceFileName) ? null
-			: Files.Where(file => !sourceCodeStorage.ContainsFile(file)).Select(file => file.FileName.ToString())
-				.FirstOrDefault(file => String.Equals(file, property.ResourceFileName, StringComparison.OrdinalIgnoreCase));
+		OpenedFile OwnResource(DesignerPropertyInfo property) => String.IsNullOrEmpty(property.ResourceFileName) ? null
+			: Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file) && file == hostFiles.Find(property.ResourceFileName));
 
 		void SetImageAssignment(RemoteDocumentSet target, string componentName, DesignerPropertyInfo property, string expression)
 		{
-			var sourceName = DesignerCodeFile.FileName.ToString();
+			var source = DesignerCodeFile;
 			var rootName = RemoteDesignerState?.Components.FirstOrDefault(component => String.IsNullOrEmpty(component.Parent)
 				&& component.IsControl && !component.IsTrayComponent)?.Name;
-			target.SourceTexts[sourceName] = ResourceImageSourceBinding.SetAssignment(target.SourceTexts[sourceName],
-				sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase), componentName == rootName ? "" : componentName, property.Name, expression);
+			target.SourceTexts[source] = ResourceImageSourceBinding.SetAssignment(target.SourceTexts[source],
+				IsVisualBasicForm, componentName == rootName ? "" : componentName, property.Name, expression);
 		}
 	}
 }

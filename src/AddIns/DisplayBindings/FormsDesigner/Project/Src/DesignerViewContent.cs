@@ -92,6 +92,7 @@ namespace ICSharpCode.FormsDesigner
 		RemoteDocumentSet inFlightDocuments;
 		bool pendingCustomToolboxRefresh;
 		EditHistory<RemoteDocumentSet> remoteHistory;
+		readonly HostFileNames<OpenedFile> hostFiles = new();
 		// Every call that reads or changes the hosted document goes through this queue: the dispatcher never waits for the
 		// host, and an operation sees the document as the ones before it left it.
 		DesignerOperationQueue remoteOperations = new DesignerOperationQueue();
@@ -308,11 +309,11 @@ namespace ICSharpCode.FormsDesigner
 					&& property.ResourceKey[..^expectedSuffix.Length] != "$this"))
 				throw new InvalidOperationException("The image resource does not belong to this property.");
 			var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
-				&& String.Equals(file.FileName.ToString(), property.ResourceFileName, StringComparison.OrdinalIgnoreCase));
+				&& file == hostFiles.Find(property.ResourceFileName));
 			if (resource == null)
 				throw new InvalidOperationException("The image resource is not part of this designer document.");
 
-			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes);
+			target.ResourceBytes[resource] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes);
 		}
 
 		/// <summary>Changes the IDE's own copy of the documents and hands the host the result, as one undoable edit.</summary>
@@ -362,19 +363,19 @@ namespace ICSharpCode.FormsDesigner
 			if (property.TypeName is not ("System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon"))
 				throw new InvalidOperationException("This property cannot create a resource image.");
 			var type = property.TypeName + ", System.Drawing.Common";
-			var sourceName = DesignerCodeFile.FileName.ToString();
+			var source = DesignerCodeFile;
 			var rootName = RemoteDesignerState?.Components.FirstOrDefault(component => String.IsNullOrEmpty(component.Parent)
 				&& component.IsControl && !component.IsTrayComponent)?.Name;
 			var targetExpression = componentName == rootName ? "$this" : componentName;
 			var key = targetExpression + "." + property.Name;
-			var bind = ResourceImageSourceBinding.TryAddBinding(target.SourceTexts[sourceName], sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase),
+			var bind = ResourceImageSourceBinding.TryAddBinding(target.SourceTexts[source], IsVisualBasicForm,
 				targetExpression, property.Name, property.TypeName, key, out var text, out var error);
 			if (!bind) throw new InvalidOperationException(error);
 			var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
 				&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))
 				?? resourceStore.GetOrCreateNeutralResource();
-			target.SourceTexts[sourceName] = text;
-			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
+			target.SourceTexts[source] = text;
+			target.ResourceBytes[resource] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
 		}
 
 		/// <summary>Replaces an ImageList's images as one IDE-owned document transaction: the host builds the <c>ImageStream</c> resx entry (it only
@@ -402,7 +403,7 @@ namespace ICSharpCode.FormsDesigner
 				&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase)).ToList();
 			var resource = String.IsNullOrEmpty(property.ResourceFileName)
 				? resources.FirstOrDefault()
-				: resources.FirstOrDefault(file => String.Equals(file.FileName.ToString(), property.ResourceFileName, StringComparison.OrdinalIgnoreCase));
+				: resources.FirstOrDefault(file => file == hostFiles.Find(property.ResourceFileName));
 			var size = (imageSize ?? "").Split(',');
 			if (size.Length != 2 || !Int32.TryParse(size[0], out var width) || !Int32.TryParse(size[1], out var height)
 				|| width is < 1 or > 256 || height is < 1 or > 256)
@@ -422,12 +423,12 @@ namespace ICSharpCode.FormsDesigner
 			}
 
 			return target => {
-				var sourceName = DesignerCodeFile.FileName.ToString();
+				var source = DesignerCodeFile;
 				var keys = images.Select(image => image.Key ?? "").ToList();
-				var visualBasic = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
+				var visualBasic = IsVisualBasicForm;
 				var rewritten = visualBasic
-					? ImageListSourceEditing.TryRewriteVisualBasic(target.SourceTexts[sourceName], componentName, streamKey, keys, out var text, out var error)
-					: ImageListSourceEditing.TryRewriteCSharp(target.SourceTexts[sourceName], componentName, streamKey, keys, out text, out error);
+					? ImageListSourceEditing.TryRewriteVisualBasic(target.SourceTexts[source], componentName, streamKey, keys, out var text, out var error)
+					: ImageListSourceEditing.TryRewriteCSharp(target.SourceTexts[source], componentName, streamKey, keys, out text, out error);
 				if (rewritten && (sizeChanged || colorDepthChanged))
 					rewritten = visualBasic
 						? ImageListSourceEditing.TryRewriteVisualBasicSettings(text, componentName, sizeChanged ? width : null, sizeChanged ? height : null,
@@ -438,9 +439,9 @@ namespace ICSharpCode.FormsDesigner
 					throw new InvalidOperationException(error);
 				if (resource == null && images.Count > 0)
 					resource = resourceStore.GetOrCreateNeutralResource();
-				target.SourceTexts[sourceName] = text;
+				target.SourceTexts[source] = text;
 				if (resource != null)
-					target.ResourceBytes[resource.FileName.ToString()] = built != null
+					target.ResourceBytes[resource] = built != null
 						? resourceStore.CreateBinaryObjectEntry(resource, streamKey, built.Value)
 						: resourceStore.RemoveBinaryObjectEntry(resource, streamKey);
 			};
@@ -706,6 +707,9 @@ namespace ICSharpCode.FormsDesigner
 				EnsureStillShown(client, control);
 				if (edits.BaseVersion != remoteDocumentVersion)
 					throw new InvalidOperationException("The WinForms designer host returned edits for a stale document version.");
+				// Before the canvas shows the edit, which must not look accepted when its text cannot be taken.
+				foreach (var source in edits.Files.Where(IsSource))
+					EditedSource(source);
 				foreach (var resource in ChangedResources(edits))
 					EnsureResourceIsNotOwnedByAnotherEditor(resource.File);
 				// The user kept the IDE while the host worked. Text typed meanwhile wins over the host's older text.
@@ -760,19 +764,20 @@ namespace ICSharpCode.FormsDesigner
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 		}
 
+		/// <summary>By file and not by name: a file can get another name while the form is open.</summary>
 		sealed class RemoteDocumentSet
 		{
-			public Dictionary<string, string> SourceTexts { get; } = new(StringComparer.OrdinalIgnoreCase);
-			public Dictionary<string, byte[]> ResourceBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
+			public Dictionary<OpenedFile, string> SourceTexts { get; } = new();
+			public Dictionary<OpenedFile, byte[]> ResourceBytes { get; } = new();
 		}
 
 		RemoteDocumentSet CaptureRemoteDocuments()
 		{
 			var result = new RemoteDocumentSet();
 			foreach (var source in SourceFiles)
-				result.SourceTexts.Add(source.Key.FileName.ToString(), source.Value.Text);
+				result.SourceTexts.Add(source.Key, source.Value.Text);
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
-				result.ResourceBytes.Add(resource.FileName.ToString(), ReadResourceBytes(resource));
+				result.ResourceBytes.Add(resource, ReadResourceBytes(resource));
 			return result;
 		}
 
@@ -828,7 +833,7 @@ namespace ICSharpCode.FormsDesigner
 			// Validate only resources whose bytes would actually change before editing source. A
 			// snapshot-only .resx may be open in another editor without blocking a source-only undo.
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
-				if (documents.ResourceBytes.TryGetValue(resource.FileName.ToString(), out var bytes)
+				if (documents.ResourceBytes.TryGetValue(resource, out var bytes)
 					&& (!resourceStore.Contains(resource) || resourceStore.WouldRestoreChange(resource, bytes)))
 					EnsureResourceIsNotOwnedByAnotherEditor(resource);
 			// Neither setting a source document's text nor OpenedFile.SetData marks the file dirty, and
@@ -836,11 +841,11 @@ namespace ICSharpCode.FormsDesigner
 			// that changed them must say so, as ApplyRemoteSourceEdits does for host edits. Without it a
 			// save after undo kept the undone text on disk unless something else happened to dirty it.
 			foreach (var source in SourceFiles)
-				if (documents.SourceTexts.TryGetValue(source.Key.FileName.ToString(), out var text)
+				if (documents.SourceTexts.TryGetValue(source.Key, out var text)
 					&& !String.Equals(source.Value.Text, text, StringComparison.Ordinal))
 					sourceCodeStorage.Edit(source.Key, text);
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
-				if (documents.ResourceBytes.TryGetValue(resource.FileName.ToString(), out var bytes)) {
+				if (documents.ResourceBytes.TryGetValue(resource, out var bytes)) {
 					var changed = !resourceStore.Contains(resource) || resourceStore.WouldRestoreChange(resource, bytes);
 					if (!resourceStore.Restore(resource, bytes)) resource.SetData(bytes);
 					if (changed) resource.MakeDirty();
@@ -1244,7 +1249,7 @@ namespace ICSharpCode.FormsDesigner
 			if (documents == null) return null;
 			var result = new RemoteDocumentSet();
 			foreach (var pair in documents.SourceTexts)
-				result.SourceTexts.Add(pair.Key, FileUtility.IsEqualFileName(pair.Key, DesignerCodeFile.FileName) ? pair.Value : "");
+				result.SourceTexts.Add(pair.Key, pair.Key == DesignerCodeFile ? pair.Value : "");
 			foreach (var pair in documents.ResourceBytes)
 				result.ResourceBytes.Add(pair.Key, pair.Value);
 			return result;
@@ -1256,7 +1261,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var result = new RemoteDocumentSet();
 			foreach (var (file, text) in documents.SourceTexts) {
-				if (FileUtility.IsEqualFileName(file, DesignerCodeFile.FileName)) {
+				if (file == DesignerCodeFile) {
 					result.SourceTexts.Add(file, text);
 					continue;
 				}
@@ -1303,6 +1308,14 @@ namespace ICSharpCode.FormsDesigner
 		readonly IDisposable projectReloaded;
 		// The backend of the last load; null before the first one.
 		FormsDesignerBackend? shownBackend;
+
+		/// <summary>The host goes on with the old name and its edits find their file (<see cref="hostFiles"/>). It gets the new one when the
+		/// design is activated next: the file can be in another project now.</summary>
+		protected override void OnFileNameChanged(OpenedFile file)
+		{
+			base.OnFileNameChanged(file);
+			projectChangedSinceLoad = true;
+		}
 
 		// Later, when the other listeners know the new project, too.
 		void OnProjectChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(() => {
@@ -1593,7 +1606,7 @@ namespace ICSharpCode.FormsDesigner
 			snapshot.ToolboxAssemblyPaths.AddRange(FormsToolboxScopes.FilesToCome(project, snapshot.ReferencedAssemblyPaths.Append(snapshot.ProjectAssemblyPath)));
 			foreach (var source in SourceFiles) {
 				snapshot.Files.Add(new DesignerSourceFileSnapshot {
-					FileName = source.Key.FileName.ToString(),
+					FileName = hostFiles.Give(source.Key, source.Key.FileName.ToString()),
 					Kind = source.Key == DesignerCodeFile ? "Designer" : "Source",
 					Text = source.Value.Text
 				});
@@ -1601,7 +1614,7 @@ namespace ICSharpCode.FormsDesigner
 			foreach (var resource in ResourcesForHost()) {
 				var bytes = ReadResourceBytes(resource);
 				snapshot.Files.Add(new DesignerSourceFileSnapshot {
-						FileName = resource.FileName.ToString(), Kind = "Resource",
+						FileName = hostFiles.Give(resource, resource.FileName.ToString()), Kind = "Resource",
 						Base64 = Convert.ToBase64String(bytes)
 					});
 			}
@@ -2585,13 +2598,19 @@ namespace ICSharpCode.FormsDesigner
 			hasUnmergedChanges = false;
 		}
 
+		static bool IsSource(DesignerSourceFileSnapshot edit) => !edit.Kind.Equals("Resource", StringComparison.OrdinalIgnoreCase);
+
+		KeyValuePair<OpenedFile, IDocument> EditedSource(DesignerSourceFileSnapshot edit)
+		{
+			var file = hostFiles.Find(edit.FileName);
+			return file != null && SourceFiles.FirstOrDefault(item => item.Key == file) is { Key: not null } source ? source
+				: throw new InvalidOperationException("The WinForms designer host returned an edit for an unknown file: " + edit.FileName);
+		}
+
 		void ApplyRemoteSourceEdits(DesignerEditSet edits)
 		{
-			foreach (var edit in edits.Files) {
-				if (edit.Kind.Equals("Resource", StringComparison.OrdinalIgnoreCase)) continue;
-				var source = SourceFiles.FirstOrDefault(item => FileUtility.IsEqualFileName(item.Key.FileName, edit.FileName));
-				if (source.Key == null)
-					throw new InvalidOperationException("The WinForms designer host returned an edit for an unknown file: " + edit.FileName);
+			foreach (var edit in edits.Files.Where(IsSource)) {
+				var source = EditedSource(edit);
 				if (!String.Equals(source.Value.Text, edit.Text, StringComparison.Ordinal)) {
 					// Marks each affected OpenedFile dirty: a host edit can modify both Form1.Designer.cs and the
 					// primary Form1.cs (for example when an Events-row double-click creates its handler), and
@@ -3389,7 +3408,7 @@ namespace ICSharpCode.FormsDesigner
 			Func<string, string> newName, List<string> refused)
 		{
 			var edits = await client.FlushAsync(remoteDocumentVersion, System.Threading.CancellationToken.None);
-			var designerFile = edits.Files.First(file => FileUtility.IsEqualFileName(file.FileName, DesignerCodeFile.FileName));
+			var designerFile = edits.Files.First(file => hostFiles.Find(file.FileName) == DesignerCodeFile);
 			var settings = ProjectSettings();
 			var code = copied.WriteBindings(designerFile.Text, IsVisualBasicForm, newName, (name, setting) => {
 				var type = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(property => property.Name == setting.Name)?.TypeName;
@@ -3398,7 +3417,7 @@ namespace ICSharpCode.FormsDesigner
 			if (code == designerFile.Text && !copied.HasCode) return latest;
 			var snapshot = CreateRemoteSnapshot(remoteDocumentVersion + 1);
 			foreach (var file in snapshot.Files)
-				if (edits.Files.FirstOrDefault(edit => edit.Kind == file.Kind && FileUtility.IsEqualFileName(edit.FileName, file.FileName)) is { } edit)
+				if (edits.Files.FirstOrDefault(edit => edit.Kind == file.Kind && hostFiles.Find(edit.FileName) == hostFiles.Find(file.FileName)) is { } edit)
 					(file.Text, file.Base64) = (edit.Text, edit.Base64);
 			// A new component's values are for every language, so they go into the first file.
 			var resource = snapshot.Files.FirstOrDefault(file => file.Kind == "Resource");

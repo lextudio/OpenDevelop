@@ -104,11 +104,10 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Takes each named property from the setting, or from none, as one step of the undo history.</summary>
 		internal System.Threading.Tasks.Task SetSettingsAsync(string componentName, IReadOnlyList<(string Property, ProjectSetting Setting)> changes)
 			=> ReplaceRemoteDocumentsAsync(target => {
-				var sourceName = DesignerCodeFile.FileName.ToString();
 				// The items of a menu or a toolbar can be bound in some versions of .NET only.
 				var bindable = RemoteDesignerState.Components.First(component => component.Name == componentName) is { IsControl: true, IsTrayComponent: false };
 				foreach (var (property, setting) in changes)
-					target.SourceTexts[sourceName] = SettingsBindingSource.Set(target.SourceTexts[sourceName], IsVisualBasicForm, NameInCode(componentName), property, setting, bindable);
+					target.SourceTexts[DesignerCodeFile] = SettingsBindingSource.Set(target.SourceTexts[DesignerCodeFile], IsVisualBasicForm, NameInCode(componentName), property, setting, bindable);
 			});
 	}
 }

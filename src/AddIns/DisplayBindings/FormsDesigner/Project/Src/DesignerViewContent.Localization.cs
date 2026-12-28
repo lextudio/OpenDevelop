@@ -139,7 +139,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var result = new List<(OpenedFile, byte[])>();
 			foreach (var edit in edits.Files.Where(edit => edit.Kind.Equals("Resource", StringComparison.OrdinalIgnoreCase) && edit.Base64.Length > 0)) {
-				var file = Files.FirstOrDefault(item => resourceStore.Contains(item) && FileUtility.IsEqualFileName(item.FileName, edit.FileName));
+				var file = Files.FirstOrDefault(item => resourceStore.Contains(item) && item == hostFiles.Find(edit.FileName));
 				if (file == null) continue;
 				var bytes = Convert.FromBase64String(edit.Base64);
 				if (resourceStore.WouldRestoreChange(file, bytes)) result.Add((file, bytes));
