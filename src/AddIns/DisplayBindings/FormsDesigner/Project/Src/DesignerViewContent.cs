@@ -840,10 +840,11 @@ namespace ICSharpCode.FormsDesigner
 			// SaveInternal writes Form1.Designer.cs and a .resx only when they are dirty: an undo/redo
 			// that changed them must say so, as ApplyRemoteSourceEdits does for host edits. Without it a
 			// save after undo kept the undone text on disk unless something else happened to dirty it.
+			var rename = FindRename(file => documents.SourceTexts.GetValueOrDefault(file));
 			foreach (var source in SourceFiles)
 				if (documents.SourceTexts.TryGetValue(source.Key, out var text)
 					&& !String.Equals(source.Value.Text, text, StringComparison.Ordinal))
-					sourceCodeStorage.Edit(source.Key, text);
+					EditSource(source.Key, text, rename);
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
 				if (documents.ResourceBytes.TryGetValue(resource, out var bytes)) {
 					var changed = !resourceStore.Contains(resource) || resourceStore.WouldRestoreChange(resource, bytes);
@@ -2623,22 +2624,71 @@ namespace ICSharpCode.FormsDesigner
 
 		void ApplyRemoteSourceEdits(DesignerEditSet edits)
 		{
+			var rename = FindRename(file => edits.Files.Where(IsSource).FirstOrDefault(edit => EditedSource(edit).Key == file)?.Text);
 			foreach (var edit in edits.Files.Where(IsSource)) {
 				var source = EditedSource(edit);
 				if (!String.Equals(source.Value.Text, edit.Text, StringComparison.Ordinal)) {
 					// Marks each affected OpenedFile dirty: a host edit can modify both Form1.Designer.cs and the
 					// primary Form1.cs (for example when an Events-row double-click creates its handler), and
 					// Ctrl+S / Save All must persist every changed source file, not only the designer document.
-					sourceCodeStorage.Edit(source.Key, edit.Text);
-					// The Forms designer keeps its own source storage while the primary
-					// code tab owns a separate AvalonEdit document. Keep the live editor in
-					// sync too; otherwise saving Form1.cs after an event-handler generation
-					// serializes its stale editor text and silently loses the new method.
-					var editor = LiveEditor(source.Key);
-					if (editor != null && !String.Equals(editor.Document.Text, edit.Text, StringComparison.Ordinal))
-						EditorFileOperations.ReplaceText(editor, edit.Text);
+					EditSource(source.Key, edit.Text, rename);
 				}
 			}
+		}
+
+		/// <param name="rename">The control that the same edit renames in the code of the design: Undo in the code editor takes both back.</param>
+		void EditSource(OpenedFile file, string text, ControlRename rename)
+		{
+			sourceCodeStorage.Edit(file, text);
+			// No editor shows Form1.Designer.cs, so nothing else tells the language service of a control that was added or
+			// renamed: the code in Form1.cs that names it would be reported as an error.
+			SD.ParserService.ParseAsync(file.FileName, sourceCodeStorage[file].CreateSnapshot()).FireAndForget();
+			// The Forms designer keeps its own source storage while the primary
+			// code tab owns a separate AvalonEdit document. Keep the live editor in
+			// sync too; otherwise saving Form1.cs after an event-handler generation
+			// serializes its stale editor text and silently loses the new method.
+			// It may also be shown beside the design, where it would keep the undone text.
+			var editor = LiveEditor(file);
+			if (editor == null || String.Equals(editor.Document.Text, text, StringComparison.Ordinal))
+				return;
+			using (editor.Document.OpenUndoGroup()) {
+				EditorFileOperations.ReplaceText(editor, text);
+				if (rename != null && file != DesignerCodeFile && editor.Document is ICSharpCode.AvalonEdit.Document.TextDocument document)
+					document.UndoStack.Push(new RenameInDesign(this, rename));
+			}
+		}
+
+		/// <summary>The other half of a step in the code editor: the code of the design, which has the renamed control itself.</summary>
+		sealed class RenameInDesign(FormsDesignerViewContent designer, ControlRename rename) : ICSharpCode.AvalonEdit.Document.IUndoableOperation
+		{
+			public void Undo() => designer.EditDesignerCode(rename.Revert);
+			public void Redo() => designer.EditDesignerCode(rename.Apply);
+		}
+
+		void EditDesignerCode(Func<string, string> change)
+		{
+			if (disposing || DesignerCodeFile == null) return;
+			foreach (var source in SourceFiles)
+				if (source.Key == DesignerCodeFile) {
+					var old = source.Value.Text;
+					if (change(old) is not { } text || text == old) return;
+					EditSource(source.Key, text, null);
+					// Later, when the code editor is done with its step. A design that is not on the screen does it when it is shown.
+					SD.MainThread.InvokeAsyncAndForget(() => {
+						if (!disposing && IsRemoteDesignerLoaded && remoteControl.IsVisible)
+							LoadRemoteDesigner();
+					});
+					return;
+				}
+		}
+
+		/// <summary>The rename that the new documents of an edit or a step make in the code of the design.</summary>
+		ControlRename FindRename(Func<OpenedFile, string> newText)
+		{
+			foreach (var source in SourceFiles)
+				if (source.Key == DesignerCodeFile)
+					return newText(source.Key) is { } text ? ControlRename.Find(source.Value.Text, text) : null;
+			return null;
 		}
 
 		/// <remarks>if lineNumber = 0 no jump is performed, but the active view content changes.</remarks>

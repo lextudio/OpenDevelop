@@ -147,6 +147,8 @@
              Link="FormsDesigner\FormsDropContainer.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\EditHistory.cs"
              Link="FormsDesigner\EditHistory.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ControlRename.cs"
+             Link="FormsDesigner\ControlRename.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\HostFileNames.cs"
              Link="FormsDesigner\HostFileNames.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\FormsColors.cs"
