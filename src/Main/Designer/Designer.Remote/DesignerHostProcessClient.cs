@@ -335,7 +335,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		}
 
 		/// <summary>The channel can close a moment before the end of the host is announced; asking the system announces it.</summary>
-		void NoticeExit() => _ = connection?.HasExited;
+		protected void NoticeExit() => _ = connection?.HasExited;
 
 		/// <summary>Kills the child process tree.</summary>
 		public void TerminateHost()

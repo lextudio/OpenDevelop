@@ -48,6 +48,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			this.hostDllPath = hostDllPath ?? throw new ArgumentNullException(nameof(hostDllPath));
 		}
 
+		/// <summary>Unlike the designers', which are asked at every selection, this asks the system: a request that goes to a host that has
+		/// just ended fails, where it would otherwise start another host.</summary>
+		public new bool IsAlive {
+			get {
+				NoticeExit();
+				return base.IsAlive;
+			}
+		}
+
 		protected override string GetChildDllPath() => hostDllPath;
 
 		/// <summary>A Keystone Shell product brings its own .NET, and the machine may have none.</summary>
