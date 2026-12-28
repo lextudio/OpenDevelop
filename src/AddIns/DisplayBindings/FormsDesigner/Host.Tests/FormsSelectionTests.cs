@@ -20,6 +20,14 @@ public sealed class FormsSelectionTests
 	public void SelectAll_TakesTheTrayToo_AndStartsOnTheForm()
 		=> Assert.Equal(["menuStrip1", "fileItem", "button1", "timer1", "contextMenu1"], FormsSelection.All(Components));
 
+	/// <summary>It is selected after a deletion. A context menu is a control without a parent too.</summary>
+	[Fact]
+	public void TheForm_IsFoundAmongTheComponents()
+	{
+		Assert.Equal("Form1", FormsSelection.Form(Components.Reverse().ToArray())?.Name);
+		Assert.Null(FormsSelection.Form(null));
+	}
+
 	[Theory]
 	[InlineData("timer1", "button1", true, "button1 timer1")]
 	[InlineData("timer1", "button1", false, "button1")]

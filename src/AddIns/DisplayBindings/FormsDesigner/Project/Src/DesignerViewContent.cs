@@ -3455,6 +3455,10 @@ namespace ICSharpCode.FormsDesigner
 					return present.Length == 0 ? System.Threading.Tasks.Task.FromResult(RemoteDesignerState)
 						: ApplyRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, present, System.Threading.CancellationToken.None));
 				});
+				// Without a selection the Properties pad would be empty. Not the container of what was deleted: pressing Delete once more
+				// would take it away with all that is in it, and the form cannot be deleted.
+				if (IsRemoteDesignerLoaded && String.IsNullOrEmpty(remoteControl.SelectedComponentName))
+					remoteControl.SelectComponent(FormsSelection.Form(RemoteDesignerState?.Components)?.Name);
 			} catch (StreamJsonRpc.RemoteInvocationException exception) when (!DesignerHostRpcErrors.IsStaleVersion(exception)) {
 				// The host refuses it, as for a control of the base form, and says why. That is no fault of the designer.
 				AddInLog.Log.Warn("WinForms designer refused to delete: " + exception.Message);

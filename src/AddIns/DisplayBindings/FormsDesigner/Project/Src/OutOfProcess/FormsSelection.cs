@@ -9,10 +9,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 	/// <summary>What is selected in the Forms designer: components on the form and in the tray together.</summary>
 	public static class FormsSelection
 	{
+		/// <summary>The form or user control that is designed.</summary>
+		public static DesignerComponentInfo Form(IReadOnlyList<DesignerComponentInfo> components)
+			=> components?.FirstOrDefault(item => String.IsNullOrEmpty(item.Parent) && item.IsControl && !item.IsTrayComponent);
+
 		/// <summary>Everything except the form. What is on the form comes first, so that the first one has an outline there.</summary>
 		public static string[] All(IReadOnlyList<DesignerComponentInfo> components)
 		{
-			var form = components.FirstOrDefault(item => String.IsNullOrEmpty(item.Parent) && item.IsControl && !item.IsTrayComponent);
+			var form = Form(components);
 			return components.Where(item => item != form && !String.IsNullOrEmpty(item.Name) && (item.IsTrayComponent || !String.IsNullOrEmpty(item.Parent)))
 				.OrderBy(IsOnlyInTray).Select(item => item.Name).ToArray();
 		}
