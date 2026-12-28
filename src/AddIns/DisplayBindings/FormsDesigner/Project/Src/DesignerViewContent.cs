@@ -1121,6 +1121,10 @@ namespace ICSharpCode.FormsDesigner
 				project?.GetEvaluatedProperty("TargetFramework"));
 		}
 
+		/// <summary>The OpenAvalon version of the project when it is too new to be designed, otherwise null.</summary>
+		string GetNewerVersion(FormsDesignerBackend backend) => backend == FormsDesignerBackend.MicrosoftWinForms ? null
+			: OpenAvalonVersion.NewerThanTheIde(GetProjectForFile() is MSBuildBasedProject project ? project.GetEvaluatedProperty : null);
+
 		
 		bool hasUnmergedChanges;
 		
@@ -1176,7 +1180,8 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var backend = GetProjectBackend();
 			var currentTexts = CaptureRemoteDocuments();
-			bool sameBackend = shownBackend == backend;
+			var newerVersion = GetNewerVersion(backend);
+			bool sameBackend = shownBackend == backend && shownNewerVersion == newerVersion;
 			remoteHistory.Meet(currentTexts);
 			if (!force && sameBackend && IsRemoteDesignerLoaded && !projectChangedSinceLoad && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
 				base.UserContent = remoteControl;
@@ -1202,6 +1207,7 @@ namespace ICSharpCode.FormsDesigner
 					propertyContainer.Clear();
 				}
 				shownBackend = backend;
+				shownNewerVersion = newerVersion;
 			}
 
 			var myGeneration = ++loadGeneration;
@@ -1218,6 +1224,11 @@ namespace ICSharpCode.FormsDesigner
 			// Name the backend on the toolbar before the host starts, so it is shown whether the
 			// host then loads, fails, or is not deployed/supported on this OS.
 			canvas.BackendName = FormsDesignerHostClient.GetBackendName(backend);
+			if (newerVersion != null) {
+				inFlightDocuments = null;
+				canvas.ShowUnavailable(OpenAvalonVersion.UpdateMessage(newerVersion));
+				return;
+			}
 			canvas.SetLoading(true, "Starting " + FormsDesignerHostClient.GetBackendName(backend) + " design host…");
 
 			var oldClient = remoteClient;
@@ -1308,6 +1319,7 @@ namespace ICSharpCode.FormsDesigner
 		readonly IDisposable projectReloaded;
 		// The backend of the last load; null before the first one.
 		FormsDesignerBackend? shownBackend;
+		string shownNewerVersion;
 
 		/// <summary>The host goes on with the old name and its edits find their file (<see cref="hostFiles"/>). It gets the new one when the
 		/// design is activated next: the file can be in another project now.</summary>
@@ -1342,7 +1354,9 @@ namespace ICSharpCode.FormsDesigner
 		/// documents already, so none is lost.</summary>
 		void ReloadForOtherBackend()
 		{
-			if (disposing || shownBackend == null || GetProjectForFile() == null || GetProjectBackend() == shownBackend) return;
+			if (disposing || shownBackend == null || GetProjectForFile() == null) return;
+			var backend = GetProjectBackend();
+			if (backend == shownBackend && GetNewerVersion(backend) == shownNewerVersion) return;
 			try {
 				LoadRemoteDesigner();
 			} catch (Exception exception) {

@@ -16,6 +16,12 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- For OpenAvalonVersion.cs: the design hosts are built with the same SDK. -->
+    <AssemblyMetadata Include="OpenAvalonVersion" Value="$(OpenAvalonSdkVersion)" />
+    <InternalsVisibleTo Include="OpenDevelop.Base.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />

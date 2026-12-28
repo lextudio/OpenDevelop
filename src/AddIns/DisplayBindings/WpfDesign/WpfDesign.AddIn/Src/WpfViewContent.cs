@@ -90,6 +90,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// What the project said at the last load.
 		XamlRuntimeKind shownRuntime;
 		bool shownManagedRenderer;
+		// The OpenAvalon version of the project when it is too new to be designed.
+		string? shownNewerVersion;
 		// The files of the project and its references that the design host was last given.
 		string shownBuild = "";
 		WpfSurfaceHostClient? client;
@@ -202,10 +204,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
 			// The session belongs to the design host of the runtime that the project had.
 			var managedRenderer = UsesManagedRenderer(framework.Runtime);
-			if (framework.Runtime != XamlRuntimeKind.Unknown && (framework.Runtime != shownRuntime || managedRenderer != shownManagedRenderer)) {
+			var newerVersion = NewerVersion(framework.Runtime);
+			if (framework.Runtime != XamlRuntimeKind.Unknown && (framework.Runtime != shownRuntime || managedRenderer != shownManagedRenderer || newerVersion != shownNewerVersion)) {
 				EndSession();
 				shownRuntime = framework.Runtime;
 				shownManagedRenderer = managedRenderer;
+				shownNewerVersion = newerVersion;
 			}
 
 			if (surfaceControl != null && hasLoadedOnce
@@ -260,6 +264,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 				canvas.ShowUnavailable(DesignerCanvas.UnsupportedOnThisOSMessage("Microsoft WPF", "OpenAvalon"));
 				return;
 			}
+			if (newerVersion != null) {
+				canvas.ShowUnavailable(OpenAvalonVersion.UpdateMessage(newerVersion));
+				return;
+			}
 			canvas.SetLoading(true, string.Format(ResourceService.GetString("WpfDesign.Status.StartingHost"), WpfSurfaceHostClient.GetBackendName(backend)));
 
 			inFlightSourceText = sourceText;
@@ -279,7 +287,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (IsDisposed || loaded == null)
 				return;
 			var runtime = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString()).Runtime;
-			if (runtime == shownRuntime && UsesManagedRenderer(runtime) == shownManagedRenderer || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
+			if (runtime == shownRuntime && UsesManagedRenderer(runtime) == shownManagedRenderer && NewerVersion(runtime) == shownNewerVersion || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
 				return;
 			LoadAgain();
 		}
@@ -309,6 +317,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		bool UsesManagedRenderer(XamlRuntimeKind runtime)
 			=> runtime == XamlRuntimeKind.LibreWpf && OperatingSystem.IsWindows() && WpfSurfaceHostClient.UsesManagedRenderer(
 				(SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName) as MSBuildBasedProject)?.GetEvaluatedProperty("OpenAvalonWindowsManagedRenderer"));
+
+		string? NewerVersion(XamlRuntimeKind runtime) => runtime == XamlRuntimeKind.LibreWpf
+			&& SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName) is MSBuildBasedProject project ? OpenAvalonVersion.NewerThanTheIde(project.GetEvaluatedProperty) : null;
 
 		/// <summary>Leaves the design host and the surface that shows its document.</summary>
 		void EndSession()
