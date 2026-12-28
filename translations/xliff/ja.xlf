@@ -5222,7 +5222,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       </segment>
     </unit>
     <unit id="u-3a1ddcefa335" name="XML.MainMenu.DebugMenu.ApplyHotReload" lx:written="064a80f1f8f5" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/ja-jp/visualstudio/debugger/edit-and-continue?view=vs-2022</note>
+      </notes>
+      <segment state="reviewed">
         <source>Apply Hot Reload Changes</source>
         <target>コード変更の適用</target>
       </segment>
