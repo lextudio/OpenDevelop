@@ -2859,10 +2859,10 @@ foi alterado deseja recarregá-lo?</target>
         <target>Em análise</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="78fda3549f3e" its:person="SharpDevelop translators">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="8d3a74cd3a33" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build action</source>
-        <target>Ação compilação</target>
+        <target>Ação de compilação</target>
       </segment>
     </unit>
     <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="4c79a2c55b5f" its:person="SharpDevelop translators">
@@ -5251,28 +5251,28 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo <mrk id="m4
         <target>Inicia a aplicação com o Hot Reload ativado.</target>
       </segment>
     </unit>
-    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="9f1b9eac9bbd" its:person="SharpDevelop translators">
+    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="4105811890ae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Ir até</target>
+        <target>Entrar</target>
       </segment>
     </unit>
-    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="9f1b9eac9bbd" its:person="SharpDevelop translators">
+    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="4105811890ae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Ir até</target>
+        <target>Entrar</target>
       </segment>
     </unit>
-    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="5336c7457988" its:person="SharpDevelop translators">
+    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="2d023dea2a9d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Passar adiante</target>
+        <target>Sair</target>
       </segment>
     </unit>
-    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="5336c7457988" its:person="SharpDevelop translators">
+    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="2d023dea2a9d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Passar adiante</target>
+        <target>Sair</target>
       </segment>
     </unit>
     <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="94c93c0a94f6" its:person="SharpDevelop translators">
@@ -14211,10 +14211,10 @@ Depois marque este passo como concluído.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Pontos de interrupção</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="760bf720b5b7" its:person="SharpDevelop translators">
+    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="21cc22376eae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Callstack</source>
-        <target>Pilha de chamada</target>
+        <target>Pilha de chamadas</target>
       </segment>
     </unit>
     <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="a5073bf59fe9" its:person="SharpDevelop translators">
@@ -14799,10 +14799,10 @@ Depois marque este passo como concluído.</target>
         <target>Anexar</target>
       </segment>
     </unit>
-    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="d2afc22e9d09" its:person="SharpDevelop translators">
+    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="805afd600403" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set current statement</source>
-        <target>Estabelecer instrução atual</target>
+        <target>Definir a próxima instrução</target>
       </segment>
     </unit>
     <unit id="u-887f256d7b28" name="MainWindow.Windows.Debug.ShowNextStatement" lx:written="5a61aa77dd9c" its:tool="Claude Opus 5.5">
@@ -16419,10 +16419,10 @@ static int Square(int n)
         <target>Avançar para onde quiser</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="a55fbe5de8c9" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="24e6767b29f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>F11 entra em Square, Shift+F11 volta a sair, F10 passa por cima de uma chamada. Clique com o botão direito numa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> e escolha "Executar até ao cursor" para lá ir de imediato, ou "Estabelecer instrução atual" para continuar a partir daí sem executar as <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk>s intermédias.</target>
+        <target>F11 entra em Square, Shift+F11 volta a sair, F10 passa por cima de uma chamada. Clique com o botão direito numa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> e escolha "Executar até ao cursor" para lá ir de imediato, ou "Definir a próxima instrução" para continuar a partir daí sem executar as <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk>s intermédias.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="0a29dfb49106" its:tool="Claude Opus 5.6">

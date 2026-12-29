@@ -2858,16 +2858,16 @@ ha sido cambiado de manera externa. ¿Desea recargarlo?</target>
         <target>Analizando</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="ba1ffd4fb382" its:person="SharpDevelop translators">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="e20508f124c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build action</source>
-        <target>Compilar</target>
+        <target>Acción de compilación</target>
       </segment>
     </unit>
-    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="3b35b10e0bf6" its:person="SharpDevelop translators">
+    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="44025d95249a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>La acción compilar de ese <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
+        <target>Acción de compilación para ese <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="126c2d6a4b0a" its:person="SharpDevelop translators">
@@ -4692,16 +4692,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Crea un nuevo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de texto.</target>
       </segment>
     </unit>
-    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="5ce9d4e7dfe0" its:person="SharpDevelop translators">
+    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="698b24dd135a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a basic unit test.</source>
-        <target>Crea una prueba de unidad básica.</target>
+        <target>Crea una prueba unitaria básica.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="3cab16e89361" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="90356a74e594" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Prueba de unidad</target>
+        <target>Prueba unitaria</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="3521bbc096b8" its:person="SharpDevelop translators">
@@ -12853,10 +12853,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="36963e6bddbc" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="7a93b9551837" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Pruebas de Unidad</target>
+        <target>Pruebas unitarias</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="37ac6c978634" its:person="SharpDevelop translators">
@@ -13117,10 +13117,10 @@ End Class</target>
         <target>Ejecutar las pruebas</target>
       </segment>
     </unit>
-    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="afbfe6802eac" its:tool="Claude Opus 5.6">
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="0ddd55d42f9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
-        <target>Elija Análisis &gt; Prueba &gt; Ejecutar todas las pruebas, o use este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">botón</mrk>. OpenDevelop compila el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y ejecuta las pruebas. El panel "Pruebas de Unidad" muestra un círculo verde por cada prueba superada.</target>
+        <target>Elija Análisis &gt; Prueba &gt; Ejecutar todas las pruebas, o use este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">botón</mrk>. OpenDevelop compila el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y ejecuta las pruebas. El panel "Pruebas unitarias" muestra un círculo verde por cada prueba superada.</target>
       </segment>
     </unit>
     <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="82a1e4f8b067" its:tool="Claude Opus 5.6">
@@ -13147,10 +13147,10 @@ End Class</target>
         <target>Depurar una prueba</target>
       </segment>
     </unit>
-    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="f5ba700606c9" its:tool="Claude Opus 5.6">
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="442c8a793fb0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
-        <target>Ponga un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">punto de interrupción</mrk> en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> con price * percent. En el panel "Pruebas de Unidad", haga clic derecho en AddsTheTax y elija "Ejecutar con el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>". El programa se detiene allí y puede ver price y percent.</target>
+        <target>Ponga un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">punto de interrupción</mrk> en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> con price * percent. En el panel "Pruebas unitarias", haga clic derecho en AddsTheTax y elija "Ejecutar con el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>". El programa se detiene allí y puede ver price y percent.</target>
       </segment>
     </unit>
     <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="26d18ffb03f1" its:tool="Claude Opus 5.6">
@@ -14209,10 +14209,10 @@ Después marque este paso como hecho.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Puntos de interrupción</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="d89f2aea9222" its:person="SharpDevelop translators">
+    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="27e6889fb8a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Callstack</source>
-        <target>Lista de Llamadas</target>
+        <target>Pila de llamadas</target>
       </segment>
     </unit>
     <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="7824a3251aff" its:person="SharpDevelop translators">

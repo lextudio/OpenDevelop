@@ -5220,10 +5220,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>建立一個簡單的WPF應用程式</target>
       </segment>
     </unit>
-    <unit id="u-403953cff21f" name="Templates.Project.WinFXApplication.Name" lx:written="683fe4efee93" its:tool="AI (model unknown)">
+    <unit id="u-403953cff21f" name="Templates.Project.WinFXApplication.Name" lx:written="badbefa0047c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>WPF Application</source>
-        <target>WPF 資源字典</target>
+        <target>WPF 應用程式</target>
       </segment>
     </unit>
     <unit id="u-ff6ff9e31ecf" name="Templates.Project.WinFXNavigationApplication.Description" lx:written="fc12c3e4e6d7" its:tool="Claude Opus 5.5">
@@ -6054,10 +6054,10 @@ Do you want to stop debugging?</source>
         <target>插入色彩...</target>
       </segment>
     </unit>
-    <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="9a9b258b8a4b" its:tool="AI (model unknown)">
+    <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="ceb3ac201dcb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert new &amp;GUID</source>
-        <target>插入新(&amp;G)UID</target>
+        <target>插入新 GUID(&amp;G)</target>
       </segment>
     </unit>
     <unit id="u-30e034438a95" name="XML.MainMenu.ToolMenu.Options" lx:written="b11554506a4f" its:tool="AI (model unknown)">
@@ -13325,10 +13325,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>正在載入測試…</target>
       </segment>
     </unit>
-    <unit id="u-154dc7e13377" name="ICSharpCode.UnitTesting.RunProjectTests" lx:written="dfadc288f3bb" its:tool="AI (model unknown)">
+    <unit id="u-154dc7e13377" name="ICSharpCode.UnitTesting.RunProjectTests" lx:written="e7416343ae5a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests in current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target>在目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>中執行單元測試。</target>
+        <target>在目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>中執行單元測試</target>
       </segment>
     </unit>
     <unit id="u-6df91cb82366" name="ICSharpCode.UnitTesting.RunWithDebugger" lx:written="826e5117c163" its:tool="AI (model unknown)">

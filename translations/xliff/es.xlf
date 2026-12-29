@@ -4842,16 +4842,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Crea un nuevo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de texto.</target>
       </segment>
     </unit>
-    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="3fa1ebd41931" its:person="SharpDevelop translators">
+    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="698b24dd135a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a basic unit test.</source>
-        <target>Crea un test de unidad básico.</target>
+        <target>Crea una prueba unitaria básica.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="e32a70923150" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="90356a74e594" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Test de Unidad</target>
+        <target>Prueba unitaria</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="3521bbc096b8" its:person="SharpDevelop translators">
@@ -13276,10 +13276,10 @@ Añada esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk
         <target>&amp;Prueba</target>
       </segment>
     </unit>
-    <unit id="u-70d43d3a5b96" name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" lx:written="49f5fac47561" its:person="SharpDevelop translators">
+    <unit id="u-70d43d3a5b96" name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" lx:written="b12ad39c7c86" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unable to run unit tests. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> '<mrk id="m2" translate="no">{0}</mrk>' cannot be found.</source>
-        <target>No se pudieron ejecutar los test de unidad. El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> '<mrk id="m2" translate="no">{0}</mrk>' no se pudo encontrar.</target>
+        <target>No se pudieron ejecutar las pruebas unitarias. El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> '<mrk id="m2" translate="no">{0}</mrk>' no se pudo encontrar.</target>
       </segment>
     </unit>
     <unit id="u-f735356bab34" name="ICSharpCode.UnitTesting.VsTestLearnMore" lx:written="b356dc78fed4" its:tool="Claude Opus 5.5">
