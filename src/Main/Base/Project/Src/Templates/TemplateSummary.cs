@@ -108,6 +108,23 @@ namespace ICSharpCode.SharpDevelop.Templates
             templates.OrderBy(t => string.IsNullOrEmpty(language) || t.IsFor(language) ? 0 : t.Language is null ? 1 : 2)
                 .ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// How well the template fits a search: 0 when its name or short name was typed, 1 when they contain the text,
+        /// 2 when only its description or tags do, -1 when nothing does.
+        /// </summary>
+        public int SearchRank(string? query)
+        {
+            if (string.IsNullOrEmpty(query))
+                return 0;
+            bool Is(string? value) => string.Equals(value, query, StringComparison.OrdinalIgnoreCase);
+            bool Has(string? value) => value?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
+            if (Is(Name) || Is(ShortName))
+                return 0;
+            if (Has(Name) || Has(ShortName))
+                return 1;
+            return Has(Description) || Tags.Any(tag => Has(tag.Key) || Has(tag.Value)) ? 2 : -1;
+        }
+
         /// <summary>Whether the template names this language.</summary>
         public bool IsFor(string? language) => language is not null && string.Equals(Language, language, StringComparison.OrdinalIgnoreCase);
 

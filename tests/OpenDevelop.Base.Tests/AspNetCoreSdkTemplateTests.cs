@@ -193,6 +193,18 @@ public sealed class AspNetCoreSdkTemplateTests
         Assert.Equal(["App", "Empty", "File", "Script", "Text"], TemplateSummary.OrderItemsFor(null, templates).Select(t => t.Name));
     }
 
+    [Theory]
+    [InlineData("class library", 0)]
+    [InlineData("CLASSLIB", 0)]
+    [InlineData("library", 1)]
+    [InlineData("netstandard", 2)]
+    [InlineData("C#", 2)]
+    [InlineData("console", -1)]
+    [InlineData("", 0)]
+    public void Search_PrefersTheNameToTheDescription(string query, int rank) =>
+        Assert.Equal(rank, new TemplateSummary("id", "Class Library", "classlib", "For .NET or netstandard",
+            new Dictionary<string, string> { ["language"] = "C#" }, null, [], []).SearchRank(query));
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

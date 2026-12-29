@@ -77,10 +77,11 @@ namespace ICSharpCode.SharpDevelop.Templates
                 dialog.Templates = itemTemplates;
                 AddCategoryTreeItems(dialog.CategoryTree, itemTemplates.SelectMany(t => t.Categories));
                 dialog.RestoreLastSelection();
-                // The last template was perhaps for a project in another language.
-                if (language is not null && itemTemplates.FirstOrDefault(t => string.Equals(t.Identity, dialog.TemplateList.Tag as string, StringComparison.OrdinalIgnoreCase)) is { Language: not null } last
-                    && !last.IsFor(language))
-                    dialog.TemplateList.Tag = itemTemplates.FirstOrDefault(t => t.IsFor(language))?.Identity;
+                // The last template was perhaps for a project in another language; a plain source file is what is mostly wanted.
+                var last = itemTemplates.FirstOrDefault(t => string.Equals(t.Identity, dialog.TemplateList.Tag as string, StringComparison.OrdinalIgnoreCase));
+                if (language is not null && (last is null || last.Language is not null && !last.IsFor(language)))
+                    dialog.TemplateList.Tag = (itemTemplates.FirstOrDefault(t => t.IsFor(language) && t.ShortName is ("class" or "od-fs"))
+                        ?? itemTemplates.FirstOrDefault(t => t.IsFor(language)))?.Identity;
                 dialog.ApplyFilter();
 
                 dialog.StatusText.Text = string.Format(ResourceService.GetString("NewProject.Status.TemplatesAvailable"), itemTemplates.Length);
@@ -132,12 +133,25 @@ namespace ICSharpCode.SharpDevelop.Templates
             var filtered = Templates.Where(t => string.IsNullOrEmpty(category) || category == AllCategories
                 || t.Categories.Any(templateCategory => templateCategory.Equals(category, StringComparison.OrdinalIgnoreCase)
                     || templateCategory.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase)));
-            var matching = string.IsNullOrEmpty(query) ? filtered.ToArray() : filtered.Where(t =>
-                Contains(t.Name, query) || Contains(t.ShortName, query) || Contains(t.Description, query)
-                || t.Tags.Any(tag => Contains(tag.Key, query) || Contains(tag.Value, query))).ToArray();
+            var matching = filtered.Where(t => t.SearchRank(query) >= 0).OrderBy(t => t.SearchRank(query)).ToArray();
             TemplateList.ItemsSource = matching;
             if (TemplateList.Tag is string lastTemplate && TemplateList.SelectedItem is null)
-                TemplateList.SelectedItem = matching.FirstOrDefault(template => string.Equals(template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase));
+                TemplateList.SelectedItem = matching.FirstOrDefault(template => string.Equals(template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)
+                    && template.SearchRank(query) == matching[0].SearchRank(query));
+            // Always something selected, so Enter goes on with the best match.
+            if (TemplateList.SelectedItem is null && matching.Length > 0)
+                TemplateList.SelectedItem = matching[0];
+            if (TemplateList.SelectedItem is not null)
+                TemplateList.ScrollIntoView(TemplateList.SelectedItem);
+        }
+
+        /// <summary>Down goes from the search box into the results.</summary>
+        void OnSearchKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != System.Windows.Input.Key.Down || TemplateList.SelectedIndex < 0)
+                return;
+            (TemplateList.ItemContainerGenerator.ContainerFromIndex(TemplateList.SelectedIndex) as UIElement)?.Focus();
+            e.Handled = true;
         }
 
         void RestoreLastSelection()
@@ -254,9 +268,6 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void StoreTemplateOption(string name, string? value) =>
             SelectedTemplate?.TemplateParameters.FirstOrDefault(option => option.Name == name)?.Store(_templateOptionValues, value);
-
-        static bool Contains(string? value, string query) =>
-            value?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
         void OnAddClick(object sender, RoutedEventArgs e)
         {

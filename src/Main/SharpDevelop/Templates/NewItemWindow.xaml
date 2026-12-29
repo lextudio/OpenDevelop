@@ -38,7 +38,7 @@
       </StackPanel>
       <Grid Grid.Column="2">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <TextBox x:Name="SearchBox" ToolTip="{core:Localize Dialog.NewItem.SearchToolTip}" TextChanged="OnSearchChanged" />
+        <TextBox x:Name="SearchBox" ToolTip="{core:Localize Dialog.NewItem.SearchToolTip}" TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />
         <ListView x:Name="TemplateList" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnSelectionChanged" Margin="0,6,0,6">
           <ListView.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" /><TextBlock x:Name="Description" Text="{Binding Description}" Foreground="{DynamicResource MutedForeground}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" /></StackPanel>
             <DataTemplate.Triggers>
@@ -81,6 +81,7 @@
     <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="AddButton"
               Content="{core:Localize Global.AddButtonText}"
+              IsDefault="True"
               IsEnabled="False"
               Click="OnAddClick"
               Margin="0,0,8,0"

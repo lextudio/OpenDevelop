@@ -273,7 +273,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 string.IsNullOrEmpty(category) || category == AllCategories
                 || t.Categories.Any(templateCategory => templateCategory.Equals(category, StringComparison.OrdinalIgnoreCase)
                     || templateCategory.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase)));
-            filtered = string.IsNullOrEmpty(query) ? filtered : filtered.Where(t => Matches(t, query));
+            filtered = string.IsNullOrEmpty(query) ? filtered : filtered.Where(t => t.SearchRank(query) >= 0);
             // The language applies to a search too: a developer working in F# wants F# results.
             if (LanguageFilterBox.SelectedItem is string language && language != AllLanguages)
                 filtered = filtered.Where(t => string.Equals(t.Language, language, StringComparison.OrdinalIgnoreCase));
@@ -281,7 +281,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 			var choices = filteredTemplates
                 .GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new TemplateChoice(group))
-                .OrderBy(choice => category == RecentCategory ? RecentRank(choice) : 0)
+                .OrderBy(choice => choice.DefaultTemplate.SearchRank(query))
+                .ThenBy(choice => category == RecentCategory ? RecentRank(choice) : 0)
                 .ThenBy(choice => SortName(choice.DefaultTemplate.Name), StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 			var names = TemplateListNames.Create(choices.Select(choice => choice.DefaultTemplate).ToArray());
@@ -292,7 +293,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             {
                 var savedChoice = choices.FirstOrDefault(choice => choice.Variants.Any(variant =>
                     string.Equals(variant.Template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)));
-                if (savedChoice is not null)
+                if (savedChoice is not null && savedChoice.DefaultTemplate.SearchRank(query) == choices[0].DefaultTemplate.SearchRank(query))
                     TemplateList.SelectedItem = savedChoice;
             }
 			// Always something selected, so Enter goes on with the best match.
@@ -575,16 +576,6 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void StoreTemplateOption(string name, string? value) =>
             SelectedTemplate?.TemplateParameters.FirstOrDefault(option => option.Name == name)?.Store(_templateOptionValues, value);
-
-		static bool Matches(TemplateSummary template, string query)
-		{
-			return Contains(template.Name, query) || Contains(template.ShortName, query)
-				|| Contains(template.Description, query)
-				|| template.Tags.Any(tag => Contains(tag.Key, query) || Contains(tag.Value, query));
-		}
-
-		static bool Contains(string? value, string query) =>
-			value?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
