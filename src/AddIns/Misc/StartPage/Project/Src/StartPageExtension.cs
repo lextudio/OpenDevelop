@@ -150,9 +150,14 @@ namespace ICSharpCode.StartPage
 			                        <TextBlock x:Name="LinkText" Text="{TemplateBinding Content}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
 			                                   Foreground="{DynamicResource Selection}" />
 			                        <ControlTemplate.Triggers>
-			                          <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True">
+			                          <!-- Without the keyboard the selected row is gray, and the name keeps its color. -->
+			                          <MultiDataTrigger>
+			                            <MultiDataTrigger.Conditions>
+			                              <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True" />
+			                              <Condition Binding="{Binding Path=(Selector.IsSelectionActive), RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True" />
+			                            </MultiDataTrigger.Conditions>
 			                            <Setter TargetName="LinkText" Property="Foreground" Value="{DynamicResource SelectionForeground}" />
-			                          </DataTrigger>
+			                          </MultiDataTrigger>
 			                        </ControlTemplate.Triggers>
 			                      </ControlTemplate>
 			                    </Button.Template>
