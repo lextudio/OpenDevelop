@@ -59,7 +59,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						Write(item, context, output);
 					} catch (Exception ex) {
 						LoggingService.Error(ex);
-						context.MessageView.AppendLine("Custom tool '" + item.CustomTool + "' failed: " + ex.Message);
+						ReportFailure(item, context, ex.Message);
 					}
 				});
 			});
@@ -155,9 +155,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static void Write(FileProjectItem item, CustomToolContext context, CustomToolOutput output)
 		{
-			string outputFileName = GetOutputFileName(item.FileName, item.GetEvaluatedMetadata("LastGenOutput"), output.FileNameSuffix);
+			string lastGenOutput = item.GetEvaluatedMetadata("LastGenOutput");
+			string outputFileName = GetOutputFileName(item.FileName, lastGenOutput, output.FileNameSuffix);
 			FileProjectItem existing = context.Project.FindFile(FileName.Create(outputFileName));
-			if (existing != null && !string.Equals(existing.DependentUpon, Path.GetFileName(item.FileName), StringComparison.OrdinalIgnoreCase))
+			if (existing != null && !string.Equals(existing.DependentUpon, Path.GetFileName(item.FileName), StringComparison.OrdinalIgnoreCase)
+				&& !string.Equals(lastGenOutput, Path.GetFileName(outputFileName), StringComparison.OrdinalIgnoreCase))
 				throw new InvalidOperationException(outputFileName + " already belongs to the project and was not generated from " + item.FileName + ".");
 			FileUtility.ObservedSave(fileName => File.WriteAllText(fileName, output.Text, Encoding.UTF8), FileName.Create(outputFileName), FileErrorPolicy.Inform);
 			context.EnsureOutputFileIsInProject(item, outputFileName);

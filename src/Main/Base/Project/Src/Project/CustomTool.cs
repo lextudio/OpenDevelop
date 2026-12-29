@@ -205,7 +205,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				// The wildcards of an SDK-style project include the new file by themselves; naming it again would include it twice.
 				msbuildProject.PerformUpdateOnProjectFile(() => { });
 				outputItem = project.FindFile(FileName.Create(outputFileName));
-				if (outputItem != null) {
+			}
+			if (outputItem != null) {
+				// Recording LastGenOutput above can have brought the file into the project already, so being there says nothing about its metadata.
+				if (!string.Equals(outputItem.DependentUpon, Path.GetFileName(baseItem.FileName), StringComparison.OrdinalIgnoreCase)) {
 					CustomToolsService.SetMetadata(outputItem, "AutoGen", "True");
 					outputItem = project.FindFile(FileName.Create(outputFileName));
 					CustomToolsService.SetMetadata(outputItem, "DependentUpon", Path.GetFileName(baseItem.FileName));
@@ -214,8 +217,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					saveProject = true;
 					ProjectBrowserPad.RefreshView();
 				}
-			}
-			if (outputItem == null) {
+			} else {
 				outputItem = new FileProjectItem(project, ItemType.Compile);
 				outputItem.FileName = FileName.Create(outputFileName);
 				outputItem.DependentUpon = Path.GetFileName(baseItem.FileName);

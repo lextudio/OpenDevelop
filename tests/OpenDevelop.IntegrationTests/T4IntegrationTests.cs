@@ -49,6 +49,14 @@ public sealed class T4IntegrationTests
             Assert.Contains("<DependentUpon>Generated.tt</DependentUpon>", saved);
             Assert.DoesNotContain("Include=\"Generated.cs\"", saved);
 
+            // Saving the changed template writes its output again: the file is known as the template's own.
+            var renamed = await _app.InvokeAsync("od.file.replace-text", templatePath, "Hello", "Second");
+            Assert.True(renamed.GetProperty("success").GetBoolean(), renamed.ToString());
+            await _app.InvokeAsync("od.file.save", templatePath);
+            for (var attempt = 0; attempt < 300 && !File.ReadAllText(generated).Contains("Second"); attempt++)
+                await Task.Delay(100);
+            Assert.Contains("Second", File.ReadAllText(generated));
+
             File.WriteAllText(Path.Combine(directory, "Plain.tt"), "<#@ template language=\"C#\" #>\n<#@ output extension=\".txt\" #>\nclass is literal output text\n<# int answer = 42; #>\n");
             editor = await _app.InvokeAsync("od.open-file", Path.Combine(directory, "Plain.tt"));
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
