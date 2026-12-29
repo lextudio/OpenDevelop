@@ -25,7 +25,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				} catch (Exception ex) {
 					failed(ex);
 					// An error the host answered with would come again.
-					if (retry == MaxRetries || ex is RemoteInvocationException)
+					if (retry == MaxRetries || ex is RemoteInvocationException or RemoteMethodNotFoundException)
 						return;
 				}
 				await (delay ?? Task.Delay)(TimeSpan.FromSeconds(1 << retry));

@@ -83,6 +83,11 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		Assert.Equal(first.InsertionText, resolved.InsertionText);
 	}
 
+	/// <summary>StreamJsonRpc has another exception for the code -32602 than for a failure of the method.</summary>
+	[Fact]
+	public async Task ARequestThatTheServerRefuses_HasNoResult()
+		=> Assert.Empty(await service.FormatAsync(Document, null, token));
+
 	[Fact]
 	public async Task SignatureHelpFindsTheActiveParameter()
 	{

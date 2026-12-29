@@ -219,7 +219,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 SyncCompanionsInBackground(documentId, text);
 				return await rpc.InvokeWithParameterObjectAsync<JsonElement>(method, parameters, cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return null;
             }
@@ -277,7 +277,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri }, position },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return null;
             }
@@ -393,7 +393,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			try {
 				result = await _rpc.InvokeWithParameterObjectAsync<JsonElement>(
 					"textDocument/semanticTokens/full", new { textDocument = new { uri } }, cancellationToken);
-			} catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException) {
+			} catch (RemoteRpcException) {
 				return Array.Empty<SemanticToken>();
 			}
 
@@ -463,7 +463,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri }, position },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return Array.Empty<NavigationTarget>();
             }
@@ -493,7 +493,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri }, position, context = new { includeDeclaration = false } },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return null;
             }
@@ -525,7 +525,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                         new { textDocument = new { uri }, options },
                         cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return Array.Empty<TextEdit>();
             }
@@ -550,7 +550,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri } },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return Array.Empty<DocumentOutlineNode>();
             }
@@ -614,7 +614,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri }, position = ToLspPosition(text, offset) },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return null;
             }
@@ -676,7 +676,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     new { textDocument = new { uri }, position, newName },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return noEdits;
             }
@@ -750,7 +750,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     },
                     cancellationToken);
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException)
             {
                 return Array.Empty<CodeActionInfo>();
             }
@@ -810,7 +810,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     return ParseWorkspaceEditChanges(action.GetProperty("edit"));
                 return TryGetServerCommand(action, out var command) ? await ExecuteCommandAsync(rpc, command, cancellationToken) : noEdits;
             }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            catch (RemoteRpcException ex)
             {
                 LoggingService.Warn($"LSP server '{_spec.Command}' could not apply a code action: {ex.Message}");
                 return noEdits;

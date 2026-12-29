@@ -65,7 +65,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				var result = await rpc.InvokeWithParameterObjectAsync<JsonElement>(method, parameters, cancellationToken).ConfigureAwait(false);
 				return result.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined ? null : result;
 			}
-			catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException or ObjectDisposedException)
+			catch (Exception ex) when (ex is RemoteRpcException or ObjectDisposedException)
 			{
 				return null;
 			}

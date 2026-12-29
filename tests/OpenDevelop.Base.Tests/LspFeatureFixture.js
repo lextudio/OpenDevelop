@@ -71,6 +71,8 @@ async function receive(message) {
   }
   if (message.method === 'textDocument/didSave') asked.saved = message.params.text;
   if (message.method === 'workspace/didChangeConfiguration') asked.settings = message.params.settings;
+  // As fsautocomplete refuses to format without Fantomas.
+  if (message.method === 'textDocument/formatting') { send({ id: message.id, error: { code: -32602, message: 'refused' } }); return; }
   if (message.id !== undefined) send({ id: message.id, result: answers[message.method] ? answers[message.method](message.params) : null });
 }
 process.stdin.on('data', chunk => {
