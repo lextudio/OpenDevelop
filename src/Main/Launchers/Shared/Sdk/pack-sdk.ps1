@@ -65,4 +65,6 @@ foreach ($package in $packages) {
     # Nothing that was built runs on the tablet, so the native libraries can stay behind.
     Copy-Folder $source[0] "$Output/packages/$package" { param($path, $name) $name -cin 'native' -or $name -clike '*.nupkg' -or $name -clike '*.snupkg' }
 }
+# The license of the SDK asks for its text beside every copy.
+foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Into "$Dotnet/$file" $Output }
 "$($packages.Count) packages, $(& "$PSScriptRoot/../il-only.ps1" $Output) assemblies made IL only in $Output"

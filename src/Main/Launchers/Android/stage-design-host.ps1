@@ -5,8 +5,8 @@ param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Outp
 
 . "$PSScriptRoot/../Shared/files.ps1"
 
-# WPF, and stand-ins for libraries of Windows. ProGPU.* are leftovers of an older version in a folder that was built more than once.
-$inPackage = 'OpenAvalon.*', 'Presentation*', 'ProGPU*', 'System.*', 'WindowsBase.*'
+# WPF, and stand-ins for libraries of Windows. ProGPU.* and PrintingTools.* are leftovers of an older version in a folder that was built more than once.
+$inPackage = 'OpenAvalon.*', 'Presentation*', 'ProGPU*', 'PrintingTools.*', 'System.*', 'WindowsBase.*'
 $windows = 'user32.dll', 'kernel32.dll', 'gdi32.dll', 'gdiplus.dll', 'shell32.dll', 'uxtheme.dll', 'dwmapi.dll', 'comdlg32.dll'
 
 $Source = Get-FullPath $Source

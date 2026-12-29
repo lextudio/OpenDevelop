@@ -25,6 +25,7 @@ reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` unde
 | `files/app/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `files/app/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `files/app/program` | `System.Console` for the programs that the user runs, from `../Browser/Runtime/Console` |
+| `files/app/licenses` | the licenses and notices of the IDE; in `libraries`, by `../Shared/pack-licenses.ps1`, those of the .NET runtime and of every package and project in the application. The script stops the build when it does not know where an assembly comes from or finds no license. Those of the SDK are in `dotnet` |
 | `files/config`, `files/home` | the settings and the home folder, with the packages that the user restores (`.nuget/packages`) |
 
 The package holds `files/app` as one archive (`PackedFiles.cs`), because the IDE needs real files. The first start of each version unpacks it

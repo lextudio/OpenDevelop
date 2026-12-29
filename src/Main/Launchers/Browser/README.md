@@ -349,12 +349,12 @@ pwsh ./pack-licenses.ps1 Page/out/wwwroot    # last, when the site is complete
 ```
 
 `pack-licenses.ps1` writes `licenses/` into the site: an `index.html` with every part of the site, and the texts. The NuGet packages go through
-`build/export-spdx-sbom.ps1`, as in the desktop's payload. It starts from the assemblies and fonts that are in the site, and fails when it does not
+`build/export-spdx-sbom.ps1`, as in the desktop's payload. The tablets use the same code (`../Shared/licenses.ps1`). It starts from the assemblies and fonts that are in the site, and fails when it does not
 know where one comes from or finds no text of its license. A site without `licenses/` must not be published. The usual causes:
 
 - An assembly is left over in `AddIns/` or `bin/` from an earlier build. Remove it and pack the IDE again.
-- A new package does not name its license. Look for it, and add it to `KNOWN_LICENSES`.
-- A new font is not in `FONTS`.
+- A new package does not name its license. Look for it, and add it to `$knownLicenses` in `../Shared/licenses.ps1`.
+- A new font is not in `$fontTexts` there.
 
 ## Tests
 

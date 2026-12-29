@@ -196,7 +196,6 @@ else {
     Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
     $openAvalon = ([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk'
     & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon -Web
-    foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Into "$sdks/../$file" "$files/dotnet" }
     # F#, the tools for Playwright and gRPC are programs, and Blazor for the browser needs a workload.
     foreach ($package in [IO.Directory]::GetFiles("$files/dotnet/templates", '*.nupkg', [IO.SearchOption]::AllDirectories)) {
         Remove-Templates $package '*-FSharp*', 'Playwright-*', 'GrpcService-*', 'BlazorWasm*', 'BlazorWebWorker-*', 'ComponentsWebAssembly-*'
@@ -232,8 +231,8 @@ foreach ($name in $precompiled) {
 
 # The second runtime, for the programs of the user (Ide/ProgramRuntime.cs). Its libraries are copies with compiled code of their own, because a runtime
 # writes into the code that it uses; the runtime has another name, because the system loads a library once.
-$pack = (& $dotnet msbuild $project -t:ResolveFrameworkReferences -getItem:ResolvedRuntimePack "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.ResolvedRuntimePack.
-    Where({ $_.FrameworkName -ceq 'Microsoft.NETCore.App' }).PackageDirectory
+$packs = (& $dotnet msbuild $project -t:ResolveFrameworkReferences -getItem:ResolvedRuntimePack "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.ResolvedRuntimePack
+$pack = $packs.Where({ $_.FrameworkName -ceq 'Microsoft.NETCore.App' }).PackageDirectory
 if (-not $pack) { throw 'The .NET runtime for iOS was not found.' }
 $interpreted = "$PSScriptRoot/obj/Runtime"
 $programCode = "$output/ProgramCode"
@@ -266,7 +265,9 @@ Copy-Folder "$repository/legal" "$files/licenses"
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md') { Copy-Into "$repository/$file" "$files/licenses" }
 $gitVersion = "$(& $dotnet msbuild $project -getProperty:EmbeddedGitVersion "-p:TargetFramework=$framework")".Trim()
 Copy-Folder "$env:NUGET_PACKAGES/lextudio.embeddedgit/$gitVersion/THIRD-PARTY-NOTICES" "$files/licenses/git"
-Copy-Folder "$pack/" "$files/licenses/dotnet" { param($path) $path -cnotlike '*.TXT' }
+# Those of the libraries, .NET's runtime included.
+$graphs = @($PSScriptRoot, "$PSScriptRoot/Ide", "$PSScriptRoot/Programs", "$PSScriptRoot/Windows", "$shared/Sdk").ForEach({ "$_/obj/project.assets.json" }) -join ','
+& "$shared/pack-licenses.ps1" $files $graphs ($packs.PackageDirectory -join ',') -IdeSource $IdeSource
 
 # iPadOS refuses an application that holds programs or libraries of macOS.
 $magic = [byte[]]::new(4)

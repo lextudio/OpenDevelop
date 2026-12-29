@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the Android launcher with the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
 #   OpenDevelop.apk  the package, with everything in it
-#   files/           the IDE's files: ide/, dotnet/, program/ and OpenDevelop.Android.Ide.dll
+#   files/           the IDE's files: ide/, dotnet/, git/, program/, licenses/ and OpenDevelop.Android.Ide.dll
 #   packed/          the same as an archive, and its name and unpacked size
 # Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and PowerShell 7 (pwsh).
 #
@@ -85,6 +85,20 @@ else
 	rm -rf "$files/dotnet"
 fi
 pwsh -NoProfile -NonInteractive hide-unsupported.ps1 "$files/ide" $($with_sdk && echo "$files/dotnet")
+
+echo "The licenses"
+# Those of the SDK are in its folder, and those of the fonts beside them in the IDE's folder.
+rm -rf "$files/licenses"
+cp -R "$repository/legal" "$files/licenses"
+cp "$repository/LICENSE" "$repository/THIRD-PARTY-NOTICES.md" "$files/licenses/"
+# Those of the libraries, .NET's runtime included.
+"$dotnet" restore OpenDevelop.Android.csproj -v:q -nologo
+runtime_packs=$("$dotnet" msbuild OpenDevelop.Android.csproj -t:ResolveFrameworkReferences -getItem:ResolvedRuntimePack -p:Configuration=Release \
+	-p:TargetFramework=net11.0-android "-p:AndroidSdkDirectory=$android_sdk" ${JAVA_HOME:+"-p:JavaSdkDirectory=$JAVA_HOME"} |
+	pwsh -NoProfile -NonInteractive -Command '($input | Out-String | ConvertFrom-Json).Items.ResolvedRuntimePack.PackageDirectory -join ","')
+graphs=obj/project.assets.json,Ide/obj/project.assets.json
+if $with_sdk; then graphs=$graphs,DesignHost/obj/project.assets.json,$launchers/Shared/Sdk/obj/project.assets.json; fi
+DOTNET=$dotnet pwsh -NoProfile -NonInteractive "$launchers/Shared/pack-licenses.ps1" "$files" "$graphs" "$runtime_packs" -IdeSource "$ide_source"
 
 echo "The archive"
 packed=$output/packed
