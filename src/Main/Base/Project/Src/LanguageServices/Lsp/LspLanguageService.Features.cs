@@ -296,7 +296,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			=> Targets(await AskAtAsync("implementationProvider", "textDocument/implementation", documentId, offset, cancellationToken).ConfigureAwait(false));
 
 		public async Task<IReadOnlyList<NavigationTarget>> GoToTypeDefinitionAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
-			=> Targets(await AskAtAsync("typeDefinitionProvider", "textDocument/typeDefinition", documentId, offset, cancellationToken).ConfigureAwait(false));
+			=> await InProjectSourceAsync(Targets(await AskAtAsync("typeDefinitionProvider", "textDocument/typeDefinition", documentId, offset, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+
+		Task<IReadOnlyList<NavigationTarget>> InProjectSourceAsync(IReadOnlyList<NavigationTarget> targets, CancellationToken cancellationToken)
+			=> _spec.LanguageId == "fsharp" ? FSharpDecompiledTargets.ToProjectSourceAsync(targets, cancellationToken) : Task.FromResult(targets);
 
 		static IReadOnlyList<NavigationTarget> Targets(JsonElement? result)
 			=> result is { ValueKind: JsonValueKind.Object } single ? new[] { ConvertDefinitionResult(single) } : Elements(result).Select(ConvertDefinitionResult).ToArray();

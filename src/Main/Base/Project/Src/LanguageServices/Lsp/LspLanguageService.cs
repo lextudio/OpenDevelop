@@ -468,12 +468,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 return Array.Empty<NavigationTarget>();
             }
 
-            return result.ValueKind switch
-            {
-                JsonValueKind.Array => result.EnumerateArray().Select(ConvertDefinitionResult).ToArray(),
-                JsonValueKind.Object => new[] { ConvertDefinitionResult(result) },
-                _ => Array.Empty<NavigationTarget>()
-            };
+            return await InProjectSourceAsync(Targets(result), cancellationToken).ConfigureAwait(false);
         }
 
         public async Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
