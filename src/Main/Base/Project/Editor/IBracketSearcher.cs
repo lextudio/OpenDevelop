@@ -20,6 +20,7 @@ using System;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 
 namespace ICSharpCode.SharpDevelop.Editor
 {
@@ -35,14 +36,102 @@ namespace ICSharpCode.SharpDevelop.Editor
 		BracketSearchResult SearchBracket(IDocument document, int offset);
 	}
 	
+	/// <summary>
+	/// Matches (), [] and {} in every language. Where the grammar that colours the file tells comments and strings apart
+	/// (<see cref="ITextKindService"/>), code matches only code; a bracket in a comment or a string is matched within its line.
+	/// </summary>
 	public class DefaultBracketSearcher : IBracketSearcher
 	{
+		const string OpeningBrackets = "([{";
+		const string ClosingBrackets = ")]}";
+		// The grammar is asked only this near to the caret: it keeps the colours of a limited number of lines.
+		const int MaximumGrammarLines = 800;
+		// The search runs with every move of the caret behind a bracket.
+		const int MaximumSearchedLength = 1000000;
+
 		public static readonly DefaultBracketSearcher DefaultInstance = new DefaultBracketSearcher();
-		
+
 		public BracketSearchResult SearchBracket(IDocument document, int offset)
 		{
-			return null;
+			if (offset <= 0 || offset > document.TextLength)
+				return null;
+			int bracket = offset - 1;
+			char c = document.GetCharAt(bracket);
+			int opening = OpeningBrackets.IndexOf(c), closing = ClosingBrackets.IndexOf(c);
+			if (opening < 0 && closing < 0)
+				return null;
+			int other = FindOther(document, bracket, c, opening >= 0 ? ClosingBrackets[opening] : OpeningBrackets[closing], opening >= 0);
+			if (other < 0)
+				return null;
+			var result = new BracketSearchResult(Math.Min(bracket, other), 1, Math.Max(bracket, other), 1);
+			SearchDefinition(document, result);
+			return result;
 		}
+
+		static int FindOther(IDocument document, int bracket, char same, char wanted, bool forward)
+		{
+			var kinds = document.GetService(typeof(ITextKindService)) as ITextKindService;
+			var firstLine = document.GetLineByOffset(bracket);
+			bool? isText = null;
+			int depth = 0, step = forward ? 1 : -1;
+			for (var line = firstLine; line != null; line = forward ? line.NextLine : line.PreviousLine) {
+				if (Math.Abs(line.Offset - bracket) > MaximumSearchedLength)
+					return -1;
+				string text = document.GetText(line);
+				bool askGrammar = kinds != null && Math.Abs(line.LineNumber - firstLine.LineNumber) <= MaximumGrammarLines;
+				for (int i = isText == null ? bracket - line.Offset : forward ? 0 : text.Length - 1; i >= 0 && i < text.Length; i += step) {
+					if (text[i] != same && text[i] != wanted)
+						continue;
+					bool isHereText = (askGrammar ? kinds.IsStringOrComment(line.Offset + i) : null) ?? IsQuoted(text, i);
+					isText ??= isHereText;
+					if (isHereText != isText)
+						continue;
+					depth += text[i] == same ? 1 : -1;
+					if (depth == 0)
+						return line.Offset + i;
+				}
+				if (isText == true)
+					return -1;
+			}
+			return -1;
+		}
+
+		/// <summary>Where no grammar tells: a character between quotes that open and close on the line.</summary>
+		static bool IsQuoted(string line, int index)
+		{
+			if (index > 0 && index + 1 < line.Length && line[index - 1] == '\'' && line[index + 1] == '\'')
+				return true;
+			bool isQuoted = false;
+			for (int i = 0; i < line.Length; i++) {
+				if (i == index && !isQuoted)
+					return false;
+				if (line[i] == '"') {
+					if (isQuoted && i > index)
+						return true;
+					isQuoted = !isQuoted;
+				} else if (line[i] == '\\' && isQuoted) {
+					i++;
+				}
+			}
+			return false;
+		}
+
+		static void SearchDefinition(IDocument document, BracketSearchResult result)
+		{
+			if (document.GetCharAt(result.OpeningBracketOffset) != '{')
+				return;
+			var line = document.GetLineByOffset(result.OpeningBracketOffset);
+			while (line != null && IsBracketOnly(document.GetText(line).Trim()))
+				line = line.PreviousLine;
+			if (line != null) {
+				result.DefinitionHeaderOffset = line.Offset;
+				result.DefinitionHeaderLength = line.Length;
+			}
+		}
+
+		static bool IsBracketOnly(string line)
+			=> line.Length == 0 || line == "{" || line.StartsWith("//", StringComparison.Ordinal)
+				|| line.StartsWith("/*", StringComparison.Ordinal) || line.StartsWith('*');
 	}
 	
 	/// <summary>

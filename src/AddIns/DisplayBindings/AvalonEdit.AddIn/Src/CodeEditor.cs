@@ -219,10 +219,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			primaryTextEditor.TextArea.TextView.LineTransformers.RemoveAll(t => t is HighlightingColorizer || t is TextMateHighlightingColorizer);
 			if (textMateColorizer != null)
 				primaryTextEditor.TextArea.TextView.LineTransformers.Insert(0, textMateColorizer);
-			var viewServices = primaryTextEditor.TextArea.TextView.Services;
-			viewServices.RemoveService(typeof(ITextKindService));
-			if (textMateColorizer != null)
-				viewServices.AddService(typeof(ITextKindService), new TextMateTextKinds(document, textMateColorizer));
+			// For an editor's extensions, and for what only gets the document (IBracketSearcher), in both views of a split.
+			foreach (var services in new[] { primaryTextEditor.TextArea.TextView.Services, document.ServiceProvider as IServiceContainer }) {
+				services?.RemoveService(typeof(ITextKindService));
+				if (textMateColorizer != null)
+					services?.AddService(typeof(ITextKindService), new TextMateTextKinds(document, textMateColorizer));
+			}
 			if (semanticColorizer != null) {
 				primaryTextEditor.TextArea.TextView.LineTransformers.Remove(semanticColorizer);
 				(semanticColorizer as IDisposable)?.Dispose();

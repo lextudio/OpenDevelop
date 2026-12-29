@@ -81,13 +81,12 @@ namespace ICSharpCode.SharpDevelop.Editor
 			}
 		}
 		
+		/// <summary>
+		/// Does nothing: the indentation of the line above, which is right for a new line, would make every line of a file flat.
+		/// A language that overrides this indents by itself, any other through its language service (DocumentFormatter.IndentLines).
+		/// </summary>
 		public virtual void IndentLines(ITextEditor editor, int beginLine, int endLine)
 		{
-			using (editor.Document.OpenUndoGroup()) {
-				for (int i = beginLine; i <= endLine; i++) {
-					IndentLine(editor, editor.Document.GetLineByNumber(i));
-				}
-			}
 		}
 		
 		public virtual void SurroundSelectionWithComment(ITextEditor editor)

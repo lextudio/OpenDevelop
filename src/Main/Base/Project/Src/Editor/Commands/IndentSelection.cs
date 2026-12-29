@@ -38,6 +38,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Indent}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(90)],
 			ItemId = "Indent",
+			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.CanIndentLines, "^true$"),
 			Shortcut = new CommandShortcut(ModifierKey.Control, "I"),
 		};
 
@@ -58,8 +59,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				endLine = editor.Document.GetLineByOffset(editor.SelectionStart + editor.SelectionLength).LineNumber;
 			}
 			
-			using (editor.Document.OpenUndoGroup())
-				editor.Language.FormattingStrategy.IndentLines(editor, beginLine, endLine);
+			DocumentFormatter.IndentLines(editor, beginLine, endLine);
 		}
 	}
 }

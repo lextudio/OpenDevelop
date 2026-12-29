@@ -83,6 +83,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the build that runs is one a designer started for its page.</summary>
 		public static ClientContextKey IsDesignerBuilding => new("OpenDevelop.IsDesignerBuilding");
 
+		/// <summary>Whether something knows the indentation of the active editor's language (<see cref="Editor.Commands.DocumentFormatter.CanIndentLines"/>).</summary>
+		public static ClientContextKey CanIndentLines => new("OpenDevelop.CanIndentLines");
+
 		/// <summary>Whether the IDE runs on Windows.</summary>
 		public static ClientContextKey IsWindows => new("OpenDevelop.IsWindows");
 
@@ -139,6 +142,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(ExtensionClientContextConditionEvaluator.ProjectOf(owner)?.FileName is { } projectFile && StandaloneProjectFile.Is(projectFile));
 			if (key == IsDesignerBuilding.Name)
 				return Flag(Project.StartAfterDesignerBuild.Instance.IsBuilding);
+			if (key == CanIndentLines.Name)
+				return Flag(Editor.Commands.DocumentFormatter.CanIndentLines(SD.GetActiveViewContentService<Editor.ITextEditor>()));
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
 			if (key == IsBrowser.Name)

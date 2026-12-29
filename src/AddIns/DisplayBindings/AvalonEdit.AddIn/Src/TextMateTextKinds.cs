@@ -25,13 +25,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.colorizer = colorizer;
 		}
 
-		public bool IsPlainText(int offset)
+		public bool IsPlainText(int offset) => IsPlainText(GetScopes(offset));
+
+		public bool? IsStringOrComment(int offset) => IsStringOrComment(GetScopes(offset));
+
+		IReadOnlyList<string> GetScopes(int offset)
 		{
 			if (offset < 0 || offset >= document.TextLength)
-				return false;
+				return Array.Empty<string>();
 			var line = document.GetLineByOffset(offset);
-			return IsPlainText(colorizer.GetScopes(line.LineNumber, offset - line.Offset));
+			return colorizer.GetScopes(line.LineNumber, offset - line.Offset);
 		}
+
+		internal static bool? IsStringOrComment(IReadOnlyList<string> scopes)
+			=> scopes.Count == 0 ? null : scopes.Any(scope => Is(scope, "comment")) || IsInString(scopes);
 
 		internal static bool IsPlainText(IReadOnlyList<string> scopes)
 		{
@@ -42,6 +49,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return true;
 			if (scopes.Count == 0 || !Is(scopes[0], "source") || dataLanguages.Any(language => Is(scopes[0], language)))
 				return false;
+			return IsInString(scopes);
+		}
+
+		static bool IsInString(IReadOnlyList<string> scopes)
+		{
 			bool isText = false;
 			foreach (string scope in scopes) {
 				if (Is(scope, "string"))

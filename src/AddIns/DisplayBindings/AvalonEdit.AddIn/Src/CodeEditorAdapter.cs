@@ -29,6 +29,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.AvalonEdit;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using ICSharpCode.SharpDevelop.Editor.Commands;
 using Microsoft.VisualStudio.Text.Editor;
 using OpenDevelop.EditorConfigResolver;
 using Microsoft.VisualStudio.Text.Editor.OptionsExtensionMethods;
@@ -205,9 +206,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		sealed class OptionControlledIndentationStrategy : IndentationStrategyAdapter
 		{
+			readonly ITextEditor editor;
+
 			public OptionControlledIndentationStrategy(ITextEditor editor, IFormattingStrategy formattingStrategy)
 				: base(editor, formattingStrategy)
 			{
+				this.editor = editor;
 			}
 			
 			public override void IndentLine(ICSharpCode.AvalonEdit.Document.TextDocument document, ICSharpCode.AvalonEdit.Document.DocumentLine line)
@@ -218,8 +222,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					new DefaultIndentationStrategy().IndentLine(document, line);
 			}
 			
-			// Do not override IndentLines: it is called only when smart indentation is explicitly requested by the user (Ctrl+I),
-			// so we keep it enabled even when the option is set to false.
+			// Called only when smart indentation is explicitly requested by the user (Ctrl+I), so it works even when the option is off.
+			public override void IndentLines(ICSharpCode.AvalonEdit.Document.TextDocument document, int beginLine, int endLine)
+				=> DocumentFormatter.IndentLines(editor, beginLine, endLine);
 		}
 		
 		public override IEnumerable<ISnippetCompletionItem> GetSnippets()

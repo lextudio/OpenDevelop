@@ -546,6 +546,18 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Equal(expected, Apply(text, await service.FormatAsync(id, null, Token)));
     }
 
+    /// <summary>Edit > Format > Indent takes only the indentation from the formatter.</summary>
+    [Fact]
+    public async Task IndentingChangesNothingButTheIndentation()
+    {
+        var (id, _, text) = await OpenAsync("class A\n{\nvoid M()\n{\nif(true){\nvar s = \"\"\"\n    x\n    \"\"\";\n}\n}\n}\n");
+        var lines = new TextSpan(new TextPosition(1, 1), new TextPosition(11, 2));
+
+        var edits = ICSharpCode.SharpDevelop.Editor.Commands.DocumentFormatter.GetIndentation(text, await service.FormatAsync(id, lines, Token), 1, 11);
+
+        Assert.Equal("class A\n{\n    void M()\n    {\n        if(true){\n            var s = \"\"\"\n    x\n    \"\"\";\n        }\n    }\n}\n", Apply(text, edits));
+    }
+
     /// <summary>The build turns CS1701 off by itself, also where the project has a NoWarn of its own (Windows Forms for .NET 10 on .NET 11).</summary>
     [Theory]
     [InlineData(null)]

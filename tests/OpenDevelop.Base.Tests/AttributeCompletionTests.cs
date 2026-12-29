@@ -155,6 +155,20 @@ public class AttributeCompletionTests
 		Assert.Equal(expected, method.Invoke(null, [scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries)]));
 	}
 
+	/// <summary>Brackets are matched apart in these, also where a string is a value and so gets completion.</summary>
+	[Theory]
+	[InlineData("source.json string.quoted.double.json", true)]
+	[InlineData("source.cs comment.block.documentation.cs string.quoted.double.cs", true)]
+	[InlineData("source.cs string.quoted.double.cs meta.interpolation.cs", false)]
+	[InlineData("source.cs", false)]
+	[InlineData("", null)]
+	public void StringsAndCommentsOfEveryLanguage(string scopes, bool? expected)
+	{
+		var type = System.Reflection.Assembly.Load("ICSharpCode.AvalonEdit.AddIn").GetType("ICSharpCode.AvalonEdit.AddIn.TextMateTextKinds", throwOnError: true)!;
+		var method = type.GetMethod("IsStringOrComment", BindingFlags.Static | BindingFlags.NonPublic)!;
+		Assert.Equal(expected, method.Invoke(null, [scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries)]));
+	}
+
 	/// <summary>TextMateSharp has a VBScript/ASP grammar for the same language id.</summary>
 	[Theory]
 	[InlineData("VB", "vb", "source.vbnet")]
