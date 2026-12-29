@@ -50,6 +50,32 @@ public class ImplementationFinderTests
 		Assert.Equal(expected, Resolve(found)?.ToString());
 	}
 
+	/// <summary>The SDK takes the reference assemblies of an older framework from NuGet, whose folders have names in lower case and no runtime beside them.</summary>
+	[Theory]
+	[InlineData(0)]
+	// No runtime of that version is there: the next newer one
+	[InlineData(-1)]
+	public void AReferenceAssemblyFromNuGet_HasItsCodeInTheRuntime(int olderBy)
+	{
+		string root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+		var packages = Directory.CreateTempSubdirectory("opendevelop-ref-");
+		try {
+			int major = Environment.Version.Major + olderBy;
+			string folder = Path.Combine(packages.FullName, "microsoft.netcore.app.ref", major + ".0.99", "ref", $"net{major}.0");
+			Directory.CreateDirectory(folder);
+			string file = Path.Combine(folder, "System.Console.dll");
+			File.Copy(Reference("System.Console"), file);
+			var emptyRoot = Directory.CreateDirectory(Path.Combine(packages.FullName, "dotnet"));
+
+			var found = ImplementationFinder.Find(file, "M:System.Console.WriteLine(System.String)", emptyRoot.FullName, root);
+
+			Assert.Equal("Void WriteLine(System.String)", found == null ? null : Resolve(found)?.ToString());
+			Assert.StartsWith(Path.Combine(root, "shared", "Microsoft.NETCore.App"), found!.AssemblyFile);
+		} finally {
+			packages.Delete(recursive: true);
+		}
+	}
+
 	[Fact]
 	public void AnAssemblyWithCode_IsItsOwnImplementation()
 	{

@@ -1,10 +1,12 @@
 #nullable enable
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace OpenDevelop.AssemblyProjects
 {
@@ -19,7 +21,7 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		public async Task<bool> NavigateToSymbolAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken)
-			=> await Task.Run(() => ImplementationFinder.Find(assemblyFile, documentationId), cancellationToken).ConfigureAwait(false) is { } found
+			=> await FindImplementationAsync(assemblyFile, documentationId, cancellationToken).ConfigureAwait(false) is { } found
 				&& await OpenAssemblies.NavigateToAsync(found.AssemblyFile, found.MetadataToken, null, cancellationToken).ConfigureAwait(false);
 
 		public async Task<DecompiledSymbol?> FindSymbolAsync(string fileName, int line, int column, CancellationToken cancellationToken)
@@ -28,7 +30,13 @@ namespace OpenDevelop.AssemblyProjects
 				? new DecompiledSymbol(assembly.AssemblyFile, token) : null;
 
 		public async Task<DecompiledSymbol?> FindSymbolAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken)
-			=> await Task.Run(() => ImplementationFinder.Find(assemblyFile, documentationId), cancellationToken).ConfigureAwait(false) is { } found
+			=> await FindImplementationAsync(assemblyFile, documentationId, cancellationToken).ConfigureAwait(false) is { } found
 				? new DecompiledSymbol(found.AssemblyFile, found.MetadataToken) : null;
+
+		/// <summary>Looks in the .NET that builds the projects, then in the one that runs the IDE.</summary>
+		static Task<ImplementationFinder.Implementation?> FindImplementationAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken)
+			=> Task.Run(() => ImplementationFinder.Find(assemblyFile, documentationId,
+				new[] { DotNetSdkService.SelectedSdkRootPath, Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", "..") }
+					.Where(root => !string.IsNullOrEmpty(root)).Select(Path.GetFullPath).Distinct()), cancellationToken);
 	}
 }

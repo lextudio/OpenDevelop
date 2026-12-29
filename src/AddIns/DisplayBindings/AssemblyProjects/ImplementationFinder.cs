@@ -24,10 +24,11 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <param name="assemblyFile">The assembly the project references.</param>
 		/// <param name="documentationId">The symbol as documentation files name it, such as M:System.Console.WriteLine(System.String).</param>
+		/// <param name="dotNetRoots">The .NET installations whose runtimes have the code of reference assemblies that come from NuGet.</param>
 		/// <returns>Null when the symbol is nowhere to be found. The type of a member that is missing is returned instead of it.</returns>
-		public static Implementation? Find(string assemblyFile, string documentationId)
+		public static Implementation? Find(string assemblyFile, string documentationId, params IEnumerable<string> dotNetRoots)
 		{
-			string? file = WithCode(assemblyFile);
+			string? file = WithCode(assemblyFile, dotNetRoots);
 			// Forwarders may point to each other in a damaged or hostile assembly.
 			for (int step = 0; file != null && step < 10; step++) {
 				using var module = Open(file);
@@ -98,14 +99,14 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>The file itself, or for a reference assembly the one with the same name that runs; null when there is none on this machine.</summary>
-		static string? WithCode(string assemblyFile)
+		static string? WithCode(string assemblyFile, IEnumerable<string> dotNetRoots)
 		{
 			using (var module = Open(assemblyFile)) {
 				if (module == null)
 					return null;
 				if (!IsReferenceAssembly(module.Metadata))
 					return assemblyFile;
-				if (InSharedFramework(assemblyFile) is { } shared)
+				if (InSharedFramework(assemblyFile, dotNetRoots) is { } shared)
 					return shared;
 				if (InPackage(assemblyFile) is { } library)
 					return library;
@@ -132,21 +133,25 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <summary>
 		/// dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/X.dll runs as dotnet/shared/Microsoft.NETCore.App/11.0.1/X.dll. The newest
-		/// runtime of the same major and minor version is taken, as the host does.
+		/// runtime of the same major and minor version is taken, as the host does. For an older framework than its own the SDK takes the reference
+		/// assemblies from NuGet: .nuget/packages/microsoft.netcore.app.ref/10.0.15/ref/net10.0/X.dll, which no runtime is beside. Without a
+		/// runtime of that version the next newer one shows the code.
 		/// </summary>
-		static string? InSharedFramework(string file)
+		static string? InSharedFramework(string file, IEnumerable<string> dotNetRoots)
 		{
 			// .../<pack>.Ref/<version>/ref/<framework>/<file>
 			var version = Directory.GetParent(file)?.Parent?.Parent;
 			var pack = version?.Parent;
-			if (pack?.Name.EndsWith(".Ref", StringComparison.OrdinalIgnoreCase) != true || pack.Parent is not { Name: "packs", Parent: { } root } || ParseVersion(version!.Name) is not { } wanted)
+			if (pack?.Name.EndsWith(".Ref", StringComparison.OrdinalIgnoreCase) != true || ParseVersion(version!.Name) is not { } wanted)
 				return null;
-			var shared = new DirectoryInfo(Path.Combine(root.FullName, "shared", pack.Name[..^4]));
-			if (!shared.Exists)
-				return null;
-			return shared.EnumerateDirectories().Select(folder => (folder, version: ParseVersion(folder.Name)))
-				.Where(item => item.version is { } v && v.Major == wanted.Major && v.Minor == wanted.Minor)
-				.OrderByDescending(item => item.version)
+			if (pack.Parent is { Name: "packs", Parent: { } root })
+				dotNetRoots = [root.FullName];
+			return dotNetRoots.Select(path => new DirectoryInfo(Path.Combine(path, "shared"))).Where(shared => shared.Exists)
+				// The names of packages are in lower case.
+				.SelectMany(shared => shared.EnumerateDirectories()).Where(framework => framework.Name.Equals(pack.Name[..^4], StringComparison.OrdinalIgnoreCase))
+				.SelectMany(framework => framework.EnumerateDirectories()).Select(folder => (folder, version: ParseVersion(folder.Name)))
+				.Where(item => item.version is { } v && (v.Major, v.Minor).CompareTo((wanted.Major, wanted.Minor)) >= 0)
+				.OrderBy(item => (item.version!.Major, item.version.Minor)).ThenByDescending(item => item.version)
 				.Select(item => Path.Combine(item.folder.FullName, Path.GetFileName(file))).FirstOrDefault(File.Exists);
 		}
 

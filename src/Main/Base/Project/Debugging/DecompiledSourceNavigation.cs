@@ -12,10 +12,15 @@ namespace ICSharpCode.SharpDevelop.Debugging
 	/// <summary>Go To Definition for what has no source here: a type or member of a referenced assembly.</summary>
 	public static class DecompiledSourceNavigation
 	{
-		/// <summary>Shows the decompiled code of the symbol at the offset. False when it is no symbol of an assembly, or nothing can show it.</summary>
+		/// <summary>Shows the decompiled code of the symbol at the offset. False, and a line in the status bar, when it is no symbol of an assembly, or nothing can show it.</summary>
 		public static async Task<bool> GoToDefinitionAsync(IRoslynLanguageProtocol protocol, TextDocumentIdentifier document, int offset, CancellationToken cancellationToken = default)
-			=> (await protocol.RoslynMetadataSymbolAsync(document, offset, cancellationToken)).Value is { } symbol
-				&& await AskAsync(navigator => navigator.NavigateToSymbolAsync(symbol.AssemblyFile, symbol.DocumentationId, cancellationToken), symbol.DocumentationId);
+		{
+			if ((await protocol.RoslynMetadataSymbolAsync(document, offset, cancellationToken)).Value is { } symbol
+			    && await AskAsync(navigator => navigator.NavigateToSymbolAsync(symbol.AssemblyFile, symbol.DocumentationId, cancellationToken), symbol.DocumentationId))
+				return true;
+			SD.MainThread.InvokeAsyncAndForget(() => SD.StatusBar.SetMessage(StringParser.Parse("${res:SharpDevelop.LanguageServer.NothingFound}")));
+			return false;
+		}
 
 		/// <summary>
 		/// The type or member whose name the caret of the active document is on, found as Go To Definition finds it; elsewhere the one the caret is
