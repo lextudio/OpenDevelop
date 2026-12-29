@@ -1,0 +1,156 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using ICSharpCode.Core;
+using OpenDevelop.Launchers;
+
+namespace ICSharpCode.SharpDevelop.Workbench
+{
+	/// <summary>
+	/// Copies of unsaved documents for the end of the user's session (log out, shut down). The system may end the IDE while it
+	/// still asks whether to save: GNOME waits 60 seconds, Windows less. The next start offers the copies. The files themselves
+	/// are not touched.
+	/// </summary>
+	static class UnsavedFiles
+	{
+		/// <summary>One folder with the copies of one run of the IDE. Its lock is held while that run, or the one that offers it, lives.</summary>
+		internal sealed class Folder : IDisposable
+		{
+			readonly FileStream held;
+			public string Path { get; }
+
+			Folder(string path, FileStream held)
+			{
+				Path = path;
+				this.held = held;
+			}
+
+			static string LockOf(string path) => path + ".lock";
+
+			public static Folder Create(string root)
+			{
+				CreatePrivateDirectory(root);
+				string path = System.IO.Path.Combine(root, Guid.NewGuid().ToString("N"));
+				var held = new FileStream(LockOf(path), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+				CreatePrivateDirectory(path);
+				return new Folder(path, held);
+			}
+
+			/// <summary>The folders whose IDE is gone. Of several that start at once, one gets a folder.</summary>
+			public static List<Folder> TakeLeft(string root)
+			{
+				var left = new List<Folder>();
+				if (!Directory.Exists(root))
+					return left;
+				foreach (string path in Directory.GetDirectories(root).OrderBy(Directory.GetLastWriteTimeUtc)) {
+					try {
+						left.Add(new Folder(path, new FileStream(LockOf(path), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None)));
+					} catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+						LoggingService.Debug("Unsaved files of another running IDE: " + path);
+					}
+				}
+				return left;
+			}
+
+			/// <summary>The text may be private, as the files are that it comes from.</summary>
+			static void CreatePrivateDirectory(string path)
+			{
+				if (OperatingSystem.IsWindows())
+					Directory.CreateDirectory(path);
+				else
+					Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+			}
+
+			public void Delete()
+			{
+				if (Directory.Exists(Path))
+					Directory.Delete(Path, recursive: true);
+				held.Dispose();
+				File.Delete(LockOf(Path));
+			}
+
+			public void Dispose() => held.Dispose();
+		}
+
+		static readonly List<Folder> restored = new();
+		static Folder? own;
+		static LastSession? copies;
+
+		static string Root => Path.Combine(SD.PropertyService.ConfigDirectory, "unsaved");
+		static string UserFolder => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+		public static void Watch(Application application) => application.SessionEnding += (_, _) => Save();
+
+		/// <summary>Before anything is asked: the answer may never come.</summary>
+		static void Save()
+		{
+			Try(() => {
+				if (own == null && !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
+					return;
+				own ??= Folder.Create(Root);
+				copies ??= new LastSession(own.Path, UserFolder, SessionPart.Nothing);
+				if (copies.SaveUnsaved())
+					LoggingService.Info("The session ends: unsaved files are copied to " + own.Path);
+			});
+		}
+
+		/// <summary>When the IDE closes and every changed document was saved or given up.</summary>
+		public static void Forget()
+		{
+			foreach (Folder folder in restored)
+				Try(folder.Delete);
+			restored.Clear();
+			if (own != null)
+				Try(own.Delete);
+			own = null;
+			copies = null;
+		}
+
+		/// <summary>Once the main window is shown and the startup files are open.</summary>
+		public static async Task OfferAsync()
+		{
+			try {
+				foreach (Folder folder in Folder.TakeLeft(Root)) {
+					var session = new LastSession(folder.Path, UserFolder, SessionPart.WithUnsavedText);
+					string[] names = session.UnsavedDocuments;
+					if (names.Length == 0) {
+						// Copies without a readable list stay for the user to find.
+						if (Directory.GetFiles(folder.Path, "*.copy").Length == 0)
+							Try(folder.Delete);
+						else
+							folder.Dispose();
+						continue;
+					}
+					int answer = await SD.MessageService.ShowCustomDialogAsync("${res:UnsavedFiles.Title}",
+						StringParser.Parse("${res:UnsavedFiles.Message}") + "\n\n" + string.Join("\n", names),
+						0, 2, "${res:UnsavedFiles.Restore}", "${res:UnsavedFiles.Discard}", "${res:UnsavedFiles.Later}");
+					if (answer == 0) {
+						session.RestoreUnsaved();
+						// Kept until the restored text is saved or given up.
+						restored.Add(folder);
+					} else if (answer == 1) {
+						Try(folder.Delete);
+					} else {
+						session.ForgetAttempt();
+						folder.Dispose();
+					}
+				}
+			} catch (Exception e) {
+				LoggingService.Warn("Unsaved files of an earlier session could not be offered.", e);
+			}
+		}
+
+		static void Try(Action action)
+		{
+			try {
+				action();
+			} catch (Exception e) {
+				LoggingService.Warn("The copies of unsaved files could not be written or removed.", e);
+			}
+		}
+	}
+}

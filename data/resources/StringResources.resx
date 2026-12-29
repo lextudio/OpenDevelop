@@ -6104,4 +6104,19 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Dialog.WordCount.Lines" xml:space="preserve">
     <value>Lines: {0:N0}</value>
   </data>
+  <data name="UnsavedFiles.Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="UnsavedFiles.Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UnsavedFiles.Message" xml:space="preserve">
+    <value>The session ended before these files were saved. Do you want to restore the unsaved text? The files on disk are unchanged.</value>
+  </data>
+  <data name="UnsavedFiles.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="UnsavedFiles.Title" xml:space="preserve">
+    <value>Unsaved Files</value>
+  </data>
 </root>

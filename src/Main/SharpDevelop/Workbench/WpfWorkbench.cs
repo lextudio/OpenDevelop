@@ -1192,6 +1192,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					e.Cancel = true;
 					return;
 				}
+				// The user has answered for every changed document.
+				UnsavedFiles.Forget();
 				
 				if (SD.ParserService is ParserService parserService)
 					parserService.StopParserThread();

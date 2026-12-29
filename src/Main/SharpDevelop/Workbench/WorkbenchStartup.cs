@@ -219,9 +219,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			SD.Workbench.MainWindow.ContentRendered -= OnMainWindowFirstRender;
 			RunExtensionStartup();
-			if (startupFiles.Count == 0)
+			UnsavedFiles.Watch(app);
+			if (startupFiles.Count == 0) {
+				await UnsavedFiles.OfferAsync();
 				return;
+			}
 			await OpenStartupFilesAsync(startupFiles);
+			await UnsavedFiles.OfferAsync();
 			// If the previous solution or the files named on the command line fail to load, the user still gets the start page.
 			if (startupIsPreviousSolution ? SD.ProjectService.CurrentSolution == null : !IsAnythingLoaded())
 				RunNothingLoadedAutostart();

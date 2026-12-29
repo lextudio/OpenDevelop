@@ -252,6 +252,9 @@ namespace ICSharpCode.SharpDevelop.Commands
 #pragma warning restore OD0001
 			fdiag.Filter = String.Join("|", fileFilters);
 			for (int i = 0; i < fileFilters.Count; ++i) {
+				// All files for an extension that no other filter has, not the first of the list.
+				if (fileFilters[i].Extensions == "*.*")
+					fdiag.FilterIndex = i + 1;
 				if (fileFilters[i].ContainsExtension(Path.GetExtension(file.FileName))) {
 					fdiag.FilterIndex = i + 1;
 					break;

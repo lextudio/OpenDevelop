@@ -388,5 +388,6 @@
   <ItemGroup>
     <!-- The interval of a double click in the Properties pad is the one of the designers' canvas. -->
     <Compile Include="..\..\AddIns\DisplayBindings\DesignerCanvas\SystemDoubleClickTime.cs" Link="Gui\SystemDoubleClickTime.cs" />
+    <Compile Include="..\Launchers\Shared\LastSession.cs" Link="Workbench\LastSession.cs" />
   </ItemGroup>
 </Project>

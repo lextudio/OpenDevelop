@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Launchers;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>What is left of unsaved text when the system ends the IDE with the user's session.</summary>
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class UnsavedFilesTests : IDisposable
+{
+	readonly string root = Path.Combine(Path.GetTempPath(), "od-unsaved-" + Guid.NewGuid().ToString("N"));
+	readonly Files files;
+
+	public UnsavedFilesTests()
+	{
+		SD.InitializeForUnitTests();
+		Directory.CreateDirectory(root);
+		var service = DispatchProxy.Create<IFileService, Files>();
+		files = (Files)(object)service;
+		SD.Services.AddService(typeof(IFileService), service);
+		var workbench = DispatchProxy.Create<IWorkbench, Workbench>();
+		((Workbench)(object)workbench).Files = files;
+		SD.Services.AddService(typeof(IWorkbench), workbench);
+		SD.Services.AddService(typeof(ICSharpCode.SharpDevelop.Project.IProjectService), DispatchProxy.Create<ICSharpCode.SharpDevelop.Project.IProjectService, NoSolution>());
+	}
+
+	public void Dispose()
+	{
+		SD.TearDownForUnitTests();
+		Directory.Delete(root, true);
+	}
+
+	public class NoSolution : DispatchProxy
+	{
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => null;
+	}
+
+	public class Workbench : DispatchProxy
+	{
+		public Files Files = null!;
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name switch {
+			"get_ViewContentCollection" => Files.Views.ToArray(),
+			_ => null
+		};
+	}
+
+	public class Files : DispatchProxy
+	{
+		public readonly List<IViewContent> Views = new();
+		public readonly List<OpenedFile> Opened = new();
+		public readonly List<(string Name, string Text)> New = new();
+
+		public Editor Open(string path, bool hasDocument = true)
+		{
+			var file = new SimpleOpenedFile(path);
+			var view = new Editor(file, hasDocument);
+			file.SwitchedToView(view);
+			Views.Add(view);
+			Opened.Add(file);
+			return view;
+		}
+
+		protected override object? Invoke(MethodInfo? method, object?[]? args)
+		{
+			switch (method!.Name) {
+				case "get_OpenedFiles":
+					return Opened;
+				case "OpenFile":
+					return Views.FirstOrDefault(view => view.PrimaryFileName == (FileName)args![0]!) ?? Open((FileName)args![0]!);
+				case "NewFile":
+					New.Add(((string)args![0]!, (string)args[1]!));
+					return Views.First();
+				default:
+					throw new NotSupportedException(method.Name);
+			}
+		}
+	}
+
+	/// <summary>A text editor, or with <paramref name="hasDocument"/> false a view that only loads and saves.</summary>
+	public sealed class Editor : AbstractViewContent, IFileDocumentProvider
+	{
+		readonly bool hasDocument;
+		public readonly TextDocument Document = new();
+		public Editor(OpenedFile file, bool hasDocument)
+		{
+			this.hasDocument = hasDocument;
+			Files.Add(file);
+			file.RegisterView(this);
+			Document.TextChanged += (_, _) => file.MakeDirty();
+		}
+		public override object Control => null!;
+		public override void Load(OpenedFile file, Stream stream) => Document.Text = new StreamReader(stream).ReadToEnd();
+		public override void Save(OpenedFile file, Stream stream)
+		{
+			var writer = new StreamWriter(stream);
+			writer.Write(Document.Text);
+			writer.Flush();
+		}
+		public IDocument? GetDocumentForFile(OpenedFile file) => hasDocument && file == PrimaryFile ? Document : null;
+		public override object? GetService(Type serviceType) => serviceType == typeof(IFileDocumentProvider) ? this : null;
+	}
+
+	string Write(string name, string text)
+	{
+		string path = Path.Combine(root, name);
+		File.WriteAllText(path, text);
+		return path;
+	}
+
+	LastSession NewRun(string copies) => new(copies, root, SessionPart.Nothing);
+	LastSession NextStart(string copies)
+	{
+		files.Views.Clear();
+		files.Opened.Clear();
+		return new(copies, root, SessionPart.WithUnsavedText);
+	}
+
+	[UIFact]
+	public void UnsavedText_ComesBack_AndTheFileIsNotTouched()
+	{
+		string changed = Write("a.txt", "old"), saved = Write("b.txt", "same"), copies = Path.Combine(root, "copies");
+		files.Open(changed).Document.Text = "typed ü";
+		files.Open(saved);
+
+		Assert.True(NewRun(copies).SaveUnsaved());
+		Assert.Equal("old", File.ReadAllText(changed));
+
+		var next = NextStart(copies);
+		Assert.Equal(new[] { changed }, next.UnsavedDocuments);
+		next.RestoreUnsaved();
+
+		var view = (Editor)Assert.Single(files.Views);
+		Assert.Equal("typed ü", view.Document.Text);
+		Assert.True(view.PrimaryFile.IsDirty);
+		Assert.Equal("old", File.ReadAllText(changed));
+	}
+
+	[UIFact]
+	public void AFileThatWasChangedMeanwhile_KeepsItsText()
+	{
+		string path = Write("a.txt", "old"), copies = Path.Combine(root, "copies");
+		files.Open(path).Document.Text = "typed";
+		NewRun(copies).SaveUnsaved();
+		File.WriteAllText(path, "by another program");
+
+		var next = NextStart(copies);
+		files.Open(Write("other.txt", ""));
+		next.RestoreUnsaved();
+
+		Assert.Equal(new[] { ("a (unsaved).txt", "typed") }, files.New);
+		Assert.Equal("by another program", File.ReadAllText(path));
+	}
+
+	[UIFact]
+	public void AFileOfADesigner_IsKeptToo()
+	{
+		string code = Write("Form1.cs", "code"), designed = Write("Form1.Designer.cs", "old"), copies = Path.Combine(root, "copies");
+		files.Open(code);
+		files.Open(designed, hasDocument: false).Document.Text = "with a button";
+		files.Views.RemoveAt(1); // no document shows it as its own
+
+		Assert.True(NewRun(copies).SaveUnsaved());
+		var next = NextStart(copies);
+		Assert.Equal(new[] { designed }, next.UnsavedDocuments);
+		next.RestoreUnsaved();
+		Assert.Equal("with a button", ((Editor)files.Views.Single()).Document.Text);
+	}
+
+	[UIFact]
+	public void NothingUnsaved_LeavesNothing()
+	{
+		files.Open(Write("a.txt", "old"));
+		string copies = Path.Combine(root, "copies");
+		Assert.False(NewRun(copies).SaveUnsaved());
+		Assert.False(Directory.Exists(copies));
+	}
+
+	[Fact]
+	public void TheCopiesOfARunningIde_AreNotOffered()
+	{
+		string folders = Path.Combine(root, "unsaved");
+		var running = UnsavedFiles.Folder.Create(folders);
+		Assert.Empty(UnsavedFiles.Folder.TakeLeft(folders));
+
+		running.Dispose(); // it ended
+		var left = Assert.Single(UnsavedFiles.Folder.TakeLeft(folders));
+		Assert.Equal(running.Path, left.Path);
+		Assert.Empty(UnsavedFiles.Folder.TakeLeft(folders)); // a second one that starts now
+		if (!OperatingSystem.IsWindows())
+			Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(left.Path));
+		left.Delete();
+		Assert.Empty(Directory.GetFileSystemEntries(folders));
+	}
+}

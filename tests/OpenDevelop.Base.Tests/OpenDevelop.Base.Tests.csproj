@@ -49,6 +49,7 @@
 
   <ItemGroup>
     <!-- The saved window layouts are only files; the shell itself is an application the tests do not reference. -->
+    <Compile Include="../../src/Main/Launchers/Shared/LastSession.cs;../../src/Main/SharpDevelop/Workbench/UnsavedFiles.cs" LinkBase="Linked" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\TextBoxMenuStyles.cs" Link="Workbench\TextBoxMenuStyles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadSize.cs" Link="Workbench\DockedPadSize.cs" />
