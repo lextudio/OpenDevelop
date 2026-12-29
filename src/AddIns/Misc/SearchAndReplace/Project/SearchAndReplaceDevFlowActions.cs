@@ -69,7 +69,7 @@ namespace SearchAndReplace
 			try {
 				var results = RunFindParallel(pattern, scope, matchCase, wholeWord, useRegex, filter);
 				var affectedFiles = results.Select(f => f.FileName.ToString()).ToArray();
-				int replacedCount = SearchManager.ReplaceAll(results, replacement, CancellationToken.None);
+				int replacedCount = SearchManager.ReplaceAll(results, replacement, CancellationToken.None, out _);
 				return JsonSerializer.Serialize(new {
 					success = true,
 					replacedCount,
@@ -141,6 +141,7 @@ namespace SearchAndReplace
 				comboText = combo.Text,
 				textBoxText = textBox?.Text,
 				findNextEnabled = dialog.FindNextButton.IsEnabled,
+				canReplace = dialog.ReplacementCombo.IsVisible && dialog.ReplaceAllButton.IsVisible,
 				useRegex = dialog.UseRegexCheckBox.IsChecked == true,
 				lookInIndex = dialog.LookInCombo.SelectedIndex,
 				lookInItems = dialog.LookInCombo.Items.Count,
@@ -235,6 +236,19 @@ namespace SearchAndReplace
 			});
 		}
 
+		[DevFlowAction("od.search.dialog-replace", Description = "Fill the replacement box of the dialog that Search > Replace opened and press its Replace button (the first press selects a match, the next one replaces it and selects the next) or, with all, Replace All; report the active editor's text and selection")]
+		public static string DialogReplace(string replacement, bool all = false)
+		{
+			var dialog = FindInFilesDialogInstance();
+			if (dialog == null || !dialog.IsReplace)
+				return JsonSerializer.Serialize(new { success = false, error = "The Replace dialog is not open." });
+
+			dialog.ReplacementCombo.Text = replacement;
+			(all ? dialog.ReplaceAllButton : dialog.ReplaceButton).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+			var editor = SearchManager.GetActiveTextEditor();
+			return JsonSerializer.Serialize(new { success = true, text = editor?.Document.Text, selected = editor?.SelectedText });
+		}
+
 		[DevFlowAction("od.search.dialog-close", Description = "Close the Find in Files dialog if it is open")]
 		public static string DialogClose()
 		{
@@ -265,18 +279,7 @@ namespace SearchAndReplace
 			var fileList = location.GenerateFileList().ToList();
 			var activeEditor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
 			SearchAndReplace.SearchLog.Log.Debug($"[SearchDiag] scope={scope} fileListCount={fileList.Count} files=[{string.Join(",", fileList)}] activeEditorFileName={activeEditor?.FileName} activeViewContent={SD.Workbench.ActiveViewContent?.GetType().FullName} activeViewContentFile={SD.Workbench.ActiveViewContent?.PrimaryFileName}");
-			var monitor = SD.StatusBar.CreateProgressMonitor();
-			var found = new List<SearchedFile>();
-			using var done = new ManualResetEventSlim(false);
-			Exception error = null;
-			SearchManager.FindAllParallel(strategy, location, monitor).Subscribe(
-				found.Add,
-				ex => { error = ex; done.Set(); },
-				() => done.Set());
-			done.Wait();
-			if (error != null)
-				throw error;
-			return found;
+			return SearchManager.FindAllAndWait(strategy, location, SD.StatusBar.CreateProgressMonitor());
 		}
 
 		static SearchTarget ResolveTarget(string scope)

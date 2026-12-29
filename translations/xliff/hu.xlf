@@ -22859,6 +22859,30 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Következő keresése</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="e130ffb965f0">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Csere</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="31cabc0b4286">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Csere erre:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="ab315bb4edb0">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Összes cseréje</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="702315e88e22">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>A találatok írásvédett <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>okban vannak, ezért nem lettek lecserélve.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="7524e4338dc7" its:person="SharpDevelop translators">

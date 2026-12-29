@@ -22859,6 +22859,30 @@ Guarde uma cópia deste <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file"
         <target>Localizar seguinte</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="c4ff3cce3fde">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Substituir</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="d96ce2156573">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Substituir por:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="be8b1132c442">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Substituir tudo</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="374f016c9114">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>As correspondências estão em <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ficheiro</mrk>s só de leitura e não foram substituídas.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="6b7f8b878eb3" its:person="SharpDevelop translators">

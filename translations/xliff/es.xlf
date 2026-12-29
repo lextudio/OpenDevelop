@@ -23338,6 +23338,30 @@ Guarde una copia de este <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file
         <target>Buscar siguiente</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="74e59f0166de">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Reemplazar</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="e6f77db5d86a">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Reemplazar con:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="1821e8b88154">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Reemplazar todo</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="1b27b8d37f82">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>Las coincidencias están en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s de solo lectura y no se han reemplazado.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="b553c8fe2053" its:tool="Claude Opus 5.6">

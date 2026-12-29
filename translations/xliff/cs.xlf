@@ -23366,6 +23366,30 @@ Uschovejte si kopii tohoto souboru a jeho <mrk id="m3" type="term" ref="../OpenD
         <target>Najít další</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="9251b143d00c">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Nahradit</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="e8ac04783038">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Nahradit za:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="2a8b16348207">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Nahradit vše</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="e33a254e20cb">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>Nalezené výskyty jsou v <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ech určených jen pro čtení a nebyly nahrazeny.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="8613f7515a6a" its:person="SharpDevelop translators">

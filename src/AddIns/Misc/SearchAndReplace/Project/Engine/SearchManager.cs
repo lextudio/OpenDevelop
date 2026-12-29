@@ -34,6 +34,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Editor.Search;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace SearchAndReplace
@@ -59,6 +60,24 @@ namespace SearchAndReplace
 			return new SearchRun(strategy, fileFinder, location.GenerateFileList(), progressMonitor) { Target = location.Target, Selection = location.Selection };
 		}
 		
+		/// <summary>
+		/// As <see cref="FindAllParallel"/>, but returns when all matches are known. It may be called on the main thread: the search does not need it.
+		/// </summary>
+		public static List<SearchedFile> FindAllAndWait(ISearchStrategy strategy, SearchLocation location, IProgressMonitor progressMonitor)
+		{
+			var found = new List<SearchedFile>();
+			using var done = new ManualResetEventSlim(false);
+			Exception error = null;
+			FindAllParallel(strategy, location, progressMonitor).Subscribe(
+				found.Add,
+				ex => { error = ex; done.Set(); },
+				() => done.Set());
+			done.Wait();
+			if (error != null)
+				throw error;
+			return found;
+		}
+
 		public static IEnumerable<SearchedFile> FindAll(ISearchStrategy strategy, SearchLocation location, IProgressMonitor progressMonitor)
 		{
 			currentSearchRegion = null;
@@ -398,11 +417,17 @@ namespace SearchAndReplace
 				);
 		}
 		
-		public static int ReplaceAll(IEnumerable<SearchedFile> results, string replacement, CancellationToken ct)
+		/// <param name="inReadOnlyFiles">The matches left as they are, in files that are only there to read, such as decompiled ones.</param>
+		public static int ReplaceAll(IEnumerable<SearchedFile> results, string replacement, CancellationToken ct, out int inReadOnlyFiles)
 		{
 			int count = 0;
+			inReadOnlyFiles = 0;
 			foreach (var searchedFile in results) {
 				ct.ThrowIfCancellationRequested();
+				if (IsReadOnly(searchedFile.FileName)) {
+					inReadOnlyFiles += searchedFile.Matches.Count;
+					continue;
+				}
 				int difference = 0;
 				ITextEditor textArea = OpenTextArea(searchedFile.FileName, false);
 				if (textArea != null) {
@@ -423,12 +448,15 @@ namespace SearchAndReplace
 		
 		public static void Replace(SearchResultMatch lastMatch, string replacement)
 		{
-			if (lastMatch == null)
+			if (lastMatch == null || ReadOnlyProjects.RefuseChange(lastMatch.FileName) || IsReadOnly(lastMatch.FileName))
 				return;
 			ITextEditor textArea = OpenTextArea(lastMatch.FileName);
 			if (textArea != null)
 				textArea.Document.Replace(lastMatch.StartOffset, lastMatch.Length, lastMatch.TransformReplacePattern(replacement));
 		}
+
+		static bool IsReadOnly(FileName fileName)
+			=> ReadOnlyProjects.Find(fileName) != null || new FileInfo(fileName) is { Exists: true, IsReadOnly: true };
 
 		static void MarkResult(SearchResultMatch result, bool switchToOpenedView = true)
 		{

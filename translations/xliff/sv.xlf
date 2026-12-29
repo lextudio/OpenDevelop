@@ -22855,6 +22855,30 @@ Förvara en kopia av <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fi
         <target>Sök nästa</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="4fc99b6850c5">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Ersätt</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="08a899959c37">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Ersätt med:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="12585eec8e55">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Ersätt alla</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="167b4af5c8e5">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>Träffarna finns i skrivskyddade <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er och ersattes inte.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="874f9a7a9028" its:person="SharpDevelop translators">

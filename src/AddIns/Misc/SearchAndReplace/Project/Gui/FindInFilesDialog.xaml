@@ -14,6 +14,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
@@ -26,11 +27,17 @@
               AutomationProperties.AutomationId="FindInFilesSearchPattern"
               Text="" MinHeight="24" Margin="0,0,0,8" />
 
-    <Label Grid.Row="1" Grid.Column="0" Content="{od:Localize FindInFiles.LookIn}"
+    <Label Grid.Row="1" Grid.Column="0" x:Name="replaceLabel" Content="{od:Localize FindInFiles.ReplaceWith}"
+           Target="{Binding ElementName=replacementCombo}" VerticalAlignment="Center" Margin="0,0,8,0" />
+    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="replacementCombo" IsEditable="True"
+              AutomationProperties.AutomationId="FindInFilesReplacement"
+              Text="" MinHeight="24" Margin="0,0,0,8" />
+
+    <Label Grid.Row="2" Grid.Column="0" Content="{od:Localize FindInFiles.LookIn}"
            Target="{Binding ElementName=lookInCombo}" VerticalAlignment="Center" Margin="0,0,8,0" />
     <!-- The items are in SearchTarget order: the dialog maps SelectedIndex straight to the enum, so
          CurrentSelection must be present or every scope after it selects the previous one. -->
-    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="lookInCombo" Margin="0,0,0,8" SelectedIndex="0"
+    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="lookInCombo" Margin="0,0,0,8" SelectedIndex="0"
               MinHeight="24" AutomationProperties.AutomationId="FindInFilesLookIn">
       <ComboBoxItem Content="{od:Localize FindInFiles.CurrentDocument}" />
       <ComboBoxItem Content="{od:Localize Dialog.NewProject.SearchReplace.LookIn.CurrentSelection}" />
@@ -39,12 +46,12 @@
       <ComboBoxItem Content="{od:Localize FindInFiles.EntireSolution}" />
     </ComboBox>
 
-    <Label Grid.Row="2" Grid.Column="0" Content="{od:Localize FindInFiles.FileTypes}"
+    <Label Grid.Row="3" Grid.Column="0" Content="{od:Localize FindInFiles.FileTypes}"
            Target="{Binding ElementName=fileTypesTextBox}" VerticalAlignment="Center" Margin="0,0,8,0" />
-    <TextBox Grid.Row="2" Grid.Column="1" x:Name="fileTypesTextBox" Text="*.*" Margin="0,0,0,8"
+    <TextBox Grid.Row="3" Grid.Column="1" x:Name="fileTypesTextBox" Text="*.*" Margin="0,0,0,8"
              MinHeight="24" AutomationProperties.AutomationId="FindInFilesFileTypes" />
 
-    <WrapPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
+    <WrapPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,10">
       <CheckBox x:Name="matchCaseCheckBox" Content="{od:Localize FindInFiles.MatchCase}"
                 VerticalAlignment="Center" Margin="0,0,16,4"
                 AutomationProperties.AutomationId="FindInFilesMatchCase" />
@@ -56,13 +63,17 @@
                 AutomationProperties.AutomationId="FindInFilesUseRegex" />
     </WrapPanel>
 
-    <Separator Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,10" />
+    <Separator Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,10" />
 
-    <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+    <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="findAllButton" Content="{od:Localize FindInFiles.FindAll}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="FindAllClick" IsDefault="True"
               AutomationProperties.AutomationId="FindInFilesFindAll" />
       <Button x:Name="findNextButton" Content="{od:Localize FindInFiles.FindNext}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="FindNextClick" IsEnabled="False"
               AutomationProperties.AutomationId="FindInFilesFindNext" />
+      <Button x:Name="replaceButton" Content="{od:Localize FindInFiles.Replace}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="ReplaceClick"
+              AutomationProperties.AutomationId="FindInFilesReplace" />
+      <Button x:Name="replaceAllButton" Content="{od:Localize FindInFiles.ReplaceAll}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="ReplaceAllClick"
+              AutomationProperties.AutomationId="FindInFilesReplaceAll" />
       <Button Content="{od:Localize Global.Close}" MinWidth="90" Height="26" Click="CloseClick" IsCancel="True"
               AutomationProperties.AutomationId="FindInFilesClose" />
     </StackPanel>

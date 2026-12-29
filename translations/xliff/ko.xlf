@@ -23443,6 +23443,30 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>다음 찾기</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="59d39a391292">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>바꾸기</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="809f10706d7f">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>바꿀 내용:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="5f59d9e82c89">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>모두 바꾸기</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="4ec1c92fddee">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>일치하는 항목이 읽기 전용 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 있어 바꾸지 않았습니다.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="11348dc4ca7e" its:person="SharpDevelop translators">

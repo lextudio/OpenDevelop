@@ -83,8 +83,7 @@ namespace SearchAndReplace
 				case SearchTarget.WholeProject:
 					if (SD.ProjectService.CurrentProject == null)
 						break;
-					foreach (FileProjectItem item in SD.ProjectService.CurrentProject.Items.OfType<FileProjectItem>())
-						files.Add(item.FileName);
+					files.AddRange(GetFiles(SD.ProjectService.CurrentProject));
 					break;
 				case SearchTarget.WholeSolution:
 					if (SD.ProjectService.CurrentSolution == null) {
@@ -95,8 +94,7 @@ namespace SearchAndReplace
 					}
 					foreach (var item in SD.ProjectService.CurrentSolution.AllItems.OfType<ISolutionFileItem>())
 						files.Add(item.FileName);
-					foreach (var item in SD.ProjectService.CurrentSolution.Projects.SelectMany(p => p.Items).OfType<FileProjectItem>())
-						files.Add(item.FileName);
+					files.AddRange(SD.ProjectService.CurrentSolution.Projects.SelectMany(GetFiles));
 					break;
 				case SearchTarget.Directory:
 					if (!Directory.Exists(BaseDirectory))
@@ -108,6 +106,15 @@ namespace SearchAndReplace
 			}
 			
 			return files.Where(f => fileTypes.Matches(f)).Distinct();
+		}
+
+		/// <summary>The project's files without those that restore and build write into its obj folder, such as project.assets.json: nobody edits them.</summary>
+		static IEnumerable<FileName> GetFiles(IProject project)
+		{
+			string obj = (project as MSBuildBasedProject)?.GetEvaluatedProperty("BaseIntermediateOutputPath")?.Replace('\\', Path.DirectorySeparatorChar);
+			string folder = string.IsNullOrEmpty(obj) ? null : Path.GetFullPath(Path.Combine(project.Directory.ToString(), obj));
+			return project.Items.OfType<FileProjectItem>().Select(item => item.FileName)
+				.Where(file => folder == null || !FileUtility.IsBaseDirectory(folder, file));
 		}
 	}
 }

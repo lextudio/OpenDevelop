@@ -77,7 +77,7 @@ namespace SearchAndReplace
 		}
 	}
 
-	/// <summary>Search &gt; Replace: the Find in Files dialog, for replacing.</summary>
+	/// <summary>Search &gt; Replace: the Find in Files dialog with what it needs to replace.</summary>
 	[Contribution]
 	public sealed class Replace : Command
 	{
@@ -95,7 +95,7 @@ namespace SearchAndReplace
 		static void Run()
 		{
 			Find.SetSearchPattern();
-			FindInFilesDialog.ShowOrActivate();
+			FindInFilesDialog.ShowOrActivate(isReplace: true);
 		}
 	}
 }

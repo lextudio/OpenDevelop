@@ -24,5 +24,9 @@
   "FindInFiles.MatchWholeWord": "Match whole word",
   "FindInFiles.UseRegex": "Use regular expressions",
   "FindInFiles.FindAll": "Find All",
-  "FindInFiles.FindNext": "Find Next"
+  "FindInFiles.FindNext": "Find Next",
+  "FindInFiles.Replace": "Replace",
+  "FindInFiles.ReplaceWith": "Replace with:",
+  "FindInFiles.ReplaceAll": "Replace All",
+  "FindInFiles.OnlyReadOnly": "The matches are in read-only files and were not replaced."
 }

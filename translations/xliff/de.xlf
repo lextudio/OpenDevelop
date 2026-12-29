@@ -23394,6 +23394,30 @@ Bewahren Sie eine Kopie dieser <mrk id="m2" type="term" ref="../OpenDevelop.tbx#
         <target>Weitersuchen</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="494905e681cc">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Ersetzen</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="23959280ba8f">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Ersetzen durch:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="d31e342cc353">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Alle ersetzen</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="73995c7ac011">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>Die Treffer befinden sich in schreibgeschützten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk>en und wurden nicht ersetzt.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="213c494d0226" its:person="SharpDevelop translators">

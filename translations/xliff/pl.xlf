@@ -23355,6 +23355,30 @@ Przechowuj kopię tego pliku i jego <mrk id="m3" type="term" ref="../OpenDevelop
         <target>Znajdź następny</target>
       </segment>
     </unit>
+    <unit id="u-4a23c2568c39" name="FindInFiles.Replace" its:tool="Claude Opus 5.6" lx:written="40de9fc324ac">
+      <segment state="translated">
+        <source>Replace</source>
+        <target>Zamień</target>
+      </segment>
+    </unit>
+    <unit id="u-9e5f6f86bf7d" name="FindInFiles.ReplaceWith" its:tool="Claude Opus 5.6" lx:written="d64a72580981">
+      <segment state="translated">
+        <source>Replace with:</source>
+        <target>Zamień na:</target>
+      </segment>
+    </unit>
+    <unit id="u-91ee808fc4f0" name="FindInFiles.ReplaceAll" its:tool="Claude Opus 5.6" lx:written="04988bcadbf6">
+      <segment state="translated">
+        <source>Replace All</source>
+        <target>Zamień wszystkie</target>
+      </segment>
+    </unit>
+    <unit id="u-441548432899" name="FindInFiles.OnlyReadOnly" its:tool="Claude Opus 5.6" lx:written="08c727b53d2c">
+      <segment state="translated">
+        <source>The matches are in read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and were not replaced.</source>
+        <target>Dopasowania znajdują się w <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>ach tylko do odczytu i nie zostały zamienione.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="49c2ca3961d1" its:person="SharpDevelop translators">

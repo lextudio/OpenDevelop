@@ -1995,6 +1995,51 @@ public sealed class WorkbenchTests
 
 
     [Fact]
+    public async Task ReplaceCommand_OpensTheDialogThatReplacesOneByOneAndAll()
+    {
+        var sample = await OpenIsolatedSampleAppCopyAsync();
+        var scratchPath = Path.Combine(sample.SampleAppDirectory, "ScratchReplaceDialog.cs");
+        try
+        {
+            File.WriteAllText(scratchPath, "// Needle Needle Needle Needle");
+            await _app.InvokeAsync("od.open-file", scratchPath);
+
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Search", "SearchAndReplace.Replace");
+            Assert.True(ran.GetProperty("success").GetBoolean(), "Search > Replace did not run: " + ran);
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                status = await _app.InvokeAsync("od.search.dialog-status");
+                return status.GetProperty("open").GetBoolean() && status.GetProperty("canReplace").GetBoolean();
+            }, TimeSpan.FromSeconds(10)), "Search > Replace has no box to replace with: " + status);
+
+            await _app.InvokeAsync("od.search.dialog-type-text", "Needle");
+            await _app.InvokeAsync("od.search.dialog-select-scope", "current-document");
+            var first = await _app.InvokeAsync("od.search.dialog-replace", "Pin");
+            Assert.Equal("Needle", first.GetProperty("selected").GetString());
+            Assert.DoesNotContain("Pin", first.GetProperty("text").GetString());
+            var second = await _app.InvokeAsync("od.search.dialog-replace", "Pin");
+            Assert.Equal("// Pin Needle Needle Needle", second.GetProperty("text").GetString());
+            Assert.Equal("Needle", second.GetProperty("selected").GetString());
+            var all = await _app.InvokeAsync("od.search.dialog-replace", "Pin", true);
+            Assert.Equal("// Pin Pin Pin Pin", all.GetProperty("text").GetString());
+
+            // What restore writes into obj is no file to search or to change.
+            var everywhere = await _app.InvokeAsync("od.search.find", "e", "solution");
+            Assert.True(everywhere.GetProperty("fileCount").GetInt32() > 0);
+            Assert.DoesNotContain(everywhere.GetProperty("files").EnumerateArray(),
+                f => f.GetProperty("file").GetString()!.EndsWith("project.assets.json"));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.search.dialog-close");
+            await _app.InvokeAsync("od.file.save", scratchPath);
+            TryDelete(scratchPath);
+            DeleteIsolatedSampleApp(sample);
+        }
+    }
+
+    [Fact]
     public async Task Replace_InOpenFile_UpdatesEditorButNotDiskUntilSaved()
     {
         var sample = await OpenIsolatedSampleAppCopyAsync();
