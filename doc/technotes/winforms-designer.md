@@ -249,11 +249,14 @@ dimensions as the value of the property, and a `Form` in the mode Font or Dpi al
   Linux measure other numbers than Windows, and each would write the file anew.
 - Opening alone changes no file. `scaled` remembers the file and the code with the new numbers; `Flush` gives the file back until an edit
   was made. The edit then carries all numbers, so one Undo brings the old file back.
+  The status bar says once that the form was scaled (`FormsDesigner.Scaled`).
 - A form without the line gets it with the first change, with its sizes as they are.
 - Not scaled: the modes None and Inherit, a form with a `Font` of its own, projects of .NET Framework, projects with
   `ApplicationDefaultFont`, and a project whose framework is not known. Visual Studio scales two more, which are left as they are here:
   localizable forms and forms derived from another one. A form with a component that could not be created, or with table styles that are
   not one line each, stays as it is too, because half a form would be worse.
+- Known from the published source of the designer and from measured fonts, not from a run of Visual Studio itself: above all that opening
+  alone does not mark the file as changed.
 
 ## Known Gaps
 

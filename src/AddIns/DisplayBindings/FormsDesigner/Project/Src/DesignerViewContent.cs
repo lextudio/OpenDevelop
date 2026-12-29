@@ -737,6 +737,9 @@ namespace ICSharpCode.FormsDesigner
 			lastLoadedDocuments = CaptureRemoteDocuments();
 			if (remoteHistory.Add(before, lastLoadedDocuments))
 				MakeDirty();
+			// So that nobody wonders about the many changed numbers.
+			if (state.Diagnostics?.Find(item => item.ResourceKey == "FormsDesigner.Scaled") is { } scaling)
+				statusNote.Show(String.Format(ResourceService.GetString(scaling.ResourceKey), scaling.Message));
 			return state;
 		}
 

@@ -66,6 +66,7 @@
   "FormsDesigner.DesignerStartupFailed": "The WinForms designer could not be started: {0}",
   "FormsDesigner.LoadDesignerFailed": "Failed to load designer: {0}",
   "FormsDesigner.EditedByHand": "InitializeComponent was edited by hand (line {0}: {1}). The designer may change or remove this code.",
+  "FormsDesigner.Scaled": "The form was scaled for the default font of .NET, as the program does it: AutoScaleDimensions {0}. The new numbers were written with this change.",
   "FormsDesigner.MissingPackage": "This component is in the NuGet package {0}. Install the package in this project, build the project, and then add the component again.",
   "FormsDesigner.MissingComponents": "Not loaded, because the type was not found: {1}. The code stays as it is. Add the missing package or reference, or build the project, and open the form again.",
   "FormsDesigner.FailedComponents": "Not loaded, because the constructor failed: {1}. The code stays as it is.",

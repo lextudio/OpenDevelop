@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Drawing;
+using System.Globalization;
 using System.Reflection;
 using System.Windows.Forms;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -31,10 +32,22 @@ sealed partial class DesignerHostService
 	/// <summary>The code with the new numbers while no edit has been made, and the file that it stands for.</summary>
 	(string Given, string Text)? scaled;
 
+	/// <summary>From which dimensions to which the form was scaled, until the user is told. That is with the edit that writes the numbers.</summary>
+	string? untoldScaling;
+
+	DesignerDiagnostic? TellScaling()
+	{
+		if (untoldScaling is not { } scaling || scaled is not { } form || CurrentDesignerFile().Text == form.Text) return null;
+		untoldScaling = null;
+		// Without a file name it is no lasting message on the surface; the IDE shows it once.
+		return new DesignerDiagnostic { Severity = "Info", ResourceKey = "FormsDesigner.Scaled", Message = scaling };
+	}
+
 	/// <summary>Scales the form that was just loaded. A form that cannot be scaled as a whole stays as it is in the file.</summary>
 	void ScaleLoadedForm()
 	{
 		scaled = null;
+		untoldScaling = null;
 		if (designSurface?.IsLoaded != true || GetHost().RootComponent is not ContainerControl root) return;
 		var file = CurrentDesignerFile();
 		var source = ParseDesignerSource(file.Text);
@@ -47,6 +60,8 @@ sealed partial class DesignerHostService
 			WriteScaled(statements, changes);
 			file.Text = source.ReplaceNode(method, WithStatements(method, statements)).ToDesignerSourceText();
 			scaled = (designerText.Given, file.Text);
+			// Without old numbers only the line is new, and no size has changed.
+			if (rootAutoScaleDimensions is { } old) untoldScaling = $"({Numbers(old)}) → ({Numbers(target)})";
 		} catch (Exception exception) {
 			// Also one of a control of the project: scaling calls its code.
 			Trace($"The form is not scaled: {exception.Message}");
@@ -55,6 +70,8 @@ sealed partial class DesignerHostService
 		rootDesignSize = ReadRootDesignSize(current!);
 		rootAutoScaleDimensions = ReadRootAutoScaleDimensions(current!);
 	}
+
+	static string Numbers(SizeF size) => $"{size.Width.ToString(CultureInfo.InvariantCulture)}, {size.Height.ToString(CultureInfo.InvariantCulture)}";
 
 	/// <summary>The AutoScaleDimensions that Visual Studio writes for the form today; null when the numbers of the form are not touched.</summary>
 	SizeF? DesignDimensions(ContainerControl root, List<SyntaxNode> statements)

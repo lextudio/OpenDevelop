@@ -4443,6 +4443,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (current != null && snapshotLoader?.FailedComponents is { Count: > 0 } failed)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.FailedComponents", FileName = CurrentDesignerFile().FileName,
 				Message = String.Join("; ", failed.Select(item => $"{item.Name} ({item.Type}): {item.Reason}")) });
+		if (current != null && TellScaling() is { } scaling) diagnostics.Add(scaling);
 		// The message is the code found there; the IDE makes the sentence, in its language.
 		if (current != null && FindHandEdit() is { } edit)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.EditedByHand", Message = edit.Code, Line = edit.Line, FileName = CurrentDesignerFile().FileName });
