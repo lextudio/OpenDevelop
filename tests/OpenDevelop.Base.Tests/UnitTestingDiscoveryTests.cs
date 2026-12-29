@@ -60,6 +60,40 @@ public sealed class UnitTestingDiscoveryTests
         Assert.False(MtpTestRunner.HasReportedCase(CreateNode("real"), [Result("Tests.Sample", "Works", "other name")]));
     }
 
+    // UnitTest1 of the template, replaced by another class: it stayed in the tree, and each run made it red.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // a scan of the sources only
+    public void AClassThatTheTestHostNoLongerReports_LeavesTheTree(bool confirmed)
+    {
+        var project = (MtpTestProject)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(MtpTestProject));
+        var tree = new TestCollection();
+        MtpTestNode[] before = [CreateNode("1", "Shop.UnitTest1", null, "a"), CreateNode("2", "Shop.Kept", null, "b"), CreateNode("3", "Old.Deep.Gone", null, "c"), CreateNode("4", "Bare", null, "d")];
+        MtpTestTreeBuilder.BuildTree(project, tree, before, "net11.0");
+        var kept = Classes(tree).Single(c => c.DisplayName == "Kept");
+
+        MtpTestTreeBuilder.UpdateTree(project, tree, [before[1], CreateNode("5", "PriceTests", null, "e")], "net11.0", confirmed);
+
+        Assert.Equal(confirmed ? ["Kept", "PriceTests"] : ["Bare", "Gone", "Kept", "PriceTests", "UnitTest1"], Classes(tree).Select(c => c.DisplayName).Order(StringComparer.Ordinal));
+        Assert.Equal(confirmed ? 1 : 2, tree.OfType<TestNamespace>().Count());
+        Assert.Same(kept, Classes(tree).Single(c => c.DisplayName == "Kept"));
+
+        static IEnumerable<MtpTestClass> Classes(TestCollection tests)
+            => tests.OfType<MtpTestClass>().Concat(tests.OfType<TestNamespace>().SelectMany(ns => Classes(ns.NestedTests)));
+    }
+
+    [Fact]
+    public void ATestThatWasRemoved_IsNotKnownToTheTestHost()
+    {
+        MtpTestNode[] discovered = [CreateNode("1", "Tests.Sample")];
+
+        Assert.True(MtpTestRunner.IsKnown(CreateNode("1"), discovered));
+        Assert.False(MtpTestRunner.IsKnown(CreateNode("2"), discovered));
+        // Before the discovery a test has no uid, only its place in the source.
+        Assert.True(MtpTestRunner.IsKnown(CreateNode(string.Empty, "Tests.Sample"), discovered));
+        Assert.False(MtpTestRunner.IsKnown(CreateNode(string.Empty, "Tests.UnitTest1"), discovered));
+    }
+
     // The editor knows a method as "Type.Method()" in a file; the test host reports it with its namespace.
     [Fact]
     public void TestLens_FindsTheTestOfAMethod_InANamespace_AndByFile()

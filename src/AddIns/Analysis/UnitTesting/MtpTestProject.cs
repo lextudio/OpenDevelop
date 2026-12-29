@@ -125,7 +125,7 @@ namespace ICSharpCode.UnitTesting
 					if (disposed || revision != authoritativeRevision || scan < approximateScanApplied)
 						return; // superseded by an MTP discovery or a newer scan
 					approximateScanApplied = scan;
-					ReplaceDiscoveredNodes(approx, authoritative: false);
+					ReplaceDiscoveredNodes(approx, confirmedFrameworks: null);
 				});
 			} catch (Exception ex) {
 				SD.Log.Warn("Roslyn approximate test scan failed: " + ex.Message);
@@ -133,12 +133,13 @@ namespace ICSharpCode.UnitTesting
 		}
 
 		/// <summary>Replaces the discovered tests and refreshes the tree. UI thread only.</summary>
-		void ReplaceDiscoveredNodes(IReadOnlyDictionary<string, IReadOnlyList<MtpTestNode>> nodesByTargetFramework, bool authoritative)
+		/// <param name="confirmedFrameworks">The target frameworks whose test host answered; null for the scan of the sources.</param>
+		void ReplaceDiscoveredNodes(IReadOnlyDictionary<string, IReadOnlyList<MtpTestNode>> nodesByTargetFramework, IReadOnlySet<string>? confirmedFrameworks)
 		{
 			discoveredNodesByTargetFramework = nodesByTargetFramework;
-			if (authoritative)
+			if (confirmedFrameworks != null)
 				authoritativeRevision++;
-			PopulateTree();
+			PopulateTree(confirmedFrameworks);
 			ApplyPendingResults();
 		}
 
@@ -235,7 +236,7 @@ namespace ICSharpCode.UnitTesting
 			var discovered = new Dictionary<string, IReadOnlyList<MtpTestNode>>(
 				discoveredNodesByTargetFramework,
 				StringComparer.OrdinalIgnoreCase);
-			var hasMtpResult = false;
+			var confirmed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			try {
 				foreach (var targetFramework in GetTargetFrameworks()) {
 					try {
@@ -247,7 +248,7 @@ namespace ICSharpCode.UnitTesting
 						await using var server = await MtpServerProcess.StartAsync(assemblyPath, Path.GetDirectoryName(assemblyPath), cancellationToken);
 						await server.InitializeAsync(cancellationToken);
 						discovered[targetFramework] = await server.DiscoverTestsAsync(cancellationToken);
-						hasMtpResult = true;
+						confirmed.Add(targetFramework);
 					} catch (OperationCanceledException) {
 						throw;
 					} catch (Exception ex) {
@@ -258,13 +259,13 @@ namespace ICSharpCode.UnitTesting
 				// The user cancelled from the status bar: leave the tree exactly as it was rather
 				// than reporting a failure for something they asked to stop.
 			} finally {
-				if (hasMtpResult)
-					await SD.MainThread.InvokeAsync(() => ReplaceDiscoveredNodes(discovered, authoritative: true));
+				if (confirmed.Count > 0)
+					await SD.MainThread.InvokeAsync(() => ReplaceDiscoveredNodes(discovered, confirmed));
 				discoveryInProgress = false;
 			}
 		}
 
-		void PopulateTree()
+		void PopulateTree(IReadOnlySet<string>? confirmedFrameworks = null)
 		{
 			if (!NestedTestsInitialized)
 				return;
@@ -290,7 +291,7 @@ namespace ICSharpCode.UnitTesting
 
 			foreach (var pair in ordered) {
 				if (existing.TryGetValue(pair.Key, out var framework)) {
-					MtpTestTreeBuilder.UpdateTree(this, framework.NestedTests, pair.Value, pair.Key);
+					MtpTestTreeBuilder.UpdateTree(this, framework.NestedTests, pair.Value, pair.Key, confirmedFrameworks?.Contains(pair.Key) == true);
 				} else {
 					var created = new MtpTargetFramework(this, pair.Key);
 					MtpTestTreeBuilder.BuildTree(this, created.NestedTests, pair.Value, pair.Key);

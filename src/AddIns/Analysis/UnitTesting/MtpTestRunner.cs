@@ -65,7 +65,7 @@ namespace ICSharpCode.UnitTesting
 			// completion, and torn down within this one RunAsync call, matching how a one-shot
 			// `dotnet exec`/`dotnet run` invocation behaves. See doc/technotes/altcover.md for why
 			// a persistent host was the leading suspect behind the AltCover zero-visits bug.
-			IReadOnlyList<MtpTestNode> results;
+			IReadOnlyList<MtpTestNode> results, discovered;
 			var liveReportedNames = new HashSet<string>(StringComparer.Ordinal);
 			try {
 				await using var server = await MtpServerProcess.StartAsync(assemblyPath, Path.GetDirectoryName(assemblyPath), cancellationToken);
@@ -96,7 +96,7 @@ namespace ICSharpCode.UnitTesting
 				// point at which the authoritative test count (including every parameterized Theory
 				// data row) is known. Report it immediately so the status bar's Total matches the
 				// results that will follow, instead of a possibly-stale lazy UI tree snapshot.
-				var discovered = await server.DiscoverTestsAsync(cancellationToken);
+				discovered = await server.DiscoverTestsAsync(cancellationToken);
 				OnTestCountDiscovered(discovered.Count(node => node.NodeType == "action"));
 				if (allTestsSelected) {
 					results = await server.RunTestsAsync(cancellationToken);
@@ -129,6 +129,11 @@ namespace ICSharpCode.UnitTesting
 			}
 
 			foreach (var method in testMethods.Where(method => !reportedNames.Contains(method.DisplayName) && !HasReportedCase(method.Node, results))) {
+				if (!IsKnown(method.Node, discovered)) {
+					// Removed from the code since the tree was filled; the discovery after the build takes it out.
+					output.WriteLine("{0} is no longer in the project.", method.DisplayName);
+					continue;
+				}
 				const string message = "The MTP test host did not report a result for this selected test.";
 				output.WriteLine("{0} {1}", method.DisplayName, TestResultType.Failure);
 				output.WriteLine(message);
@@ -145,10 +150,18 @@ namespace ICSharpCode.UnitTesting
 		{
 			if (!string.IsNullOrEmpty(selected.Uid) || selected.LocationMethodName is not string method)
 				return false;
-			return results.Where(IsFinalTestResultNode).Any(node => node.LocationType != null
-				? node.LocationMethodName == method && node.LocationType.Replace('+', '.') == selected.LocationType?.Replace('+', '.')
-				: node.DisplayName.Split('(')[0].Split('.')[^1] == method); // NUnit reports no location
+			return results.Where(IsFinalTestResultNode).Any(node => IsCaseOf(node, selected, method));
 		}
+
+		static bool IsCaseOf(MtpTestNode node, MtpTestNode selected, string method) => node.LocationType != null
+			? node.LocationMethodName == method && node.LocationType.Replace('+', '.') == selected.LocationType?.Replace('+', '.')
+			: node.DisplayName.Split('(')[0].Split('.')[^1] == method; // NUnit reports no location
+
+		/// <summary>Whether the test host still has a test of the tree.</summary>
+		internal static bool IsKnown(MtpTestNode selected, IEnumerable<MtpTestNode> discovered)
+			=> !string.IsNullOrEmpty(selected.Uid) || selected.LocationMethodName is not string method
+				? discovered.Any(node => node.Uid == selected.Uid)
+				: discovered.Any(node => IsCaseOf(node, selected, method));
 
 		static int CountAllMethodsForTargetFramework(IEnumerable<ITest> tests, string targetFramework)
 		{

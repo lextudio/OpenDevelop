@@ -93,11 +93,14 @@ namespace ICSharpCode.UnitTesting.Mtp
 		/// had expanded whenever a (build-triggered) re-discovery lands. Reusing the same model
 		/// objects keeps their nodes, and the expansion state, alive.
 		/// </summary>
+		/// <param name="confirmed">Whether the test host reported the nodes. Only then a class that is not among them is
+		/// gone: the scan of the sources does not know inherited tests and the attributes of every framework.</param>
 		public static void UpdateTree(
 			MtpTestProject project,
 			TestCollection rootCollection,
 			IEnumerable<MtpTestNode> nodes,
-			string targetFramework)
+			string targetFramework,
+			bool confirmed)
 		{
 			if (project == null)
 				throw new ArgumentNullException("project");
@@ -105,7 +108,8 @@ namespace ICSharpCode.UnitTesting.Mtp
 			var groupedByClass = nodes
 				.Where(n => n.NodeType == "action")
 				.GroupBy(GetClassName)
-				.OrderBy(g => g.Key);
+				.OrderBy(g => g.Key)
+				.ToList();
 
 			foreach (var classGroup in groupedByClass) {
 				var className = classGroup.Key;
@@ -134,8 +138,19 @@ namespace ICSharpCode.UnitTesting.Mtp
 				}
 			}
 
-			// Drop namespaces whose classes all disappeared in the new result.
+			// Drop the classes that disappeared in the new result, and namespaces that have none left.
+			if (confirmed)
+				RemoveGoneClasses(rootCollection, string.Empty, groupedByClass.Select(g => g.Key).ToHashSet(StringComparer.Ordinal));
 			RemoveEmptyNamespaces(rootCollection);
+		}
+
+		static void RemoveGoneClasses(TestCollection collection, string namespaceName, HashSet<string> classNames)
+		{
+			foreach (var gone in collection.OfType<MtpTestClass>()
+				         .Where(c => !classNames.Contains(namespaceName.Length == 0 ? c.DisplayName : namespaceName + "." + c.DisplayName)).ToList())
+				collection.Remove(gone);
+			foreach (var ns in collection.OfType<TestNamespace>())
+				RemoveGoneClasses(ns.NestedTests, ns.NamespaceName, classNames);
 		}
 
 		static void RemoveEmptyNamespaces(TestCollection rootCollection)
