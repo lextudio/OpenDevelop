@@ -89,7 +89,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				var documentId = new DocumentId(editor.FileName);
 				int offset = editor.Caret.Offset;
 				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None);
-				var edits = await features.FormatOnTypeAsync(documentId, offset, ch, CancellationToken.None);
+				var edits = await features.FormatOnTypeAsync(documentId, offset, ch, TypingAssistance.OptionsOf(editor), CancellationToken.None);
 				if (edits.Count == 0 || editor.Document != document || !document.Version.Equals(version))
 					return;
 				using (document.OpenUndoGroup()) {

@@ -57,6 +57,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// <summary>The edits that format what was typed up to <paramref name="offset"/>, just after <paramref name="typedCharacter"/>.</summary>
 		Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, CancellationToken cancellationToken);
 
+		/// <summary>The same with the editor's settings, for a service that does not know them and a file without an .editorconfig.</summary>
+		Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions? editor, CancellationToken cancellationToken)
+			=> FormatOnTypeAsync(documentId, offset, typedCharacter, cancellationToken);
+
 		/// <summary>The typed characters after which <see cref="CompleteTypingAsync"/> has something to add. Enter is a line feed.</summary>
 		IReadOnlyCollection<char> TypingCharacters => Array.Empty<char>();
 

@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			if (offset <= 0 || offset > text.Length || !CanComplete(text, offset, typedCharacter, document.Project.Language == LanguageNames.CSharp))
 				return null;
 			return await new Typing(document, text, await ParsedDocument.CreateAsync(document, cancellationToken), offset, options,
-				await GetTypingOptionsAsync(document, text, options, cancellationToken), cancellationToken).CompleteAsync(typedCharacter);
+				await GetFormattingOptionsAsync(document, text, options, cancellationToken), cancellationToken).CompleteAsync(typedCharacter);
 		}
 
 		/// <summary>Whether the text alone allows it. Most of these characters are typed for something else, and need no parsing then.</summary>
@@ -54,22 +54,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				'{' => isCSharp && before == "{",
 				_ => isCSharp,
 			};
-		}
-
-		/// <summary>The options of the document. A file without any indentation yet follows the editor, unless an .editorconfig decides.</summary>
-		static async Task<Microsoft.CodeAnalysis.Options.OptionSet> GetTypingOptionsAsync(RoslynDocument document, SourceText text, TypingOptions typing, CancellationToken cancellationToken)
-		{
-			var options = await GetFormattingOptionsAsync(document, text, cancellationToken);
-			if (await document.GetSyntaxTreeAsync(cancellationToken) is not { } tree)
-				return options;
-			string language = document.Project.Language;
-			var config = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree);
-			if (!config.TryGetValue("indent_style", out _) && !text.Lines.Any(line => line.Span.Length > 0 && text[line.Start] is ' ' or '\t'))
-				options = options.WithChangedOption(FormattingOptions.UseTabs, language, typing.UseTabs);
-			if (typing.IndentationSize > 0 && !config.TryGetValue("indent_size", out _) && !config.TryGetValue("tab_width", out _))
-				options = options.WithChangedOption(FormattingOptions.IndentationSize, language, typing.IndentationSize)
-					.WithChangedOption(FormattingOptions.TabSize, language, typing.IndentationSize);
-			return options;
 		}
 
 		sealed class Typing(RoslynDocument document, SourceText text, ParsedDocument parsed, int offset, TypingOptions typing,

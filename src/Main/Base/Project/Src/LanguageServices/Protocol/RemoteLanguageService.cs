@@ -324,7 +324,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
         public Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentDefinitionAsync(Document(id), offset, token));
         public Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TextDocumentReferencesAsync(Document(id), offset, token), token);
-        public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId id, TextSpan? span, CancellationToken token) => Query(id, () => Protocol.TextDocumentFormattingAsync(Document(id), span, token));
+        public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId id, TextSpan? span, CancellationToken token) => FormatAsync(id, span, null, token);
+        public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId id, TextSpan? span, TypingOptions? editor, CancellationToken token) => Query(id, () => Protocol.TextDocumentFormattingAsync(Document(id), span, token, editor));
         public Task<IReadOnlyList<TextEdit>> OrganizeImportsAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.RoslynOrganizeImportsAsync(Document(id), token));
         public Task<IReadOnlyList<DocumentOutlineNode>> GetDocumentOutlineAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentSymbolAsync(Document(id), token));
         public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> RenameSymbolAsync(DocumentId id, int offset, string newName, CancellationToken token, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false) => SolutionQuery(id, () => Protocol.TextDocumentRenameAsync(Document(id), offset, newName, token, renameOverloads, renameInStrings, renameInComments), token);
@@ -362,7 +363,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<IReadOnlyList<NavigationTarget>> GoToImplementationAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TextDocumentImplementationAsync(Document(id), offset, token), token);
         public Task<IReadOnlyList<NavigationTarget>> GoToTypeDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentTypeDefinitionAsync(Document(id), offset, token));
         public Task<SymbolHierarchyResult?> GetCallHierarchyAsync(DocumentId id, int offset, bool incoming, CancellationToken token) => SolutionQuery(id, () => Protocol.CallHierarchyAsync(Document(id), offset, incoming, token), token);
-        public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentOnTypeFormattingAsync(Document(id), offset, typedCharacter, token));
+        public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => FormatOnTypeAsync(id, offset, typedCharacter, null, token);
+        public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId id, int offset, char typedCharacter, TypingOptions? editor, CancellationToken token) => Query(id, () => Protocol.TextDocumentOnTypeFormattingAsync(Document(id), offset, typedCharacter, token, editor));
         public Task<TypingResult?> CompleteTypingAsync(DocumentId id, int offset, char typedCharacter, TypingOptions options, CancellationToken token) => Query(id, () => Protocol.RoslynCompleteTypingAsync(Document(id), offset, typedCharacter, options, token));
         /// <summary>Nothing depends on the file on disk: the host has the editor's text.</summary>
         public Task NotifySavedAsync(string fileName) => Task.CompletedTask;

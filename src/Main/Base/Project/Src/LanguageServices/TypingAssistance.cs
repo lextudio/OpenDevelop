@@ -23,6 +23,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				CompleteAsync(editor, service, features, ch).FireAndForget();
 		}
 
+		/// <summary>The settings of the editor that a language service follows where no .editorconfig decides.</summary>
+		internal static TypingOptions OptionsOf(ITextEditor editor)
+			=> new(editor.Options.AutoInsertBlockEnd, !editor.Options.ConvertTabsToSpaces, editor.Options.IndentationSize);
+
 		/// <summary>The same with the service at hand; ends when the text is changed.</summary>
 		public static async Task CompleteAsync(ITextEditor editor, ILanguageService service, ILanguageServerFeatures features, char ch)
 		{
@@ -31,7 +35,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				var version = document.Version;
 				var id = new DocumentId(editor.FileName);
 				int caret = editor.Caret.Offset;
-				var options = new TypingOptions(editor.Options.AutoInsertBlockEnd, !editor.Options.ConvertTabsToSpaces, editor.Options.IndentationSize);
+				var options = OptionsOf(editor);
 				var snapshot = document.CreateDocumentSnapshot();
 				await service.UpsertDocumentAsync(id, snapshot.Text, CancellationToken.None);
 				if (await features.CompleteTypingAsync(id, caret, ch, options, CancellationToken.None) is not { Edits.Count: > 0 } result || editor.Document != document)

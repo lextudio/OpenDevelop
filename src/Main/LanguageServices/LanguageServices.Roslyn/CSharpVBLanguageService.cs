@@ -979,14 +979,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return new SymbolReferencesResult(symbol.Name, references);
         }
 
-        public async Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken)
+            => FormatAsync(documentId, span, null, cancellationToken);
+
+        public async Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, TypingOptions? editor, CancellationToken cancellationToken)
         {
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
             if (document is null)
                 return Array.Empty<TextEdit>();
 
             var sourceText = await document.GetTextAsync(cancellationToken);
-            var options = await GetFormattingOptionsAsync(document, sourceText, cancellationToken);
+            var options = await GetFormattingOptionsAsync(document, sourceText, editor, cancellationToken);
             var formattedDocument = span is null
                 ? await Formatter.FormatAsync(document, options, cancellationToken)
                 : await Formatter.FormatAsync(document, ToRoslynSpan(sourceText, span.Value), options, cancellationToken);

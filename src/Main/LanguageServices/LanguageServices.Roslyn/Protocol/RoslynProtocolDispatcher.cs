@@ -139,7 +139,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				case RoslynProtocolMethods.DocumentSymbol:
 					return await protocol.TextDocumentSymbolAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Formatting:
-					return await protocol.TextDocumentFormattingAsync(arguments.Document(), arguments.Span(), cancellationToken).ConfigureAwait(false);
+					return await protocol.TextDocumentFormattingAsync(arguments.Document(), arguments.Span(), cancellationToken, arguments.TypingOptions()).ConfigureAwait(false);
 				case RoslynProtocolMethods.OrganizeImports:
 					return await protocol.RoslynOrganizeImportsAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Rename:
@@ -170,9 +170,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				case RoslynProtocolMethods.CallHierarchy:
 					return await protocol.CallHierarchyAsync(arguments.Document(), arguments.Offset(), arguments.Incoming(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.OnTypeFormatting:
-					return await protocol.TextDocumentOnTypeFormattingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, cancellationToken).ConfigureAwait(false);
+					return await protocol.TextDocumentOnTypeFormattingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, cancellationToken, arguments.TypingOptions()).ConfigureAwait(false);
 				case RoslynProtocolMethods.CompleteTyping:
-					return await protocol.RoslynCompleteTypingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, arguments.TypingOptions(), cancellationToken).ConfigureAwait(false);
+					return await protocol.RoslynCompleteTypingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default,
+						arguments.TypingOptions() ?? throw new InvalidOperationException("Request is missing 'typingOptions'."), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.WorkspaceSymbol:
 					return await protocol.WorkspaceSymbolAsync(arguments.Query(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.ProjectLoad:
@@ -226,7 +227,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		string ItemId();
 		string Query();
 		char? TypedCharacter();
-		TypingOptions TypingOptions();
+		TypingOptions? TypingOptions();
 		bool Incoming();
 		TextSpan? Span();
 		LanguageServiceProjectSnapshot Snapshot();

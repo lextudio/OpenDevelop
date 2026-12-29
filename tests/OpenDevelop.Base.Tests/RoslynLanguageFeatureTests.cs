@@ -552,6 +552,19 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Equal(expected, Apply(text, await service.FormatAsync(id, null, Token)));
     }
 
+    /// <summary>Without an .editorconfig the editor's indentation size counts, as it does for Enter.</summary>
+    [Theory]
+    [InlineData(2, false, "class A\n{\n  void M()\n  {\n    return;\n  }\n}\n")]
+    [InlineData(4, true, "class A\n{\n\tvoid M()\n\t{\n\t\treturn;\n\t}\n}\n")]
+    public async Task FormattingFollowsTheEditor(int size, bool tabs, string expected)
+    {
+        var editor = new TypingOptions(true, tabs, size);
+        var (id, offset, text) = await OpenAsync("class A\n{\nvoid M()\n{\nreturn;\n}|\n}\n");
+
+        Assert.Equal(expected, Apply(text, await service.FormatAsync(id, null, editor, Token)));
+        Assert.Contains(expected.Split('\n')[4], Apply(text, await service.FormatOnTypeAsync(id, offset, '}', editor, Token)).Split('\n'));
+    }
+
     /// <summary>Edit > Format > Indent takes only the indentation from the formatter.</summary>
     [Fact]
     public async Task IndentingChangesNothingButTheIndentation()

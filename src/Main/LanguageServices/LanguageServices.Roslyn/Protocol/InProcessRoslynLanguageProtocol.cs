@@ -126,8 +126,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			WithReadiness(document, await service.GetDocumentOutlineAsync(document.ToDocumentId(), cancellationToken).ConfigureAwait(false));
 
 		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentFormattingAsync(
-			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken) =>
-			WithReadiness(document, await service.FormatAsync(document.ToDocumentId(), span, cancellationToken).ConfigureAwait(false));
+			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken, TypingOptions? typingOptions = null) =>
+			WithReadiness(document, await service.FormatAsync(document.ToDocumentId(), span, typingOptions, cancellationToken).ConfigureAwait(false));
 
 		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
 			TextDocumentIdentifier document, CancellationToken cancellationToken) =>
@@ -177,8 +177,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public async Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) =>
 			WithReadiness<SymbolHierarchyResult?>(document, service is ILanguageServerFeatures features ? await features.GetCallHierarchyAsync(document.ToDocumentId(), offset, incoming, cancellationToken).ConfigureAwait(false) : null);
 
-		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
-			WithReadiness<IReadOnlyList<TextEdit>>(document, service is ILanguageServerFeatures features ? await features.FormatOnTypeAsync(document.ToDocumentId(), offset, typedCharacter, cancellationToken).ConfigureAwait(false) : Array.Empty<TextEdit>());
+		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken, TypingOptions? typingOptions = null) =>
+			WithReadiness<IReadOnlyList<TextEdit>>(document, service is ILanguageServerFeatures features ? await features.FormatOnTypeAsync(document.ToDocumentId(), offset, typedCharacter, typingOptions, cancellationToken).ConfigureAwait(false) : Array.Empty<TextEdit>());
 
 		public async Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken) =>
 			WithReadiness<TypingResult?>(document, service is ILanguageServerFeatures features ? await features.CompleteTypingAsync(document.ToDocumentId(), offset, typedCharacter, typingOptions, cancellationToken).ConfigureAwait(false) : null);

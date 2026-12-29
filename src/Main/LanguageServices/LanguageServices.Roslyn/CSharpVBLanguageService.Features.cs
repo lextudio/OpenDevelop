@@ -453,7 +453,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		#endregion
 
 		#region Formatting
-		public async Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, CancellationToken cancellationToken)
+			=> FormatOnTypeAsync(documentId, offset, typedCharacter, null, cancellationToken);
+
+		public async Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions? editor, CancellationToken cancellationToken)
 		{
 			if (await GetOrLoadDocumentAsync(documentId, cancellationToken) is not { } document
 				|| await document.GetSyntaxRootAsync(cancellationToken) is not { } root || offset <= 0 || offset > root.FullSpan.End
@@ -462,22 +465,31 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			var text = await document.GetTextAsync(cancellationToken);
 			// Its first line too, with the indentation in front; nothing behind what was typed.
 			var span = RoslynTextSpan.FromBounds(text.Lines.GetLineFromPosition(typed.Start).Start, offset);
-			var formatted = await Formatter.FormatAsync(document, span, await GetFormattingOptionsAsync(document, text, cancellationToken), cancellationToken);
+			var formatted = await Formatter.FormatAsync(document, span, await GetFormattingOptionsAsync(document, text, editor, cancellationToken), cancellationToken);
 			return (await formatted.GetTextChangesAsync(document, cancellationToken))
 				.Where(change => span.Contains(change.Span)).Select(change => ConvertTextChange(text, change)).ToArray();
 		}
 
-		/// <summary>The document's options. Where no .editorconfig decides, a file keeps its tabs and its line ends.</summary>
-		static async Task<Microsoft.CodeAnalysis.Options.OptionSet> GetFormattingOptionsAsync(Document document, SourceText text, CancellationToken cancellationToken)
+		/// <summary>The document's options. Where no .editorconfig decides, a file keeps its tabs and its line ends, its indentation has the
+		/// editor's size, and one without any indentation yet gets the editor's kind.</summary>
+		static async Task<Microsoft.CodeAnalysis.Options.OptionSet> GetFormattingOptionsAsync(Document document, SourceText text, TypingOptions? editor, CancellationToken cancellationToken)
 		{
 			Microsoft.CodeAnalysis.Options.OptionSet options = await document.GetOptionsAsync(cancellationToken);
 			if (await document.GetSyntaxTreeAsync(cancellationToken) is not { } tree)
 				return options;
 			var config = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree);
-			if (UsesTabs(text) && !config.TryGetValue("indent_style", out _))
-				options = options.WithChangedOption(FormattingOptions.UseTabs, document.Project.Language, true);
+			string language = document.Project.Language;
+			if (!config.TryGetValue("indent_style", out _)) {
+				if (UsesTabs(text))
+					options = options.WithChangedOption(FormattingOptions.UseTabs, language, true);
+				else if (editor != null && !text.Lines.Any(line => line.Span.Length > 0 && text[line.Start] is ' ' or '\t'))
+					options = options.WithChangedOption(FormattingOptions.UseTabs, language, editor.UseTabs);
+			}
+			if (editor is { IndentationSize: > 0 } && !config.TryGetValue("indent_size", out _) && !config.TryGetValue("tab_width", out _))
+				options = options.WithChangedOption(FormattingOptions.IndentationSize, language, editor.IndentationSize)
+					.WithChangedOption(FormattingOptions.TabSize, language, editor.IndentationSize);
 			if (GetLineEndToKeep(document, tree, text) is { } lineEnd)
-				options = options.WithChangedOption(FormattingOptions.NewLine, document.Project.Language, lineEnd);
+				options = options.WithChangedOption(FormattingOptions.NewLine, language, lineEnd);
 			return options;
 		}
 

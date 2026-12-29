@@ -119,7 +119,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		/// <summary>LSP <c>textDocument/formatting</c> and <c>rangeFormatting</c> (null span = whole document).</summary>
 		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentFormattingAsync(
-			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken);
+			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken, TypingOptions? typingOptions = null);
 
 		/// <summary>What LSP calls <c>source.organizeImports</c>: see <see cref="ILanguageService.OrganizeImportsAsync"/>.</summary>
 		Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
@@ -174,7 +174,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken);
 
 		/// <summary>LSP <c>textDocument/onTypeFormatting</c>.</summary>
-		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken);
+		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken, TypingOptions? typingOptions = null);
 
 		/// <summary><c>roslyn/completeTyping</c>: <see cref="ILanguageServerFeatures.CompleteTypingAsync"/>.</summary>
 		Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken);

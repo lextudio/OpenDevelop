@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		/// <summary>Formats <paramref name="selection"/>, or everything when it is null. False if no language service has the file.</summary>
 		public static Task<bool> FormatAsync(ITextEditor editor, TextSpan? selection, CancellationToken cancellationToken)
-			=> ApplyAsync(editor, async (protocol, document, _) => (await protocol.TextDocumentFormattingAsync(document, selection, cancellationToken)).Value, cancellationToken);
+			=> ApplyAsync(editor, async (protocol, document, _, options) => (await protocol.TextDocumentFormattingAsync(document, selection, cancellationToken, options)).Value, cancellationToken);
 
 		/// <summary>Whether the editor's language indents lines by itself or a language service has the file.</summary>
 		public static bool CanIndentLines(ITextEditor editor)
@@ -62,8 +62,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		internal static Task<bool> IndentLinesAsync(ITextEditor editor, int beginLine, int endLine, CancellationToken cancellationToken)
 		{
 			var lines = new TextSpan(new TextPosition(beginLine, 1), new TextPosition(endLine, editor.Document.GetLineByNumber(endLine).Length + 1));
-			return ApplyAsync(editor, async (protocol, document, text) =>
-				GetIndentation(text, (await protocol.TextDocumentFormattingAsync(document, lines, cancellationToken)).Value, beginLine, endLine), cancellationToken);
+			return ApplyAsync(editor, async (protocol, document, text, options) =>
+				GetIndentation(text, (await protocol.TextDocumentFormattingAsync(document, lines, cancellationToken, options)).Value, beginLine, endLine), cancellationToken);
 		}
 
 		/// <summary>
@@ -113,19 +113,19 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		/// <summary>Removes the unnecessary imports and sorts the others. False if no language service has the file.</summary>
 		public static Task<bool> OrganizeImportsAsync(ITextEditor editor, CancellationToken cancellationToken)
-			=> ApplyAsync(editor, async (protocol, document, _) => (await protocol.RoslynOrganizeImportsAsync(document, cancellationToken)).Value, cancellationToken);
+			=> ApplyAsync(editor, async (protocol, document, _, _) => (await protocol.RoslynOrganizeImportsAsync(document, cancellationToken)).Value, cancellationToken);
 
-		static async Task<bool> ApplyAsync(ITextEditor editor, Func<IRoslynLanguageProtocol, TextDocumentIdentifier, string, Task<IReadOnlyList<TextEdit>>> getEdits, CancellationToken cancellationToken)
+		static async Task<bool> ApplyAsync(ITextEditor editor, Func<IRoslynLanguageProtocol, TextDocumentIdentifier, string, TypingOptions, Task<IReadOnlyList<TextEdit>>> getEdits, CancellationToken cancellationToken)
 		{
 			var registry = SD.GetService<LanguageServiceRegistry>();
 			if (registry == null || editor.FileName == null || !registry.TryGetProtocol(editor.FileName, out var protocol))
 				return false;
 
 			// The second save action may come from a thread pool continuation.
-			var (version, text) = await SD.MainThread.InvokeAsync(() => (editor.Document.Version, editor.Document.Text));
+			var (version, text, options) = await SD.MainThread.InvokeAsync(() => (editor.Document.Version, editor.Document.Text, TypingAssistance.OptionsOf(editor)));
 			var document = new TextDocumentIdentifier(editor.FileName);
 			await protocol.TextDocumentDidChangeAsync(document, text, cancellationToken);
-			var edits = await getEdits(protocol, document, text);
+			var edits = await getEdits(protocol, document, text, options);
 			await SD.MainThread.InvokeAsync(() => {
 				cancellationToken.ThrowIfCancellationRequested();
 				// The edits are for the text that was sent: typing in the meantime wins.

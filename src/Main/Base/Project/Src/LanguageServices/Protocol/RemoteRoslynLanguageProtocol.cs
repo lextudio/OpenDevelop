@@ -126,9 +126,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				RoslynProtocolMethods.DocumentSymbol, new { document }, cancellationToken);
 
 		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentFormattingAsync(
-			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken) =>
+			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken, TypingOptions? typingOptions = null) =>
 			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(
-				RoslynProtocolMethods.Formatting, new { document, span }, cancellationToken);
+				RoslynProtocolMethods.Formatting, new { document, span, typingOptions }, cancellationToken);
 
 		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
 			TextDocumentIdentifier document, CancellationToken cancellationToken) =>
@@ -184,8 +184,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) =>
 			InvokeAsync<ProtocolResult<SymbolHierarchyResult?>>(RoslynProtocolMethods.CallHierarchy, new { document, offset, incoming }, cancellationToken);
 
-		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
-			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(RoslynProtocolMethods.OnTypeFormatting, new { document, offset, typedCharacter }, cancellationToken);
+		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken, TypingOptions? typingOptions = null) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(RoslynProtocolMethods.OnTypeFormatting, new { document, offset, typedCharacter, typingOptions }, cancellationToken);
 
 		public Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken) =>
 			InvokeAsync<ProtocolResult<TypingResult?>>(RoslynProtocolMethods.CompleteTyping, new { document, offset, typedCharacter, typingOptions }, cancellationToken);

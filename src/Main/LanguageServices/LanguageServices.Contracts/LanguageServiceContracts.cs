@@ -164,6 +164,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken);
+        /// <summary>The same with the editor's settings, for a service that does not know them and a file without an .editorconfig.</summary>
+        Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, TypingOptions? editor, CancellationToken cancellationToken)
+            => FormatAsync(documentId, span, cancellationToken);
 
         /// <summary>
         /// The edits that remove the unnecessary imports (C# usings, Visual Basic Imports) of a document and sort the rest.
