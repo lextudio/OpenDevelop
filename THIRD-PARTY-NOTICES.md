@@ -53,7 +53,7 @@ Copyright (c) .NET Foundation and Contributors, MIT License:
 
 ## Toolkit for WPF
 
-`LeXtudio.Wpf.Toolkit` (version 3.7.3, from the `lextudio/wpftoolkit` fork, published to the
+`LeXtudio.Wpf.Toolkit` (version 3.7.5, from the `lextudio/wpftoolkit` fork, published to the
 lextudio GitHub Packages feed) is the Community Edition of the open-source Toolkit for WPF
 originally published by Xceed Software Inc., licensed under the Microsoft Public License
 (Ms-PL); the package carries the license text (`license.md`) and the sources keep their
