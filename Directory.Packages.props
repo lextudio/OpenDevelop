@@ -43,7 +43,7 @@
     <!-- lextudio/translation-sdk, published by its CI: LeXtudio.Translation, the library of the Translator, and
          LeXtudio.Translation.Sdk, which writes the culture files during the build and which the Translator ships. global.json
          pins the SDK too, as MSBuild reads it there. Move both pins together: they read and write the same files. -->
-    <TranslationSdkVersion>0.1.0-preview.18.1</TranslationSdkVersion>
+    <TranslationSdkVersion>0.1.0-preview.22.1</TranslationSdkVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
