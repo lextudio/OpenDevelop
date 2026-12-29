@@ -3948,7 +3948,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="076011cd4caf" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Recargar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
@@ -3976,10 +3976,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Abrir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> de Salida</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="dc11256db9cd" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="a804a25ee29b" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>R&amp;e-generar</target>
+        <target>Re-ge&amp;nerar</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="602066fdeb97" its:person="SharpDevelop translators">
@@ -3994,10 +3994,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Ejecutar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk> sin <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">Depurador</mrk></target>
       </segment>
     </unit>
-    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="d1c01e2a3359" its:person="SharpDevelop translators">
+    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="d661cd5a06eb" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Set as St&amp;artUp <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Establecer como <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk> &amp;Inicial</target>
+        <target>Establecer &amp;como <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk> Inicial</target>
       </segment>
     </unit>
     <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="0a26d2166791" its:person="SharpDevelop translators">

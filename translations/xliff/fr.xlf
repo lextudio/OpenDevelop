@@ -4136,10 +4136,10 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
         <target>&amp;Recharger les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="2e79dd3fba53" its:tool="Claude Opus 5.5">
+    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="1372036f0502" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>&amp;Recharger le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <target>Recharger &amp;le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
       </segment>
     </unit>
     <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="a79c9fffcd78" its:person="SharpDevelop translators">

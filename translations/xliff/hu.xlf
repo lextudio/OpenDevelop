@@ -3949,7 +3949,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="e5b3eb62b5b6" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pr&amp;ojekt</mrk> újratöltése</target>
       </segment>
     </unit>

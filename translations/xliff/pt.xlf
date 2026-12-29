@@ -3949,7 +3949,7 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="977c6fd447a1" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Recarregar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk></target>
       </segment>
     </unit>

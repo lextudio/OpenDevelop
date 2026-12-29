@@ -4051,10 +4051,10 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>&amp;Generar</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="255e464a66fb" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="10734539f8b3" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
-        <target>&amp;Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
+        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="1eaf17c622ad" its:tool="Claude Opus 5.5">
@@ -4089,7 +4089,7 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="7efe9f2cb2a7" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>Re&amp;cargar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>

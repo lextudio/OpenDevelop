@@ -2143,7 +2143,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>&amp;Reload Projects</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
-    <value>&amp;Reload Project</value>
+    <value>Reload &amp;Project</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
     <value>Clea&amp;n</value>

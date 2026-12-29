@@ -4119,14 +4119,14 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="8d404b6dcee9" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Znovu načíst <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="27ede308d3d2" its:person="SharpDevelop translators">
+    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="e4650bbd035d" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Clea&amp;n</source>
-        <target>&amp;Pročistit</target>
+        <target>Pr&amp;očistit</target>
       </segment>
     </unit>
     <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="4041e8b28667" its:person="SharpDevelop translators">
@@ -4147,10 +4147,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Otevřít výstupní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="e294070bf51b" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="9cfba51b8ea8" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>Znovu &amp;sestavit</target>
+        <target>Z&amp;novu sestavit</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="34329f69b64d" its:person="SharpDevelop translators">
@@ -6087,10 +6087,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>&amp;Okno</target>
       </segment>
     </unit>
-    <unit id="u-c26891d78fc8" name="XML.MainMenu.WindowMenu.ApplyWindowLayout" lx:written="d795591be5ba" its:tool="Claude Opus 5.5">
+    <unit id="u-c26891d78fc8" name="XML.MainMenu.WindowMenu.ApplyWindowLayout" lx:written="dc6a5117434a" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Appl&amp;y Window Layout</source>
-        <target>Použít rozložení o&amp;ken</target>
+        <target>Použít &amp;rozložení oken</target>
       </segment>
     </unit>
     <unit id="u-48a9384336d7" name="XML.MainMenu.WindowMenu.DocumentsOnlyLayout" lx:written="7c3757a0c5ef" its:tool="Claude Opus 5.5">

@@ -3947,7 +3947,7 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="178948ae78fc" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Lataa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> uudelleen</target>
       </segment>
     </unit>

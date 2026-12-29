@@ -4024,10 +4024,10 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
         <target>Aggiungi</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="e07de7874478" its:person="SharpDevelop translators">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="f2b40be9bc7e" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Build</source>
-        <target>G&amp;enera</target>
+        <target>&amp;Genera</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="8125874a6c42" its:tool="Claude Opus 5.5">
@@ -4068,7 +4068,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="79d9dfb7b1b4" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Ricarica <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk></target>
       </segment>
     </unit>

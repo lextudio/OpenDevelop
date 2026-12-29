@@ -4076,10 +4076,10 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
         <target>C&amp;ompilar</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="0bf7eb370d19" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="348fc5d37332" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
-        <target>&amp;Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Arquivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk></target>
+        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Arq&amp;uivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk></target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="5ce560042cbd" its:tool="Claude Opus 5.5">
@@ -4114,7 +4114,7 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="357a964fedf6" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Recarregar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk></target>
       </segment>
     </unit>
@@ -6129,10 +6129,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Próxima janela</target>
       </segment>
     </unit>
-    <unit id="u-b5c142373d4e" name="XML.MainMenu.WindowMenu.PrvWindow" lx:written="55665c582a1c" its:person="SharpDevelop translators">
+    <unit id="u-b5c142373d4e" name="XML.MainMenu.WindowMenu.PrvWindow" lx:written="a67d7edcda68" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Prev Window</source>
-        <target>Janela &amp;anterior</target>
+        <target>&amp;Janela anterior</target>
       </segment>
     </unit>
     <unit id="u-17c70259a612" name="XML.StandardHeader.CreatedBySharpDevelop" lx:written="337e75bfa5fb" its:person="SharpDevelop translators">

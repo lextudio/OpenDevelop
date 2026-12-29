@@ -4177,10 +4177,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>重新加载<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="93ad3551acab" its:tool="AI (model unknown)">
+    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="35c4ff3ae141" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>重新加载<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>(&amp;R)</target>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <target>重新加载<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>(&amp;P)</target>
       </segment>
     </unit>
     <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="f03eaa315c53" its:person="SharpDevelop translators">

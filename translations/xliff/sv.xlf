@@ -3907,10 +3907,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>&amp;Bygg</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="0dcc426e0c97" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="ab6c453acd7a" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
-        <target>&amp;Redigera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
+        <target>Redigera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="7106413488fe" its:tool="Claude Opus 5.5">
@@ -3919,10 +3919,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>&amp;Spara samling som filter...</target>
       </segment>
     </unit>
-    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="6944fef3f39f" its:tool="Claude Opus 5.5">
+    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="b04be3cbd04b" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Läs &amp;ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+        <target>Lä&amp;s ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
     <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="6944fef3f39f" its:tool="Claude Opus 5.5">
@@ -3945,7 +3945,7 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="f52805de897d" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
         <target>&amp;Läs in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> igen</target>
       </segment>
     </unit>
@@ -5451,10 +5451,10 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
         <target>&amp;Samling</target>
       </segment>
     </unit>
-    <unit id="u-679705116399" name="XML.MainMenu.FileMenu.CloseAll" lx:written="7717d88e0e61" its:person="SharpDevelop translators">
+    <unit id="u-679705116399" name="XML.MainMenu.FileMenu.CloseAll" lx:written="da250516894f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>C&amp;lose All <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
-        <target>St&amp;äng alla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Dokument</mrk></target>
+        <target>Stäng &amp;alla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Dokument</mrk></target>
       </segment>
     </unit>
     <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="c851c3bf88b5" its:person="SharpDevelop translators">

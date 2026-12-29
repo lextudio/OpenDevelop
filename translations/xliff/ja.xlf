@@ -4172,10 +4172,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の再読み込み(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="ec233f0782d7" its:tool="Claude Opus 5.5">
+    <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="22a710e9595c" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の再読み込み(&amp;R)</target>
+        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の再読み込み(&amp;P)</target>
       </segment>
     </unit>
     <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="9b1166395bc4" its:tool="Claude Opus 5.5">
