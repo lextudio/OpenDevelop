@@ -176,9 +176,9 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             Templates = projectTemplates;
             AddCategories(projectTemplates.SelectMany(t => t.Categories));
-            // The official WinUI templates are a separate NuGet pack: offer it while none is installed. An SDK that comes with the
-            // platform (a web page) builds no WinUI projects.
-            GetWinUITemplatesButton.Visibility = WinUITemplatePack.IsInstalled(projectTemplates) || SD.GetService<BundledDotNetSdk>() != null
+            // The official WinUI templates are a separate NuGet pack: offer it while none is installed. WinUI projects are
+            // built on Windows only, and not by an SDK that comes with the platform (a web page).
+            GetWinUITemplatesButton.Visibility = !OperatingSystem.IsWindows() || WinUITemplatePack.IsInstalled(projectTemplates) || SD.GetService<BundledDotNetSdk>() != null
                 ? Visibility.Collapsed : Visibility.Visible;
         }
 

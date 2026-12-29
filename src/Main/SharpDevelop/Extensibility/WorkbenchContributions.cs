@@ -29,7 +29,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		[Contribution]
 		public static HostContribution ErrorList { get; } =
-			HostContribution.Pad(typeof(ErrorListPad), "${res:MainWindow.Windows.ErrorList}", ToolWindowPlacement.Bottom, "PadIcons.ErrorList")
+			HostContribution.Pad(typeof(ErrorListPad), "${res:Pad.ErrorList.Title}", ToolWindowPlacement.Bottom, "PadIcons.ErrorList")
 				.WithId("ErrorList").WithOrder(30);
 
 		[Contribution]
