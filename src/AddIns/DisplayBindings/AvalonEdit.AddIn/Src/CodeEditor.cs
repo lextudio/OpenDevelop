@@ -451,6 +451,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			textView.LineTransformers.Add(textMarkerService);
 			
 			textView.Services.AddService(typeof(IEditorUIService), new AvalonEditEditorUIService(textView));
+			textView.Services.AddService(typeof(ICommentSyntaxService), new TextMateCommentSyntax(() => adapter.FileName));
 			
 			var iconBar = new IconBarMargin(iconBarManager);
 			// Extension margins can be placed against it (VS's MarginPlacement.KnownValues.Glyph).

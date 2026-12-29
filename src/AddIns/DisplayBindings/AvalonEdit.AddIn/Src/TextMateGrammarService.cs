@@ -60,7 +60,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
-		static TextMateGrammarRegistration FindRegistration(string fileNameOrExtension)
+		internal static TextMateGrammarRegistration FindRegistration(string fileNameOrExtension)
 		{
 			registrations ??= LoadRegistrations();
 			// Test-only fixtures (id ending ".IntegrationFixture...") are honoured only under OD_TEST_MODE.

@@ -89,8 +89,18 @@ namespace ICSharpCode.SharpDevelop.Editor
 		{
 		}
 		
+		/// <summary>
+		/// Comments the selected lines out or in again, with the comment of the file's language. Files of a language
+		/// without one stay as they are.
+		/// </summary>
 		public virtual void SurroundSelectionWithComment(ITextEditor editor)
 		{
+			if (editor.GetService(typeof(ICommentSyntaxService)) is not ICommentSyntaxService service || service.GetCommentSyntax() is not { } syntax)
+				return;
+			if (syntax.Line != null)
+				SurroundSelectionWithSingleLineComment(editor, syntax.Line);
+			else
+				SurroundSelectionWithBlockComment(editor, syntax.BlockStart, syntax.BlockEnd);
 		}
 		
 		/// <summary>
@@ -108,10 +118,18 @@ namespace ICSharpCode.SharpDevelop.Editor
 				
 				List<IDocumentLine> lines = new List<IDocumentLine>();
 				bool removeComment = true;
+				int indentation = int.MaxValue;
 				
 				for (int i = startPosition.Line; i <= endLine; i++) {
-					lines.Add(editor.Document.GetLineByNumber(i));
-					if (!document.GetText(lines[i - startPosition.Line]).Trim().StartsWith(comment, StringComparison.Ordinal))
+					IDocumentLine line = document.GetLineByNumber(i);
+					string text = document.GetText(line);
+					string code = text.TrimStart();
+					// An empty line between others needs no comment and does not tell whether they have one.
+					if (code.Length == 0 && endLine > startPosition.Line)
+						continue;
+					lines.Add(line);
+					indentation = Math.Min(indentation, text.Length - code.Length);
+					if (!code.StartsWith(comment, StringComparison.Ordinal))
 						removeComment = false;
 				}
 				
@@ -119,7 +137,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 					if (removeComment) {
 						document.Remove(line.Offset + document.GetText(line).IndexOf(comment, StringComparison.Ordinal), comment.Length);
 					} else {
-						document.Insert(line.Offset, comment, AnchorMovementType.BeforeInsertion);
+						// All at the column of the line that is furthest left, so that the block keeps its shape.
+						document.Insert(line.Offset + indentation, comment, AnchorMovementType.BeforeInsertion);
 					}
 				}
 			}
