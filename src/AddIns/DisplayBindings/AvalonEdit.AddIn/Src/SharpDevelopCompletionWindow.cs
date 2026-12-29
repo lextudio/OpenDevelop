@@ -161,6 +161,24 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (filterBar != null)
 				filterBar.Visibility = !isEmpty || allRows.Any(row => row.Name != null && CompletionMatch.Find(row.Name, this.TypedText).Count > 0)
 					? Visibility.Visible : Visibility.Collapsed;
+			// Nothing is left to show then but the border of the window, which would cover the next line. The window stays open: the word
+			// can match again after Backspace. Before the first show it is not for this method to show it.
+			if (!IsLoaded)
+				return;
+			bool isShown = !isEmpty || filterBar?.Visibility == Visibility.Visible || !string.IsNullOrEmpty(EmptyText);
+			if (IsVisible == isShown)
+				return;
+			if (!isShown) {
+				Hide();
+				return;
+			}
+			Show();
+			if (ShownDescription?.Parent is ToolTip { IsOpen: true } shown) {
+				// The base class opened it for the new selection while this window was still hidden, and nothing can stand beside that.
+				shown.IsOpen = false;
+				shown.Content = ShownDescription;
+				shown.IsOpen = true;
+			}
 		}
 
 		CodeCompletionDataAdapter[] allRows;
