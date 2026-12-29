@@ -237,8 +237,27 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Equal(expected, MtpTestFramework.IsVsTestProject(name => properties[name]));
     }
 
+    [Theory]
+    [InlineData("   at Xunit.Assert.Equal() in /_/src/xunit.assert/Asserts/EqualityAsserts.cs:line 99\n   at Tests.Sample.Works() in {0}:line 27", 27)] // the framework's file is not here
+    [InlineData("   at Tests.Sample.Works()", 12)] // without the symbols: the test itself
+    [InlineData(null, 12)]
+    public void AFailedTestHasTheLineOfTheUsersCode(string? stackTrace, int expected)
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            var node = CreateNode("1", file: file, lineStart: 12, stackTrace: stackTrace?.Replace("{0}", file));
+            var position = MtpTestResult.Create("Works", node, TestResultType.Failure).StackTraceFilePosition;
+            Assert.Equal((file, expected), (position.FileName, position.BeginLine));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null, string displayName = "Tests.Sample.Works",
-        string method = "Works", int? lineStart = null)
+        string method = "Works", int? lineStart = null, string? stackTrace = null)
     {
         var properties = new Dictionary<string, object?>
         {
@@ -251,6 +270,8 @@ public sealed class UnitTestingDiscoveryTests
         };
         if (lineStart != null)
             properties["location.line-start"] = lineStart;
+        if (stackTrace != null)
+            properties["error.stacktrace"] = stackTrace;
         return MtpTestNode.FromJson(JsonSerializer.SerializeToElement(properties));
     }
 }

@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.IO;
+using System.Text.RegularExpressions;
 using ICSharpCode.TypeSystem;
 
 namespace ICSharpCode.UnitTesting
@@ -109,6 +111,16 @@ namespace ICSharpCode.UnitTesting
 		
 		protected virtual void OnStackTraceChanged()
 		{
+			StackTraceFilePosition = FindFilePosition(stackTrace);
+		}
+
+		/// <summary>The first line of a stack trace whose file is on this computer: those of a test framework are often on another one.</summary>
+		static DomRegion FindFilePosition(string stackTrace)
+		{
+			foreach (Match frame in Regex.Matches(stackTrace ?? string.Empty, @" in (?<file>[^\r\n]+):line (?<line>\d+)"))
+				if (File.Exists(frame.Groups["file"].Value) && int.TryParse(frame.Groups["line"].Value, out int line))
+					return new DomRegion(frame.Groups["file"].Value, line, 1);
+			return DomRegion.Empty;
 		}
 		
 		public DomRegion StackTraceFilePosition {

@@ -128,6 +128,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		internal static FrameworkElement CreateMarkdownView(string markdown) => new FlowDocumentScrollViewer {
 			Document = MarkdownRenderer.Render(markdown, compact: true),
 			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, // the text wraps
 			MaxHeight = 300,
 			MaxWidth = 500,
 		};

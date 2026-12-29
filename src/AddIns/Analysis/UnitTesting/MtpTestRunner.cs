@@ -234,11 +234,8 @@ namespace ICSharpCode.UnitTesting
 		
 		void ReportTestNodeResult(string targetFramework, MtpTestNode node, TextWriter output)
 		{
-			var converted = new MtpTestResult(targetFramework + "\0" + node.DisplayName) {
-				Message = node.ErrorMessage,
-				ResultType = ToResultType(node.ExecutionState),
-				Duration = node.DurationMs.HasValue ? TimeSpan.FromMilliseconds(node.DurationMs.Value) : null
-			};
+			var converted = MtpTestResult.Create(targetFramework + "\0" + node.DisplayName, node, ToResultType(node.ExecutionState));
+			converted.Duration = node.DurationMs.HasValue ? TimeSpan.FromMilliseconds(node.DurationMs.Value) : null;
 			
 			// Echo each result to the run's output writer (the UnitTesting output pad) - without
 			// this the pad stayed completely empty after a run, with no textual record of what

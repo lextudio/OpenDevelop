@@ -202,6 +202,9 @@ namespace ICSharpCode.SharpDevelop
 			if (task.Line >= 1 && task.Line <= textEditor.Document.LineCount) {
 				LoggingService.Debug(task.ToString());
 				int offset = textEditor.Document.GetOffset(task.Line, task.Column);
+				// Without a column, as from a failed test, the first word and not the blanks in front of it.
+				if (task.Column == 1)
+					offset = TextUtilities.GetWhitespaceAfter(textEditor.Document, offset).EndOffset;
 				int endOffset = TextUtilities.GetNextCaretPosition(textEditor.Document, offset, System.Windows.Documents.LogicalDirection.Forward, CaretPositioningMode.WordBorderOrSymbol);
 				if (endOffset < 0) endOffset = textEditor.Document.TextLength;
 				int length = endOffset - offset;

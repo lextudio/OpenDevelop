@@ -28,6 +28,8 @@ namespace ICSharpCode.UnitTesting.Mtp
 
 		public string? ErrorMessage => GetString("error.message");
 
+		public string? ErrorStackTrace => GetString("error.stacktrace");
+
 		public string? LocationFile => GetString("location.file");
 
 		// 1-based line of the test in LocationFile, when the host reports one: xUnit v3 and MSTest take it from

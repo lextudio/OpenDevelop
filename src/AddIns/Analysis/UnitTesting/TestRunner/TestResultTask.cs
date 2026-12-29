@@ -39,12 +39,12 @@ namespace ICSharpCode.UnitTesting
 			
 			if (result.IsFailure) {
 				taskType = TaskType.Error;
-				if (!result.StackTraceFilePosition.IsEmpty) {
-					lineRef = new FileLineReference(result.StackTraceFilePosition.FileName, result.StackTraceFilePosition.BeginLine - 1, result.StackTraceFilePosition.BeginColumn - 1);
-				}
 				message = GetTestFailedMessage(result);
 			} else if (result.IsIgnored) {
 				message = GetTestIgnoredMessage(result);
+			}
+			if (!result.StackTraceFilePosition.IsEmpty) {
+				lineRef = new FileLineReference(result.StackTraceFilePosition.FileName, result.StackTraceFilePosition.BeginLine - 1, result.StackTraceFilePosition.BeginColumn - 1);
 			}
 			if (lineRef == null) {
 				lineRef = FindTest(result.Name, project);

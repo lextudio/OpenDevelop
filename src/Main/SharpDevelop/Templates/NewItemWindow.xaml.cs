@@ -83,8 +83,6 @@ namespace ICSharpCode.SharpDevelop.Templates
                     dialog.TemplateList.Tag = (itemTemplates.FirstOrDefault(t => t.IsFor(language) && t.ShortName is ("class" or "od-fs"))
                         ?? itemTemplates.FirstOrDefault(t => t.IsFor(language)))?.Identity;
                 dialog.ApplyFilter();
-
-                dialog.StatusText.Text = string.Format(ResourceService.GetString("NewProject.Status.TemplatesAvailable"), itemTemplates.Length);
             }
             catch (Exception ex)
             {
@@ -106,12 +104,9 @@ namespace ICSharpCode.SharpDevelop.Templates
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             UpdateAddButton();
-            UpdateCreatePath();
         }
 
-        void UpdateCreatePath()
-            => CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn")
-                + (string.IsNullOrWhiteSpace(ItemName) ? TargetDirectory : Path.Combine(TargetDirectory, ItemName));
+        void UpdateCreatePath() => CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + TargetDirectory;
 
         void OnBrowseClick(object sender, RoutedEventArgs e)
         {
@@ -135,6 +130,8 @@ namespace ICSharpCode.SharpDevelop.Templates
                     || templateCategory.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase)));
             var matching = filtered.Where(t => t.SearchRank(query) >= 0).OrderBy(t => t.SearchRank(query)).ToArray();
             TemplateList.ItemsSource = matching;
+            StatusText.Text = query.Length == 0 ? string.Format(ResourceService.GetString("NewProject.Status.TemplatesAvailable"), matching.Length)
+                : string.Format(ResourceService.GetString("NewProject.Status.TemplatesMatch"), matching.Length, Templates.Count);
             if (TemplateList.Tag is string lastTemplate && TemplateList.SelectedItem is null)
                 TemplateList.SelectedItem = matching.FirstOrDefault(template => string.Equals(template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)
                     && template.SearchRank(query) == matching[0].SearchRank(query));
