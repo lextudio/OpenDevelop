@@ -141,7 +141,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			}
 			var item = this.item;
 			int? replacementStart = this.replacementStart;
-			if (item.ResolveId != null && resolving is { IsCompletedSuccessfully: true, Result: var whole }) {
+			// Who types = or a space types the quotes too: only Tab, Enter and the mouse take them from the item.
+			bool typesQuotes = context.CompletionChar is not ('\0' or '\t' or '\r' or '\n');
+			if (item.ResolveId != null && resolving is { IsCompletedSuccessfully: true, Result: var whole } && !(typesQuotes && OpensQuotes(whole))) {
 				// Roslyn tells only when asked what the item writes: a whole override, or a type with its using directive. The range
 				// starts in front of the typed word, so its start is where it was.
 				item = whole;
@@ -156,17 +158,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			using (document.OpenUndoGroup()) {
 				start += ApplyAdditionalEdits(document, resolved, start, end);
 				end = Math.Min(document.TextLength, start + (end - before.Length));
-				// Who types = or a space types the quotes too: only Tab, Enter and the mouse take them from the item.
-				var written = context.CompletionChar is not ('\0' or '\t' or '\r' or '\n') && AttributeName is { } name ? new CompletionItem(item.DisplayText, name) : item;
+				var written = typesQuotes && AttributeName is { } name ? new CompletionItem(item.DisplayText, name) : item;
 				context.EndOffset = Insert(context.Editor, document, written, start, end, takesCaret: true);
 			}
 			// Selecting the item has usually fetched it already. A fast typist gets the plain text now and the rest a moment later.
 			if (item == this.item && item.ResolveId != null && CanResolve)
-				CompleteLateAsync(context.Editor, document, start, document.GetText(start, context.EndOffset - start));
+				CompleteLateAsync(context.Editor, document, start, document.GetText(start, context.EndOffset - start), typesQuotes);
 			// The server may name the additional edits (an import) only when asked for the whole item, which brings them itself.
 			else if (resolved == item && item.AdditionalEdits == null && item.ResolveData != null)
 				AddLateEditsAsync(context.Editor, document, before);
 		}
+
+		/// <summary>Whether the caret goes between the quotes of an attribute, as with see and cref in a documentation comment.</summary>
+		static bool OpensQuotes(CompletionItem whole)
+			=> whole.CaretOffset is >= 2 and var caret && caret <= whole.InsertionText.Length && whole.InsertionText.AsSpan(caret - 2, 2).SequenceEqual("=\"");
 
 		/// <summary>Puts what the item writes in the place of a text. Returns the offset behind it, or the caret's in a snippet with
 		/// tab stops. Without the caret, because the user types elsewhere by now, a snippet is only its text.</summary>
@@ -188,14 +193,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
 		/// <summary>Puts what the whole item writes in the place of its plain text, unless that was changed in the meantime. Text
 		/// typed behind it stays.</summary>
-		async void CompleteLateAsync(ITextEditor editor, IDocument document, int start, string plain)
+		async void CompleteLateAsync(ITextEditor editor, IDocument document, int start, string plain, bool typesQuotes)
 		{
 			try {
 				string before = document.GetText(0, start);
 				bool goesOn = ContinuesAt(document, start + plain.Length);
 				var whole = await ResolveAsync();
 				int end = start + plain.Length;
-				if (whole == item || editor.Document != document || document.TextLength < end || document.GetText(start, plain.Length) != plain
+				if (whole == item || typesQuotes && OpensQuotes(whole) || editor.Document != document || document.TextLength < end || document.GetText(start, plain.Length) != plain
 					|| document.GetText(0, start) != before || ContinuesAt(document, end) != goesOn)
 					return;
 				bool caretAtEnd = editor.Caret.Offset == end;

@@ -94,6 +94,34 @@ public class CompletionLateAnswerTests
 		Assert.Equal(typed, document.Text);
 	}
 
+	/// <summary>Whoever goes on with a space or = after "see" types the attribute and its quotes too.</summary>
+	[UITheory]
+	[InlineData(' ', false, "/// <see")]
+	[InlineData(' ', true, "/// <see")]
+	[InlineData('\t', false, "/// <see cref=\"\"/>")]
+	[InlineData('\t', true, "/// <see cref=\"\"/>")]
+	public async Task TheQuotesOfADocumentationCommentAreNotWrittenForATypedKey(char key, bool isKnown, string expected)
+	{
+		document.Text = "/// <se";
+		var item = Item(new CompletionItem("see") { ResolveId = "1" });
+		var whole = new CompletionItem("see", "<see cref=\"\"/>") {
+			ReplacementSpan = new TextSpan(new TextPosition(1, 5), new TextPosition(1, 8)), CaretOffset = 11
+		};
+		if (isKnown) {
+			_ = ((IFancyCompletionItem)item).Description; // selecting it asks for the rest
+			await AnswerAsync(whole);
+		}
+		caret.Offset = document.TextLength;
+		var context = new CompletionContext { Editor = editor, StartOffset = 5, EndOffset = 7, CompletionChar = key };
+		item.Complete(context);
+		if (!isKnown) {
+			caret.Offset = context.EndOffset;
+			await AnswerAsync(whole);
+		}
+
+		Assert.Equal(expected, document.Text);
+	}
+
 	static CompletionItem Call => new("Equals", "Equals(${1:other})$0;") { IsSnippet = true };
 
 	[UITheory]
