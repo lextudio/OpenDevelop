@@ -1,3 +1,5 @@
+using ICSharpCode.AvalonEdit.Document;
+
 namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 {
 	/// <summary>Completion for files served by an external language server (TypeScript, Blueprint, ...): the
@@ -21,5 +23,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
 		protected override bool IsTriggerCharacter(char ch)
 			=> triggerCharacters.IndexOf(ch) >= 0 || char.IsLetter(ch) || ch == '_';
+
+		/// <summary>Not in a number: the dot of 1.0 names no member, and the letter of 10L or 0xFF starts no word.</summary>
+		protected override bool CanOpenAt(IDocument document, int offset)
+		{
+			int start = offset - 1;
+			while (start > 0 && (char.IsLetterOrDigit(document.GetCharAt(start - 1)) || document.GetCharAt(start - 1) == '_'))
+				start--;
+			return start < 0 || start >= offset || !char.IsAsciiDigit(document.GetCharAt(start));
+		}
 	}
 }

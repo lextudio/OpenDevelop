@@ -34,7 +34,8 @@ namespace FSharpBinding
 					// fsautocomplete loads no project unless told to (documentSymbol etc. then fail with "Couldn't find <file>
 					// in LoadedProjects"); AutomaticWorkspaceInit makes it discover the workspace itself, the documented
 					// option for clients without a workspace-selection UI.
-					InitializationOptions = "{\"AutomaticWorkspaceInit\":true}",
+					// Without the keywords in the list, Enter behind "with" would take the nearest name, withNull.
+					InitializationOptions = "{\"AutomaticWorkspaceInit\":true,\"KeywordsAutocomplete\":true}",
 				}, cancellationToken);
 		}
 

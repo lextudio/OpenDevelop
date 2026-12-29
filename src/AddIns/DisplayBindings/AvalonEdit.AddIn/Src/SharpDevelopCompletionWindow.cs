@@ -306,6 +306,30 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		bool isChosen;
+
+		bool LeavesItem(bool isEnter)
+			=> itemList is LanguageServiceCompletionItemList list
+			&& list.LeavesItem((this.CompletionList.SelectedItem as CodeCompletionDataAdapter)?.Item, this.TypedText, isChosen, isEnter);
+
+		protected override void OnKeyDown(KeyEventArgs e)
+		{
+			// Unhandled the key goes on to the editor. Without a match there is nothing to take, and the base class would lose the key.
+			if (!e.Handled && (e.Key == Key.Enter && LeavesItem(true) || e.Key is Key.Enter or Key.Tab && this.CompletionList.SelectedItem == null)) {
+				Close();
+				return;
+			}
+			if (e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End)
+				isChosen = true;
+			base.OnKeyDown(e);
+		}
+
+		protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+		{
+			isChosen = true;
+			base.OnPreviewMouseDown(e);
+		}
+
 		protected override void OnTextInput(TextCompositionEventArgs e)
 		{
 			base.OnTextInput(e);
@@ -315,6 +339,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// The service knows better which keys take this item.
 					if (result == CompletionItemListKeyResult.InsertionKey
 					    && (this.CompletionList.SelectedItem as CodeCompletionDataAdapter)?.IsCommitCharacter(c) == false)
+						result = CompletionItemListKeyResult.Cancel;
+					if (result == CompletionItemListKeyResult.InsertionKey && LeavesItem(false))
 						result = CompletionItemListKeyResult.Cancel;
 					switch (result) {
 						case CompletionItemListKeyResult.BeforeStartKey:

@@ -7,6 +7,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 
 using Xunit;
 
@@ -100,5 +101,35 @@ public class AttributeCompletionTests
 		var items = new[] { "background-color", "color" }.Select(name => new CompletionItem(name) { FilterText = name }).ToArray();
 		var list = LanguageServiceCompletionItemList.FromResult(new CompletionResult(items, null) { IsSuggestion = isSuggestion }, new TextDocument(word), word.Length);
 		Assert.Equal(expected, list.ProcessInput(key));
+	}
+
+	/// <summary>"let f x = " must not become "let f x =abs ", nor "match x with" and Enter "match x withNull".</summary>
+	[UITheory]
+	[InlineData("abs", "", false, true, false, true, true)]
+	[InlineData("abs", "", false, false, false, true, false)] // Ctrl+Space, then Enter
+	[InlineData("abs", "", true, true, false, false, false)] // recommended by the service
+	[InlineData("abs", "", false, true, true, false, false)] // the user moved to it
+	[InlineData("abs", "ab", false, true, false, false, false)]
+	[InlineData("abs", "abs", false, true, false, false, true)]
+	public void AnItemNobodyChoseIsLeftAlone(string name, string typed, bool isPreselected, bool isOpenedByTyping, bool isChosen, bool byKey, bool byEnter)
+	{
+		var item = new CompletionItem(name) { FilterText = name, Preselect = isPreselected };
+		var list = LanguageServiceCompletionItemList.FromResult(new CompletionResult([item], null) { EnterLeavesFullWord = true }, new TextDocument(typed), typed.Length);
+		list.IsOpenedByTyping = isOpenedByTyping;
+		Assert.Equal((byKey, byEnter), (list.LeavesItem(list.Items.Single(), typed, isChosen, false), list.LeavesItem(list.Items.Single(), typed, isChosen, true)));
+	}
+
+	[Theory]
+	[InlineData("1.", false)]
+	[InlineData("10L", false)]
+	[InlineData("0xF", false)]
+	[InlineData("x1.", true)]
+	[InlineData("List.", true)]
+	[InlineData("a", true)]
+	[InlineData("=", true)]
+	public void ANumberOpensNoList(string text, bool expected)
+	{
+		var method = typeof(LspCodeCompletionBinding).GetMethod("CanOpenAt", BindingFlags.Instance | BindingFlags.NonPublic)!;
+		Assert.Equal(expected, method.Invoke(new LspCodeCompletionBinding(), [new TextDocument(text), text.Length]));
 	}
 }

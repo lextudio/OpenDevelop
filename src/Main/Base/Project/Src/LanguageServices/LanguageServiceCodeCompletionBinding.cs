@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
@@ -31,6 +32,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// <summary>True when typing <paramref name="ch"/> should ask the service for completions.</summary>
 		protected abstract bool IsTriggerCharacter(char ch);
 
+		/// <summary>False where the character just typed before the caret opens no window although it may elsewhere.</summary>
+		protected virtual bool CanOpenAt(IDocument document, int offset) => true;
+
 		public CodeCompletionKeyPressResult HandleKeyPress(ITextEditor editor, char ch)
 			=> CodeCompletionKeyPressResult.None;
 
@@ -51,6 +55,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			// An open window filters itself as the word grows; a new request would replace it with an unfiltered one. Only a
 			// list the service calls incomplete has to be asked for again.
 			if (isWord && editor.ActiveCompletionWindow is { } window && window.ItemList is not LanguageServiceCompletionItemList { IsIncomplete: true })
+				return false;
+			if (!CanOpenAt(editor.Document, editor.Caret.Offset))
 				return false;
 			return ShowCompletion(editor, service, ch);
 		}
@@ -121,7 +127,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 					|| editor.Document != document || editor.FileName != fileName
 					|| editor.Caret.Offset != offset || document.Text != text)
 					return;
-				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.FromResult(completions, document, offset, features));
+				var list = LanguageServiceCompletionItemList.FromResult(completions, document, offset, features);
+				list.IsOpenedByTyping = typedCharacter != null;
+				editor.ShowCompletionWindow(list);
 			} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
 			} catch (Exception ex) {
 				LoggingService.Warn(GetType().Name + ": GetCompletionsAsync failed. " + ex.Message);

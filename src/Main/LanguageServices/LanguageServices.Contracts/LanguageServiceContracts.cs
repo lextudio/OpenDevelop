@@ -461,6 +461,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string? CommitCharacters { get; init; }
         /// <summary>The word may be a new name, such as a lambda's parameter: only Tab, Enter and the mouse take an item.</summary>
         public bool IsSuggestion { get; init; }
+        /// <summary>Enter behind a word that is typed in full makes a new line, instead of taking the item that changes nothing.</summary>
+        public bool EnterLeavesFullWord { get; init; }
     }
 
     public sealed class CompletionItem

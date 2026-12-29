@@ -29,6 +29,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
             list.IsIncomplete = result.IsIncomplete;
             list.isSuggestion = result.IsSuggestion;
+            list.enterLeavesFullWord = result.EnterLeavesFullWord;
             foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
                 item.ListCommitCharacters = result.CommitCharacters;
             return list;
@@ -86,6 +87,24 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         int wordStart;
         string[] attributeNames;
         bool isSuggestion;
+        bool enterLeavesFullWord;
+
+        /// <summary>The list came by itself while the user was typing, not by Ctrl+Space.</summary>
+        public bool IsOpenedByTyping { get; set; }
+
+        /// <summary>
+        /// Whether a key that would take <paramref name="item"/> only types itself. As long as no letter is typed the item is
+        /// just the first of the list, not one the user means ("let f x = " must not become "let f x =abs "), unless the
+        /// service recommends it or the user moved to it. Tab always takes it, and Enter in a list the user asked for.
+        /// </summary>
+        public bool LeavesItem(ICompletionItem item, string typedWord, bool isChosen, bool isEnter)
+        {
+            if (isChosen)
+                return false;
+            if (string.IsNullOrEmpty(typedWord))
+                return (item as LanguageServerCompletionItem)?.IsPreselected != true && (!isEnter || IsOpenedByTyping);
+            return isEnter && enterLeavesFullWord && (item as LanguageServerCompletionItem)?.IsJust(typedWord) == true;
+        }
 
         /// <summary>
         /// A key in the name of an attribute: the dot of Canvas.Left and the colon of x:Name belong to the name and take no

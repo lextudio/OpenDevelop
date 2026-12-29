@@ -374,7 +374,9 @@ namespace ICSharpCode.XamlBinding
 		JsonObject InitializeResult() => new() {
 			["capabilities"] = new JsonObject {
 				["textDocumentSync"] = new JsonObject { ["openClose"] = true, ["change"] = 1, ["save"] = new JsonObject { ["includeText"] = false } },
-				["completionProvider"] = new JsonObject { ["resolveProvider"] = true, ["triggerCharacters"] = new JsonArray("<", " ", ".", ":", "\"", "=", "{", "/") },
+				["completionProvider"] = new JsonObject { ["resolveProvider"] = true, ["triggerCharacters"] = new JsonArray("<", " ", ".", ":", "\"", "=", "{", "/"),
+					// Elements, attributes and values are taken by the key that goes on behind them.
+					["allCommitCharacters"] = new JsonArray(" ", ".", ":", "=", "\"", "'", "/", ">", ",", "{", "}") },
 				["hoverProvider"] = true,
 				["signatureHelpProvider"] = new JsonObject(),
 				["definitionProvider"] = true,
