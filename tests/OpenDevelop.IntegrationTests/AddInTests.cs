@@ -687,7 +687,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
                 return type != null;
             }, TimeSpan.FromSeconds(60), initialDelayMs: 500), "No declaring type submenu: " + items);
             Assert.EndsWith("WidgetService", type!.Value.GetProperty("header").GetString());
-            Assert.NotNull(Find(type.Value.GetProperty("items"), "_Rename"));
+            Assert.NotNull(Find(type.Value.GetProperty("items"), "R_ename"));
             Assert.Null(Find(type.Value.GetProperty("items"), "Declaring type: "));
         }
         finally
