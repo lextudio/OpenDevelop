@@ -101,6 +101,7 @@ namespace Debugger.AddIn.Ios.Signing
 			// Only a key can ask Apple for the check; an account in Xcode cannot
 			var teams = IosSigningSettings.AddedTeams.Where(added => added.HasKey).Select(added => new TeamChoice(added)).ToList();
 			teamBox.ItemsSource = teams;
+			removeTeamButton.IsEnabled = teams.Count > 0;
 			teamBox.SelectedItem = teams.FirstOrDefault(choice => choice.Team.Id == (selected ?? IosSigningSettings.DefaultTeamId)) ?? teams.FirstOrDefault();
 		}
 
@@ -108,6 +109,14 @@ namespace Debugger.AddIn.Ios.Signing
 		{
 			if (AddSigningTeamWindow.Ask(this) is { } added)
 				ReadTeams(added.Id);
+		}
+
+		void RemoveTeam(object sender, RoutedEventArgs e)
+		{
+			if (team == null || !SD.MessageService.AskQuestion(StringParser.Format("${res:Debugger.IosSigning.RemoveQuestion}", team.Name), "${res:Debugger.IosSigning.RemoveTeam}"))
+				return;
+			IosSigningSettings.Remove(team);
+			ReadTeams(null);
 		}
 
 		void TeamChanged(object sender, SelectionChangedEventArgs e) => FindCertificateAsync().FireAndForget();

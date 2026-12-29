@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -12,15 +11,14 @@ using ICSharpCode.SharpDevelop;
 
 namespace Debugger.AddIn.Ios.Signing
 {
-	/// <summary>A team that can sign: one that Xcode is signed in to, or one that the user added with an App Store Connect API key.</summary>
+	/// <summary>
+	/// A team that can sign: one that Xcode is signed in to, for iOS devices, or one that the user added with an App Store Connect API key,
+	/// for Apple's check of Mac applications.
+	/// </summary>
 	/// <param name="KeyId">Null for a team of Xcode.</param>
 	public sealed record IosSigningTeam(string Id, string Name, bool IsFree, string? KeyId = null, string? IssuerId = null)
 	{
 		public bool HasKey => KeyId != null;
-
-		/// <summary>Xcode is signed in to an account of the team. Read from Xcode each time, never stored.</summary>
-		[JsonIgnore]
-		public bool IsInXcode { get; init; }
 	}
 
 	public enum IosProfileCreation { Ask, Automatic, Never }
@@ -80,31 +78,19 @@ namespace Debugger.AddIn.Ios.Signing
 
 		public static string? ReadKey(IosSigningTeam team) => team.KeyId == null ? null : SystemSecretStore.Current.Read(SecretName(team.KeyId));
 
-		/// <summary>The added teams, and those of the accounts in Xcode that were not added.</summary>
-		public static async Task<IReadOnlyList<IosSigningTeam>> ReadTeamsAsync(CancellationToken cancellationToken)
-		{
-			var teams = await TryReadTeamsAsync(cancellationToken).ConfigureAwait(false) ?? AddedTeams;
-			if (teams.Count > 0 && DefaultTeamId.Length == 0)
-				DefaultTeamId = teams[0].Id;
-			return teams;
-		}
+		/// <summary>The teams of the accounts in Xcode.</summary>
+		public static async Task<IReadOnlyList<IosSigningTeam>> ReadTeamsAsync(CancellationToken cancellationToken) =>
+			await TryReadTeamsAsync(cancellationToken).ConfigureAwait(false) ?? Array.Empty<IosSigningTeam>();
 
 		/// <returns>Null when the teams of Xcode could not be read.</returns>
 		internal static async Task<IReadOnlyList<IosSigningTeam>?> TryReadTeamsAsync(CancellationToken cancellationToken)
 		{
-			if (await ReadXcodeTeamsAsync(cancellationToken).ConfigureAwait(false) is not { } xcodeTeams)
-				return null;
-			var teams = Join(AddedTeams, xcodeTeams);
+			var teams = await ReadXcodeTeamsAsync(cancellationToken).ConfigureAwait(false);
 			// The first team there ever is stays the default until the user chooses another one: adding a team changes nothing
-			if (teams.Count > 0 && teams.All(team => team.Id != DefaultTeamId))
+			if (teams?.Count > 0 && teams.All(team => team.Id != DefaultTeamId))
 				DefaultTeamId = teams[0].Id;
 			return teams;
 		}
-
-		/// <summary>One row for each team: a team that was added keeps its key when Xcode knows it too.</summary>
-		public static IReadOnlyList<IosSigningTeam> Join(IReadOnlyList<IosSigningTeam> added, IReadOnlyList<IosSigningTeam> xcodeTeams) =>
-			added.Select(team => team with { IsInXcode = xcodeTeams.Any(other => other.Id == team.Id) })
-				.Concat(xcodeTeams.Where(team => added.All(known => known.Id != team.Id)).Select(team => team with { IsInXcode = true })).ToList();
 
 		// The accounts that Xcode was asked about already, so that one that belongs to no team is not asked for each time.
 		static string askedAccounts = string.Empty;
@@ -164,17 +150,17 @@ namespace Debugger.AddIn.Ios.Signing
 		readonly DispatcherTimer timer;
 		readonly Action<IReadOnlyList<IosSigningTeam>> changed;
 		readonly CancellationTokenSource disposing = new();
-		readonly string? wantedTeamId;
+		readonly Func<bool>? isWaiting;
 		IReadOnlyList<IosSigningTeam>? last;
 		long lastRefresh = Environment.TickCount64;
 		bool isReading;
 
 		/// <summary>To be created on the main thread.</summary>
 		/// <param name="changed">Called on the main thread with the first list and with every other one after it.</param>
-		/// <param name="wantedTeamId">Xcode is asked again and again until it knows this team.</param>
-		public SigningTeamsWatcher(Action<IReadOnlyList<IosSigningTeam>> changed, string? wantedTeamId = null)
+		/// <param name="isWaiting">Xcode is asked again and again as long as this is true.</param>
+		public SigningTeamsWatcher(Action<IReadOnlyList<IosSigningTeam>> changed, Func<bool>? isWaiting = null)
 		{
-			this.wantedTeamId = wantedTeamId;
+			this.isWaiting = isWaiting;
 			this.changed = changed;
 			timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
 			timer.Tick += (_, _) => ReadAsync().FireAndForget();
@@ -183,10 +169,10 @@ namespace Debugger.AddIn.Ios.Signing
 		}
 
 		/// <summary>Follows them from when the window is shown until it is closed.</summary>
-		public static void Follow(Window window, Action<IReadOnlyList<IosSigningTeam>> changed, string? wantedTeamId = null)
+		public static void Follow(Window window, Action<IReadOnlyList<IosSigningTeam>> changed, Func<bool>? isWaiting = null)
 		{
 			SigningTeamsWatcher? watcher = null;
-			window.Loaded += (_, _) => watcher ??= new SigningTeamsWatcher(changed, wantedTeamId);
+			window.Loaded += (_, _) => watcher ??= new SigningTeamsWatcher(changed, isWaiting);
 			window.Closed += (_, _) => watcher?.Dispose();
 		}
 
@@ -197,7 +183,7 @@ namespace Debugger.AddIn.Ios.Signing
 			isReading = true;
 			try {
 				var teams = await IosSigningSettings.TryReadTeamsAsync(disposing.Token);
-				if (wantedTeamId != null && teams?.Any(team => team.Id == wantedTeamId && team.IsInXcode) == false && Environment.TickCount64 - lastRefresh > 15000) {
+				if (isWaiting?.Invoke() == true && last != null && teams != null && last.SequenceEqual(teams) && Environment.TickCount64 - lastRefresh > 15000) {
 					await IosProvisioning.RefreshTeamsAsync(disposing.Token);
 					lastRefresh = Environment.TickCount64;
 					teams = await IosSigningSettings.TryReadTeamsAsync(disposing.Token);

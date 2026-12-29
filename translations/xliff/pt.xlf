@@ -13767,52 +13767,28 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>Remover <mrk id="m1" translate="no">{0}</mrk>? A respetiva chave é eliminada do porta-chaves deste Mac. Nada muda na conta Apple.</target>
       </segment>
     </unit>
-    <unit id="u-05f30adc1133" name="Debugger.IosSigning.CheckTeam" lx:written="304bc0d0485a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Check Connection</source>
-        <target>Verificar ligação</target>
-      </segment>
-    </unit>
     <unit id="u-ba17080e65cd" name="Debugger.IosSigning.DefaultTeam" lx:written="ff513f68bba7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use this team for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
         <target>Utilizar esta equipa em novos <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="288a4e41eb54" its:tool="Claude Opus 5.6">
+    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="a254ea7cc44b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Teams from Xcode are managed in Xcode.</source>
-        <target>A equipa selecionada é sugerida para novos <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s. As equipas do Xcode são geridas no Xcode.</target>
+        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. The list follows the accounts in Xcode; to remove a team, sign out there.</source>
+        <target>A equipa selecionada é sugerida para novos <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s. A lista acompanha as contas do Xcode; para remover uma equipa, termine a sessão aí.</target>
       </segment>
     </unit>
-    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="ab919f5f52ae" its:tool="Claude Opus 5.6">
+    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="a8ccc12328a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>There is no team yet. Add one to run applications on an iPhone or iPad.</source>
-        <target>Ainda não existe nenhuma equipa. Adicione uma para executar aplicações num iPhone ou iPad.</target>
-      </segment>
-    </unit>
-    <unit id="u-e0f27321d94c" name="Debugger.IosSigning.SourceKey" lx:written="ba97bfef1bfe" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>App Store Connect key</source>
-        <target>Chave do App Store Connect</target>
+        <source>There is no team yet. Sign in with Xcode to run applications on an iPhone or iPad.</source>
+        <target>Ainda não existe nenhuma equipa. Inicie sessão com o Xcode para executar aplicações num iPhone ou iPad.</target>
       </segment>
     </unit>
     <unit id="u-e00a375cf231" name="Debugger.IosSigning.SourceXcode" lx:written="03de203f7a77" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Signed in with Xcode</source>
         <target>Sessão iniciada com o Xcode</target>
-      </segment>
-    </unit>
-    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="2b84e376e483" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Not signed in with Xcode</source>
-        <target>Sem sessão iniciada com o Xcode</target>
-      </segment>
-    </unit>
-    <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="ba2e4f095b95" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Connected</source>
-        <target>Ligado</target>
       </segment>
     </unit>
     <unit id="u-29e3685f9991" name="Debugger.IosSigning.NewProjects" lx:written="7b97eb99553d" its:tool="Claude Opus 5.6">
@@ -13897,42 +13873,6 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
       <segment state="translated">
         <source>Finish</source>
         <target>Concluir</target>
-      </segment>
-    </unit>
-    <unit id="u-3f2a47028c8a" name="Debugger.IosSigning.Kind.Title" lx:written="b6b19d6f6c9c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Which account do you want to use?</source>
-        <target>Que conta pretende utilizar?</target>
-      </segment>
-    </unit>
-    <unit id="u-a4474e5de1cd" name="Debugger.IosSigning.Kind.Description" lx:written="3f77f1b503e7" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets an application run on a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> only when a team has signed it.</source>
-        <target>A Apple só permite que uma aplicação seja executada num <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">dispositivo</mrk> se uma equipa a tiver assinado.</target>
-      </segment>
-    </unit>
-    <unit id="u-bddc0ee23186" name="Debugger.IosSigning.Kind.Company" lx:written="7fd0d58130f6" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>A team of the Apple Developer Program (paid)</source>
-        <target>Uma equipa do Apple Developer Program (pago)</target>
-      </segment>
-    </unit>
-    <unit id="u-fcc8340cf32b" name="Debugger.IosSigning.Kind.CompanyHint" lx:written="89bd8da0f013" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For companies and paid personal memberships. You create a key on Apple's website once and import it here. Xcode need not be opened.</source>
-        <target>Para empresas e adesões individuais pagas. Cria uma chave uma única vez no site da Apple e importa-a aqui. Não é necessário abrir o Xcode.</target>
-      </segment>
-    </unit>
-    <unit id="u-f36ee07808ab" name="Debugger.IosSigning.Kind.Personal" lx:written="3b9685edd5c3" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>My own Apple Account (free)</source>
-        <target>A minha própria Conta Apple (gratuita)</target>
-      </segment>
-    </unit>
-    <unit id="u-eecb89cc2698" name="Debugger.IosSigning.Kind.PersonalHint" lx:written="5dec50235dbf" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For trying things out. You sign in once in Xcode. A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
-        <target>Para experimentar. Inicia sessão uma vez no Xcode. Um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">perfil</mrk> é válido durante 7 dias e um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">dispositivo</mrk> pode ter no máximo 3 aplicações deste tipo.</target>
       </segment>
     </unit>
     <unit id="u-aa15b315b797" name="Debugger.IosSigning.Create.Title" lx:written="107275839300" its:tool="Claude Opus 5.6">
@@ -14109,46 +14049,10 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>Abrir os detalhes da adesão</target>
       </segment>
     </unit>
-    <unit id="u-a9b7b427e8d8" name="Debugger.IosSigning.Personal.Title" lx:written="d263860e8d9e" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Sign in with Xcode</source>
-        <target>Iniciar sessão com o Xcode</target>
-      </segment>
-    </unit>
-    <unit id="u-a952bb017a12" name="Debugger.IosSigning.Personal.Description" lx:written="3f57bd5f26c6" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets only Xcode sign in to a free account.</source>
-        <target>A Apple só permite iniciar sessão numa conta gratuita através do Xcode.</target>
-      </segment>
-    </unit>
-    <unit id="u-fe5623b9ceee" name="Debugger.IosSigning.Personal.Step1" lx:written="b7bf8cc70ede" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>1. Open Xcode and choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> &gt; Apple Accounts.</source>
-        <target>1. Abra o Xcode e escolha "Xcode &gt; Settings &gt; Apple Accounts".</target>
-      </segment>
-    </unit>
     <unit id="u-a345b9407640" name="Debugger.IosSigning.Personal.Open" lx:written="4df10d434944" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open Xcode</source>
         <target>Abrir o Xcode</target>
-      </segment>
-    </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="2ea83243bb42" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
-        <target>2. Clique em "Sign In" e introduza a sua Apple Account. Numa versão mais antiga do Xcode, clique primeiro no sinal de mais. Depois regresse aqui.</target>
-      </segment>
-    </unit>
-    <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="b1cf551a56bc" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>3. Choose the team. If it is not in the list, click Refresh.</source>
-        <target>3. Escolha a equipa. Se não estiver na lista, clique em "Atualizar".</target>
-      </segment>
-    </unit>
-    <unit id="u-c814d1b9e1bb" name="Debugger.IosSigning.Personal.Refresh" lx:written="dafb59613e12" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Refresh</source>
-        <target>Atualizar</target>
       </segment>
     </unit>
     <unit id="u-3dc71e84c470" name="Debugger.IosSigning.Personal.None" lx:written="08609a13e8e1" its:tool="Claude Opus 5.6">
@@ -14175,10 +14079,10 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>Deixe esta janela aberta e siga os passos no Xcode.</target>
       </segment>
     </unit>
-    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="842b6bd21be6" its:tool="Claude Opus 5.6">
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="d8ae23dc1e95" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
-        <target>A chave de <mrk id="m1" translate="no">{0}</mrk> só funciona no OpenDevelop. Se também iniciar sessão com o Xcode, ambos os programas mostram a equipa. A Apple só permite este início de sessão no Xcode.</target>
+        <source>Apple lets only Xcode sign in to an Apple Account. OpenDevelop then shows the teams of all accounts in Xcode.</source>
+        <target>A Apple só permite iniciar sessão numa conta Apple através do Xcode. Depois, o OpenDevelop mostra as equipas de todas as contas do Xcode.</target>
       </segment>
     </unit>
     <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="4c573e78cf4d" its:tool="Claude Opus 5.6">
@@ -14217,10 +14121,10 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>1. Clique em "Sign In". Numa versão mais antiga do Xcode, clique no sinal de mais e escolha "Apple Account".</target>
       </segment>
     </unit>
-    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="e74ffc0c4fe0" its:tool="Claude Opus 5.6">
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="bc60ee8131cc" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
-        <target>2. Introduza o endereço de e-mail e a palavra-passe de uma conta que pertença a <mrk id="m2" translate="no">{0}</mrk> (equipa <mrk id="m3" translate="no">{1}</mrk>).</target>
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of the account. With a free account a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
+        <target>2. Introduza o endereço de e-mail e a palavra-passe da conta. Com uma conta gratuita, um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">perfil</mrk> é válido durante 7 dias e um <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">dispositivo</mrk> pode ter no máximo 3 aplicações deste tipo.</target>
       </segment>
     </unit>
     <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="de8ae8e62178" its:tool="Claude Opus 5.6">
@@ -14235,28 +14139,28 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>4. Espere que a conta apareça na lista do Xcode. Depois clique aqui em "Seguinte".</target>
       </segment>
     </unit>
-    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="e1aebff4cbb6" its:tool="Claude Opus 5.6">
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="c8f67db22bb2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
-        <target>O resultado aparece automaticamente. Pode concluir quando o Xcode mostrar a equipa.</target>
+        <source>The result appears by itself. You can finish when Xcode has a new team.</source>
+        <target>O resultado aparece automaticamente. Pode concluir quando existir uma nova equipa no Xcode.</target>
       </segment>
     </unit>
-    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="a73aafeae34c" its:tool="Claude Opus 5.6">
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="c8254a80fe11" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
-        <target>A aguardar que o Xcode mostre <mrk id="m1" translate="no">{0}</mrk> (equipa <mrk id="m2" translate="no">{1}</mrk>)…</target>
+        <source>Waiting for a new team in Xcode…</source>
+        <target>A aguardar uma nova equipa no Xcode…</target>
       </segment>
     </unit>
-    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="ed61bd7577bf" its:tool="Claude Opus 5.6">
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="c7caf9bbcea1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
-        <target>O Xcode mostra apenas estas equipas: <mrk id="m1" translate="no">{0}</mrk>. Se já iniciou sessão, a conta não pertence a <mrk id="m2" translate="no">{1}</mrk>. Volte atrás e inicie sessão com outra ou peça um convite ao titular da conta da equipa.</target>
+        <source>These teams were there already: <mrk id="m1" translate="no">{0}</mrk>. After you sign in, a new team can take half a minute to appear. If the team you need is among them, click Cancel.</source>
+        <target>Estas equipas já lá estavam: <mrk id="m1" translate="no">{0}</mrk>. Depois de iniciar sessão, uma nova equipa pode demorar meio minuto a aparecer. Se a equipa de que precisa estiver entre elas, clique em "Cancelar".</target>
       </segment>
     </unit>
-    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="1f03d06dea4a" its:tool="Claude Opus 5.6">
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="a882d449fe36" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
-        <target>O Xcode tem sessão iniciada em <mrk id="m1" translate="no">{0}</mrk>. Agora ambos os programas mostram a equipa. Clique em "Concluir".</target>
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Click Finish.</source>
+        <target>O Xcode tem sessão iniciada em <mrk id="m1" translate="no">{0}</mrk>. Clique em "Concluir".</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="84b660b9a6f7" its:tool="Claude Opus 5.6">
@@ -14355,16 +14259,16 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>Não foi possível guardar a chave no porta-chaves. Nada foi adicionado.</target>
       </segment>
     </unit>
-    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="946e918706f8" its:tool="Claude Opus 5.6">
+    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="355ba178a5bd" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of this team is no longer in the keychain. Add the team again in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
-        <target>A chave desta equipa já não está no porta-chaves. Adicione novamente a equipa em "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; Assinatura iOS".</target>
+        <source>The key of this team is no longer in the keychain. Remove the team in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Sign Mac Application and add it again.</source>
+        <target>A chave desta equipa já não está no porta-chaves. Remova a equipa em "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; Assinar aplicação Mac" e adicione-a novamente.</target>
       </segment>
     </unit>
-    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="f02e304c027a" its:tool="Claude Opus 5.6">
+    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="368f61fa9900" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is not signed in to this team, and there is no key for it. Add the team again.</source>
-        <target>O Xcode não tem sessão iniciada nesta equipa e não há nenhuma chave para ela. Adicione novamente a equipa.</target>
+        <source>Xcode is not signed in to this team. Sign in with Xcode in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
+        <target>O Xcode não tem sessão iniciada nesta equipa. Inicie sessão com o Xcode em "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; Assinatura iOS".</target>
       </segment>
     </unit>
     <unit id="u-cfc37310bd92" name="Debugger.IosSigning.Error.IdTaken" lx:written="950acbedaa31" its:tool="Claude Opus 5.6">
@@ -14417,10 +14321,10 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
         <target>Aplicação</target>
       </segment>
     </unit>
-    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="56288347d0d0" its:tool="Claude Opus 5.6">
+    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="e75f334bce99" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Teams with a key of App Store Connect are listed. A free team cannot do this.</source>
-        <target>São apresentadas as equipas com uma chave do App Store Connect. Uma equipa gratuita não permite esta operação.</target>
+        <source>Apple checks Mac applications only for a paid team with a key of App Store Connect. Add the key here once; the sign-in with Xcode is only for iOS <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>.</source>
+        <target>A Apple só verifica aplicações Mac de uma equipa paga com uma chave do App Store Connect. Adicione a chave aqui uma única vez; o início de sessão com o Xcode é só para <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">dispositivo</mrk>s iOS.</target>
       </segment>
     </unit>
     <unit id="u-9f76df70ec0c" name="Debugger.MacSigning.Certificate.Title" lx:written="ccbcbbfc9629" its:tool="Claude Opus 5.6">

@@ -1,6 +1,5 @@
 #nullable enable
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -16,7 +15,7 @@ using Xceed.Wpf.Toolkit.Core;
 
 namespace Debugger.AddIn.Ios.Signing
 {
-	/// <summary>Leads the user through connecting a team: a paid one with a key of App Store Connect, or a free one with the account in Xcode.</summary>
+	/// <summary>Leads the user through adding a paid team with a key of App Store Connect: Apple checks Mac applications for whoever has one.</summary>
 	public sealed partial class AddSigningTeamWindow : Window
 	{
 		CancellationTokenSource? checking;
@@ -26,16 +25,13 @@ namespace Debugger.AddIn.Ios.Signing
 		AddSigningTeamWindow()
 		{
 			InitializeComponent();
-			createPage.PreviousPage = personalPage.PreviousPage = kindPage;
-			KindChanged(this, new RoutedEventArgs());
-			SigningTeamsWatcher.Follow(this, ShowXcodeTeams);
 			Closed += (_, _) => checking?.Cancel();
 		}
 
-		/// <returns>The team that was added or chosen; null when the user cancelled.</returns>
-		public static IosSigningTeam? Ask(Window? owner)
+		/// <returns>The team that was added; null when the user cancelled.</returns>
+		public static IosSigningTeam? Ask(Window owner)
 		{
-			var window = new AddSigningTeamWindow { Owner = owner ?? OwnerOf() };
+			var window = new AddSigningTeamWindow { Owner = owner };
 			return window.ShowDialog() == true ? window.team : null;
 		}
 
@@ -53,12 +49,6 @@ namespace Debugger.AddIn.Ios.Signing
 			}
 		}
 
-		void KindChanged(object sender, RoutedEventArgs e)
-		{
-			if (personalPage != null)
-				kindPage.NextPage = personalButton.IsChecked == true ? personalPage : createPage;
-		}
-
 		void OpenKeysPage(object sender, RoutedEventArgs e) => Open("https://appstoreconnect.apple.com/access/integrations/api");
 
 		void OpenMembershipPage(object sender, RoutedEventArgs e) => Open("https://developer.apple.com/account#MembershipDetailsCard");
@@ -68,8 +58,6 @@ namespace Debugger.AddIn.Ios.Signing
 			checking?.Cancel();
 			if (wizard.CurrentPage == checkPage)
 				CheckAsync().FireAndForget();
-			else if (wizard.CurrentPage == personalPage)
-				XcodeTeamChanged(this, null);
 		}
 
 		// The key's file
@@ -179,49 +167,11 @@ namespace Debugger.AddIn.Ios.Signing
 			checkPage.CanFinish = isId;
 		}
 
-		// The account in Xcode
-
-		void OpenXcode(object sender, RoutedEventArgs e) => OpenXcode();
-
-		internal static void OpenXcode()
-		{
-			try {
-				Process.Start("/usr/bin/open", new[] { "-a", "Xcode" })?.Dispose();
-			} catch (System.ComponentModel.Win32Exception ex) {
-				SD.MessageService.ShowError(ex.Message);
-			}
-		}
-
-		void FindXcodeTeams(object sender, RoutedEventArgs e) => FindXcodeTeamsAsync().FireAndForget();
-
-		async Task FindXcodeTeamsAsync()
-		{
-			ShowXcodeTeams(await IosSigningSettings.ReadTeamsAsync(CancellationToken.None));
-		}
-
-		void ShowXcodeTeams(IReadOnlyList<IosSigningTeam> all)
-		{
-			string? chosen = (xcodeTeams.SelectedItem as TeamChoice)?.Team.Id;
-			var teams = all.Where(found => !found.HasKey).ToList();
-			xcodeTeams.ItemsSource = teams.Select(found => new TeamChoice(found)).ToList();
-			xcodeTeams.SelectedIndex = teams.Count == 0 ? -1 : Math.Max(0, teams.FindIndex(found => found.Id == chosen));
-			xcodeResult.Text = teams.Count > 0 ? string.Empty : Text("Personal.None");
-		}
-
-		void XcodeTeamChanged(object sender, SelectionChangedEventArgs? e)
-		{
-			// The list follows Xcode on the other pages too, where the team of the key counts
-			if (wizard.CurrentPage != personalPage)
-				return;
-			team = (xcodeTeams.SelectedItem as TeamChoice)?.Team;
-			personalPage.CanFinish = team != null;
-		}
-
 		void OnFinish(object sender, CancelRoutedEventArgs e)
 		{
 			if (team == null)
 				return;
-			if (team.HasKey && !IosSigningSettings.Add(team, key!.Pem)) {
+			if (!IosSigningSettings.Add(team, key!.Pem)) {
 				SD.MessageService.ShowError(Text("Error.Keychain"));
 				return;
 			}

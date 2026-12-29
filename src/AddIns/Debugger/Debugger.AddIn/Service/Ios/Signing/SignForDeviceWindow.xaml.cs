@@ -90,7 +90,7 @@ namespace Debugger.AddIn.Ios.Signing
 
 		async Task AddTeamAsync()
 		{
-			if (AddSigningTeamWindow.Ask(this) is { } added)
+			if (SignInXcodeWindow.Ask(this) is { } added)
 				Show(await IosSigningSettings.ReadTeamsAsync(CancellationToken.None), added.Id);
 		}
 

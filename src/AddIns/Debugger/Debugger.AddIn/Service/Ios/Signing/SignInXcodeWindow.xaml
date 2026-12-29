@@ -25,7 +25,7 @@
                      Title="{core:Localize Debugger.IosSigning.Xcode.Open.Title}" Description="{core:Localize Debugger.IosSigning.Xcode.Open.Description}">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-          <TextBlock x:Name="purpose" Style="{StaticResource Hint}" Margin="0,0,0,16" />
+          <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16" Text="{core:Localize Debugger.IosSigning.Xcode.Open.Purpose}" />
           <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.Open.Step1}" />
           <Button HorizontalAlignment="Left" Margin="0,0,0,12" Padding="8,3" Click="OpenXcode">
             <StackPanel Orientation="Horizontal">
@@ -44,7 +44,7 @@
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
           <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step1}" />
-          <TextBlock x:Name="accountStep" Style="{StaticResource Step}" />
+          <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step2}" />
           <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step3}" />
           <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Xcode.SignIn.Step4}" />
         </StackPanel>

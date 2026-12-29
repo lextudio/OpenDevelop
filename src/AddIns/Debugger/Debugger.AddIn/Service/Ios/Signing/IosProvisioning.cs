@@ -60,7 +60,6 @@ namespace Debugger.AddIn.Ios.Signing
 		/// <exception cref="IosSigningException">With a text for the user.</exception>
 		public static async Task<ProvisioningProfile> CreateAsync(IosSigningTeam team, string applicationId, string udid, CancellationToken cancellationToken)
 		{
-			// Private to the user: the key is in it for as long as Xcode runs
 			var work = Directory.CreateTempSubdirectory("opendevelop-ios-signing-");
 			try {
 				string project = Path.Combine(work.FullName, "sign.xcodeproj");
@@ -69,13 +68,6 @@ namespace Debugger.AddIn.Ios.Signing
 				await File.WriteAllTextAsync(Path.Combine(work.FullName, "main.c"), "int main(void) { return 0; }\n", cancellationToken).ConfigureAwait(false);
 				var arguments = new List<string> { "-project", project, "-scheme", "sign", "-configuration", "Debug", "-destination", "id=" + udid, "-destination-timeout", "40",
 					"-derivedDataPath", Path.Combine(work.FullName, "out"), "-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration" };
-				if (team.HasKey) {
-					string key = IosSigningSettings.ReadKey(team) ?? throw new IosSigningException("${res:Debugger.IosSigning.Error.KeyMissing}");
-					string file = Path.Combine(work.FullName, "AuthKey_" + team.KeyId + ".p8");
-					await using (var stream = new FileStream(file, new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite }))
-						await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(key), cancellationToken).ConfigureAwait(false);
-					arguments.AddRange(new[] { "-authenticationKeyPath", file, "-authenticationKeyID", team.KeyId!, "-authenticationKeyIssuerID", team.IssuerId! });
-				}
 				arguments.Add("build");
 				var (exitCode, output) = await RunToolAsync("/usr/bin/xcodebuild", arguments, cancellationToken).ConfigureAwait(false);
 				string? embedded = Directory.EnumerateFiles(work.FullName, "embedded.mobileprovision", SearchOption.AllDirectories).FirstOrDefault();

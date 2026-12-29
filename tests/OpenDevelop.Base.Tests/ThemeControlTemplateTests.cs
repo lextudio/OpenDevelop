@@ -347,21 +347,21 @@ public sealed class ThemeControlTemplateChildTests
 		var wizardWindow = Create(typeof(Debugger.AddIn.Ios.Signing.AddSigningTeamWindow));
 		var wizard = (Wizard)wizardWindow.Content;
 		foreach (WizardPage page in wizard.Items.Cast<WizardPage>().ToArray()) {
-			// The two pages that ask Apple or Xcode would do so when they are shown
-			if (page.Name is "checkPage" or "personalPage")
+			// It would ask Apple when it is shown
+			if (page.Name == "checkPage")
 				continue;
 			wizard.CurrentPage = page;
 			Lay(wizard, new Size(600, 440));
 			Assert.Equal(dictionary[SystemColors.ControlBrushKey].ToString(), page.Background.ToString());
 			Assert.Equal(dictionary[SystemColors.WindowBrushKey].ToString(), page.HeaderBackground.ToString());
-			Assert.Equal(page.Name != "kindPage", WizardCommands.PreviousPage.CanExecute(null, wizard));
+			Assert.Equal(page.Name != "createPage", WizardCommands.PreviousPage.CanExecute(null, wizard));
 			Picture(wizard, theme + "-" + page.Name);
 		}
-		var xcodeWizard = (Wizard)Create(typeof(Debugger.AddIn.Ios.Signing.SignInXcodeWindow), new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false, "KEY0000001", "issuer")).Content;
+		var xcodeWizard = (Wizard)Create(typeof(Debugger.AddIn.Ios.Signing.SignInXcodeWindow)).Content;
 		foreach (WizardPage page in xcodeWizard.Items.Cast<WizardPage>().ToArray()) {
 			xcodeWizard.CurrentPage = page;
 			Lay(xcodeWizard, new Size(600, 400));
-			Assert.False(WizardCommands.Finish.CanExecute(null, xcodeWizard), "Finish waits until Xcode shows the team");
+			Assert.False(WizardCommands.Finish.CanExecute(null, xcodeWizard), "Finish waits until Xcode has a new team");
 			Assert.Equal(page.Name != "openPage", WizardCommands.PreviousPage.CanExecute(null, xcodeWizard));
 			Picture(xcodeWizard, theme + "-xcode-" + page.Name);
 		}
@@ -389,10 +389,10 @@ public sealed class ThemeControlTemplateChildTests
 		Picture(dialog, theme + "-dialog");
 		var options = (FrameworkElement)XamlReader.Parse((string)typeof(Debugger.AddIn.Options.IosSigningOptionsPage).GetField("Xaml", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetRawConstantValue()!);
 		options.Resources.MergedDictionaries.Add(dictionary);
-		var team = new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false, "KEY0000001", "issuer");
+		var team = new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000001", "Example", false);
 		var model = (Debugger.AddIn.Options.IosSigningOptionsModel)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningOptionsModel), true)!;
 		foreach (var row in new[] { team, new Debugger.AddIn.Ios.Signing.IosSigningTeam("TEAM000002", "A Person", true) })
-			model.Teams.Add((Debugger.AddIn.Options.IosSigningTeamRow)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningTeamRow), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { row, row == team, row == team ? "com.example" : "me.person", null!, null! }, null)!);
+			model.Teams.Add((Debugger.AddIn.Options.IosSigningTeamRow)Activator.CreateInstance(typeof(Debugger.AddIn.Options.IosSigningTeamRow), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { row, row == team, row == team ? "com.example" : "me.person" }, null)!);
 		model.Profiles.Add(new Debugger.AddIn.Options.IosSigningProfileRow("com.example.app", "Example"));
 		options.DataContext = model;
 		Lay(options, new Size(560, 480));

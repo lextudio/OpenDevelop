@@ -26,17 +26,7 @@
                FinishButtonContent="{core:Localize Debugger.IosSigning.Finish}" CancelButtonContent="{core:Localize Global.CancelButtonText}"
                Finish="OnFinish" PageChanged="OnPageChanged">
 
-    <xctk:WizardPage x:Name="kindPage" PageType="Interior" BackButtonVisibility="Hidden"
-                     Title="{core:Localize Debugger.IosSigning.Kind.Title}" Description="{core:Localize Debugger.IosSigning.Kind.Description}">
-      <StackPanel>
-        <RadioButton x:Name="companyButton" GroupName="Kind" IsChecked="True" Content="{core:Localize Debugger.IosSigning.Kind.Company}" Checked="KindChanged" />
-        <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,16" Text="{core:Localize Debugger.IosSigning.Kind.CompanyHint}" />
-        <RadioButton x:Name="personalButton" GroupName="Kind" Content="{core:Localize Debugger.IosSigning.Kind.Personal}" Checked="KindChanged" />
-        <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,0" Text="{core:Localize Debugger.IosSigning.Kind.PersonalHint}" />
-      </StackPanel>
-    </xctk:WizardPage>
-
-    <xctk:WizardPage x:Name="createPage" PageType="Interior"
+    <xctk:WizardPage x:Name="createPage" PageType="Interior" BackButtonVisibility="Hidden"
                      Title="{core:Localize Debugger.IosSigning.Create.Title}" Description="{core:Localize Debugger.IosSigning.Create.Description}">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
@@ -93,29 +83,6 @@
             </StackPanel>
           </Button>
         </StackPanel>
-      </StackPanel>
-    </xctk:WizardPage>
-
-    <xctk:WizardPage x:Name="personalPage" PageType="Interior" NextButtonVisibility="Hidden" FinishButtonVisibility="Visible" CanFinish="False"
-                     Title="{core:Localize Debugger.IosSigning.Personal.Title}" Description="{core:Localize Debugger.IosSigning.Personal.Description}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Personal.Step1}" />
-        <Button HorizontalAlignment="Left" Margin="0,0,0,12" Padding="8,3" Click="OpenXcode">
-          <StackPanel Orientation="Horizontal">
-            <Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource IconAndText}" />
-            <TextBlock Text="{core:Localize Debugger.IosSigning.Personal.Open}" />
-          </StackPanel>
-        </Button>
-        <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Personal.Step2}" />
-        <TextBlock Style="{StaticResource Step}" Text="{core:Localize Debugger.IosSigning.Personal.Step3}" />
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="3" Margin="6,0,0,0" Click="FindXcodeTeams"
-                  ToolTip="{core:Localize Debugger.IosSigning.Personal.Refresh}" AutomationProperties.Name="{core:Localize Debugger.IosSigning.Personal.Refresh}">
-            <Image Source="{core:GetBitmap Icons.16x16.Refresh}" Width="16" Height="16" />
-          </Button>
-          <ComboBox x:Name="xcodeTeams" SelectionChanged="XcodeTeamChanged" AutomationProperties.Name="{core:Localize Debugger.IosSigning.Team}" />
-        </DockPanel>
-        <TextBlock x:Name="xcodeResult" Style="{StaticResource Hint}" Margin="0,8,0,0" />
       </StackPanel>
     </xctk:WizardPage>
   </xctk:Wizard>

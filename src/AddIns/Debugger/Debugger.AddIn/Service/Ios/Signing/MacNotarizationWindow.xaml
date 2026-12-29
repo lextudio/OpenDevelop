@@ -45,11 +45,15 @@
           <CheckBox x:Name="zipBox" Margin="22,6,0,0" IsEnabled="{Binding IsChecked, ElementName=bareButton}" Content="{core:Localize Debugger.MacSigning.Result.Zip}" />
           <Separator Margin="0,12" />
           <RadioButton x:Name="unsignedButton" GroupName="Signature" Content="{core:Localize Debugger.MacSigning.Result.Unsigned}" Checked="ChoiceChanged" />
-          <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,8" Text="{core:Localize Debugger.MacSigning.Result.UnsignedHint}" />
+          <TextBlock Style="{StaticResource Hint}" Margin="22,4,0,8" Text="{core:Localize Key=Debugger.MacSigning.Result.UnsignedHint, UsesAccessors=False}" />
           <RadioButton x:Name="signedButton" GroupName="Signature" Content="{core:Localize Debugger.MacSigning.Result.Signed}" Checked="ChoiceChanged" />
           <StackPanel x:Name="teamPanel" Margin="22,8,0,0" IsEnabled="{Binding IsChecked, ElementName=signedButton}">
             <Label Padding="0,0,0,3" Target="{Binding ElementName=teamBox}" Content="{core:Localize Debugger.IosSigning.Team}" />
             <DockPanel>
+              <Button x:Name="removeTeamButton" DockPanel.Dock="Right" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="3" Margin="2,0,0,0" Click="RemoveTeam"
+                      ToolTip="{core:Localize Debugger.IosSigning.RemoveTeam}" AutomationProperties.Name="{core:Localize Debugger.IosSigning.RemoveTeam}">
+                <Image Source="{core:GetBitmap Icons.16x16.Delete}" Width="16" Height="16" />
+              </Button>
               <Button DockPanel.Dock="Right" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="3" Margin="6,0,0,0" Click="AddTeam"
                       ToolTip="{core:Localize Debugger.IosSigning.AddTeam}" AutomationProperties.Name="{core:Localize Debugger.IosSigning.AddTeam}">
                 <Image Source="{core:GetBitmap Icons.16x16.AddUser}" Width="16" Height="16" />

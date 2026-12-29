@@ -13767,52 +13767,28 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Eltávolítja a következőt: <mrk id="m1" translate="no">{0}</mrk>? A kulcsa törlődik ennek a Macnek a kulcskarikájából. Az Apple-fiókban semmi sem változik.</target>
       </segment>
     </unit>
-    <unit id="u-05f30adc1133" name="Debugger.IosSigning.CheckTeam" lx:written="cf62899abdc8" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Check Connection</source>
-        <target>Kapcsolat ellenőrzése</target>
-      </segment>
-    </unit>
     <unit id="u-ba17080e65cd" name="Debugger.IosSigning.DefaultTeam" lx:written="b54cbba12764" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use this team for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
         <target>Ezt a csapatot használja az új <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ekhez</target>
       </segment>
     </unit>
-    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="b18cda6a24d5" its:tool="Claude Opus 5.6">
+    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="474b242db7b3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Teams from Xcode are managed in Xcode.</source>
-        <target>A kijelölt csapatot ajánlja fel a program az új <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ekhez. Az Xcode-ból származó csapatok az Xcode-ban kezelhetők.</target>
+        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. The list follows the accounts in Xcode; to remove a team, sign out there.</source>
+        <target>A kijelölt csapatot ajánlja fel a program az új <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ekhez. A lista az Xcode-ban lévő fiókokat követi; csapat eltávolításához ott jelentkezzen ki.</target>
       </segment>
     </unit>
-    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="93f3a0db7e47" its:tool="Claude Opus 5.6">
+    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="bb428ed73444" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>There is no team yet. Add one to run applications on an iPhone or iPad.</source>
-        <target>Még nincs csapat. Adjon hozzá egyet, hogy alkalmazásokat futtathasson iPhone-on vagy iPaden.</target>
-      </segment>
-    </unit>
-    <unit id="u-e0f27321d94c" name="Debugger.IosSigning.SourceKey" lx:written="0619c7ff5e36" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>App Store Connect key</source>
-        <target>App Store Connect-kulcs</target>
+        <source>There is no team yet. Sign in with Xcode to run applications on an iPhone or iPad.</source>
+        <target>Még nincs csapat. Jelentkezzen be az Xcode-dal, hogy alkalmazásokat futtathasson iPhone-on vagy iPaden.</target>
       </segment>
     </unit>
     <unit id="u-e00a375cf231" name="Debugger.IosSigning.SourceXcode" lx:written="2d784088d20b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Signed in with Xcode</source>
         <target>Bejelentkezve az Xcode-dal</target>
-      </segment>
-    </unit>
-    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="4c2b241aaa38" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Not signed in with Xcode</source>
-        <target>Nincs bejelentkezve az Xcode-dal</target>
-      </segment>
-    </unit>
-    <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="a27d949eb82c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Connected</source>
-        <target>Csatlakoztatva</target>
       </segment>
     </unit>
     <unit id="u-29e3685f9991" name="Debugger.IosSigning.NewProjects" lx:written="0ff8f843dbee" its:tool="Claude Opus 5.6">
@@ -13897,42 +13873,6 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
       <segment state="translated">
         <source>Finish</source>
         <target>Befejezés</target>
-      </segment>
-    </unit>
-    <unit id="u-3f2a47028c8a" name="Debugger.IosSigning.Kind.Title" lx:written="704ee7d08447" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Which account do you want to use?</source>
-        <target>Melyik fiókot szeretné használni?</target>
-      </segment>
-    </unit>
-    <unit id="u-a4474e5de1cd" name="Debugger.IosSigning.Kind.Description" lx:written="4b7154f83954" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets an application run on a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> only when a team has signed it.</source>
-        <target>Az Apple csak akkor engedi futtatni az alkalmazást egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>ön, ha egy csapat aláírta.</target>
-      </segment>
-    </unit>
-    <unit id="u-bddc0ee23186" name="Debugger.IosSigning.Kind.Company" lx:written="5724be9abe63" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>A team of the Apple Developer Program (paid)</source>
-        <target>Az Apple Developer Program egy csapata (fizetős)</target>
-      </segment>
-    </unit>
-    <unit id="u-fcc8340cf32b" name="Debugger.IosSigning.Kind.CompanyHint" lx:written="a3d4f93ec224" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For companies and paid personal memberships. You create a key on Apple's website once and import it here. Xcode need not be opened.</source>
-        <target>Cégeknek és fizetős személyes tagságokhoz. Egyszer létrehoz egy kulcsot az Apple webhelyén, és itt importálja. Az Xcode-ot nem kell megnyitni.</target>
-      </segment>
-    </unit>
-    <unit id="u-f36ee07808ab" name="Debugger.IosSigning.Kind.Personal" lx:written="b66cc9a23da5" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>My own Apple Account (free)</source>
-        <target>A saját Apple-fiókom (ingyenes)</target>
-      </segment>
-    </unit>
-    <unit id="u-eecb89cc2698" name="Debugger.IosSigning.Kind.PersonalHint" lx:written="8b1b25dd8da0" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For trying things out. You sign in once in Xcode. A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
-        <target>Kipróbáláshoz. Egyszer bejelentkezik az Xcode-ban. A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> 7 napig érvényes, és egy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>ön legfeljebb 3 ilyen alkalmazás lehet.</target>
       </segment>
     </unit>
     <unit id="u-aa15b315b797" name="Debugger.IosSigning.Create.Title" lx:written="7aeba071a599" its:tool="Claude Opus 5.6">
@@ -14109,46 +14049,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Tagsági adatok megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-a9b7b427e8d8" name="Debugger.IosSigning.Personal.Title" lx:written="cb6f3b49f763" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Sign in with Xcode</source>
-        <target>Bejelentkezés az Xcode-dal</target>
-      </segment>
-    </unit>
-    <unit id="u-a952bb017a12" name="Debugger.IosSigning.Personal.Description" lx:written="206c279f5f45" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets only Xcode sign in to a free account.</source>
-        <target>Ingyenes fiókba az Apple csak az Xcode-on keresztül enged bejelentkezni.</target>
-      </segment>
-    </unit>
-    <unit id="u-fe5623b9ceee" name="Debugger.IosSigning.Personal.Step1" lx:written="df6b9a704c4b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>1. Open Xcode and choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> &gt; Apple Accounts.</source>
-        <target>1. Nyissa meg az Xcode-ot, és válassza: "Xcode &gt; Settings &gt; Apple Accounts".</target>
-      </segment>
-    </unit>
     <unit id="u-a345b9407640" name="Debugger.IosSigning.Personal.Open" lx:written="4e55ac945dc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open Xcode</source>
         <target>Xcode megnyitása</target>
-      </segment>
-    </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="b79582935091" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
-        <target>2. Kattintson a "Sign In" gombra, és adja meg az Apple Account fiókját. Régebbi Xcode esetén először kattintson a pluszjelre. Utána térjen vissza ide.</target>
-      </segment>
-    </unit>
-    <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="162d4689f520" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>3. Choose the team. If it is not in the list, click Refresh.</source>
-        <target>3. Válassza ki a csapatot. Ha nincs a listában, kattintson a "Frissítés" gombra.</target>
-      </segment>
-    </unit>
-    <unit id="u-c814d1b9e1bb" name="Debugger.IosSigning.Personal.Refresh" lx:written="6c83021ef028" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Refresh</source>
-        <target>Frissítés</target>
       </segment>
     </unit>
     <unit id="u-3dc71e84c470" name="Debugger.IosSigning.Personal.None" lx:written="b5412b1b921b" its:tool="Claude Opus 5.6">
@@ -14175,10 +14079,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Hagyja nyitva ezt az ablakot, és kövesse a lépéseket az Xcode-ban.</target>
       </segment>
     </unit>
-    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="d4ee7b9abb65" its:tool="Claude Opus 5.6">
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="f9b06b905e18" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
-        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> csapat kulcsa csak az OpenDevelopban működik. Ha az Xcode-dal is bejelentkezik, mindkét program megjeleníti a csapatot. Az Apple ezt a bejelentkezést csak az Xcode-ban engedélyezi.</target>
+        <source>Apple lets only Xcode sign in to an Apple Account. OpenDevelop then shows the teams of all accounts in Xcode.</source>
+        <target>Az Apple csak az Xcode-ban engedélyezi az Apple-fiókba való bejelentkezést. Az OpenDevelop ezután az Xcode-ban lévő összes fiók csapatait megjeleníti.</target>
       </segment>
     </unit>
     <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="f18e72705b1e" its:tool="Claude Opus 5.6">
@@ -14217,10 +14121,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>1. Kattintson a "Sign In" gombra. Régebbi Xcode esetén kattintson a pluszjelre, és válassza az "Apple Account" lehetőséget.</target>
       </segment>
     </unit>
-    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="ebe07f861316" its:tool="Claude Opus 5.6">
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="a3a400c3bf4f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
-        <target>2. Adja meg egy olyan fiók e-mail-címét és <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">jelszav</mrk>át, amely a(z) <mrk id="m2" translate="no">{0}</mrk> csapathoz tartozik (csapat: <mrk id="m3" translate="no">{1}</mrk>).</target>
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of the account. With a free account a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
+        <target>2. Adja meg a fiók e-mail-címét és <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">jelszav</mrk>át. Ingyenes fiókkal a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> 7 napig érvényes, és egy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>ön legfeljebb 3 ilyen alkalmazás lehet.</target>
       </segment>
     </unit>
     <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="4eae0cb8dbfc" its:tool="Claude Opus 5.6">
@@ -14235,28 +14139,28 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>4. Várja meg, amíg a fiók megjelenik az Xcode listájában. Utána kattintson itt a "Tovább" gombra.</target>
       </segment>
     </unit>
-    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="959b4d9e15ea" its:tool="Claude Opus 5.6">
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="c35163dc299b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
-        <target>Az eredmény magától megjelenik. Akkor fejezheti be, amikor az Xcode megjeleníti a csapatot.</target>
+        <source>The result appears by itself. You can finish when Xcode has a new team.</source>
+        <target>Az eredmény magától megjelenik. Akkor fejezheti be, amikor új csapat van az Xcode-ban.</target>
       </segment>
     </unit>
-    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="7f4d55627760" its:tool="Claude Opus 5.6">
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="99f711221f8e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
-        <target>Várakozás, amíg az Xcode megjeleníti: <mrk id="m1" translate="no">{0}</mrk> (csapat: <mrk id="m2" translate="no">{1}</mrk>)…</target>
+        <source>Waiting for a new team in Xcode…</source>
+        <target>Várakozás új csapatra az Xcode-ban…</target>
       </segment>
     </unit>
-    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="52c76190b219" its:tool="Claude Opus 5.6">
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="b1b7a0fa879d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
-        <target>Az Xcode csak ezeket a csapatokat jeleníti meg: <mrk id="m1" translate="no">{0}</mrk>. Ha már bejelentkezett, a fiók nem tartozik a(z) <mrk id="m2" translate="no">{1}</mrk> csapathoz. Lépjen vissza, és jelentkezzen be egy másikkal, vagy kérjen meghívót a csapat fióktulajdonosától.</target>
+        <source>These teams were there already: <mrk id="m1" translate="no">{0}</mrk>. After you sign in, a new team can take half a minute to appear. If the team you need is among them, click Cancel.</source>
+        <target>Ezek a csapatok már ott voltak: <mrk id="m1" translate="no">{0}</mrk>. A bejelentkezés után fél percbe is telhet, amíg az új csapat megjelenik. Ha a szükséges csapat köztük van, kattintson a "Mégse" gombra.</target>
       </segment>
     </unit>
-    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="c4a6c39838bd" its:tool="Claude Opus 5.6">
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="93658831ad0a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
-        <target>Az Xcode be van jelentkezve ide: <mrk id="m1" translate="no">{0}</mrk>. Most már mindkét program megjeleníti a csapatot. Kattintson a "Befejezés" gombra.</target>
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Click Finish.</source>
+        <target>Az Xcode be van jelentkezve ide: <mrk id="m1" translate="no">{0}</mrk>. Kattintson a "Befejezés" gombra.</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="87f6b6583afe" its:tool="Claude Opus 5.6">
@@ -14355,16 +14259,16 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>A kulcsot nem sikerült a kulcskarikába menteni. Semmi sem lett hozzáadva.</target>
       </segment>
     </unit>
-    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="3852b3ec726d" its:tool="Claude Opus 5.6">
+    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="3acfad7aba03" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of this team is no longer in the keychain. Add the team again in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
-        <target>A csapat kulcsa már nincs a kulcskarikában. Adja hozzá újra a csapatot itt: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; iOS-aláírás".</target>
+        <source>The key of this team is no longer in the keychain. Remove the team in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Sign Mac Application and add it again.</source>
+        <target>A csapat kulcsa már nincs a kulcskarikában. Távolítsa el a csapatot itt: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; Mac-alkalmazás aláírása", majd adja hozzá újra.</target>
       </segment>
     </unit>
-    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="4630f7921b84" its:tool="Claude Opus 5.6">
+    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="932c85a8cca3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is not signed in to this team, and there is no key for it. Add the team again.</source>
-        <target>Az Xcode nincs bejelentkezve ebbe a csapatba, és kulcs sincs hozzá. Adja hozzá újra a csapatot.</target>
+        <source>Xcode is not signed in to this team. Sign in with Xcode in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
+        <target>Az Xcode nincs bejelentkezve ebbe a csapatba. Jelentkezzen be az Xcode-dal itt: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; iOS-aláírás".</target>
       </segment>
     </unit>
     <unit id="u-cfc37310bd92" name="Debugger.IosSigning.Error.IdTaken" lx:written="18679aec6db9" its:tool="Claude Opus 5.6">
@@ -14417,10 +14321,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Alkalmazás</target>
       </segment>
     </unit>
-    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="a514c4a137b6" its:tool="Claude Opus 5.6">
+    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="9da34e04c87f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Teams with a key of App Store Connect are listed. A free team cannot do this.</source>
-        <target>A listában az App Store Connect-kulccsal rendelkező csapatok szerepelnek. Ingyenes csapattal ez nem lehetséges.</target>
+        <source>Apple checks Mac applications only for a paid team with a key of App Store Connect. Add the key here once; the sign-in with Xcode is only for iOS <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>.</source>
+        <target>Az Apple csak olyan fizetős csapatnak ellenőrzi a Mac-alkalmazásait, amelynek van App Store Connect-kulcsa. A kulcsot itt egyszer kell hozzáadni; az Xcode-dal való bejelentkezés csak iOS-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>ökhöz való.</target>
       </segment>
     </unit>
     <unit id="u-9f76df70ec0c" name="Debugger.MacSigning.Certificate.Title" lx:written="55bda1aea694" its:tool="Claude Opus 5.6">

@@ -80,7 +80,7 @@ namespace Debugger.AddIn.Options
 			  </ScrollViewer.Resources>
 			  <StackPanel Margin="8">
 			    <DockPanel Margin="0,0,0,4">
-			      <Button x:Name="IosSigningAddTeam" DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{core:Localize Debugger.IosSigning.AddTeam}" Command="{Binding AddCommand}">
+			      <Button x:Name="IosSigningAddTeam" DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{core:Localize Debugger.IosSigning.Xcode.Title}" Command="{Binding AddCommand}">
 			        <Image Source="{core:GetBitmap Icons.16x16.AddUser}" Style="{StaticResource Icon}" />
 			      </Button>
 			      <TextBlock Style="{StaticResource Heading}" Text="{core:Localize Debugger.IosSigning.Teams}" />
@@ -88,23 +88,12 @@ namespace Debugger.AddIn.Options
 			    <ItemsControl x:Name="IosSigningTeams" ItemsSource="{Binding Teams}">
 			      <ItemsControl.ItemTemplate>
 			        <DataTemplate>
-			          <DockPanel Margin="0,2">
-			            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{core:Localize Debugger.IosSigning.RemoveTeam}" Command="{Binding RemoveCommand}" Visibility="{Binding KeyVisibility}">
-			              <Image Source="{core:GetBitmap Icons.16x16.Delete}" Style="{StaticResource Icon}" />
-			            </Button>
-			            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{core:Localize Debugger.IosSigning.CheckTeam}" Command="{Binding CheckCommand}" Visibility="{Binding KeyVisibility}">
-			              <Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" />
-			            </Button>
-			            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{core:Localize Debugger.IosSigning.Xcode.Title}" Command="{Binding SignInCommand}" Visibility="{Binding SignInVisibility}">
-			              <Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
-			            </Button>
-			            <RadioButton GroupName="IosSigningTeam" VerticalAlignment="Center" IsChecked="{Binding IsDefault}" ToolTip="{core:Localize Debugger.IosSigning.DefaultTeam}">
-			              <StackPanel>
-			                <TextBlock Text="{Binding Name}" />
-			                <TextBlock Opacity="0.7" TextWrapping="Wrap" Text="{Binding State}" />
-			              </StackPanel>
-			            </RadioButton>
-			          </DockPanel>
+			          <RadioButton Margin="0,2" GroupName="IosSigningTeam" VerticalAlignment="Center" IsChecked="{Binding IsDefault}" ToolTip="{core:Localize Debugger.IosSigning.DefaultTeam}">
+			            <StackPanel>
+			              <TextBlock Text="{Binding Name}" />
+			              <TextBlock Opacity="0.7" TextWrapping="Wrap" Text="{core:Localize Debugger.IosSigning.SourceXcode}" />
+			            </StackPanel>
+			          </RadioButton>
 			        </DataTemplate>
 			      </ItemsControl.ItemTemplate>
 			    </ItemsControl>
@@ -143,34 +132,20 @@ namespace Debugger.AddIn.Options
 	public sealed class IosSigningTeamRow : NotifyPropertyChangedObject
 	{
 		bool isDefault;
-		string state;
 		string prefix;
 
-		internal IosSigningTeamRow(IosSigningTeam team, bool isDefault, string prefix, Func<IosSigningTeamRow, Task> remove, Func<IosSigningTeamRow, Task> signIn)
+		internal IosSigningTeamRow(IosSigningTeam team, bool isDefault, string prefix)
 		{
 			Team = team;
 			this.prefix = prefix;
 			this.isDefault = isDefault;
-			state = team.HasKey ? Text("SourceKey") + " · " + XcodeState : Text("SourceXcode");
 			Name = new TeamChoice(team).ToString();
-			CheckCommand = new AsyncCommand((_, cancellationToken) => CheckAsync(cancellationToken));
-			RemoveCommand = new AsyncCommand((_, _) => remove(this));
-			SignInCommand = new AsyncCommand((_, _) => signIn(this));
 		}
 
 		internal static string Text(string name) => StringParser.Parse("${res:Debugger.IosSigning." + name + "}");
 
 		internal IosSigningTeam Team { get; }
 		public string Name { get; }
-		public AsyncCommand CheckCommand { get; }
-		public AsyncCommand RemoveCommand { get; }
-		public AsyncCommand SignInCommand { get; }
-		string XcodeState => Text(Team.IsInXcode ? "SourceXcode" : "NotInXcode");
-		/// <summary>A team of Xcode is removed there.</summary>
-		public string KeyVisibility => Team.HasKey ? "Visible" : "Collapsed";
-
-		/// <summary>A team with a key works here without Xcode; signed in there too, both programs show it.</summary>
-		public string SignInVisibility => Team.HasKey && !Team.IsInXcode ? "Visible" : "Collapsed";
 
 		public bool IsDefault {
 			get => isDefault;
@@ -182,29 +157,12 @@ namespace Debugger.AddIn.Options
 			get => prefix;
 			set => SetProperty(ref prefix, value ?? string.Empty);
 		}
-
-		public string State {
-			get => state;
-			set => SetProperty(ref state, value);
-		}
-
-		async Task CheckAsync(CancellationToken cancellationToken)
-		{
-			State = Text("Check.Running");
-			try {
-				string pem = IosSigningSettings.ReadKey(Team) ?? throw new IosSigningException("${res:Debugger.IosSigning.Error.KeyMissing}");
-				await new AppStoreConnectKey(Team.KeyId!, Team.IssuerId!, pem).FindTeamAsync(cancellationToken).ConfigureAwait(false);
-				State = Text("SourceKey") + " · " + Text("Connected") + " · " + XcodeState;
-			} catch (IosSigningException ex) {
-				State = ex.Message;
-			}
-		}
 	}
 
 	/// <summary>A provisioning profile in the page's list.</summary>
 	public sealed record IosSigningProfileRow(string ApplicationId, string State);
 
-	/// <summary>The page's state. Teams are added and removed at once; the rest is stored when the user accepts the Options dialog.</summary>
+	/// <summary>The page's state. The list of the teams follows Xcode; the rest is stored when the user accepts the Options dialog.</summary>
 	public sealed class IosSigningOptionsModel : OptionsPageModel
 	{
 		int creationIndex = (int)IosSigningSettings.ProfileCreation;
@@ -216,7 +174,7 @@ namespace Debugger.AddIn.Options
 		internal IosSigningOptionsModel()
 		{
 			AddCommand = new AsyncCommand(async (_, cancellationToken) => {
-				if (await SD.MainThread.InvokeAsync(() => AddSigningTeamWindow.Ask(null)).ConfigureAwait(false) != null)
+				if (await SD.MainThread.InvokeAsync(() => SignInXcodeWindow.Ask(null)).ConfigureAwait(false) != null)
 					await LoadTeamsAsync(cancellationToken).ConfigureAwait(false);
 			});
 			RefreshCommand = new AsyncCommand((_, _) => LoadProfilesAsync());
@@ -295,27 +253,10 @@ namespace Debugger.AddIn.Options
 			Teams.Clear();
 			foreach (var team in teams) {
 				var shown = old.FirstOrDefault(row => row.Team.Id == team.Id);
-				var row = new IosSigningTeamRow(team, team.Id == chosen, shown?.Prefix ?? IosSigningSettings.GetIdPrefix(team.Id), RemoveAsync, SignInAsync);
-				if (shown?.Team == team)
-					row.State = shown.State;
+				var row = new IosSigningTeamRow(team, team.Id == chosen, shown?.Prefix ?? IosSigningSettings.GetIdPrefix(team.Id));
 				Teams.Add(row);
 			}
 			TeamsHint = IosSigningTeamRow.Text(teams.Count == 0 ? "NoTeams" : "TeamsHint");
-		}
-
-		async Task SignInAsync(IosSigningTeamRow row)
-		{
-			await SD.MainThread.InvokeAsync(() => SignInXcodeWindow.Ask(row.Team)).ConfigureAwait(false);
-			await LoadTeamsAsync(CancellationToken.None).ConfigureAwait(false);
-		}
-
-		async Task RemoveAsync(IosSigningTeamRow row)
-		{
-			bool isSure = await SD.MainThread.InvokeAsync(() => SD.MessageService.AskQuestion(string.Format(IosSigningTeamRow.Text("RemoveQuestion"), row.Name), IosSigningTeamRow.Text("RemoveTeam"))).ConfigureAwait(false);
-			if (!isSure)
-				return;
-			IosSigningSettings.Remove(row.Team);
-			await LoadTeamsAsync(CancellationToken.None).ConfigureAwait(false);
 		}
 
 		async Task LoadProfilesAsync()

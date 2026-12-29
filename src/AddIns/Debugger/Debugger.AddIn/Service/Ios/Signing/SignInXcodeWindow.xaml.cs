@@ -1,48 +1,61 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using Xceed.Wpf.Toolkit.Core;
 
 namespace Debugger.AddIn.Ios.Signing
 {
 	/// <summary>
-	/// Leads the user through signing in with Xcode to a team that has a key here. Xcode offers no way to do that for the user, so the
-	/// window follows the accounts of Xcode, and Finish works only once the team is among them.
+	/// Leads the user through signing in with Xcode. Xcode offers no way to do that for the user, so the window follows the accounts of
+	/// Xcode, and Finish works only once a team was added there.
 	/// </summary>
 	public sealed partial class SignInXcodeWindow : Window
 	{
-		readonly IosSigningTeam team;
+		IReadOnlyList<IosSigningTeam>? before;
+		IosSigningTeam? team;
 
-		SignInXcodeWindow(IosSigningTeam team)
+		SignInXcodeWindow()
 		{
-			this.team = team;
 			InitializeComponent();
-			purpose.Text = string.Format(Text("Xcode.Open.Purpose"), team.Name);
-			accountStep.Text = string.Format(Text("Xcode.SignIn.Step2"), team.Name, team.Id);
-			checkResult.Text = string.Format(Text("Xcode.Check.Waiting"), team.Name, team.Id);
-			SigningTeamsWatcher.Follow(this, Show, team.Id);
+			checkResult.Text = Text("Xcode.Check.Waiting");
+			SigningTeamsWatcher.Follow(this, Show, () => team == null);
 		}
 
-		/// <returns>True when Xcode is signed in to the team.</returns>
-		public static bool Ask(IosSigningTeam team) => new SignInXcodeWindow(team) { Owner = AddSigningTeamWindow.OwnerOf() }.ShowDialog() == true;
+		/// <returns>The team that was added; null when the user cancelled.</returns>
+		public static IosSigningTeam? Ask(Window? owner)
+		{
+			var window = new SignInXcodeWindow { Owner = owner ?? AddSigningTeamWindow.OwnerOf() };
+			return window.ShowDialog() == true ? window.team : null;
+		}
 
 		static string Text(string name) => StringParser.Parse("${res:Debugger.IosSigning." + name + "}");
 
 		void Show(IReadOnlyList<IosSigningTeam> teams)
 		{
-			var known = teams.Where(other => other.IsInXcode).ToList();
-			bool isFound = known.Any(other => other.Id == team.Id);
-			checkPage.CanFinish = isFound;
-			checkProgress.Visibility = isFound ? Visibility.Collapsed : Visibility.Visible;
-			checkResult.Text = string.Format(Text(isFound ? "Xcode.Check.Found" : "Xcode.Check.Waiting"), team.Name, team.Id);
-			checkHint.Text = isFound ? string.Empty
-				: known.Count == 0 ? Text("Personal.None")
-				: string.Format(Text("Xcode.Check.Others"), string.Join(", ", known.Select(other => new TeamChoice(other))), team.Name);
+			before ??= teams;
+			var added = teams.Where(other => before.All(known => known.Id != other.Id)).ToList();
+			// An account of a company brings its free team too
+			team = added.FirstOrDefault(other => !other.IsFree) ?? added.FirstOrDefault();
+			checkPage.CanFinish = team != null;
+			checkProgress.Visibility = team != null ? Visibility.Collapsed : Visibility.Visible;
+			checkResult.Text = team != null ? string.Format(Text("Xcode.Check.Found"), string.Join(", ", added.Select(other => new TeamChoice(other)))) : Text("Xcode.Check.Waiting");
+			checkHint.Text = team != null ? string.Empty
+				: before.Count == 0 ? Text("Personal.None")
+				: string.Format(Text("Xcode.Check.Others"), string.Join(", ", before.Select(other => new TeamChoice(other))));
 		}
 
-		void OpenXcode(object sender, RoutedEventArgs e) => AddSigningTeamWindow.OpenXcode();
+		void OpenXcode(object sender, RoutedEventArgs e)
+		{
+			try {
+				Process.Start("/usr/bin/open", new[] { "-a", "Xcode" })?.Dispose();
+			} catch (System.ComponentModel.Win32Exception ex) {
+				SD.MessageService.ShowError(ex.Message);
+			}
+		}
 
 		void OnFinish(object sender, CancelRoutedEventArgs e) => DialogResult = true;
 	}

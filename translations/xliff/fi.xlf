@@ -13766,52 +13766,28 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Poistetaanko <mrk id="m1" translate="no">{0}</mrk>? Sen avain poistetaan tämän Macin avainnipusta. Apple-tilillä mikään ei muutu.</target>
       </segment>
     </unit>
-    <unit id="u-05f30adc1133" name="Debugger.IosSigning.CheckTeam" lx:written="b40b03133de9" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Check Connection</source>
-        <target>Tarkista yhteys</target>
-      </segment>
-    </unit>
     <unit id="u-ba17080e65cd" name="Debugger.IosSigning.DefaultTeam" lx:written="547260bc7e3f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use this team for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
         <target>Käytä tätä tiimiä uusissa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eissa</target>
       </segment>
     </unit>
-    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="d1342c38819f" its:tool="Claude Opus 5.6">
+    <unit id="u-ace0b357b3db" name="Debugger.IosSigning.TeamsHint" lx:written="b0e17d711f3e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Teams from Xcode are managed in Xcode.</source>
-        <target>Valittua tiimiä ehdotetaan uusiin <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eihin. Xcoden tiimejä hallitaan Xcodessa.</target>
+        <source>The selected team is suggested for new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. The list follows the accounts in Xcode; to remove a team, sign out there.</source>
+        <target>Valittua tiimiä ehdotetaan uusiin <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eihin. Luettelo vastaa Xcoden tilejä; jos haluat poistaa tiimin, kirjaudu ulos siellä.</target>
       </segment>
     </unit>
-    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="51ead195dd8d" its:tool="Claude Opus 5.6">
+    <unit id="u-6969036ae091" name="Debugger.IosSigning.NoTeams" lx:written="06dad9e3bf4d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>There is no team yet. Add one to run applications on an iPhone or iPad.</source>
-        <target>Tiimiä ei vielä ole. Lisää tiimi, jotta voit suorittaa sovelluksia iPhonessa tai iPadissa.</target>
-      </segment>
-    </unit>
-    <unit id="u-e0f27321d94c" name="Debugger.IosSigning.SourceKey" lx:written="36b10d09c139" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>App Store Connect key</source>
-        <target>App Store Connect -avain</target>
+        <source>There is no team yet. Sign in with Xcode to run applications on an iPhone or iPad.</source>
+        <target>Tiimiä ei vielä ole. Kirjaudu sisään Xcodella, jotta voit suorittaa sovelluksia iPhonessa tai iPadissa.</target>
       </segment>
     </unit>
     <unit id="u-e00a375cf231" name="Debugger.IosSigning.SourceXcode" lx:written="9da6568b2cb0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Signed in with Xcode</source>
         <target>Kirjauduttu Xcodella</target>
-      </segment>
-    </unit>
-    <unit id="u-4e954cdcd853" name="Debugger.IosSigning.NotInXcode" lx:written="76d0ae8a7154" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Not signed in with Xcode</source>
-        <target>Ei kirjauduttu Xcodella</target>
-      </segment>
-    </unit>
-    <unit id="u-41016f64d399" name="Debugger.IosSigning.Connected" lx:written="f56bb73ad02b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Connected</source>
-        <target>Yhdistetty</target>
       </segment>
     </unit>
     <unit id="u-29e3685f9991" name="Debugger.IosSigning.NewProjects" lx:written="676a5a604ada" its:tool="Claude Opus 5.6">
@@ -13896,42 +13872,6 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
       <segment state="translated">
         <source>Finish</source>
         <target>Valmis</target>
-      </segment>
-    </unit>
-    <unit id="u-3f2a47028c8a" name="Debugger.IosSigning.Kind.Title" lx:written="8fbc9bc5fc80" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Which account do you want to use?</source>
-        <target>Mitä tiliä haluat käyttää?</target>
-      </segment>
-    </unit>
-    <unit id="u-a4474e5de1cd" name="Debugger.IosSigning.Kind.Description" lx:written="975a901a059a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets an application run on a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> only when a team has signed it.</source>
-        <target>Apple sallii sovelluksen suorittamisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teessa vain, kun tiimi on allekirjoittanut sen.</target>
-      </segment>
-    </unit>
-    <unit id="u-bddc0ee23186" name="Debugger.IosSigning.Kind.Company" lx:written="6aa88a544888" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>A team of the Apple Developer Program (paid)</source>
-        <target>Apple Developer Program -ohjelman tiimi (maksullinen)</target>
-      </segment>
-    </unit>
-    <unit id="u-fcc8340cf32b" name="Debugger.IosSigning.Kind.CompanyHint" lx:written="66c1f8220c4b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For companies and paid personal memberships. You create a key on Apple's website once and import it here. Xcode need not be opened.</source>
-        <target>Yrityksille ja maksullisille henkilökohtaisille jäsenyyksille. Luot avaimen kerran Applen verkkosivustolla ja tuot sen tänne. Xcodea ei tarvitse avata.</target>
-      </segment>
-    </unit>
-    <unit id="u-f36ee07808ab" name="Debugger.IosSigning.Kind.Personal" lx:written="cf815033fc4b" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>My own Apple Account (free)</source>
-        <target>Oma Apple-tilini (maksuton)</target>
-      </segment>
-    </unit>
-    <unit id="u-eecb89cc2698" name="Debugger.IosSigning.Kind.PersonalHint" lx:written="bbd0c27f5a52" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>For trying things out. You sign in once in Xcode. A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
-        <target>Kokeilemiseen. Kirjaudut kerran sisään Xcodessa. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profiili</mrk> on voimassa 7 päivää, ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teessa voi olla enintään 3 tällaista sovellusta.</target>
       </segment>
     </unit>
     <unit id="u-aa15b315b797" name="Debugger.IosSigning.Create.Title" lx:written="cb04764936e9" its:tool="Claude Opus 5.6">
@@ -14108,46 +14048,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Avaa jäsenyystiedot</target>
       </segment>
     </unit>
-    <unit id="u-a9b7b427e8d8" name="Debugger.IosSigning.Personal.Title" lx:written="5d873758f47c" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Sign in with Xcode</source>
-        <target>Kirjaudu Xcodella</target>
-      </segment>
-    </unit>
-    <unit id="u-a952bb017a12" name="Debugger.IosSigning.Personal.Description" lx:written="06eef8720add" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Apple lets only Xcode sign in to a free account.</source>
-        <target>Apple sallii maksuttomalle tilille kirjautumisen vain Xcodella.</target>
-      </segment>
-    </unit>
-    <unit id="u-fe5623b9ceee" name="Debugger.IosSigning.Personal.Step1" lx:written="2a6f819cf75a" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>1. Open Xcode and choose Xcode &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> &gt; Apple Accounts.</source>
-        <target>1. Avaa Xcode ja valitse "Xcode &gt; Settings &gt; Apple Accounts".</target>
-      </segment>
-    </unit>
     <unit id="u-a345b9407640" name="Debugger.IosSigning.Personal.Open" lx:written="7e63f8f9bc0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open Xcode</source>
         <target>Avaa Xcode</target>
-      </segment>
-    </unit>
-    <unit id="u-bb6d2de2520a" name="Debugger.IosSigning.Personal.Step2" lx:written="41b373c641bb" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>2. Click Sign In and enter your Apple Account. In an older Xcode, click the plus sign first. Then come back here.</source>
-        <target>2. Klikkaa "Sign In" ja anna Apple Account -tilisi. Vanhemmassa Xcodessa klikkaa ensin plusmerkkiä. Palaa sitten tänne.</target>
-      </segment>
-    </unit>
-    <unit id="u-3468f11f453b" name="Debugger.IosSigning.Personal.Step3" lx:written="22744d1a2688" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>3. Choose the team. If it is not in the list, click Refresh.</source>
-        <target>3. Valitse tiimi. Jos se ei ole luettelossa, klikkaa "Päivitä".</target>
-      </segment>
-    </unit>
-    <unit id="u-c814d1b9e1bb" name="Debugger.IosSigning.Personal.Refresh" lx:written="3b0072c02214" its:tool="Claude Opus 5.6">
-      <segment state="translated">
-        <source>Refresh</source>
-        <target>Päivitä</target>
       </segment>
     </unit>
     <unit id="u-3dc71e84c470" name="Debugger.IosSigning.Personal.None" lx:written="4e45ed9ea789" its:tool="Claude Opus 5.6">
@@ -14174,10 +14078,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Jätä tämä ikkuna auki ja noudata ohjeita Xcodessa.</target>
       </segment>
     </unit>
-    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="d3e219d94e60" its:tool="Claude Opus 5.6">
+    <unit id="u-48da7b7d5e4f" name="Debugger.IosSigning.Xcode.Open.Purpose" lx:written="2d5f8d5d9f0c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of <mrk id="m1" translate="no">{0}</mrk> works only in OpenDevelop. When you also sign in with Xcode, both programs show the team. Apple lets only Xcode do this sign-in.</source>
-        <target>Tiimin <mrk id="m1" translate="no">{0}</mrk> avain toimii vain OpenDevelopissa. Kun kirjaudut myös Xcodella, molemmat ohjelmat näyttävät tiimin. Apple sallii tämän kirjautumisen vain Xcodessa.</target>
+        <source>Apple lets only Xcode sign in to an Apple Account. OpenDevelop then shows the teams of all accounts in Xcode.</source>
+        <target>Apple sallii Apple-tilille kirjautumisen vain Xcodessa. Sen jälkeen OpenDevelop näyttää Xcoden kaikkien tilien tiimit.</target>
       </segment>
     </unit>
     <unit id="u-ae38d19ddd61" name="Debugger.IosSigning.Xcode.Open.Step1" lx:written="d77b0e8e2da1" its:tool="Claude Opus 5.6">
@@ -14216,10 +14120,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>1. Klikkaa "Sign In". Vanhemmassa Xcodessa klikkaa plusmerkkiä ja valitse "Apple Account".</target>
       </segment>
     </unit>
-    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="385f9f1302f3" its:tool="Claude Opus 5.6">
+    <unit id="u-ebb655f42c96" name="Debugger.IosSigning.Xcode.SignIn.Step2" lx:written="daf3e554406b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of an account that belongs to <mrk id="m2" translate="no">{0}</mrk> (team <mrk id="m3" translate="no">{1}</mrk>).</source>
-        <target>2. Anna sellaisen tilin sähköpostiosoite ja <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">salasana</mrk>, joka kuuluu tiimiin <mrk id="m2" translate="no">{0}</mrk> (tiimi <mrk id="m3" translate="no">{1}</mrk>).</target>
+        <source>2. Enter the email address and the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of the account. With a free account a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> is valid for 7 days, and at most 3 such applications can be on a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk>.</source>
+        <target>2. Anna tilin sähköpostiosoite ja <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-password">salasana</mrk>. Maksuttomalla tilillä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profiili</mrk> on voimassa 7 päivää, ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teessa voi olla enintään 3 tällaista sovellusta.</target>
       </segment>
     </unit>
     <unit id="u-33b05b1ba9c0" name="Debugger.IosSigning.Xcode.SignIn.Step3" lx:written="1ac5f05b633f" its:tool="Claude Opus 5.6">
@@ -14234,28 +14138,28 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>4. Odota, että tili näkyy Xcoden luettelossa. Klikkaa sitten täällä "Seuraava".</target>
       </segment>
     </unit>
-    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="a531a4929072" its:tool="Claude Opus 5.6">
+    <unit id="u-674986b5ff56" name="Debugger.IosSigning.Xcode.Check.Description" lx:written="175118d5d36c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The result appears by itself. You can finish when Xcode shows the team.</source>
-        <target>Tulos tulee näkyviin itsestään. Voit lopettaa, kun Xcode näyttää tiimin.</target>
+        <source>The result appears by itself. You can finish when Xcode has a new team.</source>
+        <target>Tulos tulee näkyviin itsestään. Voit lopettaa, kun Xcodessa on uusi tiimi.</target>
       </segment>
     </unit>
-    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="b102f93dd03a" its:tool="Claude Opus 5.6">
+    <unit id="u-0d8d744a0ea8" name="Debugger.IosSigning.Xcode.Check.Waiting" lx:written="39d77c5117c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Waiting until Xcode shows <mrk id="m1" translate="no">{0}</mrk> (team <mrk id="m2" translate="no">{1}</mrk>)…</source>
-        <target>Odotetaan, että Xcode näyttää tiimin <mrk id="m1" translate="no">{0}</mrk> (tiimi <mrk id="m2" translate="no">{1}</mrk>)…</target>
+        <source>Waiting for a new team in Xcode…</source>
+        <target>Odotetaan uutta tiimiä Xcodessa…</target>
       </segment>
     </unit>
-    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="fc5345762c05" its:tool="Claude Opus 5.6">
+    <unit id="u-f2f8960afaa3" name="Debugger.IosSigning.Xcode.Check.Others" lx:written="b96b4e56dd24" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode shows only these teams: <mrk id="m1" translate="no">{0}</mrk>. If you signed in already, the account does not belong to <mrk id="m2" translate="no">{1}</mrk>. Go back and sign in with another one, or ask the account holder of the team for an invitation.</source>
-        <target>Xcode näyttää vain nämä tiimit: <mrk id="m1" translate="no">{0}</mrk>. Jos olet jo kirjautunut, tili ei kuulu tiimiin <mrk id="m2" translate="no">{1}</mrk>. Palaa takaisin ja kirjaudu toisella tilillä tai pyydä kutsu tiimin tilin haltijalta.</target>
+        <source>These teams were there already: <mrk id="m1" translate="no">{0}</mrk>. After you sign in, a new team can take half a minute to appear. If the team you need is among them, click Cancel.</source>
+        <target>Nämä tiimit olivat siellä jo: <mrk id="m1" translate="no">{0}</mrk>. Kirjautumisen jälkeen voi kestää puoli minuuttia, ennen kuin uusi tiimi näkyy. Jos tarvitsemasi tiimi on niiden joukossa, klikkaa "Peruuta".</target>
       </segment>
     </unit>
-    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="bce8a92ccfaa" its:tool="Claude Opus 5.6">
+    <unit id="u-f13b309620ef" name="Debugger.IosSigning.Xcode.Check.Found" lx:written="9bf0e089cee3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Both programs show the team now. Click Finish.</source>
-        <target>Xcode on kirjautunut tiimiin <mrk id="m1" translate="no">{0}</mrk>. Molemmat ohjelmat näyttävät nyt tiimin. Klikkaa "Valmis".</target>
+        <source>Xcode is signed in to <mrk id="m1" translate="no">{0}</mrk>. Click Finish.</source>
+        <target>Xcode on kirjautunut tiimiin <mrk id="m1" translate="no">{0}</mrk>. Klikkaa "Valmis".</target>
       </segment>
     </unit>
     <unit id="u-3cf6dbe491f9" name="Debugger.IosSigning.Sign.Title" lx:written="8cb16f0fc957" its:tool="Claude Opus 5.6">
@@ -14354,16 +14258,16 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Avainta ei voitu tallentaa avainnippuun. Mitään ei lisätty.</target>
       </segment>
     </unit>
-    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="836572c8e47d" its:tool="Claude Opus 5.6">
+    <unit id="u-c699b2b9a72e" name="Debugger.IosSigning.Error.KeyMissing" lx:written="832bf13e4e5a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>The key of this team is no longer in the keychain. Add the team again in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
-        <target>Tämän tiimin avain ei ole enää avainnipussa. Lisää tiimi uudelleen kohdassa "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; iOS-allekirjoitus".</target>
+        <source>The key of this team is no longer in the keychain. Remove the team in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Sign Mac Application and add it again.</source>
+        <target>Tämän tiimin avain ei ole enää avainnipussa. Poista tiimi kohdassa "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Allekirjoita Mac-sovellus" ja lisää se uudelleen.</target>
       </segment>
     </unit>
-    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="150eaddd04c9" its:tool="Claude Opus 5.6">
+    <unit id="u-5d8c81af5dde" name="Debugger.IosSigning.Error.NoAccount" lx:written="ab169c441507" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Xcode is not signed in to this team, and there is no key for it. Add the team again.</source>
-        <target>Xcode ei ole kirjautunut tähän tiimiin, eikä sille ole avainta. Lisää tiimi uudelleen.</target>
+        <source>Xcode is not signed in to this team. Sign in with Xcode in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; iOS Signing.</source>
+        <target>Xcode ei ole kirjautunut tähän tiimiin. Kirjaudu sisään Xcodella kohdassa "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; iOS-allekirjoitus".</target>
       </segment>
     </unit>
     <unit id="u-cfc37310bd92" name="Debugger.IosSigning.Error.IdTaken" lx:written="3ec7d9337cf8" its:tool="Claude Opus 5.6">
@@ -14416,10 +14320,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Sovellus</target>
       </segment>
     </unit>
-    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="49ad7ed075ba" its:tool="Claude Opus 5.6">
+    <unit id="u-0fe6577e46df" name="Debugger.MacSigning.TeamHint" lx:written="ba71cdbe3beb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Teams with a key of App Store Connect are listed. A free team cannot do this.</source>
-        <target>Luettelossa ovat tiimit, joilla on App Store Connect -avain. Maksuton tiimi ei voi tehdä tätä.</target>
+        <source>Apple checks Mac applications only for a paid team with a key of App Store Connect. Add the key here once; the sign-in with Xcode is only for iOS <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>.</source>
+        <target>Apple tarkistaa Mac-sovelluksia vain maksulliselle tiimille, jolla on App Store Connect -avain. Lisää avain tähän kerran; Xcodella kirjautuminen on vain iOS-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teita varten.</target>
       </segment>
     </unit>
     <unit id="u-9f76df70ec0c" name="Debugger.MacSigning.Certificate.Title" lx:written="70835fc8f5c0" its:tool="Claude Opus 5.6">

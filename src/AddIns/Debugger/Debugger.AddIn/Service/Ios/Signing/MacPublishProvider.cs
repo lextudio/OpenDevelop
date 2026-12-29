@@ -69,7 +69,7 @@ namespace Debugger.AddIn.Ios.Signing
 				Value = (Teams.FirstOrDefault(team => team.Id == IosSigningSettings.DefaultTeamId) ?? Teams.FirstOrDefault())?.Id ?? "",
 				Hint = "${res:Debugger.MacSigning.Result.SignatureHint}",
 				Choices = () => Teams.Select(team => new PublishChoice(team.Id, "${res:Debugger.MacSigning.Result.Signed}: " + team.Name)).Prepend(new PublishChoice("", "${res:Debugger.MacSigning.Result.Unsigned}")).ToList(),
-				Action = new PublishFieldAction("Icons.16x16.AddUser", "${res:Debugger.IosSigning.AddTeam}", owner => AddSigningTeamWindow.Ask(owner) is { HasKey: true } added ? added.Id : null),
+				Action = new PublishFieldAction("Icons.16x16.AddUser", "${res:Debugger.IosSigning.AddTeam}", owner => AddSigningTeamWindow.Ask(owner)?.Id),
 			});
 			return fields;
 		}
