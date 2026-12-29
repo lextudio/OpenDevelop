@@ -198,6 +198,46 @@ public class AttributeCompletionTests
 		Assert.Equal(expected, method.Invoke(null, [scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries)]));
 	}
 
+	/// <summary>An unknown language would leave its files without colors and only write a line to the log.</summary>
+	[Fact]
+	public void TheCommonFilesHaveTheirGrammars()
+	{
+		var assembly = System.Reflection.Assembly.Load("ICSharpCode.AvalonEdit.AddIn");
+		ICSharpCode.AvalonEdit.AddIn.TextMateGrammarRegistration[] Get(string name) => (ICSharpCode.AvalonEdit.AddIn.TextMateGrammarRegistration[])assembly
+			.GetType("ICSharpCode.AvalonEdit.AddIn.TextMateGrammarRegistrations", throwOnError: true)!.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null)!;
+		var common = Get("Common");
+		var options = new TextMateSharp.Grammars.RegistryOptions(TextMateSharp.Grammars.ThemeName.LightPlus);
+		var registry = new TextMateSharp.Registry.Registry(options);
+
+		Assert.Contains(common, registration => registration.HandlesExtension(".json"));
+		Assert.All(common, registration => Assert.NotNull(registry.LoadGrammar(options.GetScopeByLanguageId(registration.LanguageId))));
+		var extensions = common.Concat(Get("Own")).Where(registration => !registration.Id.Contains(".IntegrationFixture")).SelectMany(registration => registration.Extensions).ToArray();
+		Assert.Equal(extensions.Distinct(StringComparer.OrdinalIgnoreCase), extensions);
+	}
+
+	/// <summary>The grammar of TextMateSharp names only the end of a comment. XSL takes the rules of XML.</summary>
+	[Theory]
+	[InlineData("text.xml.opendevelop")]
+	[InlineData("text.xml.xsl.opendevelop")]
+	public void TheTextOfAnXmlCommentIsAComment(string scope)
+	{
+		var assembly = System.Reflection.Assembly.Load("ICSharpCode.AvalonEdit.AddIn");
+		var options = new TextMateSharp.Grammars.RegistryOptions(TextMateSharp.Grammars.ThemeName.LightPlus);
+		options.LoadFromLocalFile("Xml", System.IO.Path.Combine(System.IO.Path.GetDirectoryName(assembly.Location)!, "Resources", "TextMate", "Xml", "package.json"));
+		var grammar = new TextMateSharp.Registry.Registry(options).LoadGrammar(scope);
+
+		var first = grammar.TokenizeLine("<a b=\"c\"/> <!-- one");
+		var second = grammar.TokenizeLine("two --> <d/>", first.RuleStack, TimeSpan.MaxValue);
+
+		bool IsComment(TextMateSharp.Grammars.ITokenizeLineResult line, int column)
+			=> line.Tokens.Single(token => token.StartIndex <= column && column < token.EndIndex).Scopes.Contains("comment.block.xml");
+		Assert.False(IsComment(first, 1));
+		Assert.True(IsComment(first, 11));
+		Assert.True(IsComment(first, 17));
+		Assert.True(IsComment(second, 0));
+		Assert.False(IsComment(second, 9));
+	}
+
 	/// <summary>TextMateSharp has a VBScript/ASP grammar for the same language id.</summary>
 	[Theory]
 	[InlineData("VB", "vb", "source.vbnet")]

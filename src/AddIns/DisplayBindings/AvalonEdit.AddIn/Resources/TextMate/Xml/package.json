@@ -1,0 +1,8 @@
+{
+  "name": "xml",
+  "description": "XML and XSL grammars from https://github.com/atom/language-xml (MIT, see LICENSE) as converted by https://github.com/microsoft/vscode; changed for OpenDevelop: scope names of their own, as TextMateSharp takes its built-in grammar for the original ones, and the two comment rules of xml.tmLanguage.json have the name comment.block.xml, so the text of a comment is one.",
+  "contributes": {
+    "languages": [{ "id": "xml", "extensions": [".xml"], "configuration": "./xml.language-configuration.json" }, { "id": "xsl", "extensions": [".xsl", ".xslt"], "configuration": "./xsl.language-configuration.json" }],
+    "grammars": [{ "language": "xml", "scopeName": "text.xml.opendevelop", "path": "./syntaxes/xml.tmLanguage.json" }, { "language": "xsl", "scopeName": "text.xml.xsl.opendevelop", "path": "./syntaxes/xsl.tmLanguage.json" }]
+  }
+}

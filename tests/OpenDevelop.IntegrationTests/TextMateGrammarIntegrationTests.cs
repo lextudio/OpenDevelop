@@ -48,10 +48,12 @@ public sealed class TextMateGrammarIntegrationTests
 	[InlineData(".html", "div")]
 	[InlineData(".xml", "root")]
 	[InlineData(".xaml", "Grid")]
+	[InlineData(".props", "note")]
 	[InlineData(".po", "msgid")]
 	[InlineData(".blp", "using")]
 	[InlineData(".il", ".class")]
 	[InlineData(".vb", "Class")]
+	[InlineData(".json", "true")]
 	public async Task FormerXshdLanguages_UseTextMateWithColouredTokens(string extension, string token)
 	{
 		string text = extension switch {
@@ -61,6 +63,8 @@ public sealed class TextMateGrammarIntegrationTests
 			".fs" => "let x = 1",
 			".html" => "<div></div>",
 			".xaml" => "<Grid></Grid>",
+			".props" => "<Project><!-- note --></Project>",
+			".json" => "{ \"a\": true }",
 			".po" => "msgid \"hello\"\nmsgstr \"\"",
 			".blp" => "using Gtk 4.0;\n\ntemplate $App : Gtk.Window { }",
 			".vb" => "Public Class C\n    Dim x As Integer = 1 ' note\nEnd Class",

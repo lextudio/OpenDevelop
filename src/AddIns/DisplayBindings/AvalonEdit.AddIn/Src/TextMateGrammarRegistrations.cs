@@ -63,7 +63,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				OpenDevelop.Extensibility.HostContribution.ContractImplementationsPath(typeof(ITextMateGrammarProvider)), null, false);
 			return Own().Concat(providers.SelectMany(provider => provider.Grammars ?? Enumerable.Empty<TextMateGrammarRegistration>()))
 				.Where(registration => registration != null)
-				.Concat(FileTypes()).ToArray();
+				.Concat(FileTypes()).Concat(Common()).ToArray();
 		}
 
 		// The built-in grammars other extensions claim for their file types (FileType.TextMateLanguage).
@@ -73,12 +73,37 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				.Select(type => new TextMateGrammarRegistration(type.Id, null, type.Language, type.Extensions) {
 					FileNamePattern = string.IsNullOrEmpty(type.FileNamePattern) ? null : type.FileNamePattern });
 
+		/// <summary>Files of nearly every project that no extension has to claim: they come last, so one that does claim them wins.</summary>
+		internal static TextMateGrammarRegistration[] Common() => new[] {
+			Make("Json", null, "json", ".json;.webmanifest;.geojson"),
+			Make("JsonWithComments", null, "jsonc", ".jsonc"),
+			Make("Yaml", null, "yaml", ".yml;.yaml"),
+			Make("Markdown", null, "markdown", ".md;.markdown"),
+			Make("Ini", null, "ini", ".ini"),
+			Make("Properties", null, "properties", ".editorconfig;.gitattributes;.gitconfig;.gitmodules;.properties;.conf"),
+			Make("Ignore", null, "ignore", ".gitignore;.dockerignore"),
+			Make("Diff", null, "diff", ".diff;.patch"),
+			Make("PowerShell", null, "powershell", ".ps1;.psm1;.psd1"),
+			Make("ShellScript", null, "shellscript", ".sh;.bash;.zsh"),
+			Make("Batch", null, "bat", ".bat;.cmd"),
+			Make("Sql", null, "sql", ".sql"),
+			Make("Python", null, "python", ".py;.pyw;.pyi"),
+			Make("C", null, "c", ".c"),
+			Make("Cpp", null, "cpp", ".cpp;.cc;.cxx;.h;.hpp;.hh;.hxx;.inl"),
+			Make("Java", null, "java", ".java"),
+			Make("Php", null, "php", ".php"),
+			Make("Latex", null, "latex", ".tex"),
+			Make("CSharpScript", null, "csharp", ".csx"),
+			Make("JavaScriptModule", null, "javascript", ".mjs;.cjs"),
+			Make("TypeScriptModule", null, "typescript", ".mts;.cts"),
+			Make("MoreXml", BundledDirectory("Xml"), "xml", ".props;.slnx;.fsproj;.vcxproj;.filters;.resx;.svg;.axaml;.user;.pubxml;.ruleset;.runsettings;.vsixmanifest;.xlf;.xliff"),
+		};
+
 		static TextMateGrammarRegistration[] Own()
 		{
-			string addInDirectory = System.IO.Path.GetDirectoryName(typeof(TextMateGrammarRegistrations).Assembly.Location);
 			TextMateGrammarRegistration Builtin(string id, string language, string extensions) => Make(id, null, language, extensions);
 			TextMateGrammarRegistration Bundled(string id, string folder, string language, string extensions)
-				=> Make(id, System.IO.Path.Combine(addInDirectory, "Resources", "TextMate", folder), language, extensions);
+				=> Make(id, BundledDirectory(folder), language, extensions);
 			return new[] {
 				// TextMateSharp's built-in razor grammar nests HTML, CSS and C# by injection.
 				Builtin("Razor", "razor", ".razor;.cshtml"),
@@ -94,9 +119,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				Builtin("Less", "less", ".less"),
 				Builtin("FSharp", "fsharp", ".fs;.fsi;.fsx"),
 				Builtin("Html", "html", ".htm;.html"),
-				Builtin("Xsl", "xsl", ".xsl;.xslt"),
+				// TextMateSharp's XML grammar leaves the text of a comment without a scope; this copy names it.
+				Bundled("Xsl", "Xml", "xsl", ".xsl;.xslt"),
 				// GTK .ui files are XML.
-				Builtin("Xml", "xml", ".xml;.xsd;.manifest;.config;.addin;.xshd;.wxs;.wxi;.wxl;.proj;.csproj;.vbproj;.ilproj;.booproj;.build;.xfrm;.targets;.xaml;.xpt;.xft;.map;.wsdl;.disco;.ps1xml;.nuspec;.ui"),
+				Bundled("Xml", "Xml", "xml", ".xml;.xsd;.manifest;.config;.addin;.xshd;.wxs;.wxi;.wxl;.proj;.csproj;.vbproj;.ilproj;.booproj;.build;.xfrm;.targets;.xaml;.xpt;.xft;.map;.wsdl;.disco;.ps1xml;.nuspec;.ui"),
 				Builtin("X86Asm", "x86asm", ".asm;.s"),
 				// Not in TextMateSharp's built-in package: MIT grammars bundled under Resources/TextMate (a folder taken
 				// from upstream carries its LICENSE and URL in package.json; IL, T4 and VB were written for OpenDevelop).
@@ -110,6 +136,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				Bundled("IntegrationFixtureXshd", "IntegrationFixture", "opendevelop-textmate-integration", ".patch"),
 			};
 		}
+
+		static string BundledDirectory(string folder)
+			=> Path.Combine(Path.GetDirectoryName(typeof(TextMateGrammarRegistrations).Assembly.Location), "Resources", "TextMate", folder);
 
 		// The ids keep the add-in name prefix the doozer gave them ("AvalonEdit AddIn.CSharp"); TextMateGrammarService
 		// recognises the test grammars by ".IntegrationFixture".
