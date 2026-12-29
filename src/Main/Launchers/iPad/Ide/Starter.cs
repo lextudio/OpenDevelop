@@ -77,7 +77,7 @@ public static class Starter
 		// A picked file would come without the folder that its project needs.
 		var otherFiles = new FileDialogs.Outside(_ => "Folders of the Files app...", _ => Task.FromResult<string[]?>(pickFolder() is { } folder ? [folder] : null), isPicked);
 		return IdeStart.Create(ide, config, home, otherFiles, services => {
-			services.AddService(typeof(ISystemOpener), new LinkOpener(address => OpenLink(address, Path.Combine(bundle, "licenses", "THIRD-PARTY-NOTICES.md"), openLink), "the iPad"));
+			services.AddService(typeof(ISystemOpener), new LinkOpener(address => OpenLink(address, openLink), "the iPad", Path.Combine(bundle, "licenses", "THIRD-PARTY-NOTICES.md")));
 			services.AddService(typeof(IFileWatcherSource), new FileWatcherSource());
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
@@ -143,16 +143,11 @@ public static class Starter
 		}
 	}
 
-	/// <summary>The notices are part of the application.</summary>
-	static void OpenLink(string address, string notices, Action<string> openInBrowser)
+	static void OpenLink(string address, Action<string> openInBrowser)
 	{
-		if (address.EndsWith("/THIRD-PARTY-NOTICES.md", StringComparison.Ordinal) && File.Exists(notices))
-			SD.FileService.OpenFile(FileName.Create(notices));
-		else {
-			if (Uri.TryCreate(address, UriKind.Absolute, out var page) && page.IsLoopback)
-				SD.MainThread.InvokeAsyncAndForget(() => SD.StatusBar.SetMessage("Keep Safari beside OpenDevelop, or iPadOS stops the web server", highlighted: true));
-			openInBrowser(address);
-		}
+		if (Uri.TryCreate(address, UriKind.Absolute, out var page) && page.IsLoopback)
+			SD.MainThread.InvokeAsyncAndForget(() => SD.StatusBar.SetMessage("Keep Safari beside OpenDevelop, or iPadOS stops the web server", highlighted: true));
+		openInBrowser(address);
 	}
 
 	/// <summary>For new projects. The IDE would ask .NET for the documents, and get the path with the link; a stored path ends with an update of the application.</summary>

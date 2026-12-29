@@ -55,7 +55,7 @@ public static class Starter
 			services.AddService(typeof(ITerminalProcessStarter), terminals);
 			services.AddService(typeof(IProgramProcessStarter), new ProgramStarter(terminals));
 			services.AddService(typeof(ISecretStore), new SecretStore(Path.Combine(data, "config", "secrets"), convertSecret));
-			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android"));
+			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android", Path.Combine(files, "licenses", "THIRD-PARTY-NOTICES.md")));
 		}, workbenchShown: () => {
 			ShowProgramsInTerminal();
 			ProgramScreen.Follow();
