@@ -137,7 +137,6 @@ static class InheritedForm
 			namespaces.Add(name);
 	}
 
-	/// <summary>The base form to create, or null for a class that has none: one derived from Form itself, a user control.</summary>
 	/// <summary>The class that the code of the root derives from: Form when it names none. The surface shows a Form in place of a UserControl.</summary>
 	/// <returns>Null when it was not found.</returns>
 	public static Type? BaseOf(DesignerDocumentSnapshot snapshot, bool visualBasic, string className, IReadOnlyList<Assembly> assemblies)
@@ -148,6 +147,7 @@ static class InheritedForm
 			: types.FirstOrDefault(type => type is { IsInterface: false }) ?? (types.Contains(null) ? null : typeof(Form));
 	}
 
+	/// <summary>The base form to create, or null for a class that has none: one derived from Form itself, a user control.</summary>
 	static Type? FindBaseForm(ClassSource source, string className, IReadOnlyList<Assembly> assemblies, out string? problem)
 	{
 		problem = null;
