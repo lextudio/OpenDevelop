@@ -11371,7 +11371,7 @@ Bağlama, bir <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">özel
         <target>Bütün metinlere aynı görünümü verin</target>
       </segment>
     </unit>
-    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="5494be9767f9" its:tool="Claude Opus 5.6">
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="a9ccfddec848" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
 
@@ -11382,7 +11382,7 @@ Bağlama, bir <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">özel
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+A style without a name counts for every TextBlock you put in the window. The list you add later has a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> of its own, and the style does not reach into it. The design view shows the change at once.
 
 Then mark this step as done.</source>
         <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları <mrk id="m2" translate="no">&lt;Grid</mrk>&gt; üstüne ekleyin:
@@ -11394,7 +11394,7 @@ Then mark this step as done.</source>
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-Adı olmayan bir stil, penceredeki her TextBlock için geçerlidir. Tasarım görünümü değişikliği hemen gösterir.
+Adı olmayan bir stil, pencereye koyduğunuz her TextBlock için geçerlidir. Daha sonra ekleyeceğiniz listenin kendi <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>u vardır; stil ona etki etmez. Tasarım görünümü değişikliği hemen gösterir.
 
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
@@ -12025,10 +12025,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Ya da bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk> açın</target>
       </segment>
     </unit>
-    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="4cf430e5b33a" its:tool="Claude Opus 5.6">
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="1231910f2e8f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Aç &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Klasör</mrk>", diğer düzenleyicilerde olduğu gibi, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü olmayan bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ü açar. "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" paneli klasörün <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>larını gösterir ve <mrk id="m7" translate="no">.vscode/launch.json</mrk> içindeki programlar başlatılabilir. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and a <mrk id="m7" translate="no">Node.js</mrk> program or a web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> in <mrk id="m9" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Aç &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Klasör</mrk>", diğer düzenleyicilerde olduğu gibi, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü olmayan bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ü açar. "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" paneli klasörün <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>larını gösterir ve <mrk id="m9" translate="no">.vscode/launch.json</mrk> içindeki bir <mrk id="m7" translate="no">Node.js</mrk> programı veya web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sı başlatılabilir. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
     <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="f15b4db7f23c" its:tool="Claude Opus 5.6">
@@ -18716,6 +18716,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>InitializeComponent elle düzenlenmiş (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk>). <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">Tasarımcı</mrk> bu kodu değiştirebilir veya kaldırabilir.</target>
       </segment>
     </unit>
+    <unit id="u-a20acd003454" name="FormsDesigner.Scaled" its:tool="Claude Opus 5.6" lx:written="fcf48ec9fe17">
+      <segment state="translated">
+        <source>The form was scaled for the default font of <mrk id="m1" translate="no">.NET</mrk>, as the program does it: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. The new numbers were written with this change.</source>
+        <target>Form, programın da yaptığı gibi <mrk id="m1" translate="no">.NET</mrk> varsayılan yazı tipine göre ölçeklendi: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Yeni sayılar bu değişiklikle birlikte yazıldı.</target>
+      </segment>
+    </unit>
     <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="25db393ffb14" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
@@ -23643,36 +23649,36 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Şablon</mrk>u yazın</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="ed007341b0ff" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="8d5cccebd57a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it <mrk id="m6" translate="no">Planets.tt</mrk>, and replace the text of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
-Then mark this step as done.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ye sağ tıklayın ve "Ekle &gt; Yeni <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Öğe</mrk>" komutunu seçin. "Text Template (<mrk id="m5" translate="no">.tt</mrk>)" seçeneğini belirleyin, Planets adını verin ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın metnini bu <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>larla değiştirin:
+Save the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, then mark this step as done.</source>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ye sağ tıklayın ve "Ekle &gt; Yeni <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Öğe</mrk>" komutunu seçin. "Text Template (<mrk id="m5" translate="no">.tt</mrk>)" seçeneğini belirleyin, <mrk id="m6" translate="no">Planets.tt</mrk> adını verin ve <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın metnini bu <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>larla değiştirin:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 &lt;# ile #&gt; arasındaki metin, çalıştırılan C# kodudur. Geri kalan her şey sonuca yazılır.
 
-Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk>yı kaydedin, ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
     <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="ce216f9dfe95" its:tool="Claude Opus 5.6">

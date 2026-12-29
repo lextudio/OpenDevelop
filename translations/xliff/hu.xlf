@@ -11073,7 +11073,7 @@ A kötés egy <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">tulaj
         <target>Azonos megjelenés minden szövegnek</target>
       </segment>
     </unit>
-    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="e700508ebb92" its:tool="Claude Opus 5.6">
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="80cf3c1cc144" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
 
@@ -11084,7 +11084,7 @@ A kötés egy <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">tulaj
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+A style without a name counts for every TextBlock you put in the window. The list you add later has a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> of its own, and the style does not reach into it. The design view shows the change at once.
 
 Then mark this step as done.</source>
         <target>Írja be ezeket a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okat a <mrk id="m2" translate="no">&lt;Grid</mrk>&gt; fölé:
@@ -11096,7 +11096,7 @@ Then mark this step as done.</source>
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A név nélküli stílus az ablak minden TextBlock elemére érvényes. A tervezőnézet azonnal mutatja a változást.
+A név nélküli stílus minden olyan TextBlock elemre érvényes, amelyet az ablakba tesz. A később hozzáadott listának saját <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>ja van, arra a stílus nem hat. A tervezőnézet azonnal mutatja a változást.
 
 Ezután jelölje késznek ezt a lépést.</target>
       </segment>
@@ -11727,10 +11727,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Vagy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk> megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="5aa6d16d03ed" its:tool="Claude Opus 5.6">
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="657e3d442d34" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
-        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk> &gt; Megnyitás &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Mappa</mrk> parancs <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk> nélkül nyit meg egy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át, mint más szerkesztők. A „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panel mutatja a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>jait, és a <mrk id="m7" translate="no">.vscode/launch.json</mrk> fájlban lévő programok elindíthatók. Ezután jelölje késznek ezt a lépést.</target>
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and a <mrk id="m7" translate="no">Node.js</mrk> program or a web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> in <mrk id="m9" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk> &gt; Megnyitás &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Mappa</mrk> parancs <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk> nélkül nyit meg egy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át, mint más szerkesztők. A „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panel mutatja a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>jait, és a <mrk id="m9" translate="no">.vscode/launch.json</mrk> fájlban lévő <mrk id="m7" translate="no">Node.js</mrk>-program vagy web<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">lap</mrk> elindítható. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
     <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="cc15da4cd84d" its:tool="Claude Opus 5.6">
@@ -18397,6 +18397,12 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Az InitializeComponent metódust kézzel módosították (<mrk id="m2" translate="no">{0}</mrk>. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>: <mrk id="m3" translate="no">{1}</mrk>). A <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">tervező</mrk> megváltoztathatja vagy eltávolíthatja ezt a kódot.</target>
       </segment>
     </unit>
+    <unit id="u-a20acd003454" name="FormsDesigner.Scaled" its:tool="Claude Opus 5.6" lx:written="c61b5bbebf5a">
+      <segment state="translated">
+        <source>The form was scaled for the default font of <mrk id="m1" translate="no">.NET</mrk>, as the program does it: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. The new numbers were written with this change.</source>
+        <target>Az űrlap a <mrk id="m1" translate="no">.NET</mrk> alapértelmezett betűtípusához lett méretezve, ahogyan a program is teszi: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Az új számok ezzel a módosítással kerültek a kódba.</target>
+      </segment>
+    </unit>
     <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="14b3247e8a64" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
@@ -23225,36 +23231,36 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk> megírása</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="d1af11ac2fae" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="e176967ef169" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it <mrk id="m6" translate="no">Planets.tt</mrk>, and replace the text of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
-Then mark this step as done.</source>
-        <target>A „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelen kattintson a jobb gombbal a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>re, és válassza a Hozzáadás &gt; Új elem parancsot. Válassza a „Text Template (<mrk id="m5" translate="no">.tt</mrk>)” <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>t, adja neki a Planets nevet, és cserélje le a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> szövegét ezekre a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okra:
+Save the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, then mark this step as done.</source>
+        <target>A „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelen kattintson a jobb gombbal a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>re, és válassza a Hozzáadás &gt; Új elem parancsot. Válassza a „Text Template (<mrk id="m5" translate="no">.tt</mrk>)” <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>t, adja neki a <mrk id="m6" translate="no">Planets.tt</mrk> nevet, és cserélje le a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> szövegét ezekre a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okra:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 A &lt;# és a #&gt; közötti szöveg C#-kód, amely lefut. Minden más az eredménybe kerül.
 
-Ezután jelölje késznek ezt a lépést.</target>
+Mentse a <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>t, majd jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
     <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="2c435c8b49cb" its:tool="Claude Opus 5.6">

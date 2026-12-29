@@ -11410,7 +11410,7 @@ Un enlace conecta una <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-propert
         <target>Dar a todos los textos el mismo aspecto</target>
       </segment>
     </unit>
-    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="4ae65caa1cca" its:tool="Claude Opus 5.6">
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="b24271b2472a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
 
@@ -11421,7 +11421,7 @@ Un enlace conecta una <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-propert
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+A style without a name counts for every TextBlock you put in the window. The list you add later has a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> of its own, and the style does not reach into it. The design view shows the change at once.
 
 Then mark this step as done.</source>
         <target>Añada estas <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk>s encima de <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
@@ -11433,7 +11433,7 @@ Then mark this step as done.</source>
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-Un estilo sin nombre vale para todos los TextBlock de la ventana. La vista de diseño muestra el cambio enseguida.
+Un estilo sin nombre vale para todos los TextBlock que ponga en la ventana. La lista que añadirá más adelante tiene su propia <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">plantilla</mrk>, a la que el estilo no llega. La vista de diseño muestra el cambio enseguida.
 
 Después marque este paso como hecho.</target>
       </segment>
@@ -12064,10 +12064,10 @@ Después marque este paso como hecho.</target>
         <target>O abrir una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk></target>
       </segment>
     </unit>
-    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="2f0adb94b528" its:tool="Claude Opus 5.6">
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="dd1fa4fc0edb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk> &gt; Abrir &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> abre una <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> sin <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk>, como hacen otros editores. El panel «<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s» muestra sus <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s y se pueden iniciar los programas de <mrk id="m7" translate="no">.vscode/launch.json</mrk>. Después marque este paso como hecho.</target>
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and a <mrk id="m7" translate="no">Node.js</mrk> program or a web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> in <mrk id="m9" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk> &gt; Abrir &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> abre una <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> sin <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk>, como hacen otros editores. El panel «<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s» muestra sus <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s y se puede iniciar un programa de <mrk id="m7" translate="no">Node.js</mrk> o una <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk> web de <mrk id="m9" translate="no">.vscode/launch.json</mrk>. Después marque este paso como hecho.</target>
       </segment>
     </unit>
     <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="762f13c1ad7f" its:tool="Claude Opus 5.6">
@@ -18780,6 +18780,12 @@ Después marque este paso como hecho.</target>
         <target>InitializeComponent se ha editado a mano (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk>). El <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk> puede cambiar o quitar este código.</target>
       </segment>
     </unit>
+    <unit id="u-a20acd003454" name="FormsDesigner.Scaled" its:tool="Claude Opus 5.6" lx:written="4e37db6f1fc0">
+      <segment state="translated">
+        <source>The form was scaled for the default font of <mrk id="m1" translate="no">.NET</mrk>, as the program does it: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. The new numbers were written with this change.</source>
+        <target>El formulario se ha escalado para la fuente predeterminada de <mrk id="m1" translate="no">.NET</mrk>, como lo hace el programa: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Los nuevos números se han escrito con este cambio.</target>
+      </segment>
+    </unit>
     <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="7fbf52a42f38" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
@@ -23704,36 +23710,36 @@ Después marque este paso como hecho.</target>
         <target>Escribir la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">plantilla</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="65018a375fb8" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="15e2259115b6" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it <mrk id="m6" translate="no">Planets.tt</mrk>, and replace the text of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
-Then mark this step as done.</source>
-        <target>Haga clic con el botón derecho en el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> en el panel «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s» y elija Agregar &gt; Nuevo <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>. Elija «Text Template (<mrk id="m5" translate="no">.tt</mrk>)», póngale el nombre Planets y sustituya el texto del <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> por estas <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk>s:
+Save the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, then mark this step as done.</source>
+        <target>Haga clic con el botón derecho en el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> en el panel «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s» y elija Agregar &gt; Nuevo <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>. Elija «Text Template (<mrk id="m5" translate="no">.tt</mrk>)», póngale el nombre <mrk id="m6" translate="no">Planets.tt</mrk> y sustituya el texto del <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> por estas <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk>s:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">clas</mrk>s Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">clas</mrk>s Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 El texto entre &lt;# y #&gt; es código de C# que se ejecuta. Todo lo demás pasa al resultado.
 
-Después marque este paso como hecho.</target>
+Guarde el <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> y después marque este paso como hecho.</target>
       </segment>
     </unit>
     <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="b809e9fea9fb" its:tool="Claude Opus 5.6">

@@ -11523,7 +11523,7 @@ A binding connects a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property
         <target>すべてのテキストの外観をそろえる</target>
       </segment>
     </unit>
-    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="388f9963e117" its:tool="Claude Opus 5.6">
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="de8a44d439f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
 
@@ -11534,7 +11534,7 @@ A binding connects a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+A style without a name counts for every TextBlock you put in the window. The list you add later has a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> of its own, and the style does not reach into it. The design view shows the change at once.
 
 Then mark this step as done.</source>
         <target><mrk id="m2" translate="no">&lt;Grid</mrk>&gt; の上に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
@@ -11546,7 +11546,7 @@ Then mark this step as done.</source>
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-名前のないスタイルは、ウィンドウ内のすべての TextBlock に適用されます。デザイン ビューに変更がすぐに表示されます。
+名前のないスタイルは、ウィンドウに置いたすべての TextBlock に適用されます。後で追加するリストには独自の<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>があり、このスタイルは適用されません。デザイン ビューに変更がすぐに表示されます。
 
 その後、このステップを完了にしてください。</target>
       </segment>
@@ -12177,10 +12177,10 @@ Then mark this step as done.</source>
         <target>または<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を開く</target>
       </segment>
     </unit>
-    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="7cb81756df94" its:tool="Claude Opus 5.6">
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="0c427543fc21" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
-        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 開く &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>」を選ぶと、ほかのエディターと同じように、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>のない<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>が開きます。「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドにその<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>が表示され、<mrk id="m7" translate="no">.vscode/launch.json</mrk> のプログラムを開始できます。その後、このステップを完了にしてください。</target>
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and a <mrk id="m7" translate="no">Node.js</mrk> program or a web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> in <mrk id="m9" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 開く &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>」を選ぶと、ほかのエディターと同じように、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>のない<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>が開きます。「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドにその<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>が表示され、<mrk id="m9" translate="no">.vscode/launch.json</mrk> にある <mrk id="m7" translate="no">Node.js</mrk> プログラムや Web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を開始できます。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
     <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="76e674f121a0" its:tool="Claude Opus 5.6">
@@ -18904,6 +18904,12 @@ Then mark this step as done.</source>
         <target>InitializeComponent は手動で編集されています (<mrk id="m2" translate="no">{0}</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>目: <mrk id="m3" translate="no">{1}</mrk>)。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>がこのコードを変更または削除することがあります。</target>
       </segment>
     </unit>
+    <unit id="u-a20acd003454" name="FormsDesigner.Scaled" its:tool="Claude Opus 5.6" lx:written="05abd966debc">
+      <segment state="translated">
+        <source>The form was scaled for the default font of <mrk id="m1" translate="no">.NET</mrk>, as the program does it: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. The new numbers were written with this change.</source>
+        <target>フォームは、プログラムの実行時と同じように <mrk id="m1" translate="no">.NET</mrk> の既定のフォントに合わせて拡大縮小されました: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. 新しい数値は、この変更と一緒に書き込まれました。</target>
+      </segment>
+    </unit>
     <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="c7ec233851a4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
@@ -23846,36 +23852,36 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を書く</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="0aeef122db4d" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="764c7087d964" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it <mrk id="m6" translate="no">Planets.tt</mrk>, and replace the text of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
-Then mark this step as done.</source>
-        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「追加 &gt; 新しい<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」を選びます。「Text Template (<mrk id="m5" translate="no">.tt</mrk>)」を選び、Planets という名前を付けて、<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の内容を次の<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+Save the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「追加 &gt; 新しい<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」を選びます。「Text Template (<mrk id="m5" translate="no">.tt</mrk>)」を選び、<mrk id="m6" translate="no">Planets.tt</mrk> という名前を付けて、<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の内容を次の<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 &lt;# と #&gt; の間のテキストは、実行される C# コードです。それ以外はすべて結果に出力されます。
 
-その後、このステップを完了にしてください。</target>
+<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を保存してから、このステップを完了にしてください。</target>
       </segment>
     </unit>
     <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="088946c28bd2" its:tool="Claude Opus 5.6">

@@ -11074,7 +11074,7 @@ O legătură (binding) unește o <mrk id="m8" type="term" ref="../OpenDevelop.tb
         <target>Dați tuturor textelor același aspect</target>
       </segment>
     </unit>
-    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="f00618917f66" its:tool="Claude Opus 5.6">
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="f4c9b3fef39a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
 
@@ -11085,7 +11085,7 @@ O legătură (binding) unește o <mrk id="m8" type="term" ref="../OpenDevelop.tb
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+A style without a name counts for every TextBlock you put in the window. The list you add later has a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> of its own, and the style does not reach into it. The design view shows the change at once.
 
 Then mark this step as done.</source>
         <target>Adăugați aceste <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i deasupra lui <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
@@ -11097,7 +11097,7 @@ Then mark this step as done.</source>
     &lt;/Style&gt;
 &lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
 
-Un stil fără nume se aplică fiecărui TextBlock din fereastră. Vizualizarea de design arată imediat modificarea.
+Un stil fără nume se aplică fiecărui TextBlock pe care îl puneți în fereastră. Lista pe care o veți adăuga mai târziu are propriul <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk>, la care stilul nu ajunge. Vizualizarea de design arată imediat modificarea.
 
 Apoi marcați acest pas ca terminat.</target>
       </segment>
@@ -11728,10 +11728,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Sau deschideți un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></target>
       </segment>
     </unit>
-    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="ec3bf69d6109" its:tool="Claude Opus 5.6">
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="04f28084b63c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
-        <target>„Fișier &gt; Deschidere &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk>” deschide un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> fără <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>, ca în alte editoare. Panoul „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e” îi arată fișierele, iar programele din <mrk id="m7" translate="no">.vscode/launch.json</mrk> pot fi pornite. Apoi marcați acest pas ca terminat.</target>
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and a <mrk id="m7" translate="no">Node.js</mrk> program or a web <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> in <mrk id="m9" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>„Fișier &gt; Deschidere &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk>” deschide un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> fără <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>, ca în alte editoare. Panoul „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e” îi arată fișierele, iar un program <mrk id="m7" translate="no">Node.js</mrk> sau o <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> web din <mrk id="m9" translate="no">.vscode/launch.json</mrk> poate fi pornită. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
     <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="10124b95de47" its:tool="Claude Opus 5.6">
@@ -18398,6 +18398,12 @@ Apoi marcați acest pas ca terminat.</target>
         <target>InitializeComponent a fost editat manual (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk>). <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk>ul poate modifica sau elimina acest cod.</target>
       </segment>
     </unit>
+    <unit id="u-a20acd003454" name="FormsDesigner.Scaled" its:tool="Claude Opus 5.6" lx:written="305d0b733948">
+      <segment state="translated">
+        <source>The form was scaled for the default font of <mrk id="m1" translate="no">.NET</mrk>, as the program does it: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. The new numbers were written with this change.</source>
+        <target>Formularul a fost scalat pentru fontul implicit al <mrk id="m1" translate="no">.NET</mrk>, așa cum face și programul: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Noile numere au fost scrise odată cu această modificare.</target>
+      </segment>
+    </unit>
     <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="7a21743203bd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
@@ -23226,36 +23232,36 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Scrieți <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk>ul</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="f5070d1bf6fd" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="e24eb984183b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it <mrk id="m6" translate="no">Planets.tt</mrk>, and replace the text of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
-Then mark this step as done.</source>
-        <target>Faceți clic dreapta pe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e” și alegeți „Adăugare &gt; Element nou”. Alegeți „Text Template (<mrk id="m5" translate="no">.tt</mrk>)”, dați-i numele Planets și înlocuiți textul fișierului cu aceste <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
+Save the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, then mark this step as done.</source>
+        <target>Faceți clic dreapta pe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e” și alegeți „Adăugare &gt; Element nou”. Alegeți „Text Template (<mrk id="m5" translate="no">.tt</mrk>)”, dați-i numele <mrk id="m6" translate="no">Planets.tt</mrk> și înlocuiți textul fișierului cu aceste <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
 
-<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">clas</mrk>s Planets
-<mrk id="m11" translate="no">{</mrk>
-<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m15" translate="no">}</mrk>
+<mrk id="m9" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m10" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-class">clas</mrk>s Planets
+<mrk id="m12" translate="no">{</mrk>
+<mrk id="m13" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m14" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m15" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m16" translate="no">}</mrk>
 
 Textul dintre &lt;# și #&gt; este cod C# care se execută. Tot restul ajunge în rezultat.
 
-Apoi marcați acest pas ca terminat.</target>
+Salvați fișierul, apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
     <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="0cb7118a0231" its:tool="Claude Opus 5.6">
