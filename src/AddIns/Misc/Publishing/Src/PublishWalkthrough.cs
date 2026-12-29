@@ -22,6 +22,6 @@ namespace ICSharpCode.Publishing
 			new WalkthroughStep("about", "${res:Walkthrough.Publish.About.Title}", "${res:Walkthrough.Publish.About.Text}"),
 			new WalkthroughStep("sign", "${res:Walkthrough.Publish.Sign.Title}", "${res:Walkthrough.Publish.Sign.Text}"),
 			new WalkthroughStep("result", "${res:Walkthrough.Publish.Result.Title}", "${res:Walkthrough.Publish.Result.Text}"),
-			new WalkthroughStep("try", "${res:Walkthrough.Publish.Try.Title}", "${res:Walkthrough.Publish.Try.Text}")) { Order = 27, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
+			new WalkthroughStep("try", "${res:Walkthrough.Publish.Try.Title}", "${res:Walkthrough.Publish.Try.Text}")) { Order = 27, Group = WalkthroughGroup.GitAndPublishing, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
 	}
 }

@@ -5717,6 +5717,27 @@ Trust the folder only if you know where it came from.</value>
   <data name="Walkthrough.Finished" xml:space="preserve">
     <value>You have finished this walkthrough.</value>
   </data>
+  <data name="Walkthrough.Group.StartHere" xml:space="preserve">
+    <value>Start here</value>
+  </data>
+  <data name="Walkthrough.Group.Applications" xml:space="preserve">
+    <value>Desktop, web and mobile apps</value>
+  </data>
+  <data name="Walkthrough.Group.Languages" xml:space="preserve">
+    <value>Languages</value>
+  </data>
+  <data name="Walkthrough.Group.DebuggingAndTests" xml:space="preserve">
+    <value>Debugging and tests</value>
+  </data>
+  <data name="Walkthrough.Group.GitAndPublishing" xml:space="preserve">
+    <value>Git and publishing</value>
+  </data>
+  <data name="Walkthrough.Group.ToolsAndExtensions" xml:space="preserve">
+    <value>Tools and extensions</value>
+  </data>
+  <data name="Walkthrough.Group.More" xml:space="preserve">
+    <value>More</value>
+  </data>
   <data name="Walkthrough.Hide" xml:space="preserve">
     <value>Hide</value>
   </data>

@@ -26,7 +26,7 @@ namespace ICSharpCode.GitAddIn
 			new WalkthroughStep("history", "${res:Walkthrough.Git.History.Title}", "${res:Walkthrough.Git.History.Text}") {
 				Action = WalkthroughAction.Command<ShowGitWorkbenchCommand>("${res:Walkthrough.Git.History.Button}"),
 			},
-			new WalkthroughStep("branch", "${res:Walkthrough.Git.Branch.Title}", "${res:Walkthrough.Git.Branch.Text}")) { Order = 30 };
+			new WalkthroughStep("branch", "${res:Walkthrough.Git.Branch.Title}", "${res:Walkthrough.Git.Branch.Text}")) { Order = 30, Group = WalkthroughGroup.GitAndPublishing };
 	}
 
 	/// <summary>Opens the Git Changes pad for a step of <see cref="GitWalkthrough"/>. The View menu has the pad's own item.</summary>

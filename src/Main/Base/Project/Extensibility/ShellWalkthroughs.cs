@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			},
 			new WalkthroughStep("more", "${res:Walkthrough.CSharp.More.Title}", "${res:Walkthrough.CSharp.More.Text}") {
 				Action = WalkthroughAction.Open("${res:Walkthrough.CSharp.More.Button}", "https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/"),
-			}) { Order = 10 };
+			}) { Order = 10, Group = WalkthroughGroup.StartHere };
 
 		[Contribution]
 		public static Walkthrough FirstConsoleProgram { get; } = new("first-console-program", "${res:Walkthrough.Console.Title}", "${res:Walkthrough.Console.Description}",
@@ -53,7 +53,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			},
 			new WalkthroughStep("breakpoint", "${res:Walkthrough.Wpf.Breakpoint.Title}", "${res:Walkthrough.Console.Breakpoint.Text}") {
 				CompletedWhen = ShellExtension.DebuggeePaused,
-			}) { Order = 15 };
+			}) { Order = 15, Group = WalkthroughGroup.StartHere };
 
 		[Contribution]
 		public static Walkthrough FirstWpfProgram { get; } = new("first-wpf-program", "${res:Walkthrough.Wpf.Title}", "${res:Walkthrough.Wpf.Description}",
@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			},
 			new WalkthroughStep("breakpoint", "${res:Walkthrough.Wpf.Breakpoint.Title}", "${res:Walkthrough.Wpf.Breakpoint.Text}") {
 				CompletedWhen = ShellExtension.DebuggeePaused,
-			}) { Order = 20 };
+			}) { Order = 20, Group = WalkthroughGroup.Applications };
 
 		[Contribution]
 		public static Walkthrough FirstFormsProgram { get; } = new("first-windows-forms-program", "${res:Walkthrough.Forms.Title}", "${res:Walkthrough.Wpf.Description}",
@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			},
 			new WalkthroughStep("breakpoint", "${res:Walkthrough.Wpf.Breakpoint.Title}", "${res:Walkthrough.Wpf.Breakpoint.Text}") {
 				CompletedWhen = ShellExtension.DebuggeePaused,
-			}) { Order = 22 };
+			}) { Order = 22, Group = WalkthroughGroup.Applications };
 
 		[Contribution]
 		public static Walkthrough FirstWebPage { get; } = new("first-web-page", "${res:Walkthrough.Web.Title}", "${res:Walkthrough.Web.Description}",
@@ -107,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				CompletedWhen = ShellExtension.IsDebugging | ShellExtension.ExternalSession,
 			},
 			new WalkthroughStep("address", "${res:Walkthrough.Web.Address.Title}", "${res:Walkthrough.Web.Address.Text}")) {
-				Order = 24,
+				Order = 24, Group = WalkthroughGroup.Applications,
 				// A web server cannot run inside a page of the browser.
 				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
 			};
@@ -137,7 +137,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			new WalkthroughStep("convert", "${res:Walkthrough.File.Convert.Title}", "${res:Walkthrough.File.Convert.Text}") {
 				Action = WalkthroughAction.Command<ConvertFileBasedAppToProject>("${res:XML.MainMenu.BuildMenu.ConvertFileBasedApp}"),
 			}) {
-				Order = 16,
+				Order = 16, Group = WalkthroughGroup.StartHere,
 				// The page has no "dotnet run" and no terminal of the system.
 				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
 			};
@@ -162,7 +162,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			new WalkthroughStep("more", "${res:Walkthrough.Extension.More.Title}", "${res:Walkthrough.Extension.More.Text}") {
 				Action = WalkthroughAction.Open("${res:Walkthrough.Extension.More.Button}", "https://opendevelop.net/extensibility/getting-started"),
 			}) {
-				Order = 50,
+				Order = 50, Group = WalkthroughGroup.ToolsAndExtensions,
 				// The page cannot start a second IDE.
 				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
 			};

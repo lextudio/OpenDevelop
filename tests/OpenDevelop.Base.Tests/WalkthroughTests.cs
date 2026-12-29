@@ -107,6 +107,32 @@ public sealed class WalkthroughTests : IDisposable
 	}
 
 	[Fact]
+	public void TheGroups_AreInTheOrderOfTheIde_ThenThoseOfExtensions_ThenTheRest()
+	{
+		static Walkthrough In(string id, int order, WalkthroughGroup? group) => new(id, "T", "D", new WalkthroughStep("a", "A", "")) { Order = order, Group = group };
+		Walkthrough[] walkthroughs = [
+			In("rest", 1, null), In("own", 2, WalkthroughGroup.Custom("Games")), In("tools", 3, WalkthroughGroup.ToolsAndExtensions),
+			In("second", 5, WalkthroughGroup.StartHere), In("first", 4, WalkthroughGroup.StartHere), In("own2", 6, WalkthroughGroup.Custom("Games")),
+		];
+		var properties = new Properties();
+		WalkthroughService service = Load(new Facts(), properties, walkthroughs);
+
+		static string[] Ids(WalkthroughItemGroup group) => group.Walkthroughs.Select(w => w.Id[(Owner.Length + 1)..]).ToArray();
+		Assert.Equal([["first", "second"], ["tools"], ["own", "own2"], ["rest"]], service.Groups.Select(Ids));
+		Assert.Equal("Games", service.Groups[2].Title);
+		// The list without groups, from which the Start Page takes its cards, is as it was.
+		Assert.Equal([1, 2, 3, 4, 5, 6], service.Walkthroughs.Select(w => walkthroughs.Single(d => w.Id == Owner + "." + d.Id).Order));
+
+		service.Groups[0].Walkthroughs[1].Steps[0].IsDone = true;
+		service.Groups[2].IsCollapsed = true;
+		service = Load(new Facts(), properties, walkthroughs);
+		Assert.Equal([1, 0, 0, 0], service.Groups.Select(group => group.DoneCount));
+		Assert.Equal([false, false, true, false], service.Groups.Select(group => group.IsCollapsed));
+		service.Groups[2].IsCollapsed = false;
+		Assert.DoesNotContain(service.Groups, group => group.IsCollapsed);
+	}
+
+	[Fact]
 	public void AStepIsDone_OnceItsConditionWasTrue_AndStaysDone()
 	{
 		var facts = new Facts();

@@ -11029,6 +11029,48 @@ Csak akkor bízzon meg a <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-fol
         <target>Befejezte ezt az útmutatót.</target>
       </segment>
     </unit>
+    <unit id="u-bac1b0e4b892" name="Walkthrough.Group.StartHere" lx:written="7bb7f0b701e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Kezdje itt</target>
+      </segment>
+    </unit>
+    <unit id="u-241f656bebdb" name="Walkthrough.Group.Applications" lx:written="4026ccb33142" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Desktop, web and mobile apps</source>
+        <target>Asztali, webes és mobilalkalmazások</target>
+      </segment>
+    </unit>
+    <unit id="u-3c1352fe1bf3" name="Walkthrough.Group.Languages" lx:written="2cd1ae3f63e6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Languages</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Nyelv</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-d66994b0ba13" name="Walkthrough.Group.DebuggingAndTests" lx:written="1cb74794fc71" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debugging and tests</source>
+        <target>Hibakeresés és tesztek</target>
+      </segment>
+    </unit>
+    <unit id="u-196c942c7981" name="Walkthrough.Group.GitAndPublishing" lx:written="b794b372878d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Git and publishing</source>
+        <target>Git és közzététel</target>
+      </segment>
+    </unit>
+    <unit id="u-d1f5b29dcd2f" name="Walkthrough.Group.ToolsAndExtensions" lx:written="43136a3213ec" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök és <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">bővítmény</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-721448a858e7" name="Walkthrough.Group.More" lx:written="69e3d2309c76" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>More</source>
+        <target>Továbbiak</target>
+      </segment>
+    </unit>
     <unit id="u-81ca76b31c3b" name="Walkthrough.Hide" lx:written="071725aebbb9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide</source>

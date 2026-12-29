@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -43,7 +44,8 @@ public sealed class WalkthroughViewTests
 
 	/// <summary>The texts of the IDE's walkthroughs are in its own resources, those of an add-in in the add-in.</summary>
 	[Theory]
-	[InlineData("data/resources/StringResources.resx", "src/Main/Base/Project/Extensibility/ShellWalkthroughs.cs", "src/Main/Base/Project/Workbench/Walkthroughs")]
+	[InlineData("data/resources/StringResources.resx", "src/Main/Base/Project/Extensibility/ShellWalkthroughs.cs", "src/Main/Base/Project/Extensibility/WalkthroughService.cs",
+		"src/Main/Extensibility/OpenDevelop.Extensibility/Walkthroughs.cs", "src/Main/Base/Project/Workbench/Walkthroughs")]
 	[InlineData("src/AddIns/VersionControl/GitAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitAddIn/Src/GitWalkthrough.cs")]
 	[InlineData("src/AddIns/VersionControl/GitHubAddIn/.vsextension/string-resources.json", "src/AddIns/VersionControl/GitHubAddIn/Src/GitHubWalkthrough.cs")]
 	[InlineData("src/AddIns/Debugger/Debugger.AddIn/.vsextension/string-resources.json", "src/AddIns/Debugger/Debugger.AddIn/DebuggingWalkthrough.cs")]
@@ -118,6 +120,21 @@ public sealed class WalkthroughViewChildTests
 			Layout();
 			Assert.Null(view.ShownId);
 			Picture(view, "list");
+			// A click on a heading closes its group, and it stays closed when the list is made anew.
+			ToggleButton[] Headers() => All<ToggleButton>((DependencyObject)view.FindName("cards")).ToArray();
+			int Cards() => All<Button>((DependencyObject)view.FindName("cards")).Count(card => card.IsVisible);
+			Assert.Equal(service.Groups.Select(group => group.Title + " 0/" + group.Walkthroughs.Count), Headers().Select(System.Windows.Automation.AutomationProperties.GetName));
+			Assert.Equal(service.Walkthroughs.Count, Cards());
+			void Click(ToggleButton header) => ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.ToggleButtonAutomationPeer(header)).Toggle();
+			Click(Headers()[0]);
+			view.ShowList();
+			Layout();
+			Assert.Equal(service.Walkthroughs.Count - service.Groups[0].Walkthroughs.Count, Cards());
+			Assert.False(Headers()[0].IsChecked);
+			Picture(view, "closed");
+			Click(Headers()[0]);
+			Layout();
+			Assert.Equal(service.Walkthroughs.Count, Cards());
 			WalkthroughItem learn = service.Walkthroughs[0];
 			view.Show(learn);
 			Layout();

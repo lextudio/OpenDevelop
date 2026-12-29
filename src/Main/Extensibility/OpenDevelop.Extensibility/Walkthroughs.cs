@@ -48,8 +48,46 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>When set, the walkthrough is listed only while the constraint is true.</summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
 
+		/// <summary>The heading of the Walkthroughs pad that lists it; null for the common one, which is the last.</summary>
+		public WalkthroughGroup? Group { get; init; }
+
 		/// <summary>Its place among all walkthroughs, the lowest first.</summary>
 		public int Order { get; init; }
+	}
+
+	/// <summary>
+	/// A heading of the Walkthroughs pad. An extension uses one of the IDE's, or its own (<see cref="Custom"/>), which comes after them.
+	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed class WalkthroughGroup
+	{
+		WalkthroughGroup(string title) => Title = title;
+
+		/// <summary>The first steps in the IDE and in a language.</summary>
+		public static WalkthroughGroup StartHere { get; } = new("${res:Walkthrough.Group.StartHere}");
+
+		/// <summary>Programs for the desktop, the web and mobile devices, with their designers.</summary>
+		public static WalkthroughGroup Applications { get; } = new("${res:Walkthrough.Group.Applications}");
+
+		/// <summary>What the IDE does for a language.</summary>
+		public static WalkthroughGroup Languages { get; } = new("${res:Walkthrough.Group.Languages}");
+
+		/// <summary>Finding faults: the debugger, unit tests, the profiler.</summary>
+		public static WalkthroughGroup DebuggingAndTests { get; } = new("${res:Walkthrough.Group.DebuggingAndTests}");
+
+		/// <summary>Version control and giving the program to others.</summary>
+		public static WalkthroughGroup GitAndPublishing { get; } = new("${res:Walkthrough.Group.GitAndPublishing}");
+
+		/// <summary>The other tools of the IDE, and extending it.</summary>
+		public static WalkthroughGroup ToolsAndExtensions { get; } = new("${res:Walkthrough.Group.ToolsAndExtensions}");
+
+		/// <summary>A heading of the extension's own. Walkthroughs with the same title are listed together.</summary>
+		/// <param name="title">Its title; "%Key%" is localized as a command's display name is.</param>
+		public static WalkthroughGroup Custom(string title)
+			=> new(string.IsNullOrWhiteSpace(title) ? throw new ArgumentException("A group needs a title.", nameof(title)) : title);
+
+		/// <summary>The title as the manifest has it.</summary>
+		public string Title { get; }
 	}
 
 	/// <summary>

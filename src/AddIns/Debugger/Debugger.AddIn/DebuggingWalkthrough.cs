@@ -27,6 +27,6 @@ namespace Debugger.AddIn
 			new WalkthroughStep("attach", "${res:Walkthrough.Debugging.Attach.Title}", "${res:Walkthrough.Debugging.Attach.Text}"),
 			new WalkthroughStep("more", "${res:Walkthrough.Debugging.More.Title}", "${res:Walkthrough.Debugging.More.Text}") {
 				Action = WalkthroughAction.Open("${res:Walkthrough.Debugging.More.Button}", "https://opendevelop.net/manual/debugging"),
-			}) { Order = 26, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
+			}) { Order = 26, Group = WalkthroughGroup.DebuggingAndTests, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
 	}
 }

@@ -2022,6 +2022,8 @@ namespace OpenDevelop.Extensibility.Build
 				new XAttribute("title", walkthrough.Title),
 				new XAttribute("description", walkthrough.Description),
 				new XAttribute("order", walkthrough.Order));
+			if (walkthrough.Group is { } group)
+				item.Add(new XAttribute("group", group.Title));
 			foreach (Shell.WalkthroughStep step in walkthrough.Steps) {
 				var element = new XElement("Step",
 					new XAttribute("id", step.Id),

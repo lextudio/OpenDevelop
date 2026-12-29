@@ -33,6 +33,6 @@ namespace ICSharpCode.DeviceManager
 			new WalkthroughStep("change", "${res:Walkthrough.Mobile.Change.Title}", "${res:Walkthrough.Mobile.Change.Text}"),
 			new WalkthroughStep("phone", "${res:Walkthrough.Mobile.Phone.Title}", "${res:Walkthrough.Mobile.Phone.Text}") {
 				Action = WalkthroughAction.Open("${res:Walkthrough.Mobile.Phone.Button}", "https://opendevelop.net/manual/ios-apps"),
-			}) { Order = 28, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
+			}) { Order = 28, Group = WalkthroughGroup.Applications, VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$") };
 	}
 }

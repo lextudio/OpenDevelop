@@ -11502,6 +11502,48 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>你已完成这份导览。</target>
       </segment>
     </unit>
+    <unit id="u-bac1b0e4b892" name="Walkthrough.Group.StartHere" lx:written="df7006ca0697" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>从这里开始</target>
+      </segment>
+    </unit>
+    <unit id="u-241f656bebdb" name="Walkthrough.Group.Applications" lx:written="804a2f258364" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Desktop, web and mobile apps</source>
+        <target>桌面、Web 和移动应用</target>
+      </segment>
+    </unit>
+    <unit id="u-3c1352fe1bf3" name="Walkthrough.Group.Languages" lx:written="9f6fee1aba17" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Languages</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d66994b0ba13" name="Walkthrough.Group.DebuggingAndTests" lx:written="bc7a6093cb8d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debugging and tests</source>
+        <target>调试和测试</target>
+      </segment>
+    </unit>
+    <unit id="u-196c942c7981" name="Walkthrough.Group.GitAndPublishing" lx:written="c5bd6686ef5e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Git and publishing</source>
+        <target>Git 和发布</target>
+      </segment>
+    </unit>
+    <unit id="u-d1f5b29dcd2f" name="Walkthrough.Group.ToolsAndExtensions" lx:written="d722e63d8ac5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>和<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-721448a858e7" name="Walkthrough.Group.More" lx:written="38844b135cf7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>More</source>
+        <target>更多</target>
+      </segment>
+    </unit>
     <unit id="u-81ca76b31c3b" name="Walkthrough.Hide" lx:written="145219e726b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide</source>

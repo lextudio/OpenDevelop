@@ -11030,6 +11030,48 @@ Acordă încredere <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">f
         <target>Ați terminat acest ghid.</target>
       </segment>
     </unit>
+    <unit id="u-bac1b0e4b892" name="Walkthrough.Group.StartHere" lx:written="167f87946d23" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start here</source>
+        <target>Începeți aici</target>
+      </segment>
+    </unit>
+    <unit id="u-241f656bebdb" name="Walkthrough.Group.Applications" lx:written="dce4f06418b9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Desktop, web and mobile apps</source>
+        <target>Aplicații desktop, web și mobile</target>
+      </segment>
+    </unit>
+    <unit id="u-3c1352fe1bf3" name="Walkthrough.Group.Languages" lx:written="ddce8538050e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Languages</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>aje</target>
+      </segment>
+    </unit>
+    <unit id="u-d66994b0ba13" name="Walkthrough.Group.DebuggingAndTests" lx:written="a018d59a3b03" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debugging and tests</source>
+        <target>Depanare și teste</target>
+      </segment>
+    </unit>
+    <unit id="u-196c942c7981" name="Walkthrough.Group.GitAndPublishing" lx:written="17fe6e09a1e9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Git and publishing</source>
+        <target>Git și publicare</target>
+      </segment>
+    </unit>
+    <unit id="u-d1f5b29dcd2f" name="Walkthrough.Group.ToolsAndExtensions" lx:written="acc56c030a73" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk></source>
+        <target>Instrumente și <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensi</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-721448a858e7" name="Walkthrough.Group.More" lx:written="db57deec9601" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>More</source>
+        <target>Mai multe</target>
+      </segment>
+    </unit>
     <unit id="u-81ca76b31c3b" name="Walkthrough.Hide" lx:written="566ef8b365d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hide</source>

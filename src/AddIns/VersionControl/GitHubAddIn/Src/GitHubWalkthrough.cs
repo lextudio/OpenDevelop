@@ -20,7 +20,7 @@ public static class GitHubWalkthrough
 			Action = WalkthroughAction.Command<OpenGitHubRepositoryCommand>("${res:GitHub.OpenRepository.Menu}"),
 		},
 		new WalkthroughStep("commit", "${res:Walkthrough.GitHub.Commit.Title}", "${res:Walkthrough.GitHub.Commit.Text}"),
-		new WalkthroughStep("push", "${res:Walkthrough.GitHub.Push.Title}", "${res:Walkthrough.GitHub.Push.Text}")) { Order = 40 };
+		new WalkthroughStep("push", "${res:Walkthrough.GitHub.Push.Title}", "${res:Walkthrough.GitHub.Push.Text}")) { Order = 40, Group = WalkthroughGroup.GitAndPublishing };
 }
 
 /// <summary>The sign-in for a step of <see cref="GitHubWalkthrough"/>, as the button in the title bar does it.</summary>

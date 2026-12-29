@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -59,8 +61,34 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			stepsPage.Visibility = Visibility.Collapsed;
 			showOnStartPage.IsChecked = !WalkthroughCards.IsHidden;
 			cards.Children.Clear();
-			foreach (WalkthroughItem walkthrough in service.Walkthroughs)
-				cards.Children.Add(WalkthroughCards.CreateCard(walkthrough, () => Show(walkthrough)));
+			foreach (WalkthroughItemGroup group in service.Groups) {
+				var items = new StackPanel { Margin = new Thickness(0, 4, 0, 4) };
+				foreach (WalkthroughItem walkthrough in group.Walkthroughs)
+					items.Children.Add(WalkthroughCards.CreateCard(walkthrough, () => Show(walkthrough)));
+				cards.Children.Add(CreateHeader(group, items));
+				cards.Children.Add(items);
+			}
+		}
+
+		ToggleButton CreateHeader(WalkthroughItemGroup group, UIElement items)
+		{
+			var progress = new TextBlock { Text = group.DoneCount + "/" + group.Walkthroughs.Count, Margin = new Thickness(8, 0, 0, 0) };
+			progress.SetResourceReference(TextBlock.ForegroundProperty, "MutedForeground");
+			DockPanel.SetDock(progress, Dock.Right);
+			var title = new TextBlock { Text = group.Title, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+			var header = new ToggleButton { Style = (Style)FindResource("GroupHeader"), Content = new DockPanel { Children = { progress, title } }, IsChecked = !group.IsCollapsed };
+			AutomationProperties.SetName(header, group.Title + " " + progress.Text);
+			void Update() => items.Visibility = header.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+			Update();
+			// Not Click, which a screen reader does not raise.
+			header.Checked += (_, _) => Toggled();
+			header.Unchecked += (_, _) => Toggled();
+			void Toggled()
+			{
+				group.IsCollapsed = header.IsChecked != true;
+				Update();
+			}
+			return header;
 		}
 
 		public void Show(WalkthroughItem walkthrough)

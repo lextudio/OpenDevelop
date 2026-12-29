@@ -14,5 +14,5 @@ public static class ChatWalkthrough
 			Action = WalkthroughAction.Command<ShowChatCommand>("%Walkthrough.Chat.Open.Button%"),
 		},
 		new WalkthroughStep("ask", "%Walkthrough.Chat.Ask.Title%", "%Walkthrough.Chat.Ask.Text%"),
-		new WalkthroughStep("complete", "%Walkthrough.Chat.Completion.Title%", "%Walkthrough.Chat.Completion.Text%")) { Order = 45 };
+		new WalkthroughStep("complete", "%Walkthrough.Chat.Completion.Title%", "%Walkthrough.Chat.Completion.Text%")) { Order = 45, Group = WalkthroughGroup.ToolsAndExtensions };
 }

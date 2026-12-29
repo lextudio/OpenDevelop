@@ -3642,6 +3642,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough
 [ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Description.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Group.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup?
+[ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Group.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Id.get -> string!
 [ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Order.get -> int
 [ODEXT003]OpenDevelop.Extensibility.Shell.Walkthrough.Order.init -> void
@@ -3654,6 +3656,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.Address.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.CommandType.get -> System.Type?
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughAction.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughGroup
+[ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughGroup.Title.get -> string!
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Action.get -> OpenDevelop.Extensibility.Shell.WalkthroughAction?
 [ODEXT003]OpenDevelop.Extensibility.Shell.WalkthroughStep.Action.init -> void
@@ -4046,3 +4050,10 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Shell.FileRunContext.operator ==(OpenDevelop.Extensibility.Shell.FileRunContext? left, OpenDevelop.Extensibility.Shell.FileRunContext? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughAction.Command<T>(string! displayName) -> OpenDevelop.Extensibility.Shell.WalkthroughAction!
 [ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughAction.Open(string! displayName, string! address) -> OpenDevelop.Extensibility.Shell.WalkthroughAction!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.Custom(string! title) -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.Applications.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.DebuggingAndTests.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.GitAndPublishing.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.Languages.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.StartHere.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.WalkthroughGroup.ToolsAndExtensions.get -> OpenDevelop.Extensibility.Shell.WalkthroughGroup!

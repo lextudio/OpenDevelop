@@ -27,6 +27,34 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- The heading of a group of walkthroughs: checked while the group is open. -->
+    <Style x:Key="GroupHeader" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="back" Background="Transparent" Padding="2,5,6,5">
+              <DockPanel>
+                <Path x:Name="arrow" DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,4,0" Data="M4,2 L8,6 L4,10" Stroke="{DynamicResource Foreground}" StrokeThickness="1.4" VerticalAlignment="Center" />
+                <ContentPresenter VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="arrow" Property="Data" Value="M2,4 L6,8 L10,4" />
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="back" Property="Background" Value="{DynamicResource HoverBackground}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="back" Property="Background" Value="{DynamicResource HoverBackground}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <!-- The circle of a step, with a check mark when the step is done. -->
     <Style x:Key="DoneCircle" TargetType="CheckBox">
       <Setter Property="Template">

@@ -1,3 +1,4 @@
+#pragma warning disable ODEXT003 // Walkthroughs are OpenDevelop's own addition to the API.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,6 +6,7 @@ using System.Linq;
 using System.Windows.Input;
 using System.Xml;
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
@@ -20,6 +22,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		const string PropertiesKey = "OpenDevelop.Walkthroughs";
 		const string DoneKey = "Done";
 		const string ReopenedKey = "Reopened";
+		const string CollapsedKey = "Collapsed";
+
+		// The headings in their order in the pad; those of extensions come after them, and the one for the rest is the last.
+		static readonly string[] knownGroups = new[] {
+			WalkthroughGroup.StartHere, WalkthroughGroup.Applications, WalkthroughGroup.Languages,
+			WalkthroughGroup.DebuggingAndTests, WalkthroughGroup.GitAndPublishing, WalkthroughGroup.ToolsAndExtensions,
+		}.Select(group => group.Title).ToArray();
+		internal const string CommonGroup = "${res:Walkthrough.Group.More}";
 
 		static WalkthroughService current;
 
@@ -66,6 +76,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			.Where(c => c.Name == "Walkthrough" && c.AddIn?.Suspended != true && Condition.GetFailedAction(c.Conditions, null) == ConditionFailedAction.Nothing)
 			.OrderBy(c => int.TryParse(c.Properties["order"], out int order) ? order : 0) // stable: then as the manifests list them
 			.Select(ItemOf).ToArray();
+
+		/// <summary><see cref="Walkthroughs"/> under the headings of the pad, in the order of the headings; none without a walkthrough.</summary>
+		public IReadOnlyList<WalkthroughItemGroup> Groups => Walkthroughs.GroupBy(w => StringParser.Parse(w.Group), StringComparer.CurrentCulture)
+			.OrderBy(group => group.Min(w => Array.IndexOf(knownGroups, w.Group) is >= 0 and int known ? known : w.Group == CommonGroup ? int.MaxValue : knownGroups.Length))
+			.Select(group => new WalkthroughItemGroup(this, group.First().Group, group.Key, group.ToArray())).ToArray();
+
+		internal bool IsCollapsed(string group) => properties.GetList<string>(CollapsedKey).Contains(group);
+
+		internal void SetCollapsed(string group, bool value)
+		{
+			var collapsed = properties.GetList<string>(CollapsedKey).Where(g => g != group);
+			properties.SetList(CollapsedKey, (value ? collapsed.Append(group) : collapsed).ToArray());
+		}
 
 		/// <summary>
 		/// The walkthrough whose steps the pad shows; null while it shows the list. Only its steps are done by what happens in the
@@ -191,6 +214,33 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 	}
 
+	/// <summary>A heading of the Walkthroughs pad with its walkthroughs.</summary>
+	public sealed class WalkthroughItemGroup
+	{
+		readonly WalkthroughService service;
+		readonly string id; // the title before it is translated, so that the state stays when the language changes
+
+		internal WalkthroughItemGroup(WalkthroughService service, string id, string title, IReadOnlyList<WalkthroughItem> walkthroughs)
+		{
+			this.service = service;
+			this.id = id;
+			Title = title;
+			Walkthroughs = walkthroughs;
+		}
+
+		public string Title { get; }
+
+		public IReadOnlyList<WalkthroughItem> Walkthroughs { get; }
+
+		public int DoneCount => Walkthroughs.Count(w => w.IsDone);
+
+		/// <summary>Whether the user closed it in the pad; kept with the progress.</summary>
+		public bool IsCollapsed {
+			get => service.IsCollapsed(id);
+			set => service.SetCollapsed(id, value);
+		}
+	}
+
 	/// <summary>A walkthrough as the IDE shows it.</summary>
 	public sealed class WalkthroughItem
 	{
@@ -209,6 +259,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public string Title => StringParser.Parse(codon.Properties["title"]);
 
 		public string Description => StringParser.Parse(codon.Properties["description"]);
+
+		/// <summary>The title of its heading in the pad, as the manifest has it.</summary>
+		internal string Group => codon.Properties["group"] is { Length: > 0 } group ? group : WalkthroughService.CommonGroup;
 
 		public IReadOnlyList<WalkthroughStepItem> Steps { get; }
 
