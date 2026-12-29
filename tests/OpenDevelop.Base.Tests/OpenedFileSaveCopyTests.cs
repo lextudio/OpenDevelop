@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using Xunit;
 
@@ -10,7 +12,7 @@ namespace OpenDevelop.Base.Tests;
 public class OpenedFileSaveCopyTests
 {
 	// A view holding unsaved text, as an editor does.
-	sealed class TextView : AbstractViewContent
+	class TextView : AbstractViewContent
 	{
 		public string Text = "";
 		public override object Control => null!;
@@ -20,6 +22,45 @@ public class OpenedFileSaveCopyTests
 			var writer = new StreamWriter(stream);
 			writer.Write(Text);
 			writer.Flush();
+		}
+	}
+
+	sealed class WholeFileView : TextView, IWholeFileView
+	{
+	}
+
+	sealed class DocumentView : TextView, IFileDocumentProvider
+	{
+		public IDocument GetDocumentForFile(OpenedFile file) => new TextDocument(Text);
+		public override object? GetService(Type serviceType) => serviceType == typeof(IFileDocumentProvider) ? this : null;
+	}
+
+	// A conflict resolved in the merge tab, while the file was open in an editor too: the editor's text went to disk.
+	[Theory]
+	[InlineData(true, "merged")]
+	[InlineData(false, "typed")] // a designer, which has no text of its own
+	public void Saving_TakesTheEditorsText_UnlessTheCurrentViewEditsTheWholeFile(bool isWholeFile, string expected)
+	{
+		string folder = Directory.CreateTempSubdirectory("od-save-view-").FullName;
+		try {
+			string path = Path.Combine(folder, "a.cs");
+			File.WriteAllText(path, "old");
+			var file = new SimpleOpenedFile(path);
+			var editor = new DocumentView();
+			TextView other = isWholeFile ? new WholeFileView() : new TextView();
+			file.RegisterView(editor);
+			file.RegisterView(other);
+			file.SwitchedToView(editor);
+			file.SwitchedToView(other);
+			editor.Text = "typed";
+			other.Text = "merged";
+
+			FileName copy = FileName.Create(Path.Combine(folder, "copy.cs"));
+			file.SaveCopyToDisk(copy);
+
+			Assert.Equal(expected, File.ReadAllText(copy));
+		} finally {
+			Directory.Delete(folder, true);
 		}
 	}
 

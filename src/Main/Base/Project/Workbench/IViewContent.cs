@@ -25,6 +25,14 @@ using ICSharpCode.Core;
 namespace ICSharpCode.SharpDevelop.Workbench
 {
 	/// <summary>
+	/// A view that holds the whole text or data of its file. While it is the current view of the file, what it saves is the
+	/// file, also when an editor with older text is open in another tab.
+	/// </summary>
+	public interface IWholeFileView
+	{
+	}
+
+	/// <summary>
 	/// IViewContent is the base interface for "windows" in the document area of SharpDevelop.
 	/// A view content is a view onto multiple files, or other content that opens like a document
 	/// (e.g. the start page).

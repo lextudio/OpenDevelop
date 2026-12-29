@@ -3,8 +3,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using static ICSharpCode.GitAddIn.Repositories.Texts;
 
@@ -12,7 +14,7 @@ namespace ICSharpCode.GitAddIn.Workbench.Views;
 
 /// <summary>The tab that merges a file. It edits the file like an editor does, so the IDE saves it, asks before it is closed, and
 /// reads it again when something else changed it.</summary>
-sealed class MergeViewContent : AbstractViewContent
+sealed class MergeViewContent : AbstractViewContent, IWholeFileView, IFileDocumentProvider
 {
     static readonly UTF8Encoding strict = new(false, true);
     static readonly byte[] mark = [0xEF, 0xBB, 0xBF];
@@ -61,6 +63,11 @@ sealed class MergeViewContent : AbstractViewContent
         if (content.View.Source is not { } shown || shown.Conflict != source.Conflict || shown.Names != source.Names)
             content.View.Show(source);
     }
+
+    /// <summary>The text for others, such as the language service, while this is the file's current view.</summary>
+    public IDocument? GetDocumentForFile(OpenedFile file) => file == PrimaryFile ? View.Document : null;
+
+    public override object? GetService(Type serviceType) => serviceType == typeof(IFileDocumentProvider) ? this : base.GetService(serviceType);
 
     public override void Load(OpenedFile file, Stream stream)
     {

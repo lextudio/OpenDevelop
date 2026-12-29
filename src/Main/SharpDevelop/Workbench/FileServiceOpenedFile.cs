@@ -32,6 +32,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		readonly FileService fileService;
 		List<IViewContent> registeredViews = new List<IViewContent>();
 		FileChangeWatcher fileChangeWatcher;
+		// Once for all views: a single Unsubscribe removes every equal handler, so closing one view would leave the others deaf.
+		IDisposable activeViewSubscription;
 		
 		protected override void ChangeFileName(FileName newValue)
 		{
@@ -84,7 +86,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			registeredViews.Add(view);
 			
 			if (SD.Workbench != null) {
-				MessageBus<WorkbenchContextChangedEventArgs>.Subscribers += WorkbenchActiveViewContentChanged;
+				activeViewSubscription ??= MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchActiveViewContentChanged);
 				if (SD.Workbench.ActiveViewContent == view) {
 					SwitchedToView(view);
 				}
@@ -101,9 +103,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				throw new ArgumentNullException("view");
 			Debug.Assert(registeredViews.Contains(view));
 			
-			if (SD.Workbench != null) {
-				MessageBus<WorkbenchContextChangedEventArgs>.Subscribers -= WorkbenchActiveViewContentChanged;
-			}
 			#if DEBUG
 			view.Disposed -= ViewDisposed;
 			#endif
@@ -117,6 +116,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				}
 			} else {
 				// all views to the file were closed
+				activeViewSubscription?.Dispose();
+				activeViewSubscription = null;
 				CloseIfAllViewsClosed();
 			}
 		}

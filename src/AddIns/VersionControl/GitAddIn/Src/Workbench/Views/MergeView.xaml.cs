@@ -72,6 +72,8 @@ public partial class MergeView : UserControl, IDisposable
 
     internal string Text => result.Text;
 
+    internal ICSharpCode.AvalonEdit.Document.TextDocument Document => result.Document;
+
     /// <summary>The conflict is the one that git still has, so staging the file resolves it.</summary>
     bool IsWaiting => source != null && session.Repository == source.Repository
         && session.Changes(ChangeArea.Unstaged).Any(change => change.Kind == ChangeKind.Conflicted && change.Path == source.Conflict.Path);

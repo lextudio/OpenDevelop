@@ -92,7 +92,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// capture needs), and it closes when the file is deleted. An editor that uses streams has an
 	/// <see cref="IDocumentStreamControl"/> in place of the model.
 	/// </summary>
-	public sealed class ExtensionEditorView : AbstractViewContent
+	public sealed class ExtensionEditorView : AbstractViewContent, IWholeFileView
 	{
 		const string FilePathProperty = "FilePath", TextProperty = "Text", SaveStampProperty = "SaveStamp";
 		int saves;

@@ -341,11 +341,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// the active view cannot provide one: a secondary visual-designer view attached to the
 		/// same .cs file does not own the primary file's editing surface, and asking it to
 		/// serialize that file wrote stale disk bytes over the user's dirty buffer (measured
-		/// data loss). Falls back to currentView, then to the in-memory fileData cache.
+		/// data loss). A view that says it edits the whole file is never passed over. Falls back to currentView, then to the in-memory fileData cache.
 		/// </summary>
 		IViewContent SelectSavingView()
 		{
-			if (currentView == null || !ShouldPreferLiveCodeDocument())
+			if (currentView is null or IWholeFileView || !ShouldPreferLiveCodeDocument())
 				return currentView;
 			if (TracksLiveDocument(currentView))
 				return currentView;
