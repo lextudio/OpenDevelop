@@ -17,6 +17,9 @@
   "primaryOutputs": [
     {
       "path": "OpenDevelopExtension.1.csproj"
+    },
+    {
+      "path": "HelloCommand.cs"
     }
   ]
 }
