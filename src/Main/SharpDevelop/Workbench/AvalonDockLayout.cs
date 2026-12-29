@@ -374,8 +374,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public void LoadSwitchedConfiguration(bool keepOpenPads)
 		{
 			var open = dockWorkspace.ToolPanes.Where(pane => pane.IsVisible).ToList();
-			ToolPaneModel walkthroughs = open.FirstOrDefault(pane => pane.LegacyPadClass == typeof(WalkthroughPad).FullName
-				&& dockWorkspace.FindAnchorable(pane) is { IsHidden: false, IsSelected: true });
+			ToolPaneModel walkthroughs = FrontWalkthroughs();
 			LoadConfiguration();
 			if (!dockingManager.IsLoaded)
 				return;
@@ -385,19 +384,28 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				dockWorkspace.BringForward(walkthroughs);
 		}
 
+		/// <summary>The Walkthroughs pad when the user reads it: a step can be to change the layout.</summary>
+		ToolPaneModel FrontWalkthroughs() => dockWorkspace.ToolPanes.FirstOrDefault(pane => pane.IsVisible && pane.LegacyPadClass == typeof(WalkthroughPad).FullName
+			&& dockWorkspace.FindAnchorable(pane) is { IsHidden: false, IsSelected: true });
+
+		void LoadLayoutKeepingWalkthroughs(Action load)
+		{
+			ToolPaneModel walkthroughs = FrontWalkthroughs();
+			LoadLayouts(load);
+			if (walkthroughs != null && dockingManager.IsLoaded) {
+				dockWorkspace.ReopenToolPanes([walkthroughs]);
+				dockWorkspace.BringForward(walkthroughs);
+			}
+			StoreConfiguration();
+		}
+
 		public void SaveLayout(string fileName) => dockWorkspace.SaveLayout(fileName);
 
 		public void ApplyLayout(string fileName)
-		{
-			LoadLayouts(() => dockWorkspace.RestoreLayout(fileName, _ => false));
-			StoreConfiguration();
-		}
+			=> LoadLayoutKeepingWalkthroughs(() => dockWorkspace.RestoreLayout(fileName, _ => false));
 
 		public void ResetLayout()
-		{
-			LoadLayouts(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault));
-			StoreConfiguration();
-		}
+			=> LoadLayoutKeepingWalkthroughs(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault));
 
 		public void LoadConfiguration() => LoadLayouts(TryLoadConfiguration);
 
