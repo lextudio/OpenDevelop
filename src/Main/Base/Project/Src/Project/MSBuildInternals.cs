@@ -173,7 +173,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				string resolvers = null;
 				try {
 					resolvers = AddInMSBuildSdks.WriteResolverManifest(Path.Combine(binDir, "SdkResolvers", AddInMSBuildSdks.ResolverName, AddInMSBuildSdks.ResolverName + ".dll"),
-						Path.Combine(Path.GetTempPath(), "OpenDevelop-SdkResolvers-IDE"));
+						Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop-SdkResolvers-IDE"));
 				} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
 					LoggingService.Warn("Could not write the SDK resolver manifests outside the application.", ex);
 				}

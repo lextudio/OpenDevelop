@@ -56,7 +56,7 @@ namespace ICSharpCode.SharpDevelop.Logging
 			layout.ActivateOptions();
 
 			var fileAppender = new log4net.Appender.FileAppender {
-				File = Path.Combine(Path.GetTempPath(), "OpenDevelop.log"),
+				File = Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop.log"),
 				AppendToFile = false,
 				ImmediateFlush = true,
 				Layout = layout

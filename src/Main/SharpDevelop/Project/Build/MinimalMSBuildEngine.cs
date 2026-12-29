@@ -71,7 +71,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		static string PinnedSdkDirectory(string sdkVersion)
 		{
-			string directory = Path.Combine(Path.GetTempPath(), "OpenDevelop-sdk-pin", sdkVersion);
+			string directory = Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop-sdk-pin", sdkVersion);
 			string globalJson = Path.Combine(directory, "global.json");
 			string content = "{\n  \"sdk\": {\n    \"version\": \"" + sdkVersion + "\",\n    \"rollForward\": \"disable\",\n    \"allowPrerelease\": true\n  }\n}\n";
 			try {

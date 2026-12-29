@@ -386,7 +386,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			try {
 				var type = e?.Data?.GetData("ComponentTypeName") as string ?? "<none>";
 				var position = e?.GetPosition(textArea) ?? new Point();
-				File.AppendAllText(Path.Combine(Path.GetTempPath(), "opendevelop-xaml-drop.log"),
+				File.AppendAllText(ICSharpCode.SharpDevelop.Util.UserTempFolder.Create("opendevelop-xaml-drop.log"),
 					$"[{DateTime.Now:HH:mm:ss.fff}] {stage} allowDrop={textArea.AllowDrop} type={type} pos=({position.X:F1},{position.Y:F1}) handled={e?.Handled}{Environment.NewLine}");
 			} catch { }
 		}

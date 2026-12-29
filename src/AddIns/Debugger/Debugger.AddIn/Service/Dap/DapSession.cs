@@ -2072,7 +2072,7 @@ namespace Debugger.AddIn.Service.Dap
 			try {
 				// Test runs name a log directory that CI uploads; keep the adapter logs there.
 				string directory = string.IsNullOrEmpty(TestLogDirectory)
-					? Path.Combine(Path.GetTempPath(), "OpenDevelop-DebugAdapter")
+					? Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop-DebugAdapter")
 					: TestLogDirectory;
 				Directory.CreateDirectory(directory);
 				// CleanupSession only runs when the session is disposed, and a hard kill of the IDE

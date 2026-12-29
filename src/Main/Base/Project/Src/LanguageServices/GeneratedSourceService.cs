@@ -31,10 +31,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			return await remote.Protocol.RoslynGeneratedSourcesAsync(new TextDocumentIdentifier(additionalFile), cancellationToken).ConfigureAwait(false);
 		}
 
-		/// <summary>Writes a generated document under the user's temp folder, read-only (it is output, an edit would be lost), and returns its path.</summary>
+		/// <summary>Writes a generated document under the user's own temp folder, read-only (it is output, an edit would be lost), and returns its path.</summary>
 		public static string WriteReadOnlyCopy(string projectName, GeneratedSourceInfo source)
 		{
-			var directory = Path.Combine(Path.GetTempPath(), "OpenDevelop", "Generated", Sanitize(projectName));
+			var directory = Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop", "Generated", Sanitize(projectName));
 			Directory.CreateDirectory(directory);
 			var path = Path.Combine(directory, Sanitize(source.HintName));
 			if (File.Exists(path))

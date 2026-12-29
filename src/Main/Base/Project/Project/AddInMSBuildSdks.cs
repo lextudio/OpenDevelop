@@ -43,7 +43,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			LoggingService.Info("MSBuild SDKs from add-ins: " + string.Join(", ", roots));
 			string resolver = Path.Combine(AppContext.BaseDirectory, "SdkResolvers", ResolverName, ResolverName + ".dll");
 			try {
-				ChildResolversFolder = WriteResolverManifest(resolver, Path.Combine(Path.GetTempPath(), "OpenDevelop-SdkResolvers"));
+				ChildResolversFolder = WriteResolverManifest(resolver, Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop-SdkResolvers"));
 			} catch (IOException ex) {
 				LoggingService.Warn("Builds cannot resolve the add-ins' MSBuild SDKs", ex);
 			} catch (UnauthorizedAccessException ex) {

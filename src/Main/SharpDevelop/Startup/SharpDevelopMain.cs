@@ -208,7 +208,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 				
 				startup.DomPersistencePath = ConfigurationManager.AppSettings["domPersistencePath"];
 				if (string.IsNullOrEmpty(startup.DomPersistencePath)) {
-					startup.DomPersistencePath = Path.Combine(Path.GetTempPath(), "SharpDevelop" + RevisionClass.Major + "." + RevisionClass.Minor);
+					startup.DomPersistencePath = Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "SharpDevelop" + RevisionClass.Major + "." + RevisionClass.Minor);
 					#if DEBUG
 					startup.DomPersistencePath = Path.Combine(startup.DomPersistencePath, "Debug");
 					#endif

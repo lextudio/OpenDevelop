@@ -43,7 +43,7 @@ dump_diagnostics() {
   fi
   echo "leftover dotnet children: $(pgrep -af 'dotnet' 2>/dev/null | tr '\n' ' ' || true)" >&2
   local log
-  for log in "${app_log:-}" "${TMPDIR:-/tmp}/OpenDevelop.log" /tmp/OpenDevelop.log; do
+  for log in "${app_log:-}" "${XDG_CACHE_HOME:-$HOME/.cache}/OpenDevelop/OpenDevelop.log" "${TMPDIR:-/tmp}/OpenDevelop.log" /tmp/OpenDevelop.log; do
     [[ -n "$log" && -f "$log" ]] || continue
     echo "--- $log (last 80 lines) ---" >&2
     tail -n 80 "$log" >&2 || true

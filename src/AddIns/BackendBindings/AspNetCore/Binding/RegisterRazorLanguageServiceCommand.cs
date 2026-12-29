@@ -60,7 +60,7 @@ public static class RegisterRazorLanguageServiceCommand
 		bridgeInstance = bridge;
 		// The projections are .__razor.html documents of the HTML server.
 		htmlNotifications = await languages.SubscribeServerNotificationsAsync(".html", bridge.OnHtmlServerNotification, cancellationToken).ConfigureAwait(false);
-		var (registration, client) = RazorLanguageServerLaunch.Create(payload, sdk.DotNetPath, Path.Combine(Path.GetTempPath(), "OpenDevelop", "Razor"), bridge);
+		var (registration, client) = RazorLanguageServerLaunch.Create(payload, sdk.DotNetPath, Path.Combine(ICSharpCode.SharpDevelop.Util.UserTempFolder.Location, "OpenDevelop", "Razor"), bridge);
 		await languages.RegisterLanguageServerAsync(registration, client, cancellationToken).ConfigureAwait(false);
 	}
 
