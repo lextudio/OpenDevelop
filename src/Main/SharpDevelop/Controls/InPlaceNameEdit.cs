@@ -54,6 +54,9 @@ internal sealed class InPlaceNameEdit : INotifyPropertyChanged
     /// <summary>After the end: the name to give, or null when the old one stays.</summary>
     public string? NewName { get; private set; }
 
+    /// <summary>After the end: whether that was by Escape.</summary>
+    public bool IsCanceled { get; private set; }
+
     private string Name => text.Trim();
 
     private bool IsUnchanged => Name.Length == 0 || Name == OldName;
@@ -74,6 +77,7 @@ internal sealed class InPlaceNameEdit : INotifyPropertyChanged
     public void Cancel()
     {
         Error = null;
+        IsCanceled = !IsFinished;
         Finish(null);
     }
 

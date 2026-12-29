@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using ICSharpCode.SharpDevelop.Controls;
+using ICSharpCode.SharpDevelop.Services;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -49,6 +51,7 @@ public class InPlaceNameEditTests
 		var edit = Start();
 		edit.Text = "a?";
 		edit.Cancel();
+		Assert.True(edit.IsCanceled);
 		Assert.Null(edit.Error);
 		Assert.Equal([null], ends);
 	}
@@ -101,4 +104,44 @@ public class InPlaceNameEditTests
 		edit.Accept();
 		Assert.Equal(["form1.cs"], ends);
 	}
+
+	[Fact]
+	public void Escape_after_the_end_does_not_cancel()
+	{
+		var edit = Start();
+		edit.Leave();
+		edit.Cancel();
+		Assert.False(edit.IsCanceled);
+	}
+
+	[Theory]
+	[InlineData("Greeting.razor", "Greeting.razor")]
+	[InlineData("Greeting", "Greeting.cs")]
+	[InlineData(".editorconfig", ".editorconfig")]
+	public void A_new_file_without_an_extension_gets_that_of_the_project(string typed, string expected)
+		=> Assert.Equal(expected, NewFileName.Complete("/p/NewFile.cs", typed));
+
+	[Fact]
+	public void A_new_file_may_have_its_first_name_but_not_that_of_another()
+	{
+		var folder = Directory.CreateTempSubdirectory();
+		try {
+			var path = Path.Combine(folder.FullName, "NewFile.cs");
+			File.WriteAllText(path, "");
+			File.WriteAllText(Path.Combine(folder.FullName, "Other.cs"), "");
+			Assert.Null(NewFileName.Check(path, "NewFile"));
+			Assert.NotNull(NewFileName.Check(path, "Other"));
+			Assert.NotNull(NewFileName.Check(path, "Other.cs"));
+		} finally {
+			folder.Delete(recursive: true);
+		}
+	}
+
+	[Theory]
+	[InlineData("Prices", "Prices")]
+	[InlineData("my-file.x", "My_file_x")]
+	[InlineData("2nd", "_2nd")]
+	[InlineData("", "_")]
+	public void The_module_of_a_new_FSharp_file_is_an_identifier(string fileName, string module)
+		=> Assert.Equal(module, NewFileName.ModuleOf("/p/" + fileName + ".fs"));
 }

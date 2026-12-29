@@ -30,6 +30,11 @@ internal interface IProjectBrowserHost
     void EditFolderNameAfterRefresh(string path, Func<string, string?> check, Action<string> rename);
     /// <summary>The same for a solution folder.</summary>
     void EditFolderNameAfterRefresh(ISolutionFolder folder, Func<string, string?> check, Action<string> rename);
+    /// <summary>The same for a new file.</summary>
+    /// <param name="named">Called at the end with the name in the row, or null after Escape.</param>
+    void EditNewFileNameAfterRefresh(string path, Func<string, string?> check, Action<string?> named);
+    /// <summary>The next refresh selects this file, expands what hides it, and then opens it.</summary>
+    void OpenFileAfterRefresh(string path);
     void OpenFileInWorkbench(string filePath);
     /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
     void PreviewFileInWorkbench(string filePath);
@@ -51,8 +56,10 @@ internal interface IProjectBrowserHost
 internal interface IProjectBrowserService
 {
     string CreateFolder(string targetDirectory, string baseName = "NewFolder");
-    /// <summary>Makes a source file in the language of the folder's project, C# without one.</summary>
-    string CreateFile(string targetDirectory);
+    /// <summary>Makes a new file. Without a name it gets one that is free, as a source file in the language of the folder's project, C# without one.</summary>
+    string CreateFile(string targetDirectory, string? name = null);
+    /// <summary>Takes back a file of <see cref="CreateFile"/> that nobody has edited yet.</summary>
+    void DiscardNewFile(string path);
     /// <summary>Puts files that are on disk already into the project of their folder, unless its wildcards find them.</summary>
     void AddCreatedFiles(IEnumerable<string> paths);
     IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths);
@@ -312,9 +319,31 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         ExecuteFileSystemAction(() =>
         {
             var targetDirectory = ResolveTargetDirectoryForCreate(ResolveNode(node));
+            // As a new folder: it is there at once, and the user types its name in its row. Then it is opened.
             var filePath = _explorerService.CreateFile(targetDirectory);
+            Host?.EditNewFileNameAfterRefresh(filePath, name => NewFileName.Check(filePath, name), name => NameNewFile(filePath, name));
             Host?.RefreshSolutionTree();
-            Host?.OpenFileInWorkbench(filePath);
+        }, "Failed to create file.");
+    }
+
+    private void NameNewFile(string path, string? name)
+    {
+        ExecuteFileSystemAction(() =>
+        {
+            var newName = name is null ? null : NewFileName.Complete(path, name);
+            if (newName == Path.GetFileName(path))
+            {
+                Host?.OpenFileInWorkbench(path);
+                return;
+            }
+
+            // Made again and not renamed: the project treats a file by its extension.
+            _explorerService.DiscardNewFile(path);
+            if (newName != null)
+            {
+                Host?.OpenFileAfterRefresh(_explorerService.CreateFile(Path.GetDirectoryName(path)!, newName));
+            }
+            Host?.RefreshSolutionTree();
         }, "Failed to create file.");
     }
 

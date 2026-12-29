@@ -54,7 +54,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     // Files and folders renamed since the tree was last built.
     private readonly List<FileRenameEventArgs> renames = new();
-    private (Func<ProjectBrowserNodeModel, bool> IsNode, Action<ProjectBrowserNodeModel> Edit) folderToName;
+    private (Func<ProjectBrowserNodeModel, bool> IsNode, Action<ProjectBrowserNodeModel> Edit, Action NotFound) folderToName;
     private ProjectBrowserNodeModel editedNode;
     private (ISolution, FolderWorkspace.Session) editedIn;
     private bool? refreshAfterEdit; // the value of keepNodes
@@ -481,10 +481,29 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     void IProjectBrowserHost.EditFolderNameAfterRefresh(string path, Func<string, string> check, Action<string> rename)
         => folderToName = (node => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder && FileUtility.IsEqualFileName(node.FullPath, path),
-            node => EditName(node, Path.GetFileName(path), Path.GetFileName(path).Length, check, rename));
+            node => EditName(node, Path.GetFileName(path), Path.GetFileName(path).Length, check, rename), null);
+
+    void IProjectBrowserHost.EditNewFileNameAfterRefresh(string path, Func<string, string> check, Action<string> named)
+    {
+        var name = Path.GetFileName(path);
+        folderToName = (node => IsFile(node, path),
+            // All of the name: the user types the extension too.
+            node => EditName(node, name, name.Length, check, named, () => named(name), () => named(null)),
+            () => named(name));
+    }
+
+    void IProjectBrowserHost.OpenFileAfterRefresh(string path)
+    {
+        // Not before: the refresh gives the selected row the keyboard focus, which belongs to the editor then.
+        Action open = () => ((IProjectBrowserHost)this).OpenFileInWorkbench(path);
+        folderToName = (node => IsFile(node, path), _ => open(), open);
+    }
+
+    private static bool IsFile(ProjectBrowserNodeModel node, string path)
+        => node.Kind is not (ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder) && FileUtility.IsEqualFileName(node.FullPath, path);
 
     void IProjectBrowserHost.EditFolderNameAfterRefresh(ISolutionFolder folder, Func<string, string> check, Action<string> rename)
-        => folderToName = (node => node.BoundItem == folder, node => EditName(node, folder.Name, folder.Name.Length, check, rename));
+        => folderToName = (node => node.BoundItem == folder, node => EditName(node, folder.Name, folder.Name.Length, check, rename), null);
 
     void IProjectBrowserHost.EditName(ProjectBrowserNodeContext node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
     {
@@ -494,7 +513,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         bool IsNode(ProjectBrowserNodeModel other) => other != null && other.Kind == node.Kind && other.FullPath == node.FullPath && other.Name == node.Name;
     }
 
-    private void EditName(ProjectBrowserNodeModel node, string name, int selectionLength, Func<string, string> check, Action<string> rename)
+    /// <param name="kept">Called when the old name stays.</param>
+    /// <param name="canceled">Called after Escape.</param>
+    private void EditName(ProjectBrowserNodeModel node, string name, int selectionLength, Func<string, string> check, Action<string> rename, Action kept = null, Action canceled = null)
     {
         editedNode?.Edit?.Leave();
         // The name that a test has queued: there is no box, and the command has renamed when it returns.
@@ -519,10 +540,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             if (edit.Error != null)
                 SD.StatusBar.SetMessage(edit.Error);
             // Not while the keyboard focus moves: a message may come.
-            if (edit.NewName != null && answered)
-                rename(edit.NewName);
-            else if (edit.NewName != null)
-                SD.MainThread.InvokeAsyncAndForget(() => rename(edit.NewName));
+            var action = edit.NewName != null ? () => rename(edit.NewName) : edit.IsCanceled ? canceled : kept;
+            if (action != null && answered)
+                action();
+            else if (action != null && (edit.NewName != null || editedIn == (SD.ProjectService.CurrentSolution, FolderWorkspace.Current)))
+                SD.MainThread.InvokeAsyncAndForget(action);
             if (refreshAfterEdit is { } keepNodes) {
                 refreshAfterEdit = null;
                 SD.MainThread.InvokeAsyncAndForget(() => RefreshSolutionTree(keepNodes));
@@ -805,10 +827,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         foreach (var node in changed)
                             ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
                         Mark(markedFile, expand: false);
-                        var editName = folderToName.Edit;
+                        var (isNew, editName, notFound) = folderToName;
                         folderToName = default;
                         if (newFolder != null)
                             editName(newFolder);
+                        else if (isNew != null)
+                            notFound?.Invoke();
                     }
                     IsLoading = false;
                 });

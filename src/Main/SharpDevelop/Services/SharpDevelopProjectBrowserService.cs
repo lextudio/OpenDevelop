@@ -30,20 +30,38 @@ namespace ICSharpCode.SharpDevelop.Services
 			return path;
 		}
 
-		public string CreateFile(string targetDirectory)
+		public string CreateFile(string targetDirectory, string? name = null)
 		{
+			if (name != null)
+				return WriteNewFile(Path.Combine(targetDirectory, name));
 			var projectExtension = (FindProjectOfFolder(Path.Combine(targetDirectory, "NewFile")) ?? SD.ProjectService.CurrentProject)?.FileName.GetExtension();
 			var language = SD.ProjectService.ProjectBindings.FirstOrDefault(binding => string.Equals(binding.ProjectFileExtension, projectExtension, StringComparison.OrdinalIgnoreCase));
 			var extension = language?.CodeFileExtensions.FirstOrDefault() ?? ".cs";
-			var path = ResolveUniquePath(targetDirectory, "NewFile", extension, isDirectory: false);
-			File.WriteAllText(path, extension switch {
+			return WriteNewFile(ResolveUniquePath(targetDirectory, "NewFile", extension, isDirectory: false));
+		}
+
+		private static string WriteNewFile(string path)
+		{
+			using (var file = new StreamWriter(new FileStream(path, FileMode.CreateNew))) {
 				// The F# compiler refuses a file without a module or namespace.
-				".fs" => "module " + Path.GetFileNameWithoutExtension(path) + "\n",
-				".vb" => "' New file\n",
-				_ => "// New file\n",
-			});
+				if (string.Equals(Path.GetExtension(path), ".fs", StringComparison.OrdinalIgnoreCase))
+					file.Write("module " + NewFileName.ModuleOf(path) + "\n");
+			}
 			AddFilesToOwningProject([new NewFile(path)]);
 			return path;
+		}
+
+		public void DiscardNewFile(string path)
+		{
+			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(path));
+			CheckCanSave(project, [path]);
+			File.Delete(path);
+			if (project == null)
+				return;
+			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().Where(item => IsAt(item, path, isDirectory: false)).ToList())
+				project.Items.Remove(item);
+			KeepEmptiedFolder(project, path);
+			SaveChanges([project]);
 		}
 
 		public void AddCreatedFiles(IEnumerable<string> paths) => AddFilesToOwningProject(paths.Select(path => new NewFile(path)));
