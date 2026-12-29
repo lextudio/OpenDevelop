@@ -123,8 +123,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			Loaded += delegate { UpdateEmptyList(); };
 		}
 
+		bool isDetached;
+
 		protected override void DetachEvents()
 		{
+			isDetached = true;
 			this.TextArea.Caret.PositionChanged -= UpdateTypedText;
 			base.DetachEvents();
 		}
@@ -140,6 +143,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void UpdateTypedText(object sender, EventArgs e)
 		{
+			// The base class follows the caret too, and first: when it closes the window, this handler is still called for the same move.
+			if (isDetached)
+				return;
 			int length = this.TextArea.Caret.Offset - this.StartOffset;
 			if (length >= 0 && this.StartOffset + length <= this.TextArea.Document.TextLength)
 				this.TypedText = this.TextArea.Document.GetText(this.StartOffset, length);
@@ -165,7 +171,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					? Visibility.Visible : Visibility.Collapsed;
 			// Nothing is left to show then but the border of the window, which would cover the next line. The window stays open: the word
 			// can match again after Backspace. Before the first show it is not for this method to show it.
-			if (!IsLoaded)
+			if (!IsLoaded || isDetached)
 				return;
 			bool isShown = !isEmpty || filterBar?.Visibility == Visibility.Visible || !string.IsNullOrEmpty(EmptyText);
 			if (IsVisible == isShown)
