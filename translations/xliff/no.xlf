@@ -2708,10 +2708,10 @@ Du kan også velge å lagre <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-
         <target>XML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="a48f82bc6ef5" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="ed7124f29f71" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Gå til definisjon</target>
+        <source>Goto &amp;Definition</source>
+        <target>Gå til &amp;definisjon</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="5791e7605dca" its:person="SharpDevelop translators">
@@ -4183,10 +4183,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Finn &amp;kallere</target>
       </segment>
     </unit>
-    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="3f4920e8e716" its:tool="Claude Opus 5.5">
+    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="1da921b62cf4" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Finn kalte &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funksjon</mrk>er</target>
+        <target>Finn kalte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">f&amp;unksjon</mrk>er</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="7a3deaad7879" its:tool="Claude Opus 5.5">
@@ -4201,10 +4201,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Finn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referanse</mrk>r</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="5e5bfe0dc6e8" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="a1507d3b5c5a" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>&amp;Finn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referanse</mrk>r</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target>Finn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">&amp;referanse</mrk>r</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="1f0b3a72c85a" its:person="SharpDevelop translators">
@@ -4225,10 +4225,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Endre navn</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="db02925b165c" its:tool="Claude Opus 5.6">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="aae530f8a820" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Rename</source>
-        <target>&amp;Gi nytt navn</target>
+        <source>R&amp;ename</source>
+        <target>Gi nytt na&amp;vn</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="c8b28a2f464a" its:tool="Claude Opus 5.5">
@@ -5151,10 +5151,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>Sett <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-platform">plattform</mrk></target>
       </segment>
     </unit>
-    <unit id="u-768e81960e0c" name="XML.MainMenu.DebugMenu" lx:written="43a42598793d" its:person="SharpDevelop translators">
+    <unit id="u-768e81960e0c" name="XML.MainMenu.DebugMenu" lx:written="8a3df79c0669" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Debug</source>
-        <target>&amp;Feilsøking</target>
+        <target>F&amp;eilsøking</target>
       </segment>
     </unit>
     <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="11e66e1455ed" its:person="SharpDevelop translators">
@@ -5319,10 +5319,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>Kopier utvalg til utklippstavle</target>
       </segment>
     </unit>
-    <unit id="u-99835766d79c" name="XML.MainMenu.EditMenu.Cut" lx:written="7653e7fa64e5" its:person="SharpDevelop translators">
+    <unit id="u-99835766d79c" name="XML.MainMenu.EditMenu.Cut" lx:written="fb87827e1ff8" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Cu&amp;t</source>
-        <target>K&amp;lipp ut</target>
+        <target>Klipp &amp;ut</target>
       </segment>
     </unit>
     <unit id="u-d31bc74a97bb" name="XML.MainMenu.EditMenu.Cut.Description" lx:written="4c078caf9b97" its:person="SharpDevelop translators">
@@ -5391,10 +5391,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>Gjør om den siste angrede handlingen</target>
       </segment>
     </unit>
-    <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="3da516a7d2ac" its:person="SharpDevelop translators">
+    <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="22429614f837" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Select &amp;All</source>
-        <target>Velg &amp;alt</target>
+        <target>&amp;Velg alt</target>
       </segment>
     </unit>
     <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="5ac368cf7d03" its:person="SharpDevelop translators">
@@ -5523,16 +5523,16 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>Åpne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk></target>
       </segment>
     </unit>
-    <unit id="u-6060f992a335" name="XML.MainMenu.FileMenu.Print" lx:written="f9dfe4324c4e" its:person="SharpDevelop translators">
+    <unit id="u-6060f992a335" name="XML.MainMenu.FileMenu.Print" lx:written="5d09ff007144" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>P&amp;rint</source>
-        <target>&amp;Skriv ut</target>
+        <target>Skriv &amp;ut</target>
       </segment>
     </unit>
-    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="43929ea552e5" its:person="SharpDevelop translators">
+    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="0338b580d13c" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Print &amp;Preview</source>
-        <target>&amp;Forhåndsvis utskrift</target>
+        <target>For&amp;håndsvis utskrift</target>
       </segment>
     </unit>
     <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="11782cfbed78" its:person="SharpDevelop translators">
@@ -5553,10 +5553,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>&amp;Oppfrisk <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="1a477e65d805" its:person="SharpDevelop translators">
+    <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="4feed480a964" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Save</source>
-        <target>&amp;Lagre</target>
+        <target>Lagr&amp;e</target>
       </segment>
     </unit>
     <unit id="u-3d64ca1ca65e" name="XML.MainMenu.FileMenu.Save.Description" lx:written="0f49526596cf" its:person="SharpDevelop translators">
@@ -5565,10 +5565,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>Lagre det aktive dokumentet</target>
       </segment>
     </unit>
-    <unit id="u-73034c09cbb3" name="XML.MainMenu.FileMenu.SaveAll" lx:written="d0dd073e91f5" its:person="SharpDevelop translators">
+    <unit id="u-73034c09cbb3" name="XML.MainMenu.FileMenu.SaveAll" lx:written="384db97c3c61" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Save A&amp;ll</source>
-        <target>Lagre &amp;alle</target>
+        <target>Lag&amp;re alle</target>
       </segment>
     </unit>
     <unit id="u-68d84e34cdf8" name="XML.MainMenu.FileMenu.SaveAll.Description" lx:written="03540348a44f" its:person="SharpDevelop translators">
@@ -5601,10 +5601,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>&amp;Om...</target>
       </segment>
     </unit>
-    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="320af1a42188" its:tool="Claude Opus 5.5">
+    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="a654e8e5c5d2" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Check for &amp;Updates…</source>
-        <target>Se etter &amp;oppdateringer…</target>
+        <target>&amp;Se etter oppdateringer…</target>
       </segment>
     </unit>
     <unit id="u-9d34cd173e6f" name="XML.MainMenu.HelpMenu.ContextHelp" lx:written="953aae2ea5aa" its:person="SharpDevelop translators">
@@ -5692,10 +5692,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Søk</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="0b6e6f3dcb4c" its:person="SharpDevelop translators">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="bf4be4854ff6" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>&amp;Fjern alle bokmerker</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>Fjern &amp;alle bokmerker</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="4b1ef91e2242" its:person="SharpDevelop translators">
@@ -5722,10 +5722,10 @@ Do you want to stop debugging?</source>
         <target>Gå til &amp;matchende parentes</target>
       </segment>
     </unit>
-    <unit id="u-722b88137bc1" name="XML.MainMenu.SearchMenu.NextBookmark" lx:written="3fec959aefa0" its:person="SharpDevelop translators">
+    <unit id="u-722b88137bc1" name="XML.MainMenu.SearchMenu.NextBookmark" lx:written="b8c1ac0986b0" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Ne&amp;xt Bookmark</source>
-        <target>&amp;Neste bokmerke</target>
+        <target>Neste &amp;bokmerke</target>
       </segment>
     </unit>
     <unit id="u-8ebd503f51a7" name="XML.MainMenu.SearchMenu.NextBookmark.Description" lx:written="14898c6d6525" its:person="SharpDevelop translators">
@@ -5734,10 +5734,10 @@ Do you want to stop debugging?</source>
         <target>Gå til neste bokmerke</target>
       </segment>
     </unit>
-    <unit id="u-1ae04f4be415" name="XML.MainMenu.SearchMenu.PrevBookmark" lx:written="e5a192ecfcb7" its:person="SharpDevelop translators">
+    <unit id="u-1ae04f4be415" name="XML.MainMenu.SearchMenu.PrevBookmark" lx:written="70fa7128cfe0" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Prev Bookmark</source>
-        <target>&amp;Forrige bokmerke</target>
+        <target>F&amp;orrige bokmerke</target>
       </segment>
     </unit>
     <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="b67edbe26a29" its:person="SharpDevelop translators">
@@ -5758,10 +5758,10 @@ Do you want to stop debugging?</source>
         <target>Sett eller fjern bokmerke på denne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-517873a9c57e" name="XML.MainMenu.ToolMenu" lx:written="28672ae7951e" its:person="SharpDevelop translators">
+    <unit id="u-517873a9c57e" name="XML.MainMenu.ToolMenu" lx:written="5fce281f8cfa" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
-        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ver&amp;ktøy</mrk></target>
       </segment>
     </unit>
     <unit id="u-bfeaa39c8505" name="XML.MainMenu.ToolMenu.ExternalTools.EnterArguments" lx:written="0e1012621e11" its:person="SharpDevelop translators">
@@ -5822,22 +5822,22 @@ Feil under oppstart:
         <target>&amp;Feilsøking</target>
       </segment>
     </unit>
-    <unit id="u-b8a8b8b51df2" name="XML.MainMenu.ViewMenu.FullScreen" lx:written="e5e66fbe6e82" its:person="SharpDevelop translators">
+    <unit id="u-b8a8b8b51df2" name="XML.MainMenu.ViewMenu.FullScreen" lx:written="dcb5f9dc0408" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Fullscreen</source>
-        <target>&amp;Full skjerm</target>
+        <target>Full &amp;skjerm</target>
       </segment>
     </unit>
-    <unit id="u-8de7b11a7722" name="XML.MainMenu.ViewMenu.ToolsMenu" lx:written="28672ae7951e" its:person="SharpDevelop translators">
+    <unit id="u-8de7b11a7722" name="XML.MainMenu.ViewMenu.ToolsMenu" lx:written="186af8dd64e0" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
-        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk></target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">V&amp;erktøy</mrk></target>
       </segment>
     </unit>
-    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="dd44218c0b91" its:person="SharpDevelop translators">
+    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="1ffdf30b27da" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Window</source>
-        <target>&amp;Vindu</target>
+        <target>Vi&amp;ndu</target>
       </segment>
     </unit>
     <unit id="u-c26891d78fc8" name="XML.MainMenu.WindowMenu.ApplyWindowLayout" lx:written="e90f0e941795" its:tool="Claude Opus 5.5">
@@ -17720,7 +17720,7 @@ Merk deretter trinnet som fullført.</target>
     </unit>
     <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="75fe385223c1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
+        <source>Save &amp;with encoding...</source>
         <target>Lagre med &amp;koding...</target>
       </segment>
     </unit>

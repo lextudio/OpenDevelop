@@ -2708,10 +2708,10 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> XML</target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="df0ab49e4279" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="d17f346e68e7" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Salt la Definiție</target>
+        <source>Goto &amp;Definition</source>
+        <target>Salt la &amp;Definiție</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="a400230a189c" its:person="SharpDevelop translators">
@@ -4176,16 +4176,16 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Mergi la &amp;Implementare</target>
       </segment>
     </unit>
-    <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="6e2185e02a1a" its:tool="Claude Opus 5.5">
+    <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="12b2fcf690ea" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Go to T&amp;ype Definition</source>
-        <target>Mergi la Definiția &amp;tipului</target>
+        <target>Mergi &amp;la Definiția tipului</target>
       </segment>
     </unit>
-    <unit id="u-cb266e7a2425" name="SharpDevelop.LanguageServer.FindCallers" lx:written="d8d430975589" its:tool="Claude Opus 5.5">
+    <unit id="u-cb266e7a2425" name="SharpDevelop.LanguageServer.FindCallers" lx:written="fb342a65c6d7" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find &amp;Callers</source>
-        <target>Găsește &amp;apelanții</target>
+        <target>&amp;Găsește apelanții</target>
       </segment>
     </unit>
     <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="6348bc55b99e" its:tool="Claude Opus 5.5">
@@ -4208,7 +4208,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
     </unit>
     <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="2ea0d6de41b5" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target>Căutare <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">re&amp;feri</mrk>nțe</target>
       </segment>
     </unit>
@@ -4230,10 +4230,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Redenumire</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="c096cc3157ea" its:person="SharpDevelop translators">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="e6bfa4d18996" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Rename</source>
-        <target>&amp;Redenumire</target>
+        <source>R&amp;ename</source>
+        <target>Rede&amp;numire</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="fab03cdbb6f1" its:tool="Claude Opus 5.5">
@@ -5036,10 +5036,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Creează un nou raport folosind Raport Expert</target>
       </segment>
     </unit>
-    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="b920c520854b" its:tool="Claude Opus 5.5">
+    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="2aa1dd39479c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Analysis</source>
-        <target>&amp;Analiză</target>
+        <target>A&amp;naliză</target>
       </segment>
     </unit>
     <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="b1bd3adace53" its:tool="Claude Opus 5.5">
@@ -5054,10 +5054,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Anulează compilarea</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="5c39858f0cf1" its:tool="Claude Opus 5.5">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="3ad9e1f6da57" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>&amp;Construiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>Co&amp;nstruiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="78e022fd305d" its:tool="Claude Opus 5.5">
@@ -5108,10 +5108,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>(Niciun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> de lansare)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="4af1b9146dbe" its:tool="Claude Opus 5.5">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="1cc360ee52b9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Compilează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția</target>
+        <target>C&amp;ompilează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția</target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="b9cde90ff629" its:person="SharpDevelop translators">
@@ -5132,10 +5132,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Editează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configura</mrk>țiile/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk>ele</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="ca6e9f89a493" its:tool="Claude Opus 5.5">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="94a8ca81466b" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Re&amp;construiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>R&amp;econstruiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="b16cee10d8a1" its:tool="Claude Opus 5.5">
@@ -5402,10 +5402,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Selectare Tot&amp;ală</target>
       </segment>
     </unit>
-    <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="0299a3d39e9c" its:person="SharpDevelop translators">
+    <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="a3dd29c61024" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Undo</source>
-        <target>&amp;Revenire</target>
+        <target>Re&amp;venire</target>
       </segment>
     </unit>
     <unit id="u-1e434a54c8b0" name="XML.MainMenu.EditMenu.Undo.Description" lx:written="756670850771" its:tool="Claude Opus 5.5">
@@ -5546,10 +5546,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>&amp;Fișiere Recente</target>
       </segment>
     </unit>
-    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="1e9f98948abb" its:person="SharpDevelop translators">
+    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="327e9ebbf922" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e R&amp;ecente</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Proiect</mrk>e Recente</target>
       </segment>
     </unit>
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="77bf1c5df256" its:person="SharpDevelop translators">
@@ -5570,10 +5570,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Salvare memorie tampon curentă</target>
       </segment>
     </unit>
-    <unit id="u-73034c09cbb3" name="XML.MainMenu.FileMenu.SaveAll" lx:written="584ffdacc7d2" its:person="SharpDevelop translators">
+    <unit id="u-73034c09cbb3" name="XML.MainMenu.FileMenu.SaveAll" lx:written="615448b47d55" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Save A&amp;ll</source>
-        <target>S&amp;alvare totală</target>
+        <target>Salvare &amp;totală</target>
       </segment>
     </unit>
     <unit id="u-68d84e34cdf8" name="XML.MainMenu.FileMenu.SaveAll.Description" lx:written="957a75feb99e" its:person="SharpDevelop translators">
@@ -5618,10 +5618,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Ajutor contextual</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="dad6e1577d59" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="309cb28670e4" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>Conținut fișier &amp;Asistență</target>
+        <target>&amp;Conținut fișier Asistență</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -5700,7 +5700,7 @@ Dorești să oprești depanarea?</target>
     </unit>
     <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="07a48d6d0113" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
+        <source>Clear &amp;All Bookmarks</source>
         <target>Ș&amp;terge Toate Marcajele</target>
       </segment>
     </unit>
@@ -5752,10 +5752,10 @@ Dorești să oprești depanarea?</target>
         <target>Poziționare pe marcajul anterior</target>
       </segment>
     </unit>
-    <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="47b83df804ab" its:person="SharpDevelop translators">
+    <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="d21c093ffe85" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Toggle Bookmark</source>
-        <target>&amp;Selectare Marcaj</target>
+        <target>Selectare Marca&amp;j</target>
       </segment>
     </unit>
     <unit id="u-628250d44645" name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" lx:written="09f7baee6317" its:person="SharpDevelop translators">
@@ -5840,10 +5840,10 @@ Dorești să oprești depanarea?</target>
         <target>Unel&amp;te</target>
       </segment>
     </unit>
-    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="a56dd1e0d10c" its:person="SharpDevelop translators">
+    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="d03bcc1cd287" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Window</source>
-        <target>&amp;Ferestre</target>
+        <target>Fe&amp;restre</target>
       </segment>
     </unit>
     <unit id="u-c26891d78fc8" name="XML.MainMenu.WindowMenu.ApplyWindowLayout" lx:written="3e25f3e6741f" its:tool="Claude Opus 5.5">
@@ -5864,10 +5864,10 @@ Dorești să oprești depanarea?</target>
         <target>Gestionează &amp;aranjamentele ferestrelor...</target>
       </segment>
     </unit>
-    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="93b8d6184b4f" its:tool="Claude Opus 5.5">
+    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="928930a2547c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Reset Window Layout</source>
-        <target>&amp;Resetează aranjamentul ferestrelor</target>
+        <target>R&amp;esetează aranjamentul ferestrelor</target>
       </segment>
     </unit>
     <unit id="u-6e2fec8af5d9" name="XML.MainMenu.WindowMenu.SaveWindowLayout" lx:written="947ea1fd6f3f" its:tool="Claude Opus 5.5">
@@ -17724,10 +17724,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Majuscule</target>
       </segment>
     </unit>
-    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="e919f7f544d1" its:tool="Claude Opus 5.5">
+    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="b359e6b03184" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
-        <target>Salvează cu &amp;codificare...</target>
+        <source>Save &amp;with encoding...</source>
+        <target>Salvea&amp;ză cu codificare...</target>
       </segment>
     </unit>
     <unit id="u-d497e5070d09" name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" lx:written="f19bdf21ef91" its:person="SharpDevelop translators">
@@ -18196,10 +18196,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>&amp;Stânga</target>
       </segment>
     </unit>
-    <unit id="u-0417bf67bc64" name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight" lx:written="c0575622777f" its:person="SharpDevelop translators">
+    <unit id="u-0417bf67bc64" name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight" lx:written="9254c1185bff" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Rights</source>
-        <target>D&amp;reata</target>
+        <target>&amp;Dreata</target>
       </segment>
     </unit>
     <unit id="u-c4442494e3b9" name="XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid" lx:written="16cb7f144d26" its:person="SharpDevelop translators">
@@ -18208,10 +18208,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Spre &amp;Rețea</target>
       </segment>
     </unit>
-    <unit id="u-42a0d84a83cd" name="XML.MainMenu.FormatMenu.AlignMenu.AlignTop" lx:written="af78507e38ba" its:person="SharpDevelop translators">
+    <unit id="u-42a0d84a83cd" name="XML.MainMenu.FormatMenu.AlignMenu.AlignTop" lx:written="ac6b39052cf5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Top&amp;s</source>
-        <target>&amp;Sus</target>
+        <target>S&amp;us</target>
       </segment>
     </unit>
     <unit id="u-77960686a309" name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" lx:written="48a5dd1d871d" its:person="SharpDevelop translators">
@@ -18238,10 +18238,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>&amp;Vertical</target>
       </segment>
     </unit>
-    <unit id="u-403e35a478f8" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu" lx:written="b19d6f176181" its:person="SharpDevelop translators">
+    <unit id="u-403e35a478f8" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu" lx:written="0c26340e2560" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Horizontal Spacing</source>
-        <target>Spațiere &amp;Orizontală</target>
+        <target>&amp;Spațiere Orizontală</target>
       </segment>
     </unit>
     <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="9cd4f1385a6c" its:person="SharpDevelop translators">
@@ -18968,10 +18968,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Ascunde rezultatele &amp;XPath</target>
       </segment>
     </unit>
-    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="a86c9b2463ed" its:person="SharpDevelop translators">
+    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="dfada6535d47" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Open XSLT</source>
-        <target>&amp;Deschide XSLT</target>
+        <target>D&amp;eschide XSLT</target>
       </segment>
     </unit>
     <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="55fe2a9f0eac" its:person="SharpDevelop translators">

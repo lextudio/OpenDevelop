@@ -2832,10 +2832,10 @@ Ayrıca bir <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</m
         <target>XML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Belge</mrk>si</target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="434d764c4477" its:tool="Claude Opus 5.6">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="e7e2912ca090" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Tanıma Git</target>
+        <source>Goto &amp;Definition</source>
+        <target>Tan&amp;ıma Git</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="234c273fb4a8" its:person="SharpDevelop translators">
@@ -4347,7 +4347,7 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="8016d6a8fcd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target>&amp;Referansları bul</target>
       </segment>
     </unit>
@@ -4371,7 +4371,7 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="4057d4ebea3e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Rename</source>
+        <source>R&amp;ename</source>
         <target>Yeniden &amp;Adlandır</target>
       </segment>
     </unit>
@@ -5878,10 +5878,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Ara</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="77c777e8ddfa" its:tool="Claude Opus 5.6">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="9c4268a42ffe" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>&amp;Tüm Yer İmlerini Temizle</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>Tü&amp;m Yer İmlerini Temizle</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="c4ec568c2be7" its:person="SharpDevelop translators">
@@ -6044,10 +6044,10 @@ Başlatma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata</mrk>s�
         <target>Yalnızca <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">belge</mrk>ler</target>
       </segment>
     </unit>
-    <unit id="u-bd700f081af2" name="XML.MainMenu.WindowMenu.ManageWindowLayouts" lx:written="a0a0c7c552cf" its:tool="Claude Opus 5.5">
+    <unit id="u-bd700f081af2" name="XML.MainMenu.WindowMenu.ManageWindowLayouts" lx:written="82c2e6d02229" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Mana&amp;ge Window Layouts...</source>
-        <target>Pencere Düzenlerini Yön&amp;et...</target>
+        <target>&amp;Pencere Düzenlerini Yönet...</target>
       </segment>
     </unit>
     <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="6a1c14064a71" its:tool="Claude Opus 5.5">
@@ -18035,7 +18035,7 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
     </unit>
     <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="4714acb2795f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
+        <source>Save &amp;with encoding...</source>
         <target>Kod&amp;lama ile Kaydet...</target>
       </segment>
     </unit>
@@ -19286,10 +19286,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Eleman Ekle</target>
       </segment>
     </unit>
-    <unit id="u-f8682aafc78f" name="ICSharpCode.XmlEditor.AssignXSLT" lx:written="87f5e0abafd7" its:tool="Claude Opus 5.6">
+    <unit id="u-f8682aafc78f" name="ICSharpCode.XmlEditor.AssignXSLT" lx:written="2c5d01448999" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Assign XSLT...</source>
-        <target>XSLT &amp;Belirle...</target>
+        <target>X&amp;SLT Belirle...</target>
       </segment>
     </unit>
     <unit id="u-534f1ddfa548" name="ICSharpCode.XmlEditor.AssignXSLT.Title" lx:written="93b276a7c6ee" its:person="SharpDevelop translators">

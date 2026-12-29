@@ -2892,10 +2892,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>XML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">문서</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="b818786c4569" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="0bc01eb98582" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>정의로 가기(&amp;G)</target>
+        <source>Goto &amp;Definition</source>
+        <target>정의로 가기(&amp;D)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="e2c944bc557a" its:person="SharpDevelop translators">
@@ -4424,13 +4424,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> 찾기</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="f14cb7eb45be" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="5564eea095f7" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ko.xlf#L801</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> 찾기(&amp;F)</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> 찾기(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="569c02295c3d" its:person="SharpDevelop translators">
@@ -4454,13 +4454,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>이름 바꾸기</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="f238007cb281" its:person="SharpDevelop translators">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="87986de24c34" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ko.xlf#L906</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Rename</source>
-        <target>이름 바꾸기(&amp;R)</target>
+        <source>R&amp;ename</source>
+        <target>이름 바꾸기(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="c3d6d1de8197" its:tool="Claude Opus 5.5">
@@ -5978,10 +5978,10 @@ Do you want to stop debugging?</source>
         <target>검색(&amp;S)</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="dfc13158cc06" its:person="SharpDevelop translators">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="9da63c6e02b3" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>모든 책갈피 지우기(&amp;C)</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>모든 책갈피 지우기(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="067b805ba2fd" its:person="SharpDevelop translators">
@@ -18079,10 +18079,10 @@ Then mark this step as done.</source>
         <target>클립보드 링</target>
       </segment>
     </unit>
-    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="975d9bd9f1ea" its:person="SharpDevelop translators">
+    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="0270c323401e" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>F&amp;olding</source>
-        <target>코드 접기(&amp;F)</target>
+        <target>코드 접기(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="8094e49cf702" its:person="SharpDevelop translators">
@@ -18169,10 +18169,10 @@ Then mark this step as done.</source>
         <target>대문자로</target>
       </segment>
     </unit>
-    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="b0fc42ed2d03" its:tool="Claude Opus 5.5">
+    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="b3fcf7e6197d" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
-        <target>인코딩하여 저장(&amp;E)...</target>
+        <source>Save &amp;with encoding...</source>
+        <target>인코딩하여 저장(&amp;W)...</target>
       </segment>
     </unit>
     <unit id="u-d497e5070d09" name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" lx:written="0269adb5b2a5" its:person="SharpDevelop translators">

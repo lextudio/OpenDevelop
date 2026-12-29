@@ -2710,7 +2710,7 @@ Ugyancsak választhatja hogy a <mrk id="m13" type="term" ref="../OpenDevelop.tbx
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="4b474210d2f2" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
+        <source>Goto &amp;Definition</source>
         <target>Definícióra &amp;Lép</target>
       </segment>
     </unit>
@@ -4169,10 +4169,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Interfész kinyerése</target>
       </segment>
     </unit>
-    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="cfc9e9c4062b" its:tool="Claude Opus 5.5">
+    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="a2a3fbc18607" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Go to &amp;Implementation</source>
-        <target>Ugrás a &amp;megvalósításra</target>
+        <target>Ugrás &amp;a megvalósításra</target>
       </segment>
     </unit>
     <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="635510979255" its:tool="Claude Opus 5.5">
@@ -4205,10 +4205,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Hivatkozás</mrk>ok keresése</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="4a141a2b6306" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="10a8cf32e66f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Hivatkozás</mrk>ok keresése</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Hivatk&amp;ozás</mrk>ok keresése</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="640d666421bd" its:person="SharpDevelop translators">
@@ -4231,7 +4231,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="ab5d66f11e61" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Rename</source>
+        <source>R&amp;ename</source>
         <target>Át&amp;nevezés</target>
       </segment>
     </unit>
@@ -5679,10 +5679,10 @@ Leállítja a nyomkövetést?</target>
         <target>Nyomkövetés leállítása</target>
       </segment>
     </unit>
-    <unit id="u-59d9ef3e64f3" name="XML.MainMenu.RunMenu.Run" lx:written="706de9a65560" its:tool="Claude Opus 5.6">
+    <unit id="u-59d9ef3e64f3" name="XML.MainMenu.RunMenu.Run" lx:written="f3c704fab9e0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run</source>
-        <target>&amp;Futtatás</target>
+        <target>F&amp;uttatás</target>
       </segment>
     </unit>
     <unit id="u-98d841b87590" name="XML.MainMenu.RunMenu.Run.Description" lx:written="da6266602056" its:person="SharpDevelop translators">
@@ -5697,10 +5697,10 @@ Leállítja a nyomkövetést?</target>
         <target>&amp;Keresés</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="d098a9a87480" its:tool="Claude Opus 5.6">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="81d73ce4742f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>Minden könyvjelző &amp;törlése</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>Min&amp;den könyvjelző törlése</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="c80f282981ec" its:person="SharpDevelop translators">
@@ -17725,7 +17725,7 @@ Ezután jelölje késznek ezt a lépést.</target>
     </unit>
     <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="288698846adf" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
+        <source>Save &amp;with encoding...</source>
         <target>Mentés kódol&amp;ással...</target>
       </segment>
     </unit>
@@ -18213,10 +18213,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>&amp;Fölső éleket</target>
       </segment>
     </unit>
-    <unit id="u-77960686a309" name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" lx:written="c2831daeb95f" its:person="SharpDevelop translators">
+    <unit id="u-77960686a309" name="XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters" lx:written="fa7c0fb68a67" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Middles</source>
-        <target>&amp;Közepeket</target>
+        <target>Kö&amp;zepeket</target>
       </segment>
     </unit>
     <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="4b5d98d43a4e" its:person="SharpDevelop translators">
@@ -18267,10 +18267,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>&amp;Növel</target>
       </segment>
     </unit>
-    <unit id="u-9784eac09ef4" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceMakeEqual" lx:written="be42fdc70814" its:person="SharpDevelop translators">
+    <unit id="u-9784eac09ef4" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceMakeEqual" lx:written="3a8e32e54a85" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Make &amp;Equal</source>
-        <target>&amp;Egyenlővé tesz</target>
+        <target>Egyenlővé &amp;tesz</target>
       </segment>
     </unit>
     <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="f0d91c44576f" its:person="SharpDevelop translators">
@@ -18309,10 +18309,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>&amp;Mindkettő</target>
       </segment>
     </unit>
-    <unit id="u-a8a6e72a637f" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight" lx:written="a66f03f70cc9" its:person="SharpDevelop translators">
+    <unit id="u-a8a6e72a637f" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight" lx:written="77f040a025a9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Height</source>
-        <target>&amp;Magasság</target>
+        <target>M&amp;agasság</target>
       </segment>
     </unit>
     <unit id="u-c2e0907969ca" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlWidth" lx:written="7d464541463d" its:person="SharpDevelop translators">
@@ -18327,10 +18327,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>&amp;Rácshoz méretez</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="181d8ba767ec" its:person="SharpDevelop translators">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="1e369edb8fb3" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Show &amp;tab order</source>
-        <target>Tabulátor &amp;sorrend megjelenítése</target>
+        <target>T&amp;abulátor sorrend megjelenítése</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="fb61c5ee6dd7" its:person="SharpDevelop translators">
@@ -18357,10 +18357,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>&amp;Növel</target>
       </segment>
     </unit>
-    <unit id="u-0a00c6fe0869" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual" lx:written="be42fdc70814" its:tool="Claude Opus 5.6">
+    <unit id="u-0a00c6fe0869" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual" lx:written="3a8e32e54a85" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Make &amp;Equal</source>
-        <target>&amp;Egyenlővé tesz</target>
+        <target>Egyenlővé &amp;tesz</target>
       </segment>
     </unit>
     <unit id="u-38de2e6cbbac" name="FormsDesigner.General.OutOfProcessHost" lx:written="fb704a1a937b" its:tool="Claude Opus 5.5">
@@ -18973,10 +18973,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>XSLT &amp;Megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="6d10dabc0fd1" its:person="SharpDevelop translators">
+    <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="c5da5a6b17d3" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Run XSL&amp;T</source>
-        <target>XSLT &amp;Futtatása</target>
+        <target>X&amp;SLT Futtatása</target>
       </segment>
     </unit>
     <unit id="u-564dc451a000" name="ICSharpCode.XmlEditor.SelectXmlSchema.DialogTitle" lx:written="fe27bc285872" its:person="SharpDevelop translators">

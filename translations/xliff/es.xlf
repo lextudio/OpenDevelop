@@ -2830,10 +2830,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documento</mrk> XML</target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="c71990c32e01" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="b78568f07db8" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Ir a Definición</target>
+        <source>Goto &amp;Definition</source>
+        <target>Ir a &amp;Definición</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="dc1f180b36b7" its:person="SharpDevelop translators">
@@ -4309,13 +4309,13 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>Extraer Interfase</target>
       </segment>
     </unit>
-    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="b02d56c7f1d0" its:tool="Claude Opus 5.5">
+    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="cd8ce0f31720" its:tool="Claude Opus 5.5">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.es.xlf#L591</note>
       </notes>
       <segment state="reviewed">
         <source>Go to &amp;Implementation</source>
-        <target>Ir a &amp;implementación</target>
+        <target>Ir a i&amp;mplementación</target>
       </segment>
     </unit>
     <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="ff051efa6b2b" its:tool="Claude Opus 5.5">
@@ -4330,10 +4330,10 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>Buscar &amp;llamadores</target>
       </segment>
     </unit>
-    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="0b9b7a508e10" its:tool="Claude Opus 5.5">
+    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="040340d95b5c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Buscar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">func</mrk>iones &amp;llamadas</target>
+        <target>Buscar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">&amp;func</mrk>iones llamadas</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="46c36a205a90" its:tool="Claude Opus 5.5">
@@ -4350,7 +4350,7 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="091858b47f71" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target>&amp;Encontrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk>s</target>
       </segment>
     </unit>
@@ -4374,7 +4374,7 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="b70a21035905" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Rename</source>
+        <source>R&amp;ename</source>
         <target>Cambia&amp;r nombre</target>
       </segment>
     </unit>
@@ -5184,16 +5184,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Crear un nuevo reporte utilizando el Asistente de Reportes</target>
       </segment>
     </unit>
-    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="9c6d3206d0cf" its:person="SharpDevelop translators">
+    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="4588463b258d" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Analysis</source>
-        <target>&amp;Análisis</target>
+        <target>Análi&amp;sis</target>
       </segment>
     </unit>
-    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="6e7a1f968969" its:person="SharpDevelop translators">
+    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="2834d62bbb06" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>B&amp;uild</source>
-        <target>G&amp;enerar</target>
+        <target>&amp;Generar</target>
       </segment>
     </unit>
     <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="dad2f6aaa6c0" its:person="SharpDevelop translators">
@@ -5202,10 +5202,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Abortar Generación</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="4616fc82c9c1" its:person="SharpDevelop translators">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="a32c057244a2" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>G&amp;enerar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>Ge&amp;nerar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="aa7932349676" its:tool="Claude Opus 5.5">
@@ -5559,10 +5559,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Rehacer la última acción deshecha</target>
       </segment>
     </unit>
-    <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="abb6d695c045" its:person="SharpDevelop translators">
+    <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="3efd91dace55" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Select &amp;All</source>
-        <target>Seleccionar &amp;Todo</target>
+        <target>&amp;Seleccionar Todo</target>
       </segment>
     </unit>
     <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="879ed34545d5" its:person="SharpDevelop translators">
@@ -5580,10 +5580,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Deshacer la última acción</target>
       </segment>
     </unit>
-    <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="f7a2285aac53" its:person="SharpDevelop translators">
+    <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="583ed8e037fe" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Word Count…</source>
-        <target>&amp;Conteo de palabras...</target>
+        <target>C&amp;onteo de palabras...</target>
       </segment>
     </unit>
     <unit id="u-6aca5a785366" name="XML.MainMenu.FileMenu" lx:written="d34007320761" its:person="SharpDevelop translators">
@@ -5607,10 +5607,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Borrar la lista de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s recientes</target>
       </segment>
     </unit>
-    <unit id="u-0848bc5c28a4" name="XML.MainMenu.FileMenu.Close" lx:written="9a44137eab6f" its:person="SharpDevelop translators">
+    <unit id="u-0848bc5c28a4" name="XML.MainMenu.FileMenu.Close" lx:written="86b0fe613d21" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Close</source>
-        <target>&amp;Cerrar</target>
+        <target>C&amp;errar</target>
       </segment>
     </unit>
     <unit id="u-50dfd1a04735" name="XML.MainMenu.FileMenu.Close.File" lx:written="d34007320761" its:tool="Claude Opus 5.6">
@@ -5715,16 +5715,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Im&amp;primir</target>
       </segment>
     </unit>
-    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="903e09a96a74" its:person="SharpDevelop translators">
+    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="4f379ec7f8fe" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Print &amp;Preview</source>
-        <target>P&amp;revisualización de impresión</target>
+        <target>Previsualización de &amp;impresión</target>
       </segment>
     </unit>
-    <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="f636f402afd4" its:person="SharpDevelop translators">
+    <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="cee07f1ce5c8" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Recent &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk></source>
-        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Archivo</mrk>s Recientes</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Arc&amp;hivo</mrk>s Recientes</target>
       </segment>
     </unit>
     <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="c187ba41a404" its:person="SharpDevelop translators">
@@ -5733,10 +5733,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">P&amp;royecto</mrk>s Recientes</target>
       </segment>
     </unit>
-    <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="082b82eb63f2" its:person="SharpDevelop translators">
+    <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="55daf3224bd1" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;eload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>V&amp;olver a cargar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
+        <target>&amp;Volver a cargar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
       </segment>
     </unit>
     <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="6c7ba8ff17ea" its:person="SharpDevelop translators">
@@ -5799,10 +5799,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>&amp;Acerca de...</target>
       </segment>
     </unit>
-    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="40b97c725711" its:tool="Claude Opus 5.5">
+    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="2f4370ae78bd" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Check for &amp;Updates…</source>
-        <target>Buscar &amp;actualizaciones…</target>
+        <target>&amp;Buscar actualizaciones…</target>
       </segment>
     </unit>
     <unit id="u-9d34cd173e6f" name="XML.MainMenu.HelpMenu.ContextHelp" lx:written="217a56e04239" its:person="SharpDevelop translators">
@@ -5811,10 +5811,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Ayuda Contextual</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="8b347fff0665" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="7645cda9cdfa" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>Temas de &amp;Ayuda</target>
+        <target>&amp;Temas de Ayuda</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -5892,7 +5892,7 @@ Do you want to stop debugging?</source>
     </unit>
     <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="2b79f2323084" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
+        <source>Clear &amp;All Bookmarks</source>
         <target>Limpia todos los mar&amp;cadores</target>
       </segment>
     </unit>
@@ -5914,10 +5914,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Ir a...</target>
       </segment>
     </unit>
-    <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="630c883cd1e7" its:person="SharpDevelop translators">
+    <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="a2e11e70dbc9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Goto &amp;Matching Brace</source>
-        <target>Ir a &amp;Llave correspondiente</target>
+        <target>Ir a Lla&amp;ve correspondiente</target>
       </segment>
     </unit>
     <unit id="u-722b88137bc1" name="XML.MainMenu.SearchMenu.NextBookmark" lx:written="6c215b8f207f" its:person="SharpDevelop translators">
@@ -6038,10 +6038,10 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Herramien&amp;ta</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="81152db27340" its:person="SharpDevelop translators">
+    <unit id="u-87c12a18748a" name="XML.MainMenu.WindowMenu" lx:written="6eeaf58e1b93" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Window</source>
-        <target>&amp;Ventana</target>
+        <target>Ve&amp;ntana</target>
       </segment>
     </unit>
     <unit id="u-c26891d78fc8" name="XML.MainMenu.WindowMenu.ApplyWindowLayout" lx:written="c5a3db23815e" its:tool="Claude Opus 5.5">
@@ -6056,16 +6056,16 @@ Do you want to stop debugging?</source>
         <target>Solo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">documento</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-bd700f081af2" name="XML.MainMenu.WindowMenu.ManageWindowLayouts" lx:written="64a6ebaeab91" its:tool="Claude Opus 5.5">
+    <unit id="u-bd700f081af2" name="XML.MainMenu.WindowMenu.ManageWindowLayouts" lx:written="9b710aaf3175" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Mana&amp;ge Window Layouts...</source>
-        <target>Admini&amp;strar diseños de ventanas...</target>
+        <target>&amp;Administrar diseños de ventanas...</target>
       </segment>
     </unit>
-    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="e1753b366b56" its:tool="Claude Opus 5.5">
+    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="fe63ece888a9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Reset Window Layout</source>
-        <target>&amp;Restablecer diseño de ventanas</target>
+        <target>Restablecer &amp;diseño de ventanas</target>
       </segment>
     </unit>
     <unit id="u-6e2fec8af5d9" name="XML.MainMenu.WindowMenu.SaveWindowLayout" lx:written="f453e104b96c" its:tool="Claude Opus 5.5">
@@ -17992,10 +17992,10 @@ Después marque este paso como hecho.</target>
         <target>Anillo del portapapeles</target>
       </segment>
     </unit>
-    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="0304df4758a2" its:tool="Claude Opus 5.6">
+    <unit id="u-a56fc51bbac3" name="XML.MainMenu.EditMenu.FoldingMenu" lx:written="29fa8f1a8a3f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F&amp;olding</source>
-        <target>Pl&amp;egado</target>
+        <target>Pleg&amp;ado</target>
       </segment>
     </unit>
     <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="300b508316b5" its:person="SharpDevelop translators">
@@ -18084,7 +18084,7 @@ Después marque este paso como hecho.</target>
     </unit>
     <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="8f0acc0613ef" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
+        <source>Save &amp;with encoding...</source>
         <target>Guardar con co&amp;dificación...</target>
       </segment>
     </unit>
@@ -18581,10 +18581,10 @@ Después marque este paso como hecho.</target>
         <target>De&amp;rechas</target>
       </segment>
     </unit>
-    <unit id="u-c4442494e3b9" name="XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid" lx:written="acc5fcee377a" its:person="SharpDevelop translators">
+    <unit id="u-c4442494e3b9" name="XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid" lx:written="f7d008cf08d0" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>To &amp;Grid</source>
-        <target>A la &amp;Cuadrícula</target>
+        <target>&amp;A la Cuadrícula</target>
       </segment>
     </unit>
     <unit id="u-42a0d84a83cd" name="XML.MainMenu.FormatMenu.AlignMenu.AlignTop" lx:written="e229661828cd" its:person="SharpDevelop translators">
@@ -23254,10 +23254,10 @@ Guarde una copia de este <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file
         <target>Buscar &amp;siguiente</target>
       </segment>
     </unit>
-    <unit id="u-b9208fa5401f" name="XML.MainMenu.SearchMenu.Replace" lx:written="cbe361ad00d9" its:person="SharpDevelop translators">
+    <unit id="u-b9208fa5401f" name="XML.MainMenu.SearchMenu.Replace" lx:written="7a04b069b683" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Replace…</source>
-        <target>&amp;Sustituir...</target>
+        <target>S&amp;ustituir...</target>
       </segment>
     </unit>
     <unit id="u-d24d0459a98b" name="FindInFiles.Title" lx:written="f6d24e5566da" its:tool="Claude Opus 5.5">

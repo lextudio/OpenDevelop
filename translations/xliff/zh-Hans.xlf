@@ -2904,13 +2904,13 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文档</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="d1bba9265ce2" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="02b1fc00e981" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/ide/go-to-and-peek-definition</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Goto Definition</source>
-        <target>转到定义(&amp;G)</target>
+        <source>Goto &amp;Definition</source>
+        <target>转到定义(&amp;D)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="3e8f576ecbf0" its:person="SharpDevelop translators">
@@ -4447,13 +4447,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk></target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="224ade71328d" its:tool="AI (model unknown)">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="2fbb144f7125" its:tool="AI (model unknown)">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L801</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>(&amp;F)</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="0a52e61b7b86" its:tool="AI (model unknown)">
@@ -4477,13 +4477,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>重命名</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="6a7e0727dfba" its:person="SharpDevelop translators">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="c0ed545f97ca" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L906</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Rename</source>
-        <target>重命名(&amp;R)</target>
+        <source>R&amp;ename</source>
+        <target>重命名(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="e695af3ba2ad" its:tool="AI (model unknown)">
@@ -6005,10 +6005,10 @@ Do you want to stop debugging?</source>
         <target>搜索(&amp;S)</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="b998f6c9f6e1" its:person="SharpDevelop translators">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="4127472c9cab" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>清除所有书签(&amp;C)</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>清除所有书签(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="ceadcfb5d834" its:person="SharpDevelop translators">
@@ -18226,10 +18226,10 @@ Then mark this step as done.</source>
         <target>转为大写</target>
       </segment>
     </unit>
-    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="09e392abba5e" its:tool="AI (model unknown)">
+    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="bd36476891a6" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
-        <target>以编码保存(&amp;E)...</target>
+        <source>Save &amp;with encoding...</source>
+        <target>以编码保存(&amp;W)...</target>
       </segment>
     </unit>
     <unit id="u-d497e5070d09" name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" lx:written="c77c8de134e4" its:person="SharpDevelop translators">

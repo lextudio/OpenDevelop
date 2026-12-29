@@ -2904,10 +2904,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">ドキュメント</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="37855ade9591" its:tool="Claude Opus 5.5">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="95bb31794f6e" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>定義へ移動(&amp;G)</target>
+        <source>Goto &amp;Definition</source>
+        <target>定義へ移動(&amp;D)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="ced3abaf90ec" its:tool="Claude Opus 5.5">
@@ -4436,10 +4436,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を検索</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="36f85be54497" its:tool="Claude Opus 5.5">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="60d4225f3152" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を検索(&amp;F)</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を検索(&amp;S)</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="1a8bd8e6510a" its:tool="Claude Opus 5.5">
@@ -4463,13 +4463,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>名前の変更</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="ed639ecb53dd" its:tool="Claude Opus 5.5">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="13aecdb0e8f8" its:tool="Claude Opus 5.5">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ja.xlf#L906</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Rename</source>
-        <target>名前の変更(&amp;R)</target>
+        <source>R&amp;ename</source>
+        <target>名前の変更(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="e5dd9a710045" its:tool="Claude Opus 5.5">
@@ -5991,10 +5991,10 @@ Do you want to stop debugging?</source>
         <target>検索(&amp;S)</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="b2e1d79b4dd2" its:tool="Claude Opus 5.5">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="cc07d7710685" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
-        <target>すべてのブックマークをクリア(&amp;C)</target>
+        <source>Clear &amp;All Bookmarks</source>
+        <target>すべてのブックマークをクリア(&amp;A)</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="047fd986d706" its:tool="Claude Opus 5.5">
@@ -18197,10 +18197,10 @@ Then mark this step as done.</source>
         <target>大文字に変換</target>
       </segment>
     </unit>
-    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="df39aef85899" its:tool="Claude Opus 5.5">
+    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="7c8fc893c63a" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
-        <target>エンコードを指定して保存(&amp;E)...</target>
+        <source>Save &amp;with encoding...</source>
+        <target>エンコードを指定して保存(&amp;W)...</target>
       </segment>
     </unit>
     <unit id="u-d497e5070d09" name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" lx:written="5989ec21b074" its:tool="Claude Opus 5.5">

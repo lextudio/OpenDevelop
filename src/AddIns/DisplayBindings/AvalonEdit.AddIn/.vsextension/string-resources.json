@@ -135,7 +135,7 @@
   "XML.MainMenu.EditMenu.FormatMenu.Space2Tab": "Spaces to Tabs",
   "XML.MainMenu.EditMenu.FormatMenu.Tab2Space": "Tabs to Spaces",
   "XML.MainMenu.EditMenu.FormatMenu.UpperCase": "To Upper Case",
-  "XML.MainMenu.FileMenu.SaveWithEncoding": "Save with &encoding...",
+  "XML.MainMenu.FileMenu.SaveWithEncoding": "Save &with encoding...",
   "XML.MainMenu.ToolsMenu.RegularExpressionToolkit": "Regular Expressions Toolkit",
   "Edit.Format.SurroundWith": "Surround with",
   "AvalonEdit.ContextActions.Enable": "Enable context actions",

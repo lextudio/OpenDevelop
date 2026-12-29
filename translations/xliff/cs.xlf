@@ -2853,10 +2853,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Dokument</mrk> XML</target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="7475a098b64d" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1747a07a269f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Jdi na definici</target>
+        <source>Goto &amp;Definition</source>
+        <target>Jdi na d&amp;efinici</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="32649f63c239" its:person="SharpDevelop translators">
@@ -4381,13 +4381,13 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Najít odkazy</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="2b68c81a6cc6" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="1695af6ed9fb" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.cs.xlf#L801</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>&amp;Najít odkazy</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target>Najít od&amp;kazy</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="ad89d5e68c1b" its:person="SharpDevelop translators">
@@ -4416,7 +4416,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.cs.xlf#L906</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Rename</source>
+        <source>R&amp;ename</source>
         <target>&amp;Přejmenovat</target>
       </segment>
     </unit>
@@ -5226,10 +5226,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Vytvoří novou sestavu pomocí průvodce Sestav SharpDevelop</target>
       </segment>
     </unit>
-    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="36c230a44ef0" its:tool="Claude Opus 5.5">
+    <unit id="u-7fa02c031185" name="XML.MainMenu.Analysis" lx:written="daae969618e8" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Analysis</source>
-        <target>&amp;Analýza</target>
+        <target>Anal&amp;ýza</target>
       </segment>
     </unit>
     <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="fc5535dfd497" its:person="SharpDevelop translators">
@@ -5304,10 +5304,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;Sestavit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="5e9b31811c48" its:person="SharpDevelop translators">
+    <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="11f2734d63f3" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Clea&amp;n <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>&amp;Pročistit <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>P&amp;ročistit <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-5d572fca0ea9" name="XML.MainMenu.BuildMenu.CleanSolution" lx:written="8fe95a893792" its:person="SharpDevelop translators">
@@ -5322,10 +5322,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Upravit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">konfigurace</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="d7c555eecb41" its:person="SharpDevelop translators">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="5bdddfda517d" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>&amp;Znovu sestavit <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>Z&amp;novu sestavit <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="233f92a3d72d" its:person="SharpDevelop translators">
@@ -5370,10 +5370,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Přerušit proces ladění</target>
       </segment>
     </unit>
-    <unit id="u-1b8184e3f217" name="XML.MainMenu.DebugMenu.Continue" lx:written="1a3eb0603ac9" its:person="SharpDevelop translators">
+    <unit id="u-1b8184e3f217" name="XML.MainMenu.DebugMenu.Continue" lx:written="9da37d5f3085" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Continue debugging</source>
-        <target>&amp;Pokračovat v ladění</target>
+        <target>Pokračovat &amp;v ladění</target>
       </segment>
     </unit>
     <unit id="u-b8b962f037f5" name="XML.MainMenu.DebugMenu.Continue.Description" lx:written="5f723054f593" its:person="SharpDevelop translators">
@@ -5550,10 +5550,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;Formát</target>
       </segment>
     </unit>
-    <unit id="u-da1680aa6a0a" name="XML.MainMenu.EditMenu.Insert" lx:written="073f7feb0feb" its:person="SharpDevelop translators">
+    <unit id="u-da1680aa6a0a" name="XML.MainMenu.EditMenu.Insert" lx:written="d2ed1342fa78" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Insert</source>
-        <target>&amp;Vložit</target>
+        <target>V&amp;ložit</target>
       </segment>
     </unit>
     <unit id="u-b2e1febd3635" name="XML.MainMenu.EditMenu.Paste" lx:written="073f7feb0feb" its:person="SharpDevelop translators">
@@ -5619,10 +5619,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Odstraní poslední provedenou akci</target>
       </segment>
     </unit>
-    <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="b19a1b583b22" its:person="SharpDevelop translators">
+    <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="7fcde237944e" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Word Count…</source>
-        <target>Počet &amp;slov...</target>
+        <target>&amp;Počet slov...</target>
       </segment>
     </unit>
     <unit id="u-6aca5a785366" name="XML.MainMenu.FileMenu" lx:written="22b9578111c6" its:person="SharpDevelop translators">
@@ -5754,13 +5754,13 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;Tisk</target>
       </segment>
     </unit>
-    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="e2b7b0a7ae1a" its:person="SharpDevelop translators">
+    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="191e47c31ba4" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.cs.xlf#L1936</note>
       </notes>
       <segment state="reviewed">
         <source>Print &amp;Preview</source>
-        <target>&amp;Náhled</target>
+        <target>Ná&amp;hled</target>
       </segment>
     </unit>
     <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="640d19386c69" its:person="SharpDevelop translators">
@@ -5769,10 +5769,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Nedávné &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y</target>
       </segment>
     </unit>
-    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="cafc77c92644" its:tool="Claude Opus 5.6">
+    <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="52c494719df6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target>&amp;Nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y</target>
+        <target>Nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;projekt</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="6623313e41e5" its:tool="Claude Opus 5.6">
@@ -5832,13 +5832,13 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>&amp;Nápověda</target>
       </segment>
     </unit>
-    <unit id="u-56af703332c9" name="XML.MainMenu.HelpMenu.About" lx:written="60b2048991dc" its:person="SharpDevelop translators">
+    <unit id="u-56af703332c9" name="XML.MainMenu.HelpMenu.About" lx:written="c70ce086c981" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.cs.xlf#L1856</note>
       </notes>
       <segment state="reviewed">
         <source>&amp;About…</source>
-        <target>O &amp;aplikaci...</target>
+        <target>&amp;O aplikaci...</target>
       </segment>
     </unit>
     <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="07ac368a0b82" its:tool="Claude Opus 5.5">
@@ -5935,7 +5935,7 @@ Chcete přestat s laděním?</target>
     </unit>
     <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="9d9c579376ae" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
+        <source>Clear &amp;All Bookmarks</source>
         <target>&amp;Odstranit všechny záložky</target>
       </segment>
     </unit>
@@ -5957,10 +5957,10 @@ Chcete přestat s laděním?</target>
         <target>Pře&amp;jdi na řádek...</target>
       </segment>
     </unit>
-    <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="35dcfee3b47d" its:person="SharpDevelop translators">
+    <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="28457363541f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Goto &amp;Matching Brace</source>
-        <target>Přejdi na pá&amp;rovou závorku</target>
+        <target>Přejdi na párovou &amp;závorku</target>
       </segment>
     </unit>
     <unit id="u-722b88137bc1" name="XML.MainMenu.SearchMenu.NextBookmark" lx:written="4074118734dc" its:person="SharpDevelop translators">
@@ -5975,10 +5975,10 @@ Chcete přestat s laděním?</target>
         <target>Přejde na další záložku</target>
       </segment>
     </unit>
-    <unit id="u-1ae04f4be415" name="XML.MainMenu.SearchMenu.PrevBookmark" lx:written="001e257d8517" its:person="SharpDevelop translators">
+    <unit id="u-1ae04f4be415" name="XML.MainMenu.SearchMenu.PrevBookmark" lx:written="f04463aac2e7" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Prev Bookmark</source>
-        <target>&amp;Předchozí záložka</target>
+        <target>Před&amp;chozí záložka</target>
       </segment>
     </unit>
     <unit id="u-005ffa9c3081" name="XML.MainMenu.SearchMenu.PrevBookmark.Description" lx:written="2b7372771f12" its:person="SharpDevelop translators">
@@ -6111,16 +6111,16 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>&amp;Obnovit rozložení oken</target>
       </segment>
     </unit>
-    <unit id="u-6e2fec8af5d9" name="XML.MainMenu.WindowMenu.SaveWindowLayout" lx:written="d7cb30e9f570" its:tool="Claude Opus 5.5">
+    <unit id="u-6e2fec8af5d9" name="XML.MainMenu.WindowMenu.SaveWindowLayout" lx:written="f85a4c0e4a3f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Sa&amp;ve Window Layout...</source>
-        <target>Ul&amp;ožit rozložení oken...</target>
+        <target>&amp;Uložit rozložení oken...</target>
       </segment>
     </unit>
-    <unit id="u-03b88b0f8333" name="XML.MainMenu.WindowMenu.KeepTabOpen" lx:written="27bd96426fb2" its:tool="Claude Opus 5.5">
+    <unit id="u-03b88b0f8333" name="XML.MainMenu.WindowMenu.KeepTabOpen" lx:written="edbcbb91be0f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Keep Tab Open</source>
-        <target>Ponechat kartu &amp;otevřenou</target>
+        <target>Ponechat &amp;kartu otevřenou</target>
       </segment>
     </unit>
     <unit id="u-d9c419641f27" name="XML.MainMenu.WindowMenu.NxtWindow" lx:written="af1be4366068" its:person="SharpDevelop translators">
@@ -18115,10 +18115,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Na velká písmena</target>
       </segment>
     </unit>
-    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="06a428f9bf06" its:tool="Claude Opus 5.5">
+    <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="252a9b17239e" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
-        <target>Uložit s &amp;kódováním...</target>
+        <source>Save &amp;with encoding...</source>
+        <target>Uložit s kó&amp;dováním...</target>
       </segment>
     </unit>
     <unit id="u-d497e5070d09" name="XML.MainMenu.ToolsMenu.RegularExpressionToolkit" lx:written="a329e3827fe4" its:person="SharpDevelop translators">
@@ -18575,10 +18575,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Zobrazit &amp;Kód</target>
       </segment>
     </unit>
-    <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="0e9288a898f2" its:person="SharpDevelop translators">
+    <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="e7374dfabf04" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>F&amp;ormat</source>
-        <target>F&amp;ormát</target>
+        <target>&amp;Formát</target>
       </segment>
     </unit>
     <unit id="u-e92c831491e8" name="XML.MainMenu.FormatMenu.AlignMenu" lx:written="2293612f3780" its:tool="Claude Opus 5.6">
@@ -18707,10 +18707,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Do p&amp;ozadí</target>
       </segment>
     </unit>
-    <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="bd94cb474745" its:person="SharpDevelop translators">
+    <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="61d10b582cca" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Make Same Size</source>
-        <target>Srovnat &amp;velikost</target>
+        <target>&amp;Srovnat velikost</target>
       </segment>
     </unit>
     <unit id="u-aedd961acdc1" name="XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl" lx:written="c2772083a343" its:person="SharpDevelop translators">
@@ -18743,16 +18743,16 @@ Potom tento krok označte jako hotový.</target>
         <target>Zobrazit pořadí pro &amp;TAB</target>
       </segment>
     </unit>
-    <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="48732bab6b60" its:person="SharpDevelop translators">
+    <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="86c6ff9d0cc6" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Vertical Spacing</source>
-        <target>S&amp;vislá rozteč</target>
+        <target>Svislá &amp;rozteč</target>
       </segment>
     </unit>
-    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="efe633e38db4" its:tool="Claude Opus 5.6">
+    <unit id="u-2fc3e3cc535c" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" lx:written="81934d65eb80" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove</source>
-        <target>Odeb&amp;rat</target>
+        <target>&amp;Odebrat</target>
       </segment>
     </unit>
     <unit id="u-3f9bae5dc3a7" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" lx:written="572059e1b8c0" its:person="SharpDevelop translators">

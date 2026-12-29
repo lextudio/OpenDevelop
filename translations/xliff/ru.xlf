@@ -2867,10 +2867,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>XML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">документ</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1916bae88472" its:tool="Claude Opus 5.6">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="4b5ac40140f1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Goto Definition</source>
-        <target>&amp;Перейти к определению</target>
+        <source>Goto &amp;Definition</source>
+        <target>Перейти &amp;к определению</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="df0a2ffb1ff1" its:person="SharpDevelop translators">
@@ -4347,13 +4347,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Извлечь интерфейс</target>
       </segment>
     </unit>
-    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="3545a163f47d" its:tool="Claude Opus 5.5">
+    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="f097b20245d4" its:tool="Claude Opus 5.5">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/VisualStudio/Core/Def/xlf/Commands.vsct.ru.xlf#L591</note>
       </notes>
       <segment state="reviewed">
         <source>Go to &amp;Implementation</source>
-        <target>Перейти к &amp;реализации</target>
+        <target>П&amp;ерейти к реализации</target>
       </segment>
     </unit>
     <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="1abf6ec15a35" its:tool="Claude Opus 5.5">
@@ -4368,10 +4368,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Найти &amp;вызывающие</target>
       </segment>
     </unit>
-    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="6ce385d4d2f1" its:tool="Claude Opus 5.5">
+    <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="f1e136989ffe" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Найти &amp;вызываемые функции</target>
+        <target>Найти вызываемые &amp;функции</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="5b980c0e6ec6" its:tool="Claude Opus 5.5">
@@ -4389,13 +4389,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Найти <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">ссыл</mrk>ки</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="6d5e21a924af" its:tool="Claude Opus 5.6">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="53925792f611" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ru.xlf#L801</note>
       </notes>
       <segment state="reviewed">
-        <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>&amp;Найти <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">ссыл</mrk>ки</target>
+        <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
+        <target>Най&amp;ти <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">ссыл</mrk>ки</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="af2817793af6" its:person="SharpDevelop translators">
@@ -4416,10 +4416,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Переименовать</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="398850f579f4" its:tool="Claude Opus 5.6">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="6349a29191cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Rename</source>
-        <target>&amp;Переименовать</target>
+        <source>R&amp;ename</source>
+        <target>Пере&amp;именовать</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="57810175be01" its:tool="Claude Opus 5.5">
@@ -5404,10 +5404,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Запустить последнюю сборку</target>
       </segment>
     </unit>
-    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="3935986a57e4" its:tool="Claude Opus 5.6">
+    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="9078017a9ce4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run &amp;without <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>&amp;Запустить без <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">отладчик</mrk>а</target>
+        <target>Запустить &amp;без <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">отладчик</mrk>а</target>
       </segment>
     </unit>
     <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="9cce861f9e70" its:person="SharpDevelop translators">
@@ -5845,10 +5845,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>&amp;О программе...</target>
       </segment>
     </unit>
-    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="489f2cfc000c" its:tool="Claude Opus 5.5">
+    <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="d7e4de81489d" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Check for &amp;Updates…</source>
-        <target>Проверить &amp;обновления…</target>
+        <target>&amp;Проверить обновления…</target>
       </segment>
     </unit>
     <unit id="u-9d34cd173e6f" name="XML.MainMenu.HelpMenu.ContextHelp" lx:written="3d0e9733e4ec" its:person="SharpDevelop translators">
@@ -5939,7 +5939,7 @@ Do you want to stop debugging?</source>
     </unit>
     <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="8dd3b47bb347" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Clear All Bookmarks</source>
+        <source>Clear &amp;All Bookmarks</source>
         <target>С&amp;бросить все закладки</target>
       </segment>
     </unit>
@@ -6106,10 +6106,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Управление макетами окон...</target>
       </segment>
     </unit>
-    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="229ee2451d55" its:tool="Claude Opus 5.5">
+    <unit id="u-a3edbef4235d" name="XML.MainMenu.WindowMenu.ResetWindowLayout" lx:written="9040def63580" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Reset Window Layout</source>
-        <target>&amp;Сбросить макет окон</target>
+        <target>Сбросить &amp;макет окон</target>
       </segment>
     </unit>
     <unit id="u-6e2fec8af5d9" name="XML.MainMenu.WindowMenu.SaveWindowLayout" lx:written="331debd0ca71" its:tool="Claude Opus 5.5">
@@ -18121,7 +18121,7 @@ Then mark this step as done.</source>
     </unit>
     <unit id="u-41dd0607f023" name="XML.MainMenu.FileMenu.SaveWithEncoding" lx:written="34308e287314" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Save with &amp;encoding...</source>
+        <source>Save &amp;with encoding...</source>
         <target>Сохранить с коди&amp;ровкой...</target>
       </segment>
     </unit>

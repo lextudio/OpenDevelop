@@ -1509,7 +1509,7 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>XML Document</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>&amp;Goto Definition</value>
+    <value>Goto &amp;Definition</value>
     <comment>NAnt pad right click menu option which will open up the .build file and put the cursor on the specified NAnt target.</comment>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
@@ -2282,7 +2282,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>Find References</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferencesCommand" xml:space="preserve">
-    <value>&amp;Find references</value>
+    <value>Find reference&amp;s</value>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidName" xml:space="preserve">
     <value>Names may only contain letters, digits or underscores.</value>
@@ -2295,7 +2295,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <comment>Title of rename input box</comment>
   </data>
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
-    <value>&amp;Rename</value>
+    <value>R&amp;ename</value>
     <comment>Menu command to rename a member</comment>
   </data>
   <data name="SharpDevelop.Refactoring.RenameIncludeComments" xml:space="preserve">
@@ -3058,7 +3058,7 @@ Do you want to stop debugging?</value>
     <value>&amp;Search</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark" xml:space="preserve">
-    <value>&amp;Clear All Bookmarks</value>
+    <value>Clear &amp;All Bookmarks</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ClrBookmark.Description" xml:space="preserve">
     <value>Clear all bookmarks in current buffer</value>
