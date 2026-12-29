@@ -91,16 +91,21 @@ namespace ICSharpCode.SharpDevelop.Editor
 		}
 
 		/// <summary>
-		/// Handles the request with content that takes time to get: no other provider is asked, also when it turns out to be null.
+		/// Sets content that takes time to get and goes before that of all other providers, also before a tooltip that is there at once.
+		/// They are asked too: theirs is shown when this one turns out to be null.
 		/// </summary>
 		public void SetAsyncToolTip(Func<CancellationToken, Task<object>> getContent)
 		{
 			if (getContent == null)
 				throw new ArgumentNullException(nameof(getContent));
-			this.Handled = true;
-			asyncContent.Clear();
-			asyncContent.Add(getContent);
+			this.AsyncContentFirst = true;
+			asyncContent.Insert(0, getContent);
 		}
+
+		/// <summary>
+		/// Whether <see cref="AsyncContent"/> goes before <see cref="ContentToShow"/>, see <see cref="SetAsyncToolTip"/>.
+		/// </summary>
+		public bool AsyncContentFirst { get; private set; }
 
 		/// <summary>
 		/// Sets the tooltip to be shown.

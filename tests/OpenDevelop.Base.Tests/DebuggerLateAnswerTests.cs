@@ -31,6 +31,8 @@ public sealed class DebuggerLateAnswerTests : IDisposable
 	readonly object? instanceBefore = InstanceProperty.GetValue(null);
 	/// <summary>The request whose answer waits for <see cref="release"/>.</summary>
 	volatile string? held;
+	/// <summary>SharpDbg answers with the error as the value.</summary>
+	volatile bool notAValue;
 	volatile NetworkStream? stream;
 
 	static readonly PropertyInfo InstanceProperty = typeof(WindowsDebugger).GetProperty(nameof(WindowsDebugger.Instance))!;
@@ -116,12 +118,29 @@ public sealed class DebuggerLateAnswerTests : IDisposable
 		var editor = FileChangeWatcherTests.Answering<ITextEditor>.Create((name, _) => name == "get_Document" ? document : null);
 		var request = new ToolTipRequestEventArgs(editor) { InDocument = true, LogicalPosition = new TextLocation(1, 3) };
 		WindowsDebugger.Instance.HandleToolTipRequest(request);
-		Assert.True(request.Handled);
+		// Another provider may answer when this one has nothing, but only then.
+		Assert.False(request.Handled);
+		Assert.True(request.AsyncContentFirst);
 
 		held = "evaluate";
 		var content = Assert.Single(request.AsyncContent)(cancellation);
 		await AnswerAfterAsync(meanwhile);
 		Assert.Equal(shown, await content.WaitAsync(cancellation) != null);
+	}
+
+	[UIFact]
+	public async Task AWordThatIsNoValue_HasNoDataTip()
+	{
+		await StartStoppedAsync();
+		notAValue = true;
+		var document = new TextDocument("Customer.Save();");
+		var editor = FileChangeWatcherTests.Answering<ITextEditor>.Create((name, _) => name == "get_Document" ? document : null);
+		var request = new ToolTipRequestEventArgs(editor) { InDocument = true, LogicalPosition = new TextLocation(1, 3) };
+		request.AddAsyncContent(_ => Task.FromResult<object>("class Customer"));
+		WindowsDebugger.Instance.HandleToolTipRequest(request);
+		Assert.Equal(2, request.AsyncContent.Count);
+		Assert.Null(await request.AsyncContent[0](cancellation).WaitAsync(cancellation));
+		Assert.Equal("class Customer", await request.AsyncContent[1](cancellation));
 	}
 
 	async Task AnswerAfterAsync(Meanwhile meanwhile)
@@ -178,6 +197,8 @@ public sealed class DebuggerLateAnswerTests : IDisposable
 			await SendAsync(new JsonObject {
 				["seq"] = 1, ["type"] = "response", ["request_seq"] = request["seq"]!.GetValue<int>(), ["success"] = true, ["command"] = command,
 				["body"] = command switch {
+					"evaluate" when notAValue => new JsonObject { ["result"] = "error: The name does not exist", ["variablesReference"] = 0,
+						["presentationHint"] = new JsonObject { ["attributes"] = new JsonArray("failedEvaluation") } },
 					"evaluate" => new JsonObject { ["result"] = "{Customer}", ["type"] = "Customer", ["variablesReference"] = 7 },
 					"scopes" => new JsonObject { ["scopes"] = new JsonArray(new JsonObject { ["name"] = "Locals", ["variablesReference"] = 5, ["expensive"] = false }) },
 					"variables" => new JsonObject { ["variables"] = new JsonArray(new JsonObject { ["name"] = "Name", ["value"] = "\"Ada\"", ["type"] = "string", ["variablesReference"] = 0 }) },

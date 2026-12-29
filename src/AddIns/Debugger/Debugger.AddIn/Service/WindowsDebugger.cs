@@ -2504,6 +2504,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				var node = new Debugger.AddIn.TreeModel.ValueNode(null, word, word);
 				if (!await node.Evaluated.ConfigureAwait(true) || cancellationToken.IsCancellationRequested || node.ErrorMessage != null)
 					return null;
+				// Not a value, such as a type or a method: the language service knows what it is.
+				if (node.EvaluationFailed && string.IsNullOrEmpty(node.Type))
+					return null;
 				return new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node) {
 					PinTarget = e.Editor.FileName == null ? null : (e.Editor.FileName.ToString(), e.LogicalPosition.Line, word),
 				};

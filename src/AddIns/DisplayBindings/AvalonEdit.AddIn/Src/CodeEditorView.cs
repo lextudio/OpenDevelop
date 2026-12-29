@@ -311,7 +311,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				ToolTipRequestService.RequestToolTip(args);
 			}
 			
-			if (args.ContentToShow != null) {
+			if (args.ContentToShow != null && !args.AsyncContentFirst) {
 				ShowToolTip(args.ContentToShow, () => GetPopupPosition(e));
 				e.Handled = true;
 			} else if (args.AsyncContent.Count > 0) {
@@ -344,6 +344,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						return;
 					}
 				}
+				if (args.ContentToShow != null)
+					ShowToolTip(args.ContentToShow, () => position);
 			} finally {
 				if (asyncToolTip == cancellation)
 					asyncToolTip = null;
