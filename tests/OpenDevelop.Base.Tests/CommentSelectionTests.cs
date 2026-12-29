@@ -61,6 +61,18 @@ public class CommentSelectionTests
 		Assert.Equal("/*color: red;*/", editor.Document.Text);
 	}
 
+	[UITheory]
+	[InlineData("  <!--<a/>-->  ", 0, "  <a/>  ")]
+	[InlineData("  <!--<a/>-->  ", 15, "  <a/>  ")]
+	[InlineData("<!--<a/>--><b/><!--<c/>-->", 26, "<!--<!--<a/>--><b/><!--<c/>-->-->")]
+	public void WithoutASelectionTheBlockAroundTheLineIsTakenAwayWhereverTheCaretIs(string line, int caret, string expected)
+	{
+		var editor = Open("<x>\n" + line + "\n</x>", new CommentSyntax(null, "<!--", "-->"));
+		editor.Select(4 + caret, 0);
+		new DefaultFormattingStrategy().SurroundSelectionWithComment(editor);
+		Assert.Equal("<x>\n" + expected + "\n</x>", editor.Document.Text);
+	}
+
 	[UIFact]
 	public void AFileOfAnUnknownLanguageStaysAsItIs()
 	{

@@ -157,6 +157,16 @@ namespace ICSharpCode.SharpDevelop.Editor
 					IDocumentLine line = editor.Document.GetLineByOffset(editor.SelectionStart);
 					startOffset = line.Offset;
 					endOffset = line.Offset + line.Length;
+					// The caret may stand before or behind the comment of the line, where the search below does not find it.
+					string text = editor.Document.GetText(line);
+					string code = text.Trim();
+					if (code.StartsWith(blockStart, StringComparison.Ordinal)
+					    && code.IndexOf(blockEnd, blockStart.Length, StringComparison.Ordinal) == code.Length - blockEnd.Length) {
+						int codeOffset = line.Offset + text.Length - text.TrimStart().Length;
+						editor.Document.Remove(codeOffset + code.Length - blockEnd.Length, blockEnd.Length);
+						editor.Document.Remove(codeOffset, blockStart.Length);
+						return;
+					}
 				}
 				
 				BlockCommentRegion region = FindSelectedCommentRegion(editor, blockStart, blockEnd);
