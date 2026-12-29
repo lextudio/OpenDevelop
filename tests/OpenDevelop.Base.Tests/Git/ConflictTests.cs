@@ -107,6 +107,8 @@ public class ConflictTests
         Assert.Equal(left, File.Exists(Path.Combine(repo.Folder, "gone right [1].txt")));
         await git.ContinueAsync(PendingOperation.Merge);
         Assert.Empty((await git.LoadAsync(new LoadOptions())).WorkingTree.Changes);
+        // Git's list of the conflicts is a comment, not a part of the message.
+        Assert.DoesNotContain("#", repo.Git("log", "-1", "--format=%B"));
     }
 
     [Fact]

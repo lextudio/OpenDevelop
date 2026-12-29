@@ -413,7 +413,7 @@ public sealed class GitRepository
 
     public Task ContinueAsync(PendingOperation operation, CancellationToken cancellationToken = default)
         // A merge is ended by its commit; --continue is the same but insists on an editor.
-        => ChangeAsync(operation == PendingOperation.Merge ? ["commit", "--no-edit"] : [Verb(operation), "--continue"], cancellationToken);
+        => ChangeAsync(operation == PendingOperation.Merge ? ["-c", "commit.cleanup=strip", "commit", "--no-edit"] : [Verb(operation), "--continue"], cancellationToken);
 
     public Task AbortAsync(PendingOperation operation, CancellationToken cancellationToken = default)
         => ChangeAsync([Verb(operation), "--abort"], cancellationToken);
