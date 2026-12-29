@@ -62,6 +62,7 @@
     <Compile Include="VsTestNotice.cs" />
     <Compile Include="TestLensMenuContributors.cs" />
     <Compile Include="UnitTestingExtension.cs" />
+    <Compile Include="UnitTestingWalkthrough.cs" />
     <!-- See doc/technotes/unit-testing.md "Implemented: Roslyn-assisted discovery". Deliberately not
          under Service/*.cs or TestRunner/*.cs above (those wildcards would also pull in the rest
          of Simple/*.cs, which is not part of this tree-shaped AddIn). -->
