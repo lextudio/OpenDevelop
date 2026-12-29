@@ -218,7 +218,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
-		static bool IsDecompiledFile(string fileName) => fileName.StartsWith("ilspy://", StringComparison.OrdinalIgnoreCase);
+		static bool IsDecompiledFile(string fileName) => fileName.StartsWith("ilspy://", StringComparison.OrdinalIgnoreCase)
+			|| ICSharpCode.SharpDevelop.LanguageServices.Lsp.FSharpDecompiledTargets.IsDecompiled(fileName);
 
 		void Apply(System.Collections.Generic.IReadOnlyList<LanguageDiagnostic> diagnostics)
 		{

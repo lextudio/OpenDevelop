@@ -89,8 +89,12 @@ public sealed class FSharpDecompiledTargetsTests
 	[Theory]
 	[InlineData("/tmp/CsLib.Greeter CsLib_ Version_1.0.0.0_ Culture_neutral_ PublicKeyToken_null.cs", "CsLib")]
 	[InlineData("/tmp/My.Lib.A My_Lib.Core_ Version_2.1.0.0_ Culture_neutral_ PublicKeyToken_b77a5c561934e089.cs", "My_Lib.Core")]
+	[InlineData("/tmp/System.Environment.SpecialFolder System.Private.CoreLib_ Version_11.0.0.0_ Culture_neutral_ PublicKeyToken_7cec85d7bea7798e.cs", "System.Private.CoreLib")]
 	[InlineData("/src/Greeter.cs", null)]
 	[InlineData("", null)]
 	public void KnowsTheServersFilesByTheirNames(string fileName, string? assembly)
-		=> Assert.Equal(assembly, FSharpDecompiledTargets.AssemblyOf(fileName));
+	{
+		Assert.Equal(assembly, FSharpDecompiledTargets.AssemblyOf(fileName));
+		Assert.Equal(assembly != null, FSharpDecompiledTargets.IsDecompiled(fileName));
+	}
 }

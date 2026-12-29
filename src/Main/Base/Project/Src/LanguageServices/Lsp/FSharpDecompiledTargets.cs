@@ -20,14 +20,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 	/// temporary folder, named "Namespace.Type Assembly_ Version_1.0.0.0_ Culture_neutral_ PublicKeyToken_null.cs". This finds
 	/// the declaration in the open project with that assembly name instead.
 	/// </summary>
-	static class FSharpDecompiledTargets
+	public static class FSharpDecompiledTargets
 	{
 		// What fsautocomplete replaces with "_" in the name (toSafeFileName in its Decompiler.fs).
 		static readonly Regex unsafeCharacters = new(@"[^\w\.`\s]+");
 		static readonly Regex fileNamePattern = new(@"^\S+ (?<assembly>.+?)_ Version_[\d\.]+_ Culture_.*\.cs$");
 
 		/// <summary>The targets, with those in decompiled code of an open C# or VB project replaced by the project's own source.</summary>
-		public static async Task<IReadOnlyList<NavigationTarget>> ToProjectSourceAsync(IReadOnlyList<NavigationTarget> targets, CancellationToken cancellationToken)
+		internal static async Task<IReadOnlyList<NavigationTarget>> ToProjectSourceAsync(IReadOnlyList<NavigationTarget> targets, CancellationToken cancellationToken)
 		{
 			if (!targets.Any(target => AssemblyOf(target.FileName) != null))
 				return targets;
@@ -50,6 +50,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			}
 			return result;
 		}
+
+		/// <summary>Whether fsautocomplete decompiled this file. It belongs to no project, so that a check finds errors all over it.</summary>
+		public static bool IsDecompiled(string fileName) => AssemblyOf(fileName) != null;
 
 		/// <summary>The assembly of a file that fsautocomplete decompiled, as its name has it; null for any other file.</summary>
 		internal static string? AssemblyOf(string fileName)
