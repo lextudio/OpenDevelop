@@ -689,6 +689,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (completionService is null)
                 return CompletionResult.Empty;
 
+            if (typedCharacter is { } letter && char.IsLetter(letter) && await IsInNumberAsync(document, offset, cancellationToken))
+                return CompletionResult.Empty;
+
             var trigger = typedCharacter is { } typed && !char.IsLetter(typed) && typed is not ('_' or '.') ? CompletionTrigger.CreateInsertionTrigger(typed) : CompletionTrigger.Invoke;
             var completions = await completionService.GetCompletionsAsync(document, offset, trigger, cancellationToken: cancellationToken);
             if (completions is null)
@@ -714,6 +717,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 IsSuggestion = completions.SuggestionModeItem is not null,
                 EnterMakesNewLine = document.Project.Language == LanguageNames.VisualBasic,
             };
+        }
+
+        /// <summary>Whether the letter before <paramref name="offset"/> belongs to a number, as in 10L, 1e5 and &amp;HFF. Roslyn offers names there in VB.</summary>
+        static async Task<bool> IsInNumberAsync(Document document, int offset, CancellationToken cancellationToken)
+        {
+            if (offset <= 0 || await document.GetSyntaxRootAsync(cancellationToken) is not { } root)
+                return false;
+            var token = root.FindToken(offset - 1);
+            // "1e" is no number yet, but a number and a name without a space.
+            return IsNumber(token) || token.GetPreviousToken() is var previous && previous.Span.End == token.SpanStart && IsNumber(previous);
+
+            static bool IsNumber(SyntaxToken token) => token.Value is int or uint or long or ulong or short or ushort or float or double or decimal;
         }
 
         /// <summary>

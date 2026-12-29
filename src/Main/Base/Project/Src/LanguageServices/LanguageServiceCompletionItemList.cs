@@ -123,6 +123,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             if (key == '-' && document != null && TypedWord() is { Length: > 0 } word
                 && Items.Any(item => item.Text.StartsWith(word + key, StringComparison.OrdinalIgnoreCase)))
                 return CompletionItemListKeyResult.NormalKey;
+            // A number: "If a > 3" must not find Int32 by its digit, for the next space to take it.
+            if (char.IsDigit(key) && document != null && TypedWord().Length == 0 && !Items.Any(item => item.Text.StartsWith(key)))
+                return CompletionItemListKeyResult.Cancel;
             if (document != null && !IsWordCharacter(key)) {
                 attributeNames ??= Items.OfType<LanguageServerCompletionItem>().Where(item => item.AttributeName != null).Select(item => item.Text).ToArray();
                 if (attributeNames.Length > 0) {

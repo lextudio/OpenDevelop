@@ -99,6 +99,21 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }
 
+    /// <summary>A letter in a number opens no list, whose entry the next space would take.</summary>
+    [Theory]
+    [InlineData(".cs", "class A\n{\n    bool M(long a) => a > 0x|\n}\n", 'x')]
+    [InlineData(".cs", "class A\n{\n    bool M(long a) => a > 0xFF|\n}\n", 'F')]
+    [InlineData(".cs", "class A\n{\n    bool M(long a) => a > 10L|\n}\n", 'L')]
+    [InlineData(".vb", "Class A\n    Function M(a As Long) As Boolean\n        Return a > &H|\n    End Function\nEnd Class\n", 'H')]
+    [InlineData(".vb", "Class A\n    Function M(a As Long) As Boolean\n        Return a > &HF|\n    End Function\nEnd Class\n", 'F')]
+    [InlineData(".vb", "Class A\n    Function M(a As Long) As Boolean\n        Return a > 10L|\n    End Function\nEnd Class\n", 'L')]
+    [InlineData(".vb", "Class A\n    Function M(a As Long) As Boolean\n        Return a > 1e|\n    End Function\nEnd Class\n", 'e')]
+    public async Task ALetterInANumberOpensNoList(string extension, string source, char typed)
+    {
+        var (id, offset, _) = await OpenAsync(source, extension);
+        Assert.Empty((await service.GetCompletionsAsync(id, offset, typed, Token)).Items);
+    }
+
     // Describing all of them is most of the work of a list, and only the selected one is ever read.
     [Theory]
     [InlineData(".cs", "class A\n{\n    /// <summary>Adds it.</summary>\n    void Add(int one) { }\n    void M() { this.| }\n}\n")]

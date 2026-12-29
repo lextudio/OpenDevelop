@@ -103,6 +103,18 @@ public class AttributeCompletionTests
 		Assert.Equal(expected, list.ProcessInput(key));
 	}
 
+	/// <summary>"If a > 3 " must not become "If a > Int32 "; a list of numbers goes on with them.</summary>
+	[UITheory]
+	[InlineData("", '3', CompletionItemListKeyResult.Cancel, "Int32", "Double")]
+	[InlineData("Int", '3', CompletionItemListKeyResult.NormalKey, "Int32", "Double")]
+	[InlineData("", '3', CompletionItemListKeyResult.NormalKey, "31", "42")]
+	public void ANumberTakesNoEntry(string word, char key, CompletionItemListKeyResult expected, params string[] names)
+	{
+		var items = names.Select(name => new CompletionItem(name) { FilterText = name }).ToArray();
+		var list = LanguageServiceCompletionItemList.FromResult(new CompletionResult(items, null), new TextDocument("a > " + word), 4 + word.Length);
+		Assert.Equal(expected, list.ProcessInput(key));
+	}
+
 	/// <summary>"let f x = " must not become "let f x =abs ", nor "match x with" and Enter "match x withNull".</summary>
 	[UITheory]
 	[InlineData("abs", "", false, true, false, true, true)]
