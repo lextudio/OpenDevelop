@@ -85,6 +85,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.MouseHoverStopped += TextEditorMouseHoverStopped;
 			this.MouseMove += TextEditorMouseMove;
 			this.MouseLeave += TextEditorMouseLeave;
+			this.PreviewKeyDown += TextEditorPreviewKeyDown;
+			this.TextChanged += TextEditorTextChanged;
 			this.Unloaded += OnUnloaded;
 			this.TextArea.TextView.MouseDown += TextViewMouseDown;
 			this.TextArea.TextView.MouseUp += TextViewMouseUp;
@@ -112,6 +114,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.MouseHoverStopped -= TextEditorMouseHoverStopped;
 			this.MouseMove -= TextEditorMouseMove;
 			this.MouseLeave -= TextEditorMouseLeave;
+			this.PreviewKeyDown -= TextEditorPreviewKeyDown;
+			this.TextChanged -= TextEditorTextChanged;
 			this.Unloaded -= OnUnloaded;
 			this.TextArea.TextView.MouseDown -= TextViewMouseDown;
 			this.TextArea.TextView.MouseUp -= TextViewMouseUp;
@@ -479,6 +483,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		void TextEditorPreviewKeyDown(object sender, KeyEventArgs e)
+		{
+			// The keys of a tooltip that has the keyboard come here too: the editor is its placement target. They are its own.
+			// A modifier alone does nothing yet, and Ctrl is held for Ctrl+Click.
+			if (e.OriginalSource == this.TextArea && e.Key is not (Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin or Key.System))
+				CloseToolTips();
+		}
+
+		// Also a change that is not typed here, such as one of the light bulb: the tooltip is about the old code.
+		void TextEditorTextChanged(object sender, EventArgs e) => CloseToolTips();
+
+		void CloseToolTips()
+		{
+			CancelAsyncToolTip();
+			if (toolTip != null)
+				toolTip.IsOpen = false;
+			TryCloseExistingPopup(true);
+		}
+
 		void OnUnloaded(object sender, EventArgs e)
 		{
 			// Close popup when another document gets selected
