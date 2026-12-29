@@ -21129,10 +21129,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Править <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">строк</mrk>овый ресурс</target>
       </segment>
     </unit>
-    <unit id="u-8d22e0c673f5" name="Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey" lx:written="be6f3be545aa" its:person="SharpDevelop translators">
+    <unit id="u-8d22e0c673f5" name="Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey" lx:written="4bf458d95694" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A resource key with this name already exists!</source>
-        <target>Ключ реестра под таким именем уже существует!</target>
+        <target>Ключ ресурса с таким именем уже существует!</target>
       </segment>
     </unit>
     <unit id="u-9ceeb861e633" name="Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty" lx:written="0b1b7ef027b2" its:person="SharpDevelop translators">
@@ -21165,10 +21165,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Ключ</target>
       </segment>
     </unit>
-    <unit id="u-91a3c44cad02" name="Hornung.ResourceToolkit.KeyLabel" lx:written="1fe06051f307" its:person="SharpDevelop translators">
+    <unit id="u-91a3c44cad02" name="Hornung.ResourceToolkit.KeyLabel" lx:written="cc9bc5acb596" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Resource key:</source>
-        <target>Ключ реестра:</target>
+        <target>Ключ ресурса:</target>
       </segment>
     </unit>
     <unit id="u-79824994d32a" name="Hornung.ResourceToolkit.KeyNotFoundWarning" lx:written="b87d3b1b2e1c" its:person="SharpDevelop translators">
@@ -21255,10 +21255,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Неиспользуемые ключи ресурсов во всём <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>и не найдены.</target>
       </segment>
     </unit>
-    <unit id="u-bf8077192c64" name="Hornung.ResourceToolkit.UnusedResourceKeys.Title" lx:written="4a86b752df4b" its:person="SharpDevelop translators">
+    <unit id="u-bf8077192c64" name="Hornung.ResourceToolkit.UnusedResourceKeys.Title" lx:written="9e5023f8bf2b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unused resource keys</source>
-        <target>Неиспользуемые ключи реестра</target>
+        <target>Неиспользуемые ключи ресурсов</target>
       </segment>
     </unit>
     <unit id="u-ad81a7a60e92" name="Hornung.ResourceToolkit.Value" lx:written="f869293c6253" its:person="SharpDevelop translators">

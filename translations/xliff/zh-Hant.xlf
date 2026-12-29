@@ -273,19 +273,19 @@
         <target>無效資料，請重試！</target>
       </segment>
     </unit>
-    <unit id="u-457e25b4bc7e" name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" lx:written="93b5dc524322" its:tool="Claude Opus 5.5">
+    <unit id="u-457e25b4bc7e" name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" lx:written="5ec124cd00e7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Command line</mrk> arguments:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>參數：</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>引數：</target>
       </segment>
     </unit>
-    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="28df47ebfb7e" its:tool="Claude Opus 5.6">
+    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="86f74a8987ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> of the executable you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk>.
 Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> arguments.
 </source>
         <target>選擇您要分析的可執行檔的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>。
-可以指定工作<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>和<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>參數。
+可以指定工作<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>和<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>引數。
 </target>
       </segment>
     </unit>
@@ -627,10 +627,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>(&amp;C)</target>
       </segment>
     </unit>
-    <unit id="u-1a07cd1b2ac6" name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" lx:written="a67efdccfef3" its:tool="AI (model unknown)">
+    <unit id="u-1a07cd1b2ac6" name="Dialog.Options.ExternalTool.PromptForArgsCheckBox" lx:written="8488e13d86c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Prompt for Arguments</source>
-        <target>參數提示(&amp;P)</target>
+        <target>提示輸入引數(&amp;P)</target>
       </segment>
     </unit>
     <unit id="u-abd05d296ff4" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" lx:written="f4a4ecabe251" its:tool="AI (model unknown)">
@@ -1959,10 +1959,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>修改<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">組態</mrk>將儲存目前<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>。繼續嗎？</target>
       </segment>
     </unit>
-    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="49506b4ab582" its:tool="Claude Opus 5.5">
+    <unit id="u-dd7ba36a4113" name="Dialog.ProjectOptions.DebugOptions.Arguments" lx:written="0ab24f9f8ad3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">Co&amp;mmand line</mrk> arguments:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>參數(&amp;M):</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>引數(&amp;M):</target>
       </segment>
     </unit>
     <unit id="u-fad481433cba" name="Dialog.ProjectOptions.DebugOptions.NativeDebugging" lx:written="cc8c4ec0fce0" its:tool="Claude Opus 5.6">
@@ -12788,10 +12788,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>偵錯</target>
       </segment>
     </unit>
-    <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="cf50abf0d91d" its:tool="AI (model unknown)">
+    <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="f0ec63f4a66a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ask for arguments and working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> on executable launch.</source>
-        <target>啟動可執行檔時詢問參數和工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>。</target>
+        <target>啟動可執行檔時詢問引數和工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-60c8284817cc" name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" lx:written="19108f2097d8" its:tool="AI (model unknown)">

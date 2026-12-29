@@ -626,16 +626,16 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Ky&amp;sy argumentit</target>
       </segment>
     </unit>
-    <unit id="u-abd05d296ff4" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" lx:written="f3752259eafc" its:person="SharpDevelop translators">
+    <unit id="u-abd05d296ff4" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineDirectory" lx:written="ebcc86ebae6f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
-        <target>&amp;Kokoelma Kansio</target>
+        <target>&amp;Ratkaisun kansio</target>
       </segment>
     </unit>
-    <unit id="u-3e8985fd1331" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" lx:written="a050d6deadbb" its:person="SharpDevelop translators">
+    <unit id="u-3e8985fd1331" name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" lx:written="4017073e1b02" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name</source>
-        <target>Kokoelman <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>nimi</target>
+        <target>Ratkaisun <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>nimi</target>
       </segment>
     </unit>
     <unit id="u-3fe0a655e1ef" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" lx:written="a3fde0339313" its:person="SharpDevelop translators">
@@ -4848,16 +4848,16 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Luo uuden XML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-6d56f79b0630" name="Templates.Project.BlankCombine.Description" lx:written="f17dcc226677" its:person="SharpDevelop translators">
+    <unit id="u-6d56f79b0630" name="Templates.Project.BlankCombine.Description" lx:written="51bfa17904db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> without <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>.</source>
-        <target>Luo uuden kokoelman ilman <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>a</target>
+        <target>Luo uuden ratkaisun ilman projekteja</target>
       </segment>
     </unit>
-    <unit id="u-583e154d9e70" name="Templates.Project.BlankCombine.Name" lx:written="a3887b5dc4d4" its:person="SharpDevelop translators">
+    <unit id="u-583e154d9e70" name="Templates.Project.BlankCombine.Name" lx:written="75eca0b2f23f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Uusi kokoelma</target>
+        <target>Tyhjä ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-2015013c81b2" name="Templates.Project.ClassLibrary.Description" lx:written="9498d98feb0e" its:person="SharpDevelop translators">
@@ -5106,10 +5106,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>(Ei käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profi</mrk>ileja)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="cb6d80f5ff58" its:person="SharpDevelop translators">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="a1ebca0e795a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Kehitä Kokoelma</target>
+        <target>&amp;Kehitä Ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="9b51c1f5fdcb" its:tool="Claude Opus 5.6">
@@ -5118,10 +5118,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>T&amp;yhjennä <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-5d572fca0ea9" name="XML.MainMenu.BuildMenu.CleanSolution" lx:written="1acd64f16731" its:person="SharpDevelop translators">
+    <unit id="u-5d572fca0ea9" name="XML.MainMenu.BuildMenu.CleanSolution" lx:written="fe230dbae0c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Clean <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Tyhjennä Kokoelma</target>
+        <target>&amp;Tyhjennä Ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-6797f3ccacc5" name="XML.MainMenu.BuildMenu.EditConfigurationsPlatforms" lx:written="096cbd9def73" its:person="SharpDevelop translators">
@@ -5136,10 +5136,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Kehitä <mrk id="m1" translate="no">${CurrentProjectName}</mrk> &amp;uudelleen</target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="ca1fe45c66ec" its:person="SharpDevelop translators">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="dc8917446b0c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Kehitä kokoelma uudelleen</target>
+        <target>&amp;Kehitä ratkaisu uudelleen</target>
       </segment>
     </unit>
     <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="6aae0f9b47cc" its:person="SharpDevelop translators">
@@ -5490,10 +5490,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> ...</target>
       </segment>
     </unit>
-    <unit id="u-92628cb409f9" name="XML.MainMenu.FileMenu.New.Solution" lx:written="683e50415bc9" its:person="SharpDevelop translators">
+    <unit id="u-92628cb409f9" name="XML.MainMenu.FileMenu.New.Solution" lx:written="43cfed3b388c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>...</source>
-        <target>&amp;Kokoelma ...</target>
+        <target>&amp;Ratkaisu ...</target>
       </segment>
     </unit>
     <unit id="u-1a112a2ef21c" name="XML.MainMenu.FileMenu.Open" lx:written="1c77c821f29c" its:person="SharpDevelop translators">
@@ -5514,16 +5514,16 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Avaa uusi tiedosto</target>
       </segment>
     </unit>
-    <unit id="u-154cf8b83c94" name="XML.MainMenu.FileMenu.Open.Project" lx:written="6218d3a7f19b" its:person="SharpDevelop translators">
+    <unit id="u-154cf8b83c94" name="XML.MainMenu.FileMenu.Open.Project" lx:written="2e786e5e5e40" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>…</source>
-        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> / Kokoelma ...</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> / Ratkaisu ...</target>
       </segment>
     </unit>
-    <unit id="u-5ee192e378f6" name="XML.MainMenu.FileMenu.Open.Project.Description" lx:written="3d2d3fe13296" its:person="SharpDevelop translators">
+    <unit id="u-5ee192e378f6" name="XML.MainMenu.FileMenu.Open.Project.Description" lx:written="152820fb9408" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>Avaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> / kokoelma</target>
+        <target>Avaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> / ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-6060f992a335" name="XML.MainMenu.FileMenu.Print" lx:written="2d1512fa7950" its:tool="Claude Opus 5.6">
@@ -5658,10 +5658,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Kehittää kyseisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="13bac954b539" its:person="SharpDevelop translators">
+    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="4a66bed210a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in the current <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Kehittää kaikki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t ja kokoelmat</target>
+        <target>Kehittää kaikki nykyisen ratkaisun projektit</target>
       </segment>
     </unit>
     <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="79efb63f689e" its:tool="Claude Opus 5.5">
@@ -19118,10 +19118,10 @@ iOS: asenna Xcode App Storesta ja avaa se kerran.</target>
         <target>Luo sovellus</target>
       </segment>
     </unit>
-    <unit id="u-b745874cd570" name="Walkthrough.Mobile.Create.Text" lx:written="40fc354a9d87" its:tool="Claude Opus 5.6">
+    <unit id="u-b745874cd570" name="Walkthrough.Mobile.Create.Text" lx:written="b2c376cd189d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>, then Android Application or iOS Application. Enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Kokoelma ja sitten "Android Application" tai "iOS Application". Anna nimi ja luo ratkaisu.</target>
+        <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Ratkaisu ja sitten "Android Application" tai "iOS Application". Anna nimi ja luo ratkaisu.</target>
       </segment>
     </unit>
     <unit id="u-469ed6a1e0fc" name="Walkthrough.Mobile.Target.Title" lx:written="b64bc721c770" its:tool="Claude Opus 5.6">
@@ -20492,10 +20492,10 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Avaa tai luo ohjelma</target>
       </segment>
     </unit>
-    <unit id="u-3106131686a7" name="Walkthrough.Publish.Create.Text" lx:written="e2fe123f58dd" its:tool="Claude Opus 5.6">
+    <unit id="u-3106131686a7" name="Walkthrough.Publish.Create.Text" lx:written="f2fba12f8aa4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open your OpenAvalon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or choose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> and then OpenAvalon WPF Application.</source>
-        <target>Avaa OpenAvalon-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>si tai valitse <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Kokoelma ja sitten "OpenAvalon WPF Application".</target>
+        <target>Avaa OpenAvalon-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>si tai valitse <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Ratkaisu ja sitten "OpenAvalon WPF Application".</target>
       </segment>
     </unit>
     <unit id="u-8e7c10f167a6" name="Walkthrough.Publish.Run.Title" lx:written="002706ae3729" its:tool="Claude Opus 5.6">
@@ -20590,10 +20590,10 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Koko <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk></target>
       </segment>
     </unit>
-    <unit id="u-0faa8f342031" name="Dialog.NewProject.SearchReplace.LookIn.WholeSolution" lx:written="c4a41d1e2469" its:person="SharpDevelop translators">
+    <unit id="u-0faa8f342031" name="Dialog.NewProject.SearchReplace.LookIn.WholeSolution" lx:written="cce744a90975" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Koko kokoelma</target>
+        <target>Koko ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-8a7e8c93810a" name="Hornung.ResourceToolkit.CodeCompletion.AddNewDescription" lx:written="60ae56a8c129" its:tool="Claude Opus 5.5">
@@ -20790,10 +20790,10 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Koko <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk></target>
       </segment>
     </unit>
-    <unit id="u-0faa8f342031" name="Dialog.NewProject.SearchReplace.LookIn.WholeSolution" lx:written="c4a41d1e2469" its:person="SharpDevelop translators">
+    <unit id="u-0faa8f342031" name="Dialog.NewProject.SearchReplace.LookIn.WholeSolution" lx:written="cce744a90975" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Koko kokoelma</target>
+        <target>Koko ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-d2a7517637d1" name="Dialog.NewProject.SearchReplace.SearchStringNotFound" lx:written="710f5f2bcd6b" its:person="SharpDevelop translators">
@@ -20942,16 +20942,16 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Muutettu viimeksi</target>
       </segment>
     </unit>
-    <unit id="u-3aac8d5a41e6" name="StartPage.StartMenu.NewCombineButton" lx:written="a3887b5dc4d4" its:person="SharpDevelop translators">
+    <unit id="u-3aac8d5a41e6" name="StartPage.StartMenu.NewCombineButton" lx:written="7104f1ebb464" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Uusi kokoelma</target>
+        <target>Uusi ratkaisu</target>
       </segment>
     </unit>
-    <unit id="u-ed5e4726bb95" name="StartPage.StartMenu.OpenCombineButton" lx:written="7fc1cb0ac553" its:person="SharpDevelop translators">
+    <unit id="u-ed5e4726bb95" name="StartPage.StartMenu.OpenCombineButton" lx:written="384dcb0f06e8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Avaa kokoelma</target>
+        <target>Avaa ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-ca9c8369518c" name="StartPage.StartMenu.RemoveRecentProject" lx:written="8d2aa583703d" its:tool="Claude Opus 5.5">

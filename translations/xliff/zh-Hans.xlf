@@ -11982,10 +11982,10 @@ Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref=
         <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>处停下</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="e60309efe41e" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="894ba1827898" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>单击 <mrk id="m2" translate="no">Console.WriteLine</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左侧的边栏设置<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>，然后用此<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按钮</mrk>启动调试器。程序停下后，在“局部<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>”面板（查看 &gt; 调试 &gt; 局部<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>）中查看 i 和 name。F10 转到下一<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F5 继续运行。</target>
+        <target>单击 <mrk id="m2" translate="no">Console.WriteLine</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左侧的边栏设置<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>，然后用此<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按钮</mrk>启动调试器。程序停下后，在“局部<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>”面板（视图 &gt; 调试 &gt; 局部<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>）中查看 i 和 name。F10 转到下一<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F5 继续运行。</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="f03929158d62" its:tool="Claude Opus 5.6">
@@ -15224,10 +15224,10 @@ static int Square(int n)
         <target>查看和修改<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="5f63e862471f" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="b069caf5d5aa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>把光标放在 total 上，按 Shift+F9。“快速监视”显示它的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，还能计算 total / i 这样的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk>。在“局部<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>”面板（查看 &gt; 调试 &gt; 局部<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>）中可以给 i 换一个<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，程序会用它继续运行。</target>
+        <target>把光标放在 total 上，按 Shift+F9。“快速监视”显示它的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，还能计算 total / i 这样的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk>。在“局部<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>”面板（视图 &gt; 调试 &gt; 局部<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>）中可以给 i 换一个<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，程序会用它继续运行。</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="3533dfc9e57f" its:tool="Claude Opus 5.6">
@@ -15280,10 +15280,10 @@ Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" t
         <target>查看<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>和任务</target>
       </segment>
     </unit>
-    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="9cd9b2839dcd" its:tool="Claude Opus 5.6">
+    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="2f5e95ebea6c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>While a program is paused, View &gt; Debug has pads for this: Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk> draws the calls of all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> in one picture, Tasks lists the asynchronous work that is not finished, and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Threads</mrk> lets you switch to a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> or freeze it.</source>
-        <target>程序暂停时，“查看 &gt; 调试”中有相应的面板：“并行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">堆栈</mrk>”把所有<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>的调用画在一张图中，“任务”列出尚未完成的异步工作，“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>”可以让你切换到某个<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>或冻结它。</target>
+        <target>程序暂停时，“视图 &gt; 调试”中有相应的面板：“并行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">堆栈</mrk>”把所有<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>的调用画在一张图中，“任务”列出尚未完成的异步工作，“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>”可以让你切换到某个<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">线程</mrk>或冻结它。</target>
       </segment>
     </unit>
     <unit id="u-8913730bd86f" name="Walkthrough.Debugging.HotReload.Title" lx:written="8859fb61fc3a" its:tool="Claude Opus 5.6">

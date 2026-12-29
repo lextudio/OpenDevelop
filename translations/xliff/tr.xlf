@@ -3592,16 +3592,16 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
         <target>Hazır</target>
       </segment>
     </unit>
-    <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="bf5a98e20969" its:person="SharpDevelop translators">
+    <unit id="u-735211f2ad88" name="MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip" lx:written="cee3808bc0f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete all bookmarks in all buffers.</source>
-        <target>Tampon belleklerdeki tüm sık kullanılanları sil.</target>
+        <target>Tüm arabelleklerdeki tüm yer imlerini sil.</target>
       </segment>
     </unit>
-    <unit id="u-5b996a491475" name="MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip" lx:written="749d526c7534" its:person="SharpDevelop translators">
+    <unit id="u-5b996a491475" name="MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip" lx:written="9f2bf9bbc76b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete bookmark</source>
-        <target>Sık Kullanılanı Sil</target>
+        <target>Yer imini sil</target>
       </segment>
     </unit>
     <unit id="u-a6c41ddad459" name="MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip" lx:written="07c788550c8e" its:person="SharpDevelop translators">
@@ -12217,10 +12217,10 @@ Sonuna bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>�
         <target>İlerleme durumunu göster</target>
       </segment>
     </unit>
-    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="add0ab7c548f" its:person="SharpDevelop translators">
+    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="286f6caffd5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests on separate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk></source>
-        <target>Ayrı bir konu üzerinde testler çalıştır</target>
+        <target>Testleri ayrı bir iş parçacığında çalıştır</target>
       </segment>
     </unit>
     <unit id="u-91b70ade445a" name="ICSharpCode.UnitTesting.Pad.Total" lx:written="3b7e5cbffc97" its:tool="Claude Opus 5.5">

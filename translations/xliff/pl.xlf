@@ -744,10 +744,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Narzędzi</mrk>a</target>
       </segment>
     </unit>
-    <unit id="u-72187376326b" name="Dialog.Options.ExternalTool.UseOutputWindow" lx:written="c3c1a940b3a7" its:person="SharpDevelop translators">
+    <unit id="u-72187376326b" name="Dialog.Options.ExternalTool.UseOutputWindow" lx:written="763582920abd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use &amp;Output Window</source>
-        <target>Użyj &amp;Okna Wyjściowego</target>
+        <target>Użyj &amp;okna danych wyjściowych</target>
       </segment>
     </unit>
     <unit id="u-80c416cc3ca5" name="Dialog.Options.ExternalTool.WorkingDirLabel" lx:written="edc96749328c" its:person="SharpDevelop translators">
@@ -981,10 +981,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target>Format</target>
       </segment>
     </unit>
-    <unit id="u-cac639fe18f6" name="Dialog.Options.IDEOptions.OutputPanel.Title" lx:written="f07d23035081" its:person="SharpDevelop translators">
+    <unit id="u-cac639fe18f6" name="Dialog.Options.IDEOptions.OutputPanel.Title" lx:written="4cd25e6ab8b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output Window</source>
-        <target>Okno Wynikowe</target>
+        <target>Okno danych wyjściowych</target>
       </segment>
     </unit>
     <unit id="u-b774a144591a" name="Dialog.Options.IDEOptions.OutputPanel.WordWrap" lx:written="59e2360029c4" its:person="SharpDevelop translators">
@@ -1398,10 +1398,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="98cb585a41f5" its:person="SharpDevelop translators">
+    <unit id="u-d83690d57e8d" name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" lx:written="af6a1c7e68b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Główne</target>
+        <target>Ogólne</target>
       </segment>
     </unit>
     <unit id="u-6a286edfd785" name="Dialog.ProjectOptions.ApplicationSettings" lx:written="9ff4cb56061b" its:person="SharpDevelop translators">
@@ -1845,10 +1845,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbol</mrk>e Kompi&amp;lacji Warunkowej:</target>
       </segment>
     </unit>
-    <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="98cb585a41f5" its:person="SharpDevelop translators">
+    <unit id="u-1b838005aae6" name="Dialog.ProjectOptions.BuildOptions.General" lx:written="af6a1c7e68b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Główne</target>
+        <target>Ogólne</target>
       </segment>
     </unit>
     <unit id="u-d8dbb8547895" name="Dialog.ProjectOptions.BuildOptions.NoCorlib" lx:written="06053ba6c021" its:person="SharpDevelop translators">
@@ -2535,10 +2535,10 @@ Możesz również wybrać przechowywanie ustawienia w <mrk id="m16" type="term" 
         <target>Tak</target>
       </segment>
     </unit>
-    <unit id="u-0860195e0c5c" name="Gui.ProjectBrowser.FileInUseError" lx:written="18d7d8a64106" its:person="SharpDevelop translators">
+    <unit id="u-0860195e0c5c" name="Gui.ProjectBrowser.FileInUseError" lx:written="b3b3a82920be" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> or <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> name is already in use, choose a different one.</source>
-        <target>Nazwa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk> lub <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk>u jest ju¿ u¿ywana, wybierz inn¹ nazwê.</target>
+        <target>Nazwa pliku lub katalogu jest już używana, wybierz inną nazwę.</target>
       </segment>
     </unit>
     <unit id="u-5c9ce04c3a24" name="Gui.ProjectBrowser.Open" lx:written="9488448fb288" its:person="SharpDevelop translators">
@@ -3798,10 +3798,10 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
         <target>Dla tego <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokument</mrk>u nie ma dostępnej zawartości konspektu.</target>
       </segment>
     </unit>
-    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="bcd8b38e500d" its:person="SharpDevelop translators">
+    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="5a621faacdde" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output</source>
-        <target>Wyniki</target>
+        <target>Dane wyjściowe</target>
       </segment>
     </unit>
     <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="754317036c76" its:tool="Claude Opus 5.6">
@@ -6416,10 +6416,10 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target>Usuń</target>
       </segment>
     </unit>
-    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="a7a082715e7b" its:tool="Claude Opus 5.6">
+    <unit id="u-31c71679a21f" name="ProjectBrowser.Delete.FirstTime" lx:written="e1c39d374087" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Where should the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go that you delete in OpenDevelop? The answer is kept. You can change it later under <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; General &gt; Load/Save.</source>
-        <target>Gdzie mają trafiać <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>i usuwane w OpenDevelop? Odpowiedź zostanie zapamiętana. Można ją później zmienić w menu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Narzędzi</mrk>a &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e &gt; Główne &gt; Wczytaj/Zapisz.</target>
+        <target>Gdzie mają trafiać <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>i usuwane w OpenDevelop? Odpowiedź zostanie zapamiętana. Można ją później zmienić w menu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Narzędzi</mrk>a &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e &gt; Ogólne &gt; Wczytaj/Zapisz.</target>
       </segment>
     </unit>
     <unit id="u-18af683593e1" name="ProjectBrowser.Delete.ToRecycleBin" lx:written="578b26f767d2" its:tool="Claude Opus 5.6">
@@ -8021,10 +8021,10 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target>Konspekt</target>
       </segment>
     </unit>
-    <unit id="u-8e2e0f249520" name="Pad.Output.Title" lx:written="0006cc1d69d8" its:tool="Claude Opus 5.5">
+    <unit id="u-8e2e0f249520" name="Pad.Output.Title" lx:written="5a621faacdde" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output</source>
-        <target>Wyjście</target>
+        <target>Dane wyjściowe</target>
       </segment>
     </unit>
     <unit id="u-2532c80afeb7" name="Pad.Tools.Title" lx:written="b8003875c515" its:tool="Claude Opus 5.6">
@@ -12041,10 +12041,10 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
         <target>Kompilowanie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u do wydania</target>
       </segment>
     </unit>
-    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="fb8049740237" its:tool="Claude Opus 5.6">
+    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="64de1c38abae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was not built. The Output pad shows why.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> nie został skompilowany. Przyczynę podano w panelu Wyniki.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> nie został skompilowany. Przyczynę podano w panelu Dane wyjściowe.</target>
       </segment>
     </unit>
     <unit id="u-69f823557e6d" name="Publishing.Error.NoName" lx:written="388c2c605233" its:tool="Claude Opus 5.6">
@@ -12898,10 +12898,10 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
         <target>Brak kodu źródłowego dla tej ramki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stos</mrk>u. Aby zobaczyć tutaj zdekompilowany kod, włącz „Dekompiluj kod bez <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>i podczas debugowania” w <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">opcja</mrk>ch dekompilatora.</target>
       </segment>
     </unit>
-    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="7fed245172e0" its:tool="Claude Opus 5.6">
+    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="75bfe9e84700" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame cannot be shown: its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> could not be decompiled. The reason is in the Output pad, under "<mrk id="m3" translate="no">${Category}</mrk>".</source>
-        <target>Nie można pokazać kodu tej ramki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stos</mrk>u: nie udało się zdekompilować jej <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">moduł</mrk>u. Przyczynę podano w panelu Wyniki, w kategorii „<mrk id="m3" translate="no">${Category}</mrk>”.</target>
+        <target>Nie można pokazać kodu tej ramki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stos</mrk>u: nie udało się zdekompilować jej <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">moduł</mrk>u. Przyczynę podano w panelu Dane wyjściowe, w kategorii „<mrk id="m3" translate="no">${Category}</mrk>”.</target>
       </segment>
     </unit>
     <unit id="u-a27de27cf3ed" name="MainWindow.Windows.Debug.CallStack.ExternalMethods" lx:written="3f1021d92df1" its:person="SharpDevelop translators">
@@ -16572,16 +16572,16 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e Ogólne</target>
       </segment>
     </unit>
-    <unit id="u-1d6f8701a0a7" name="FormsDesigner.DesignTabPages.DesignTabPage" lx:written="8a38ed240e8c" its:person="SharpDevelop translators">
+    <unit id="u-1d6f8701a0a7" name="FormsDesigner.DesignTabPages.DesignTabPage" lx:written="40ebf93af8d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Design</source>
-        <target>Wzor</target>
+        <target>Projekt</target>
       </segment>
     </unit>
-    <unit id="u-d17466efc85c" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" lx:written="98cb585a41f5" its:person="SharpDevelop translators">
+    <unit id="u-d17466efc85c" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" lx:written="af6a1c7e68b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>General</source>
-        <target>Główne</target>
+        <target>Ogólne</target>
       </segment>
     </unit>
     <unit id="u-9c51760d52b9" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GenerateVisualStudioStyleEventHandlers" lx:written="7aea9a7a4113" its:tool="Claude Opus 5.5">
@@ -17225,10 +17225,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debug &gt; Zastosuj zmi
     </unit>
   </file>
   <file id="f-25e661a9cc5e" original="../../src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/.vsextension/string-resources.json">
-    <unit id="u-1d6f8701a0a7" name="FormsDesigner.DesignTabPages.DesignTabPage" lx:written="8a38ed240e8c" its:person="SharpDevelop translators">
+    <unit id="u-1d6f8701a0a7" name="FormsDesigner.DesignTabPages.DesignTabPage" lx:written="40ebf93af8d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Design</source>
-        <target>Wzor</target>
+        <target>Projekt</target>
       </segment>
     </unit>
     <unit id="u-4ff17cff0068" name="ICSharpCode.SharpDevelop.Gui.OutlinePad.NotAvailable" lx:written="fa163190555f" its:tool="Claude Opus 5.5">
@@ -20497,10 +20497,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
         <target>Publikowanie</target>
       </segment>
     </unit>
-    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="28d67f76fd20" its:tool="Claude Opus 5.6">
+    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="66e976a608af" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Details are in the Output pad.</source>
-        <target>Szczegóły są w panelu Wyniki.</target>
+        <target>Szczegóły są w panelu Dane wyjściowe.</target>
       </segment>
     </unit>
     <unit id="u-820caf36bc29" name="Publishing.Run.Done" lx:written="4756336f0bd5" its:tool="Claude Opus 5.6">
@@ -20523,10 +20523,10 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Polecenie</mrk> do użycia we własnych skryptach:</target>
       </segment>
     </unit>
-    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="0b0603c27401" its:tool="Claude Opus 5.6">
+    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="20089bb7bf71" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build did not make the expected result. The Output pad shows more.</source>
-        <target>Kompilacja nie utworzyła oczekiwanego wyniku. Więcej informacji podano w panelu Wyniki.</target>
+        <target>Kompilacja nie utworzyła oczekiwanego wyniku. Więcej informacji podano w panelu Dane wyjściowe.</target>
       </segment>
     </unit>
     <unit id="u-206006202a27" name="Publishing.Error.NoFormat" lx:written="2443b0b409c0" its:tool="Claude Opus 5.6">
