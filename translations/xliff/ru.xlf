@@ -11814,10 +11814,10 @@ The part in braces is taken from the address, and what you return becomes JSON.<
         <target>Отладьте запрос</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="da49b2d559df" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="0bcd9eb44cf6" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, press F9 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there, and press F5. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Остановите программу клавишами Shift+F5. Щёлкните new в своей <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ке, нажмите F9, чтобы поставить там точку останова, и нажмите F5. Снова загрузите адрес в <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">браузер</mrk>е: программа остановится, и на панели «Локальные <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">переменн</mrk>ые» будет видно имя. F5 отправляет ответ.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
+        <target>Не останавливайте программу. Щёлкните new в своей <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ке и нажмите F7, чтобы поставить там точку останова. Снова загрузите адрес в <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">браузер</mrk>е: программа остановится, и на панели «Локальные <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">переменн</mrk>ые» будет видно имя. F5 отправляет ответ.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="dc1b354cd647" its:tool="Claude Opus 5.6">
@@ -22254,10 +22254,10 @@ iOS: создайте пару между iPhone или iPad и Mac. <mrk id="m2
         <target>Добавьте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk></target>
       </segment>
     </unit>
-    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="93738660858c" its:tool="Claude Opus 5.6">
+    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="013f25232594" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and choose Add on its row. The right side shows who wrote a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license.</source>
-        <target>Найдите <mrk id="m1" translate="no">Humanizer.Core</mrk> на вкладке «Доступно» и выберите «Добавить» в его строке. Справа видно, кто написал <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk> и какая у него лицензия.</target>
+        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and select the row "Humanizer Locale (en)". The right side shows the ID <mrk id="m2" translate="no">Humanizer.Core</mrk>, who wrote the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license. Choose Add on the row.</source>
+        <target>Найдите <mrk id="m1" translate="no">Humanizer.Core</mrk> на вкладке «Доступно» и выделите строку «Humanizer Locale (en)». Справа видны идентификатор <mrk id="m2" translate="no">Humanizer.Core</mrk>, автор <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk>а и его лицензия. Выберите «Добавить» в этой строке.</target>
       </segment>
     </unit>
     <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="7f1b4de3828b" its:tool="Claude Opus 5.6">

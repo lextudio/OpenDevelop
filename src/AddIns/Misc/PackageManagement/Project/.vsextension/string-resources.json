@@ -120,7 +120,7 @@
   "Walkthrough.Packages.Description": "Find a library that others wrote, add it to your program and use it.",
   "Walkthrough.Packages.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",
   "Walkthrough.Packages.Add.Title": "Add a package",
-  "Walkthrough.Packages.Add.Text": "Search for Humanizer.Core on the tab Available and choose Add on its row. The right side shows who wrote a package and its license.",
+  "Walkthrough.Packages.Add.Text": "Search for Humanizer.Core on the tab Available and select the row \"Humanizer Locale (en)\". The right side shows the ID Humanizer.Core, who wrote the package and its license. Choose Add on the row.",
   "Walkthrough.Packages.Add.Button": "Manage Packages",
   "Walkthrough.Packages.Look.Title": "See what changed",
   "Walkthrough.Packages.Look.Text": "Right-click the project and choose Edit Project File. A line with PackageReference names the package and its version. Everybody who builds the project gets the same package.\n\nThen mark this step as done.",

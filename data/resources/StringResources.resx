@@ -5923,7 +5923,7 @@ The part in braces is taken from the address, and what you return becomes JSON.<
     <value>Debug a request</value>
   </data>
   <data name="Walkthrough.WebApi.Breakpoint.Text" xml:space="preserve">
-    <value>Stop the program with Shift+F5. Click new in your line, press F9 to set a breakpoint there, and press F5. Load the address in the browser again: the program stops, and the Local variables pad shows the name. F5 sends the answer.</value>
+    <value>Leave the program running. Click new in your line and press F7 to set a breakpoint there. Load the address in the browser again: the program stops, and the Local variables pad shows the name. F5 sends the answer.</value>
   </data>
   <data name="Walkthrough.WebApi.Openapi.Title" xml:space="preserve">
     <value>Describe the API to others</value>

@@ -11801,10 +11801,10 @@ A parte entre chaves é tirada do endereço, e o que você retorna vira JSON.</t
         <target>Depurar uma solicitação</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="9e01d5fa509f" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="c5cec2bf1387" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, press F9 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there, and press F5. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Pare o programa com Shift+F5. Clique em new na sua <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk>, pressione F9 para definir ali um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk> e pressione F5. Carregue o endereço de novo no <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">navegador</mrk>: o programa para e o painel "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" mostra o nome. F5 envia a resposta.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
+        <target>Deixe o programa em execução. Clique em new na sua <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> e pressione F7 para definir ali um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk>. Carregue o endereço de novo no <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">navegador</mrk>: o programa para e o painel "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" mostra o nome. F5 envia a resposta.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="588a7cb400f4" its:tool="Claude Opus 5.6">
@@ -22240,10 +22240,10 @@ O celular aparece então na lista ao lado do <mrk id="m4" type="term" ref="../Op
         <target>Adicionar um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pacote</mrk></target>
       </segment>
     </unit>
-    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="72494fe95217" its:tool="Claude Opus 5.6">
+    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="2349df0d36f7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and choose Add on its row. The right side shows who wrote a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license.</source>
-        <target>Pesquise <mrk id="m1" translate="no">Humanizer.Core</mrk> na guia "Disponíveis" e escolha "Adicionar" na linha dele. O lado direito mostra quem escreveu um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">pacote</mrk> e a licença dele.</target>
+        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and select the row "Humanizer Locale (en)". The right side shows the ID <mrk id="m2" translate="no">Humanizer.Core</mrk>, who wrote the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license. Choose Add on the row.</source>
+        <target>Pesquise <mrk id="m1" translate="no">Humanizer.Core</mrk> na guia "Disponíveis" e selecione a linha "Humanizer Locale (en)". O lado direito mostra a ID <mrk id="m2" translate="no">Humanizer.Core</mrk>, quem escreveu o <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">pacote</mrk> e a licença dele. Escolha "Adicionar" na linha.</target>
       </segment>
     </unit>
     <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="5f4ee3f24255" its:tool="Claude Opus 5.6">
