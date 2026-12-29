@@ -15,6 +15,8 @@ namespace Debugger.AddIn.Options
 		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("debugging",
 			"${res:Dialog.Options.IDEOptions.General}", Category, new ExternalSetting[] {
 				new ExternalSetting.Category("stepping", "${res:Dialog.Options.IDEOptions.Debugging.Stepping}", new ExternalSetting[] {
+					InProcessSettings.Boolean("enableJustMyCode", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode}", () => Options.EnableJustMyCode, value => Options.EnableJustMyCode = value),
+					InProcessSettings.Boolean("stepOnlyCurrentThread", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread}", () => Options.StepOnlyCurrentThread, value => Options.StepOnlyCurrentThread = value),
 					InProcessSettings.Boolean("stepOverDebuggerAttributes", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOverDebuggerAttributes}", () => Options.StepOverDebuggerAttributes, value => Options.StepOverDebuggerAttributes = value),
 					InProcessSettings.Boolean("stepOverAllProperties", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties}", () => Options.StepOverAllProperties, value => Options.StepOverAllProperties = value),
 					InProcessSettings.Boolean("stepOverFieldAccessProperties", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOverFieldAccessProperties}", () => Options.StepOverFieldAccessProperties, value => Options.StepOverFieldAccessProperties = value),
@@ -40,8 +42,6 @@ namespace Debugger.AddIn.Options
 					InProcessSettings.Boolean("suppressNgenOptimization", "${res:Dialog.Options.IDEOptions.Debugging.SuppressNGENOptimization}", () => Options.SuppressNGENOptimization, value => Options.SuppressNGENOptimization = value),
 				}),
 				new ExternalSetting.Category("withoutSource", "${res:Dialog.Options.IDEOptions.Debugging.WithoutSource}", new ExternalSetting[] {
-					InProcessSettings.Boolean("enableJustMyCode", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode}", () => Options.EnableJustMyCode, value => Options.EnableJustMyCode = value),
-					InProcessSettings.Boolean("stepOnlyCurrentThread", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread}", () => Options.StepOnlyCurrentThread, value => Options.StepOnlyCurrentThread = value),
 					InProcessSettings.Boolean("showPerfTips", "${res:Dialog.Options.IDEOptions.Debugging.ShowPerfTips}", () => Options.ShowPerfTips, value => Options.ShowPerfTips = value),
 					InProcessSettings.Boolean("showInlineValues", "${res:Dialog.Options.IDEOptions.Debugging.ShowInlineValues}", () => Options.ShowInlineValues, value => Options.ShowInlineValues = value),
 					InProcessSettings.Boolean("fadeCodeThatWillNotRun", "${res:Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun}", () => Options.FadeCodeThatWillNotRun, value => Options.FadeCodeThatWillNotRun = value),

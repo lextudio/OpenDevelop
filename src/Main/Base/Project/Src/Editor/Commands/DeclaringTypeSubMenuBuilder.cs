@@ -64,8 +64,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		}
 
 		static readonly object cacheLock = new object();
-		static readonly Dictionary<CaretKey, DeclaringTypeMenuContext> cache = new Dictionary<CaretKey, DeclaringTypeMenuContext>();
-		static readonly HashSet<CaretKey> inFlight = new HashSet<CaretKey>();
+		// Kept while they run too: the menu asks more than once about the same caret.
+		static readonly Dictionary<CaretKey, Task<DeclaringTypeMenuContext>> cache = new Dictionary<CaretKey, Task<DeclaringTypeMenuContext>>();
+		static readonly Task<DeclaringTypeMenuContext> none = Task.FromResult<DeclaringTypeMenuContext>(null);
 
 		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Declaring type") {
 			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertAfter: "ExtractInterface").WithPriority(60)],
@@ -92,54 +93,49 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				return [];
 
 			var editor = owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
-			if (editor == null || editor.FileName == null)
-				return [];
-			var key = new CaretKey(editor.FileName.ToString(), editor.Caret.Offset, editor.Document.Version?.ToString());
-			lock (cacheLock) {
-				if (cache.TryGetValue(key, out DeclaringTypeMenuContext context))
-					return Submenu(context.Name, context, "Icons.16x16.Class");
-				BeginPopulate(editor, key);
-				return [];
-			}
+			return ComputeAsync(editor) is { IsCompletedSuccessfully: true, Result: { } context } ? Submenu(context.Name, context, "Icons.16x16.Class") : [];
 		}
 
 		static IReadOnlyList<DynamicMenuItem> Submenu(string name, object owner, string icon)
 			=> [new DynamicSubmenu("${res:SharpDevelop.Refactoring.DeclaringType}: " + name.Replace("&", "&&"),
 				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.EntityContextMenu, owner)]) { Icon = icon }];
 
-		static void BeginPopulate(ITextEditor editor, CaretKey key)
+		/// <summary>
+		/// Finds the type that declares the member at the caret of the editor. A menu waits for it before it opens: an item that comes later moves
+		/// the others under the mouse. Completed when the answer is known already; null when there is none; never fails.
+		/// </summary>
+		internal static Task<DeclaringTypeMenuContext> ComputeAsync(ITextEditor editor)
 		{
-			if (!inFlight.Add(key))
-				return;
+			if (editor?.Document == null || editor.FileName == null)
+				return none;
 			var registry = SD.GetService<LanguageServiceRegistry>();
-			if (registry == null || !registry.TryGetService(editor.FileName, out var service)) {
-				inFlight.Remove(key);
-				return;
+			if (registry == null || !registry.TryGetService(editor.FileName, out var service))
+				return none;
+			var key = new CaretKey(editor.FileName.ToString(), editor.Caret.Offset, editor.Document.Version?.ToString());
+			lock (cacheLock) {
+				if (cache.TryGetValue(key, out var cached))
+					return cached;
+				if (cache.Count >= 64)
+					cache.Clear();
+				string text = editor.Document.Text;
+				return cache[key] = Task.Run(() => QueryAsync(service, key, text));
 			}
-			string text = editor.Document.Text;
-			Task.Run(async () => {
-				DeclaringTypeMenuContext result = null;
-				try {
-					var id = new DocumentId(key.FileName);
-					await service.UpsertDocumentAsync(id, text, CancellationToken.None).ConfigureAwait(false);
-					var kind = await service.GetSymbolKindAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false);
-					var typeName = kind?.IsMember == true
-						? await service.GetContainingTypeNameAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false)
-						: null;
-					if (!string.IsNullOrEmpty(typeName))
-						result = new DeclaringTypeMenuContext(typeName, kind);
-				} catch (Exception ex) {
-					LoggingService.Debug("DeclaringTypeSubMenu: language-service query failed. " + ex.Message);
-				} finally {
-					lock (cacheLock) {
-						inFlight.Remove(key);
-						if (result != null) {
-							if (cache.Count >= 64) cache.Clear();
-							cache[key] = result;
-						}
-					}
-				}
-			});
+		}
+
+		static async Task<DeclaringTypeMenuContext> QueryAsync(LanguageServices.ILanguageService service, CaretKey key, string text)
+		{
+			try {
+				var id = new DocumentId(key.FileName);
+				await service.UpsertDocumentAsync(id, text, CancellationToken.None).ConfigureAwait(false);
+				var kind = await service.GetSymbolKindAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false);
+				var typeName = kind?.IsMember == true
+					? await service.GetContainingTypeNameAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false)
+					: null;
+				return string.IsNullOrEmpty(typeName) ? null : new DeclaringTypeMenuContext(typeName, kind);
+			} catch (Exception ex) {
+				LoggingService.Debug("DeclaringTypeSubMenu: language-service query failed. " + ex.Message);
+				return null;
+			}
 		}
 	}
 

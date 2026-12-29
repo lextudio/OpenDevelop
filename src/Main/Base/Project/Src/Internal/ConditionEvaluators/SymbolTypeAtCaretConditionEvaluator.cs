@@ -86,13 +86,13 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 		}
 
 		/// <summary>
-		/// Computes the kind of symbol at the editor's caret, for a menu that is about to be built there: the conditions cannot wait themselves, and
+		/// Computes the kind of symbol at the editor's caret and the type that declares it, for a menu that is about to be built there: the conditions cannot wait themselves, and
 		/// without it the first menu at a place lacks the commands for types and members. It does not wait longer than <paramref name="limit"/>.
 		/// </summary>
 		public static Task PrepareAsync(ITextEditor editor, TimeSpan limit)
 		{
-			var kind = ComputeSymbolKindAsync(editor);
-			return kind.IsCompleted ? Task.CompletedTask : Task.WhenAny(kind, Task.Delay(limit));
+			var symbol = Task.WhenAll(ComputeSymbolKindAsync(editor), DeclaringTypeSubMenuBuilder.ComputeAsync(editor));
+			return symbol.IsCompleted ? Task.CompletedTask : Task.WhenAny(symbol, Task.Delay(limit));
 		}
 
 		/// <summary>Completed when the kind is known already; never fails.</summary>
