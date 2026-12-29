@@ -38,6 +38,8 @@ namespace Debugger.AddIn.Tooltips
 		static Point ChildPopupOffset = new Point(16, 15);
 		
 		public DebuggerTooltipControl ChildTooltip { get; private set; }
+		/// <summary>The tip of which this one shows the members of a row; null for the first one.</summary>
+		DebuggerTooltipControl parentTooltip;
 		readonly IEnumerator<TreeNode> treeNodesGenerator;
 		readonly ObservableCollection<TreeNode> treeNodes;
 		
@@ -89,6 +91,7 @@ namespace Debugger.AddIn.Tooltips
 					Placement = PlacementMode.Absolute,
 					HorizontalOffset = popupPos.X,
 					VerticalOffset = popupPos.Y,
+					parentTooltip = this,
 				};
 				
 				// The child is now tracking the focus
@@ -154,6 +157,53 @@ namespace Debugger.AddIn.Tooltips
 			}
 		}
 		
+		/// <summary>
+		/// A tip in which a value was changed has the keyboard, and it is a window of its own: Escape and the keys of the debugger would
+		/// end here. Escape takes back what is being typed, else it closes the tips; a function key closes them and goes to the editor.
+		/// </summary>
+		protected override void OnPreviewKeyDown(KeyEventArgs e)
+		{
+			base.OnPreviewKeyDown(e);
+			// The keys of an open menu or list of a row come here too.
+			if (e.Handled || e.OriginalSource is MenuItem or System.Windows.Controls.ContextMenu or ComboBoxItem or ComboBox)
+				return;
+			// F10 is a system key on Windows.
+			var key = e.Key == Key.System ? e.SystemKey : e.Key;
+			var box = Keyboard.FocusedElement as TextBox;
+			if (key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None) {
+				e.Handled = true;
+				if (VisualizerPicker.Open is { } picker)
+					picker.IsDropDownOpen = false;
+				else if (box?.DataContext is TreeNode node && box.Text != node.EditableValue)
+					box.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+				else
+					CloseAndFocusEditor();
+			} else if (IsForTheEditor(key, Keyboard.Modifiers)) {
+				e.Handled = true;
+				// The value counts for the step.
+				box?.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+				if (CloseAndFocusEditor() is { } editor && PresentationSource.FromVisual(editor) is { } source)
+					InputManager.Current.ProcessInput(new KeyEventArgs(e.KeyboardDevice, source, e.Timestamp, key) {
+						RoutedEvent = Keyboard.PreviewKeyDownEvent
+					});
+			}
+		}
+
+		/// <summary>The function keys, but not Shift+F10 (the menu of the value) and Alt+F4.</summary>
+		public static bool IsForTheEditor(Key key, ModifierKeys modifiers)
+			=> key is >= Key.F1 and <= Key.F24 && (key, modifiers) is not ((Key.F10, ModifierKeys.Shift) or (Key.F4, ModifierKeys.Alt));
+
+		UIElement CloseAndFocusEditor()
+		{
+			var first = this;
+			while (first.parentTooltip != null)
+				first = first.parentTooltip;
+			var editor = first.PlacementTarget;
+			editor?.Focus();
+			first.IsOpen = false; // and with it those of the members
+			return editor;
+		}
+
 		void CopyMenuItemClick(object sender, RoutedEventArgs e)
 		{
 			ValueNode node = ((MenuItem)sender).DataContext as ValueNode;

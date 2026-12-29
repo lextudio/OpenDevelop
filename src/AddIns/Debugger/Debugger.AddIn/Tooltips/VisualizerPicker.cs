@@ -48,6 +48,22 @@ namespace Debugger.AddIn.Tooltips
 			this.SelectionChanged += VisualizerPicker_SelectionChanged;
 		}
 
+		/// <summary>The picker whose list is open; it does not take the focus, so keys do not come from it.</summary>
+		internal static VisualizerPicker Open { get; private set; }
+
+		protected override void OnDropDownOpened(EventArgs e)
+		{
+			Open = this;
+			base.OnDropDownOpened(e);
+		}
+
+		protected override void OnDropDownClosed(EventArgs e)
+		{
+			if (Open == this)
+				Open = null;
+			base.OnDropDownClosed(e);
+		}
+
 		void VisualizerPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
 			if (this.SelectedItem == null) {

@@ -143,6 +143,16 @@ public sealed class DebuggerLateAnswerTests : IDisposable
 		Assert.Equal("class Customer", await request.AsyncContent[1](cancellation));
 	}
 
+	/// <summary>A data tip in which a value was changed has the keyboard.</summary>
+	[Theory]
+	[InlineData(System.Windows.Input.Key.F10, System.Windows.Input.ModifierKeys.None, true)]
+	[InlineData(System.Windows.Input.Key.F5, System.Windows.Input.ModifierKeys.Shift, true)]
+	[InlineData(System.Windows.Input.Key.F10, System.Windows.Input.ModifierKeys.Shift, false)]
+	[InlineData(System.Windows.Input.Key.F4, System.Windows.Input.ModifierKeys.Alt, false)]
+	[InlineData(System.Windows.Input.Key.D5, System.Windows.Input.ModifierKeys.None, false)]
+	public void TheDebuggersKeysGoFromTheDataTipToTheEditor(System.Windows.Input.Key key, System.Windows.Input.ModifierKeys modifiers, bool expected)
+		=> Assert.Equal(expected, Debugger.AddIn.Tooltips.DebuggerTooltipControl.IsForTheEditor(key, modifiers));
+
 	async Task AnswerAfterAsync(Meanwhile meanwhile)
 	{
 		await asked.Task.WaitAsync(cancellation);
