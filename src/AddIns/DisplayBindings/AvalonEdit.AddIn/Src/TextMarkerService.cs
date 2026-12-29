@@ -157,6 +157,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		/// <summary>
+		/// The marker without a line break at its end. An error at the end of a line, such as a missing semicolon, marks the break,
+		/// since a marker has at least one character; the next line, where such a marker ends, has no part in it.
+		/// </summary>
+		public static ISegment GetUnderlinedText(TextDocument document, ISegment marker)
+		{
+			int end = Math.Min(marker.EndOffset, document.TextLength);
+			var line = document.GetLineByOffset(end);
+			if (end != line.Offset || end <= marker.Offset || line.PreviousLine == null)
+				return marker;
+			return new TextSegment { StartOffset = marker.Offset, EndOffset = Math.Max(marker.Offset, line.PreviousLine.EndOffset) };
+		}
+
 		public void Draw(TextView textView, DrawingContext drawingContext)
 		{
 			if (textView == null)
@@ -203,7 +216,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					DrawBorder(textView, drawingContext, marker, borderColor);
 				var underlineMarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.NormalUnderline | TextMarkerTypes.DottedUnderline;
 				if ((marker.MarkerTypes & underlineMarkerTypes) != 0) {
-					foreach (Rect r in BackgroundGeometryBuilder.GetRectsForSegment(textView, marker)) {
+					foreach (Rect r in BackgroundGeometryBuilder.GetRectsForSegment(textView, GetUnderlinedText(textView.Document, marker))) {
 						Point startPoint = r.BottomLeft;
 						Point endPoint = r.BottomRight;
 						

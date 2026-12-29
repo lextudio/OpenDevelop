@@ -26,6 +26,20 @@ public sealed class LigatureEditingTests : IDisposable
 	public LigatureEditingTests() => SD.InitializeForUnitTests();
 	public void Dispose() => SD.TearDownForUnitTests();
 
+	[Theory]
+	[InlineData("ab\ncd", 2, 1, 0)] // only the line break: nothing of the next line
+	[InlineData("ab\r\ncd", 2, 2, 0)]
+	[InlineData("ab\ncd", 0, 3, 2)]
+	[InlineData("ab\ncd", 0, 2, 2)]
+	[InlineData("ab\ncd", 1, 3, 3)] // goes on in the next line
+	[InlineData("ab\n\ncd", 0, 4, 3)]
+	[InlineData("ab", 1, 1, 1)]
+	public void Underline_leaves_out_the_line_break_at_the_end(string text, int start, int length, int expected)
+	{
+		var underlined = TextMarkerService.GetUnderlinedText(new TextDocument(text), new TextSegment { StartOffset = start, Length = length });
+		Assert.Equal((start, expected), (underlined.Offset, underlined.Length));
+	}
+
 	[UIFact]
 	public void Breakpoint_marker_uses_theme_defaults_without_recoloring_text()
 	{
