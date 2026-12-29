@@ -103,11 +103,16 @@ namespace Debugger.AddIn.Service.Dap
 				return true;
 			if (baselineReady.Task.IsCompleted)
 				return baselineReady.Task.Result;
+			if (disposal.IsCancellationRequested)
+				return false;
 
 			using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, disposal.Token);
 			var delay = Task.Delay(timeout, linked.Token);
 			var completed = await Task.WhenAny(baselineReady.Task, delay).ConfigureAwait(false);
 			if (completed != baselineReady.Task) {
+				// A program that ends at once ends the session before the baseline is there: that is no timeout.
+				if (delay.IsCanceled)
+					return false;
 				LastError = $"The C# Hot Reload baseline was not captured within {timeout}.";
 				throw new TimeoutException(LastError);
 			}

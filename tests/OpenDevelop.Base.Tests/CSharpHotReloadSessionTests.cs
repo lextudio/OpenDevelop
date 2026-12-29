@@ -81,6 +81,18 @@ public sealed class CSharpHotReloadSessionTests
 	}
 
 	[Fact]
+	public async Task ProgramThatEndsBeforeTheBaseline_IsNoTimeout()
+	{
+		var session = new CSharpHotReloadSession(new FakeAdapter(), Capabilities());
+		var ready = session.WaitForReadyAsync(TimeSpan.FromMinutes(2), CancellationToken.None);
+
+		await session.DisposeAsync();
+
+		Assert.False(await ready);
+		Assert.False(await session.WaitForReadyAsync(TimeSpan.FromMinutes(2), CancellationToken.None));
+	}
+
+	[Fact]
 	public async Task ApplyWithoutRoslynProducer_IsNonBlocking()
 	{
 		var session = new CSharpHotReloadSession(new FakeAdapter(), Capabilities());

@@ -302,8 +302,14 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 
 		static async Task ObserveReadinessAsync(IHotReloadSession session)
 		{
-			var ready = await session.WaitForReadyAsync(ReadinessTimeout, CancellationToken.None)
-				.ConfigureAwait(false);
+			bool ready;
+			try {
+				ready = await session.WaitForReadyAsync(ReadinessTimeout, CancellationToken.None).ConfigureAwait(false);
+			} catch (TimeoutException ex) {
+				// Nobody waits for this answer; the program runs, only its changes cannot be applied yet.
+				LoggingService.Warn("Hot Reload: " + ex.Message);
+				return;
+			}
 			if (!ReferenceEquals(CurrentSession, session))
 				return; // Superseded by another launch while we were waiting.
 
