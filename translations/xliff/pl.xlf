@@ -14268,7 +14268,7 @@ F# kompiluje <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk
         <target>Wybierz <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Plik</mrk> &gt; Nowy &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Rozwiązanie</mrk>. W oknie wybierz „Node Project”, ustaw <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">język</mrk> TypeScript, podaj nazwę i utwórz <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązanie</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="f38550dea6d5" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="b077b3fd78ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14282,9 +14282,9 @@ F# kompiluje <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Otwórz <mrk id="m1" translate="no">index.ts</mrk> w <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ze src i zastąp jego tekst tymi <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>ami:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14297,9 +14297,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 Uzupełnianie nazw i oznaczanie <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">błęd</mrk>ów zapewnia <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">serwer</mrk> <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">język</mrk>a TypeScript, który instaluje się raz. Zapisz <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>, otwórz panel „<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”, wykonaj ten <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> i uruchom ponownie OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Bez <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">serwer</mrk>a edytor tylko koloruje tekst. Pomiń wtedy następny krok.</target>
+Bez <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">serwer</mrk>a edytor tylko koloruje tekst. Pomiń wtedy następny krok.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="2f2415603dbd" its:tool="Claude Opus 5.6">

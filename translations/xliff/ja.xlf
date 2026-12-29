@@ -14372,7 +14372,7 @@ F# は「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">プロジ�
         <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Node Project」を選び、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を TypeScript に設定し、名前を入力して<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="7b254abd27d4" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="dc44843ed16f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14386,9 +14386,9 @@ F# は「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">プロジ�
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>の <mrk id="m1" translate="no">index.ts</mrk> を開き、内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14401,9 +14401,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 名前の補完と<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>の表示には TypeScript の<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk><mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>が必要です。インストールは一度だけです。<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を保存し、「<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドを開いて次の<mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を実行してから、OpenDevelop を再起動します。
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>がない場合、エディターはテキストに色を付けるだけです。その場合は次のステップを省略してください。</target>
+<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>がない場合、エディターはテキストに色を付けるだけです。その場合は次のステップを省略してください。</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="e4e3cfbec2d9" its:tool="Claude Opus 5.6">

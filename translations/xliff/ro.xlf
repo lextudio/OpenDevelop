@@ -13920,7 +13920,7 @@ F# compilează fișierele în ordinea din panoul „<mrk id="m10" type="term" re
         <target>Alegeți „Fișier &gt; Nou &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluție</mrk>”. În fereastră, alegeți „Node Project”, setați <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul la TypeScript, introduceți un nume și creați <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="d43a275cad4a" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="312d1355bd78" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -13934,9 +13934,9 @@ F# compilează fișierele în ordinea din panoul „<mrk id="m10" type="term" re
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Deschideți <mrk id="m1" translate="no">index.ts</mrk> din <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul src și înlocuiți textul cu aceste <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -13949,9 +13949,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 Completarea numelor și marcarea <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">eror</mrk>ilor vin de la <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ul de <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj TypeScript, pe care îl instalați o singură dată. Salvați fișierul, deschideți panoul „<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”, rulați această <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> și reporniți OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Fără <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, editorul doar colorează textul. În acest caz, omiteți pasul următor.</target>
+Fără <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, editorul doar colorează textul. În acest caz, omiteți pasul următor.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="9a635799e99c" its:tool="Claude Opus 5.6">

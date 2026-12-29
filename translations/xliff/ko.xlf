@@ -14350,7 +14350,7 @@ F#은 "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트
         <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> &gt; 새로 만들기 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>"을 선택합니다. 창에서 "Node Project"를 선택하고 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk>를 TypeScript로 설정한 다음 이름을 입력하고 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 만듭니다.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="19f6237e40e5" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="3375531d72cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14364,9 +14364,9 @@ F#은 "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에서 <mrk id="m1" translate="no">index.ts</mrk>를 열고 내용을 다음 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꿉니다:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14379,9 +14379,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 이름 완성과 <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">오류</mrk> 표시는 TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 제공하며, 한 번만 설치하면 됩니다. <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 저장하고 "<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>" 패널을 열어 다음 <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 실행한 다음 OpenDevelop을 다시 시작하세요.
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 없으면 편집기는 텍스트에 색만 입힙니다. 이 경우 다음 단계는 건너뛰세요.</target>
+<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 없으면 편집기는 텍스트에 색만 입힙니다. 이 경우 다음 단계는 건너뛰세요.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="cf6554c6590a" its:tool="Claude Opus 5.6">

@@ -13915,7 +13915,7 @@ F# kompilerar <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>
         <target>Välj "Arkiv &gt; Nytt &gt; Samling". Välj "Node Project" i fönstret, ställ in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et på TypeScript, ange ett namn och skapa lösningen.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="bbe7fc0a9369" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="eead87b88a51" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -13929,9 +13929,9 @@ F# kompilerar <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Öppna <mrk id="m1" translate="no">index.ts</mrk> i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>en src och ersätt texten med de här <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>erna:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -13944,9 +13944,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 Namnkompletteringen och <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk>markeringarna kommer från <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk><mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>n för TypeScript, som du installerar en gång. Spara <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en, öppna panelen "<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>", kör den här <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>en och starta om OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Utan <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>n färgar redigeraren bara texten. Hoppa då över nästa steg.</target>
+Utan <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>n färgar redigeraren bara texten. Hoppa då över nästa steg.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="b7f6bf0c1bf3" its:tool="Claude Opus 5.6">

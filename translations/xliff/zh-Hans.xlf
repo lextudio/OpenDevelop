@@ -14404,7 +14404,7 @@ F# 按“<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">项目</mr
         <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 Node Project，把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 TypeScript，输入名称并创建<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="c8a3fc25c3ff" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="08b96175e8d7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14418,9 +14418,9 @@ F# 按“<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">项目</mr
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>打开 src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>中的 <mrk id="m1" translate="no">index.ts</mrk>，用下面这些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>替换其内容：
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14433,9 +14433,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 补全名称和标出<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk>由 TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>提供，只需安装一次。保存<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>，打开“<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">终端</mrk>”面板，运<mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>下面这一行，然后重新启动 OpenDevelop：
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-没有这个<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>时，编辑器只给文本着色，请跳过下一步。</target>
+没有这个<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>时，编辑器只给文本着色，请跳过下一步。</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="f44219ea2493" its:tool="Claude Opus 5.6">

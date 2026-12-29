@@ -14220,7 +14220,7 @@ F#, dosyaları "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">Pro
         <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "Node <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ct" seçeneğini belirleyin, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>i TypeScript olarak ayarlayın, bir ad girin ve <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="213018f6abeb" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="00724732a56a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14234,9 +14234,9 @@ F#, dosyaları "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">Pro
 
 Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
+Without the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ündeki <mrk id="m1" translate="no">index.ts</mrk> <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sını açın ve metnini bu <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>larla değiştirin:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14249,9 +14249,9 @@ Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</
 
 Ad tamamlama ve <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">hata</mrk> işaretleri, bir kez yüklediğiniz TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">sunucu</mrk>sundan gelir. Dosyayı kaydedin, "<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" panelini açın, şu <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ı çalıştırın ve OpenDevelop'u yeniden başlatın:
 
-npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+npm install <mrk id="m15" translate="no">-g</mrk> typescript
 
-<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">Sunucu</mrk> olmadan düzenleyici metni yalnızca renklendirir. Bu durumda sonraki adımı atlayın.</target>
+<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-server">Sunucu</mrk> olmadan düzenleyici metni yalnızca renklendirir. Bu durumda sonraki adımı atlayın.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="ef6f91b84c58" its:tool="Claude Opus 5.6">
