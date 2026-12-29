@@ -56,7 +56,8 @@ namespace Debugger.AddIn.Breakpoints
 
 		/// <summary>
 		/// Without a debug session: splits the line at each ';' outside string and character literals and before a
-		/// line comment. A line without one is a single statement.
+		/// line comment. A line without one is a single statement. The body of a lambda in an argument is a statement of its own, which runs later
+		/// than the one that contains it: <c>app.MapGet("/", () => new Answer());</c>.
 		/// </summary>
 		public static BreakpointStatement FromLineText(string lineText, int caretColumn)
 		{
@@ -65,6 +66,8 @@ namespace Debugger.AddIn.Breakpoints
 			int segmentStart = 0;
 			char quote = '\0';
 			int end = lineText.Length;
+			// The brackets open at this place, each with the start of the lambda body in it, or -1.
+			var open = new Stack<(char Bracket, int Body)>();
 			for (int i = 0; i < lineText.Length; i++) {
 				char c = lineText[i];
 				if (quote != '\0') {
@@ -75,12 +78,47 @@ namespace Debugger.AddIn.Breakpoints
 				} else if (c == '/' && i + 1 < lineText.Length && lineText[i + 1] == '/') {
 					end = i;
 					break;
+				} else if (c is '(' or '[' or '{') {
+					open.Push((c, -1));
+				} else if (c is ')' or ']' or '}' or ',' && open.Count > 0) {
+					if (open.Peek() is (var bracket, >= 0 and var body)) {
+						AddSegment(statements, lineText, body, i);
+						if (c == ',') {
+							open.Pop();
+							open.Push((bracket, -1));
+						}
+					}
+					if (c != ',') open.Pop();
+				} else if (c == '=' && i + 1 < lineText.Length && lineText[i + 1] == '>') {
+					i++;
+					// Not an arm of a switch, which is in braces, nor the body of a member: that is where the breakpoint of its line goes.
+					if (open.Count > 0 && open.Peek() is ('(', -1)) {
+						int body = i + 1;
+						while (body < lineText.Length && char.IsWhiteSpace(lineText[body])) body++;
+						if (body < lineText.Length && lineText[body] == '{') {
+							open.Push(('{', body + 1));
+							i = body;
+						} else {
+							open.Pop();
+							open.Push(('(', body));
+						}
+					}
 				} else if (c == ';') {
 					AddSegment(statements, lineText, segmentStart, i + 1);
 					segmentStart = i + 1;
+					// The first statement of a lambda with a block; the others are found like those of any block.
+					if (open.Count > 0 && open.Peek() is ('{', >= 0 and var body)) {
+						AddSegment(statements, lineText, body, i + 1);
+						open.Pop();
+						open.Push(('{', -1));
+					}
 				}
 			}
+			foreach (var (_, body) in open) {
+				if (body >= 0) AddSegment(statements, lineText, body, end);
+			}
 			AddSegment(statements, lineText, segmentStart, end);
+			statements.Sort();
 			return Pick(statements, caretColumn);
 		}
 
@@ -111,7 +149,8 @@ namespace Debugger.AddIn.Breakpoints
 		{
 			if (statements.Count == 0)
 				return new BreakpointStatement(1, 0, true);
-			int index = statements.FindLastIndex(s => s.Column <= caretColumn);
+			int index = statements.FindLastIndex(s => s.Column <= caretColumn && caretColumn <= s.EndColumn);
+			if (index < 0) index = statements.FindLastIndex(s => s.Column <= caretColumn);
 			if (index < 0) index = 0;
 			return new BreakpointStatement(statements[index].Column, statements[index].EndColumn, index == 0);
 		}

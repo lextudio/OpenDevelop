@@ -62,6 +62,33 @@ public class ColumnBreakpointTests
 		Assert.Equal(expectedFirst, statement.IsFirst);
 	}
 
+	/// <summary>The caret is before the character after the '|'; the statement it is in is what stands between the brackets « ».</summary>
+	[Theory]
+	[InlineData("app.MapGet(\"/hello/{name}\", (string name) => «|new Greeting(name, 1)»);", false)]
+	[InlineData("app.MapGet(\"/hello/{name}\", (string name) => «new Greeting(na|me, 1)»);", false)]
+	[InlineData("«app.Map|Get(\"/hello\", (string name) => new Greeting(name));»", true)]
+	[InlineData("«app.MapGet(\"/hello\", (string name) => new Greeting(name))|;»", true)]
+	[InlineData("Use(x => «x.|A», y => y.B);", false)]
+	[InlineData("Use(x => x.A, y => «y.|B»);", false)]
+	[InlineData("Use(x => Other(y => «y.|B»));", false)]
+	[InlineData("Use(x => «Oth|er(y => y.B)»);", false)]
+	[InlineData("Run(() => { «Fir|st();» Second(); });", false)]
+	[InlineData("Run(() => { First(); «Sec|ond();» });", false)]
+	[InlineData("items.Select(i => «i.|Name»", false)]
+	// Not run later than the statement: an arm of a switch, the body of a member, a tuple
+	[InlineData("«Use(x switch { 1 => \"o|ne\", _ => \"more\" });»", true)]
+	[InlineData("«public int Sum() => a |+ b;»", true)]
+	[InlineData("«})|;»", true)]
+	public void LineText_FindsTheBodyOfALambda(string line, bool expectedFirst)
+	{
+		string text = line.Replace("«", "").Replace("»", "").Replace("|", "");
+		int Column(char mark) => line[..line.IndexOf(mark)].Count(c => c is not ('«' or '»' or '|')) + 1;
+
+		var statement = BreakpointStatementLocator.FromLineText(text, Column('|'));
+
+		Assert.Equal((Column('«'), Column('»'), expectedFirst), (statement.Column, statement.EndColumn, statement.IsFirst));
+	}
+
 	[Fact]
 	public void AdapterLocations_PreferTheInnermostStatementCoveringTheCaret()
 	{
