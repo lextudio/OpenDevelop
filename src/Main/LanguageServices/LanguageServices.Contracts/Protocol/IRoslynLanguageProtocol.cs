@@ -176,6 +176,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		/// <summary>LSP <c>textDocument/onTypeFormatting</c>.</summary>
 		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken);
 
+		/// <summary><c>roslyn/completeTyping</c>: <see cref="ILanguageServerFeatures.CompleteTypingAsync"/>.</summary>
+		Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken);
+
 		/// <summary>LSP <c>workspace/symbol</c>.</summary>
 		Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken);
 

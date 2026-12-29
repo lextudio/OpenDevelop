@@ -5,8 +5,9 @@ using Microsoft.CodeAnalysis.Host;
 using Microsoft.CodeAnalysis.Host.Mef;
 using Microsoft.CodeAnalysis.Storage;
 
-// The publicizer lets the compiler see the internal service. The runtime needs this, which the package adds only to a generated AssemblyInfo.
+// The publicizer lets the compiler see the internal services. The runtime needs this, which the package adds only to a generated AssemblyInfo.
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("Microsoft.CodeAnalysis.Workspaces")]
+[assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("Microsoft.CodeAnalysis.Features")]
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 {

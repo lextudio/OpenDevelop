@@ -1,0 +1,147 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.AddIn;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using ICSharpCode.SharpDevelop.LanguageServices.Roslyn;
+
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>What typing Enter, a brace or a comment adds in C# and Visual Basic. "|" marks the caret, "→" the text after the character.
+/// The sources are what the editor holds at that moment: after Enter the new line has the indentation of the line above.</summary>
+public sealed class TypingAssistanceTests : IDisposable
+{
+	static readonly TypingOptions Options = new(InsertBlockEnd: true, UseTabs: false, IndentationSize: 4);
+	static CancellationToken Token => TestContext.Current.CancellationToken;
+	readonly CSharpVBLanguageService service = new();
+
+	public void Dispose() => service.Dispose();
+
+	static DocumentId NewId(string extension) => new(Path.Combine(Path.GetTempPath(), "Typing-" + Guid.NewGuid().ToString("N") + extension));
+
+	static string Apply(string text, TypingResult result)
+	{
+		var document = new ICSharpCode.AvalonEdit.Document.TextDocument(text);
+		for (int i = result.Edits.Count - 1; i >= 0; i--) {
+			var edit = result.Edits[i];
+			int start = document.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column);
+			document.Replace(start, document.GetOffset(edit.Span.End.Line, edit.Span.End.Column) - start, edit.NewText);
+		}
+		return result.CaretOffset is { } caret ? document.Text.Insert(caret, "|") : document.Text;
+	}
+
+	async Task CheckAsync(string source, char typed, string? expected, string extension = ".cs", TypingOptions? options = null)
+	{
+		int offset = source.IndexOf('|');
+		string text = source.Remove(offset, 1);
+		var id = NewId(extension);
+		await service.UpsertDocumentAsync(id, text, Token);
+		var result = await service.CompleteTypingAsync(id, offset, typed, options ?? Options, Token);
+		Assert.Equal(expected ?? source, result is null ? source : Apply(text, result));
+	}
+
+	[Theory]
+	// Indentation.
+	[InlineData("class A\n{\n    void M()\n    {\n        if (true)\n        |\n    }\n}\n", "class A\n{\n    void M()\n    {\n        if (true)\n            |\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M()\n    {\n        F();\n        |\n    }\n}\n", null)]
+	[InlineData("class A\n{\n\tvoid M()\n\t{\n\t|\n\t}\n}\n", "class A\n{\n\tvoid M()\n\t{\n\t\t|\n\t}\n}\n")]
+	[InlineData("class A\n{\n    void M()\n    {\n        F();\n        |}\n}\n", "class A\n{\n    void M()\n    {\n        F();\n    |}\n}\n")]
+	// The end of a block.
+	[InlineData("class A\n{\n|", "class A\n{\n    |\n}")]
+	[InlineData("class A\n{\n    void M()\n    {\n    |\n}\n", "class A\n{\n    void M()\n    {\n        |\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M() {\n    |\n}\n", "class A\n{\n    void M() {\n        |\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M() {\n    |}\n}\n", "class A\n{\n    void M() {\n        |\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M()\n    {\n        if (true) {\n        |\n    }\n}\n", "class A\n{\n    void M()\n    {\n        if (true) {\n            |\n        }\n    }\n}\n")]
+	[InlineData("#region X\n|\nclass A { }\n", "#region X\n|\n#endregion\nclass A { }\n")]
+	[InlineData("#region X\n|\nclass A { }\n#endregion\n", null)]
+	// Comments.
+	[InlineData("class A\n{\n    /// <summary>One\n    |\n    void M() { }\n}\n", "class A\n{\n    /// <summary>One\n    /// |\n    void M() { }\n}\n")]
+	[InlineData("/*\n|\n*/\nclass A { }\n", "/*\n * |\n*/\nclass A { }\n")]
+	[InlineData("/* One\n * two\n |\n */\nclass A { }\n", "/* One\n * two\n * |\n */\nclass A { }\n")]
+	[InlineData("/* One */\n|\nclass A { }\n", null)]
+	// Strings.
+	[InlineData("class A\n{\n    string s = \"one \n    |two\";\n}\n", "class A\n{\n    string s = \"one \" +\n        \"|two\";\n}\n")]
+	[InlineData("class A\n{\n    string s = $\"one \n    |{1}two\";\n}\n", null)]
+	[InlineData("class A\n{\n    string s = $\"{1} one \n    |two\";\n}\n", "class A\n{\n    string s = $\"{1} one \" +\n        $\"|two\";\n}\n")]
+	[InlineData("class A\n{\n    void M() => F(() => {\n    |\n}\n", "class A\n{\n    void M() => F(() => {\n        |\n    }\n}\n")]
+	[InlineData("class A\n{\n    string s = @\"one\n    |two\";\n}\n", null)]
+	public Task EnterInCSharp(string source, string? expected) => CheckAsync(source, '\n', expected);
+
+	[Theory]
+	[InlineData("class A\n{\n    void M()\n    {\n        if (true)\n            {|\n    }\n}\n", '{', "class A\n{\n    void M()\n    {\n        if (true)\n        {|\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                break;\n                case 2:|\n        }\n    }\n}\n", ':', "class A\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                break;\n            case 2:|\n        }\n    }\n}\n")]
+	[InlineData("class A\n{\n    ///|\n    int M(int first) => 0;\n}\n", '/', "class A\n{\n    /// <summary>\n    /// |\n    /// </summary>\n    /// <param name=\"first\"></param>\n    /// <returns></returns>\n    int M(int first) => 0;\n}\n")]
+	[InlineData("class A\n{\n    /// <summary>|\n    void M() { }\n}\n", '>', "class A\n{\n    /// <summary>|</summary>\n    void M() { }\n}\n")]
+	[InlineData("class A\n{\n    /// <summary><b>|</summary>\n    void M() { }\n}\n", '>', "class A\n{\n    /// <summary><b>|</b></summary>\n    void M() { }\n}\n")]
+	[InlineData("class A\n{\n    /// <summary></summary>|\n    void M() { }\n}\n", '>', null)]
+	[InlineData("class A\n{\n    bool M(int a) => a >|\n}\n", '>', null)]
+	public Task OtherCharactersInCSharp(string source, char typed, string? expected) => CheckAsync(source, typed, expected);
+
+	[Theory]
+	[InlineData("Class A\n    Sub M()\n    |\nEnd Class\n", '\n', "Class A\n    Sub M()\n        |\n    End Sub\nEnd Class\n")]
+	[InlineData("Class A\n    Sub M()\n        If True Then\n        |\n    End Sub\nEnd Class\n", '\n', "Class A\n    Sub M()\n        If True Then\n            |\n        End If\n    End Sub\nEnd Class\n")]
+	[InlineData("Class A\n    Sub M()\n        For i = 1 To 2\n        |\n    End Sub\nEnd Class\n", '\n', "Class A\n    Sub M()\n        For i = 1 To 2\n            |\n        Next\n    End Sub\nEnd Class\n")]
+	[InlineData("Class A\n    Sub M()\n        If True Then\n            F()\n            Else\n            |\n        End If\n    End Sub\nEnd Class\n", '\n', "Class A\n    Sub M()\n        If True Then\n            F()\n        Else\n            |\n        End If\n    End Sub\nEnd Class\n")]
+	[InlineData("Class A\n    '''|\n    Sub M(first As Integer)\n    End Sub\nEnd Class\n", '\'', "Class A\n    ''' <summary>\n    ''' |\n    ''' </summary>\n    ''' <param name=\"first\"></param>\n    Sub M(first As Integer)\n    End Sub\nEnd Class\n")]
+	public Task VisualBasic(string source, char typed, string? expected) => CheckAsync(source, typed, expected, ".vb");
+
+	[Fact]
+	public async Task TheOptionsAreFollowed()
+	{
+		await CheckAsync("class A\n{\n|", '\n', "class A\n{\n    |", options: Options with { InsertBlockEnd = false });
+		await CheckAsync("class A\n{\n|", '\n', "class A\n{\n\t|\n}", options: Options with { UseTabs = true });
+		await CheckAsync("class A\n{\n|", '\n', "class A\n{\n  |\n}", options: Options with { IndentationSize = 2 });
+		await CheckAsync("class A\r\n{\r\n|", '\n', "class A\r\n{\r\n    |\r\n}");
+	}
+
+	sealed class NamedEditor(TextEditor editor, string fileName) : AvalonEditTextEditorAdapter(editor)
+	{
+		public override FileName FileName { get; } = ICSharpCode.Core.FileName.Create(fileName);
+	}
+
+	/// <summary>Holds the answer back until the test lets it go.</summary>
+	public class Late : DispatchProxy
+	{
+		public ILanguageServerFeatures? Real;
+		public TaskCompletionSource Gate = new();
+
+		protected override object? Invoke(MethodInfo? method, object?[]? args)
+			=> method!.Name == nameof(ILanguageServerFeatures.CompleteTypingAsync) ? AnswerAsync(args!) : throw new NotSupportedException(method.Name);
+
+		async Task<TypingResult?> AnswerAsync(object?[] args)
+		{
+			var result = await Real!.CompleteTypingAsync((DocumentId)args[0]!, (int)args[1]!, (char)args[2]!, Options, default);
+			await Gate.Task;
+			return result;
+		}
+	}
+
+	[UITheory]
+	[InlineData("", "class A\n{\n    |\n}")]
+	[InlineData("int x;", "class A\n{\n    int x;|\n}")]
+	public async Task WhoTypesOnGetsTheEndOfTheBlockBehindIt(string typedSince, string expected)
+	{
+		var control = new TextEditor { Text = "class A\n{\n" };
+		control.CaretOffset = control.Document.TextLength;
+		var editor = new NamedEditor(control, NewId(".cs").FileName);
+		var features = DispatchProxy.Create<ILanguageServerFeatures, Late>();
+		var late = (Late)(object)features;
+		late.Real = service;
+
+		var completing = TypingAssistance.CompleteAsync(editor, service, features, '\n');
+		control.Document.Insert(control.CaretOffset, typedSince);
+		late.Gate.SetResult();
+		await completing;
+
+		Assert.Equal(expected, control.Text.Insert(control.CaretOffset, "|"));
+	}
+}

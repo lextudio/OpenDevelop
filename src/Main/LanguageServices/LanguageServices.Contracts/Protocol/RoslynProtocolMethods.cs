@@ -47,6 +47,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public const string TypeDefinition = "textDocument/typeDefinition";
 		public const string CallHierarchy = "roslyn/callHierarchy";
 		public const string OnTypeFormatting = "textDocument/onTypeFormatting";
+		public const string CompleteTyping = "roslyn/completeTyping";
 		public const string WorkspaceSymbol = "workspace/symbol";
 		public const string Hover = "textDocument/hover";
 		public const string Diagnostics = "textDocument/diagnostic";

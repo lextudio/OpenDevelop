@@ -24,6 +24,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		public IReadOnlyCollection<char> CompletionTriggerCharacters => _completionTriggers;
 		public IReadOnlyCollection<char> SignatureTriggerCharacters => _signatureTriggers;
 		public IReadOnlyCollection<char> FormattingTriggerCharacters => _formattingTriggers;
+		/// <summary>Enter, for a server that formats on it. The other characters it names go through <see cref="FormatOnTypeAsync"/> already.</summary>
+		public IReadOnlyCollection<char> TypingCharacters => _formattingTriggers.Contains('\n') ? new[] { '\n' } : Array.Empty<char>();
 
 		void ReadFeatureCapabilities(JsonElement initializeResult)
 		{
@@ -368,6 +370,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			}, cancellationToken).ConfigureAwait(false);
 			return Elements(result).Select(ConvertLspTextEdit).ToArray();
 		}
+
+		public async Task<TypingResult?> CompleteTypingAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions options, CancellationToken cancellationToken)
+			=> typedCharacter == '\n' && await FormatOnTypeAsync(documentId, offset, typedCharacter, cancellationToken).ConfigureAwait(false) is { Count: > 0 } edits ? new TypingResult(edits, null) : null;
 
 		/// <summary>The editor's indentation, as set in the options.</summary>
 		static object GetFormattingOptions()

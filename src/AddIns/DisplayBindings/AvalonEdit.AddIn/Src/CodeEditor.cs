@@ -869,6 +869,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					if (c == '\r')
 						c = '\n';
 					languageBinding.FormattingStrategy.FormatLine(adapter, c);
+					if (c == '\n' ? CodeEditorOptions.Instance.UseSmartIndentation : e.Text.Length == 1)
+						TypingAssistance.OnTyped(adapter, c);
 					
 					if (c == '\n') {
 						// Immediately parse on enter.

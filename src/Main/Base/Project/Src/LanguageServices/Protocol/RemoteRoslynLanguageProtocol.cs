@@ -187,6 +187,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
 			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(RoslynProtocolMethods.OnTypeFormatting, new { document, offset, typedCharacter }, cancellationToken);
 
+		public Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<TypingResult?>>(RoslynProtocolMethods.CompleteTyping, new { document, offset, typedCharacter, typingOptions }, cancellationToken);
+
 		public Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) =>
 			InvokeAsync<IReadOnlyList<SymbolNavigationNode>>(RoslynProtocolMethods.WorkspaceSymbol, new { query }, cancellationToken);
 

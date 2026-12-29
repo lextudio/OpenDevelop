@@ -188,7 +188,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				if (node is CSS.BaseTypeDeclarationSyntax or CSS.NamespaceDeclarationSyntax)
 					return token.Span;
 				var whole = node is CSS.BlockSyntax { Parent: not CSS.BlockSyntax } or CSS.AccessorListSyntax && node.Parent!.GetLastToken() == token ? node.Parent! : node;
-				return whole.ContainsDiagnostics || whole is CSS.CompilationUnitSyntax ? null : whole.Span;
+				if (whole is CSS.CompilationUnitSyntax)
+					return null;
+				if (!whole.ContainsDiagnostics)
+					return whole.Span;
+				// Around code with errors nothing is formatted, but a brace that begins its line still gets its place.
+				var text = token.SyntaxTree!.GetText();
+				int start = text.Lines.GetLineFromPosition(token.SpanStart).Start;
+				return string.IsNullOrWhiteSpace(text.ToString(RoslynTextSpan.FromBounds(start, token.SpanStart))) ? token.Span : null;
 			}
 		}
 

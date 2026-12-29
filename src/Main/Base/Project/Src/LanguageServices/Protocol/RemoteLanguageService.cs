@@ -348,6 +348,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public IReadOnlyCollection<char> CompletionTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.CompletionTriggers.ToCharArray();
         public IReadOnlyCollection<char> SignatureTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.SignatureTriggers.ToCharArray();
         public IReadOnlyCollection<char> FormattingTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.FormattingTriggers.ToCharArray();
+        public IReadOnlyCollection<char> TypingCharacters { get; } = Roslyn.CSharpVBLanguageService.CompletedCharacters.ToCharArray();
 
         public Task<CompletionResult> GetCompletionsAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentCompletionAsync(Document(id), offset, token, typedCharacter));
         public async Task<CompletionItem> ResolveCompletionAsync(CompletionItem item, CancellationToken token) =>
@@ -362,6 +363,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<IReadOnlyList<NavigationTarget>> GoToTypeDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentTypeDefinitionAsync(Document(id), offset, token));
         public Task<SymbolHierarchyResult?> GetCallHierarchyAsync(DocumentId id, int offset, bool incoming, CancellationToken token) => SolutionQuery(id, () => Protocol.CallHierarchyAsync(Document(id), offset, incoming, token), token);
         public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentOnTypeFormattingAsync(Document(id), offset, typedCharacter, token));
+        public Task<TypingResult?> CompleteTypingAsync(DocumentId id, int offset, char typedCharacter, TypingOptions options, CancellationToken token) => Query(id, () => Protocol.RoslynCompleteTypingAsync(Document(id), offset, typedCharacter, options, token));
         /// <summary>Nothing depends on the file on disk: the host has the editor's text.</summary>
         public Task NotifySavedAsync(string fileName) => Task.CompletedTask;
         public async Task<IReadOnlyList<SymbolNavigationNode>> FindWorkspaceSymbolsAsync(string query, CancellationToken token)

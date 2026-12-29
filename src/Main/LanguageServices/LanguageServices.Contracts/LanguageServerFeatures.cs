@@ -57,9 +57,24 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// <summary>The edits that format what was typed up to <paramref name="offset"/>, just after <paramref name="typedCharacter"/>.</summary>
 		Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, CancellationToken cancellationToken);
 
+		/// <summary>The typed characters after which <see cref="CompleteTypingAsync"/> has something to add. Enter is a line feed.</summary>
+		IReadOnlyCollection<char> TypingCharacters => Array.Empty<char>();
+
+		/// <summary>What the editor adds after <paramref name="typedCharacter"/>, just before <paramref name="offset"/>: the indentation of a
+		/// new line, the end of a block, the template of a documentation comment. Null when nothing.</summary>
+		Task<TypingResult?> CompleteTypingAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions options, CancellationToken cancellationToken)
+			=> Task.FromResult<TypingResult?>(null);
+
 		/// <summary>Tells the server that the file was saved.</summary>
 		Task NotifySavedAsync(string fileName);
 	}
+
+	/// <param name="InsertBlockEnd">Whether a new block gets its end.</param>
+	/// <param name="UseTabs">The editor's setting, for a file that does not show its own yet.</param>
+	public sealed record TypingOptions(bool InsertBlockEnd, bool UseTabs, int IndentationSize);
+
+	/// <param name="CaretOffset">Where the caret goes in the text with the edits; null where it stays behind what was typed.</param>
+	public sealed record TypingResult(IReadOnlyList<TextEdit> Edits, int? CaretOffset);
 
 	public sealed record SignatureHelpResult(IReadOnlyList<SignatureInfo> Signatures, int ActiveSignature);
 

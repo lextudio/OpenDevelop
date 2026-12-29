@@ -180,6 +180,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
 			WithReadiness<IReadOnlyList<TextEdit>>(document, service is ILanguageServerFeatures features ? await features.FormatOnTypeAsync(document.ToDocumentId(), offset, typedCharacter, cancellationToken).ConfigureAwait(false) : Array.Empty<TextEdit>());
 
+		public async Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken) =>
+			WithReadiness<TypingResult?>(document, service is ILanguageServerFeatures features ? await features.CompleteTypingAsync(document.ToDocumentId(), offset, typedCharacter, typingOptions, cancellationToken).ConfigureAwait(false) : null);
+
 		public async Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) =>
 			service is ILanguageServerFeatures features ? await features.FindWorkspaceSymbolsAsync(query, cancellationToken).ConfigureAwait(false) : Array.Empty<SymbolNavigationNode>();
 

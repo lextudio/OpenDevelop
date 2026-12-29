@@ -520,6 +520,11 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Single((await remote.GetCallHierarchyAsync(id, source.IndexOf("M()", StringComparison.Ordinal), false, Token))!.Nodes);
         Assert.Contains(await remote.FindWorkspaceSymbolsAsync("Adder", Token), symbol => symbol.Name == "Adder");
         Assert.NotEmpty(await remote.FormatOnTypeAsync(id, source.IndexOf("3,4);", StringComparison.Ordinal) + 5, ';', Token));
+        var typing = await remote.CompleteTypingAsync(id, source.IndexOf("{", StringComparison.Ordinal) + 1, '{', new TypingOptions(true, false, 4), Token);
+        Assert.Null(typing);
+        await remote.UpsertDocumentAsync(id, "class A\n{\n", Token);
+        typing = await remote.CompleteTypingAsync(id, 10, '\n', new TypingOptions(true, false, 4), Token);
+        Assert.Equal(("    \n}", 14), (Assert.Single(typing!.Edits).NewText, typing.CaretOffset));
     }
 
     [Theory]
@@ -527,6 +532,7 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
     [InlineData("class A\n{\n\tvoid M()\n\t{\n\t\tif(true){\n\t\treturn;\n\t\t}|\n\t}\n}\n", '}', "class A\n{\n\tvoid M()\n\t{\n\t\tif (true)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t}\n}\n")]
     [InlineData("class A\n{\n    void M() { for (int  i=0;| ) { } }\n}\n", ';', null)]
     [InlineData("class A\n{\n    void  M(){ }\n}|\n", '}', null)]
+    [InlineData("class A\n{\n    void M()\n    {\n        if (true)\n        {\n            int  x = ;\n            }|\n    }\n}\n", '}', "class A\n{\n    void M()\n    {\n        if (true)\n        {\n            int  x = ;\n        }\n    }\n}\n")]
     [InlineData("class A\n{\n    string  s=\"a;|\";\n}\n", ';', null)]
     public async Task TypingFormatsWhatWasFinished(string source, char typed, string? expected)
     {

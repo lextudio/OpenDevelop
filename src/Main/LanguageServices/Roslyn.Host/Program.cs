@@ -160,6 +160,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			public string? itemId { get; set; }
 			public string? query { get; set; }
 			public char? typedCharacter { get; set; }
+			public TypingOptions? typingOptions { get; set; }
 			public bool incoming { get; set; }
 			public TextSpan? span { get; set; }
 			public LanguageServiceProjectSnapshot? snapshot { get; set; }
@@ -187,6 +188,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			string IRoslynProtocolArguments.ItemId() => itemId ?? string.Empty;
 			string IRoslynProtocolArguments.Query() => query ?? string.Empty;
 			char? IRoslynProtocolArguments.TypedCharacter() => typedCharacter;
+			TypingOptions IRoslynProtocolArguments.TypingOptions() =>
+				typingOptions ?? throw new InvalidOperationException("Request is missing 'typingOptions'.");
 			bool IRoslynProtocolArguments.Incoming() => incoming;
 			TextSpan? IRoslynProtocolArguments.Span() => span;
 			LanguageServiceProjectSnapshot IRoslynProtocolArguments.Snapshot() =>

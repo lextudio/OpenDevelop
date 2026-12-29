@@ -19,7 +19,7 @@ const answers = {
     documentHighlightProvider: true, foldingRangeProvider: true, inlayHintProvider: {},
     documentLinkProvider: { resolveProvider: true }, implementationProvider: true, typeDefinitionProvider: true,
     callHierarchyProvider: true, typeHierarchyProvider: true, workspaceSymbolProvider: true,
-    documentOnTypeFormattingProvider: { firstTriggerCharacter: '}', moreTriggerCharacter: [';'] }, renameProvider: true } }),
+    documentOnTypeFormattingProvider: { firstTriggerCharacter: '}', moreTriggerCharacter: [';', '\n'] }, renameProvider: true } }),
   'textDocument/completion': p => ({ isIncomplete: true, items: [
     { label: 'second', sortText: '2', kind: 3, labelDetails: { detail: '(x)', description: 'mod' }, tags: [1], detail: 'whole\ntext', commitCharacters: ['.'],
       textEdit: { insert: typed(p), replace: range(0, 0, 0, 9), newText: 'second-item' } },

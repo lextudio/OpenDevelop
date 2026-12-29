@@ -61,6 +61,7 @@ public class RoslynProtocolRoundTripTests
         public string ItemId() => Get<string>("itemId");
         public string Query() => Get<string>("query");
         public char? TypedCharacter() => Get<char?>("typedCharacter");
+        public TypingOptions TypingOptions() => Get<TypingOptions>("typingOptions");
         public bool Incoming() => Get<bool>("incoming");
         public TextSpan? Span() => Get<TextSpan?>("span");
         public LanguageServiceProjectSnapshot Snapshot() => Get<LanguageServiceProjectSnapshot>("snapshot");
@@ -187,6 +188,7 @@ public class RoslynProtocolRoundTripTests
         public Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentTypeDefinitionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<TypingResult?>> RoslynCompleteTypingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, TypingOptions typingOptions, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) => throw new NotSupportedException();
         readonly Action<TextDocumentIdentifier> onDocument;
         public CapturingProtocol(Action<TextDocumentIdentifier> onDocument) => this.onDocument = onDocument;

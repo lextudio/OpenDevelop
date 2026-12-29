@@ -80,6 +80,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			RoslynProtocolMethods.TypeDefinition,
 			RoslynProtocolMethods.CallHierarchy,
 			RoslynProtocolMethods.OnTypeFormatting,
+			RoslynProtocolMethods.CompleteTyping,
 			RoslynProtocolMethods.WorkspaceSymbol,
 			RoslynProtocolMethods.ProjectLoad,
 			RoslynProtocolMethods.ProjectsLoad,
@@ -170,6 +171,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					return await protocol.CallHierarchyAsync(arguments.Document(), arguments.Offset(), arguments.Incoming(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.OnTypeFormatting:
 					return await protocol.TextDocumentOnTypeFormattingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.CompleteTyping:
+					return await protocol.RoslynCompleteTypingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, arguments.TypingOptions(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.WorkspaceSymbol:
 					return await protocol.WorkspaceSymbolAsync(arguments.Query(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.ProjectLoad:
@@ -223,6 +226,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		string ItemId();
 		string Query();
 		char? TypedCharacter();
+		TypingOptions TypingOptions();
 		bool Incoming();
 		TextSpan? Span();
 		LanguageServiceProjectSnapshot Snapshot();

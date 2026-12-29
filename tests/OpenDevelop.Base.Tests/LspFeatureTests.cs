@@ -144,6 +144,10 @@ public sealed class LspFeatureTests : IAsyncLifetime
 	{
 		Assert.Equal("}4", Assert.Single(await service.FormatOnTypeAsync(Document, 1, '}', token)).NewText);
 		Assert.Empty(await service.FormatOnTypeAsync(Document, 1, 'x', token));
+		// A server that formats on Enter is asked for that too.
+		var options = new TypingOptions(InsertBlockEnd: true, UseTabs: false, IndentationSize: 4);
+		Assert.Equal(['\n'], service.TypingCharacters);
+		Assert.Equal("\n4", Assert.Single((await service.CompleteTypingAsync(Document, 1, '\n', options, token))!.Edits).NewText);
 
 		// Two entries for one document, then one with a file operation, which is refused as a whole.
 		Assert.Equal(2, Assert.Single(await service.RenameSymbolAsync(Document, 1, "name", token)).Value.Count);
