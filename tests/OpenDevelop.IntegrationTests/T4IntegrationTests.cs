@@ -17,7 +17,7 @@ public sealed class T4IntegrationTests
         Directory.CreateDirectory(directory);
         var projectPath = Path.Combine(directory, "T4Fixture.csproj");
         var templatePath = Path.Combine(directory, "Generated.tt");
-        File.WriteAllText(projectPath, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><ItemGroup><None Include=\"Generated.tt\" Generator=\"TextTemplatingFileGenerator\" /></ItemGroup></Project>");
+        File.WriteAllText(projectPath, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><ItemGroup><None Update=\"Generated.tt\" Generator=\"TextTemplatingFileGenerator\" /></ItemGroup></Project>");
         File.WriteAllText(templatePath, "<#@ template language=\"C#\" #>\n<#@ output extension=\".cs\" #>\npublic class Generated { public string Name => \"Hello\"; }\n<# int answer = 42; #>\n");
         try
         {
@@ -37,6 +37,17 @@ public sealed class T4IntegrationTests
                 await Task.Delay(100);
             Assert.True(File.Exists(generated), "T4 command did not generate Generated.cs: " + command);
             Assert.Contains("public class Generated", File.ReadAllText(generated));
+            // The wildcards of the SDK bring both files, so the project file only says what is special about them.
+            var saved = "";
+            for (var attempt = 0; attempt < 100 && !saved.Contains("DependentUpon"); attempt++)
+            {
+                await Task.Delay(100);
+                saved = File.ReadAllText(projectPath);
+            }
+            Assert.Contains("<LastGenOutput>Generated.cs</LastGenOutput>", saved);
+            Assert.Contains("<Compile Update=\"Generated.cs\">", saved);
+            Assert.Contains("<DependentUpon>Generated.tt</DependentUpon>", saved);
+            Assert.DoesNotContain("Include=\"Generated.cs\"", saved);
 
             File.WriteAllText(Path.Combine(directory, "Plain.tt"), "<#@ template language=\"C#\" #>\n<#@ output extension=\".txt\" #>\nclass is literal output text\n<# int answer = 42; #>\n");
             editor = await _app.InvokeAsync("od.open-file", Path.Combine(directory, "Plain.tt"));

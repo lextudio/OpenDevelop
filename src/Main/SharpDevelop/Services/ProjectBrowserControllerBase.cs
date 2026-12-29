@@ -359,28 +359,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             // Set the custom tool generator of a new file so it is processed on save (like the legacy .xft system did):
             // the tool that declares itself the default for the file's extension (CustomToolConfiguration.DefaultForNewFiles),
             // such as TextTemplatingFileGenerator for .tt.
-            foreach (var path in primaryOutputPaths)
+            if ((targetProject ?? FindProjectOfDirectory(dialog.TargetDirectory)) is { } owner
+                && primaryOutputPaths.Any(path => CustomToolsService.GetDefaultCustomToolForNewFile(path) is not null))
             {
-                var generator = ICSharpCode.SharpDevelop.Project.CustomToolsService.GetDefaultCustomToolForNewFile(path);
-                if (generator is null)
-                    continue;
-
-                var project = ServiceSingleton.GetRequiredService<IProjectService>()
-                    .FindProjectContainingFile(FileName.Create(path));
-                if (project is null)
-                    continue;
-
-                var item = project.Items.CreateSnapshot()
-                    .OfType<FileProjectItem>()
-                    .FirstOrDefault(i => string.Equals(
-                        Path.GetFullPath(i.FileName.ToString()),
-                        Path.GetFullPath(path),
-                        StringComparison.OrdinalIgnoreCase));
-                if (item is null)
-                    continue;
-
-                if (string.IsNullOrEmpty(item.CustomTool))
-                    item.CustomTool = generator;
+                // The new files are on disk now: the project's wildcards may include them.
+                (owner as MSBuildBasedProject)?.PerformUpdateOnProjectFile(() => { });
+                CustomToolsService.SetDefaultCustomTools(owner, primaryOutputPaths);
+                if (owner is not MSBuildBasedProject { HasUnsavedChanges: false })
+                    owner.Save();
             }
 
             if (primaryOutputPaths.Count > 0)

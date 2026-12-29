@@ -409,6 +409,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			foreach (var project in projects) {
 				if (!isDirectory) {
 					FollowRenamedFiles(project, renamed!);
+					CustomToolsService.SetDefaultCustomTools(project, renamed.Select(file => file.NewPath));
 				} else {
 					// The items followed as those of files, without the backslash at the end.
 					foreach (var item in project.Items.CreateSnapshot().Where(item => item.ItemType == ItemType.Folder && FileUtility.IsBaseDirectory(targetPath, item.FileName)))
@@ -619,6 +620,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 			if (project is MSBuildBasedProject { Language: "F#" } orderedProject && added.Count > 0)
 				orderedProject.PlaceAddedFiles(added);
+			CustomToolsService.SetDefaultCustomTools(project, files.Select(file => file.Path));
 			SaveChanges([project]);
 		}
 

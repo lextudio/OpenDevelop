@@ -192,13 +192,29 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			SD.MainThread.VerifyAccess();
 			bool saveProject = false;
+			// Setting metadata may create the items of the project again: the item of the caller can be an old one.
+			FileProjectItem currentBaseItem = project.FindFile(baseItem.FileName) ?? baseItem;
 			if (isPrimaryOutput) {
-				if (baseItem.GetEvaluatedMetadata("LastGenOutput") != Path.GetFileName(outputFileName)) {
+				if (currentBaseItem.GetEvaluatedMetadata("LastGenOutput") != Path.GetFileName(outputFileName)) {
 					saveProject = true;
-					baseItem.SetEvaluatedMetadata("LastGenOutput", Path.GetFileName(outputFileName));
+					CustomToolsService.SetMetadata(currentBaseItem, "LastGenOutput", Path.GetFileName(outputFileName));
 				}
 			}
 			FileProjectItem outputItem = project.FindFile(FileName.Create(outputFileName));
+			if (outputItem == null && project is MSBuildBasedProject msbuildProject) {
+				// The wildcards of an SDK-style project include the new file by themselves; naming it again would include it twice.
+				msbuildProject.PerformUpdateOnProjectFile(() => { });
+				outputItem = project.FindFile(FileName.Create(outputFileName));
+				if (outputItem != null) {
+					CustomToolsService.SetMetadata(outputItem, "AutoGen", "True");
+					outputItem = project.FindFile(FileName.Create(outputFileName));
+					CustomToolsService.SetMetadata(outputItem, "DependentUpon", Path.GetFileName(baseItem.FileName));
+					outputItem = project.FindFile(FileName.Create(outputFileName));
+					SD.FileService.FireFileCreated(outputFileName, false);
+					saveProject = true;
+					ProjectBrowserPad.RefreshView();
+				}
+			}
 			if (outputItem == null) {
 				outputItem = new FileProjectItem(project, ItemType.Compile);
 				outputItem.FileName = FileName.Create(outputFileName);
@@ -428,6 +444,28 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (customToolList == null || string.IsNullOrEmpty(fileName))
 				return null;
 			return customToolList.FirstOrDefault(desc => desc.DefaultForNewFiles && desc.CanRunOnFile(fileName))?.Name;
+		}
+
+		/// <summary>
+		/// Gives files that are new in the project, or have a new name, the custom tool that is the default for their names. A tool
+		/// that a file has already stays. The caller saves the project; its items may be created again.
+		/// </summary>
+		public static void SetDefaultCustomTools(IProject project, IEnumerable<string> fileNames)
+		{
+			foreach (string fileName in fileNames) {
+				if (GetDefaultCustomToolForNewFile(fileName) is { } tool
+				    && project.FindFile(FileName.Create(fileName)) is { } item && string.IsNullOrEmpty(item.CustomTool))
+					SetMetadata(item, "Generator", tool);
+			}
+		}
+
+		/// <summary>MSBuild refuses to change an item that a wildcard of the SDK brings: the project file gets an Update element for it.</summary>
+		internal static void SetMetadata(FileProjectItem item, string name, string value)
+		{
+			if (item.Project is MSBuildBasedProject project)
+				project.SetItemMetadata(item, name, value);
+			else
+				item.SetEvaluatedMetadata(name, value);
 		}
 
 		public static IEnumerable<string> GetCompatibleCustomToolNames(FileProjectItem item)
