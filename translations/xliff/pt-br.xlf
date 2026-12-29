@@ -4370,10 +4370,10 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
         <target>Localizar Referências</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="e1bd460493c5" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="6c7b762d42a9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
-        <target>Achar re&amp;ferencias</target>
+        <target>Achar re&amp;ferências</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="409b493f322e" its:person="SharpDevelop translators">
@@ -4870,10 +4870,10 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo <mrk id="m4" typ
         <target>Cria um teste unit básico.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="69a03cc9e81e" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="49e99dbdc823" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Teste Unit</target>
+        <target>Teste de unidade</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="150f2b9a90f8" its:person="SharpDevelop translators">
@@ -12218,10 +12218,10 @@ Adicione esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</mr
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="f4f2206748a7" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="cd272994196f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Testes Unit</target>
+        <target>Testes de unidade</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="de2a22d007af" its:person="SharpDevelop translators">
@@ -12704,10 +12704,10 @@ Adicione esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</mr
     </unit>
   </file>
   <file id="f-3bf6859166b7" original="../../src/AddIns/Debugger/Debugger.AddIn/.vsextension/string-resources.json">
-    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="eded4b107f29" its:person="SharpDevelop translators">
+    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="bf7d5fcda230" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debugging</source>
-        <target>Depurando</target>
+        <target>Depuração</target>
       </segment>
     </unit>
     <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="a0988ee9ad30" its:tool="Claude Opus 5.5">
@@ -15127,10 +15127,10 @@ Pressione F5. O programa não para, e o painel "Saída" mostra os <mrk id="m3" t
         <target>Pare nas <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">exceç</mrk>ões</target>
       </segment>
     </unit>
-    <unit id="u-ce4180bdf78b" name="Walkthrough.Debugging.Exceptions.Text" lx:written="e903a0e722bb" its:tool="Claude Opus 5.6">
+    <unit id="u-ce4180bdf78b" name="Walkthrough.Debugging.Exceptions.Text" lx:written="1c3a52ac7a91" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> stops at an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-exception">exception</mrk> that nobody handles and shows a card with its type and message. To stop also at handled ones, turn on Pause on handled <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-exception">Exceptions</mrk> in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debugging. Use Choose <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-exception">exceptions</mrk> there to select which ones.</source>
-        <target>O <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> para em uma <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-exception">exceção</mrk> que ninguém trata e mostra um cartão com o tipo e a mensagem. Para parar também nas tratadas, ative "Pausar nas <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-exception">exceç</mrk>ões gerenciadas" em <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; Depurando. "Escolher <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-exception">exceç</mrk>ões" seleciona quais.</target>
+        <target>O <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> para em uma <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-exception">exceção</mrk> que ninguém trata e mostra um cartão com o tipo e a mensagem. Para parar também nas tratadas, ative "Pausar nas <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-exception">exceç</mrk>ões gerenciadas" em <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; Depuração. "Escolher <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-exception">exceç</mrk>ões" seleciona quais.</target>
       </segment>
     </unit>
     <unit id="u-d726774a996a" name="Walkthrough.Debugging.Threads.Title" lx:written="2fc5abbe32f3" its:tool="Claude Opus 5.6">
@@ -21232,10 +21232,10 @@ Guarde uma cópia deste <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file"
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Valor</mrk> do recurso:</target>
       </segment>
     </unit>
-    <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="08a63a60b91e" its:person="SharpDevelop translators">
+    <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="f51d4fd31597" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
-        <target>Procurando referencias...</target>
+        <target>Procurando referências...</target>
       </segment>
     </unit>
   </file>

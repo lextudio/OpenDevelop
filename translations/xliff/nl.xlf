@@ -11503,10 +11503,10 @@ Druk opnieuw op F5 en zet /time achter het adres in de <mrk id="m6" type="term" 
         <target>Stoppen bij een onderbrekingspunt</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="89b97c8ca48c" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="352237d5ed83" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Klik in de marge links van de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> met <mrk id="m2" translate="no">Console.WriteLine</mrk> om een onderbrekingspunt in te stellen en start de debugger met deze <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knop</mrk>. Als het programma stopt, bekijk dan i en name in het venster "Locale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n" (Weergave &gt; Foutopsporing &gt; Locale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n). F10 gaat naar de volgende <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk>, F5 gaat door.</target>
+        <target>Klik in de marge links van de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> met <mrk id="m2" translate="no">Console.WriteLine</mrk> om een onderbrekingspunt in te stellen en start de debugger met deze <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knop</mrk>. Als het programma stopt, bekijk dan i en name in het venster "Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n" (Weergave &gt; Foutopsporing &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n). F10 gaat naar de volgende <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk>, F5 gaat door.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="7bc5ce854b8a" its:tool="Claude Opus 5.6">
@@ -12423,10 +12423,10 @@ Voeg deze <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> a
         <target>Stapsgewijs</target>
       </segment>
     </unit>
-    <unit id="u-536184eb3329" name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" lx:written="9533f1de4a19" its:person="SharpDevelop translators">
+    <unit id="u-536184eb3329" name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" lx:written="634a5257966b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use 'Just My Code' feature for stepping</source>
-        <target>Stap naar 'Alleen mijn code' kenmerk</target>
+        <target>'Alleen mijn code' gebruiken bij het stappen</target>
       </segment>
     </unit>
     <unit id="u-e295bc9a4056" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" lx:written="9f0d1556c70b" its:tool="Claude Opus 5.5">
@@ -12639,10 +12639,10 @@ Voeg deze <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> a
         <target>Tijd</target>
       </segment>
     </unit>
-    <unit id="u-2f1846b1a206" name="MainWindow.Windows.Debug.LocalVariables" lx:written="6fb5cb1e7b8f" its:person="SharpDevelop translators">
+    <unit id="u-2f1846b1a206" name="MainWindow.Windows.Debug.LocalVariables" lx:written="b6097aaa7ee4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk></source>
-        <target>Locale <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n</target>
+        <target>Lokale variabelen</target>
       </segment>
     </unit>
     <unit id="u-6158d64b48e1" name="MainWindow.Windows.Debug.Autos" lx:written="0286249762f7" its:tool="Claude Opus 5.5">
@@ -14721,10 +14721,10 @@ static int Square(int n)
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Waarde</mrk>n bekijken en wijzigen</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="7ad0a7d354e8" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="9a0768164fef" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>Zet de cursor op total en druk op Shift+F9. "Snel controleren" toont de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk> en berekent ook <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressie</mrk>s zoals total / i. In het venster "Locale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n" (Weergave &gt; Foutopsporing &gt; Locale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n) kunt u i een andere <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk> geven; het programma gaat daarmee verder.</target>
+        <target>Zet de cursor op total en druk op Shift+F9. "Snel controleren" toont de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk> en berekent ook <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressie</mrk>s zoals total / i. In het venster "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n" (Weergave &gt; Foutopsporing &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n) kunt u i een andere <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk> geven; het programma gaat daarmee verder.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="2d85116aade9" its:tool="Claude Opus 5.6">

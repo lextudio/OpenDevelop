@@ -4699,10 +4699,10 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo <mrk id="m4
         <target>Cria uma unidade de teste básica.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="52896f1294ff" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="49e99dbdc823" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Unidade Teste</target>
+        <target>Teste de unidade</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="fe9c9424e97c" its:person="SharpDevelop translators">
@@ -11877,10 +11877,10 @@ Acrescente esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a5af55c9e80e" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="cd272994196f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Testes Unidade</target>
+        <target>Testes de unidade</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="2f5d17c08b36" its:person="SharpDevelop translators">

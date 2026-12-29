@@ -3991,10 +3991,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Kör <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> utan debugger</target>
       </segment>
     </unit>
-    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="d0d0f052a9a8" its:person="SharpDevelop translators">
+    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="51f5f85a3b07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set as St&amp;artUp <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Ange som &amp;Uppstarts <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk></target>
+        <target>Ange som &amp;uppstartsprojekt</target>
       </segment>
     </unit>
     <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="76e29f057a12" its:person="SharpDevelop translators">
@@ -11873,10 +11873,10 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a1bead7ac03c" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="2fae758e6765" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Unit Tester</target>
+        <target>Enhetstester</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="68b0ae133d61" its:person="SharpDevelop translators">

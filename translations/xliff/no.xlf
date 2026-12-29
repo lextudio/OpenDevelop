@@ -17562,10 +17562,10 @@ Trykk på F5. Endre så n * n til n + n og velg Feilsøking &gt; Bruk Hot Reload
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er</target>
       </segment>
     </unit>
-    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="3886b4c99b8f" its:person="SharpDevelop translators">
+    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="91ba946f03f4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn Manager</source>
-        <target>Tillegsadministrasjon</target>
+        <target>Tilleggsadministrasjon</target>
       </segment>
     </unit>
     <unit id="u-5a87351db092" name="AddInManager2.AddInsView.InstallFromArchive" lx:written="7eca1d010781" its:tool="Claude Opus 5.5">

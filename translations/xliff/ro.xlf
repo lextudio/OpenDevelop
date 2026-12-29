@@ -3768,10 +3768,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Arată ultimele căutări</target>
       </segment>
     </unit>
-    <unit id="u-8d7ea60ca5fc" name="MainWindow.Windows.SearchResultsLabel" lx:written="47266e923090" its:person="SharpDevelop translators">
+    <unit id="u-8d7ea60ca5fc" name="MainWindow.Windows.SearchResultsLabel" lx:written="b4fe454870d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Search Results</source>
-        <target>Căutare în rezultate</target>
+        <target>Rezultatele căutării</target>
       </segment>
     </unit>
     <unit id="u-3d85d4a6fbd3" name="MainWindow.Windows.TaskList" lx:written="26810e813374" its:person="SharpDevelop translators">
@@ -3996,10 +3996,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Rulați <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul fără <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depanator</mrk></target>
       </segment>
     </unit>
-    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="292263e61a95" its:person="SharpDevelop translators">
+    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="4955e2e74c85" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set as St&amp;artUp <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Decl&amp;arat ca <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk> de Pornire</target>
+        <target>St&amp;abilire ca proiect de pornire</target>
       </segment>
     </unit>
     <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="131178e6322b" its:person="SharpDevelop translators">
@@ -4694,16 +4694,16 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Creare fișier text nou.</target>
       </segment>
     </unit>
-    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="5addb03f4286" its:person="SharpDevelop translators">
+    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="5891dd2a395e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a basic unit test.</source>
-        <target>Crează o unitate bază de test.</target>
+        <target>Creează un test unitar de bază.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="a02a2934ce13" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="cb34035c554e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Unitate de test</target>
+        <target>Test unitar</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="db9690b2bdfa" its:person="SharpDevelop translators">
@@ -7922,10 +7922,10 @@ Dorești să oprești depanarea?</target>
         <target>Caută <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">eveniment</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-ce71dfe8e844" name="Pad.SearchResults.Title" lx:written="47266e923090" its:tool="Claude Opus 5.5">
+    <unit id="u-ce71dfe8e844" name="Pad.SearchResults.Title" lx:written="b4fe454870d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Search Results</source>
-        <target>Căutare în rezultate</target>
+        <target>Rezultatele căutării</target>
       </segment>
     </unit>
     <unit id="u-f407d060f53c" name="Pad.Bookmarks.Title" lx:written="fd500604a37b" its:tool="Claude Opus 5.5">
@@ -11878,10 +11878,10 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="05d4658f7524" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="810a13c8655b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Unitate de testare</target>
+        <target>Teste unitare</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="aeb3a921378a" its:person="SharpDevelop translators">
