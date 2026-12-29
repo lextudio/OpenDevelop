@@ -868,8 +868,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		/// <summary>
-		/// The frame to show when the debuggee stops on an exception: the first frame that has real source
-		/// (the throw site in the user's code, or the user's call into the framework); failing that the
+		/// The frame to show when the debuggee stops on an exception: the first frame that has real source,
+		/// before that of a library (the throw site in the user's code, or the user's call into the framework); failing that the
 		/// first managed frame with a method token, which the ILSpy engine can show decompiled (a native
 		/// transition frame has none); failing that the top frame.
 		/// </summary>
@@ -877,7 +877,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (frames == null || frames.Count == 0)
 				return null;
-			return frames.FirstOrDefault(IsInUsersSource)
+			return frames.FirstOrDefault(f => !f.IsExternalCode && IsInUsersSource(f))
+				?? frames.FirstOrDefault(IsInUsersSource)
 				?? frames.FirstOrDefault(f => f.MethodToken != 0)
 				?? frames[0];
 		}
@@ -897,11 +898,12 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// adapter has already decompiled keeps reporting its virtual "decompiled/..." path (with
 		/// <see cref="DapStackFrameInfo.IsResolved"/> true and no <see cref="DapStackFrameInfo.DecompiledSource"/>),
 		/// which must never be opened as a file. The file the decompiler AddIn wrote for the debugger is a real one.
+		/// A library's symbols name the files of the machine it was built on (/_/src/...): a source only when one is here too.
 		/// </summary>
 		public static bool HasSourceFile(DapStackFrameInfo frame)
 		{
 			return frame != null && !string.IsNullOrEmpty(frame.FilePath)
-				&& !IsDecompiledPath(frame.FilePath) && (frame.DecompiledSource == null || File.Exists(frame.FilePath));
+				&& !IsDecompiledPath(frame.FilePath) && (frame.DecompiledSource == null && !frame.IsExternalCode || File.Exists(frame.FilePath));
 		}
 
 		/// <summary>A library whose symbols came from a folder, a server or the decompiler has source too, but is not where the user is taken to.</summary>
@@ -915,7 +917,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// </summary>
 		static async Task UseSourceLinkAsync(DapSession session, DapStackFrameInfo frame)
 		{
-			if (session == null || frame == null || !HasSourceFile(frame) || File.Exists(frame.FilePath))
+			if (session == null || frame == null || string.IsNullOrEmpty(frame.FilePath) || IsDecompiledPath(frame.FilePath)
+				|| frame.DecompiledSource != null || File.Exists(frame.FilePath))
 				return;
 			if (frame.SourceReference > 0) {
 				try {
@@ -2413,7 +2416,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			ShowNoSourceMessage(null);
 			await UseSourceLinkAsync(session, frame).ConfigureAwait(true);
 
-			if (frame.DecompiledSource == null && ((string.IsNullOrEmpty(frame.FilePath) && !frame.IsResolved) || IsDecompiledPath(frame.FilePath))) {
+			if (frame.DecompiledSource == null && ((!HasSourceFile(frame) && !frame.IsResolved) || IsDecompiledPath(frame.FilePath))) {
 				try {
 					frame = await session.ResolveStackFrameAsync(frame).ConfigureAwait(true);
 					// Its module may have got the original symbols by this.

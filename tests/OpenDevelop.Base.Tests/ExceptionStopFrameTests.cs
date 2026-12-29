@@ -49,6 +49,19 @@ public class ExceptionStopFrameTests
 	}
 
 	[Fact]
+	public void AFailedAssertion_ShowsTheTest_NotTheLibrarysFileOfItsBuildMachine()
+	{
+		// xunit's symbols name /_/src/xunit.v3.assert/Asserts/EqualityAsserts.cs; opening it was an error dialog
+		var library = Frame(1, "/_/src/library/Asserts.cs", token: 7);
+		library.IsExternalCode = true;
+		Assert.Equal(2, WindowsDebugger.SelectExceptionStopFrame([library, Frame(2, "/src/Tests.cs")])!.Id);
+		Assert.False(WindowsDebugger.HasSourceFile(library));
+		library.FilePath = typeof(ExceptionStopFrameTests).Assembly.Location;
+		Assert.True(WindowsDebugger.HasSourceFile(library));
+		Assert.Equal(1, WindowsDebugger.SelectExceptionStopFrame([library])!.Id);
+	}
+
+	[Fact]
 	public void VirtualDecompiledPath_IsNotASourceFile()
 	{
 		// The adapter keeps a decompiled frame's "decompiled/..." path after resolving it.
