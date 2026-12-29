@@ -1,5 +1,6 @@
 // Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,6 +11,9 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		/// <summary>Queues a restore of the project; nothing happens in a workspace that is not trusted to build.</summary>
 		void RestoreProject(IProject project);
+
+		/// <summary>Restores projects that were just added to the open solution, silently, as opening the solution does.</summary>
+		void RestoreAddedProjects(IReadOnlyCollection<IProject> projects);
 
 		/// <summary>
 		/// Completes when no restore is running or queued. A build in a process of its own, for another runtime identifier, waits

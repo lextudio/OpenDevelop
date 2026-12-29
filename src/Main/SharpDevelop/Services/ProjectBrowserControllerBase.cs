@@ -484,18 +484,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                     currentSolution.Projects.Select(project => Path.GetFullPath(project.FileName.ToString())),
                     StringComparer.OrdinalIgnoreCase);
 
+                var added = new List<IProject>();
                 foreach (var projectPath in generatedProjectFiles)
                 {
                     var normalizedPath = Path.GetFullPath(projectPath);
                     if (existing.Contains(normalizedPath))
                         continue;
 
-                    targetFolder.AddExistingProject(FileName.Create(normalizedPath));
+                    added.Add(targetFolder.AddExistingProject(FileName.Create(normalizedPath)));
                     existing.Add(normalizedPath);
                 }
 
                 currentSolution.Save();
                 Host?.RefreshSolutionTree();
+                LoadAddedProjects(added);
                 if (generatedProjectFiles.Count > 0)
                 {
                     Host?.OpenFileInWorkbench(result.FileToOpen(generatedProjectFiles[0], path => IsProjectFilePath(path) || IsSolutionFilePath(path)));
@@ -542,6 +544,18 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             ServiceSingleton.GetRequiredService<IMessageService>()
                 .ShowException(ex, "Failed to add new project.");
         }
+    }
+
+    /// <summary>
+    /// What opening a solution does for its projects: the language service gets them now, or a console program would be shown
+    /// as an error of a library, and again with their references when the packages are restored.
+    /// </summary>
+    static void LoadAddedProjects(IReadOnlyList<IProject> projects)
+    {
+        if (projects.Count == 0)
+            return;
+        ICSharpCode.ILSpy.Util.MessageBus.Send(typeof(ProjectBrowserControllerBase), new ProjectFilesChangedMessageEventArgs(projects));
+        SD.GetService<IWorkspaceRestoreService>()?.RestoreAddedProjects(projects);
     }
 
     public void CreateNewSolution()
@@ -1210,7 +1224,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
             var paths = await FileDialogService.PickFilesAsync(
                 "Project files (*.csproj;*.vbproj;*.fsproj)|*.csproj;*.vbproj;*.fsproj|All files (*.*)|*.*");
-            var added = false;
+            var added = new List<IProject>();
             foreach (var path in paths)
             {
                 if (solution.Projects.Any(p => string.Equals(p.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
@@ -1219,14 +1233,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 }
 
                 await ICSharpCode.SharpDevelop.Project.Sdk.BundledDotNetSdk.WhenLoaded(path);
-                TargetSolutionFolder(ResolveNode(node), solution).AddExistingProject(FileName.Create(path));
-                added = true;
+                added.Add(TargetSolutionFolder(ResolveNode(node), solution).AddExistingProject(FileName.Create(path)));
             }
 
-            if (added)
+            if (added.Count > 0)
             {
                 solution.Save();
                 Host?.RefreshSolutionTree();
+                LoadAddedProjects(added);
             }
         }
         catch (Exception ex)

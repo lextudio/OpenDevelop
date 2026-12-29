@@ -7,6 +7,7 @@
 // to whom the Software is furnished to do so, subject to the following conditions:
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -66,6 +67,16 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (project?.ParentSolution != SD.ProjectService.CurrentSolution)
 				return;
 			QueueRestore(project.ParentSolution, project, automatic: false);
+		}
+
+		public void RestoreAddedProjects(IReadOnlyCollection<IProject> projects)
+		{
+			var solution = SD.ProjectService.CurrentSolution;
+			var added = projects.OfType<MSBuildBasedProject>().Where(project => project.IsBuiltByDotNet && project.ParentSolution == solution).ToArray();
+			if (solution == null || added.Length == 0)
+				return;
+			// A restore that still runs is replaced by this one, so it has to do the work of both.
+			QueueRestore(solution, added.Length == 1 && restoreCancellation == null ? added[0] : null, automatic: true);
 		}
 
 		void QueueRestore(ISolution solution, IProject project, bool automatic)
