@@ -40,6 +40,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		
 		public new void Focus()
 		{
+			// Directly after it is shown the list has no buttons yet, and Enter would have nothing to choose.
+			UpdateLayout();
 			var firstButton = WpfTreeNavigation.TryFindChild<Button>(this);
 			if (firstButton != null)
 				firstButton.Focus();

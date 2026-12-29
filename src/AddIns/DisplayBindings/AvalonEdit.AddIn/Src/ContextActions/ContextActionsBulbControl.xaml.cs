@@ -71,6 +71,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		void Header_MouseUp(object sender, MouseButtonEventArgs e)
 		{
 			this.IsOpen = !this.IsOpen;
+			// The arrow keys and Enter then choose an action, as after Ctrl+T.
+			if (this.IsOpen)
+				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(Focus));
 		}
 		
 		void Expander_Expanded(object sender, RoutedEventArgs e)
