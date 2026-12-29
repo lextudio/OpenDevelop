@@ -1,0 +1,10 @@
+{
+  "Walkthrough.Node.Title": "Write a TypeScript program",
+  "Walkthrough.Node.Description": "Create, run and debug a program for Node.js. Node.js must be installed.",
+  "Walkthrough.Node.Create.Text": "Choose File > New > Solution. In the window, choose Node Project, set the language to TypeScript, enter a name and create the solution.",
+  "Walkthrough.Node.Write.Text": "Open index.ts in the folder src and replace its text with these lines:\n\nconst words = [\"pear\", \"apple\", \"fig\"];\n\nfunction longest(list: string[]): string {\n    return list.reduce((a, b) => (b.length > a.length ? b : a));\n}\n\nconsole.log(longest(words));\n\nThe editor completes names and shows errors while you type, as in C#.",
+  "Walkthrough.Node.Type.Title": "Let the compiler find a mistake",
+  "Walkthrough.Node.Type.Text": "Add the number 7 to the list words. The editor marks a mistake where words is given to longest, because the function takes only texts. Remove the number again.\n\nThen mark this step as done.",
+  "Walkthrough.Node.Run.Text": "Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.",
+  "Walkthrough.Node.Breakpoint.Text": "Click in the margin to the left of the line with return to set a breakpoint, and press F5. The program stops there, and the Local variables pad (View > Debug > Local variables) shows a and b. F5 continues."
+}

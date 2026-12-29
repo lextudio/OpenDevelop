@@ -32,6 +32,15 @@ namespace ICSharpCode.SharpDevelop.Commands
 	/// </summary>
 	public class SharpDevelopStringTagProvider : IStringTagProvider
 	{
+		/// <summary>The version of OpenAvalon.Sdk that new projects get: the one in the bundled WPF template. Null where there is no such template.</summary>
+		static readonly Lazy<string> openAvalonVersion = new(() => {
+			string project = Path.Combine(AppContext.BaseDirectory, "Templates", "Bundled", "OpenAvalon.wpf-csharp", "OpenAvalonApp1.csproj");
+			if (!File.Exists(project))
+				return null;
+			var sdk = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(project), "OpenAvalon\\.Sdk/([^\"]+)");
+			return sdk.Success ? sdk.Groups[1].Value : null;
+		});
+
 		string GetCurrentItemPath()
 		{
 			return SD.Workbench.ActiveViewContent.PrimaryFileName;
@@ -69,6 +78,8 @@ namespace ICSharpCode.SharpDevelop.Commands
 					return StringParser.FormatCount("MainWindow.Windows.ErrorList.WarningCount", TaskService.ListedCount(TaskType.Warning));
 				case "TaskService.MessageCountText":
 					return StringParser.FormatCount("MainWindow.Windows.ErrorList.MessageCount", TaskService.ListedCount(TaskType.Message));
+				case "OpenAvalonVersion":
+					return openAvalonVersion.Value;
 				case "CurrentProjectName":
 					if (SD.ProjectService.CurrentProject == null)
 						return "<no current project>";

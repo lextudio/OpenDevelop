@@ -28,5 +28,18 @@
   "Terminal.Find.MatchCase": "Match case",
   "Terminal.Find.Previous": "Previous match (Shift+Enter)",
   "Terminal.Find.Next": "Next match (Enter)",
-  "Terminal.Find.Close": "Close (Esc)"
+  "Terminal.Find.Close": "Close (Esc)",
+  "Walkthrough.Terminal.Title": "Use the terminal",
+  "Walkthrough.Terminal.Description": "Run command-line tools beside your code, in the right folder.",
+  "Walkthrough.Terminal.Open.Title": "Open a terminal",
+  "Walkthrough.Terminal.Open.Text": "The Terminal pad is a command line inside OpenDevelop. It starts in the folder of your solution. Ctrl and the backtick key open it too.",
+  "Walkthrough.Terminal.Open.Button": "Open the terminal",
+  "Walkthrough.Terminal.Run.Title": "Run a command",
+  "Walkthrough.Terminal.Run.Text": "Enter this command. It lists the .NET SDKs on your computer:\n\ndotnet --list-sdks\n\nThen mark this step as done.",
+  "Walkthrough.Terminal.Second.Title": "Work with two terminals",
+  "Walkthrough.Terminal.Second.Text": "Choose Split Terminal Left and Right in the toolbar of the pad. A server can run on one side while you work on the other. Kill Terminal ends the current one.\n\nThen mark this step as done.",
+  "Walkthrough.Terminal.Folder.Title": "Start in another folder",
+  "Walkthrough.Terminal.Folder.Text": "Right-click a project or a file in the Projects pad and choose Open in Terminal. The new terminal starts in its folder.\n\nThen mark this step as done.",
+  "Walkthrough.Terminal.Send.Title": "Send text from the editor",
+  "Walkthrough.Terminal.Send.Text": "Select a command in a file, such as one in a README, right-click it and choose Send to Terminal.\n\nThen mark this step as done."
 }

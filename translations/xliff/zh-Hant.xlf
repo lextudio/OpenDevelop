@@ -11439,6 +11439,972 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>您已完成這份導覽。</target>
       </segment>
     </unit>
+    <unit id="u-db726a4ecc8b" name="Walkthrough.WpfData.Title" lx:written="6f2dbbeb3180" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show data in a WPF window</source>
+        <target>在 WPF 視窗中顯示資料</target>
+      </segment>
+    </unit>
+    <unit id="u-ef93762c058c" name="Walkthrough.WpfData.Description" lx:written="2b3ec17283b8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bind controls to data, give them a common look, and show a list.</source>
+        <target>把控制項繫結到資料，為它們設定一致的外觀，並顯示一份清單。</target>
+      </segment>
+    </unit>
+    <unit id="u-103d08272050" name="Walkthrough.WpfData.Bind.Title" lx:written="47da2718dc29" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bind one control to another</source>
+        <target>把一個控制項繫結到另一個控制項</target>
+      </segment>
+    </unit>
+    <unit id="u-753c081bdf1e" name="Walkthrough.WpfData.Bind.Text" lx:written="9d6ea97e76cb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">MainWindow.xaml</mrk> and write these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between <mrk id="m3" translate="no">&lt;Grid</mrk>&gt; and &lt;/Grid&gt;:
+
+<mrk id="m4" translate="no">&lt;StackPanel</mrk> Margin="<mrk id="m5" translate="no">20</mrk>"&gt;
+    <mrk id="m6" translate="no">&lt;TextBox x:Name="NameBox" Text="World" /&gt;</mrk>
+    &lt;TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, <mrk id="m7" translate="no">{0}</mrk>!'}" /&gt;
+&lt;/StackPanel&gt;
+
+A binding connects a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> with data; here, the text follows what somebody types in the box above.</source>
+        <target>開啟 <mrk id="m1" translate="no">MainWindow.xaml</mrk>，在 <mrk id="m3" translate="no">&lt;Grid</mrk>&gt; 和 &lt;/Grid&gt; 之間寫入下面這些<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m4" translate="no">&lt;StackPanel</mrk> Margin="<mrk id="m5" translate="no">20</mrk>"&gt;
+    <mrk id="m6" translate="no">&lt;TextBox x:Name="NameBox" Text="World" /&gt;</mrk>
+    &lt;TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, <mrk id="m7" translate="no">{0}</mrk>!'}" /&gt;
+&lt;/StackPanel&gt;
+
+繫結把<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">屬性</mrk>和資料連接起來；在這裡，文字會隨著上面文字方塊中的輸入而變化。</target>
+      </segment>
+    </unit>
+    <unit id="u-6f2c56f0b9b5" name="Walkthrough.WpfData.Style.Title" lx:written="439d9894fc84" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Give all texts the same look</source>
+        <target>為所有文字設定相同的外觀</target>
+      </segment>
+    </unit>
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="886974eb66a9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
+
+<mrk id="m3" translate="no">&lt;Window.Resources</mrk>&gt;
+    <mrk id="m4" translate="no">&lt;Style TargetType="TextBlock"&gt;</mrk>
+        <mrk id="m5" translate="no">&lt;Setter Property="FontSize" Value="24" /&gt;</mrk>
+        <mrk id="m6" translate="no">&lt;Setter Property="Foreground" Value="SteelBlue" /&gt;</mrk>
+    &lt;/Style&gt;
+&lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
+
+A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+
+Then mark this step as done.</source>
+        <target>在 <mrk id="m2" translate="no">&lt;Grid</mrk>&gt; 上方加入下面這些<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m3" translate="no">&lt;Window.Resources</mrk>&gt;
+    <mrk id="m4" translate="no">&lt;Style TargetType="TextBlock"&gt;</mrk>
+        <mrk id="m5" translate="no">&lt;Setter Property="FontSize" Value="24" /&gt;</mrk>
+        <mrk id="m6" translate="no">&lt;Setter Property="Foreground" Value="SteelBlue" /&gt;</mrk>
+    &lt;/Style&gt;
+&lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
+
+沒有名稱的樣式對視窗中的每個 TextBlock 都有效。設計檢視會立即顯示變化。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1729799f65f" name="Walkthrough.WpfData.Data.Title" lx:written="50e6b895f0e4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Give the window some data</source>
+        <target>為視窗提供資料</target>
+      </segment>
+    </unit>
+    <unit id="u-368245144b50" name="Walkthrough.WpfData.Data.Text" lx:written="ae5ecd2be2a3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the code of the window. In C#, add the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> below InitializeComponent; in Visual Basic, add them inside the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>.
+
+C#:
+
+<mrk id="m3" translate="no">DataContext = new[] {</mrk>
+    <mrk id="m4" translate="no">new { Name = "Basil", Height = 40 },</mrk>
+    <mrk id="m5" translate="no">new { Name = "Mint", Height = 60 }</mrk>
+<mrk id="m6" translate="no">};</mrk>
+
+Visual Basic:
+
+Public Sub New()
+    InitializeComponent()
+    <mrk id="m7" translate="no">DataContext = {</mrk>
+        <mrk id="m8" translate="no">New With {.Name = "Basil", .Height = 40},</mrk>
+        <mrk id="m9" translate="no">New With {.Name = "Mint", .Height = 60}</mrk>
+    <mrk id="m10" translate="no">}</mrk>
+End Sub
+
+The controls of a window look for their data in its DataContext.
+
+Then mark this step as done.</source>
+        <target>開啟視窗的程式碼。在 C# 中，把這些<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>加在 InitializeComponent 下方；在 Visual Basic 中，把它們加在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk>裡面。
+
+C#:
+
+<mrk id="m3" translate="no">DataContext = new[] {</mrk>
+    <mrk id="m4" translate="no">new { Name = "Basil", Height = 40 },</mrk>
+    <mrk id="m5" translate="no">new { Name = "Mint", Height = 60 }</mrk>
+<mrk id="m6" translate="no">};</mrk>
+
+Visual Basic:
+
+Public Sub New()
+    InitializeComponent()
+    <mrk id="m7" translate="no">DataContext = {</mrk>
+        <mrk id="m8" translate="no">New With {.Name = "Basil", .Height = 40},</mrk>
+        <mrk id="m9" translate="no">New With {.Name = "Mint", .Height = 60}</mrk>
+    <mrk id="m10" translate="no">}</mrk>
+End Sub
+
+視窗中的控制項會在視窗的 DataContext 中尋找資料。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-264081a573e2" name="Walkthrough.WpfData.List.Title" lx:written="f85c23566eda" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show it in a list</source>
+        <target>在清單中顯示</target>
+      </segment>
+    </unit>
+    <unit id="u-8a368515f805" name="Walkthrough.WpfData.List.Text" lx:written="c327ee467c58" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;ListBox</mrk> ItemsSource="<mrk id="m4" translate="no">{Binding}</mrk>"&gt;
+    <mrk id="m5" translate="no">&lt;ListBox.ItemTemplate</mrk>&gt;
+        <mrk id="m6" translate="no">&lt;DataTemplate</mrk>&gt;
+            <mrk id="m7" translate="no">&lt;TextBlock Text="{Binding Name}" /&gt;</mrk>
+        &lt;/DataTemplate&gt;
+    &lt;/<mrk id="m8" translate="no">ListBox.ItemTemplate</mrk>&gt;
+&lt;/ListBox&gt;
+
+The <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> says how one <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> looks. The list is empty in the <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>, because the program is not running.
+
+Then mark this step as done.</source>
+        <target>在 <mrk id="m1" translate="no">MainWindow.xaml</mrk> 中，在 &lt;/StackPanel&gt; 上方加入下面這些<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m3" translate="no">&lt;ListBox</mrk> ItemsSource="<mrk id="m4" translate="no">{Binding}</mrk>"&gt;
+    <mrk id="m5" translate="no">&lt;ListBox.ItemTemplate</mrk>&gt;
+        <mrk id="m6" translate="no">&lt;DataTemplate</mrk>&gt;
+            <mrk id="m7" translate="no">&lt;TextBlock Text="{Binding Name}" /&gt;</mrk>
+        &lt;/DataTemplate&gt;
+    &lt;/<mrk id="m8" translate="no">ListBox.ItemTemplate</mrk>&gt;
+&lt;/ListBox&gt;
+
+<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>說明一個<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>的外觀。由於程式沒有執行，清單在<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>中是空的。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="8e3958334d4b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
+        <target>按 F5。在文字方塊中輸入，下面的文字會隨之變化。清單顯示 Basil 和 Mint。</target>
+      </segment>
+    </unit>
+    <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="c97a9e34aa1e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run a WPF or Windows Forms program on every system</source>
+        <target>讓 WPF 或 Windows Forms 程式在各個系統上執行</target>
+      </segment>
+    </unit>
+    <unit id="u-75e5d82b3770" name="Walkthrough.Migrate.Description" lx:written="b2615612e894" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Move a program from Microsoft's WPF or Windows Forms to OpenAvalon. For many programs, it is one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>把使用 Microsoft WPF 或 Windows Forms 的程式移轉到 OpenAvalon。許多程式只需改一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-7435085d1f5a" name="Walkthrough.Migrate.Prepare.Title" lx:written="a953674535bf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Prepare the program</source>
+        <target>準備程式</target>
+      </segment>
+    </unit>
+    <unit id="u-8e5cc9de8c26" name="Walkthrough.Migrate.Prepare.Text" lx:written="8c3206678c9e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Commit your work, so that you can go back. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> must be SDK-style and target <mrk id="m2" translate="no">.NET</mrk> 10 or <mrk id="m3" translate="no">.NET</mrk> 11. Upgrade an older program on Windows first, and check that it still works. Then mark this step as done.</source>
+        <target>先提交您的工作，以便可以退回。<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>必須是 SDK 樣式，並以 <mrk id="m2" translate="no">.NET</mrk> 10 或 <mrk id="m3" translate="no">.NET</mrk> 11 為目標。較舊的程式要先在 Windows 上升級，並確認它仍能正常執行。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-9da8672f1260" name="Walkthrough.Migrate.Line.Title" lx:written="4af897300c06" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Change one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk></source>
+        <target>改一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d8d49e577177" name="Walkthrough.Migrate.Line.Text" lx:written="c1325e117034" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Replace the first <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with this one, change nothing else, and save the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m8" translate="no">&lt;Project</mrk> Sdk="<mrk id="m9" translate="no">OpenAvalon.Sdk</mrk>/<mrk id="m10" translate="no">${OpenAvalonVersion}</mrk>"&gt;</source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中對<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>按右鍵，選擇「編輯<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>」。把第一<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>換成下面這一行，其他內容不變，然後儲存<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>：
+
+<mrk id="m8" translate="no">&lt;Project</mrk> Sdk="<mrk id="m9" translate="no">OpenAvalon.Sdk</mrk>/<mrk id="m10" translate="no">${OpenAvalonVersion}</mrk>"&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-7018dc95363f" name="Walkthrough.Build.Title" lx:written="fff14ed4e747" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Build it</source>
+        <target>建置專案</target>
+      </segment>
+    </unit>
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="534640ad6261" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>按 F8。第一次建置會下載 OpenAvalon。您的 XAML 和程式碼保持不變。如果建置時回報<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>，請查閱最後一步中的指南。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="ad9abfc125ab" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the design</source>
+        <target>查看設計</target>
+      </segment>
+    </unit>
+    <unit id="u-7613e9bd14b5" name="Walkthrough.Migrate.Design.Text" lx:written="71fb70c5e21f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a window or a form. The design view shows it, also on macOS and Linux. Then mark this step as done.</source>
+        <target>開啟一個視窗或表單。設計檢視會顯示它，在 macOS 和 Linux 上也一樣。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="f0d3adf5e1eb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
+        <target>按 F5，逐一試用每個視窗。如果可以，也在另一個系統上試一試。</target>
+      </segment>
+    </unit>
+    <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="099f5ba4c3a7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The guide lists what needs more work, such as calls to Windows itself and controls of other companies.</source>
+        <target>指南列出了需要更多工作的部分，例如直接呼叫 Windows 的程式碼和其他公司的控制項。</target>
+      </segment>
+    </unit>
+    <unit id="u-b9ff01b791c3" name="Walkthrough.Blazor.Title" lx:written="ac116fffa323" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a web app with Blazor</source>
+        <target>用 Blazor 撰寫 Web 應用程式</target>
+      </segment>
+    </unit>
+    <unit id="u-50f0aabd5a55" name="Walkthrough.Blazor.Description" lx:written="dd36299a48ff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Build a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that reacts to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>, in C# and without JavaScript.</source>
+        <target>用 C# 撰寫一個能回應<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>操作的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面，不需要 JavaScript。</target>
+      </segment>
+    </unit>
+    <unit id="u-3f4386ccaab5" name="Walkthrough.Blazor.Create.Title" lx:written="ccf7d53843b2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a Blazor app</source>
+        <target>建立 Blazor 應用程式</target>
+      </segment>
+    </unit>
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="d6a5f18b96f4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇 Blazor Web App，輸入名稱並建立<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="249201be8135" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk></source>
+        <target>查看範例<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面</target>
+      </segment>
+    </unit>
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="a4823f46313a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>按 F5，應用程式會在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>會執行 <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> 中的 C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="01a3bf101bbc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk></source>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面</target>
+      </segment>
+    </unit>
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="451c497b115c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+
+<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
+<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+
+<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+
+<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
+<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+
+<mrk id="m17" translate="no">@code</mrk> {
+    <mrk id="m18" translate="no">string name = "world";</mrk>
+<mrk id="m19" translate="no">}</mrk>
+
+<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>按 Shift+F5 停止程式。在 <mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中建立一個名為 <mrk id="m4" translate="no">Greeting.razor</mrk> 的空<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，寫入下面這些<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
+<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+
+<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+
+<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
+<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+
+<mrk id="m17" translate="no">@code</mrk> {
+    <mrk id="m18" translate="no">string name = "world";</mrk>
+<mrk id="m19" translate="no">}</mrk>
+
+<mrk id="m20" translate="no">@bind</mrk> 把文字方塊和<mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>雙向連接起來。</target>
+      </segment>
+    </unit>
+    <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="f05712035512" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a link to it</source>
+        <target>新增指向它的連結</target>
+      </segment>
+    </unit>
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="99979bca2309" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
+
+<mrk id="m3" translate="no">&lt;div</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>="nav-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> px-3"&gt;
+    <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
+&lt;/div&gt;
+
+Press F5, choose Greeting and type a name. The text below changes with every key.
+
+Then mark this step as done.</source>
+        <target>開啟 <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk>，在 &lt;/nav&gt; 上方加入下面這些<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m3" translate="no">&lt;div</mrk> class="nav-item px-3"&gt;
+    <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
+&lt;/div&gt;
+
+按 F5，選擇 Greeting 並輸入一個名字。下面的文字會隨著每次按鍵改變。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="26458cef10ae" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
+        <target>在 <mrk id="m1" translate="no">Counter.razor</mrk> 中，按一下 currentCount++ 那一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。按 F5，再按一下 Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：程式會停在這一<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。F5 繼續執行。</target>
+      </segment>
+    </unit>
+    <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="69f57b4db477" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a web API</source>
+        <target>撰寫 Web API</target>
+      </segment>
+    </unit>
+    <unit id="u-7c3f85c029ec" name="Walkthrough.WebApi.Description" lx:written="124c7ecf5fba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Answer requests of other programs with JSON, and debug a request.</source>
+        <target>用 JSON 回應其他程式的要求，並偵錯一個要求。</target>
+      </segment>
+    </unit>
+    <unit id="u-fe1d8fb4d78e" name="Walkthrough.WebApi.Create.Title" lx:written="2de82014d543" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a web API</source>
+        <target>建立 Web API</target>
+      </segment>
+    </unit>
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="5350db6a6063" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇 <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API，輸入名稱並建立<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="c9376b888898" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add an address</source>
+        <target>新增一個位址</target>
+      </segment>
+    </unit>
+    <unit id="u-5f7485a49265" name="Walkthrough.WebApi.Write.Text" lx:written="0ae5ab4b1e26" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.cs</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and add this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m4" translate="no">app.Run</mrk>:
+
+<mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/hello/{name}</mrk>", (<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> name) =&gt; new { Greeting = $"Hello, {name}!", Time = <mrk id="m8" translate="no">DateTime.Now</mrk> });
+
+The part in braces is taken from the address, and what you return becomes JSON.</source>
+        <target>從「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板開啟 <mrk id="m1" translate="no">Program.cs</mrk>，在 <mrk id="m4" translate="no">app.Run</mrk> 上方加入這一<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/hello/{name}</mrk>", (string name) =&gt; new { Greeting = $"Hello, {name}!", Time = <mrk id="m8" translate="no">DateTime.Now</mrk> });
+
+大括號中的部分取自位址，傳回的內容會變成 JSON。</target>
+      </segment>
+    </unit>
+    <unit id="u-c4375f0d3e0d" name="Walkthrough.WebApi.Run.Title" lx:written="31a79693bc2a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try it</source>
+        <target>試一試</target>
+      </segment>
+    </unit>
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="5d95aeb95f8d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m4" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>按 F5。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板顯示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>的位址，例如 http://localhost:5241。在結尾加上 /<mrk id="m4" translate="no">hello/Ada</mrk>，然後在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。回應中有問候語和時間。</target>
+      </segment>
+    </unit>
+    <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="63856f6a38cd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debug a request</source>
+        <target>偵錯一個要求</target>
+      </segment>
+    </unit>
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="7b778efce943" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, press F9 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there, and press F5. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
+        <target>按 Shift+F5 停止程式。按一下您那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>中的 new，按 F9 在那裡設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中重新載入該位址：程式會停下來，「區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板顯示 name。F5 會送出回應。</target>
+      </segment>
+    </unit>
+    <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="b37f7e52a2b2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Describe the API to others</source>
+        <target>向他人描述 API</target>
+      </segment>
+    </unit>
+    <unit id="u-d21833c914c9" name="Walkthrough.WebApi.Openapi.Text" lx:written="939a3885ccb6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>While the program runs, open /<mrk id="m1" translate="no">openapi/v1.json</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> lists all addresses with their parameters, and other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> can read it. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> that ends in <mrk id="m6" translate="no">.http</mrk> has sample requests.
+
+Then mark this step as done.</source>
+        <target>程式執行時，在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟 /<mrk id="m1" translate="no">openapi/v1.json</mrk>。這份<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>列出所有位址及其參數，其他<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>可以讀取它。副檔名為 <mrk id="m6" translate="no">.http</mrk> 的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中有範例要求。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-b033247c9c6f" name="Walkthrough.CreateProgram" lx:written="ba060fbe07cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a program</source>
+        <target>建立程式</target>
+      </segment>
+    </unit>
+    <unit id="u-0f6274358991" name="Walkthrough.OpenManual" lx:written="a85cc9f35733" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the manual</source>
+        <target>開啟手冊</target>
+      </segment>
+    </unit>
+    <unit id="u-ad08fe457ecf" name="Walkthrough.VisualBasic.Title" lx:written="5aa7f889bd61" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Learn Visual Basic</source>
+        <target>學習 Visual Basic</target>
+      </segment>
+    </unit>
+    <unit id="u-74105f857256" name="Walkthrough.VisualBasic.Description" lx:written="4e26447e2e84" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a small program, watch it at work, and give the next one a window.</source>
+        <target>寫一個小程式，觀察它如何運作，再做一個有視窗的程式。</target>
+      </segment>
+    </unit>
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="13035550d367" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇 Console App，把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 VB，輸入名稱並建立<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="38fe7c00552b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.vb</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m5" translate="no">Console.Write</mrk>("Your name: ")
+        <mrk id="m6" translate="no">Dim name = Console.ReadLine()</mrk>
+        <mrk id="m7" translate="no">Console.WriteLine($"Hello, {name}!")</mrk>
+    End Sub
+End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></source>
+        <target>從「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板開啟 <mrk id="m1" translate="no">Program.vb</mrk>，用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容：
+
+Module Program
+    Sub Main()
+        <mrk id="m5" translate="no">Console.Write</mrk>("Your name: ")
+        <mrk id="m6" translate="no">Dim name = Console.ReadLine()</mrk>
+        <mrk id="m7" translate="no">Console.WriteLine($"Hello, {name}!")</mrk>
+    End Sub
+End Module</target>
+      </segment>
+    </unit>
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="7206c2fa726a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a loop above End Sub and press F5 again:
+
+        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        Next
+
+Change the 3 to another number and see what happens. Then mark this step as done.</source>
+        <target>在 End Sub 上方加上一個迴圈，再按 F5：
+
+        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        Next
+
+把 3 改成別的數字，看看有什麼變化。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-6bb23d5208cf" name="Walkthrough.VisualBasic.Window.Title" lx:written="ae034befce89" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a program with a window</source>
+        <target>建立有視窗的程式</target>
+      </segment>
+    </unit>
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="b8f7218048ec" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>按 Shift+F5 停止程式，然後再建立一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>：選擇 OpenAvalon Windows Forms App，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 VB。它可以在 Windows、macOS 和 Linux 上執行。</target>
+      </segment>
+    </unit>
+    <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="c5f64da0af7d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> do something</source>
+        <target>讓<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>做點事情</target>
+      </segment>
+    </unit>
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="bb0b842869cd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+
+        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
+        <target>開啟 <mrk id="m1" translate="no">Form1.vb</mrk>，從「工具箱」面板把一個 Button 拖到表單上。按兩下它，編輯器會開啟處理按一下的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。在 End Sub 上方寫下這一<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，按 F5 並按一下您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：
+
+        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+      </segment>
+    </unit>
+    <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="2b5c59c9609f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says more about Visual Basic with WPF and Windows Forms.</source>
+        <target>手冊進一步介紹了如何用 Visual Basic 開發 WPF 和 Windows Forms 程式。</target>
+      </segment>
+    </unit>
+    <unit id="u-4fc5837a6308" name="Walkthrough.Ide.Title" lx:written="e378e1b6bae4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Get to know OpenDevelop</source>
+        <target>認識 OpenDevelop</target>
+      </segment>
+    </unit>
+    <unit id="u-c5322332030d" name="Walkthrough.Ide.Description" lx:written="4e189e3993fd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find your way around the window, move between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> and the colors.</source>
+        <target>熟悉視窗的各個部分，在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>之間移動，並設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>和色彩。</target>
+      </segment>
+    </unit>
+    <unit id="u-70a5fc74f4e8" name="Walkthrough.Ide.Open.Title" lx:written="9e3a12145a96" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open something to look at</source>
+        <target>開啟一個可以查看的專案</target>
+      </segment>
+    </unit>
+    <unit id="u-f0c55f0de69c" name="Walkthrough.Ide.Open.Text" lx:written="a1142f245433" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> with a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program, or open one that you have.</source>
+        <target>建立一個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">主控台</mrk>程式的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>，或開啟您已有的方案。</target>
+      </segment>
+    </unit>
+    <unit id="u-b823aca4c519" name="Walkthrough.Ide.Pads.Title" lx:written="955ebf839608" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the pads</source>
+        <target>查看各個面板</target>
+      </segment>
+    </unit>
+    <unit id="u-46f1ccf24e29" name="Walkthrough.Ide.Pads.Text" lx:written="71fb7dd03fe5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The editor is in the middle, and the pads are around it. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> shows your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List shows what is wrong, Output shows what a build reports, and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> is a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>. Close the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad with the cross in its title bar, and bring it back with View &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>.
+
+Then mark this step as done.</source>
+        <target>編輯器在中間，周圍是面板。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」顯示您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>清單」顯示問題，「輸出」顯示建置過程的訊息，「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」是<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>。用標題列上的叉號關閉「<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板，再用「檢視 &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」把它開啟。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-a2bbde8235c3" name="Walkthrough.Ide.Layout.Title" lx:written="c6b2a0c0b3f4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Arrange the window</source>
+        <target>調整視窗版面配置</target>
+      </segment>
+    </unit>
+    <unit id="u-e110ece4f5cf" name="Walkthrough.Ide.Layout.Text" lx:written="86390465ef6d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Drag the title bar of a pad to another side of the window. Window &gt; Reset Window Layout puts everything back in its place.
+
+Then mark this step as done.</source>
+        <target>把面板的標題列拖到視窗的另一側。「視窗 &gt; 重設視窗版面配置」會把所有面板放回原位。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-392ee476b64d" name="Walkthrough.Ide.Goto.Title" lx:written="690ffc4ada65" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or type by its name</source>
+        <target>依名稱移至<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>或類型</target>
+      </segment>
+    </unit>
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="266fb25f954d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+
+Then mark this step as done.</source>
+        <target>按 Ctrl+G，輸入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>、類型或<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>名稱中的幾個字母。按 Enter 開啟選取的那一項。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-da5870a29c8f" name="Walkthrough.Ide.Options.Title" lx:written="0ed62157d2e0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Set the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> and the theme</source>
+        <target>設定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>和主題</target>
+      </segment>
+    </unit>
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="207d720fb862" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
+        <target>在「一般」下，「使用者介面<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>(UI)」<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面設定功能表的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>，「IDE 主題」<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面有淺色、深色和藍色。其他頁面有快速鍵、編輯器和 <mrk id="m5" translate="no">.NET</mrk> SDK 的設定。</target>
+      </segment>
+    </unit>
+    <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="398b31580c1f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-28a6b8ff9adf" name="Walkthrough.Ide.More.Text" lx:written="908a7f7113aa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The other walkthroughs show how to write, debug and test a program. You find them in Help &gt; Walkthroughs.</source>
+        <target>其他學習導覽介紹如何撰寫、偵錯和測試程式。它們在「說明 &gt; 學習導覽」中。</target>
+      </segment>
+    </unit>
+    <unit id="u-14453b2b14eb" name="Walkthrough.Existing.Title" lx:written="7152ac8c3690" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> you already have</source>
+        <target>開啟已有的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b650c9f129a0" name="Walkthrough.Existing.Description" lx:written="f45e5084f2dd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bring a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> from another editor, then build and run it.</source>
+        <target>開啟其他編輯器中的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>或<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>，然後建置並執行。</target>
+      </segment>
+    </unit>
+    <unit id="u-340645dadb3b" name="Walkthrough.Existing.Open.Title" lx:written="c5c7496ee124" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open it</source>
+        <target>開啟專案</target>
+      </segment>
+    </unit>
+    <unit id="u-18c6030c71cc" name="Walkthrough.Existing.Open.Text" lx:written="0301b69ec1a1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> (<mrk id="m2" translate="no">.sln</mrk> or <mrk id="m3" translate="no">.slnx</mrk>) or a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. OpenDevelop works with SDK-style <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>: their first <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> names an Sdk. Older <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> must be converted first.</source>
+        <target>選擇一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>（<mrk id="m2" translate="no">.sln</mrk> 或 <mrk id="m3" translate="no">.slnx</mrk>）或<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>。OpenDevelop 使用 SDK 樣式的<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，也就是第一<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>寫明 Sdk 的<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。較舊的專案要先轉換。</target>
+      </segment>
+    </unit>
+    <unit id="u-72ed83fbbb1c" name="Walkthrough.Existing.Open.Button" lx:written="53c8eab88e0d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>...</source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-abd027a1071f" name="Walkthrough.Existing.Trust.Title" lx:written="ff0fceed4efd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Decide whether you trust it</source>
+        <target>決定是否信任</target>
+      </segment>
+    </unit>
+    <unit id="u-9c1805912bac" name="Walkthrough.Existing.Trust.Text" lx:written="b4adc50b14dc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Building a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> can run code from its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>, so OpenDevelop asks first. Choose Trust <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> if you know where the code comes from. In Restricted Mode you can read and edit, but not build or run. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust changes your decision. Then mark this step as done.</source>
+        <target>建置<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>時可能會執行<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中的程式碼，所以 OpenDevelop 會先詢問。如果您知道程式碼的來源，選擇「信任此<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>」。在受限模式下可以閱讀和編輯，但無法建置或執行。可以在「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; 工作區信任」中變更決定。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="5bfc6167e143" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>按 F8。如果有問題，「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>清單」面板會列出來，按兩下一項可以移至相應位置。如果缺少 .NET SDK 或版本不對，請在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; .NET SDK」中另選一個。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="4a2ef117aedb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
+        <target>如果<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中有多個程式，請在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中對要啟動的那個按右鍵，選擇「設為啟動<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。然後按 F5。</target>
+      </segment>
+    </unit>
+    <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="5eacd52a3633" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Or open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>或者開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="1f5ca2a099cb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 開啟 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>」可以開啟沒有<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>，和其他編輯器一樣。「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板會顯示其中的<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，還可以啟動 <mrk id="m7" translate="no">.vscode/launch.json</mrk> 中的程式。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="ba9128d179b5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says more about <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solutions</mrk>, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> and older <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>.</source>
+        <target>手冊進一步介紹了<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>和較舊的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-eeed76cdd2f9" name="Walkthrough.Projects.Title" lx:written="4e9c7578b47b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work with several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>使用多個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-15c8d1f248fa" name="Walkthrough.Projects.Description" lx:written="1e3567c7e80d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put code into a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> of its own and use it from your program.</source>
+        <target>把程式碼放進獨立的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>，再從您的程式中使用它。</target>
+      </segment>
+    </unit>
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="a8f5b4ee9c16" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇 Console App，輸入名稱並建立<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="6f6c642d401a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">庫</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="2a3eca35d068" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
+
+Then mark this step as done.</source>
+        <target>在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>上按右鍵，選擇「新增 &gt; 新增<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。選擇 Class Library，名稱為 Greetings。它的 <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>不能比程式的版本新。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-1fac0c0ad718" name="Walkthrough.Projects.Class.Title" lx:written="c182ab3269c7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> in it</source>
+        <target>在程式庫中撰寫一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bc4589269b79" name="Walkthrough.Projects.Class.Text" lx:written="b2fd66615c2e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">Class1.cs</mrk> (<mrk id="m3" translate="no">Class1.vb</mrk>) of Greetings and replace its text with these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+public static <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Greeter
+<mrk id="m6" translate="no">{</mrk>
+    <mrk id="m7" translate="no">public static string Hello(string name) =&gt; $"Hello, {name}!";</mrk>
+<mrk id="m8" translate="no">}</mrk>
+
+Visual Basic:
+
+Public <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Greeter
+    Public <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> Hello(name As <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-string">String</mrk>) As <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-string">String</mrk>
+        <mrk id="m13" translate="no">Return $"Hello, {name}!"</mrk>
+    End <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk>
+End <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+public makes it visible to other <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>.
+
+Then mark this step as done.</source>
+        <target>開啟 Greetings 的 <mrk id="m2" translate="no">Class1.cs</mrk>（<mrk id="m3" translate="no">Class1.vb</mrk>），用下面這些<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容：
+
+C#:
+
+public static class Greeter
+<mrk id="m6" translate="no">{</mrk>
+    <mrk id="m7" translate="no">public static string Hello(string name) =&gt; $"Hello, {name}!";</mrk>
+<mrk id="m8" translate="no">}</mrk>
+
+Visual Basic:
+
+Public Module Greeter
+    Public Function Hello(name As String) As String
+        <mrk id="m13" translate="no">Return $"Hello, {name}!"</mrk>
+    End Function
+End Module
+
+public 使其他<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>也能看到它。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-b16433d5b7af" name="Walkthrough.Projects.Reference.Title" lx:written="6c0b624c9dff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target>新增參考</target>
+      </segment>
+    </unit>
+    <unit id="u-58c4d446325b" name="Walkthrough.Projects.Reference.Text" lx:written="fa4073732693" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> of your program and choose Add <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">Reference</mrk>. On the tab <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>, select the check box of Greetings and choose Add.
+
+Then mark this step as done.</source>
+        <target>在您的程式<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>上按右鍵，選擇「新增參考」。在「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」索引標籤中勾選 Greetings，然後選擇「新增」。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-eafb7e364401" name="Walkthrough.Projects.Use.Title" lx:written="bdef39d657d7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target>使用這個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8abc764a148e" name="Walkthrough.Projects.Use.Text" lx:written="1950abf72ac3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Greeter.Hello</mrk>("<mrk id="m6" translate="no">OpenDevelop</mrk>"));
+
+Visual Basic:
+
+<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m8" translate="no">Console.WriteLine</mrk>(<mrk id="m9" translate="no">Greetings.Greeter.Hello</mrk>("<mrk id="m10" translate="no">OpenDevelop</mrk>"))
+    End Sub
+End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Then mark this step as done.</source>
+        <target>用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) 的內容：
+
+C#:
+
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Greeter.Hello</mrk>("<mrk id="m6" translate="no">OpenDevelop</mrk>"));
+
+Visual Basic:
+
+Module Program
+    Sub Main()
+        <mrk id="m8" translate="no">Console.WriteLine</mrk>(<mrk id="m9" translate="no">Greetings.Greeter.Hello</mrk>("<mrk id="m10" translate="no">OpenDevelop</mrk>"))
+    End Sub
+End Module
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="befc81cf5b7a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>按 F5。由於程式參考了 Greetings，OpenDevelop 會先建置 Greetings，再啟動程式。要啟動其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，請在它上面按右鍵並選擇「設為啟動<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。</target>
+      </segment>
+    </unit>
+    <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="4ef1535163a7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk></source>
+        <target>發佈<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e6c6c403ec75" name="Walkthrough.PublishExtension.Description" lx:written="551fb1f2c413" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Pack your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk>, test the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>, and let others install it from GitHub.</source>
+        <target>封裝您的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>，測試<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>，並讓其他人從 GitHub 安裝它。</target>
+      </segment>
+    </unit>
+    <unit id="u-288a75041b80" name="Walkthrough.PublishExtension.Open.Title" lx:written="d3879c0b0cc7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk></source>
+        <target>開啟您的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0d5bf873777d" name="Walkthrough.PublishExtension.Open.Text" lx:written="73b764ef1da5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> of an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> that works. The walkthrough "Write a simple <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk>" shows how to write one.</source>
+        <target>開啟一個可以正常運作的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。「撰寫簡單的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>」學習導覽介紹如何撰寫。</target>
+      </segment>
+    </unit>
+    <unit id="u-17ff2bd05eeb" name="Walkthrough.PublishExtension.Pack.Title" lx:written="70c31cbdcf41" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Pack it</source>
+        <target>封裝</target>
+      </segment>
+    </unit>
+    <unit id="u-0a266c8becc1" name="Walkthrough.PublishExtension.Pack.Text" lx:written="7c4f5dc2a9ea" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Open in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> and enter this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>:
+
+<mrk id="m4" translate="no">dotnet build -c Release -t:PackOdAddin -p:OpenDevelopDistributionBuild=true -p:OpenDevelopAddinReleaseVersion=1.0.0</mrk>
+
+The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m6" translate="no">bin/odaddin</mrk> now has a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with the name of the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> that ends in <mrk id="m9" translate="no">.odaddin</mrk>.
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>上按右鍵，選擇「在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>中開啟」，輸入這個<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>：
+
+<mrk id="m4" translate="no">dotnet build -c Release -t:PackOdAddin -p:OpenDevelopDistributionBuild=true -p:OpenDevelopAddinReleaseVersion=1.0.0</mrk>
+
+<mrk id="m6" translate="no">bin/odaddin</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中現在有一個以<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>名稱命名、副檔名為 <mrk id="m9" translate="no">.odaddin</mrk> 的<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-58a7ca1fbbec" name="Walkthrough.PublishExtension.Test.Title" lx:written="749514469d76" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk></source>
+        <target>測試<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-16209fcaf540" name="Walkthrough.PublishExtension.Test.Text" lx:written="c09e61bc423f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; AddIn Manager, choose Install from archive and pick the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. Restart OpenDevelop and try your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> as your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> will.
+
+Then mark this step as done.</source>
+        <target>開啟「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>管理器」，選擇「從歸檔安裝」並選取該<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。重新啟動 OpenDevelop，像<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>那樣試用您的增益集。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-811e2497ef18" name="Walkthrough.PublishExtension.Release.Title" lx:written="80539e89f85b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish it on GitHub</source>
+        <target>在 GitHub 上發佈</target>
+      </segment>
+    </unit>
+    <unit id="u-19b4a183dc04" name="Walkthrough.PublishExtension.Release.Text" lx:written="328bebe82ceb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the code into a public GitHub <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. Create a release there with the tag <mrk id="m2" translate="no">v1.0.0</mrk> and attach the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, on the website or with the GitHub CLI:
+
+gh release create <mrk id="m4" translate="no">v1.0.0</mrk> <mrk id="m5" translate="no">bin/odaddin/MyExtension.odaddin</mrk>
+
+The tag must match the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>.
+
+Then mark this step as done.</source>
+        <target>把程式碼放進公開的 GitHub <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">存放庫</mrk>。在網站上或用 GitHub CLI 建立標籤為 <mrk id="m2" translate="no">v1.0.0</mrk> 的發行，並附上該<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>：
+
+gh release create <mrk id="m4" translate="no">v1.0.0</mrk> <mrk id="m5" translate="no">bin/odaddin/MyExtension.odaddin</mrk>
+
+標籤必須與<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>的<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>一致。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-79dd65a67e70" name="Walkthrough.PublishExtension.Users.Title" lx:written="ae1264a0a809" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Tell others how to install it</source>
+        <target>告訴別人如何安裝</target>
+      </segment>
+    </unit>
+    <unit id="u-7c241bc06386" name="Walkthrough.PublishExtension.Users.Text" lx:written="e26e3f17a01e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Users</mrk> enter your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> as owner/name in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories. The AddIn Manager then offers your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and its updates. An <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> has all rights of its <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>, so say who you are.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>在「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk> &gt; 受信任的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">存放庫</mrk>」中以「擁有者/名稱」的形式輸入您的存放庫。之後<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>管理器就會提供您的增益集及其更新。增益集擁有<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>的全部權限，所以請說明您是誰。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-af34f91c5d59" name="Walkthrough.PublishExtension.More.Text" lx:written="19a16dcdf3c0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The guide lists the rules for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> and the other ways to publish.</source>
+        <target>指南列出了<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>規則和其他發佈方式。</target>
+      </segment>
+    </unit>
     <unit id="u-bac1b0e4b892" name="Walkthrough.Group.StartHere" lx:written="7d66f1c4885c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start here</source>
@@ -11673,14 +12639,26 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>讓<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>做點事情</target>
       </segment>
     </unit>
-    <unit id="u-e3c319ed1563" name="Walkthrough.Wpf.Code.Text" lx:written="75589ab1c286" its:tool="Claude Opus 5.6">
+    <unit id="u-e3c319ed1563" name="Walkthrough.Wpf.Code.Text" lx:written="e74d9984ae7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. The editor opens its Click handler. Write this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> between the braces:
+        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. The editor opens its Click handler. Write this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> into it:
 
-<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");</source>
-        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>中按兩下<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>，編輯器會開啟它的 Click 處理常式。在大括號之間寫下這一<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+C#:
 
-<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");</target>
+<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");
+
+Visual Basic:
+
+<mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>中按兩下該<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>，編輯器會開啟它的 Click 處理常式。在其中寫入這一<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+C#:
+
+<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");
+
+Visual Basic:
+
+<mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-061364abe2e7" name="Walkthrough.Wpf.Run.Title" lx:written="be3debaf9344" its:tool="Claude Opus 5.6">
@@ -12446,6 +13424,204 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>重新整理測試</target>
       </segment>
     </unit>
+    <unit id="u-7d2b9dd0881f" name="Walkthrough.UnitTests.Title" lx:written="5748e204c5aa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test your code</source>
+        <target>測試您的程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-7ff1da8b2022" name="Walkthrough.UnitTests.Description" lx:written="1461856d4448" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write tests, run them, see one fail and find out why.</source>
+        <target>撰寫並執行測試，看一個測試如何失敗，再找出原因。</target>
+      </segment>
+    </unit>
+    <unit id="u-bd1e23267c52" name="Walkthrough.UnitTests.Create.Title" lx:written="7ff5ca76a046" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>建立測試<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="cecf65b4d3e7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 xUnit Test Project，<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 C# 或 Visual Basic，按「下一步」。輸入名稱，把 xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>設為 v3，然後建立<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。較舊的 v2 無法在 OpenDevelop 中執行。</target>
+      </segment>
+    </unit>
+    <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="ea91adacc5f9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write two tests</source>
+        <target>撰寫兩個測試</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc5b3beba40" name="Walkthrough.UnitTests.Write.Text" lx:written="3b50719d9a09" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open UnitTest1.cs (UnitTest1.vb) and replace its text with these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>. AddTax is the code to test; in a real <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> it is in another <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.
+
+C#:
+
+public <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> PriceTests
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">static int AddTax(int price, int percent) =&gt; price + price * percent / 100;</mrk>
+
+    [Fact]
+    <mrk id="m7" translate="no">public void AddsTheTax() =&gt; Assert.Equal(110, AddTax(100, 10));</mrk>
+
+    [Fact]
+    <mrk id="m8" translate="no">public void WithoutTaxThePriceStays() =&gt; Assert.Equal(100, AddTax(100, 0));</mrk>
+<mrk id="m9" translate="no">}</mrk>
+
+Visual Basic:
+
+Imports Xunit
+
+Public <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> PriceTests
+    Shared <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> AddTax(price As Integer, percent As Integer) As Integer
+        Return price + price * percent \ 100
+    End <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk>
+
+    <mrk id="m13" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub AddsTheTax()
+        <mrk id="m14" translate="no">Assert.Equal</mrk>(110, AddTax(100, 10))
+    End Sub
+
+    <mrk id="m15" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub WithoutTaxThePriceStays()
+        <mrk id="m16" translate="no">Assert.Equal</mrk>(100, AddTax(100, 0))
+    End Sub
+End <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk></source>
+        <target>開啟 UnitTest1.cs (UnitTest1.vb)，用下面這些<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容。AddTax 是要測試的程式碼；在真實的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中，它在另一個<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>裡。
+
+C#:
+
+public class PriceTests
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">static int AddTax(int price, int percent) =&gt; price + price * percent / 100;</mrk>
+
+    [Fact]
+    <mrk id="m7" translate="no">public void AddsTheTax() =&gt; Assert.Equal(110, AddTax(100, 10));</mrk>
+
+    [Fact]
+    <mrk id="m8" translate="no">public void WithoutTaxThePriceStays() =&gt; Assert.Equal(100, AddTax(100, 0));</mrk>
+<mrk id="m9" translate="no">}</mrk>
+
+Visual Basic:
+
+Imports Xunit
+
+Public Class PriceTests
+    Shared Function AddTax(price As Integer, percent As Integer) As Integer
+        Return price + price * percent \ 100
+    End Function
+
+    <mrk id="m13" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub AddsTheTax()
+        <mrk id="m14" translate="no">Assert.Equal</mrk>(110, AddTax(100, 10))
+    End Sub
+
+    <mrk id="m15" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub WithoutTaxThePriceStays()
+        <mrk id="m16" translate="no">Assert.Equal</mrk>(100, AddTax(100, 0))
+    End Sub
+End Class</target>
+      </segment>
+    </unit>
+    <unit id="u-8a23463a9f31" name="Walkthrough.UnitTests.Run.Title" lx:written="6b82f72b4e7e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run the tests</source>
+        <target>執行測試</target>
+      </segment>
+    </unit>
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="6da91b795293" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
+        <target>選擇「分析 &gt; 測試 &gt; 執行所有測試」，或使用這個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。OpenDevelop 會建置<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>並執行測試。「單元測試」面板用綠色圓圈表示通過的測試。</target>
+      </segment>
+    </unit>
+    <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="88f8dc01ae08" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run all tests</source>
+        <target>執行所有測試</target>
+      </segment>
+    </unit>
+    <unit id="u-0126db1b5356" name="Walkthrough.UnitTests.Fail.Title" lx:written="95ed2443d225" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>See a test fail</source>
+        <target>看測試失敗</target>
+      </segment>
+    </unit>
+    <unit id="u-82c160029508" name="Walkthrough.UnitTests.Fail.Text" lx:written="9ff71a0af0bb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In AddTax, change the + to a - and run the tests again. AddsTheTax gets a red circle, and the Output pad says that it expected 110 and got 90. Change the - back. Then mark this step as done.</source>
+        <target>在 AddTax 中把 + 改成 -，再執行一次測試。AddsTheTax 會顯示紅色圓圈，「輸出」面板說明預期的是 110，得到的是 90。把 - 改回來，然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-190837614290" name="Walkthrough.UnitTests.Debug.Title" lx:written="39b862ba8553" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debug a test</source>
+        <target>偵錯測試</target>
+      </segment>
+    </unit>
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="d0cbcc671a3f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
+        <target>在 price * percent 那一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>設定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。在「單元測試」面板中對 AddsTheTax 按右鍵，選擇「帶偵錯器執行」。程式會停在那裡，您可以查看 price 和 percent。</target>
+      </segment>
+    </unit>
+    <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="7e05f7898b8a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test many <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> at once</source>
+        <target>一次測試多組數<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-71349b783b79" name="Walkthrough.UnitTests.Values.Text" lx:written="a848e340143d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> at the end of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> and run the tests. Each InlineData <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> is a test of its own.
+
+C#:
+
+    [Theory]
+    [InlineData(50, 55)]
+    [InlineData(200, 220)]
+    <mrk id="m4" translate="no">public void WorksForManyPrices(int price, int expected) =&gt; Assert.Equal(expected, AddTax(price, 10));</mrk>
+
+Visual Basic:
+
+    <mrk id="m5" translate="no">&lt;Theory</mrk>&gt;
+    <mrk id="m6" translate="no">&lt;InlineData</mrk>(50, 55)&gt;
+    <mrk id="m7" translate="no">&lt;InlineData</mrk>(200, 220)&gt;
+    Public Sub WorksForManyPrices(price As Integer, expected As Integer)
+        <mrk id="m8" translate="no">Assert.Equal</mrk>(expected, AddTax(price, 10))
+    End Sub
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk>的結尾加上這些<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，再執<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>測試。每個 InlineData 行都是一個單獨的測試。
+
+C#:
+
+    [Theory]
+    [InlineData(50, 55)]
+    [InlineData(200, 220)]
+    <mrk id="m4" translate="no">public void WorksForManyPrices(int price, int expected) =&gt; Assert.Equal(expected, AddTax(price, 10));</mrk>
+
+Visual Basic:
+
+    <mrk id="m5" translate="no">&lt;Theory</mrk>&gt;
+    <mrk id="m6" translate="no">&lt;InlineData</mrk>(50, 55)&gt;
+    <mrk id="m7" translate="no">&lt;InlineData</mrk>(200, 220)&gt;
+    Public Sub WorksForManyPrices(price As Integer, expected As Integer)
+        <mrk id="m8" translate="no">Assert.Equal</mrk>(expected, AddTax(price, 10))
+    End Sub
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-2d76c90f061f" name="Walkthrough.UnitTests.More.Text" lx:written="4b5ffacc1480" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says how to use the pad with MSTest and NUnit, and how to change an older test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>手冊說明了如何搭配 MSTest 和 NUnit 使用這個面板，以及如何修改較舊的測試<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-281e89f01c7d" original="../../src/AddIns/BackendBindings/AspNetCore/Binding/.vsextension/string-resources.json">
     <unit id="u-b8180b537245" name="AspNetCore.LaunchOptions.PanelName" lx:written="492729e773ab" its:tool="AI (model unknown)">
@@ -12707,12 +13883,516 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>傳送到 C# 互動視窗</target>
       </segment>
     </unit>
+    <unit id="u-3f379d876940" name="Walkthrough.CSharpInteractive.Title" lx:written="d79383015008" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try C# at once</source>
+        <target>立即試用 C#</target>
+      </segment>
+    </unit>
+    <unit id="u-e5796a4a93fc" name="Walkthrough.CSharpInteractive.Description" lx:written="e88a6e52f50f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run single <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> of C# without a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and send code from a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>不需要<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>就能執<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>單行 C# 程式碼，也可以從<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中傳送程式碼。</target>
+      </segment>
+    </unit>
+    <unit id="u-a815417f4fa4" name="Walkthrough.CSharpInteractive.Open.Title" lx:written="7c174dc4d91b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open C# Interactive</source>
+        <target>開啟 C# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-920c8ea02b76" name="Walkthrough.CSharpInteractive.Open.Text" lx:written="76bf7f9a3a35" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>C# Interactive opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad and runs each <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> as you enter it.</source>
+        <target>C# Interactive 在「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板中開啟，您輸入一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，它就執行一行。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1522acea055" name="Walkthrough.CSharpInteractive.Open.Button" lx:written="781027544ed0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>C# Interactive</source>
+        <target>C# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-a9f41057a95b" name="Walkthrough.CSharpInteractive.Values.Title" lx:written="46cd6bfe83e5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target>查看<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-125e286f7792" name="Walkthrough.CSharpInteractive.Values.Text" lx:written="c2e1c9497462" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Enter after each one:
+
+<mrk id="m2" translate="no">var numbers = Enumerable.Range(1, 5);</mrk>
+<mrk id="m3" translate="no">numbers.Sum</mrk>(n =&gt; n * n)
+
+The second <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> shows 55. Without a semicolon at the end, C# Interactive shows the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.
+
+Then mark this step as done.</source>
+        <target>輸入下面兩<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，每<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>之後按 Enter：
+
+<mrk id="m2" translate="no">var numbers = Enumerable.Range(1, 5);</mrk>
+<mrk id="m3" translate="no">numbers.Sum</mrk>(n =&gt; n * n)
+
+第二<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>顯示 55。行尾不寫分號時，C# Interactive 會顯示這一行的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-5ae7aca7fe5d" name="Walkthrough.CSharpInteractive.Function.Title" lx:written="6977b28ca634" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk></source>
+        <target>撰寫一個函式</target>
+      </segment>
+    </unit>
+    <unit id="u-ef6beb543657" name="Walkthrough.CSharpInteractive.Function.Text" lx:written="96d98e253931" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>. An entry that is not complete goes on in the next <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>:
+
+<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> Reverse(<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> text)
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">return new string(text.Reverse().ToArray());</mrk>
+<mrk id="m7" translate="no">}</mrk>
+Reverse("<mrk id="m8" translate="no">abc</mrk>")
+
+The last <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> shows "<mrk id="m10" translate="no">cba</mrk>". What you define stays there for the next <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>.
+
+Then mark this step as done.</source>
+        <target>輸入下面這些<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。沒有寫完的內容會在下一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>繼續：
+
+string Reverse(string text)
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">return new string(text.Reverse().ToArray());</mrk>
+<mrk id="m7" translate="no">}</mrk>
+Reverse("<mrk id="m8" translate="no">abc</mrk>")
+
+最後一<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>顯示 "<mrk id="m10" translate="no">cba</mrk>"。您定義的內容在後面的<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>中可以繼續使用。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-c364ae2db7ec" name="Walkthrough.CSharpInteractive.Send.Title" lx:written="2d58f35274e0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Send code from a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>從<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中傳送程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-ee665b07b5c1" name="Walkthrough.CSharpInteractive.Send.Text" lx:written="14736b3d0ea8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, select some <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Alt+Enter. C# Interactive runs them. It does not know the other <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, nor its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>.
+
+Then mark this step as done.</source>
+        <target>開啟一個 C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，選取幾<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>並按 Alt+Enter。C# Interactive 會執行它們。它不了解<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>中的其他<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，也不了解專案的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-cf7e74bf47de" name="Walkthrough.CSharpInteractive.Commands.Title" lx:written="2531eff13e8c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Know the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk></source>
+        <target>了解<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25a9617c193d" name="Walkthrough.CSharpInteractive.Commands.Text" lx:written="fcc241b95614" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">#help</mrk> lists the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk>, <mrk id="m3" translate="no">#reset</mrk> forgets everything, Tab completes a name, Alt+Up brings back an earlier entry, and Ctrl+C stops code that runs too long.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">#help</mrk> 列出<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>，<mrk id="m3" translate="no">#reset</mrk> 清除所有內容，Tab 補全名稱，Alt+Up 找回之前輸入的內容，Ctrl+C 停止執行過久的程式碼。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1fed2bf299f" name="Walkthrough.Improve.Title" lx:written="dbbf8ab656ee" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read and improve code</source>
+        <target>閱讀和改進程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-f0e45d4e35a3" name="Walkthrough.Improve.Description" lx:written="4d1bc32462ea" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find your way through code, rename a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> everywhere, and let the editor change code for you.</source>
+        <target>在程式碼中快速定位，在所有位置重新命名一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>，並讓編輯器替您修改程式碼。</target>
+      </segment>
+    </unit>
+    <unit id="u-88bf5e360d96" name="Walkthrough.Improve.Create.Text" lx:written="ac0588e0d070" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program in C# and replace the text of <mrk id="m2" translate="no">Program.cs</mrk> with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">var cart = new Cart();</mrk>
+<mrk id="m5" translate="no">cart.Add</mrk>("<mrk id="m6" translate="no">Tea</mrk>", <mrk id="m7" translate="no">4.50m</mrk>);
+<mrk id="m8" translate="no">cart.Add</mrk>("<mrk id="m9" translate="no">Mug</mrk>", <mrk id="m10" translate="no">9.00m</mrk>);
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">cart.Sum</mrk>());
+
+<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Cart
+<mrk id="m14" translate="no">{</mrk>
+    <mrk id="m15" translate="no">readonly List&lt;(string Name, decimal Price)&gt; items = new();</mrk>
+
+    <mrk id="m16" translate="no">public void Add(string name, decimal price) =&gt; items.Add((name, price));</mrk>
+
+    public decimal Sum()
+    <mrk id="m17" translate="no">{</mrk>
+        <mrk id="m18" translate="no">decimal result = 0;</mrk>
+        foreach (var <mrk id="m19" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> in <mrk id="m20" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>)
+            <mrk id="m21" translate="no">result += item.Price;</mrk>
+        <mrk id="m22" translate="no">return result;</mrk>
+    <mrk id="m23" translate="no">}</mrk>
+<mrk id="m24" translate="no">}</mrk></source>
+        <target>建立一個 C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">主控台</mrk>程式，用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m2" translate="no">Program.cs</mrk> 的內容：
+
+<mrk id="m4" translate="no">var cart = new Cart();</mrk>
+<mrk id="m5" translate="no">cart.Add</mrk>("<mrk id="m6" translate="no">Tea</mrk>", <mrk id="m7" translate="no">4.50m</mrk>);
+<mrk id="m8" translate="no">cart.Add</mrk>("<mrk id="m9" translate="no">Mug</mrk>", <mrk id="m10" translate="no">9.00m</mrk>);
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">cart.Sum</mrk>());
+
+class Cart
+<mrk id="m14" translate="no">{</mrk>
+    <mrk id="m15" translate="no">readonly List&lt;(string Name, decimal Price)&gt; items = new();</mrk>
+
+    <mrk id="m16" translate="no">public void Add(string name, decimal price) =&gt; items.Add((name, price));</mrk>
+
+    public decimal Sum()
+    <mrk id="m17" translate="no">{</mrk>
+        <mrk id="m18" translate="no">decimal result = 0;</mrk>
+        foreach (var item in items)
+            <mrk id="m21" translate="no">result += item.Price;</mrk>
+        <mrk id="m22" translate="no">return result;</mrk>
+    <mrk id="m23" translate="no">}</mrk>
+<mrk id="m24" translate="no">}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-39358efc5f23" name="Walkthrough.Improve.Definition.Title" lx:written="a1206729855e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the definition</source>
+        <target>移至定義</target>
+      </segment>
+    </unit>
+    <unit id="u-05e98c64b69d" name="Walkthrough.Improve.Definition.Text" lx:written="079838868faa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hold Ctrl and click Sum in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> that begins with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk>. The caret goes to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. Ctrl+Enter does the same.
+
+Then mark this step as done.</source>
+        <target>按住 Ctrl，按一下以 Console 開頭的那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>中的 Sum。游標會移到這個<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。Ctrl+Enter 也有同樣的作用。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-804d1f63d18e" name="Walkthrough.Improve.References.Title" lx:written="b0802e4c702e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find where something is used</source>
+        <target>尋找使用的位置</target>
+      </segment>
+    </unit>
+    <unit id="u-36ca1bd66c0b" name="Walkthrough.Improve.References.Text" lx:written="348aa39b63c4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> and press F12. The Search Results pad lists every use in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. A double-click goes there.
+
+Then mark this step as done.</source>
+        <target>把游標放在 items 上，按 F12。「搜尋結果」面板會列出<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中的每一處使用。按兩下即可移至該位置。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-ea5dc4cca621" name="Walkthrough.Improve.Rename.Title" lx:written="6720b4f01aa2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Rename a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk></source>
+        <target>重新命名<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-eb7547c67a14" name="Walkthrough.Improve.Rename.Text" lx:written="ce1371e58acb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on Sum, press Ctrl+R and enter Total. The call changes too, in every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.
+
+Then mark this step as done.</source>
+        <target>把游標放在 Sum 上，按 Ctrl+R，輸入 Total。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中所有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>裡的呼叫也會隨之改變。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-6e0226cc5614" name="Walkthrough.Improve.Bulb.Title" lx:written="aef50d2d967d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the light bulb</source>
+        <target>使用燈泡</target>
+      </segment>
+    </unit>
+    <unit id="u-1cfa06702c99" name="Walkthrough.Improve.Bulb.Text" lx:written="03fd360a3230" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on foreach. A light bulb appears; click it to see what the editor can change for you, such as turning the loop into a for loop. Ctrl+Z takes the change back.
+
+Then mark this step as done.</source>
+        <target>把游標放在 foreach 上，會出現一個燈泡。按一下它，查看編輯器可以替您做的修改，例如把迴圈改為 for 迴圈。Ctrl+Z 可以復原修改。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-da66d96d2d3e" name="Walkthrough.Improve.Format.Title" lx:written="18a69f09939e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Tidy up</source>
+        <target>整理格式</target>
+      </segment>
+    </unit>
+    <unit id="u-8278db938723" name="Walkthrough.Improve.Format.Text" lx:written="0d20ab267bc2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Remove some spaces at the beginning of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Ctrl+Shift+I. The editor puts them back. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; Behavior can do this each time you save.
+
+Then mark this step as done.</source>
+        <target>刪除幾<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>開頭的空格，然後按 Ctrl+Shift+I，編輯器會恢復它們。在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">文字編輯器</mrk> &gt; 行為」中，可以設定為每次儲存時都這樣做。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-de7de098c734" original="../../src/AddIns/BackendBindings/FSharpBinding/.vsextension/string-resources.json">
     <unit id="u-0f7f29ca4a6b" name="Edit.SendToFSharpInteractive" lx:written="4bbfcbea4a8a" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Send To F# Interactive</source>
         <target>傳送到 F# 互動視窗</target>
+      </segment>
+    </unit>
+    <unit id="u-61d019edc298" name="Walkthrough.FSharp.Title" lx:written="b973fe341dac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Learn F#</source>
+        <target>學習 F#</target>
+      </segment>
+    </unit>
+    <unit id="u-ca083ba78616" name="Walkthrough.FSharp.Description" lx:written="738da62eada1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at once, then write a small program with a union, two <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>.</source>
+        <target>先馬上試一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>程式碼，再寫一個小程式，用到聯集型別、兩個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>和一個<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-916944117aca" name="Walkthrough.FSharp.Interactive.Title" lx:written="20766ee5a6d5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open F# Interactive</source>
+        <target>開啟 F# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-de217a0aef8a" name="Walkthrough.FSharp.Interactive.Text" lx:written="1ff5e9f83171" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>F# Interactive runs code as you enter it, without a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>. It opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad.</source>
+        <target>F# Interactive 會立即執行您輸入的程式碼，不需要<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。它在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板中開啟。</target>
+      </segment>
+    </unit>
+    <unit id="u-92bbe6f35f1f" name="Walkthrough.FSharp.Interactive.Button" lx:written="030856703ab9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>F# Interactive</source>
+        <target>F# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-0c31380e103a" name="Walkthrough.FSharp.Try.Title" lx:written="9ad2cdacacaa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try some <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk></source>
+        <target>試幾<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-b6497df6b4d4" name="Walkthrough.FSharp.Try.Text" lx:written="5b2caf3f6cb4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> in F# Interactive and press Enter after each one:
+
+<mrk id="m2" translate="no">1 + 2;;</mrk>
+<mrk id="m3" translate="no">[ 1 .. 5 ] |&gt; List.map (fun n -&gt; n * n) |&gt; List.sum;;</mrk>
+
+The answers are 3 and 55. Two semicolons end what you enter, and |&gt; passes a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> on to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk>. Then mark this step as done.</source>
+        <target>在 F# Interactive 中輸入下面兩<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，每行之後按 Enter：
+
+<mrk id="m2" translate="no">1 + 2;;</mrk>
+<mrk id="m3" translate="no">[ 1 .. 5 ] |&gt; List.map (fun n -&gt; n * n) |&gt; List.sum;;</mrk>
+
+結果是 3 和 55。兩個分號表示輸入結束，|&gt; 會把一個<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>傳給下一個函式。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-7cdbddebb76f" name="Walkthrough.FSharp.Create.Title" lx:written="eee5749c6c4c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create an F# program</source>
+        <target>建立 F# 程式</target>
+      </segment>
+    </unit>
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="191f25cdbaaa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Console App，把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 F#，輸入名稱並建立<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="c024a1ade6bc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.fs</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">type Shape =</mrk>
+    | Circle of radius: float
+    | Rectangle of width: float * height: float
+
+<mrk id="m5" translate="no">let area shape =</mrk>
+    match shape with
+    | Circle radius -&gt; <mrk id="m6" translate="no">System.Math.PI</mrk> * radius * radius
+    | Rectangle(width, height) -&gt; width * height
+
+<mrk id="m7" translate="no">for shape in [ Circle 1.0; Rectangle(2.0, 3.0) ] do</mrk>
+    printfn "%A has the area %<mrk id="m8" translate="no">.1f</mrk>" shape (area shape)
+
+Shape is a union: a <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> of it is either a circle or a rectangle. match has a <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> for each case.</source>
+        <target>從「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板開啟 <mrk id="m1" translate="no">Program.fs</mrk>，用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容：
+
+<mrk id="m4" translate="no">type Shape =</mrk>
+    | Circle of radius: float
+    | Rectangle of width: float * height: float
+
+<mrk id="m5" translate="no">let area shape =</mrk>
+    match shape with
+    | Circle radius -&gt; <mrk id="m6" translate="no">System.Math.PI</mrk> * radius * radius
+    | Rectangle(width, height) -&gt; width * height
+
+<mrk id="m7" translate="no">for shape in [ Circle 1.0; Rectangle(2.0, 3.0) ] do</mrk>
+    printfn "%A has the area %<mrk id="m8" translate="no">.1f</mrk>" shape (area shape)
+
+Shape 是聯集型別：它的<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>不是圓形，就是矩形。match 為每種情況寫一<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-d43756246581" name="Walkthrough.FSharp.Run.Text" lx:written="bfcb0c900055" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the two shapes and their areas, <mrk id="m2" translate="no">3.1</mrk> and <mrk id="m3" translate="no">6.0</mrk>.</source>
+        <target>按 F5。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板會顯示兩個圖形和它們的面積：<mrk id="m2" translate="no">3.1</mrk> 和 <mrk id="m3" translate="no">6.0</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-cd5ca9c6c462" name="Walkthrough.FSharp.Case.Title" lx:written="d697469afb6d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let the compiler find what is missing</source>
+        <target>讓編譯器找出遺漏</target>
+      </segment>
+    </unit>
+    <unit id="u-e645b4947443" name="Walkthrough.FSharp.Case.Text" lx:written="1e185bceafd9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> below the one with Circle of radius:
+
+    | Square of side: float
+
+OpenDevelop now warns at match: the case Square is missing. Add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> below the one with | Circle radius, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-warning">warning</mrk> goes away:
+
+    | Square side -&gt; side * side
+
+Then mark this step as done.</source>
+        <target>在含有 Circle of radius 的那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>下面加上這一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+    | Square of side: float
+
+現在 match 處出現<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>：缺少 Square 這種情況。在含有 | Circle radius 的那一行下面加上這一行，警告就會消失：
+
+    | Square side -&gt; side * side
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-bde2c9cfd382" name="Walkthrough.FSharp.Files.Title" lx:written="d72c21fed18e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
+        <target>使用兩個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5f33a07c1631" name="Walkthrough.FSharp.Files.Text" lx:written="a3b4780a0def" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Add &gt; New <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> and create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Shapes.fs</mrk>. Move everything above the for <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> into it, and put this at its top:
+
+<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> Shapes
+
+The first <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> of <mrk id="m8" translate="no">Program.fs</mrk> becomes:
+
+open Shapes
+
+F# compiles the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> in the order of the <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, so <mrk id="m11" translate="no">Shapes.fs</mrk> has to be above <mrk id="m12" translate="no">Program.fs</mrk>. Move Up and Move Down in the context menu of a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> change the order. Then mark this step as done.</source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>上按右鍵，選擇「新增 &gt; 新增<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」，建立一個名為 <mrk id="m4" translate="no">Shapes.fs</mrk> 的空<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。把 for 那一<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>以上的內容都移到這個<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，並在開頭寫上：
+
+module Shapes
+
+<mrk id="m8" translate="no">Program.fs</mrk> 的第一<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>改為：
+
+open Shapes
+
+F# 依照「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中的順序編譯<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，所以 <mrk id="m11" translate="no">Shapes.fs</mrk> 必須在 <mrk id="m12" translate="no">Program.fs</mrk> 上面。檔案右鍵功能表中的「上移」和「下移」可以調整順序。然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="5ad2ea7cbcf0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with | Circle radius to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. When the program stops, point at radius or look in the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
+        <target>在 | Circle radius 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界按一下設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式停下後，把滑鼠指向 radius，或查看「區域<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）。F10 移到下一<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F5 繼續執行。</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ca4d56dc2a" name="Walkthrough.FSharp.More.Text" lx:written="b16705333549" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says what works in F# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>, and how to test and format the code.</source>
+        <target>手冊說明了 F# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>有哪些功能，以及如何測試和格式化程式碼。</target>
+      </segment>
+    </unit>
+  </file>
+  <file id="f-7985280036f4" original="../../src/AddIns/BackendBindings/TypeScriptBinding/.vsextension/string-resources.json">
+    <unit id="u-7f70ee570e4c" name="Walkthrough.Node.Title" lx:written="72d05e507259" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a TypeScript program</source>
+        <target>撰寫 TypeScript 程式</target>
+      </segment>
+    </unit>
+    <unit id="u-41f07fc2770b" name="Walkthrough.Node.Description" lx:written="48758a7c5150" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create, run and debug a program for <mrk id="m1" translate="no">Node.js</mrk>. <mrk id="m2" translate="no">Node.js</mrk> must be installed.</source>
+        <target>建立、執行並偵錯一個 <mrk id="m1" translate="no">Node.js</mrk> 程式。需要先安裝 <mrk id="m2" translate="no">Node.js</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-9f940bd6db88" name="Walkthrough.Node.Create.Text" lx:written="7ab7a99a3e09" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose Node <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to TypeScript, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Node Project，把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 TypeScript，輸入名稱並建立<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="f02acea4b9f8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
+
+<mrk id="m5" translate="no">function longest(list: string[]): string {</mrk>
+    <mrk id="m6" translate="no">return list.reduce((a, b) =&gt; (b.length &gt; a.length ? b : a));</mrk>
+<mrk id="m7" translate="no">}</mrk>
+
+<mrk id="m8" translate="no">console.log</mrk>(longest(words));
+
+The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+        <target>開啟 src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中的 <mrk id="m1" translate="no">index.ts</mrk>，用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容：
+
+<mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
+
+<mrk id="m5" translate="no">function longest(list: string[]): string {</mrk>
+    <mrk id="m6" translate="no">return list.reduce((a, b) =&gt; (b.length &gt; a.length ? b : a));</mrk>
+<mrk id="m7" translate="no">}</mrk>
+
+<mrk id="m8" translate="no">console.log</mrk>(longest(words));
+
+和 C# 一樣，編輯器會在您輸入時補全名稱並顯示<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="cda5d6fe5168" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let the compiler find a mistake</source>
+        <target>讓編譯器找出錯誤</target>
+      </segment>
+    </unit>
+    <unit id="u-d4630a3c9390" name="Walkthrough.Node.Type.Text" lx:written="c68761f0e0fe" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add the number 7 to the list words. The editor marks a mistake where words is given to longest, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk> takes only texts. Remove the number again.
+
+Then mark this step as done.</source>
+        <target>在 words 清單中加入數字 7。編輯器會在把 words 傳給 longest 的地方標出錯誤，因為這個函式只接受文字。再把這個數字刪掉。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="e53d717a7289" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
+        <target>按 F5。第一次建置時會用 npm 下載 TypeScript 編譯器，所以需要較長時間。程式輸出 apple。</target>
+      </segment>
+    </unit>
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="ef3820f083f7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
+        <target>按一下 return 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式會停在那裡，「區域<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）顯示 a 和 b。F5 繼續執行。</target>
       </segment>
     </unit>
   </file>
@@ -15530,6 +17210,134 @@ while (true)
       <segment state="translated">
         <source>NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk></source>
         <target>NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c519afc37178" name="Walkthrough.Decompile.Title" lx:written="f5a7d1dddb2c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look into code without its source</source>
+        <target>查看沒有原始碼的程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-3433427f751b" name="Walkthrough.Decompile.Description" lx:written="bb83dd974798" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read how a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> works, and step into it with the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>.</source>
+        <target>閱讀一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>的運作方式，並用偵錯工具進入其中。</target>
+      </segment>
+    </unit>
+    <unit id="u-6e531825747d" name="Walkthrough.Decompile.Create.Text" lx:written="247f4b79a466" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program and replace the text of <mrk id="m2" translate="no">Program.cs</mrk> (<mrk id="m3" translate="no">Program.vb</mrk>) with these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m5" translate="no">string[] names = ["Ada", "Grace"];</mrk>
+<mrk id="m6" translate="no">string text = string.Join(", ", names);</mrk>
+<mrk id="m7" translate="no">Console.WriteLine</mrk>(text);
+
+Visual Basic:
+
+<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m9" translate="no">Dim names = {"Ada", "Grace"}</mrk>
+        <mrk id="m10" translate="no">Dim text = String.Join(", ", names)</mrk>
+        <mrk id="m11" translate="no">Console.WriteLine</mrk>(text)
+    End Sub
+End <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></source>
+        <target>建立一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">主控台</mrk>程式，用下面這些<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m2" translate="no">Program.cs</mrk> (<mrk id="m3" translate="no">Program.vb</mrk>) 的內容：
+
+C#:
+
+<mrk id="m5" translate="no">string[] names = ["Ada", "Grace"];</mrk>
+<mrk id="m6" translate="no">string text = string.Join(", ", names);</mrk>
+<mrk id="m7" translate="no">Console.WriteLine</mrk>(text);
+
+Visual Basic:
+
+Module Program
+    Sub Main()
+        <mrk id="m9" translate="no">Dim names = {"Ada", "Grace"}</mrk>
+        <mrk id="m10" translate="no">Dim text = String.Join(", ", names)</mrk>
+        <mrk id="m11" translate="no">Console.WriteLine</mrk>(text)
+    End Sub
+End Module</target>
+      </segment>
+    </unit>
+    <unit id="u-b12a4a07b98a" name="Walkthrough.Decompile.Open.Title" lx:written="7e6c50e31683" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the code of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>的程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-a0cd593d765d" name="Walkthrough.Decompile.Open.Text" lx:written="9fd988996e6c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hold Ctrl and click Join. OpenDevelop turns the compiled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> of <mrk id="m2" translate="no">.NET</mrk> back into C# and opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. The tab has a lock: you can read this code, but not change it. The <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> is large, so the first time takes a while.
+
+Then mark this step as done.</source>
+        <target>按住 Ctrl，按一下 Join。OpenDevelop 會把已編譯的 <mrk id="m2" translate="no">.NET</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>還原為 C#，並開啟這個<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。索引標籤上有一把鎖：您可以閱讀這些程式碼，但不能修改。這個<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>很大，第一次需要等一會兒。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-514404a56030" name="Walkthrough.Decompile.Browse.Title" lx:written="bc8ef3186116" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look around in it</source>
+        <target>在其中瀏覽</target>
+      </segment>
+    </unit>
+    <unit id="u-f2a4d4349d46" name="Walkthrough.Decompile.Browse.Text" lx:written="af1adf380aac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> as a read-only <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, with its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk> and types. Go to Definition and Find <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-reference">References</mrk> work in it as in your own code. Right-click a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> and choose Show IL to see what the computer runs.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板把這個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>顯示為唯讀<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，其中有<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空間</mrk>和類型。「移至定義」和「尋找參考」與在您自己的程式碼中一樣可用。在<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>上按右鍵並選擇「顯示 IL」，可以查看它的中繼語言。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-fa0c30b9ccc2" name="Walkthrough.Decompile.Justmycode.Title" lx:written="5e0d069fe399" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Allow steps into libraries</source>
+        <target>允許進入程式庫</target>
+      </segment>
+    </unit>
+    <unit id="u-207b98bbcb56" name="Walkthrough.Decompile.Justmycode.Text" lx:written="c59db9c32352" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debugging and turn off Use 'Just My Code' feature for stepping. It keeps the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> in your own code, so turn it on again afterwards.
+
+Then mark this step as done.</source>
+        <target>開啟「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; 偵錯」，關閉「使用"僅我的程式碼"特性步進偵錯」。它讓偵錯工具只停在您自己的程式碼中，所以之後請重新開啟。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-43da4a89ad10" name="Walkthrough.Decompile.Step.Title" lx:written="a8c786367485" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Step into the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target>進入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>中</target>
+      </segment>
+    </unit>
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="3f43f1bf9b3f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
+        <target>按一下 Join 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式停下後，F11 進入<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>中，Shift+F11 返回。</target>
+      </segment>
+    </unit>
+    <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="a85ced903d65" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open any <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>開啟任意 <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-566d9a8a5afc" name="Walkthrough.Decompile.Assembly.Text" lx:written="4dc6303854ce" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose a <mrk id="m1" translate="no">.dll</mrk>, an <mrk id="m2" translate="no">.exe</mrk> or a NuGet <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>. No <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> is needed. Save as C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> in its context menu writes all of its code to a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
+        <target>選擇一個 <mrk id="m1" translate="no">.dll</mrk>、<mrk id="m2" translate="no">.exe</mrk> 或 NuGet <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>，不需要<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。它的右鍵功能表中的「另存為 C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」會把所有程式碼寫入一個<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-d0074c6c579d" name="Walkthrough.Decompile.Assembly.Button" lx:written="724db3e3ccff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">組件</mrk></target>
       </segment>
     </unit>
   </file>
@@ -20502,6 +22310,126 @@ iOS：將 iPhone 或 iPad 與 Mac 配對。<mrk id="m2" type="term" ref="../Open
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>管理器<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">主控台</mrk>無法啟動 pwsh: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="3f4eba956d79" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
+        <target>尋找他人撰寫的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">程式庫</mrk>，把它新增到您的程式中並使用它。</target>
+      </segment>
+    </unit>
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="4547c03f22cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Console App，輸入名稱並建立<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="462c6908e551" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk></source>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="36295233a3b8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and choose Add on its row. The right side shows who wrote a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license.</source>
+        <target>在「可用」索引標籤中搜尋 <mrk id="m1" translate="no">Humanizer.Core</mrk>，在它的那一行選擇「新增」。右側顯示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>的作者和授權。</target>
+      </segment>
+    </unit>
+    <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="c9b780dc463e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
+        <target>管理<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e778dd4562f9" name="Walkthrough.Packages.Look.Title" lx:written="3b95f04dab57" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>See what changed</source>
+        <target>查看發生的變化</target>
+      </segment>
+    </unit>
+    <unit id="u-4fc16584b9fd" name="Walkthrough.Packages.Look.Text" lx:written="ec8c1602ce97" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. A <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with PackageReference names the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>. Everybody who builds the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> gets the same <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>.
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>上按右鍵，選擇「編輯<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>」。含有 PackageReference 的一<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>寫明了<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>及其<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。每個建置該<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>的人都會得到相同的<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-e2fd640f91c3" name="Walkthrough.Packages.Use.Title" lx:written="783581628cbe" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use it</source>
+        <target>使用它</target>
+      </segment>
+    </unit>
+    <unit id="u-c1c74c33dcb7" name="Walkthrough.Packages.Use.Text" lx:written="95edfd73e0e1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m4" translate="no">using Humanizer;</mrk>
+
+<mrk id="m5" translate="no">Console.WriteLine</mrk>(<mrk id="m6" translate="no">DateTime.UtcNow.AddHours</mrk>(-3)<mrk id="m7" translate="no">.Humanize</mrk>());
+<mrk id="m8" translate="no">Console.WriteLine</mrk>("<mrk id="m9" translate="no">case</mrk>"<mrk id="m10" translate="no">.ToQuantity</mrk>(5));
+
+Visual Basic:
+
+Imports Humanizer
+
+<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m12" translate="no">Console.WriteLine</mrk>(<mrk id="m13" translate="no">Date.UtcNow.AddHours</mrk>(-3)<mrk id="m14" translate="no">.Humanize</mrk>())
+        <mrk id="m15" translate="no">Console.WriteLine</mrk>("<mrk id="m16" translate="no">case</mrk>"<mrk id="m17" translate="no">.ToQuantity</mrk>(5))
+    End Sub
+End <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Then mark this step as done.</source>
+        <target>用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) 的內容：
+
+C#:
+
+<mrk id="m4" translate="no">using Humanizer;</mrk>
+
+<mrk id="m5" translate="no">Console.WriteLine</mrk>(<mrk id="m6" translate="no">DateTime.UtcNow.AddHours</mrk>(-3)<mrk id="m7" translate="no">.Humanize</mrk>());
+<mrk id="m8" translate="no">Console.WriteLine</mrk>("<mrk id="m9" translate="no">case</mrk>"<mrk id="m10" translate="no">.ToQuantity</mrk>(5));
+
+Visual Basic:
+
+Imports Humanizer
+
+Module Program
+    Sub Main()
+        <mrk id="m12" translate="no">Console.WriteLine</mrk>(<mrk id="m13" translate="no">Date.UtcNow.AddHours</mrk>(-3)<mrk id="m14" translate="no">.Humanize</mrk>())
+        <mrk id="m15" translate="no">Console.WriteLine</mrk>("<mrk id="m16" translate="no">case</mrk>"<mrk id="m17" translate="no">.ToQuantity</mrk>(5))
+    End Sub
+End Module
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-74f9ae054436" name="Walkthrough.Packages.Run.Text" lx:written="08695eb1b405" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The program prints "3 hours ago" and "5 cases".</source>
+        <target>按 F5。程式輸出「3 hours ago」和「5 cases」。</target>
+      </segment>
+    </unit>
+    <unit id="u-013bb741846c" name="Walkthrough.Packages.Update.Title" lx:written="18b7eb9a19d1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Keep it up to date</source>
+        <target>保持更新</target>
+      </segment>
+    </unit>
+    <unit id="u-8350dbe3d0ed" name="Walkthrough.Packages.Update.Text" lx:written="e4f2c61b16be" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> lists the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> on the tab Installed, where you can remove one. The tab Updates shows newer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk>.
+
+Then mark this step as done.</source>
+        <target>「管理<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>」的「已安裝」索引標籤列出<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>，也可以在那裡移除。「更新」索引標籤顯示較新的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-9710575bb1aa" original="../../src/AddIns/Misc/Publishing/.vsextension/string-resources.json">
     <unit id="u-3d7afc5474c9" name="Publishing.Command" lx:written="1fc7aa1bf37b" its:tool="Claude Opus 5.6">
@@ -21763,12 +23691,204 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>關閉 (Esc)</target>
       </segment>
     </unit>
+    <unit id="u-89b931f98f17" name="Walkthrough.Terminal.Title" lx:written="6d1be779291a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d93a38657730" name="Walkthrough.Terminal.Description" lx:written="92a5fb2faef2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> beside your code, in the right <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
+        <target>在程式碼旁邊、在正確的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中執<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>列<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-2f2498bbd4c3" name="Walkthrough.Terminal.Open.Title" lx:written="218731b11c58" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d7579bf5ecb0" name="Walkthrough.Terminal.Open.Text" lx:written="e58d4e4c653d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad is a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> inside OpenDevelop. It starts in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Ctrl and the backtick key open it too.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板是 OpenDevelop 中的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">命令列</mrk>，它在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中啟動。按 Ctrl 和反引號鍵也能開啟它。</target>
+      </segment>
+    </unit>
+    <unit id="u-3e357e5990e2" name="Walkthrough.Terminal.Open.Button" lx:written="218731b11c58" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target>開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-cbe069e1191a" name="Walkthrough.Terminal.Run.Title" lx:written="55f354459656" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk></source>
+        <target>執行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3a988f7412b4" name="Walkthrough.Terminal.Run.Text" lx:written="18fe805da840" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>. It lists the <mrk id="m2" translate="no">.NET</mrk> SDKs on your computer:
+
+dotnet <mrk id="m3" translate="no">--list-sdks</mrk>
+
+Then mark this step as done.</source>
+        <target>輸入這個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>，它會列出您電腦上的 <mrk id="m2" translate="no">.NET</mrk> SDK：
+
+dotnet <mrk id="m3" translate="no">--list-sdks</mrk>
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-d6136434b100" name="Walkthrough.Terminal.Second.Title" lx:written="30ca129fbdd9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work with two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk></source>
+        <target>使用兩個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-53f454ae2ef1" name="Walkthrough.Terminal.Second.Text" lx:written="69e304eec76d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Split <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> Left and Right in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> of the pad. A <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> can run on one side while you work on the other. Kill <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> ends the current one.
+
+Then mark this step as done.</source>
+        <target>在面板的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">工具列</mrk>中選擇「左右分割<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>可以在一側執行，您在另一側工作。「終止<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」會結束目前的終端機。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-1faedc464518" name="Walkthrough.Terminal.Folder.Title" lx:written="8c809bb5d238" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start in another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>在其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中啟動</target>
+      </segment>
+    </unit>
+    <unit id="u-507e04982340" name="Walkthrough.Terminal.Folder.Text" lx:written="8761d7ef4cac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Open in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>. The new <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> starts in its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.
+
+Then mark this step as done.</source>
+        <target>在「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>或<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>上按右鍵，選擇「在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>中開啟」。新的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>會在它所在的<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中啟動。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-d1efa82d60d7" name="Walkthrough.Terminal.Send.Title" lx:written="8c9d28dc96df" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Send text from the editor</source>
+        <target>從編輯器傳送文字</target>
+      </segment>
+    </unit>
+    <unit id="u-1980595b2484" name="Walkthrough.Terminal.Send.Text" lx:written="14e319618530" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Select a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, such as one in a README, right-click it and choose Send to <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>.
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中選取一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>，例如 README 中的命令，在上面按右鍵並選擇「傳送到<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-e94999d8edd9" original="../../src/AddIns/Misc/TextTemplating/Project/.vsextension/string-resources.json">
     <unit id="u-3890d90d5572" name="TextTemplating.Menu.Title" lx:written="20b039be9726" its:tool="AI (model unknown)">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk>...</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">處理</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-581d7db139ae" name="Walkthrough.T4.Title" lx:written="5fec43643c99" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Generate code with a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target>用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>產生程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-d7386f29afab" name="Walkthrough.T4.Description" lx:written="ff4ca52ecdb8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let a T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> write code that would be tedious to write by hand.</source>
+        <target>讓 T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>撰寫那些手寫起來很繁瑣的程式碼。</target>
+      </segment>
+    </unit>
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="4547c03f22cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Console App，輸入名稱並建立<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="4a38225609f9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target>撰寫<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="f8ad2fc22f26" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+
+<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m8" translate="no">{</mrk>
+<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m12" translate="no">}</mrk>
+
+Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>中新增一個名為 <mrk id="m2" translate="no">Planets.tt</mrk> 的空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，寫入下面這些<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static class Planets
+<mrk id="m8" translate="no">{</mrk>
+<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m12" translate="no">}</mrk>
+
+&lt;# 和 #&gt; 之間的內容是會執行的 C# 程式碼，其他內容都會寫入結果。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="f2692fe0cb91" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target>執行<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-18d5a727dedb" name="Walkthrough.T4.Process.Text" lx:written="21c073432c12" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> runs all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">templates</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, and writes <mrk id="m4" translate="no">Planets.cs</mrk> beside <mrk id="m5" translate="no">Planets.tt</mrk>. Saving the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> does the same.</source>
+        <target>這個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>會執行<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中的所有<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>，並在 <mrk id="m5" translate="no">Planets.tt</mrk> 旁邊寫入 <mrk id="m4" translate="no">Planets.cs</mrk>。儲存<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>也有同樣的作用。</target>
+      </segment>
+    </unit>
+    <unit id="u-259f1d59f1a3" name="Walkthrough.T4.Process.Button" lx:written="fd09107287db" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">處理</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-388aa76e2efc" name="Walkthrough.T4.Use.Title" lx:written="4f30556a8e9a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the generated code</source>
+        <target>使用產生的程式碼</target>
+      </segment>
+    </unit>
+    <unit id="u-e9ced02b706a" name="Walkthrough.T4.Use.Text" lx:written="da7b204dbfa0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> with this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F5. The program prints Earth:
+
+<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+
+Add a planet to the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> and save it, and the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has it too. Never change <mrk id="m7" translate="no">Planets.cs</mrk> by hand.</source>
+        <target>用這一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m1" translate="no">Program.cs</mrk> 的內容，然後按 F5。程式輸出 Earth：
+
+<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+
+在<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">範本</mrk>中加入一顆行星並儲存，<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk>中也會有它。請勿手動修改 <mrk id="m7" translate="no">Planets.cs</mrk>。</target>
       </segment>
     </unit>
   </file>
@@ -22621,6 +24741,158 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Changed both in the translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> and in the program <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. The text of the program <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was kept; the other one is in the note.</source>
         <target>翻譯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>和程式<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中都有變更。已保留程式<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中的文字；另一則文字放在說明中。</target>
+      </segment>
+    </unit>
+    <unit id="u-342548501ab3" name="Walkthrough.Translate.Title" lx:written="436eee46dca6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translate a program</source>
+        <target>翻譯一個程式</target>
+      </segment>
+    </unit>
+    <unit id="u-3094f1da952d" name="Walkthrough.Translate.Description" lx:written="bb554d263c70" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Keep the texts of a program in a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of their own and translate them in the Translator.</source>
+        <target>把程式的文字放在獨立的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中，並用翻譯工具翻譯它們。</target>
+      </segment>
+    </unit>
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="4547c03f22cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Console App，輸入名稱並建立<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="b54d945fc529" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the texts into a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>把文字放進<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-597380b3fa06" name="Walkthrough.Translate.Texts.Text" lx:written="58ebe19b014c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Add &gt; New <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>, and create an empty resource <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Text.resx</mrk>. Open it as text and add these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/root&gt;:
+
+<mrk id="m6" translate="no">&lt;data</mrk> name="<mrk id="m7" translate="no">Greeting</mrk>" <mrk id="m8" translate="no">xml:space</mrk>="<mrk id="m9" translate="no">preserve</mrk>"&gt;
+  <mrk id="m10" translate="no">&lt;value&gt;Hello</mrk>, <mrk id="m11" translate="no">{0}</mrk>!&lt;/<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>&gt;
+&lt;/data&gt;
+
+Then mark this step as done.</source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>上按右鍵，選擇「新增 &gt; 新增<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」，建立一個名為 <mrk id="m4" translate="no">Text.resx</mrk> 的空資源<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。以文字方式開啟它，在 &lt;/root&gt; 上方加入下面這些<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m6" translate="no">&lt;data</mrk> name="<mrk id="m7" translate="no">Greeting</mrk>" <mrk id="m8" translate="no">xml:space</mrk>="<mrk id="m9" translate="no">preserve</mrk>"&gt;
+  <mrk id="m10" translate="no">&lt;value&gt;Hello</mrk>, <mrk id="m11" translate="no">{0}</mrk>!&lt;/value&gt;
+&lt;/data&gt;
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-e07bfba52a39" name="Walkthrough.Translate.Language.Title" lx:written="d670b33991b9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk></source>
+        <target>新增一種<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-7aa36fd1cf74" name="Walkthrough.Translate.Language.Text" lx:written="5ff0d54a83d3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a second empty resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named Text.fr.resx. The letters before .resx name the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>; fr is French.
+
+Then mark this step as done.</source>
+        <target>再建立一個名為 Text.fr.resx 的空資源<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。.resx 前面的字母表示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>；fr 是法文。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-234c8ebbc8bb" name="Walkthrough.Translate.Translate.Title" lx:written="af45f50c7f4a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translate</source>
+        <target>翻譯</target>
+      </segment>
+    </unit>
+    <unit id="u-d32676d7405d" name="Walkthrough.Translate.Translate.Text" lx:written="249dae3886a6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Text.fr.resx</mrk> and choose its tab Translator. Greeting is listed as Untranslated. Select it, write the translation, and save the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+Bonjour, <mrk id="m3" translate="no">{0}</mrk> !
+
+If you leave out the part in braces, the Translator reports a problem.
+
+Then mark this step as done.</source>
+        <target>開啟 <mrk id="m1" translate="no">Text.fr.resx</mrk>，選擇「翻譯」索引標籤。Greeting 顯示為「未翻譯」。選取它，寫入譯文並儲存<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>：
+
+Bonjour, <mrk id="m3" translate="no">{0}</mrk> !
+
+如果漏掉大括號中的部分，翻譯工具會回報問題。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-992e1a74e75a" name="Walkthrough.Translate.Run.Title" lx:written="80ff48c6c7f7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the translation</source>
+        <target>使用譯文</target>
+      </segment>
+    </unit>
+    <unit id="u-fe58009a283b" name="Walkthrough.Translate.Run.Text" lx:written="f5f9dd92435e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press F5. The program greets in French:
+
+C#:
+
+<mrk id="m4" translate="no">using System.Globalization;</mrk>
+<mrk id="m5" translate="no">using System.Resources;</mrk>
+
+<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
+<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+
+Visual Basic:
+
+Imports <mrk id="m14" translate="no">System.Globalization</mrk>
+Imports <mrk id="m15" translate="no">System.Resources</mrk>
+
+<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>)
+        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+    End Sub
+End <mrk id="m27" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Without the <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with CurrentUICulture, a program follows the <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the system.</source>
+        <target>用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代 <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) 的內容，然後按 F5。程式會用法文問候：
+
+C#:
+
+<mrk id="m4" translate="no">using System.Globalization;</mrk>
+<mrk id="m5" translate="no">using System.Resources;</mrk>
+
+<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
+<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+
+Visual Basic:
+
+Imports <mrk id="m14" translate="no">System.Globalization</mrk>
+Imports <mrk id="m15" translate="no">System.Resources</mrk>
+
+Module Program
+    Sub Main()
+        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", assembly)
+        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+    End Sub
+End Module
+
+如果沒有含 CurrentUICulture 的那一<mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，程式會使用系統的<mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-d97ea5508864" name="Walkthrough.Translate.More.Text" lx:written="448d7ee9916f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>A translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> shows the texts of many <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> in one list, keeps terms the same and records who checked a text.</source>
+        <target>翻譯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>把許多<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中的文字放在一份清單中，保持術語一致，並記錄由誰校閱。</target>
       </segment>
     </unit>
   </file>
@@ -24039,6 +26311,124 @@ dotnet new gitignore</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>git 的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>（留空則自動尋找）</target>
+      </segment>
+    </unit>
+    <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="bd93f5848e31" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Merge branches in Git</source>
+        <target>在 Git 中合併分支</target>
+      </segment>
+    </unit>
+    <unit id="u-273488899592" name="Walkthrough.GitBranches.Description" lx:written="e5b7092492d3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work on two branches, merge them, and resolve a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk>.</source>
+        <target>在兩個分支上工作，合併它們，並解決一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">衝突</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-26be9085780f" name="Walkthrough.GitBranches.Open.Title" lx:written="17b0f71d7897" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> for practice</source>
+        <target>開啟一個練習用的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">存放庫</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6580ca54d0a7" name="Walkthrough.GitBranches.Open.Text" lx:written="0da320edde45" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in which you can try things, with everything committed. The walkthrough "Keep <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> with Git" shows how to make one.</source>
+        <target>開啟一個可以放心嘗試的 Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">存放庫</mrk>中的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>，並且所有變更都已提交。「用 Git 管理<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>」學習導覽介紹如何建立存放庫。</target>
+      </segment>
+    </unit>
+    <unit id="u-fc323f678e48" name="Walkthrough.GitBranches.Branch.Title" lx:written="3b1a92e606d8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target>建立<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-63c0d1f3537d" name="Walkthrough.GitBranches.Branch.Text" lx:written="ba62004be4f8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the newest commit, choose Create <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">Branch</mrk> and name the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> idea. OpenDevelop shows the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> that you are on in the graph.</source>
+        <target>在最新的提交上按右鍵，選擇「建立<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>」，把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>命名為 idea。圖中會顯示您目前所在的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-f848c048f4b6" name="Walkthrough.GitBranches.Branch.Button" lx:written="43ab8aaeb5ac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the Git Workbench</source>
+        <target>開啟 Git Workbench</target>
+      </segment>
+    </unit>
+    <unit id="u-0d5f64a615c6" name="Walkthrough.GitBranches.First.Title" lx:written="9bac012eef36" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Commit on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>上提交</target>
+      </segment>
+    </unit>
+    <unit id="u-98443ce2c753" name="Walkthrough.GitBranches.First.Text" lx:written="f4874d3ae8d4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Make sure that idea is checked out: double-click its name in the graph if it is not. Change one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, save it and commit it in the Git Changes pad.
+
+Then mark this step as done.</source>
+        <target>確認已簽出 idea：如果沒有，請在圖中它的名稱上按兩下。修改<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中的一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，儲存，並在「Git 變更」面板中提交。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-ac684aac1b67" name="Walkthrough.GitBranches.Second.Title" lx:written="8bf877250655" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Change the same <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> on the main <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target>在主要<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>上修改同一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-93da09b3bc50" name="Walkthrough.GitBranches.Second.Text" lx:written="fd8a1eb3689a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Double-click the name of the main <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> in the graph. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> has its old text again. Change the same <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in another way, save and commit.
+
+Then mark this step as done.</source>
+        <target>在圖中主要<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>的名稱上按兩下，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>會恢復原來的內容。用另一種方式修改同一<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，儲存並提交。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-a81ec025fdbd" name="Walkthrough.GitBranches.Merge.Title" lx:written="818474290252" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Merge</source>
+        <target>合併</target>
+      </segment>
+    </unit>
+    <unit id="u-ba3e86f64938" name="Walkthrough.GitBranches.Merge.Text" lx:written="6fbf8c6edaf7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click idea in the graph and choose Merge into Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">Branch</mrk>. Both branches changed the same <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, so Git cannot decide, and the Git Changes pad shows a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk>. Abort would go back to where you were.
+
+Then mark this step as done.</source>
+        <target>在圖中的 idea 上按右鍵，選擇「合併到目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">分支</mrk>」。兩個分支修改了同一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，Git 無法決定，「Git 變更」面板會顯示<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-conflict">衝突</mrk>。「中止」會回到合併之前的狀態。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-652e65848470" name="Walkthrough.GitBranches.Resolve.Title" lx:written="ea530358ac0c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Resolve the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk></source>
+        <target>解決<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">衝突</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-7657d668c8cd" name="Walkthrough.GitBranches.Resolve.Text" lx:written="41d2a4dd5b13" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> in the Git Changes pad. The two <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> are at the top and the result is below. Choose Left, Right or Both, or write the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> yourself. Then choose Mark as Resolved, and Continue in the Git Changes pad.
+
+Then mark this step as done.</source>
+        <target>在「Git 變更」面板中的該<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>上按兩下。上方是兩個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>，下方是結果。選擇「左側」、「右側」或「兩者」，也可以自己撰寫這一<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。然後選擇「標示為已解決」，再在「Git 變更」面板中選擇「繼續」。
+
+然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-25c57140b587" name="Walkthrough.GitBranches.Look.Title" lx:written="1ab47b71dc7c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the result</source>
+        <target>查看結果</target>
+      </segment>
+    </unit>
+    <unit id="u-27901a4c7278" name="Walkthrough.GitBranches.Look.Text" lx:written="d7da273790ff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The graph shows how the two branches come together. You no longer need idea: right-click its name to delete it. Your commits stay.</source>
+        <target>圖中顯示兩個分支匯合在一起。您不再需要 idea：在它的名稱上按右鍵即可刪除。您的提交會保留下來。</target>
       </segment>
     </unit>
   </file>

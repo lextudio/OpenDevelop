@@ -39,5 +39,19 @@
   "File.Open.Assembly": "Assembly...",
   "AssemblyProjects.Assemblies": ".NET assemblies",
   "AssemblyProjects.AssembliesAndPackages": ".NET assemblies and NuGet packages",
-  "AssemblyProjects.Packages": "NuGet packages"
+  "AssemblyProjects.Packages": "NuGet packages",
+  "Walkthrough.Decompile.Title": "Look into code without its source",
+  "Walkthrough.Decompile.Description": "Read how a library works, and step into it with the debugger.",
+  "Walkthrough.Decompile.Create.Text": "Create a console program and replace the text of Program.cs (Program.vb) with these lines:\n\nC#:\n\nstring[] names = [\"Ada\", \"Grace\"];\nstring text = string.Join(\", \", names);\nConsole.WriteLine(text);\n\nVisual Basic:\n\nModule Program\n    Sub Main()\n        Dim names = {\"Ada\", \"Grace\"}\n        Dim text = String.Join(\", \", names)\n        Console.WriteLine(text)\n    End Sub\nEnd Module",
+  "Walkthrough.Decompile.Open.Title": "Open the code of a library",
+  "Walkthrough.Decompile.Open.Text": "Hold Ctrl and click Join. OpenDevelop turns the compiled library of .NET back into C# and opens the method. The tab has a lock: you can read this code, but not change it. The library is large, so the first time takes a while.\n\nThen mark this step as done.",
+  "Walkthrough.Decompile.Browse.Title": "Look around in it",
+  "Walkthrough.Decompile.Browse.Text": "The Projects pad shows the library as a read-only project, with its namespaces and types. Go to Definition and Find References work in it as in your own code. Right-click a method and choose Show IL to see what the computer runs.\n\nThen mark this step as done.",
+  "Walkthrough.Decompile.Justmycode.Title": "Allow steps into libraries",
+  "Walkthrough.Decompile.Justmycode.Text": "Open Tools > Options > Debugging and turn off Use 'Just My Code' feature for stepping. It keeps the debugger in your own code, so turn it on again afterwards.\n\nThen mark this step as done.",
+  "Walkthrough.Decompile.Step.Title": "Step into the library",
+  "Walkthrough.Decompile.Step.Text": "Click in the margin to the left of the line with Join to set a breakpoint and press F5. When the program stops, F11 goes into the library, and Shift+F11 comes back out.",
+  "Walkthrough.Decompile.Assembly.Title": "Open any .NET file",
+  "Walkthrough.Decompile.Assembly.Text": "Choose a .dll, an .exe or a NuGet package. No solution is needed. Save as C# Project in its context menu writes all of its code to a folder.",
+  "Walkthrough.Decompile.Assembly.Button": "Open an assembly"
 }

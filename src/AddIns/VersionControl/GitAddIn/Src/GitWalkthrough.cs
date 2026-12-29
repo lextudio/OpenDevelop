@@ -8,7 +8,7 @@ using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.GitAddIn
 {
-	/// <summary>The walkthrough of Git: from a change to a commit, its history and a branch.</summary>
+	/// <summary>The walkthroughs of Git: from a change to a commit, its history and a branch, and how to merge branches.</summary>
 	public static class GitWalkthrough
 	{
 		[Contribution]
@@ -27,6 +27,25 @@ namespace ICSharpCode.GitAddIn
 				Action = WalkthroughAction.Command<ShowGitWorkbenchCommand>("${res:Walkthrough.Git.History.Button}"),
 			},
 			new WalkthroughStep("branch", "${res:Walkthrough.Git.Branch.Title}", "${res:Walkthrough.Git.Branch.Text}")) { Order = 30, Group = WalkthroughGroup.GitAndPublishing };
+
+		[Contribution]
+		public static Walkthrough MergeBranches { get; } = new("git-branches", "${res:Walkthrough.GitBranches.Title}", "${res:Walkthrough.GitBranches.Description}",
+			new WalkthroughStep("open", "${res:Walkthrough.GitBranches.Open.Title}", "${res:Walkthrough.GitBranches.Open.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+			},
+			new WalkthroughStep("branch", "${res:Walkthrough.GitBranches.Branch.Title}", "${res:Walkthrough.GitBranches.Branch.Text}") {
+				Action = WalkthroughAction.Command<ShowGitWorkbenchCommand>("${res:Walkthrough.GitBranches.Branch.Button}"),
+			},
+			new WalkthroughStep("first", "${res:Walkthrough.GitBranches.First.Title}", "${res:Walkthrough.GitBranches.First.Text}"),
+			new WalkthroughStep("second", "${res:Walkthrough.GitBranches.Second.Title}", "${res:Walkthrough.GitBranches.Second.Text}"),
+			new WalkthroughStep("merge", "${res:Walkthrough.GitBranches.Merge.Title}", "${res:Walkthrough.GitBranches.Merge.Text}"),
+			new WalkthroughStep("resolve", "${res:Walkthrough.GitBranches.Resolve.Title}", "${res:Walkthrough.GitBranches.Resolve.Text}"),
+			new WalkthroughStep("look", "${res:Walkthrough.GitBranches.Look.Title}", "${res:Walkthrough.GitBranches.Look.Text}") {
+				Action = WalkthroughAction.Command<ShowGitWorkbenchCommand>("${res:Walkthrough.GitBranches.Branch.Button}"),
+			}) {
+				Order = 32, Group = WalkthroughGroup.GitAndPublishing,
+				VisibleWhen = !ActivationConstraint.ClientContext("OpenDevelop.IsBrowser", "^true$"),
+			};
 	}
 
 	/// <summary>Opens the Git Changes pad for a step of <see cref="GitWalkthrough"/>. The View menu has the pad's own item.</summary>

@@ -11479,6 +11479,972 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
         <target>このチュートリアルは完了しました。</target>
       </segment>
     </unit>
+    <unit id="u-db726a4ecc8b" name="Walkthrough.WpfData.Title" lx:written="4eaa3d317cff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show data in a WPF window</source>
+        <target>WPF ウィンドウにデータを表示する</target>
+      </segment>
+    </unit>
+    <unit id="u-ef93762c058c" name="Walkthrough.WpfData.Description" lx:written="46cdb2731066" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bind controls to data, give them a common look, and show a list.</source>
+        <target>コントロールをデータにバインドし、外観をそろえて、リストを表示します。</target>
+      </segment>
+    </unit>
+    <unit id="u-103d08272050" name="Walkthrough.WpfData.Bind.Title" lx:written="7971753b9110" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bind one control to another</source>
+        <target>コントロールを別のコントロールにバインドする</target>
+      </segment>
+    </unit>
+    <unit id="u-753c081bdf1e" name="Walkthrough.WpfData.Bind.Text" lx:written="c5bf9fd2baf1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">MainWindow.xaml</mrk> and write these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between <mrk id="m3" translate="no">&lt;Grid</mrk>&gt; and &lt;/Grid&gt;:
+
+<mrk id="m4" translate="no">&lt;StackPanel</mrk> Margin="<mrk id="m5" translate="no">20</mrk>"&gt;
+    <mrk id="m6" translate="no">&lt;TextBox x:Name="NameBox" Text="World" /&gt;</mrk>
+    &lt;TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, <mrk id="m7" translate="no">{0}</mrk>!'}" /&gt;
+&lt;/StackPanel&gt;
+
+A binding connects a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> with data; here, the text follows what somebody types in the box above.</source>
+        <target><mrk id="m1" translate="no">MainWindow.xaml</mrk> を開き、<mrk id="m3" translate="no">&lt;Grid</mrk>&gt; と &lt;/Grid&gt; の間に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+
+<mrk id="m4" translate="no">&lt;StackPanel</mrk> Margin="<mrk id="m5" translate="no">20</mrk>"&gt;
+    <mrk id="m6" translate="no">&lt;TextBox x:Name="NameBox" Text="World" /&gt;</mrk>
+    &lt;TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, <mrk id="m7" translate="no">{0}</mrk>!'}" /&gt;
+&lt;/StackPanel&gt;
+
+バインドは<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-property">プロパティ</mrk>とデータを結び付けます。ここでは、上のボックスに入力した内容にテキストが追従します。</target>
+      </segment>
+    </unit>
+    <unit id="u-6f2c56f0b9b5" name="Walkthrough.WpfData.Style.Title" lx:written="c8648c3d98c8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Give all texts the same look</source>
+        <target>すべてのテキストの外観をそろえる</target>
+      </segment>
+    </unit>
+    <unit id="u-b751436c5906" name="Walkthrough.WpfData.Style.Text" lx:written="388f9963e117" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above <mrk id="m2" translate="no">&lt;Grid</mrk>&gt;:
+
+<mrk id="m3" translate="no">&lt;Window.Resources</mrk>&gt;
+    <mrk id="m4" translate="no">&lt;Style TargetType="TextBlock"&gt;</mrk>
+        <mrk id="m5" translate="no">&lt;Setter Property="FontSize" Value="24" /&gt;</mrk>
+        <mrk id="m6" translate="no">&lt;Setter Property="Foreground" Value="SteelBlue" /&gt;</mrk>
+    &lt;/Style&gt;
+&lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
+
+A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+
+Then mark this step as done.</source>
+        <target><mrk id="m2" translate="no">&lt;Grid</mrk>&gt; の上に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+<mrk id="m3" translate="no">&lt;Window.Resources</mrk>&gt;
+    <mrk id="m4" translate="no">&lt;Style TargetType="TextBlock"&gt;</mrk>
+        <mrk id="m5" translate="no">&lt;Setter Property="FontSize" Value="24" /&gt;</mrk>
+        <mrk id="m6" translate="no">&lt;Setter Property="Foreground" Value="SteelBlue" /&gt;</mrk>
+    &lt;/Style&gt;
+&lt;/<mrk id="m7" translate="no">Window.Resources</mrk>&gt;
+
+名前のないスタイルは、ウィンドウ内のすべての TextBlock に適用されます。デザイン ビューに変更がすぐに表示されます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1729799f65f" name="Walkthrough.WpfData.Data.Title" lx:written="670abe3bbf7d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Give the window some data</source>
+        <target>ウィンドウにデータを渡す</target>
+      </segment>
+    </unit>
+    <unit id="u-368245144b50" name="Walkthrough.WpfData.Data.Text" lx:written="1f4b9bbc40d6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the code of the window. In C#, add the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> below InitializeComponent; in Visual Basic, add them inside the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>.
+
+C#:
+
+<mrk id="m3" translate="no">DataContext = new[] {</mrk>
+    <mrk id="m4" translate="no">new { Name = "Basil", Height = 40 },</mrk>
+    <mrk id="m5" translate="no">new { Name = "Mint", Height = 60 }</mrk>
+<mrk id="m6" translate="no">};</mrk>
+
+Visual Basic:
+
+Public Sub New()
+    InitializeComponent()
+    <mrk id="m7" translate="no">DataContext = {</mrk>
+        <mrk id="m8" translate="no">New With {.Name = "Basil", .Height = 40},</mrk>
+        <mrk id="m9" translate="no">New With {.Name = "Mint", .Height = 60}</mrk>
+    <mrk id="m10" translate="no">}</mrk>
+End Sub
+
+The controls of a window look for their data in its DataContext.
+
+Then mark this step as done.</source>
+        <target>ウィンドウのコードを開きます。C# では InitializeComponent の下に、Visual Basic では<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk>の中に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します。
+
+C#:
+
+<mrk id="m3" translate="no">DataContext = new[] {</mrk>
+    <mrk id="m4" translate="no">new { Name = "Basil", Height = 40 },</mrk>
+    <mrk id="m5" translate="no">new { Name = "Mint", Height = 60 }</mrk>
+<mrk id="m6" translate="no">};</mrk>
+
+Visual Basic:
+
+Public Sub New()
+    InitializeComponent()
+    <mrk id="m7" translate="no">DataContext = {</mrk>
+        <mrk id="m8" translate="no">New With {.Name = "Basil", .Height = 40},</mrk>
+        <mrk id="m9" translate="no">New With {.Name = "Mint", .Height = 60}</mrk>
+    <mrk id="m10" translate="no">}</mrk>
+End Sub
+
+ウィンドウのコントロールは、その DataContext からデータを探します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-264081a573e2" name="Walkthrough.WpfData.List.Title" lx:written="dcd02a8f0e99" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Show it in a list</source>
+        <target>リストに表示する</target>
+      </segment>
+    </unit>
+    <unit id="u-8a368515f805" name="Walkthrough.WpfData.List.Text" lx:written="bc2f89a0fb94" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;ListBox</mrk> ItemsSource="<mrk id="m4" translate="no">{Binding}</mrk>"&gt;
+    <mrk id="m5" translate="no">&lt;ListBox.ItemTemplate</mrk>&gt;
+        <mrk id="m6" translate="no">&lt;DataTemplate</mrk>&gt;
+            <mrk id="m7" translate="no">&lt;TextBlock Text="{Binding Name}" /&gt;</mrk>
+        &lt;/DataTemplate&gt;
+    &lt;/<mrk id="m8" translate="no">ListBox.ItemTemplate</mrk>&gt;
+&lt;/ListBox&gt;
+
+The <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> says how one <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> looks. The list is empty in the <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>, because the program is not running.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">MainWindow.xaml</mrk> で、&lt;/StackPanel&gt; の上に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+<mrk id="m3" translate="no">&lt;ListBox</mrk> ItemsSource="<mrk id="m4" translate="no">{Binding}</mrk>"&gt;
+    <mrk id="m5" translate="no">&lt;ListBox.ItemTemplate</mrk>&gt;
+        <mrk id="m6" translate="no">&lt;DataTemplate</mrk>&gt;
+            <mrk id="m7" translate="no">&lt;TextBlock Text="{Binding Name}" /&gt;</mrk>
+        &lt;/DataTemplate&gt;
+    &lt;/<mrk id="m8" translate="no">ListBox.ItemTemplate</mrk>&gt;
+&lt;/ListBox&gt;
+
+<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>は 1 つの<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>の見た目を決めます。プログラムが実行されていないため、<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>ではリストは空です。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="2ab27e1ded08" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
+        <target>F5 キーを押します。ボックスに入力すると、下のテキストが追従します。リストには Basil と Mint が表示されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="d185131bb1c2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run a WPF or Windows Forms program on every system</source>
+        <target>WPF や Windows フォームのプログラムをどのシステムでも動かす</target>
+      </segment>
+    </unit>
+    <unit id="u-75e5d82b3770" name="Walkthrough.Migrate.Description" lx:written="8e8462b314bf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Move a program from Microsoft's WPF or Windows Forms to OpenAvalon. For many programs, it is one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Microsoft の WPF や Windows フォームのプログラムを OpenAvalon に移<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>します。多くのプログラムでは 1 行の変更で済みます。</target>
+      </segment>
+    </unit>
+    <unit id="u-7435085d1f5a" name="Walkthrough.Migrate.Prepare.Title" lx:written="4d8e1b4922b4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Prepare the program</source>
+        <target>プログラムを準備する</target>
+      </segment>
+    </unit>
+    <unit id="u-8e5cc9de8c26" name="Walkthrough.Migrate.Prepare.Text" lx:written="48766dc6cc03" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Commit your work, so that you can go back. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> must be SDK-style and target <mrk id="m2" translate="no">.NET</mrk> 10 or <mrk id="m3" translate="no">.NET</mrk> 11. Upgrade an older program on Windows first, and check that it still works. Then mark this step as done.</source>
+        <target>元に戻せるように、作業内容をコミットします。<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は SDK スタイルで、<mrk id="m2" translate="no">.NET</mrk> 10 または <mrk id="m3" translate="no">.NET</mrk> 11 を対象にしている必要があります。古いプログラムは先に Windows でアップグレードし、まだ動作することを確認してください。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-9da8672f1260" name="Walkthrough.Migrate.Line.Title" lx:written="c5238727003e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Change one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk></source>
+        <target>1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を変更する</target>
+      </segment>
+    </unit>
+    <unit id="u-d8d49e577177" name="Walkthrough.Migrate.Line.Text" lx:written="f00c42b76034" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Replace the first <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with this one, change nothing else, and save the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m8" translate="no">&lt;Project</mrk> Sdk="<mrk id="m9" translate="no">OpenAvalon.Sdk</mrk>/<mrk id="m10" translate="no">${OpenAvalonVersion}</mrk>"&gt;</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開きます。「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の編集」を選びます。最初の<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を次の行に置き換え、ほかは変更せずに<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を保存します:
+
+<mrk id="m8" translate="no">&lt;Project</mrk> Sdk="<mrk id="m9" translate="no">OpenAvalon.Sdk</mrk>/<mrk id="m10" translate="no">${OpenAvalonVersion}</mrk>"&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-7018dc95363f" name="Walkthrough.Build.Title" lx:written="b044cdaa19fa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Build it</source>
+        <target>ビルドする</target>
+      </segment>
+    </unit>
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="6be863df4884" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>F8 キーを押します。最初のビルドで OpenAvalon がダウンロードされます。XAML とコードはそのままです。ビルドで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>が報告されたら、最後のステップのガイドで調べてください。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="64336e694b79" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the design</source>
+        <target>デザインを確認する</target>
+      </segment>
+    </unit>
+    <unit id="u-7613e9bd14b5" name="Walkthrough.Migrate.Design.Text" lx:written="5ec081a0199e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a window or a form. The design view shows it, also on macOS and Linux. Then mark this step as done.</source>
+        <target>ウィンドウまたはフォームを開きます。macOS や Linux でもデザイン ビューに表示されます。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="ff7c3d0869ee" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
+        <target>F5 キーを押し、各ウィンドウを試します。できれば、別のシステムでもプログラムを試してください。</target>
+      </segment>
+    </unit>
+    <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="ab3140a2638f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The guide lists what needs more work, such as calls to Windows itself and controls of other companies.</source>
+        <target>ガイドには、Windows を直接呼び出す処理や他社製コントロールなど、さらに作業が必要なものが挙げられています。</target>
+      </segment>
+    </unit>
+    <unit id="u-b9ff01b791c3" name="Walkthrough.Blazor.Title" lx:written="7b0972be0f63" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a web app with Blazor</source>
+        <target>Blazor で Web アプリを作る</target>
+      </segment>
+    </unit>
+    <unit id="u-50f0aabd5a55" name="Walkthrough.Blazor.Description" lx:written="44eca384d7fb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Build a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that reacts to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>, in C# and without JavaScript.</source>
+        <target>ユーザーの操作に反応する<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を、JavaScript なしで C# で作ります。</target>
+      </segment>
+    </unit>
+    <unit id="u-3f4386ccaab5" name="Walkthrough.Blazor.Create.Title" lx:written="9e88a91470dd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a Blazor app</source>
+        <target>Blazor アプリを作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="4c5c6c8a1d72" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「Blazor Web App」を選び、名前を入力して<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="68f1e4e152d8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk></source>
+        <target>サンプル <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を見る</target>
+      </segment>
+    </unit>
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="c73f1bdb8b32" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>F5 キーを押します。アプリが<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>は、<mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> にある C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>を実行します。</target>
+      </segment>
+    </unit>
+    <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="e81000caf02a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="ba7c1a0d1081" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+
+<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
+<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+
+<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+
+<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
+<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+
+<mrk id="m17" translate="no">@code</mrk> {
+    <mrk id="m18" translate="no">string name = "world";</mrk>
+<mrk id="m19" translate="no">}</mrk>
+
+<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Shift+F5 キーでプログラムを停止します。<mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に <mrk id="m4" translate="no">Greeting.razor</mrk> という空の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成し、次の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+
+<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
+<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+
+<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+
+<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
+<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+
+<mrk id="m17" translate="no">@code</mrk> {
+    <mrk id="m18" translate="no">string name = "world";</mrk>
+<mrk id="m19" translate="no">}</mrk>
+
+<mrk id="m20" translate="no">@bind</mrk> は、テキスト ボックスと<mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>を双方向に結び付けます。</target>
+      </segment>
+    </unit>
+    <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="4d9516e62ffe" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a link to it</source>
+        <target>ページへのリンクを追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="412356ba1c31" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
+
+<mrk id="m3" translate="no">&lt;div</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>="nav-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> px-3"&gt;
+    <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
+&lt;/div&gt;
+
+Press F5, choose Greeting and type a name. The text below changes with every key.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> を開き、&lt;/nav&gt; の上に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+<mrk id="m3" translate="no">&lt;div</mrk> class="nav-item px-3"&gt;
+    <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
+&lt;/div&gt;
+
+F5 キーを押し、Greeting を選んで名前を入力します。キーを押すたびに下のテキストが変わります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="e35c6ddb7fe7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
+        <target><mrk id="m1" translate="no">Counter.razor</mrk> で、currentCount++ のある<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。F5 キーを押し、Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックすると、プログラムがこの<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。F5 キーで続行します。</target>
+      </segment>
+    </unit>
+    <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="bfaeac0498ec" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a web API</source>
+        <target>Web API を作る</target>
+      </segment>
+    </unit>
+    <unit id="u-7c3f85c029ec" name="Walkthrough.WebApi.Description" lx:written="f061ee519d76" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Answer requests of other programs with JSON, and debug a request.</source>
+        <target>ほかのプログラムの要求に JSON で応答し、要求をデバッグします。</target>
+      </segment>
+    </unit>
+    <unit id="u-fe1d8fb4d78e" name="Walkthrough.WebApi.Create.Title" lx:written="ee51822bc78d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a web API</source>
+        <target>Web API を作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="f0a37478ef58" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API」を選び、名前を入力して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="0da6be03a1fd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add an address</source>
+        <target>アドレスを追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-5f7485a49265" name="Walkthrough.WebApi.Write.Text" lx:written="5fb7fe81f758" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.cs</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and add this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m4" translate="no">app.Run</mrk>:
+
+<mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/hello/{name}</mrk>", (<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> name) =&gt; new { Greeting = $"Hello, {name}!", Time = <mrk id="m8" translate="no">DateTime.Now</mrk> });
+
+The part in braces is taken from the address, and what you return becomes JSON.</source>
+        <target>「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドから <mrk id="m1" translate="no">Program.cs</mrk> を開き、<mrk id="m4" translate="no">app.Run</mrk> の上に次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+<mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/hello/{name}</mrk>", (string name) =&gt; new { Greeting = $"Hello, {name}!", Time = <mrk id="m8" translate="no">DateTime.Now</mrk> });
+
+波かっこの部分はアドレスから取り出され、返した値は JSON になります。</target>
+      </segment>
+    </unit>
+    <unit id="u-c4375f0d3e0d" name="Walkthrough.WebApi.Run.Title" lx:written="82d083ec6768" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try it</source>
+        <target>試してみる</target>
+      </segment>
+    </unit>
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="fce229399a37" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m4" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>F5 キーを押します。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドに http://localhost:5241 のような<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>のアドレスが表示されます。末尾に /<mrk id="m4" translate="no">hello/Ada</mrk> を付けて<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。応答にはあいさつと時刻が含まれています。</target>
+      </segment>
+    </unit>
+    <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="8ed10bc19d57" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debug a request</source>
+        <target>要求をデバッグする</target>
+      </segment>
+    </unit>
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="72f288d9cd68" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, press F9 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there, and press F5. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
+        <target>Shift+F5 キーでプログラムを停止します。追加した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の new をクリックし、F9 キーを押して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定してから、F5 キーを押します。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>でアドレスを読み込み直すと、プログラムが停止し、「ローカル<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッドに名前が表示されます。F5 キーで応答が送信されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="164268f4e77a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Describe the API to others</source>
+        <target>API の内容をほかの人に伝える</target>
+      </segment>
+    </unit>
+    <unit id="u-d21833c914c9" name="Walkthrough.WebApi.Openapi.Text" lx:written="3e272e17d334" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>While the program runs, open /<mrk id="m1" translate="no">openapi/v1.json</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. This <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> lists all addresses with their parameters, and other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> can read it. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> that ends in <mrk id="m6" translate="no">.http</mrk> has sample requests.
+
+Then mark this step as done.</source>
+        <target>プログラムの実行中に、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で /<mrk id="m1" translate="no">openapi/v1.json</mrk> を開きます。この<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">ドキュメント</mrk>にはすべてのアドレスとそのパラメーターが一覧になっていて、ほかの<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>でも読み取れます。末尾が <mrk id="m6" translate="no">.http</mrk> の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>には要求のサンプルがあります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-b033247c9c6f" name="Walkthrough.CreateProgram" lx:written="0a0265b21d43" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a program</source>
+        <target>プログラムを作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-0f6274358991" name="Walkthrough.OpenManual" lx:written="d9d4e616caf9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the manual</source>
+        <target>マニュアルを開く</target>
+      </segment>
+    </unit>
+    <unit id="u-ad08fe457ecf" name="Walkthrough.VisualBasic.Title" lx:written="b99b89519547" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Learn Visual Basic</source>
+        <target>Visual Basic を学ぶ</target>
+      </segment>
+    </unit>
+    <unit id="u-74105f857256" name="Walkthrough.VisualBasic.Description" lx:written="917a4abaa93f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a small program, watch it at work, and give the next one a window.</source>
+        <target>小さなプログラムを書いて動きを観察し、次のプログラムにはウィンドウを付けます。</target>
+      </segment>
+    </unit>
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="08e81ed9e2fa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「Console App」を選び、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を VB に設定し、名前を入力して<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="fb3c4ad627c1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.vb</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m5" translate="no">Console.Write</mrk>("Your name: ")
+        <mrk id="m6" translate="no">Dim name = Console.ReadLine()</mrk>
+        <mrk id="m7" translate="no">Console.WriteLine($"Hello, {name}!")</mrk>
+    End Sub
+End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></source>
+        <target>「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドから <mrk id="m1" translate="no">Program.vb</mrk> を開き、内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+Module Program
+    Sub Main()
+        <mrk id="m5" translate="no">Console.Write</mrk>("Your name: ")
+        <mrk id="m6" translate="no">Dim name = Console.ReadLine()</mrk>
+        <mrk id="m7" translate="no">Console.WriteLine($"Hello, {name}!")</mrk>
+    End Sub
+End Module</target>
+      </segment>
+    </unit>
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="59e9ecb8f2b4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a loop above End Sub and press F5 again:
+
+        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        Next
+
+Change the 3 to another number and see what happens. Then mark this step as done.</source>
+        <target>End Sub の上にループを追加し、もう一度 F5 キーを押します:
+
+        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        Next
+
+3 を別の数に変えて、結果を見てみましょう。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-6bb23d5208cf" name="Walkthrough.VisualBasic.Window.Title" lx:written="bc43038bd361" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a program with a window</source>
+        <target>ウィンドウのあるプログラムを作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="16a11b4182c1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Shift+F5 キーでプログラムを停止します。次に、別の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。「OpenAvalon Windows Forms App」と<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> VB を選びます。Windows、macOS、Linux で動作します。</target>
+      </segment>
+    </unit>
+    <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="b6e59b7b5aad" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> do something</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>に動作を付ける</target>
+      </segment>
+    </unit>
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="8699df4c3904" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+
+        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
+        <target><mrk id="m1" translate="no">Form1.vb</mrk> を開き、「ツールボックス」パッドから Button をフォームにドラッグします。ダブルクリックすると、クリック時の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>がエディターで開きます。End Sub の上に次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書き、F5 キーを押して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします:
+
+        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+      </segment>
+    </unit>
+    <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="5e0002456038" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says more about Visual Basic with WPF and Windows Forms.</source>
+        <target>マニュアルでは、WPF と Windows フォームでの Visual Basic について詳しく説明しています。</target>
+      </segment>
+    </unit>
+    <unit id="u-4fc5837a6308" name="Walkthrough.Ide.Title" lx:written="9a5b05dda554" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Get to know OpenDevelop</source>
+        <target>OpenDevelop を知る</target>
+      </segment>
+    </unit>
+    <unit id="u-c5322332030d" name="Walkthrough.Ide.Description" lx:written="799a165f63b7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find your way around the window, move between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> and the colors.</source>
+        <target>ウィンドウの見方を覚え、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>間を移動し、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>と色を設定します。</target>
+      </segment>
+    </unit>
+    <unit id="u-70a5fc74f4e8" name="Walkthrough.Ide.Open.Title" lx:written="2bcc8cac9f88" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open something to look at</source>
+        <target>見るものを開く</target>
+      </segment>
+    </unit>
+    <unit id="u-f0c55f0de69c" name="Walkthrough.Ide.Open.Text" lx:written="319ee438cfbd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> with a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program, or open one that you have.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk> プログラムの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成するか、手元のソリューションを開きます。</target>
+      </segment>
+    </unit>
+    <unit id="u-b823aca4c519" name="Walkthrough.Ide.Pads.Title" lx:written="f79ba72bc1cb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the pads</source>
+        <target>パッドを見る</target>
+      </segment>
+    </unit>
+    <unit id="u-46f1ccf24e29" name="Walkthrough.Ide.Pads.Text" lx:written="99a95d1f02e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The editor is in the middle, and the pads are around it. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> shows your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List shows what is wrong, Output shows what a build reports, and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> is a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>. Close the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad with the cross in its title bar, and bring it back with View &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>.
+
+Then mark this step as done.</source>
+        <target>中央にエディターがあり、その周りにパッドがあります。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」には<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>、「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>一覧」には問題点、「出力」にはビルドの報告が表示されます。「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」は<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command-line">コマンド ライン</mrk>です。「<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドをタイトル バーの × で閉じ、「表示 &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」で元に戻します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-a2bbde8235c3" name="Walkthrough.Ide.Layout.Title" lx:written="ef7db3ae8828" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Arrange the window</source>
+        <target>ウィンドウを配置する</target>
+      </segment>
+    </unit>
+    <unit id="u-e110ece4f5cf" name="Walkthrough.Ide.Layout.Text" lx:written="f5927799ba74" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Drag the title bar of a pad to another side of the window. Window &gt; Reset Window Layout puts everything back in its place.
+
+Then mark this step as done.</source>
+        <target>パッドのタイトル バーをウィンドウの別の側にドラッグします。「ウィンドウ &gt; ウィンドウ レイアウトのリセット」で、すべてが元の場所に戻ります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-392ee476b64d" name="Walkthrough.Ide.Goto.Title" lx:written="eb5c5bc55174" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or type by its name</source>
+        <target>名前で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>や型に移動する</target>
+      </segment>
+    </unit>
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="fd8b0812129b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+
+Then mark this step as done.</source>
+        <target>Ctrl+G キーを押し、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>、型、または<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">メンバー</mrk>の名前の一部を入力します。Enter キーを押すと、選択したものが開きます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-da5870a29c8f" name="Walkthrough.Ide.Options.Title" lx:written="98f825d69a97" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Set the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> and the theme</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>とテーマを設定する</target>
+      </segment>
+    </unit>
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="dff16dd74b9f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
+        <target>「全般」の「UI用<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>設定」<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>にはメニューの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>があり、「IDE テーマ」ではライト、ダーク、ブルーを選べます。ほかの<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>には、ショートカット キー、エディター、<mrk id="m5" translate="no">.NET</mrk> SDK の設定があります。</target>
+      </segment>
+    </unit>
+    <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="38e05e80d0cd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-28a6b8ff9adf" name="Walkthrough.Ide.More.Text" lx:written="8699d2bec0a1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The other walkthroughs show how to write, debug and test a program. You find them in Help &gt; Walkthroughs.</source>
+        <target>ほかのチュートリアルでは、プログラムの作成、デバッグ、テストの方法を説明しています。「ヘルプ &gt; チュートリアル」にあります。</target>
+      </segment>
+    </unit>
+    <unit id="u-14453b2b14eb" name="Walkthrough.Existing.Title" lx:written="381b5e4bcacd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> you already have</source>
+        <target>既存の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-b650c9f129a0" name="Walkthrough.Existing.Description" lx:written="087b4e25750e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Bring a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> from another editor, then build and run it.</source>
+        <target>ほかのエディターの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>や<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を開き、ビルドして実行します。</target>
+      </segment>
+    </unit>
+    <unit id="u-340645dadb3b" name="Walkthrough.Existing.Open.Title" lx:written="3aa692fcaae4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open it</source>
+        <target>開く</target>
+      </segment>
+    </unit>
+    <unit id="u-18c6030c71cc" name="Walkthrough.Existing.Open.Text" lx:written="13625cc3ce69" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> (<mrk id="m2" translate="no">.sln</mrk> or <mrk id="m3" translate="no">.slnx</mrk>) or a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. OpenDevelop works with SDK-style <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>: their first <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> names an Sdk. Older <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> must be converted first.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> (<mrk id="m2" translate="no">.sln</mrk> または <mrk id="m3" translate="no">.slnx</mrk>) か<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を選びます。OpenDevelop は SDK スタイルの<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に対応しています。SDK スタイルでは、最初の<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に Sdk が指定されています。古い<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は先に変換する必要があります。</target>
+      </segment>
+    </unit>
+    <unit id="u-72ed83fbbb1c" name="Walkthrough.Existing.Open.Button" lx:written="b45d90f92e20" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開く...</target>
+      </segment>
+    </unit>
+    <unit id="u-abd027a1071f" name="Walkthrough.Existing.Trust.Title" lx:written="fdcd33fa3c81" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Decide whether you trust it</source>
+        <target>信頼するかどうかを決める</target>
+      </segment>
+    </unit>
+    <unit id="u-9c1805912bac" name="Walkthrough.Existing.Trust.Text" lx:written="371940223808" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Building a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> can run code from its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>, so OpenDevelop asks first. Choose Trust <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> if you know where the code comes from. In Restricted Mode you can read and edit, but not build or run. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust changes your decision. Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をビルドすると、その<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>のコードが実行されることがあるため、OpenDevelop は先に確認します。コードの入手元がわかっている場合は「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を信頼」を選びます。制限モードでは、読み取りと編集はできますが、ビルドと実行はできません。この決定は「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; ワークスペースの信頼」で変更できます。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="51b975f7ee6c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>F8 キーを押します。問題があると「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>一覧」パッドに表示されます。項目をダブルクリックすると、その場所に移動します。.NET SDK がない場合や適切でない場合は、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; .NET SDK」で別の SDK を選びます。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="aed0c66b74f1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>に複数のプログラムがある場合は、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで開始するものを右クリックし、「スタートアップ <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。次に F5 キーを押します。</target>
+      </segment>
+    </unit>
+    <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="181ec6a552f0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Or open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>または<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-0598ebe5f262" name="Walkthrough.Existing.Folder.Text" lx:written="7cb81756df94" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Open &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> opens a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> without a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, as other editors do. The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk>, and the programs in <mrk id="m7" translate="no">.vscode/launch.json</mrk> can be started. Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 開く &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>」を選ぶと、ほかのエディターと同じように、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>のない<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>が開きます。「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドにその<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>が表示され、<mrk id="m7" translate="no">.vscode/launch.json</mrk> のプログラムを開始できます。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-804dcab86fac" name="Walkthrough.Existing.More.Text" lx:written="76e674f121a0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says more about <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solutions</mrk>, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> and older <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>.</source>
+        <target>マニュアルでは、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>、古い<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>について詳しく説明しています。</target>
+      </segment>
+    </unit>
+    <unit id="u-eeed76cdd2f9" name="Walkthrough.Projects.Title" lx:written="83613b9f11c7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work with several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>複数の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を扱う</target>
+      </segment>
+    </unit>
+    <unit id="u-15c8d1f248fa" name="Walkthrough.Projects.Description" lx:written="03d9e7c13520" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put code into a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> of its own and use it from your program.</source>
+        <target>コードを独立した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>に入れて、プログラムから使います。</target>
+      </segment>
+    </unit>
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="250aba2e066d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「Console App」を選び、名前を入力して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="b1b4ee02ed51" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>を追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="dac9225cb15c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を右クリックし、「追加 &gt; 新しい<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」を選びます。「Class Library」を選び、Greetings という名前を付けます。<mrk id="m6" translate="no">.NET</mrk> の<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>は、プログラムのものより新しくしないでください。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-1fac0c0ad718" name="Walkthrough.Projects.Class.Title" lx:written="fb74909297f9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> in it</source>
+        <target>ライブラリに<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk>を書く</target>
+      </segment>
+    </unit>
+    <unit id="u-bc4589269b79" name="Walkthrough.Projects.Class.Text" lx:written="eca26ccd4ffb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m2" translate="no">Class1.cs</mrk> (<mrk id="m3" translate="no">Class1.vb</mrk>) of Greetings and replace its text with these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+public static <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Greeter
+<mrk id="m6" translate="no">{</mrk>
+    <mrk id="m7" translate="no">public static string Hello(string name) =&gt; $"Hello, {name}!";</mrk>
+<mrk id="m8" translate="no">}</mrk>
+
+Visual Basic:
+
+Public <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Greeter
+    Public <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> Hello(name As <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-string">String</mrk>) As <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-string">String</mrk>
+        <mrk id="m13" translate="no">Return $"Hello, {name}!"</mrk>
+    End <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk>
+End <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+public makes it visible to other <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>.
+
+Then mark this step as done.</source>
+        <target>Greetings の <mrk id="m2" translate="no">Class1.cs</mrk> (<mrk id="m3" translate="no">Class1.vb</mrk>) <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開き、内容を次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+C#:
+
+public static class Greeter
+<mrk id="m6" translate="no">{</mrk>
+    <mrk id="m7" translate="no">public static string Hello(string name) =&gt; $"Hello, {name}!";</mrk>
+<mrk id="m8" translate="no">}</mrk>
+
+Visual Basic:
+
+Public Module Greeter
+    Public Function Hello(name As String) As String
+        <mrk id="m13" translate="no">Return $"Hello, {name}!"</mrk>
+    End Function
+End Module
+
+public を付けると、ほかの<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>から見えるようになります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-b16433d5b7af" name="Walkthrough.Projects.Reference.Title" lx:written="1d43bbefad5e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-58c4d446325b" name="Walkthrough.Projects.Reference.Text" lx:written="7611144380ae" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> of your program and choose Add <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">Reference</mrk>. On the tab <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>, select the check box of Greetings and choose Add.
+
+Then mark this step as done.</source>
+        <target>プログラムの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>の追加」を選びます。「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」タブで Greetings のチェック ボックスをオンにし、「追加」を選びます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-eafb7e364401" name="Walkthrough.Projects.Use.Title" lx:written="e6ee49144b7b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-8abc764a148e" name="Walkthrough.Projects.Use.Text" lx:written="b4cc50959d67" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Greeter.Hello</mrk>("<mrk id="m6" translate="no">OpenDevelop</mrk>"));
+
+Visual Basic:
+
+<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m8" translate="no">Console.WriteLine</mrk>(<mrk id="m9" translate="no">Greetings.Greeter.Hello</mrk>("<mrk id="m10" translate="no">OpenDevelop</mrk>"))
+    End Sub
+End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) の内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+C#:
+
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Greeter.Hello</mrk>("<mrk id="m6" translate="no">OpenDevelop</mrk>"));
+
+Visual Basic:
+
+Module Program
+    Sub Main()
+        <mrk id="m8" translate="no">Console.WriteLine</mrk>(<mrk id="m9" translate="no">Greetings.Greeter.Hello</mrk>("<mrk id="m10" translate="no">OpenDevelop</mrk>"))
+    End Sub
+End Module
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="1a256a9ec6cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>F5 キーを押します。プログラムが Greetings を参照しているため、OpenDevelop は先に Greetings をビルドしてからプログラムを開始します。別の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を開始するには、右クリックして「スタートアップ <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。</target>
+      </segment>
+    </unit>
+    <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="185e54b0806a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を公開する</target>
+      </segment>
+    </unit>
+    <unit id="u-e6c6c403ec75" name="Walkthrough.PublishExtension.Description" lx:written="744fd56c0901" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Pack your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk>, test the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>, and let others install it from GitHub.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>にしてテストし、ほかの人が GitHub からインストールできるようにします。</target>
+      </segment>
+    </unit>
+    <unit id="u-288a75041b80" name="Walkthrough.PublishExtension.Open.Title" lx:written="2b2033b79392" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-0d5bf873777d" name="Walkthrough.PublishExtension.Open.Text" lx:written="3a12d2850e95" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> of an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> that works. The walkthrough "Write a simple <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk>" shows how to write one.</source>
+        <target>動作する<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開きます。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>の作り方は、チュートリアル「簡単なアドインを作る」で説明しています。</target>
+      </segment>
+    </unit>
+    <unit id="u-17ff2bd05eeb" name="Walkthrough.PublishExtension.Pack.Title" lx:written="e3288620b0e8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Pack it</source>
+        <target>パッケージにする</target>
+      </segment>
+    </unit>
+    <unit id="u-0a266c8becc1" name="Walkthrough.PublishExtension.Pack.Text" lx:written="39d889d89177" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Open in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> and enter this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>:
+
+<mrk id="m4" translate="no">dotnet build -c Release -t:PackOdAddin -p:OpenDevelopDistributionBuild=true -p:OpenDevelopAddinReleaseVersion=1.0.0</mrk>
+
+The <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m6" translate="no">bin/odaddin</mrk> now has a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with the name of the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> that ends in <mrk id="m9" translate="no">.odaddin</mrk>.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>で開く」を選んで、次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を入力します:
+
+<mrk id="m4" translate="no">dotnet build -c Release -t:PackOdAddin -p:OpenDevelopDistributionBuild=true -p:OpenDevelopAddinReleaseVersion=1.0.0</mrk>
+
+<mrk id="m6" translate="no">bin/odaddin</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に、<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の名前で末尾が <mrk id="m9" translate="no">.odaddin</mrk> の<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>ができています。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-58a7ca1fbbec" name="Walkthrough.PublishExtension.Test.Title" lx:written="ff2b40eb4cbb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>をテストする</target>
+      </segment>
+    </unit>
+    <unit id="u-16209fcaf540" name="Walkthrough.PublishExtension.Test.Text" lx:written="08489cde10a2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; AddIn Manager, choose Install from archive and pick the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. Restart OpenDevelop and try your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> as your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> will.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャ」を開き、「圧縮<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>からインストール」を選んでファイルを指定します。OpenDevelop を再起動し、ユーザーと同じようにアドインを試します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-811e2497ef18" name="Walkthrough.PublishExtension.Release.Title" lx:written="a79e027b839e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Publish it on GitHub</source>
+        <target>GitHub で公開する</target>
+      </segment>
+    </unit>
+    <unit id="u-19b4a183dc04" name="Walkthrough.PublishExtension.Release.Text" lx:written="e5f37bd4abc0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the code into a public GitHub <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. Create a release there with the tag <mrk id="m2" translate="no">v1.0.0</mrk> and attach the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, on the website or with the GitHub CLI:
+
+gh release create <mrk id="m4" translate="no">v1.0.0</mrk> <mrk id="m5" translate="no">bin/odaddin/MyExtension.odaddin</mrk>
+
+The tag must match the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>.
+
+Then mark this step as done.</source>
+        <target>コードを GitHub の公開<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>に置きます。そこにタグ <mrk id="m2" translate="no">v1.0.0</mrk> のリリースを作成し、Web サイトまたは GitHub CLI で<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を添付します:
+
+gh release create <mrk id="m4" translate="no">v1.0.0</mrk> <mrk id="m5" translate="no">bin/odaddin/MyExtension.odaddin</mrk>
+
+タグは<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>の<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>と一致している必要があります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-79dd65a67e70" name="Walkthrough.PublishExtension.Users.Title" lx:written="9ae92fd2dc08" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Tell others how to install it</source>
+        <target>インストール方法を伝える</target>
+      </segment>
+    </unit>
+    <unit id="u-7c241bc06386" name="Walkthrough.PublishExtension.Users.Text" lx:written="8fe3af236768" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Users</mrk> enter your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> as <mrk id="m3" translate="no">owner/name</mrk> in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories. The AddIn Manager then offers your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and its updates. An <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> has all rights of its <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>, so say who you are.
+
+Then mark this step as done.</source>
+        <target>ユーザーは「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk> &gt; 信頼する<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>」で、リポジトリを <mrk id="m3" translate="no">owner/name</mrk> の形で入力します。すると、<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャにアドインとその更新が表示されます。アドインはユーザーのすべての権限で動作するため、作者が誰なのかを明記してください。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-af34f91c5d59" name="Walkthrough.PublishExtension.More.Text" lx:written="3749805acebc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The guide lists the rules for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> and the other ways to publish.</source>
+        <target>ガイドには、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>の規則とほかの公開方法が載っています。</target>
+      </segment>
+    </unit>
     <unit id="u-bac1b0e4b892" name="Walkthrough.Group.StartHere" lx:written="8a4b7450ab72" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start here</source>
@@ -11713,14 +12679,26 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>に動作を付ける</target>
       </segment>
     </unit>
-    <unit id="u-e3c319ed1563" name="Walkthrough.Wpf.Code.Text" lx:written="cffa7504bee2" its:tool="Claude Opus 5.6">
+    <unit id="u-e3c319ed1563" name="Walkthrough.Wpf.Code.Text" lx:written="77600db849e2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. The editor opens its Click handler. Write this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> between the braces:
+        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>. The editor opens its Click handler. Write this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> into it:
 
-<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をダブルクリックします。エディターで Click ハンドラーが開きます。波かっこの間に次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+C#:
 
-<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");</target>
+<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");
+
+Visual Basic:
+
+<mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をダブルクリックします。エディターで Click ハンドラーが開きます。その中に次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+
+C#:
+
+<mrk id="m4" translate="no">MessageBox.Show</mrk>("<mrk id="m5" translate="no">Hello!</mrk>");
+
+Visual Basic:
+
+<mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-061364abe2e7" name="Walkthrough.Wpf.Run.Title" lx:written="ef90308b67a0" its:tool="Claude Opus 5.6">
@@ -12483,6 +13461,204 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>テストを更新</target>
       </segment>
     </unit>
+    <unit id="u-7d2b9dd0881f" name="Walkthrough.UnitTests.Title" lx:written="1bc81be47c88" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test your code</source>
+        <target>コードをテストする</target>
+      </segment>
+    </unit>
+    <unit id="u-7ff1da8b2022" name="Walkthrough.UnitTests.Description" lx:written="996a83c31065" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write tests, run them, see one fail and find out why.</source>
+        <target>テストを書いて実行し、失敗する様子を見て、その原因を調べます。</target>
+      </segment>
+    </unit>
+    <unit id="u-bd1e23267c52" name="Walkthrough.UnitTests.Create.Title" lx:written="474338604a1e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>テスト <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="17887350801e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「xUnit Test Project」と<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> C# または Visual Basic を選び、「次へ」を押します。名前を入力し、xUnit の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>を v3 に設定して<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。古い v2 は OpenDevelop では実行できません。</target>
+      </segment>
+    </unit>
+    <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="2699a476a280" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write two tests</source>
+        <target>テストを 2 つ書く</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc5b3beba40" name="Walkthrough.UnitTests.Write.Text" lx:written="cb9a2fca0cd2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open UnitTest1.cs (UnitTest1.vb) and replace its text with these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>. AddTax is the code to test; in a real <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> it is in another <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.
+
+C#:
+
+public <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> PriceTests
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">static int AddTax(int price, int percent) =&gt; price + price * percent / 100;</mrk>
+
+    [Fact]
+    <mrk id="m7" translate="no">public void AddsTheTax() =&gt; Assert.Equal(110, AddTax(100, 10));</mrk>
+
+    [Fact]
+    <mrk id="m8" translate="no">public void WithoutTaxThePriceStays() =&gt; Assert.Equal(100, AddTax(100, 0));</mrk>
+<mrk id="m9" translate="no">}</mrk>
+
+Visual Basic:
+
+Imports Xunit
+
+Public <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> PriceTests
+    Shared <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> AddTax(price As Integer, percent As Integer) As Integer
+        Return price + price * percent \ 100
+    End <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk>
+
+    <mrk id="m13" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub AddsTheTax()
+        <mrk id="m14" translate="no">Assert.Equal</mrk>(110, AddTax(100, 10))
+    End Sub
+
+    <mrk id="m15" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub WithoutTaxThePriceStays()
+        <mrk id="m16" translate="no">Assert.Equal</mrk>(100, AddTax(100, 0))
+    End Sub
+End <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk></source>
+        <target>UnitTest1.cs (UnitTest1.vb) を開き、内容を次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます。AddTax がテスト対象のコードです。実際の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>では別の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>にあります。
+
+C#:
+
+public class PriceTests
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">static int AddTax(int price, int percent) =&gt; price + price * percent / 100;</mrk>
+
+    [Fact]
+    <mrk id="m7" translate="no">public void AddsTheTax() =&gt; Assert.Equal(110, AddTax(100, 10));</mrk>
+
+    [Fact]
+    <mrk id="m8" translate="no">public void WithoutTaxThePriceStays() =&gt; Assert.Equal(100, AddTax(100, 0));</mrk>
+<mrk id="m9" translate="no">}</mrk>
+
+Visual Basic:
+
+Imports Xunit
+
+Public Class PriceTests
+    Shared Function AddTax(price As Integer, percent As Integer) As Integer
+        Return price + price * percent \ 100
+    End Function
+
+    <mrk id="m13" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub AddsTheTax()
+        <mrk id="m14" translate="no">Assert.Equal</mrk>(110, AddTax(100, 10))
+    End Sub
+
+    <mrk id="m15" translate="no">&lt;Fact</mrk>&gt;
+    Public Sub WithoutTaxThePriceStays()
+        <mrk id="m16" translate="no">Assert.Equal</mrk>(100, AddTax(100, 0))
+    End Sub
+End Class</target>
+      </segment>
+    </unit>
+    <unit id="u-8a23463a9f31" name="Walkthrough.UnitTests.Run.Title" lx:written="fa78b0fe711f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run the tests</source>
+        <target>テストを実行する</target>
+      </segment>
+    </unit>
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="bdab2c5dd2c3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
+        <target>「分析 &gt; テスト &gt; すべてのテストを実行」を選ぶか、この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>を使います。OpenDevelop が<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をビルドしてテストを実行します。「単体テスト」パッドでは、成功したテストに緑の丸が付きます。</target>
+      </segment>
+    </unit>
+    <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="0be67d7f2daa" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run all tests</source>
+        <target>すべてのテストを実行</target>
+      </segment>
+    </unit>
+    <unit id="u-0126db1b5356" name="Walkthrough.UnitTests.Fail.Title" lx:written="ad02b8a3b790" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>See a test fail</source>
+        <target>テストが失敗する様子を見る</target>
+      </segment>
+    </unit>
+    <unit id="u-82c160029508" name="Walkthrough.UnitTests.Fail.Text" lx:written="fee0f38d22d1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>In AddTax, change the + to a - and run the tests again. AddsTheTax gets a red circle, and the Output pad says that it expected 110 and got 90. Change the - back. Then mark this step as done.</source>
+        <target>AddTax の + を - に変えて、もう一度テストを実行します。AddsTheTax に赤い丸が付き、「出力」パッドに、期待値が 110 で実際の値が 90 だったことが表示されます。- を元に戻します。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-190837614290" name="Walkthrough.UnitTests.Debug.Title" lx:written="e1216198db8f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Debug a test</source>
+        <target>テストをデバッグする</target>
+      </segment>
+    </unit>
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="521663741868" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
+        <target>price * percent のある<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。「単体テスト」パッドで AddsTheTax を右クリックし、「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>で実行」を選びます。プログラムがそこで停止し、price と percent を確認できます。</target>
+      </segment>
+    </unit>
+    <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="f5f6aafa4d75" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Test many <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> at once</source>
+        <target>多くの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>をまとめてテストする</target>
+      </segment>
+    </unit>
+    <unit id="u-71349b783b79" name="Walkthrough.UnitTests.Values.Text" lx:written="c6eb545e7d6c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> at the end of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> and run the tests. Each InlineData <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> is a test of its own.
+
+C#:
+
+    [Theory]
+    [InlineData(50, 55)]
+    [InlineData(200, 220)]
+    <mrk id="m4" translate="no">public void WorksForManyPrices(int price, int expected) =&gt; Assert.Equal(expected, AddTax(price, 10));</mrk>
+
+Visual Basic:
+
+    <mrk id="m5" translate="no">&lt;Theory</mrk>&gt;
+    <mrk id="m6" translate="no">&lt;InlineData</mrk>(50, 55)&gt;
+    <mrk id="m7" translate="no">&lt;InlineData</mrk>(200, 220)&gt;
+    Public Sub WorksForManyPrices(price As Integer, expected As Integer)
+        <mrk id="m8" translate="no">Assert.Equal</mrk>(expected, AddTax(price, 10))
+    End Sub
+
+Then mark this step as done.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk>の末尾に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加し、テストを実<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>します。InlineData の各行がそれぞれ 1 つのテストになります。
+
+C#:
+
+    [Theory]
+    [InlineData(50, 55)]
+    [InlineData(200, 220)]
+    <mrk id="m4" translate="no">public void WorksForManyPrices(int price, int expected) =&gt; Assert.Equal(expected, AddTax(price, 10));</mrk>
+
+Visual Basic:
+
+    <mrk id="m5" translate="no">&lt;Theory</mrk>&gt;
+    <mrk id="m6" translate="no">&lt;InlineData</mrk>(50, 55)&gt;
+    <mrk id="m7" translate="no">&lt;InlineData</mrk>(200, 220)&gt;
+    Public Sub WorksForManyPrices(price As Integer, expected As Integer)
+        <mrk id="m8" translate="no">Assert.Equal</mrk>(expected, AddTax(price, 10))
+    End Sub
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-2d76c90f061f" name="Walkthrough.UnitTests.More.Text" lx:written="5708257929d4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says how to use the pad with MSTest and NUnit, and how to change an older test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>マニュアルでは、MSTest と NUnit でこのパッドを使う方法と、古いテスト <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を変更する方法を説明しています。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-281e89f01c7d" original="../../src/AddIns/BackendBindings/AspNetCore/Binding/.vsextension/string-resources.json">
     <unit id="u-b8180b537245" name="AspNetCore.LaunchOptions.PanelName" lx:written="c5bde07b3577" its:tool="Claude Opus 5.5">
@@ -12744,12 +13920,516 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>C# Interactive に送信</target>
       </segment>
     </unit>
+    <unit id="u-3f379d876940" name="Walkthrough.CSharpInteractive.Title" lx:written="8abd7fafc3b8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try C# at once</source>
+        <target>C# をすぐに試す</target>
+      </segment>
+    </unit>
+    <unit id="u-e5796a4a93fc" name="Walkthrough.CSharpInteractive.Description" lx:written="f9a048a9ac90" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run single <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> of C# without a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and send code from a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>なしで C# を 1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>ずつ実行し、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>からコードを送信します。</target>
+      </segment>
+    </unit>
+    <unit id="u-a815417f4fa4" name="Walkthrough.CSharpInteractive.Open.Title" lx:written="b8847dd904a3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open C# Interactive</source>
+        <target>C# Interactive を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-920c8ea02b76" name="Walkthrough.CSharpInteractive.Open.Text" lx:written="c08ba0ed1dff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>C# Interactive opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad and runs each <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> as you enter it.</source>
+        <target>C# Interactive は「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで開き、入力した<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>をすぐに実行します。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1522acea055" name="Walkthrough.CSharpInteractive.Open.Button" lx:written="781027544ed0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>C# Interactive</source>
+        <target>C# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-a9f41057a95b" name="Walkthrough.CSharpInteractive.Values.Title" lx:written="91321334d14a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>を見る</target>
+      </segment>
+    </unit>
+    <unit id="u-125e286f7792" name="Walkthrough.CSharpInteractive.Values.Text" lx:written="59b61485c982" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Enter after each one:
+
+<mrk id="m2" translate="no">var numbers = Enumerable.Range(1, 5);</mrk>
+<mrk id="m3" translate="no">numbers.Sum</mrk>(n =&gt; n * n)
+
+The second <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> shows 55. Without a semicolon at the end, C# Interactive shows the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.
+
+Then mark this step as done.</source>
+        <target>次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を入力し、1 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>ごとに Enter キーを押します:
+
+<mrk id="m2" translate="no">var numbers = Enumerable.Range(1, 5);</mrk>
+<mrk id="m3" translate="no">numbers.Sum</mrk>(n =&gt; n * n)
+
+2 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>目では 55 が表示されます。末尾にセミコロンがない場合、C# Interactive はその行の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>を表示します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-5ae7aca7fe5d" name="Walkthrough.CSharpInteractive.Function.Title" lx:written="f169d03f81c7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">関数</mrk>を書く</target>
+      </segment>
+    </unit>
+    <unit id="u-ef6beb543657" name="Walkthrough.CSharpInteractive.Function.Text" lx:written="209db5e447ff" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>. An entry that is not complete goes on in the next <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>:
+
+<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> Reverse(<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> text)
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">return new string(text.Reverse().ToArray());</mrk>
+<mrk id="m7" translate="no">}</mrk>
+Reverse("<mrk id="m8" translate="no">abc</mrk>")
+
+The last <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> shows "<mrk id="m10" translate="no">cba</mrk>". What you define stays there for the next <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>.
+
+Then mark this step as done.</source>
+        <target>次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を入力します。完結していない入力は次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に続きます:
+
+string Reverse(string text)
+<mrk id="m5" translate="no">{</mrk>
+    <mrk id="m6" translate="no">return new string(text.Reverse().ToArray());</mrk>
+<mrk id="m7" translate="no">}</mrk>
+Reverse("<mrk id="m8" translate="no">abc</mrk>")
+
+最後の<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>では "<mrk id="m10" translate="no">cba</mrk>" が表示されます。定義したものは、その後の<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>でも使えます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-c364ae2db7ec" name="Walkthrough.CSharpInteractive.Send.Title" lx:written="4ab1bcd4cf7a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Send code from a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>からコードを送信する</target>
+      </segment>
+    </unit>
+    <unit id="u-ee665b07b5c1" name="Walkthrough.CSharpInteractive.Send.Text" lx:written="c7cf547aac43" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, select some <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Alt+Enter. C# Interactive runs them. It does not know the other <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, nor its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>.
+
+Then mark this step as done.</source>
+        <target>C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開き、いくつかの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を選択して Alt+Enter キーを押します。C# Interactive がそれを実行します。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>のほかの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>や<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>は認識されません。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-cf7e74bf47de" name="Walkthrough.CSharpInteractive.Commands.Title" lx:written="9267b3350571" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Know the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を知る</target>
+      </segment>
+    </unit>
+    <unit id="u-25a9617c193d" name="Walkthrough.CSharpInteractive.Commands.Text" lx:written="3d0e3f3973cf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">#help</mrk> lists the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk>, <mrk id="m3" translate="no">#reset</mrk> forgets everything, Tab completes a name, Alt+Up brings back an earlier entry, and Ctrl+C stops code that runs too long.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">#help</mrk> は<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>の一覧を表示し、<mrk id="m3" translate="no">#reset</mrk> はすべてを消去します。Tab キーで名前を補完し、Alt+↑ キーで以前の入力を呼び出し、Ctrl+C キーで時間のかかりすぎるコードを停止します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-f1fed2bf299f" name="Walkthrough.Improve.Title" lx:written="16f4cdd510d7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read and improve code</source>
+        <target>コードを読んで改善する</target>
+      </segment>
+    </unit>
+    <unit id="u-f0e45d4e35a3" name="Walkthrough.Improve.Description" lx:written="08e8945c464f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find your way through code, rename a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> everywhere, and let the editor change code for you.</source>
+        <target>コードの中を移動し、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>の名前をまとめて変更し、エディターにコードを変更してもらいます。</target>
+      </segment>
+    </unit>
+    <unit id="u-88bf5e360d96" name="Walkthrough.Improve.Create.Text" lx:written="3644b1687dfb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program in C# and replace the text of <mrk id="m2" translate="no">Program.cs</mrk> with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">var cart = new Cart();</mrk>
+<mrk id="m5" translate="no">cart.Add</mrk>("<mrk id="m6" translate="no">Tea</mrk>", <mrk id="m7" translate="no">4.50m</mrk>);
+<mrk id="m8" translate="no">cart.Add</mrk>("<mrk id="m9" translate="no">Mug</mrk>", <mrk id="m10" translate="no">9.00m</mrk>);
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">cart.Sum</mrk>());
+
+<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Cart
+<mrk id="m14" translate="no">{</mrk>
+    <mrk id="m15" translate="no">readonly List&lt;(string Name, decimal Price)&gt; items = new();</mrk>
+
+    <mrk id="m16" translate="no">public void Add(string name, decimal price) =&gt; items.Add((name, price));</mrk>
+
+    public decimal Sum()
+    <mrk id="m17" translate="no">{</mrk>
+        <mrk id="m18" translate="no">decimal result = 0;</mrk>
+        foreach (var <mrk id="m19" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> in <mrk id="m20" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>)
+            <mrk id="m21" translate="no">result += item.Price;</mrk>
+        <mrk id="m22" translate="no">return result;</mrk>
+    <mrk id="m23" translate="no">}</mrk>
+<mrk id="m24" translate="no">}</mrk></source>
+        <target>C# の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk> プログラムを作成し、<mrk id="m2" translate="no">Program.cs</mrk> の内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+<mrk id="m4" translate="no">var cart = new Cart();</mrk>
+<mrk id="m5" translate="no">cart.Add</mrk>("<mrk id="m6" translate="no">Tea</mrk>", <mrk id="m7" translate="no">4.50m</mrk>);
+<mrk id="m8" translate="no">cart.Add</mrk>("<mrk id="m9" translate="no">Mug</mrk>", <mrk id="m10" translate="no">9.00m</mrk>);
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">cart.Sum</mrk>());
+
+class Cart
+<mrk id="m14" translate="no">{</mrk>
+    <mrk id="m15" translate="no">readonly List&lt;(string Name, decimal Price)&gt; items = new();</mrk>
+
+    <mrk id="m16" translate="no">public void Add(string name, decimal price) =&gt; items.Add((name, price));</mrk>
+
+    public decimal Sum()
+    <mrk id="m17" translate="no">{</mrk>
+        <mrk id="m18" translate="no">decimal result = 0;</mrk>
+        foreach (var item in items)
+            <mrk id="m21" translate="no">result += item.Price;</mrk>
+        <mrk id="m22" translate="no">return result;</mrk>
+    <mrk id="m23" translate="no">}</mrk>
+<mrk id="m24" translate="no">}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-39358efc5f23" name="Walkthrough.Improve.Definition.Title" lx:written="2859aa40932c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Go to the definition</source>
+        <target>定義へ移動する</target>
+      </segment>
+    </unit>
+    <unit id="u-05e98c64b69d" name="Walkthrough.Improve.Definition.Text" lx:written="2ce8480f7c5a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hold Ctrl and click Sum in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> that begins with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk>. The caret goes to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. Ctrl+Enter does the same.
+
+Then mark this step as done.</source>
+        <target>Ctrl キーを押しながら、Console で始まる<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の Sum をクリックします。カーソルが<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>に移動します。Ctrl+Enter キーでも同じことができます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-804d1f63d18e" name="Walkthrough.Improve.References.Title" lx:written="190735ceac32" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find where something is used</source>
+        <target>使われている場所を見つける</target>
+      </segment>
+    </unit>
+    <unit id="u-36ca1bd66c0b" name="Walkthrough.Improve.References.Text" lx:written="01b92decf6bd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> and press F12. The Search Results pad lists every use in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. A double-click goes there.
+
+Then mark this step as done.</source>
+        <target>items にカーソルを置いて F12 キーを押します。「検索結果」パッドに、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>内で使われているすべての場所が表示されます。ダブルクリックするとそこに移動します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-ea5dc4cca621" name="Walkthrough.Improve.Rename.Title" lx:written="7af5a5c2d63d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Rename a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>の名前を変更する</target>
+      </segment>
+    </unit>
+    <unit id="u-eb7547c67a14" name="Walkthrough.Improve.Rename.Text" lx:written="1e22c46982e9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on Sum, press Ctrl+R and enter Total. The call changes too, in every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.
+
+Then mark this step as done.</source>
+        <target>Sum にカーソルを置いて Ctrl+R キーを押し、Total と入力します。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>のすべての<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>で、呼び出し側も変わります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-6e0226cc5614" name="Walkthrough.Improve.Bulb.Title" lx:written="b2cb92628a81" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the light bulb</source>
+        <target>電球を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-1cfa06702c99" name="Walkthrough.Improve.Bulb.Text" lx:written="d856f612c220" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the caret on foreach. A light bulb appears; click it to see what the editor can change for you, such as turning the loop into a for loop. Ctrl+Z takes the change back.
+
+Then mark this step as done.</source>
+        <target>foreach にカーソルを置きます。電球が表示されるのでクリックすると、ループを for ループに変えるなど、エディターが代わりに行える変更を確認できます。Ctrl+Z キーで変更を元に戻します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-da66d96d2d3e" name="Walkthrough.Improve.Format.Title" lx:written="4f2b418080ca" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Tidy up</source>
+        <target>コードを整える</target>
+      </segment>
+    </unit>
+    <unit id="u-8278db938723" name="Walkthrough.Improve.Format.Text" lx:written="05ec7a5e30ac" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Remove some spaces at the beginning of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Ctrl+Shift+I. The editor puts them back. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; Behavior can do this each time you save.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の先頭の空白をいくつか削除し、Ctrl+Shift+I キーを押します。エディターが空白を元に戻します。「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">テキスト エディター</mrk> &gt; 動作」で、保存のたびに自動で行うように設定できます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-de7de098c734" original="../../src/AddIns/BackendBindings/FSharpBinding/.vsextension/string-resources.json">
     <unit id="u-0f7f29ca4a6b" name="Edit.SendToFSharpInteractive" lx:written="9de3345ad558" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Send To F# Interactive</source>
         <target>F# Interactive に送信</target>
+      </segment>
+    </unit>
+    <unit id="u-61d019edc298" name="Walkthrough.FSharp.Title" lx:written="79ae2dc57e0b" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Learn F#</source>
+        <target>F# を学ぶ</target>
+      </segment>
+    </unit>
+    <unit id="u-ca083ba78616" name="Walkthrough.FSharp.Description" lx:written="40ca56900e24" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at once, then write a small program with a union, two <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>.</source>
+        <target>まず 1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を試し、次に共用体、2 つの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を使った小さなプログラムを書きます。</target>
+      </segment>
+    </unit>
+    <unit id="u-916944117aca" name="Walkthrough.FSharp.Interactive.Title" lx:written="7e370df684cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open F# Interactive</source>
+        <target>F# Interactive を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-de217a0aef8a" name="Walkthrough.FSharp.Interactive.Text" lx:written="7e311d6fbb18" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>F# Interactive runs code as you enter it, without a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>. It opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad.</source>
+        <target>F# Interactive は、入力したコードを<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>なしですぐに実行します。「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで開きます。</target>
+      </segment>
+    </unit>
+    <unit id="u-92bbe6f35f1f" name="Walkthrough.FSharp.Interactive.Button" lx:written="030856703ab9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>F# Interactive</source>
+        <target>F# Interactive</target>
+      </segment>
+    </unit>
+    <unit id="u-0c31380e103a" name="Walkthrough.FSharp.Try.Title" lx:written="5885f7f07ec5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Try some <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk></source>
+        <target>いくつかの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を試す</target>
+      </segment>
+    </unit>
+    <unit id="u-b6497df6b4d4" name="Walkthrough.FSharp.Try.Text" lx:written="5c3bb6c780c0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> in F# Interactive and press Enter after each one:
+
+<mrk id="m2" translate="no">1 + 2;;</mrk>
+<mrk id="m3" translate="no">[ 1 .. 5 ] |&gt; List.map (fun n -&gt; n * n) |&gt; List.sum;;</mrk>
+
+The answers are 3 and 55. Two semicolons end what you enter, and |&gt; passes a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> on to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk>. Then mark this step as done.</source>
+        <target>F# Interactive に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を入力し、1 行ごとに Enter キーを押します:
+
+<mrk id="m2" translate="no">1 + 2;;</mrk>
+<mrk id="m3" translate="no">[ 1 .. 5 ] |&gt; List.map (fun n -&gt; n * n) |&gt; List.sum;;</mrk>
+
+答えは 3 と 55 です。2 つのセミコロンで入力を終え、|&gt; は<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>を次の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-function">関数</mrk>に渡します。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-7cdbddebb76f" name="Walkthrough.FSharp.Create.Title" lx:written="1397d8dc067e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create an F# program</source>
+        <target>F# のプログラムを作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="ddf140ba633a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Console App」を選び、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を F# に設定し、名前を入力して<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="bc483fcf9417" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Program.fs</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">type Shape =</mrk>
+    | Circle of radius: float
+    | Rectangle of width: float * height: float
+
+<mrk id="m5" translate="no">let area shape =</mrk>
+    match shape with
+    | Circle radius -&gt; <mrk id="m6" translate="no">System.Math.PI</mrk> * radius * radius
+    | Rectangle(width, height) -&gt; width * height
+
+<mrk id="m7" translate="no">for shape in [ Circle 1.0; Rectangle(2.0, 3.0) ] do</mrk>
+    printfn "%A has the area %<mrk id="m8" translate="no">.1f</mrk>" shape (area shape)
+
+Shape is a union: a <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> of it is either a circle or a rectangle. match has a <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> for each case.</source>
+        <target>「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドから <mrk id="m1" translate="no">Program.fs</mrk> を開き、内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+<mrk id="m4" translate="no">type Shape =</mrk>
+    | Circle of radius: float
+    | Rectangle of width: float * height: float
+
+<mrk id="m5" translate="no">let area shape =</mrk>
+    match shape with
+    | Circle radius -&gt; <mrk id="m6" translate="no">System.Math.PI</mrk> * radius * radius
+    | Rectangle(width, height) -&gt; width * height
+
+<mrk id="m7" translate="no">for shape in [ Circle 1.0; Rectangle(2.0, 3.0) ] do</mrk>
+    printfn "%A has the area %<mrk id="m8" translate="no">.1f</mrk>" shape (area shape)
+
+Shape は共用体で、その<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>は円か長方形のどちらかです。match にはそれぞれのケースの<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>があります。</target>
+      </segment>
+    </unit>
+    <unit id="u-d43756246581" name="Walkthrough.FSharp.Run.Text" lx:written="047f2270c7de" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the two shapes and their areas, <mrk id="m2" translate="no">3.1</mrk> and <mrk id="m3" translate="no">6.0</mrk>.</source>
+        <target>F5 キーを押します。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドに 2 つの図形とその面積、<mrk id="m2" translate="no">3.1</mrk> と <mrk id="m3" translate="no">6.0</mrk> が表示されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-cd5ca9c6c462" name="Walkthrough.FSharp.Case.Title" lx:written="afcc0e921632" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let the compiler find what is missing</source>
+        <target>不足しているものをコンパイラに見つけてもらう</target>
+      </segment>
+    </unit>
+    <unit id="u-e645b4947443" name="Walkthrough.FSharp.Case.Text" lx:written="3068036d91eb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> below the one with Circle of radius:
+
+    | Square of side: float
+
+OpenDevelop now warns at match: the case Square is missing. Add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> below the one with | Circle radius, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-warning">warning</mrk> goes away:
+
+    | Square side -&gt; side * side
+
+Then mark this step as done.</source>
+        <target>Circle of radius のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の下に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+    | Square of side: float
+
+OpenDevelop が match に、Square のケースがないという<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>を表示します。| Circle radius のある行の下に次の行を追加すると、警告が消えます:
+
+    | Square side -&gt; side * side
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-bde2c9cfd382" name="Walkthrough.FSharp.Files.Title" lx:written="b3a5ece3c2ab" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
+        <target>2 つの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-5f33a07c1631" name="Walkthrough.FSharp.Files.Text" lx:written="af5c6ad408cc" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Add &gt; New <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> and create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Shapes.fs</mrk>. Move everything above the for <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> into it, and put this at its top:
+
+<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> Shapes
+
+The first <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> of <mrk id="m8" translate="no">Program.fs</mrk> becomes:
+
+open Shapes
+
+F# compiles the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> in the order of the <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, so <mrk id="m11" translate="no">Shapes.fs</mrk> has to be above <mrk id="m12" translate="no">Program.fs</mrk>. Move Up and Move Down in the context menu of a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> change the order. Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「追加 &gt; 新しい<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」を選んで、<mrk id="m4" translate="no">Shapes.fs</mrk> という空の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成します。for の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>より上にあるものをすべてそこに移し、先頭に次の<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+
+module Shapes
+
+<mrk id="m8" translate="no">Program.fs</mrk> の最初の行は次のようになります:
+
+open Shapes
+
+F# は「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドの順に<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>をコンパイルするため、<mrk id="m11" translate="no">Shapes.fs</mrk> は <mrk id="m12" translate="no">Program.fs</mrk> より上にある必要があります。順番は、<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>のコンテキスト メニューの「上へ移動」と「下へ移動」で変更します。その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="a4bb6e4ac6d5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with | Circle radius to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. When the program stops, point at radius or look in the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
+        <target>| Circle radius のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムが停止したら、radius をポイントするか、「ローカル<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッド（表示 &gt; デバッグ &gt; ローカル<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>）を確認します。F10 キーで次の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に進み、F5 キーで続行します。</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ca4d56dc2a" name="Walkthrough.FSharp.More.Text" lx:written="ed32d354f722" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The manual says what works in F# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>, and how to test and format the code.</source>
+        <target>マニュアルでは、F# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>で使える機能と、コードをテストおよび整形する方法を説明しています。</target>
+      </segment>
+    </unit>
+  </file>
+  <file id="f-7985280036f4" original="../../src/AddIns/BackendBindings/TypeScriptBinding/.vsextension/string-resources.json">
+    <unit id="u-7f70ee570e4c" name="Walkthrough.Node.Title" lx:written="c5e839432055" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write a TypeScript program</source>
+        <target>TypeScript のプログラムを書く</target>
+      </segment>
+    </unit>
+    <unit id="u-41f07fc2770b" name="Walkthrough.Node.Description" lx:written="2eeb138c11e2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create, run and debug a program for <mrk id="m1" translate="no">Node.js</mrk>. <mrk id="m2" translate="no">Node.js</mrk> must be installed.</source>
+        <target><mrk id="m1" translate="no">Node.js</mrk> 用のプログラムを作成、実行、デバッグします。<mrk id="m2" translate="no">Node.js</mrk> がインストールされている必要があります。</target>
+      </segment>
+    </unit>
+    <unit id="u-9f940bd6db88" name="Walkthrough.Node.Create.Text" lx:written="d154fbd73956" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose Node <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to TypeScript, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Node Project」を選び、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を TypeScript に設定し、名前を入力して<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="7020dce89443" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+<mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
+
+<mrk id="m5" translate="no">function longest(list: string[]): string {</mrk>
+    <mrk id="m6" translate="no">return list.reduce((a, b) =&gt; (b.length &gt; a.length ? b : a));</mrk>
+<mrk id="m7" translate="no">}</mrk>
+
+<mrk id="m8" translate="no">console.log</mrk>(longest(words));
+
+The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+        <target>src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>の <mrk id="m1" translate="no">index.ts</mrk> を開き、内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+<mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
+
+<mrk id="m5" translate="no">function longest(list: string[]): string {</mrk>
+    <mrk id="m6" translate="no">return list.reduce((a, b) =&gt; (b.length &gt; a.length ? b : a));</mrk>
+<mrk id="m7" translate="no">}</mrk>
+
+<mrk id="m8" translate="no">console.log</mrk>(longest(words));
+
+C# と同じように、入力中に名前が補完され、<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>が表示されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="e4e3cfbec2d9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let the compiler find a mistake</source>
+        <target>コンパイラに間違いを見つけてもらう</target>
+      </segment>
+    </unit>
+    <unit id="u-d4630a3c9390" name="Walkthrough.Node.Type.Text" lx:written="e6ee8d4c2de3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add the number 7 to the list words. The editor marks a mistake where words is given to longest, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">function</mrk> takes only texts. Remove the number again.
+
+Then mark this step as done.</source>
+        <target>リスト words に数値の 7 を追加します。この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">関数</mrk>はテキストしか受け取らないため、words を longest に渡している箇所にエラーの印が付きます。数値を元どおり削除します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="cfe36611f5c9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
+        <target>F5 キーを押します。最初のビルドでは npm で TypeScript コンパイラをダウンロードするため、時間がかかります。プログラムは apple と出力します。</target>
+      </segment>
+    </unit>
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="8426521d85f5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
+        <target>return のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムはそこで停止し、「ローカル<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッド（表示 &gt; デバッグ &gt; ローカル<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>）に a と b が表示されます。F5 キーで続行します。</target>
       </segment>
     </unit>
   </file>
@@ -15567,6 +17247,134 @@ F5 キーを押します。次に n * n を n + n に変更し、「デバッグ
       <segment state="translated">
         <source>NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk></source>
         <target>NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c519afc37178" name="Walkthrough.Decompile.Title" lx:written="8346830a12d7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look into code without its source</source>
+        <target>ソースのないコードの中を見る</target>
+      </segment>
+    </unit>
+    <unit id="u-3433427f751b" name="Walkthrough.Decompile.Description" lx:written="a63d0f7ac342" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Read how a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> works, and step into it with the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>の仕組みを読み、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>で中にステップインします。</target>
+      </segment>
+    </unit>
+    <unit id="u-6e531825747d" name="Walkthrough.Decompile.Create.Text" lx:written="9e1b62bf5466" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> program and replace the text of <mrk id="m2" translate="no">Program.cs</mrk> (<mrk id="m3" translate="no">Program.vb</mrk>) with these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m5" translate="no">string[] names = ["Ada", "Grace"];</mrk>
+<mrk id="m6" translate="no">string text = string.Join(", ", names);</mrk>
+<mrk id="m7" translate="no">Console.WriteLine</mrk>(text);
+
+Visual Basic:
+
+<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m9" translate="no">Dim names = {"Ada", "Grace"}</mrk>
+        <mrk id="m10" translate="no">Dim text = String.Join(", ", names)</mrk>
+        <mrk id="m11" translate="no">Console.WriteLine</mrk>(text)
+    End Sub
+End <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk> プログラムを作成し、<mrk id="m2" translate="no">Program.cs</mrk> (<mrk id="m3" translate="no">Program.vb</mrk>) の内容を次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+C#:
+
+<mrk id="m5" translate="no">string[] names = ["Ada", "Grace"];</mrk>
+<mrk id="m6" translate="no">string text = string.Join(", ", names);</mrk>
+<mrk id="m7" translate="no">Console.WriteLine</mrk>(text);
+
+Visual Basic:
+
+Module Program
+    Sub Main()
+        <mrk id="m9" translate="no">Dim names = {"Ada", "Grace"}</mrk>
+        <mrk id="m10" translate="no">Dim text = String.Join(", ", names)</mrk>
+        <mrk id="m11" translate="no">Console.WriteLine</mrk>(text)
+    End Sub
+End Module</target>
+      </segment>
+    </unit>
+    <unit id="u-b12a4a07b98a" name="Walkthrough.Decompile.Open.Title" lx:written="dbf7f91db28c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the code of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>のコードを開く</target>
+      </segment>
+    </unit>
+    <unit id="u-a0cd593d765d" name="Walkthrough.Decompile.Open.Text" lx:written="1673125d9a68" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Hold Ctrl and click Join. OpenDevelop turns the compiled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> of <mrk id="m2" translate="no">.NET</mrk> back into C# and opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. The tab has a lock: you can read this code, but not change it. The <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> is large, so the first time takes a while.
+
+Then mark this step as done.</source>
+        <target>Ctrl キーを押しながら Join をクリックします。OpenDevelop がコンパイル済みの <mrk id="m2" translate="no">.NET</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>を C# に戻し、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>を開きます。タブに錠のマークが付いているとおり、このコードは読めますが変更できません。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>が大きいため、初回は少し時間がかかります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-514404a56030" name="Walkthrough.Decompile.Browse.Title" lx:written="428cc91fb6a6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look around in it</source>
+        <target>ライブラリの中を見て回る</target>
+      </segment>
+    </unit>
+    <unit id="u-f2a4d4349d46" name="Walkthrough.Decompile.Browse.Text" lx:written="6129b0abdb53" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad shows the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> as a read-only <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, with its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk> and types. Go to Definition and Find <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-reference">References</mrk> work in it as in your own code. Right-click a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> and choose Show IL to see what the computer runs.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドには、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>が読み取り専用の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>として、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-namespace">名前空間</mrk>や型とともに表示されます。「定義へ移動」と「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を検索」は、自分のコードと同じように使えます。<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>を右クリックして「IL を表示」を選ぶと、コンピューターが実行する内容を確認できます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-fa0c30b9ccc2" name="Walkthrough.Decompile.Justmycode.Title" lx:written="347579abe763" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Allow steps into libraries</source>
+        <target>ライブラリへのステップインを許可する</target>
+      </segment>
+    </unit>
+    <unit id="u-207b98bbcb56" name="Walkthrough.Decompile.Justmycode.Text" lx:written="8a7c19e8a339" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debugging and turn off Use 'Just My Code' feature for stepping. It keeps the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> in your own code, so turn it on again afterwards.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; デバッグ」を開き、「ステップ実行で「マイ コードのみ」機能を使用する」をオフにします。この機能は<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>を自分のコードの中にとどめるものなので、後でオンに戻してください。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-43da4a89ad10" name="Walkthrough.Decompile.Step.Title" lx:written="a2e54a511601" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Step into the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>にステップインする</target>
+      </segment>
+    </unit>
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="3e3fbe8cbcc5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
+        <target>Join のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムが停止したら、F11 キーで<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>の中に入り、Shift+F11 キーで外に出ます。</target>
+      </segment>
+    </unit>
+    <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="b55263b9d364" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open any <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>任意の <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-566d9a8a5afc" name="Walkthrough.Decompile.Assembly.Text" lx:written="9acbf3c99a90" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose a <mrk id="m1" translate="no">.dll</mrk>, an <mrk id="m2" translate="no">.exe</mrk> or a NuGet <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>. No <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> is needed. Save as C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> in its context menu writes all of its code to a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
+        <target><mrk id="m1" translate="no">.dll</mrk>、<mrk id="m2" translate="no">.exe</mrk>、または NuGet <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>を選びます。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>は必要ありません。コンテキスト メニューの「C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>として保存」で、すべてのコードを<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に書き出せます。</target>
+      </segment>
+    </unit>
+    <unit id="u-d0074c6c579d" name="Walkthrough.Decompile.Assembly.Button" lx:written="16ea8c397cb7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">アセンブリ</mrk>を開く</target>
       </segment>
     </unit>
   </file>
@@ -20527,6 +22335,126 @@ iOS: iPhone または iPad を Mac とペアリングします。<mrk id="m2" ty
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk> マネージャー <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk>で pwsh を起動できませんでした: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="4dedb0b96167" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
+        <target>ほかの人が書いた<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>を見つけ、プログラムに追加して使います。</target>
+      </segment>
+    </unit>
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="df3c024497ba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Console App」を選び、名前を入力して<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="b9f1fbbe564a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>を追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-941808466ad2" name="Walkthrough.Packages.Add.Text" lx:written="8b7138ea9eed" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Search for <mrk id="m1" translate="no">Humanizer.Core</mrk> on the tab Available and choose Add on its row. The right side shows who wrote a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its license.</source>
+        <target>「利用可能」タブで <mrk id="m1" translate="no">Humanizer.Core</mrk> を検索し、その行の「追加」を選びます。右側に<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>の作者とライセンスが表示されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="892628694752" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>の管理</target>
+      </segment>
+    </unit>
+    <unit id="u-e778dd4562f9" name="Walkthrough.Packages.Look.Title" lx:written="58f872d41b3c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>See what changed</source>
+        <target>変更点を確認する</target>
+      </segment>
+    </unit>
+    <unit id="u-4fc16584b9fd" name="Walkthrough.Packages.Look.Text" lx:written="0dbfc9e9aaaf" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. A <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with PackageReference names the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> and its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>. Everybody who builds the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> gets the same <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の編集」を選びます。PackageReference のある<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に、<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>の名前と<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>が書かれています。<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をビルドする人は全員、同じ<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>を使うことになります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-e2fd640f91c3" name="Walkthrough.Packages.Use.Title" lx:written="ed8819336106" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use it</source>
+        <target>パッケージを使う</target>
+      </segment>
+    </unit>
+    <unit id="u-c1c74c33dcb7" name="Walkthrough.Packages.Use.Text" lx:written="f696c0abd99c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
+
+C#:
+
+<mrk id="m4" translate="no">using Humanizer;</mrk>
+
+<mrk id="m5" translate="no">Console.WriteLine</mrk>(<mrk id="m6" translate="no">DateTime.UtcNow.AddHours</mrk>(-3)<mrk id="m7" translate="no">.Humanize</mrk>());
+<mrk id="m8" translate="no">Console.WriteLine</mrk>("<mrk id="m9" translate="no">case</mrk>"<mrk id="m10" translate="no">.ToQuantity</mrk>(5));
+
+Visual Basic:
+
+Imports Humanizer
+
+<mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m12" translate="no">Console.WriteLine</mrk>(<mrk id="m13" translate="no">Date.UtcNow.AddHours</mrk>(-3)<mrk id="m14" translate="no">.Humanize</mrk>())
+        <mrk id="m15" translate="no">Console.WriteLine</mrk>("<mrk id="m16" translate="no">case</mrk>"<mrk id="m17" translate="no">.ToQuantity</mrk>(5))
+    End Sub
+End <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) の内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換えます:
+
+C#:
+
+<mrk id="m4" translate="no">using Humanizer;</mrk>
+
+<mrk id="m5" translate="no">Console.WriteLine</mrk>(<mrk id="m6" translate="no">DateTime.UtcNow.AddHours</mrk>(-3)<mrk id="m7" translate="no">.Humanize</mrk>());
+<mrk id="m8" translate="no">Console.WriteLine</mrk>("<mrk id="m9" translate="no">case</mrk>"<mrk id="m10" translate="no">.ToQuantity</mrk>(5));
+
+Visual Basic:
+
+Imports Humanizer
+
+Module Program
+    Sub Main()
+        <mrk id="m12" translate="no">Console.WriteLine</mrk>(<mrk id="m13" translate="no">Date.UtcNow.AddHours</mrk>(-3)<mrk id="m14" translate="no">.Humanize</mrk>())
+        <mrk id="m15" translate="no">Console.WriteLine</mrk>("<mrk id="m16" translate="no">case</mrk>"<mrk id="m17" translate="no">.ToQuantity</mrk>(5))
+    End Sub
+End Module
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-74f9ae054436" name="Walkthrough.Packages.Run.Text" lx:written="1881edbb2a01" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Press F5. The program prints "3 hours ago" and "5 cases".</source>
+        <target>F5 キーを押します。プログラムは "3 hours ago" と "5 cases" を出力します。</target>
+      </segment>
+    </unit>
+    <unit id="u-013bb741846c" name="Walkthrough.Packages.Update.Title" lx:written="bb394529c1a1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Keep it up to date</source>
+        <target>最新の状態に保つ</target>
+      </segment>
+    </unit>
+    <unit id="u-8350dbe3d0ed" name="Walkthrough.Packages.Update.Text" lx:written="974c3a1e27e8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> lists the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> on the tab Installed, where you can remove one. The tab Updates shows newer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk>.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>の管理」の「インストール済み」タブには<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>が一覧表示され、そこで削除もできます。「更新」タブには新しい<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>が表示されます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-9710575bb1aa" original="../../src/AddIns/Misc/Publishing/.vsextension/string-resources.json">
     <unit id="u-3d7afc5474c9" name="Publishing.Command" lx:written="838cfdf6082d" its:tool="Claude Opus 5.6">
@@ -21788,12 +23716,204 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>閉じる (Esc)</target>
       </segment>
     </unit>
+    <unit id="u-89b931f98f17" name="Walkthrough.Terminal.Title" lx:written="55117a2ac548" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-d93a38657730" name="Walkthrough.Terminal.Description" lx:written="6e345bfe1cf0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> beside your code, in the right <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk> ライン <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>を、コードのそばで、適切な<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>から実<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>します。</target>
+      </segment>
+    </unit>
+    <unit id="u-2f2498bbd4c3" name="Walkthrough.Terminal.Open.Title" lx:written="2daabed48b96" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-d7579bf5ecb0" name="Walkthrough.Terminal.Open.Text" lx:written="a8684879f3c7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad is a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> inside OpenDevelop. It starts in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Ctrl and the backtick key open it too.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドは OpenDevelop の中の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">コマンド ライン</mrk>です。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>で開始します。Ctrl キーとバッククォート (`) キーでも開きます。</target>
+      </segment>
+    </unit>
+    <unit id="u-3e357e5990e2" name="Walkthrough.Terminal.Open.Button" lx:written="2daabed48b96" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-cbe069e1191a" name="Walkthrough.Terminal.Run.Title" lx:written="941a965e9305" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を実行する</target>
+      </segment>
+    </unit>
+    <unit id="u-3a988f7412b4" name="Walkthrough.Terminal.Run.Text" lx:written="1338bbc7e39c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Enter this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk>. It lists the <mrk id="m2" translate="no">.NET</mrk> SDKs on your computer:
+
+dotnet <mrk id="m3" translate="no">--list-sdks</mrk>
+
+Then mark this step as done.</source>
+        <target>次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を入力します。コンピューターにある <mrk id="m2" translate="no">.NET</mrk> SDK が一覧表示されます:
+
+dotnet <mrk id="m3" translate="no">--list-sdks</mrk>
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-d6136434b100" name="Walkthrough.Terminal.Second.Title" lx:written="2e93adaf4b2e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work with two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk></source>
+        <target>2 つの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-53f454ae2ef1" name="Walkthrough.Terminal.Second.Text" lx:written="ebc6e90e44c6" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose Split <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> Left and Right in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> of the pad. A <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> can run on one side while you work on the other. Kill <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> ends the current one.
+
+Then mark this step as done.</source>
+        <target>パッドの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">ツール バー</mrk>で「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を左右に分割」を選びます。片側で<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>を動かしながら、もう片側で作業できます。「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を強制終了」は現在のターミナルを終了します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-1faedc464518" name="Walkthrough.Terminal.Folder.Title" lx:written="84def8ce7080" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Start in another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk></source>
+        <target>別の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>で開始する</target>
+      </segment>
+    </unit>
+    <unit id="u-507e04982340" name="Walkthrough.Terminal.Folder.Text" lx:written="68833b11ad65" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Open in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>. The new <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> starts in its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.
+
+Then mark this step as done.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>または<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を右クリックし、「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>で開く」を選びます。新しい<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>がその<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>で開始します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-d1efa82d60d7" name="Walkthrough.Terminal.Send.Title" lx:written="ba522bb8ab02" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Send text from the editor</source>
+        <target>エディターからテキストを送信する</target>
+      </segment>
+    </unit>
+    <unit id="u-1980595b2484" name="Walkthrough.Terminal.Send.Text" lx:written="34126a42ad78" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Select a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, such as one in a README, right-click it and choose Send to <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>.
+
+Then mark this step as done.</source>
+        <target>README などの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を選択し、右クリックして「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>に送信」を選びます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-e94999d8edd9" original="../../src/AddIns/Misc/TextTemplating/Project/.vsextension/string-resources.json">
     <unit id="u-3890d90d5572" name="TextTemplating.Menu.Title" lx:written="40ef1787d7bf" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk>...</source>
         <target>T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">処理</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-581d7db139ae" name="Walkthrough.T4.Title" lx:written="43592e19cd9e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Generate code with a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>でコードを生成する</target>
+      </segment>
+    </unit>
+    <unit id="u-d7386f29afab" name="Walkthrough.T4.Description" lx:written="f96e538d2957" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Let a T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> write code that would be tedious to write by hand.</source>
+        <target>手で書くのが面倒なコードを、T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>に書かせます。</target>
+      </segment>
+    </unit>
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="df3c024497ba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Console App」を選び、名前を入力して<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="d49bb19583f9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Write the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を書く</target>
+      </segment>
+    </unit>
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="c429668652a8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+
+<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m8" translate="no">{</mrk>
+<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m12" translate="no">}</mrk>
+
+Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
+
+Then mark this step as done.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に <mrk id="m2" translate="no">Planets.tt</mrk> という空の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を追加し、次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+
+<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static class Planets
+<mrk id="m8" translate="no">{</mrk>
+<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m12" translate="no">}</mrk>
+
+&lt;# と #&gt; の間のテキストは、実行される C# コードです。それ以外はすべて結果に出力されます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-b9544cc7a0fd" name="Walkthrough.T4.Process.Title" lx:written="088946c28bd2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Run the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を実行する</target>
+      </segment>
+    </unit>
+    <unit id="u-18d5a727dedb" name="Walkthrough.T4.Process.Text" lx:written="6a4acd3c7f31" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> runs all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">templates</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, and writes <mrk id="m4" translate="no">Planets.cs</mrk> beside <mrk id="m5" translate="no">Planets.tt</mrk>. Saving the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> does the same.</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>は<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>のすべての<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を実行し、<mrk id="m5" translate="no">Planets.tt</mrk> の隣に <mrk id="m4" translate="no">Planets.cs</mrk> を書き出します。<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を保存したときも同じです。</target>
+      </segment>
+    </unit>
+    <unit id="u-259f1d59f1a3" name="Walkthrough.T4.Process.Button" lx:written="2deeac9e2a1f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk></source>
+        <target>T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">処理</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-388aa76e2efc" name="Walkthrough.T4.Use.Title" lx:written="e9d4e5a1f577" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the generated code</source>
+        <target>生成されたコードを使う</target>
+      </segment>
+    </unit>
+    <unit id="u-e9ced02b706a" name="Walkthrough.T4.Use.Text" lx:written="fea9bf717e56" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> with this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F5. The program prints Earth:
+
+<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+
+Add a planet to the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> and save it, and the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has it too. Never change <mrk id="m7" translate="no">Planets.cs</mrk> by hand.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk> の内容を次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換え、F5 キーを押します。プログラムは Earth と出力します:
+
+<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+
+<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>に惑星を追加して保存すると、<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">クラス</mrk>にも追加されます。<mrk id="m7" translate="no">Planets.cs</mrk> は決して手で変更しないでください。</target>
       </segment>
     </unit>
   </file>
@@ -22646,6 +24766,158 @@ Every translation is marked to be checked by you.</source>
       <segment state="translated">
         <source>Changed both in the translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> and in the program <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. The text of the program <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was kept; the other one is in the note.</source>
         <target>翻訳<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>とプログラム <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の両方で変更されています。プログラム <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>のテキストを残し、もう一方はメモに入れました。</target>
+      </segment>
+    </unit>
+    <unit id="u-342548501ab3" name="Walkthrough.Translate.Title" lx:written="a0cfd5457ee9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translate a program</source>
+        <target>プログラムを翻訳する</target>
+      </segment>
+    </unit>
+    <unit id="u-3094f1da952d" name="Walkthrough.Translate.Description" lx:written="93ae8048df11" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Keep the texts of a program in a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of their own and translate them in the Translator.</source>
+        <target>プログラムのテキストを独立した<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>に置き、翻訳エディターで翻訳します。</target>
+      </segment>
+    </unit>
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="df3c024497ba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「Console App」を選び、名前を入力して<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。</target>
+      </segment>
+    </unit>
+    <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="4365f67167d5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Put the texts into a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>テキストを<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>に入れる</target>
+      </segment>
+    </unit>
+    <unit id="u-597380b3fa06" name="Walkthrough.Translate.Texts.Text" lx:written="7f6e1e81ae3a" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, choose Add &gt; New <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>, and create an empty resource <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Text.resx</mrk>. Open it as text and add these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/root&gt;:
+
+<mrk id="m6" translate="no">&lt;data</mrk> name="<mrk id="m7" translate="no">Greeting</mrk>" <mrk id="m8" translate="no">xml:space</mrk>="<mrk id="m9" translate="no">preserve</mrk>"&gt;
+  <mrk id="m10" translate="no">&lt;value&gt;Hello</mrk>, <mrk id="m11" translate="no">{0}</mrk>!&lt;/<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>&gt;
+&lt;/data&gt;
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を右クリックし、「追加 &gt; 新しい<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>」を選んで、<mrk id="m4" translate="no">Text.resx</mrk> という空のリソース <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成します。テキストとして開き、&lt;/root&gt; の上に次の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+
+<mrk id="m6" translate="no">&lt;data</mrk> name="<mrk id="m7" translate="no">Greeting</mrk>" <mrk id="m8" translate="no">xml:space</mrk>="<mrk id="m9" translate="no">preserve</mrk>"&gt;
+  <mrk id="m10" translate="no">&lt;value&gt;Hello</mrk>, <mrk id="m11" translate="no">{0}</mrk>!&lt;/value&gt;
+&lt;/data&gt;
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-e07bfba52a39" name="Walkthrough.Translate.Language.Title" lx:written="5098fad2deee" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を追加する</target>
+      </segment>
+    </unit>
+    <unit id="u-7aa36fd1cf74" name="Walkthrough.Translate.Language.Text" lx:written="da9b050cae73" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a second empty resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named Text.fr.resx. The letters before .resx name the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>; fr is French.
+
+Then mark this step as done.</source>
+        <target>Text.fr.resx という 2 つ目の空のリソース <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成します。.resx の前の文字は<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を表し、fr はフランス語です。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-234c8ebbc8bb" name="Walkthrough.Translate.Translate.Title" lx:written="a22140a73d01" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Translate</source>
+        <target>翻訳</target>
+      </segment>
+    </unit>
+    <unit id="u-d32676d7405d" name="Walkthrough.Translate.Translate.Text" lx:written="52be6e006912" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open <mrk id="m1" translate="no">Text.fr.resx</mrk> and choose its tab Translator. Greeting is listed as Untranslated. Select it, write the translation, and save the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+Bonjour, <mrk id="m3" translate="no">{0}</mrk> !
+
+If you leave out the part in braces, the Translator reports a problem.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">Text.fr.resx</mrk> を開き、「翻訳エディター」タブを選びます。Greeting が「未翻訳」として表示されています。それを選択し、翻訳を書いて<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を保存します:
+
+Bonjour, <mrk id="m3" translate="no">{0}</mrk> !
+
+波かっこの部分を書き忘れると、翻訳エディターが問題を報告します。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-992e1a74e75a" name="Walkthrough.Translate.Run.Title" lx:written="a9984abedbe7" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Use the translation</source>
+        <target>翻訳を使う</target>
+      </segment>
+    </unit>
+    <unit id="u-fe58009a283b" name="Walkthrough.Translate.Run.Text" lx:written="05709164db1d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press F5. The program greets in French:
+
+C#:
+
+<mrk id="m4" translate="no">using System.Globalization;</mrk>
+<mrk id="m5" translate="no">using System.Resources;</mrk>
+
+<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
+<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+
+Visual Basic:
+
+Imports <mrk id="m14" translate="no">System.Globalization</mrk>
+Imports <mrk id="m15" translate="no">System.Resources</mrk>
+
+<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+    Sub Main()
+        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>)
+        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+    End Sub
+End <mrk id="m27" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+
+Without the <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with CurrentUICulture, a program follows the <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the system.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) の内容を次の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に置き換え、F5 キーを押します。プログラムがフランス語であいさつします:
+
+C#:
+
+<mrk id="m4" translate="no">using System.Globalization;</mrk>
+<mrk id="m5" translate="no">using System.Resources;</mrk>
+
+<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
+<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+
+Visual Basic:
+
+Imports <mrk id="m14" translate="no">System.Globalization</mrk>
+Imports <mrk id="m15" translate="no">System.Resources</mrk>
+
+Module Program
+    Sub Main()
+        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", assembly)
+        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+    End Sub
+End Module
+
+CurrentUICulture のある<mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>がなければ、プログラムはシステムの<mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>に従います。</target>
+      </segment>
+    </unit>
+    <unit id="u-d97ea5508864" name="Walkthrough.Translate.More.Text" lx:written="efbe5a70e516" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>A translation <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> shows the texts of many <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> in one list, keeps terms the same and records who checked a text.</source>
+        <target>翻訳<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>では、多くの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>のテキストが 1 つの一覧に表示され、用語が統一され、誰がテキストを確認したかが記録されます。</target>
       </segment>
     </unit>
   </file>
@@ -24064,6 +26336,124 @@ dotnet new gitignore</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>git の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk> (空の場合は検索)</target>
+      </segment>
+    </unit>
+    <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="a9dfcca1b63f" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Merge branches in Git</source>
+        <target>Git でブランチをマージする</target>
+      </segment>
+    </unit>
+    <unit id="u-273488899592" name="Walkthrough.GitBranches.Description" lx:written="2dc709263119" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Work on two branches, merge them, and resolve a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk>.</source>
+        <target>2 つのブランチで作業し、マージして、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">競合</mrk>を解決します。</target>
+      </segment>
+    </unit>
+    <unit id="u-26be9085780f" name="Walkthrough.GitBranches.Open.Title" lx:written="5bb796a3b1f0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> for practice</source>
+        <target>練習用の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-6580ca54d0a7" name="Walkthrough.GitBranches.Open.Text" lx:written="d659bea7e2e0" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in which you can try things, with everything committed. The walkthrough "Keep <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> with Git" shows how to make one.</source>
+        <target>いろいろ試せる Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>にあり、すべてコミット済みの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開きます。リポジトリの作り方は、チュートリアル「Git で<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>を残す」で説明しています。</target>
+      </segment>
+    </unit>
+    <unit id="u-fc323f678e48" name="Walkthrough.GitBranches.Branch.Title" lx:written="d981c77b81a3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>を作成する</target>
+      </segment>
+    </unit>
+    <unit id="u-63c0d1f3537d" name="Walkthrough.GitBranches.Branch.Text" lx:written="bf9d290cf810" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click the newest commit, choose Create <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">Branch</mrk> and name the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> idea. OpenDevelop shows the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> that you are on in the graph.</source>
+        <target>最新のコミットを右クリックし、「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>の作成」を選んで、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>に idea という名前を付けます。グラフには、現在いる<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>が示されます。</target>
+      </segment>
+    </unit>
+    <unit id="u-f848c048f4b6" name="Walkthrough.GitBranches.Branch.Button" lx:written="e25397e3a5c8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Open the Git Workbench</source>
+        <target>Git Workbench を開く</target>
+      </segment>
+    </unit>
+    <unit id="u-0d5f64a615c6" name="Walkthrough.GitBranches.First.Title" lx:written="bc78b031e61e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Commit on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>でコミットする</target>
+      </segment>
+    </unit>
+    <unit id="u-98443ce2c753" name="Walkthrough.GitBranches.First.Text" lx:written="7389837b148e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Make sure that idea is checked out: double-click its name in the graph if it is not. Change one <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, save it and commit it in the Git Changes pad.
+
+Then mark this step as done.</source>
+        <target>idea がチェックアウトされていることを確認します。されていない場合は、グラフでその名前をダブルクリックします。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の 1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を変更して保存し、「Git 変更」パッドでコミットします。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-ac684aac1b67" name="Walkthrough.GitBranches.Second.Title" lx:written="367330d437e8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Change the same <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> on the main <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk></source>
+        <target>メインの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>で同じ<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を変更する</target>
+      </segment>
+    </unit>
+    <unit id="u-93da09b3bc50" name="Walkthrough.GitBranches.Second.Text" lx:written="a6c9833288cb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Double-click the name of the main <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">branch</mrk> in the graph. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> has its old text again. Change the same <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in another way, save and commit.
+
+Then mark this step as done.</source>
+        <target>グラフでメインの<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>の名前をダブルクリックします。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>は元の内容に戻っています。同じ<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を別の内容に変更し、保存してコミットします。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-a81ec025fdbd" name="Walkthrough.GitBranches.Merge.Title" lx:written="af33393bdaa9" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Merge</source>
+        <target>マージ</target>
+      </segment>
+    </unit>
+    <unit id="u-ba3e86f64938" name="Walkthrough.GitBranches.Merge.Text" lx:written="a3cd26f59ba8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Right-click idea in the graph and choose Merge into Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">Branch</mrk>. Both branches changed the same <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, so Git cannot decide, and the Git Changes pad shows a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk>. Abort would go back to where you were.
+
+Then mark this step as done.</source>
+        <target>グラフで idea を右クリックし、「現在の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-branch">ブランチ</mrk>にマージ」を選びます。両方のブランチが同じ<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を変更しているため Git には判断できず、「Git 変更」パッドに<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-conflict">競合</mrk>が表示されます。「中止」を選ぶと、元の状態に戻ります。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-652e65848470" name="Walkthrough.GitBranches.Resolve.Title" lx:written="e0d004bca006" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Resolve the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">conflict</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-conflict">競合</mrk>を解決する</target>
+      </segment>
+    </unit>
+    <unit id="u-7657d668c8cd" name="Walkthrough.GitBranches.Resolve.Text" lx:written="7d7e465d4b3e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Double-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> in the Git Changes pad. The two <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> are at the top and the result is below. Choose Left, Right or Both, or write the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> yourself. Then choose Mark as Resolved, and Continue in the Git Changes pad.
+
+Then mark this step as done.</source>
+        <target>「Git 変更」パッドで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>をダブルクリックします。上に 2 つの<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>、下に結果が表示されます。「左」、「右」、「両方」のいずれかを選ぶか、自分で<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます。次に「解決済みにする」を選び、「Git 変更」パッドで「続行」を選びます。
+
+その後、このステップを完了にしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-25c57140b587" name="Walkthrough.GitBranches.Look.Title" lx:written="a38c1d2b6c36" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Look at the result</source>
+        <target>結果を確認する</target>
+      </segment>
+    </unit>
+    <unit id="u-27901a4c7278" name="Walkthrough.GitBranches.Look.Text" lx:written="8660bdabbe08" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The graph shows how the two branches come together. You no longer need idea: right-click its name to delete it. Your commits stay.</source>
+        <target>グラフには、2 つのブランチが合流する様子が表示されます。idea はもう必要ないので、名前を右クリックして削除できます。コミットは残ります。</target>
       </segment>
     </unit>
   </file>

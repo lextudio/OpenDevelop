@@ -233,5 +233,22 @@
   "ICSharpCode.GitAddIn.Settings": "Git",
   "AddIns.Git.SettingAddNewFiles": "Automatically add new files to Git",
   "AddIns.Git.SettingRemoveDeletedFiles": "Automatically remove deleted files from Git",
-  "AddIns.Git.SettingPathToGit": "Path to git (empty: find it)"
+  "AddIns.Git.SettingPathToGit": "Path to git (empty: find it)",
+  "Walkthrough.GitBranches.Title": "Merge branches in Git",
+  "Walkthrough.GitBranches.Description": "Work on two branches, merge them, and resolve a conflict.",
+  "Walkthrough.GitBranches.Open.Title": "Open a repository for practice",
+  "Walkthrough.GitBranches.Open.Text": "Open a solution in a Git repository in which you can try things, with everything committed. The walkthrough \"Keep versions with Git\" shows how to make one.",
+  "Walkthrough.GitBranches.Branch.Title": "Create a branch",
+  "Walkthrough.GitBranches.Branch.Text": "Right-click the newest commit, choose Create Branch and name the branch idea. OpenDevelop shows the branch that you are on in the graph.",
+  "Walkthrough.GitBranches.Branch.Button": "Open the Git Workbench",
+  "Walkthrough.GitBranches.First.Title": "Commit on the branch",
+  "Walkthrough.GitBranches.First.Text": "Make sure that idea is checked out: double-click its name in the graph if it is not. Change one line of a file, save it and commit it in the Git Changes pad.\n\nThen mark this step as done.",
+  "Walkthrough.GitBranches.Second.Title": "Change the same line on the main branch",
+  "Walkthrough.GitBranches.Second.Text": "Double-click the name of the main branch in the graph. The file has its old text again. Change the same line in another way, save and commit.\n\nThen mark this step as done.",
+  "Walkthrough.GitBranches.Merge.Title": "Merge",
+  "Walkthrough.GitBranches.Merge.Text": "Right-click idea in the graph and choose Merge into Current Branch. Both branches changed the same line, so Git cannot decide, and the Git Changes pad shows a conflict. Abort would go back to where you were.\n\nThen mark this step as done.",
+  "Walkthrough.GitBranches.Resolve.Title": "Resolve the conflict",
+  "Walkthrough.GitBranches.Resolve.Text": "Double-click the file in the Git Changes pad. The two versions are at the top and the result is below. Choose Left, Right or Both, or write the line yourself. Then choose Mark as Resolved, and Continue in the Git Changes pad.\n\nThen mark this step as done.",
+  "Walkthrough.GitBranches.Look.Title": "Look at the result",
+  "Walkthrough.GitBranches.Look.Text": "The graph shows how the two branches come together. You no longer need idea: right-click its name to delete it. Your commits stay."
 }

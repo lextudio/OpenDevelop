@@ -9,9 +9,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>The walkthroughs of the IDE itself. Those of an add-in are in that add-in.</summary>
 	public static class ShellWalkthroughs
 	{
-		// A document of this kind has changes: the user works on it.
-		static ActivationConstraint Editing(string fileNamePattern)
-			=> ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, fileNamePattern) & ShellExtension.DocumentNeedsSaving;
+		static ActivationConstraint Editing(string fileNamePattern) => WalkthroughConditions.Editing(fileNamePattern);
 
 		static WalkthroughAction NewSolution => WalkthroughAction.Command<CreateNewSolution>("${res:Walkthrough.NewSolution}");
 
@@ -164,6 +162,189 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}) {
 				Order = 50, Group = WalkthroughGroup.ToolsAndExtensions,
 				// The page cannot start a second IDE.
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough WpfDataAndStyles { get; } = new("wpf-data-and-styles", "${res:Walkthrough.WpfData.Title}", "${res:Walkthrough.WpfData.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.Wpf.Create.Title}", "${res:Walkthrough.Wpf.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.WPF),
+			},
+			new WalkthroughStep("bind", "${res:Walkthrough.WpfData.Bind.Title}", "${res:Walkthrough.WpfData.Bind.Text}") {
+				CompletedWhen = Editing(@"\.xaml$"),
+			},
+			new WalkthroughStep("style", "${res:Walkthrough.WpfData.Style.Title}", "${res:Walkthrough.WpfData.Style.Text}"),
+			new WalkthroughStep("data", "${res:Walkthrough.WpfData.Data.Title}", "${res:Walkthrough.WpfData.Data.Text}"),
+			new WalkthroughStep("list", "${res:Walkthrough.WpfData.List.Title}", "${res:Walkthrough.WpfData.List.Text}"),
+			new WalkthroughStep("run", "${res:Walkthrough.CSharp.Run.Title}", "${res:Walkthrough.WpfData.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.WPF) & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),
+			}) {
+				Order = 21, Group = WalkthroughGroup.Applications,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough MoveToOpenAvalon { get; } = new("move-to-openavalon", "${res:Walkthrough.Migrate.Title}", "${res:Walkthrough.Migrate.Description}",
+			new WalkthroughStep("prepare", "${res:Walkthrough.Migrate.Prepare.Title}", "${res:Walkthrough.Migrate.Prepare.Text}"),
+			new WalkthroughStep("line", "${res:Walkthrough.Migrate.Line.Title}", "${res:Walkthrough.Migrate.Line.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectBuildProperty("IsOpenAvalonDesktop", "^(?i)true$"),
+			},
+			new WalkthroughStep("build", "${res:Walkthrough.Build.Title}", "${res:Walkthrough.Migrate.Build.Text}"),
+			new WalkthroughStep("design", "${res:Walkthrough.Migrate.Design.Title}", "${res:Walkthrough.Migrate.Design.Text}"),
+			new WalkthroughStep("run", "${res:Walkthrough.CSharp.Run.Title}", "${res:Walkthrough.Migrate.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectBuildProperty("IsOpenAvalonDesktop", "^(?i)true$") & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),
+			},
+			new WalkthroughStep("more", "${res:Walkthrough.Extension.More.Title}", "${res:Walkthrough.Migrate.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.Extension.More.Button}", "https://opendevelop.net/ui-framework/migrating"),
+			}) {
+				Order = 23, Group = WalkthroughGroup.Applications,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough FirstBlazorApp { get; } = new("first-blazor-app", "${res:Walkthrough.Blazor.Title}", "${res:Walkthrough.Blazor.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.Blazor.Create.Title}", "${res:Walkthrough.Blazor.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore),
+			},
+			new WalkthroughStep("run", "${res:Walkthrough.Blazor.Run.Title}", "${res:Walkthrough.Blazor.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore) & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),
+			},
+			new WalkthroughStep("page", "${res:Walkthrough.Blazor.Page.Title}", "${res:Walkthrough.Blazor.Page.Text}") {
+				CompletedWhen = Editing(@"\.razor$"),
+			},
+			new WalkthroughStep("link", "${res:Walkthrough.Blazor.Link.Title}", "${res:Walkthrough.Blazor.Link.Text}"),
+			new WalkthroughStep("breakpoint", "${res:Walkthrough.Wpf.Breakpoint.Title}", "${res:Walkthrough.Blazor.Breakpoint.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore) & ShellExtension.DebuggeePaused,
+			}) {
+				Order = 25, Group = WalkthroughGroup.Applications,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough FirstWebApi { get; } = new("first-web-api", "${res:Walkthrough.WebApi.Title}", "${res:Walkthrough.WebApi.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.WebApi.Create.Title}", "${res:Walkthrough.WebApi.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore),
+			},
+			new WalkthroughStep("write", "${res:Walkthrough.WebApi.Write.Title}", "${res:Walkthrough.WebApi.Write.Text}") {
+				CompletedWhen = Editing(@"\.cs$"),
+			},
+			new WalkthroughStep("run", "${res:Walkthrough.WebApi.Run.Title}", "${res:Walkthrough.WebApi.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore) & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),
+			},
+			new WalkthroughStep("breakpoint", "${res:Walkthrough.WebApi.Breakpoint.Title}", "${res:Walkthrough.WebApi.Breakpoint.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.AspNetCore) & ShellExtension.DebuggeePaused,
+			},
+			new WalkthroughStep("openapi", "${res:Walkthrough.WebApi.Openapi.Title}", "${res:Walkthrough.WebApi.Openapi.Text}")) {
+				Order = 26, Group = WalkthroughGroup.Applications,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough LearnVisualBasic { get; } = new("learn-visual-basic", "${res:Walkthrough.VisualBasic.Title}", "${res:Walkthrough.VisualBasic.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.CSharp.Create.Title}", "${res:Walkthrough.VisualBasic.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.VB),
+			},
+			new WalkthroughStep("write", "${res:Walkthrough.CSharp.Write.Title}", "${res:Walkthrough.VisualBasic.Write.Text}") {
+				CompletedWhen = Editing(@"\.vb$"),
+			},
+			new WalkthroughStep("run", "${res:Walkthrough.CSharp.Run.Title}", "${res:Walkthrough.CSharp.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ShellExtension.IsDebugging | ShellExtension.ExternalSession,
+			},
+			new WalkthroughStep("loop", "${res:Walkthrough.CSharp.Loop.Title}", "${res:Walkthrough.VisualBasic.Loop.Text}"),
+			new WalkthroughStep("breakpoint", "${res:Walkthrough.CSharp.Breakpoint.Title}", "${res:Walkthrough.CSharp.Breakpoint.Text}") {
+				CompletedWhen = ShellExtension.DebuggeePaused,
+			},
+			new WalkthroughStep("window", "${res:Walkthrough.VisualBasic.Window.Title}", "${res:Walkthrough.VisualBasic.Window.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.VB) & ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.WindowsForms),
+			},
+			new WalkthroughStep("button", "${res:Walkthrough.VisualBasic.Button.Title}", "${res:Walkthrough.VisualBasic.Button.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.WindowsForms) & ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.VB) & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),
+			},
+			new WalkthroughStep("more", "${res:Walkthrough.CSharp.More.Title}", "${res:Walkthrough.VisualBasic.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.OpenManual}", "https://opendevelop.net/manual/vb-fsharp-desktop"),
+			}) {
+				Order = 11, Group = WalkthroughGroup.Languages,
+			};
+
+		[Contribution]
+		public static Walkthrough KnowTheIde { get; } = new("know-the-ide", "${res:Walkthrough.Ide.Title}", "${res:Walkthrough.Ide.Description}",
+			new WalkthroughStep("open", "${res:Walkthrough.Ide.Open.Title}", "${res:Walkthrough.Ide.Open.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+			},
+			new WalkthroughStep("pads", "${res:Walkthrough.Ide.Pads.Title}", "${res:Walkthrough.Ide.Pads.Text}"),
+			new WalkthroughStep("layout", "${res:Walkthrough.Ide.Layout.Title}", "${res:Walkthrough.Ide.Layout.Text}"),
+			new WalkthroughStep("goto", "${res:Walkthrough.Ide.Goto.Title}", "${res:Walkthrough.Ide.Goto.Text}"),
+			new WalkthroughStep("options", "${res:Walkthrough.Ide.Options.Title}", "${res:Walkthrough.Ide.Options.Text}") {
+				Action = WalkthroughAction.Command<OptionsCommand>("${res:Walkthrough.Ide.Options.Button}"),
+			},
+			new WalkthroughStep("more", "${res:Walkthrough.CSharp.More.Title}", "${res:Walkthrough.Ide.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.OpenManual}", "https://opendevelop.net/manual/"),
+			}) {
+				Order = 3, Group = WalkthroughGroup.StartHere,
+			};
+
+		[Contribution]
+		public static Walkthrough OpenExistingProject { get; } = new("open-existing-project", "${res:Walkthrough.Existing.Title}", "${res:Walkthrough.Existing.Description}",
+			new WalkthroughStep("open", "${res:Walkthrough.Existing.Open.Title}", "${res:Walkthrough.Existing.Open.Text}") {
+				Action = WalkthroughAction.Command<LoadSolution>("${res:Walkthrough.Existing.Open.Button}"),
+				CompletedWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+			},
+			new WalkthroughStep("trust", "${res:Walkthrough.Existing.Trust.Title}", "${res:Walkthrough.Existing.Trust.Text}"),
+			new WalkthroughStep("build", "${res:Walkthrough.Build.Title}", "${res:Walkthrough.Existing.Build.Text}"),
+			new WalkthroughStep("run", "${res:Walkthrough.File.Run.Title}", "${res:Walkthrough.Existing.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ShellExtension.IsDebugging | ShellExtension.ExternalSession,
+			},
+			new WalkthroughStep("folder", "${res:Walkthrough.Existing.Folder.Title}", "${res:Walkthrough.Existing.Folder.Text}"),
+			new WalkthroughStep("more", "${res:Walkthrough.Extension.More.Title}", "${res:Walkthrough.Existing.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.OpenManual}", "https://opendevelop.net/manual/projects"),
+			}) {
+				Order = 5, Group = WalkthroughGroup.StartHere,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough SeveralProjects { get; } = new("several-projects", "${res:Walkthrough.Projects.Title}", "${res:Walkthrough.Projects.Description}",
+			new WalkthroughStep("create", "${res:Walkthrough.CreateProgram}", "${res:Walkthrough.Projects.Create.Text}") {
+				Action = NewSolution,
+				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.CSharp) | ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.VB),
+			},
+			new WalkthroughStep("library", "${res:Walkthrough.Projects.Library.Title}", "${res:Walkthrough.Projects.Library.Text}"),
+			new WalkthroughStep("class", "${res:Walkthrough.Projects.Class.Title}", "${res:Walkthrough.Projects.Class.Text}"),
+			new WalkthroughStep("reference", "${res:Walkthrough.Projects.Reference.Title}", "${res:Walkthrough.Projects.Reference.Text}"),
+			new WalkthroughStep("use", "${res:Walkthrough.Projects.Use.Title}", "${res:Walkthrough.Projects.Use.Text}"),
+			new WalkthroughStep("run", "${res:Walkthrough.CSharp.Run.Title}", "${res:Walkthrough.Projects.Run.Text}") {
+				Action = StartDebugging,
+				CompletedWhen = ShellExtension.IsDebugging | ShellExtension.ExternalSession,
+			}) {
+				Order = 18, Group = WalkthroughGroup.StartHere,
+				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
+			};
+
+		[Contribution]
+		public static Walkthrough PublishExtension { get; } = new("publish-extension", "${res:Walkthrough.PublishExtension.Title}", "${res:Walkthrough.PublishExtension.Description}",
+			new WalkthroughStep("open", "${res:Walkthrough.PublishExtension.Open.Title}", "${res:Walkthrough.PublishExtension.Open.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectBuildProperty("OpenDevelopUseExtensibility", "^(?i)true$"),
+			},
+			new WalkthroughStep("pack", "${res:Walkthrough.PublishExtension.Pack.Title}", "${res:Walkthrough.PublishExtension.Pack.Text}"),
+			new WalkthroughStep("test", "${res:Walkthrough.PublishExtension.Test.Title}", "${res:Walkthrough.PublishExtension.Test.Text}"),
+			new WalkthroughStep("release", "${res:Walkthrough.PublishExtension.Release.Title}", "${res:Walkthrough.PublishExtension.Release.Text}"),
+			new WalkthroughStep("users", "${res:Walkthrough.PublishExtension.Users.Title}", "${res:Walkthrough.PublishExtension.Users.Text}"),
+			new WalkthroughStep("more", "${res:Walkthrough.CSharp.More.Title}", "${res:Walkthrough.PublishExtension.More.Text}") {
+				Action = WalkthroughAction.Open("${res:Walkthrough.Extension.More.Button}", "https://opendevelop.net/extensibility/publishing"),
+			}) {
+				Order = 52, Group = WalkthroughGroup.ToolsAndExtensions,
 				VisibleWhen = !ActivationConstraint.ClientContext(ShellContextKey.IsBrowser, "^true$"),
 			};
 	}

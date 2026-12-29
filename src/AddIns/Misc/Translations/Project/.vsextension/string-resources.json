@@ -138,5 +138,17 @@
   "Translator.Xliff.None": "{0} keeps no translation files. To have them, name their folder in the property {1} of the project file.",
   "Translator.Xliff.Updated": "Translation files updated: {0} texts added, {1} changed, {2} removed, {3} to be checked again.",
   "Translator.Xliff.Written": "Program files written: {0}. Translations changed in them: {1}.",
-  "Translator.Xliff.Conflict": "Changed both in the translation file and in the program file. The text of the program file was kept; the other one is in the note."
+  "Translator.Xliff.Conflict": "Changed both in the translation file and in the program file. The text of the program file was kept; the other one is in the note.",
+  "Walkthrough.Translate.Title": "Translate a program",
+  "Walkthrough.Translate.Description": "Keep the texts of a program in a file of their own and translate them in the Translator.",
+  "Walkthrough.Translate.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",
+  "Walkthrough.Translate.Texts.Title": "Put the texts into a file",
+  "Walkthrough.Translate.Texts.Text": "Right-click the project, choose Add > New Item, and create an empty resource file named Text.resx. Open it as text and add these lines above </root>:\n\n<data name=\"Greeting\" xml:space=\"preserve\">\n  <value>Hello, {0}!</value>\n</data>\n\nThen mark this step as done.",
+  "Walkthrough.Translate.Language.Title": "Add a language",
+  "Walkthrough.Translate.Language.Text": "Create a second empty resource file named Text.fr.resx. The letters before .resx name the language; fr is French.\n\nThen mark this step as done.",
+  "Walkthrough.Translate.Translate.Title": "Translate",
+  "Walkthrough.Translate.Translate.Text": "Open Text.fr.resx and choose its tab Translator. Greeting is listed as Untranslated. Select it, write the translation, and save the file:\n\nBonjour, {0} !\n\nIf you leave out the part in braces, the Translator reports a problem.\n\nThen mark this step as done.",
+  "Walkthrough.Translate.Run.Title": "Use the translation",
+  "Walkthrough.Translate.Run.Text": "Replace the text of Program.cs (Program.vb) with these lines and press F5. The program greets in French:\n\nC#:\n\nusing System.Globalization;\nusing System.Resources;\n\nvar assembly = typeof(Program).Assembly;\nvar texts = new ResourceManager(assembly.GetName().Name + \".Text\", assembly);\nCultureInfo.CurrentUICulture = new CultureInfo(\"fr\");\nConsole.WriteLine(texts.GetString(\"Greeting\")!, \"Ada\");\n\nVisual Basic:\n\nImports System.Globalization\nImports System.Resources\n\nModule Program\n    Sub Main()\n        Dim assembly = GetType(Program).Assembly\n        Dim texts As New ResourceManager(assembly.GetName().Name & \".Text\", assembly)\n        CultureInfo.CurrentUICulture = New CultureInfo(\"fr\")\n        Console.WriteLine(texts.GetString(\"Greeting\"), \"Ada\")\n    End Sub\nEnd Module\n\nWithout the line with CurrentUICulture, a program follows the language of the system.",
+  "Walkthrough.Translate.More.Text": "A translation project shows the texts of many files in one list, keeps terms the same and records who checked a text."
 }

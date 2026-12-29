@@ -5717,6 +5717,489 @@ Trust the folder only if you know where it came from.</value>
   <data name="Walkthrough.Finished" xml:space="preserve">
     <value>You have finished this walkthrough.</value>
   </data>
+  <data name="Walkthrough.WpfData.Title" xml:space="preserve">
+    <value>Show data in a WPF window</value>
+  </data>
+  <data name="Walkthrough.WpfData.Description" xml:space="preserve">
+    <value>Bind controls to data, give them a common look, and show a list.</value>
+  </data>
+  <data name="Walkthrough.WpfData.Bind.Title" xml:space="preserve">
+    <value>Bind one control to another</value>
+  </data>
+  <data name="Walkthrough.WpfData.Bind.Text" xml:space="preserve">
+    <value>Open MainWindow.xaml and write these lines between &lt;Grid&gt; and &lt;/Grid&gt;:
+
+&lt;StackPanel Margin="20"&gt;
+    &lt;TextBox x:Name="NameBox" Text="World" /&gt;
+    &lt;TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, {0}!'}" /&gt;
+&lt;/StackPanel&gt;
+
+A binding connects a property with data; here, the text follows what somebody types in the box above.</value>
+  </data>
+  <data name="Walkthrough.WpfData.Style.Title" xml:space="preserve">
+    <value>Give all texts the same look</value>
+  </data>
+  <data name="Walkthrough.WpfData.Style.Text" xml:space="preserve">
+    <value>Add these lines above &lt;Grid&gt;:
+
+&lt;Window.Resources&gt;
+    &lt;Style TargetType="TextBlock"&gt;
+        &lt;Setter Property="FontSize" Value="24" /&gt;
+        &lt;Setter Property="Foreground" Value="SteelBlue" /&gt;
+    &lt;/Style&gt;
+&lt;/Window.Resources&gt;
+
+A style without a name counts for every TextBlock in the window. The design view shows the change at once.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.WpfData.Data.Title" xml:space="preserve">
+    <value>Give the window some data</value>
+  </data>
+  <data name="Walkthrough.WpfData.Data.Text" xml:space="preserve">
+    <value>Open the code of the window. In C#, add the lines below InitializeComponent; in Visual Basic, add them inside the class.
+
+C#:
+
+DataContext = new[] {
+    new { Name = "Basil", Height = 40 },
+    new { Name = "Mint", Height = 60 }
+};
+
+Visual Basic:
+
+Public Sub New()
+    InitializeComponent()
+    DataContext = {
+        New With {.Name = "Basil", .Height = 40},
+        New With {.Name = "Mint", .Height = 60}
+    }
+End Sub
+
+The controls of a window look for their data in its DataContext.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.WpfData.List.Title" xml:space="preserve">
+    <value>Show it in a list</value>
+  </data>
+  <data name="Walkthrough.WpfData.List.Text" xml:space="preserve">
+    <value>In MainWindow.xaml, add these lines above &lt;/StackPanel&gt;:
+
+&lt;ListBox ItemsSource="{Binding}"&gt;
+    &lt;ListBox.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;TextBlock Text="{Binding Name}" /&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/ListBox.ItemTemplate&gt;
+&lt;/ListBox&gt;
+
+The template says how one item looks. The list is empty in the designer, because the program is not running.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.WpfData.Run.Text" xml:space="preserve">
+    <value>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</value>
+  </data>
+  <data name="Walkthrough.Migrate.Title" xml:space="preserve">
+    <value>Run a WPF or Windows Forms program on every system</value>
+  </data>
+  <data name="Walkthrough.Migrate.Description" xml:space="preserve">
+    <value>Move a program from Microsoft's WPF or Windows Forms to OpenAvalon. For many programs, it is one line.</value>
+  </data>
+  <data name="Walkthrough.Migrate.Prepare.Title" xml:space="preserve">
+    <value>Prepare the program</value>
+  </data>
+  <data name="Walkthrough.Migrate.Prepare.Text" xml:space="preserve">
+    <value>Commit your work, so that you can go back. The project must be SDK-style and target .NET 10 or .NET 11. Upgrade an older program on Windows first, and check that it still works. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Migrate.Line.Title" xml:space="preserve">
+    <value>Change one line</value>
+  </data>
+  <data name="Walkthrough.Migrate.Line.Text" xml:space="preserve">
+    <value>Open the solution. In the Projects pad, right-click the project and choose Edit Project File. Replace the first line with this one, change nothing else, and save the file:
+
+&lt;Project Sdk="OpenAvalon.Sdk/${OpenAvalonVersion}"&gt;</value>
+  </data>
+  <data name="Walkthrough.Build.Title" xml:space="preserve">
+    <value>Build it</value>
+  </data>
+  <data name="Walkthrough.Migrate.Build.Text" xml:space="preserve">
+    <value>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an error, look it up in the guide of the last step. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Migrate.Design.Title" xml:space="preserve">
+    <value>Look at the design</value>
+  </data>
+  <data name="Walkthrough.Migrate.Design.Text" xml:space="preserve">
+    <value>Open a window or a form. The design view shows it, also on macOS and Linux. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Migrate.Run.Text" xml:space="preserve">
+    <value>Press F5 and try each window. If you can, try the program on a second system too.</value>
+  </data>
+  <data name="Walkthrough.Migrate.More.Text" xml:space="preserve">
+    <value>The guide lists what needs more work, such as calls to Windows itself and controls of other companies.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Title" xml:space="preserve">
+    <value>Write a web app with Blazor</value>
+  </data>
+  <data name="Walkthrough.Blazor.Description" xml:space="preserve">
+    <value>Build a page that reacts to the user, in C# and without JavaScript.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Create.Title" xml:space="preserve">
+    <value>Create a Blazor app</value>
+  </data>
+  <data name="Walkthrough.Blazor.Create.Text" xml:space="preserve">
+    <value>Choose Blazor Web App, enter a name and create the solution.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Run.Title" xml:space="preserve">
+    <value>Look at the sample pages</value>
+  </data>
+  <data name="Walkthrough.Blazor.Run.Text" xml:space="preserve">
+    <value>Press F5. The app opens in the browser. The button on the page Counter runs the C# method in Components/Pages/Counter.razor.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Page.Title" xml:space="preserve">
+    <value>Add a page</value>
+  </data>
+  <data name="Walkthrough.Blazor.Page.Text" xml:space="preserve">
+    <value>Stop the program with Shift+F5. In the folder Components/Pages, create an empty file named Greeting.razor and write these lines into it:
+
+@page "/greeting"
+@rendermode InteractiveServer
+
+&lt;h1&gt;Greeting&lt;/h1&gt;
+
+&lt;input @bind="name" @bind:event="oninput" /&gt;
+&lt;p&gt;Hello, @name!&lt;/p&gt;
+
+@code {
+    string name = "world";
+}
+
+@bind connects the text box with the variable in both directions.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Link.Title" xml:space="preserve">
+    <value>Add a link to it</value>
+  </data>
+  <data name="Walkthrough.Blazor.Link.Text" xml:space="preserve">
+    <value>Open Components/Layout/NavMenu.razor and add these lines above &lt;/nav&gt;:
+
+&lt;div class="nav-item px-3"&gt;
+    &lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;
+&lt;/div&gt;
+
+Press F5, choose Greeting and type a name. The text below changes with every key.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Blazor.Breakpoint.Text" xml:space="preserve">
+    <value>In Counter.razor, click in the margin to the left of the line with currentCount++ to set a breakpoint. Press F5 and click the button of the page Counter: the program stops at this line. F5 continues.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Title" xml:space="preserve">
+    <value>Write a web API</value>
+  </data>
+  <data name="Walkthrough.WebApi.Description" xml:space="preserve">
+    <value>Answer requests of other programs with JSON, and debug a request.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Create.Title" xml:space="preserve">
+    <value>Create a web API</value>
+  </data>
+  <data name="Walkthrough.WebApi.Create.Text" xml:space="preserve">
+    <value>Choose ASP.NET Core Web API, enter a name and create the solution.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Write.Title" xml:space="preserve">
+    <value>Add an address</value>
+  </data>
+  <data name="Walkthrough.WebApi.Write.Text" xml:space="preserve">
+    <value>Open Program.cs from the Projects pad and add this line above app.Run:
+
+app.MapGet("/hello/{name}", (string name) =&gt; new { Greeting = $"Hello, {name}!", Time = DateTime.Now });
+
+The part in braces is taken from the address, and what you return becomes JSON.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Run.Title" xml:space="preserve">
+    <value>Try it</value>
+  </data>
+  <data name="Walkthrough.WebApi.Run.Text" xml:space="preserve">
+    <value>Press F5. The Terminal pad shows the address of the server, such as http://localhost:5241. Open it in the browser with /hello/Ada at its end. The answer has a greeting and the time.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Breakpoint.Title" xml:space="preserve">
+    <value>Debug a request</value>
+  </data>
+  <data name="Walkthrough.WebApi.Breakpoint.Text" xml:space="preserve">
+    <value>Stop the program with Shift+F5. Click new in your line, press F9 to set a breakpoint there, and press F5. Load the address in the browser again: the program stops, and the Local variables pad shows the name. F5 sends the answer.</value>
+  </data>
+  <data name="Walkthrough.WebApi.Openapi.Title" xml:space="preserve">
+    <value>Describe the API to others</value>
+  </data>
+  <data name="Walkthrough.WebApi.Openapi.Text" xml:space="preserve">
+    <value>While the program runs, open /openapi/v1.json in the browser. This document lists all addresses with their parameters, and other tools can read it. The file that ends in .http has sample requests.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.CreateProgram" xml:space="preserve">
+    <value>Create a program</value>
+  </data>
+  <data name="Walkthrough.OpenManual" xml:space="preserve">
+    <value>Open the manual</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Title" xml:space="preserve">
+    <value>Learn Visual Basic</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Description" xml:space="preserve">
+    <value>Write a small program, watch it at work, and give the next one a window.</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Create.Text" xml:space="preserve">
+    <value>Choose Console App, set the language to VB, enter a name and create the solution.</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Write.Text" xml:space="preserve">
+    <value>Open Program.vb from the Projects pad and replace its text with these lines:
+
+Module Program
+    Sub Main()
+        Console.Write("Your name: ")
+        Dim name = Console.ReadLine()
+        Console.WriteLine($"Hello, {name}!")
+    End Sub
+End Module</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Loop.Text" xml:space="preserve">
+    <value>Add a loop above End Sub and press F5 again:
+
+        For i = 1 To 3
+            Console.WriteLine($"{i}: {name}")
+        Next
+
+Change the 3 to another number and see what happens. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Window.Title" xml:space="preserve">
+    <value>Create a program with a window</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Window.Text" xml:space="preserve">
+    <value>Stop the program with Shift+F5. Then create another solution: choose OpenAvalon Windows Forms App and the language VB. It runs on Windows, macOS and Linux.</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Button.Title" xml:space="preserve">
+    <value>Let a button do something</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.Button.Text" xml:space="preserve">
+    <value>Open Form1.vb and drag a Button from the Toolbox pad to the form. Double-click it: the editor opens the method for its click. Write this line above End Sub, press F5 and click your button:
+
+        MessageBox.Show("Hello!")</value>
+  </data>
+  <data name="Walkthrough.VisualBasic.More.Text" xml:space="preserve">
+    <value>The manual says more about Visual Basic with WPF and Windows Forms.</value>
+  </data>
+  <data name="Walkthrough.Ide.Title" xml:space="preserve">
+    <value>Get to know OpenDevelop</value>
+  </data>
+  <data name="Walkthrough.Ide.Description" xml:space="preserve">
+    <value>Find your way around the window, move between files, and set the language and the colors.</value>
+  </data>
+  <data name="Walkthrough.Ide.Open.Title" xml:space="preserve">
+    <value>Open something to look at</value>
+  </data>
+  <data name="Walkthrough.Ide.Open.Text" xml:space="preserve">
+    <value>Create a solution with a console program, or open one that you have.</value>
+  </data>
+  <data name="Walkthrough.Ide.Pads.Title" xml:space="preserve">
+    <value>Look at the pads</value>
+  </data>
+  <data name="Walkthrough.Ide.Pads.Text" xml:space="preserve">
+    <value>The editor is in the middle, and the pads are around it. Projects shows your files, Error List shows what is wrong, Output shows what a build reports, and Terminal is a command line. Close the Projects pad with the cross in its title bar, and bring it back with View &gt; Projects.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Ide.Layout.Title" xml:space="preserve">
+    <value>Arrange the window</value>
+  </data>
+  <data name="Walkthrough.Ide.Layout.Text" xml:space="preserve">
+    <value>Drag the title bar of a pad to another side of the window. Window &gt; Reset Window Layout puts everything back in its place.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Ide.Goto.Title" xml:space="preserve">
+    <value>Go to a file or type by its name</value>
+  </data>
+  <data name="Walkthrough.Ide.Goto.Text" xml:space="preserve">
+    <value>Press Ctrl+G and type some letters of a file, a type or a member. Press Enter to open the selected one.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Ide.Options.Title" xml:space="preserve">
+    <value>Set the language and the theme</value>
+  </data>
+  <data name="Walkthrough.Ide.Options.Text" xml:space="preserve">
+    <value>Under General, the page UI Language has the language of the menus, and IDE theme has light, dark and blue. The other pages have the shortcuts, the editor and the .NET SDK.</value>
+  </data>
+  <data name="Walkthrough.Ide.Options.Button" xml:space="preserve">
+    <value>Open the options</value>
+  </data>
+  <data name="Walkthrough.Ide.More.Text" xml:space="preserve">
+    <value>The other walkthroughs show how to write, debug and test a program. You find them in Help &gt; Walkthroughs.</value>
+  </data>
+  <data name="Walkthrough.Existing.Title" xml:space="preserve">
+    <value>Open a project you already have</value>
+  </data>
+  <data name="Walkthrough.Existing.Description" xml:space="preserve">
+    <value>Bring a solution or a folder from another editor, then build and run it.</value>
+  </data>
+  <data name="Walkthrough.Existing.Open.Title" xml:space="preserve">
+    <value>Open it</value>
+  </data>
+  <data name="Walkthrough.Existing.Open.Text" xml:space="preserve">
+    <value>Choose a solution (.sln or .slnx) or a project file. OpenDevelop works with SDK-style projects: their first line names an Sdk. Older projects must be converted first.</value>
+  </data>
+  <data name="Walkthrough.Existing.Open.Button" xml:space="preserve">
+    <value>Open Project/Solution...</value>
+  </data>
+  <data name="Walkthrough.Existing.Trust.Title" xml:space="preserve">
+    <value>Decide whether you trust it</value>
+  </data>
+  <data name="Walkthrough.Existing.Trust.Text" xml:space="preserve">
+    <value>Building a project can run code from its folder, so OpenDevelop asks first. Choose Trust Folder if you know where the code comes from. In Restricted Mode you can read and edit, but not build or run. Tools &gt; Workspace Trust changes your decision. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Existing.Build.Text" xml:space="preserve">
+    <value>Press F8. If something is wrong, the Error List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in Tools &gt; Options &gt; .NET SDK. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Existing.Run.Text" xml:space="preserve">
+    <value>If the solution has several programs, right-click the one to start in the Projects pad and choose Set as StartUp Project. Then press F5.</value>
+  </data>
+  <data name="Walkthrough.Existing.Folder.Title" xml:space="preserve">
+    <value>Or open a folder</value>
+  </data>
+  <data name="Walkthrough.Existing.Folder.Text" xml:space="preserve">
+    <value>File &gt; Open &gt; Folder opens a folder without a solution, as other editors do. The Projects pad shows its files, and the programs in .vscode/launch.json can be started. Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Existing.More.Text" xml:space="preserve">
+    <value>The manual says more about solutions, folders and older projects.</value>
+  </data>
+  <data name="Walkthrough.Projects.Title" xml:space="preserve">
+    <value>Work with several projects</value>
+  </data>
+  <data name="Walkthrough.Projects.Description" xml:space="preserve">
+    <value>Put code into a library of its own and use it from your program.</value>
+  </data>
+  <data name="Walkthrough.Projects.Create.Text" xml:space="preserve">
+    <value>Choose Console App, enter a name and create the solution.</value>
+  </data>
+  <data name="Walkthrough.Projects.Library.Title" xml:space="preserve">
+    <value>Add a class library</value>
+  </data>
+  <data name="Walkthrough.Projects.Library.Text" xml:space="preserve">
+    <value>Right-click the solution in the Projects pad and choose Add &gt; New Project. Choose Class Library and name it Greetings. Its .NET version must not be newer than the one of the program.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Projects.Class.Title" xml:space="preserve">
+    <value>Write a class in it</value>
+  </data>
+  <data name="Walkthrough.Projects.Class.Text" xml:space="preserve">
+    <value>Open the file Class1.cs (Class1.vb) of Greetings and replace its text with these lines:
+
+C#:
+
+public static class Greeter
+{
+    public static string Hello(string name) =&gt; $"Hello, {name}!";
+}
+
+Visual Basic:
+
+Public Module Greeter
+    Public Function Hello(name As String) As String
+        Return $"Hello, {name}!"
+    End Function
+End Module
+
+public makes it visible to other projects.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Projects.Reference.Title" xml:space="preserve">
+    <value>Add a reference</value>
+  </data>
+  <data name="Walkthrough.Projects.Reference.Text" xml:space="preserve">
+    <value>Right-click the project of your program and choose Add Reference. On the tab Projects, select the check box of Greetings and choose Add.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Projects.Use.Title" xml:space="preserve">
+    <value>Use the library</value>
+  </data>
+  <data name="Walkthrough.Projects.Use.Text" xml:space="preserve">
+    <value>Replace the text of Program.cs (Program.vb) with these lines:
+
+C#:
+
+Console.WriteLine(Greeter.Hello("OpenDevelop"));
+
+Visual Basic:
+
+Module Program
+    Sub Main()
+        Console.WriteLine(Greetings.Greeter.Hello("OpenDevelop"))
+    End Sub
+End Module
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.Projects.Run.Text" xml:space="preserve">
+    <value>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another project, right-click it and choose Set as StartUp Project.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Title" xml:space="preserve">
+    <value>Publish an add-in</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Description" xml:space="preserve">
+    <value>Pack your add-in, test the package, and let others install it from GitHub.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Open.Title" xml:space="preserve">
+    <value>Open your add-in</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Open.Text" xml:space="preserve">
+    <value>Open the solution of an add-in that works. The walkthrough "Write a simple add-in" shows how to write one.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Pack.Title" xml:space="preserve">
+    <value>Pack it</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Pack.Text" xml:space="preserve">
+    <value>Right-click the project, choose Open in Terminal and enter this command:
+
+dotnet build -c Release -t:PackOdAddin -p:OpenDevelopDistributionBuild=true -p:OpenDevelopAddinReleaseVersion=1.0.0
+
+The folder bin/odaddin now has a file with the name of the project that ends in .odaddin.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Test.Title" xml:space="preserve">
+    <value>Test the package</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Test.Text" xml:space="preserve">
+    <value>Open Tools &gt; AddIn Manager, choose Install from archive and pick the file. Restart OpenDevelop and try your add-in as your users will.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Release.Title" xml:space="preserve">
+    <value>Publish it on GitHub</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Release.Text" xml:space="preserve">
+    <value>Put the code into a public GitHub repository. Create a release there with the tag v1.0.0 and attach the file, on the website or with the GitHub CLI:
+
+gh release create v1.0.0 bin/odaddin/MyExtension.odaddin
+
+The tag must match the version of the package.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Users.Title" xml:space="preserve">
+    <value>Tell others how to install it</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.Users.Text" xml:space="preserve">
+    <value>Users enter your repository as owner/name in Tools &gt; Options &gt; AddIns &gt; Trusted repositories. The AddIn Manager then offers your add-in and its updates. An add-in has all rights of its user, so say who you are.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.PublishExtension.More.Text" xml:space="preserve">
+    <value>The guide lists the rules for versions and the other ways to publish.</value>
+  </data>
   <data name="Walkthrough.Group.StartHere" xml:space="preserve">
     <value>Start here</value>
   </data>
@@ -5835,9 +6318,15 @@ Change the 3 to another number and see what happens. Then mark this step as done
     <value>Let the button do something</value>
   </data>
   <data name="Walkthrough.Wpf.Code.Text" xml:space="preserve">
-    <value>Double-click the button in the designer. The editor opens its Click handler. Write this line between the braces:
+    <value>Double-click the button in the designer. The editor opens its Click handler. Write this line into it:
 
-MessageBox.Show("Hello!");</value>
+C#:
+
+MessageBox.Show("Hello!");
+
+Visual Basic:
+
+MessageBox.Show("Hello!")</value>
   </data>
   <data name="Walkthrough.Wpf.Run.Title" xml:space="preserve">
     <value>Run the program</value>

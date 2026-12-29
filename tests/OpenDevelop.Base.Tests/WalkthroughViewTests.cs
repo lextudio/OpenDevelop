@@ -52,12 +52,24 @@ public sealed class WalkthroughViewTests
 	[InlineData("src/AddIns/Misc/DeviceManager/.vsextension/string-resources.json", "src/AddIns/Misc/DeviceManager/Src/MobileWalkthrough.cs")]
 	[InlineData("src/AddIns/Misc/Publishing/.vsextension/string-resources.json", "src/AddIns/Misc/Publishing/Src/PublishWalkthrough.cs")]
 	[InlineData("src/AddIns/Misc/Chat/Project/.vsextension/string-resources.json", "src/AddIns/Misc/Chat/Project/ChatWalkthrough.cs")]
+	[InlineData("src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json", "src/AddIns/Analysis/UnitTesting/UnitTestingWalkthrough.cs")]
+	[InlineData("src/AddIns/BackendBindings/CSharpBinding/Project/.vsextension/string-resources.json", "src/AddIns/BackendBindings/CSharpBinding/Project/Src/CSharpWalkthroughs.cs")]
+	[InlineData("src/AddIns/BackendBindings/FSharpBinding/.vsextension/string-resources.json", "src/AddIns/BackendBindings/FSharpBinding/FSharpWalkthrough.cs")]
+	[InlineData("src/AddIns/BackendBindings/TypeScriptBinding/.vsextension/string-resources.json", "src/AddIns/BackendBindings/TypeScriptBinding/NodeWalkthrough.cs")]
+	[InlineData("src/AddIns/DisplayBindings/AssemblyProjects/.vsextension/string-resources.json", "src/AddIns/DisplayBindings/AssemblyProjects/AssemblyProjectsWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/PackageManagement/Project/.vsextension/string-resources.json", "src/AddIns/Misc/PackageManagement/Project/Src/PackageManagementWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/Terminal/Project/.vsextension/string-resources.json", "src/AddIns/Misc/Terminal/Project/Src/TerminalWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/TextTemplating/Project/.vsextension/string-resources.json", "src/AddIns/Misc/TextTemplating/Project/Src/TextTemplatingWalkthrough.cs")]
+	[InlineData("src/AddIns/Misc/Translations/Project/.vsextension/string-resources.json", "src/AddIns/Misc/Translations/Project/Src/TranslationsWalkthrough.cs")]
 	public void Every_text_of_the_walkthroughs_is_there_in_every_language(string resources, params string[] sources)
 	{
 		string root = ProductCopyrightTests.RepositoryRoot(), neutral = Path.Combine(root, resources), translated = TranslatedFiles.Folder(Path.GetDirectoryName(resources)!);
 		Dictionary<string, string> english = Texts(neutral);
 		string[] used = sources.Select(source => Path.Combine(root, source)).SelectMany(source => Directory.Exists(source) ? Directory.GetFiles(source) : [source])
 			.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:\$\{res:|Localize |%)(Walkthrough\.[\w.]+)").Select(m => m.Groups[1].Value)).Distinct().Order().ToArray();
+		// An add-in's walkthrough can use a text of the IDE's own, such as "Run the program".
+		if (neutral.EndsWith(".json", StringComparison.Ordinal))
+			used = used.Except(Texts(Path.Combine(Resources, "StringResources.resx")).Keys).ToArray();
 		Assert.Equal(english.Keys.Order(), used);
 		string[] translations = neutral.EndsWith(".resx", StringComparison.Ordinal) ? TranslatedFiles.OfTheIde()
 			: Directory.GetFiles(translated, Path.GetFileName(neutral), SearchOption.AllDirectories);
@@ -135,7 +147,7 @@ public sealed class WalkthroughViewChildTests
 			Click(Headers()[0]);
 			Layout();
 			Assert.Equal(service.Walkthroughs.Count, Cards());
-			WalkthroughItem learn = service.Walkthroughs[0];
+			WalkthroughItem learn = service.Walkthroughs.Single(w => w.Id.EndsWith(".learn-csharp", StringComparison.Ordinal));
 			view.Show(learn);
 			Layout();
 			Assert.Equal(learn.Id, view.ShownId);

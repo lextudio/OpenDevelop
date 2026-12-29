@@ -116,5 +116,17 @@
   "PackageManagement.Mapping.NoSelectedSource": "No selected enabled source matches this mapping",
   "PackageManagement.Mapping.Available": "Mapped source is available",
   "PackageManagement.NotRestoredYet": "Not restored yet: restore the project to see this package's details.",
-  "PackageManagement.Console.StartFailed": "Package Manager Console could not start pwsh: {0}"
+  "PackageManagement.Console.StartFailed": "Package Manager Console could not start pwsh: {0}",
+  "Walkthrough.Packages.Description": "Find a library that others wrote, add it to your program and use it.",
+  "Walkthrough.Packages.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",
+  "Walkthrough.Packages.Add.Title": "Add a package",
+  "Walkthrough.Packages.Add.Text": "Search for Humanizer.Core on the tab Available and choose Add on its row. The right side shows who wrote a package and its license.",
+  "Walkthrough.Packages.Add.Button": "Manage Packages",
+  "Walkthrough.Packages.Look.Title": "See what changed",
+  "Walkthrough.Packages.Look.Text": "Right-click the project and choose Edit Project File. A line with PackageReference names the package and its version. Everybody who builds the project gets the same package.\n\nThen mark this step as done.",
+  "Walkthrough.Packages.Use.Title": "Use it",
+  "Walkthrough.Packages.Use.Text": "Replace the text of Program.cs (Program.vb) with these lines:\n\nC#:\n\nusing Humanizer;\n\nConsole.WriteLine(DateTime.UtcNow.AddHours(-3).Humanize());\nConsole.WriteLine(\"case\".ToQuantity(5));\n\nVisual Basic:\n\nImports Humanizer\n\nModule Program\n    Sub Main()\n        Console.WriteLine(Date.UtcNow.AddHours(-3).Humanize())\n        Console.WriteLine(\"case\".ToQuantity(5))\n    End Sub\nEnd Module\n\nThen mark this step as done.",
+  "Walkthrough.Packages.Run.Text": "Press F5. The program prints \"3 hours ago\" and \"5 cases\".",
+  "Walkthrough.Packages.Update.Title": "Keep it up to date",
+  "Walkthrough.Packages.Update.Text": "Manage Packages lists the packages of the project on the tab Installed, where you can remove one. The tab Updates shows newer versions.\n\nThen mark this step as done."
 }
