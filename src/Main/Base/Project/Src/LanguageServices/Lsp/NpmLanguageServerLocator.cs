@@ -22,9 +22,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		/// Candidate npm global roots (where package bin links and platform packages live):
 		/// Homebrew and /usr/local installs, the user's .npm-global prefix, every nvm node
 		/// version directory, and the prefix implied by `node` found on PATH. Distinct roots
-		/// are returned in that order.
+		/// are returned in that order. On Windows: %APPDATA%\npm, which the Node installer sets,
+		/// and the folder of each node.exe on PATH, npm's own default (nvm-windows).
 		/// </summary>
 		public static IEnumerable<string> NpmGlobalRoots()
+			=> OperatingSystem.IsWindows()
+				? WindowsGlobalRoots(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Environment.GetEnvironmentVariable("PATH"))
+				: UnixGlobalRoots();
+
+		internal static IEnumerable<string> WindowsGlobalRoots(string applicationData, string pathVariable)
+			=> (pathVariable ?? string.Empty).Split(';')
+				.Where(directory => directory.Length > 0 && File.Exists(Path.Combine(directory, "node.exe")))
+				.Prepend(Path.Combine(applicationData, "npm"))
+				.Select(prefix => Path.Combine(prefix, "node_modules"))
+				.Distinct(StringComparer.OrdinalIgnoreCase);
+
+		static IEnumerable<string> UnixGlobalRoots()
 		{
 			var roots = new List<string>
 			{
@@ -93,9 +106,50 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			}
 			foreach (var globalRoot in NpmGlobalRoots())
 			{
-				var candidate = Path.Combine(globalRoot, npmPackageName, "bin", binaryName);
+				var candidate = GlobalShim(globalRoot, npmPackageName, binaryName);
 				if (File.Exists(candidate))
 					return candidate;
+			}
+			return null;
+		}
+
+		/// <summary>npm puts the .cmd proxies beside node_modules; the package itself only has the script, which Windows cannot start.</summary>
+		static string GlobalShim(string globalRoot, string npmPackageName, string binaryName)
+			=> OperatingSystem.IsWindows()
+				? Path.Combine(Path.GetDirectoryName(globalRoot), binaryName)
+				: Path.Combine(globalRoot, npmPackageName, "bin", binaryName);
+
+		/// <summary>
+		/// Locates a native program that an npm package brings in a package per platform, as
+		/// <c>lib/&lt;name&gt;</c> of that package. npm nests the platform package in the main one
+		/// or puts it beside it, so <paramref name="candidates"/> name the folder below a global root to
+		/// search and the program's name without extension. The first root that has a candidate wins, and
+		/// in a root the first candidate. Scripts of the same name (<c>bin/&lt;name&gt;</c>) need Node and
+		/// are not taken. Returns null when there is none.
+		/// </summary>
+		public static string TryFindNativeBinary(IEnumerable<string> globalRoots, params (string Folder, string Name)[] candidates)
+		{
+			foreach (var globalRoot in globalRoots)
+			{
+				foreach (var (folder, name) in candidates)
+				{
+					var directory = Path.Combine(globalRoot, folder);
+					try
+					{
+						if (!Directory.Exists(directory))
+							continue;
+						var found = Directory.EnumerateFiles(directory, name + (OperatingSystem.IsWindows() ? ".exe" : string.Empty), SearchOption.AllDirectories)
+							.FirstOrDefault(path => Path.GetFileName(Path.GetDirectoryName(path)) == "lib");
+						if (found != null)
+							return found;
+					}
+					catch (IOException)
+					{
+					}
+					catch (UnauthorizedAccessException)
+					{
+					}
+				}
 			}
 			return null;
 		}

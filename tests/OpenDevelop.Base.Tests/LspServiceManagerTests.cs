@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -12,7 +13,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task DisposingLanguageServiceStopsItsProcessAndRejectsLateRequests()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
 		await using var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -29,7 +30,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task DefaultDiagnosticsNotificationRaisesServerNotification()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
@@ -132,7 +133,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task CompletionRequestCarriesItsContext()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")),
 			new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -146,7 +147,7 @@ public sealed class LspServiceManagerTests
 
 	static LspLanguageService StartFixture(string mode)
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		return new LspLanguageService(new LspServerLaunchSpec("dockerfile", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"), mode),
 			new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -218,7 +219,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task ServerRequestReachesTheConfiguredHandler()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var diagnostics = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -281,7 +282,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task LensReferenceCountUsesTheZeroBasedOutlineAnchorPosition()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var fileName = Path.Combine(Path.GetTempPath(), "LensFixture.razor");
 		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")), new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -298,7 +299,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task DocumentVersionTrackingFollowsOpenChangeAndClose()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var fileName = Path.Combine(Path.GetTempPath(), "VersionFixture.razor");
 		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")), new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -330,7 +331,7 @@ public sealed class LspServiceManagerTests
 	[MemberData(nameof(IncrementalSyncEdits))]
 	public async Task IncrementalSyncSendsChangesThatReproduceEveryEdit(string[] texts, int expectedRangedChanges)
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"), "incremental");
 		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
@@ -352,7 +353,7 @@ public sealed class LspServiceManagerTests
 	[Fact]
 	public async Task ServerWithoutIncrementalSyncStillReceivesFullText()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
 		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);

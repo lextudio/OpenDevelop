@@ -94,15 +94,13 @@ unused until this refactor. `LspServerRegistry.CreateDefault()` now only knows a
   2. Otherwise it walks every npm global root (see `NpmLanguageServerLocator.NpmGlobalRoots()`,
      `src/Main/Base/Project/Src/LanguageServices/Lsp/NpmLanguageServerLocator.cs` - the one
      piece of this that IS genuinely shared, generic npm-root-walking infrastructure, reused by
-     `CssBinding`/`HtmlBinding` too) under `@typescript/` and finds a file named `tsgo` or
-     `tsc`, **skipping the npm bin shims** (`<pkg>/bin/tsgo`, a `#!/usr/bin/env node` JS wrapper
-     that would need Node). The native Go executable lives in the **platform package's `lib/`**
-     directory. Two real layouts occur:
-     - flat: `@typescript/native-preview-darwin-arm64/lib/tsgo`
-     - nested (npm global installs): `@typescript/native-preview/node_modules/@typescript/
-       native-preview-darwin-arm64/lib/tsgo`
-     A recursive `Directory.EnumerateFiles(..., AllDirectories)` with a `IsNodeShim`
-     filter handles both. GA package ships the binary as `typescript-<platform>/lib/tsc`.
+     `CssBinding`/`HtmlBinding` too; on Windows `%APPDATA%\npm\node_modules` and the folder of
+     `node.exe`) and takes the native program in the **platform package's `lib/`** directory
+     (`TryFindNativeBinary`). The scripts of the same name in `<pkg>/bin` need Node and are not taken.
+     - the released package, from version 7 on: `typescript/node_modules/@typescript/
+       typescript-<platform>/lib/tsc` (`npm install -g typescript`). An older `typescript` has only scripts.
+     - the preview package: `@typescript/native-preview-<platform>/lib/tsgo`, or the same nested in
+       `@typescript/native-preview/node_modules`.
 - If no binary is found the TS/JS extensions are **left unregistered** and
   `LspServiceManager.GetService` falls back to lexical-only highlighting (same behavior as
   `.xaml` when wpf-xaml-ls was never built).

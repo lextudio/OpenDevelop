@@ -1,5 +1,6 @@
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -24,7 +25,7 @@ public sealed class LspCompanionTests : IDisposable
 
 	static string Node()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		return node!;
 	}

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -17,7 +18,7 @@ public sealed class LspFeatureTests : IAsyncLifetime
 
 	public async ValueTask InitializeAsync()
 	{
-		node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node")!;
+		node = NodeRuntimeLocator.TryFindNode()!;
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		LspLanguageService.UserInterface = ui;
 		service = await StartAsync(null);

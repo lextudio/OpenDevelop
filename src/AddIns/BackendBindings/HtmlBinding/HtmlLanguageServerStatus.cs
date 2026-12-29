@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using ICSharpCode.SharpDevelop.Project;
 
 namespace HtmlBinding;
 
@@ -22,7 +23,7 @@ public sealed record HtmlLanguageServerStatus(
 
 	public static HtmlLanguageServerStatus Detect()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_NODE_BIN", "node", "node");
+		var node = NodeRuntimeLocator.TryFindNode();
 		var server = NpmLanguageServerLocator.TryFindBinShim(
 			"OD_HTML_LSP_BIN", "vscode-langservers-extracted", "vscode-html-language-server");
 		var documentation = "doc/manuals/html-language-server.md";
