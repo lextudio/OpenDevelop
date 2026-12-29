@@ -86,11 +86,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <param name="close">Closes the main window as the user would, unless it is closing already.</param>
 		public static void Watch(Application application, Action close) => application.SessionEnding += (_, e) => {
 			Save();
-			if (!OperatingSystem.IsWindows() || !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
+			if (!SD.FileService.OpenedFiles.Any(file => file.IsDirty))
 				return;
 			// WPF would shut the application down now. No question can be shown any more then, and the documents close without one.
-			// With this answer Windows shows that the IDE holds up the end of the session. The user can go back to the question
-			// here, or end the session anyway, which ends the IDE and leaves the copies.
+			// With this answer the desktop (Windows, or GNOME and others on Linux) shows that the IDE holds up the end of the session.
+			// The user can go back to the question here, or end the session anyway, which ends the IDE and leaves the copies.
 			e.Cancel = true;
 			application.Dispatcher.BeginInvoke(close);
 		};
@@ -138,7 +138,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		/// <summary>Once the main window is shown and the startup files are open.</summary>
-		public static async Task OfferAsync()
+		/// <param name="splashClosed">The start screen is above all windows and would cover the question.</param>
+		public static async Task OfferAsync(Task splashClosed)
 		{
 			try {
 				foreach (Folder folder in Folder.TakeLeft(Root)) {
@@ -152,6 +153,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							folder.Dispose();
 						continue;
 					}
+					await splashClosed;
 					int answer = await SD.MessageService.ShowCustomDialogAsync("${res:UnsavedFiles.Title}",
 						StringParser.Parse("${res:UnsavedFiles.Message}") + "\n\n" + string.Join("\n", names),
 						0, 2, "${res:UnsavedFiles.Restore}", "${res:UnsavedFiles.Discard}", "${res:UnsavedFiles.Later}");

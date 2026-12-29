@@ -22,6 +22,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Startup;
 
 using ICSharpCode.Core;
@@ -308,6 +309,9 @@ namespace ICSharpCode.SharpDevelop.Startup
 			var app = new App();
 			var splash = new SplashScreenForm();
 			WorkbenchStartup.ExternalRunLoop = true;
+			var splashClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			splash.Closed += (_, _) => splashClosed.TrySetResult();
+			WorkbenchStartup.SplashClosed = splashClosed.Task;
 			LoggingService.Info("Startup splash: starting the run loop with the splash as the first window");
 			// The splash is the only window until the workbench is up; the default
 			// OnLastWindowClose would exit the process the moment the splash closes.

@@ -53,6 +53,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// loop: the Application already exists (Application.Current) and Run() must leave that loop
 		/// running rather than calling app.Run, which can only be called once per process.</summary>
 		internal static bool ExternalRunLoop;
+
+		/// <summary>Set by SharpDevelopMain.RunWithSplash; without a start screen it is over from the start.</summary>
+		internal static Task SplashClosed = Task.CompletedTask;
 		
 		public void InitializeWorkbench()
 		{
@@ -225,11 +228,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					workbench.Close();
 			});
 			if (startupFiles.Count == 0) {
-				await UnsavedFiles.OfferAsync();
+				await UnsavedFiles.OfferAsync(SplashClosed);
 				return;
 			}
 			await OpenStartupFilesAsync(startupFiles);
-			await UnsavedFiles.OfferAsync();
+			await UnsavedFiles.OfferAsync(SplashClosed);
 			// If the previous solution or the files named on the command line fail to load, the user still gets the start page.
 			if (startupIsPreviousSolution ? SD.ProjectService.CurrentSolution == null : !IsAnythingLoaded())
 				RunNothingLoadedAutostart();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -42,6 +43,24 @@ public sealed class UnsavedFilesTests : IDisposable
 	public class NoSolution : DispatchProxy
 	{
 		protected override object? Invoke(MethodInfo? method, object?[]? args) => null;
+	}
+
+	public class Properties : DispatchProxy
+	{
+		public string Root = null!;
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name == "get_ConfigDirectory" ? DirectoryName.Create(Root) : null;
+	}
+
+	public class Messages : DispatchProxy
+	{
+		public int Questions;
+		protected override object? Invoke(MethodInfo? method, object?[]? args)
+		{
+			if (method!.Name != "ShowCustomDialogAsync")
+				throw new NotSupportedException(method.Name);
+			Questions++;
+			return Task.FromResult(0);
+		}
 	}
 
 	public class Workbench : DispatchProxy
@@ -216,6 +235,32 @@ public sealed class UnsavedFilesTests : IDisposable
 		Assert.Equal(older, Assert.Single(restored));
 		Assert.Equal(new[] { good, bad }, new LastSession(older.Path, root, SessionPart.WithUnsavedText).UnsavedDocuments);
 		older.Dispose();
+	}
+
+	[UIFact]
+	public async Task TheQuestion_WaitsForTheStartScreen()
+	{
+		var properties = DispatchProxy.Create<IPropertyService, Properties>();
+		((Properties)(object)properties).Root = root;
+		SD.Services.RemoveService(typeof(IPropertyService));
+		SD.Services.AddService(typeof(IPropertyService), properties);
+		var service = DispatchProxy.Create<IMessageService, Messages>();
+		var messages = (Messages)(object)service;
+		SD.Services.AddService(typeof(IMessageService), service);
+		files.Open(Write("a.txt", "old")).Document.Text = "typed";
+		using (var last = UnsavedFiles.Folder.Create(Path.Combine(root, "unsaved")))
+			Assert.True(NewRun(last.Path).SaveUnsaved());
+		files.Views.Clear();
+		files.Opened.Clear();
+
+		var splashClosed = new TaskCompletionSource();
+		Task offer = UnsavedFiles.OfferAsync(splashClosed.Task);
+		Assert.Equal(0, messages.Questions);
+		splashClosed.SetResult();
+		await offer;
+
+		Assert.Equal(1, messages.Questions);
+		Assert.Equal("typed", ((Editor)files.Views.Single()).Document.Text);
 	}
 
 	[UIFact]
