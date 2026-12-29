@@ -2031,7 +2031,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         /// <summary>
         /// Minimal <see cref="IAnalyzerAssemblyLoader"/> — just <see cref="Assembly.LoadFrom"/>,
-        /// which already returns the cached assembly for a path it's loaded before.
+        /// which already returns the cached assembly for a path it's loaded before. Projects for .NET 10 and .NET 11 in one solution
+        /// bring the same generators in two versions, and a load context takes one of them: the other gets a context for its folder.
         /// </summary>
         sealed class DirectAnalyzerAssemblyLoader : IAnalyzerAssemblyLoader
         {
@@ -2039,8 +2040,46 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             {
             }
 
-            public System.Reflection.Assembly LoadFromPath(string fullPath) =>
-                OperatingSystem.IsBrowser() && LoadOwn(Path.GetFileNameWithoutExtension(fullPath)) is { } own ? own : System.Reflection.Assembly.LoadFrom(fullPath);
+            static readonly Dictionary<string, FolderContext> contexts = new(StringComparer.OrdinalIgnoreCase);
+
+            public System.Reflection.Assembly LoadFromPath(string fullPath)
+            {
+                if (OperatingSystem.IsBrowser() && LoadOwn(Path.GetFileNameWithoutExtension(fullPath)) is { } own)
+                    return own;
+                var folder = Path.GetDirectoryName(fullPath) ?? string.Empty;
+                lock (contexts)
+                {
+                    if (contexts.TryGetValue(folder, out var context))
+                        return context.LoadFromAssemblyPath(fullPath);
+                    try
+                    {
+                        return System.Reflection.Assembly.LoadFrom(fullPath);
+                    }
+                    // OpenDevelop's own Roslynator works beside no second one, and the user is told so. In the browser and on a mobile
+                    // device, where all runs in one process, there is one version as well.
+                    catch (FileLoadException) when (!OperatingSystem.IsBrowser() && !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()
+                        && !Path.GetFileName(fullPath).StartsWith("Roslynator", StringComparison.OrdinalIgnoreCase))
+                    {
+                        context = new FolderContext(folder);
+                        var assembly = context.LoadFromAssemblyPath(fullPath);
+                        contexts.Add(folder, context);
+                        return assembly;
+                    }
+                }
+            }
+
+            sealed class FolderContext(string folder) : System.Runtime.Loader.AssemblyLoadContext(folder)
+            {
+                // The compiler and the runtime's libraries are those of this process; an analyzer has their types in common with it.
+                static readonly HashSet<string> shared = (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? string.Empty)
+                    .Split(Path.PathSeparator).Select(file => Path.GetFileNameWithoutExtension(file)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                protected override System.Reflection.Assembly? Load(System.Reflection.AssemblyName name)
+                {
+                    var file = Path.Combine(folder, name.Name + ".dll");
+                    return shared.Contains(name.Name ?? string.Empty) || !File.Exists(file) ? null : LoadFromAssemblyPath(file);
+                }
+            }
 
             // Packages bring copies of System.Text.Json and the like. The browser's runtime ends when it loads an assembly that has the
             // name of one that was compiled ahead of time, but other content.

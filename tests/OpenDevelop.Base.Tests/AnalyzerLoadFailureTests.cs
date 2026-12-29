@@ -72,6 +72,46 @@ public class AnalyzerLoadFailureTests
     }
 
     [Fact]
+    public async Task TwoVersionsOfAGenerator_WorkInTheProjectsThatBringThem()
+    {
+        // As with projects for .NET 10 and .NET 11 in one solution.
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        foreach (var version in new[] { 11, 10 })
+        {
+            var project = Path.Combine(directory, "net" + version);
+            var (service, id) = await OpenProjectAsync(project, EmitGenerator(Path.Combine(project, "generator"), version));
+            using (service)
+            {
+                var token = TestContext.Current.CancellationToken;
+                await service.UpsertDocumentAsync(id, $"class C : MadeBy{version} {{ }}", token);
+                Assert.Empty(await service.GetDiagnosticsAsync(id, token));
+            }
+        }
+    }
+
+    static string EmitGenerator(string directory, int version)
+    {
+        var source = $$"""
+            using Microsoft.CodeAnalysis;
+            [assembly: System.Reflection.AssemblyVersion("{{version}}.0.0.0")]
+            [Generator]
+            public class Maker : ISourceGenerator
+            {
+                public void Initialize(GeneratorInitializationContext context) { }
+                public void Execute(GeneratorExecutionContext context) => context.AddSource("Made.cs", "class MadeBy{{version}} { }");
+            }
+            """;
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(file => MetadataReference.CreateFromFile(file));
+        var compilation = CSharpCompilation.Create("TwoVersions.Generator", new[] { CSharpSyntaxTree.ParseText(source) }, references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "TwoVersions.Generator.dll");
+        var result = compilation.Emit(path);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        return path;
+    }
+
+    [Fact]
     public async Task Failure_IsStillReportedAfterTheProjectIsLoadedAgain()
     {
         // A finished restore loads the project a second time, after the first load's diagnostics were read.
