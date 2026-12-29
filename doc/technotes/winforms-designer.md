@@ -238,6 +238,23 @@ starts, finds them in the fields, gives them their names and an `InheritanceAttr
 The base form's code runs in the design host, and it is the code of the last build: a change of the base form shows after a build, when the
 derived form is opened again. A user control derived from another user control still opens without the inherited controls.
 
+## Forms with older AutoScaleDimensions (2026-12-29)
+
+A form of .NET Framework has `AutoScaleDimensions` (6, 13); with Segoe UI, 9pt, the default font of .NET, it is (7, 15). Visual Studio
+scales such a form when it opens it, and writes the new numbers with the first change: its `DocumentDesigner` always reports the current
+dimensions as the value of the property, and a `Form` in the mode Font or Dpi always has that line written.
+`DesignerHostService.AutoScale.cs` does the same with the scaling of Windows Forms itself:
+
+- The target is fixed: (7, 15) in the mode Font, (96, 96) in the mode Dpi. What the computer measures plays no part, because macOS and
+  Linux measure other numbers than Windows, and each would write the file anew.
+- Opening alone changes no file. `scaled` remembers the file and the code with the new numbers; `Flush` gives the file back until an edit
+  was made. The edit then carries all numbers, so one Undo brings the old file back.
+- A form without the line gets it with the first change, with its sizes as they are.
+- Not scaled: the modes None and Inherit, a form with a `Font` of its own, projects of .NET Framework, projects with
+  `ApplicationDefaultFont`, and a project whose framework is not known. Visual Studio scales two more, which are left as they are here:
+  localizable forms and forms derived from another one. A form with a component that could not be created, or with table styles that are
+  not one line each, stays as it is too, because half a form would be worse.
+
 ## Known Gaps
 
 - Native-surface optimization beyond the portable frame adapter.

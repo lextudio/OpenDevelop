@@ -1628,6 +1628,7 @@ namespace ICSharpCode.FormsDesigner
 				Version = version,
 				ProjectFileName = project?.FileName.ToString() ?? "",
 				TargetFramework = (project as MSBuildBasedProject)?.GetEvaluatedProperty("TargetFramework") ?? "",
+				ApplicationDefaultFont = (project as MSBuildBasedProject)?.GetEvaluatedProperty("ApplicationDefaultFont") ?? "",
 				ProjectAssemblyPath = GetManagedAssemblyPath(project),
 				PrimaryFileName = PrimaryFileName,
 				DesignerFileName = DesignerCodeFile?.FileName.ToString() ?? "",

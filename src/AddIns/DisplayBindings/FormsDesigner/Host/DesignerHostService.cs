@@ -91,6 +91,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		CreateDesignSurface(snapshot);
 		Trace("session/open created design surface");
 		current = snapshot;
+		ScaleLoadedForm();
 		return CurrentState(snapshot.Version);
 	}
 
@@ -127,9 +128,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (snapshot.Version <= current.Version)
 			return Rejected(snapshot.Version, $"Stale document baseVersion {snapshot.Version}; current baseVersion is {current.Version}.");
 		TakeIn(snapshot);
-		if (!OnlyCodeChanged(snapshot))
+		if (!OnlyCodeChanged(snapshot)) {
 			CreateDesignSurface(snapshot);
-		current = snapshot;
+			current = snapshot;
+			ScaleLoadedForm();
+		} else {
+			current = snapshot;
+			// The surface still shows the scaled form.
+			if (scaled is { } form && form.Given == designerText.Given) CurrentDesignerFile().Text = form.Text;
+			else scaled = null;
+		}
 		return CurrentState(snapshot.Version);
 	}
 
@@ -146,7 +154,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			&& shown.PrimaryFileName == next.PrimaryFileName && shown.DesignerFileName == next.DesignerFileName && shown.Language == next.Language
 			&& shown.Files.Count == next.Files.Count && shown.Files.Zip(next.Files).All(pair => pair.First.FileName == pair.Second.FileName
 				&& pair.First.Kind == pair.Second.Kind && pair.First.Base64 == pair.Second.Base64
-				&& (pair.First.Text == pair.Second.Text || IsDesignerFile(pair.First) && flushed == (pair.First.Text, designerText.Given)
+				&& (pair.First.Text == pair.Second.Text || IsDesignerFile(pair.First) && (flushed == (pair.First.Text, designerText.Given) || scaled == (designerText.Given, pair.First.Text))
 					|| pair.First.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase)))
 			&& surfaceAssemblies.SequenceEqual(AssembliesOf(next))
 			&& InheritedForm.IsSameClass(shown, next, IsVisualBasic, className);
@@ -173,7 +181,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// <summary>The edited designer file with everything that was not edited as it is in the file of the IDE.</summary>
 	string InStyleOfFile(string text)
 	{
-		if (text == designerText.TakenIn) return designerText.Given;
+		if (text == designerText.TakenIn || scaled == (designerText.Given, text)) return designerText.Given;
 		var root = ParseDesignerSource(text);
 		if (InitializeComponent(root) is not { } edited || InitializeComponent(ParseDesignerSource(designerText.TakenIn)) is not { } takenIn
 			|| InitializeComponent(ParseDesignerSource(designerText.Given)) is not { } given) return text;
@@ -4463,6 +4471,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 	(int Line, string Code)? FindHandEdit()
 	{
 		var text = CurrentDesignerFile().Text;
+		// The line is that in the file.
+		if (scaled is { } form && form.Text == text) text = form.Given;
 		if (handEdit.Text != text)
 			handEdit = (text, HandEdit.Find(text, IsVisualBasic));
 		return handEdit.Place;

@@ -155,6 +155,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public long Version { get; set; }
 		public string ProjectFileName { get; set; } = "";
 		public string TargetFramework { get; set; } = "";
+		/// <summary>The property of that name of a Windows Forms project, such as "Microsoft Sans Serif, 8.25pt"; empty when it has the default font
+		/// of .NET. Additive: a child that does not know it reads an empty text.</summary>
+		public string ApplicationDefaultFont { get; set; } = "";
 		public string Architecture { get; set; } = "";
 		public string ProjectAssemblyPath { get; set; } = "";
 		/// <summary>Absolute paths of the project's resolved reference assemblies (MSBuild's
