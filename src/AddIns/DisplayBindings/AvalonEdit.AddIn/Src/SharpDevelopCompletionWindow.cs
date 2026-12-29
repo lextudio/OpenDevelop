@@ -319,6 +319,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				Close();
 				return;
 			}
+			if (!e.Handled && e.Key == Key.Enter && itemList is LanguageServiceCompletionItemList list
+			    && list.MakesNewLine((this.CompletionList.SelectedItem as CodeCompletionDataAdapter)?.Item)) {
+				// Unhandled here too: the editor makes the new line behind the word.
+				this.CompletionList.RequestInsertion(e);
+				return;
+			}
 			if (e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End)
 				isChosen = true;
 			base.OnKeyDown(e);

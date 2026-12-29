@@ -30,6 +30,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             list.IsIncomplete = result.IsIncomplete;
             list.isSuggestion = result.IsSuggestion;
             list.enterLeavesFullWord = result.EnterLeavesFullWord;
+            list.enterMakesNewLine = result.EnterMakesNewLine;
             foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
                 item.ListCommitCharacters = result.CommitCharacters;
             return list;
@@ -43,6 +44,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public static LanguageServiceCompletionItemList ForOtherDocument(CompletionResult result, ILanguageServerFeatures features)
         {
             var list = FromResult(result, features);
+            list.enterMakesNewLine = false; // Enter evaluates the expression
             foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
                 item.InsertsPlainText = true;
             return list;
@@ -88,6 +90,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         string[] attributeNames;
         bool isSuggestion;
         bool enterLeavesFullWord;
+        bool enterMakesNewLine;
+
+        /// <summary>Whether Enter, which takes <paramref name="item"/>, also makes a new line.</summary>
+        public bool MakesNewLine(ICompletionItem item)
+            => enterMakesNewLine && item is LanguageServerCompletionItem { IsPlainWord: true };
 
         /// <summary>The list came by itself while the user was typing, not by Ctrl+Space.</summary>
         public bool IsOpenedByTyping { get; set; }

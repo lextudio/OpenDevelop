@@ -466,6 +466,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public bool IsSuggestion { get; init; }
         /// <summary>Enter behind a word that is typed in full makes a new line, instead of taking the item that changes nothing.</summary>
         public bool EnterLeavesFullWord { get; init; }
+        /// <summary>Enter takes the item and makes a new line too, as in Visual Basic, where a line often ends with a keyword.</summary>
+        public bool EnterMakesNewLine { get; init; }
     }
 
     public sealed class CompletionItem

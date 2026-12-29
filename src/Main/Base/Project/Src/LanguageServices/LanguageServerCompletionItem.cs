@@ -68,6 +68,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public bool IsPreselected => item.Preselect;
 		/// <summary>Taking the item behind <paramref name="word"/> would change nothing.</summary>
 		public bool IsJust(string word) => !item.IsSnippet && item.InsertionText == word && item.AdditionalEdits is not { Count: > 0 };
+		/// <summary>The item writes one word or line and nothing is to be filled in there, so the next line can follow.</summary>
+		public bool IsPlainWord => (resolving is { IsCompletedSuccessfully: true, Result: var whole } ? whole : item)
+			is { IsSnippet: false, CaretOffset: null } known && !known.InsertionText.Contains('\n');
 		public string Text => item.FilterText ?? item.DisplayText;
 		public object Content => item.DisplayText;
 		public string? Detail => item.LabelDetail;

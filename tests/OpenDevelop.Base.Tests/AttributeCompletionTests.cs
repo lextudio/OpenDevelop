@@ -119,6 +119,23 @@ public class AttributeCompletionTests
 		Assert.Equal((byKey, byEnter), (list.LeavesItem(list.Items.Single(), typed, isChosen, false), list.LeavesItem(list.Items.Single(), typed, isChosen, true)));
 	}
 
+	/// <summary>"If a > 3 Then" and Enter: Visual Basic takes the word and goes to the next line.</summary>
+	[UITheory]
+	[InlineData("Then", null, false, true, true)]
+	[InlineData("Then", null, false, false, false)] // C#
+	[InlineData("Sub $0\nEnd Sub", null, true, true, false)]
+	[InlineData("Sub A()\n\t\nEnd Sub", 9, false, true, false)] // an override with its body
+	public void EnterMakesANewLineWhereTheLanguageWantsIt(string inserted, int? caret, bool isSnippet, bool byLanguage, bool expected)
+	{
+		var item = new CompletionItem("Then", inserted) { FilterText = "Then", CaretOffset = caret, IsSnippet = isSnippet };
+		var result = new CompletionResult([item], null) { EnterMakesNewLine = byLanguage };
+		var list = LanguageServiceCompletionItemList.FromResult(result, new TextDocument("then"), 4);
+		Assert.Equal(expected, list.MakesNewLine(list.Items.Single()));
+		// In the debugger's console Enter evaluates
+		var other = LanguageServiceCompletionItemList.ForOtherDocument(result, null!);
+		Assert.False(other.MakesNewLine(other.Items.Single()));
+	}
+
 	[Theory]
 	[InlineData("1.", false)]
 	[InlineData("10L", false)]

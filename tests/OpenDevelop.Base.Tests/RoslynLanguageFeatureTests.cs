@@ -92,7 +92,9 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
     {
         var (id, offset, _) = await OpenAsync("Class A\n    Sub M()\n        Dim s As String = \"\"\n        s.|\n    End Sub\nEnd Class\n", ".vb");
 
-        Assert.Contains((await service.GetCompletionsAsync(id, offset, Token)).Items, item => item.DisplayText == "ToString");
+        var list = await service.GetCompletionsAsync(id, offset, Token);
+        Assert.Contains(list.Items, item => item.DisplayText == "ToString");
+        Assert.True(list.EnterMakesNewLine);
         Assert.Contains("String", (await service.GetQuickInfoAsync(id, offset - 1, Token))!.Text);
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }

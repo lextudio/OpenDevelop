@@ -712,6 +712,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             {
                 CommitCharacters = string.Concat(completions.Rules.DefaultCommitCharacters),
                 IsSuggestion = completions.SuggestionModeItem is not null,
+                EnterMakesNewLine = document.Project.Language == LanguageNames.VisualBasic,
             };
         }
 
