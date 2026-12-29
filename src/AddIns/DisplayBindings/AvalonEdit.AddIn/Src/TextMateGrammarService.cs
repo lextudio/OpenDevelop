@@ -127,7 +127,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// Packages bundled by TextMateSharp are dependencies for registered packages;
 				// they do not opt the whole editor into TextMate. Only an AddIn declaration
 				// may claim an extension, leaving existing AvalonEdit definitions authoritative.
-				string scope = cache.Options.GetScopeByLanguageId(cache.Registration.LanguageId);
+				// A package's own grammar comes before a bundled one for the same language: TextMateSharp has a VBScript/ASP
+				// grammar for "vb".
+				string scope = GetPackageScope(cache.Registration) ?? cache.Options.GetScopeByLanguageId(cache.Registration.LanguageId);
 				if (string.IsNullOrEmpty(scope))
 					return null;
 
@@ -137,6 +139,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				AddInLog.Log.Warn($"Failed to create TextMate highlighting for '{fileNameOrExtension}': {ex}");
 				return null;
 			}
+		}
+
+		static string GetPackageScope(TextMateGrammarRegistration registration)
+		{
+			if (registration.PackageDirectory == null)
+				return null;
+			using var package = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(registration.PackageDirectory, "package.json")));
+			if (!package.RootElement.TryGetProperty("contributes", out var contributes) || !contributes.TryGetProperty("grammars", out var grammars))
+				return null;
+			foreach (var grammar in grammars.EnumerateArray()) {
+				if (grammar.TryGetProperty("language", out var language) && language.GetString() == registration.LanguageId
+					&& grammar.TryGetProperty("scopeName", out var scope))
+					return scope.GetString();
+			}
+			return null;
 		}
 
 		/// <summary>The TextMate theme of <paramref name="selection"/>, for colours outside the grammar (semantic tokens).</summary>

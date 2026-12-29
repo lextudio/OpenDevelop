@@ -1,7 +1,7 @@
 {
   "name": "VB",
-  "scopeName": "source.asp.vb.net",
-  "comment": "Visual Basic .NET grammar written for OpenDevelop (MIT). Keywords follow the Visual Basic language reference; the scope name matches the one other grammars (T4) embed.",
+  "scopeName": "source.vbnet",
+  "comment": "Visual Basic .NET grammar written for OpenDevelop (MIT). Keywords follow the Visual Basic language reference; the scope name is its own because TextMateSharp has a VBScript/ASP grammar named source.asp.vb.net. T4 embeds this one.",
   "patterns": [
     {
       "include": "#statement"
@@ -73,12 +73,53 @@
     "comment": {
       "patterns": [
         {
+          "include": "#documentation"
+        },
+        {
           "name": "comment.line.apostrophe.vb",
           "match": "['‘’].*$"
         },
         {
           "name": "comment.line.rem.vb",
           "match": "(?i)(?<![\\w.])REM\\b.*$"
+        }
+      ]
+    },
+    "documentation": {
+      "name": "comment.block.documentation.vb",
+      "begin": "(?:^|(?<=\\s))'''(?!')",
+      "end": "$",
+      "patterns": [
+        {
+          "begin": "(</?)([\\w:.-]+)",
+          "end": "/?>|$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.vb"
+            },
+            "2": {
+              "name": "entity.name.tag.localname.vb"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.tag.vb"
+            }
+          },
+          "patterns": [
+            {
+              "name": "string.quoted.double.vb",
+              "match": "\"[^\"]*(?:\"|$)"
+            },
+            {
+              "name": "string.quoted.single.vb",
+              "match": "'[^']*(?:'|$)"
+            },
+            {
+              "name": "entity.other.attribute-name.localname.vb",
+              "match": "[\\w:.-]+(?=\\s*=)"
+            }
+          ]
         }
       ]
     },

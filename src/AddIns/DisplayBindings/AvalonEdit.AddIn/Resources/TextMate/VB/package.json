@@ -3,6 +3,6 @@
   "description": "Visual Basic .NET grammar written for OpenDevelop.",
   "contributes": {
     "languages": [{ "id": "vb", "extensions": [".vb"] }],
-    "grammars": [{ "language": "vb", "scopeName": "source.asp.vb.net", "path": "./syntaxes/vb.tmLanguage.json" }]
+    "grammars": [{ "language": "vb", "scopeName": "source.vbnet", "path": "./syntaxes/vb.tmLanguage.json" }]
   }
 }

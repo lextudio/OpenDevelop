@@ -58,6 +58,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				return false;
 			if (!CanOpenAt(editor.Document, editor.Caret.Offset))
 				return false;
+			// A word in a string or a comment is no name; a character the service asks for (the quote or slash of a path) still opens.
+			if (isWord && (editor.GetService(typeof(ITextKindService)) as ITextKindService)?.IsPlainText(editor.Caret.Offset - 1) == true)
+				return false;
 			return ShowCompletion(editor, service, ch);
 		}
 

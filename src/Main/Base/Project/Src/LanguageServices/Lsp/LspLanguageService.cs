@@ -285,7 +285,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (result.ValueKind != JsonValueKind.Object || !result.TryGetProperty("contents", out var contents))
                 return null;
 
-            var text = ConvertHoverContents(contents);
+            // A link that runs a command of the server's own editor (F#: "Open the documentation") does nothing here.
+            var text = System.Text.RegularExpressions.Regex.Replace(ConvertHoverContents(contents), @"<a\s+href=(['""])command:.*?\1\s*>.*?</a>[ \t]*\n?", "", System.Text.RegularExpressions.RegexOptions.Singleline);
             if (string.IsNullOrWhiteSpace(text))
                 return null;
 

@@ -187,7 +187,7 @@
               "include": "#block-cs"
             },
             {
-              "include": "source.asp.vb.net"
+              "include": "source.vbnet"
             }
           ]
         },
@@ -466,7 +466,7 @@
       "contentName": "source.embedded.t4.vb",
       "patterns": [
         {
-          "include": "source.asp.vb.net"
+          "include": "source.vbnet"
         }
       ]
     },
@@ -500,7 +500,7 @@
               "include": "#block-vb"
             },
             {
-              "include": "source.asp.vb.net"
+              "include": "source.vbnet"
             }
           ]
         },

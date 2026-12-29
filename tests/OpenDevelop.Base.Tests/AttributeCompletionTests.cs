@@ -132,4 +132,39 @@ public class AttributeCompletionTests
 		var method = typeof(LspCodeCompletionBinding).GetMethod("CanOpenAt", BindingFlags.Instance | BindingFlags.NonPublic)!;
 		Assert.Equal(expected, method.Invoke(new LspCodeCompletionBinding(), [new TextDocument(text), text.Length]));
 	}
+
+	[Theory]
+	[InlineData("source.fsharp string.quoted.double.fsharp", true)]
+	[InlineData("source.cs comment.line.double-slash.cs", true)]
+	[InlineData("source.cs comment.block.documentation.cs", true)]
+	[InlineData("source.cs comment.block.documentation.cs string.quoted.double.cs", false)]
+	[InlineData("source.vbnet comment.block.documentation.vb", true)]
+	[InlineData("source.vbnet comment.block.documentation.vb string.quoted.double.vb", false)]
+	[InlineData("source.cs", false)]
+	[InlineData("", false)]
+	[InlineData("source.cs string.quoted.double.cs meta.interpolation.cs", false)]
+	[InlineData("source.cs string.quoted.double.cs meta.interpolation.cs string.quoted.double.cs", true)]
+	[InlineData("source.css string.quoted.double.css", false)]
+	[InlineData("source.json string.quoted.double.json", false)]
+	[InlineData("text.xml string.quoted.double.xml", false)]
+	[InlineData("text.html.basic comment.block.html", true)]
+	public void WordsInStringsAndCommentsAreNoNames(string scopes, bool expected)
+	{
+		var type = System.Reflection.Assembly.Load("ICSharpCode.AvalonEdit.AddIn").GetType("ICSharpCode.AvalonEdit.AddIn.TextMateTextKinds", throwOnError: true)!;
+		var method = type.GetMethod("IsPlainText", BindingFlags.Static | BindingFlags.NonPublic)!;
+		Assert.Equal(expected, method.Invoke(null, [scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries)]));
+	}
+
+	/// <summary>TextMateSharp has a VBScript/ASP grammar for the same language id.</summary>
+	[Theory]
+	[InlineData("VB", "vb", "source.vbnet")]
+	[InlineData("T4", "t4", "source.t4")]
+	public void APackagesOwnGrammarComesFirst(string folder, string language, string scope)
+	{
+		var assembly = System.Reflection.Assembly.Load("ICSharpCode.AvalonEdit.AddIn");
+		var registration = new ICSharpCode.AvalonEdit.AddIn.TextMateGrammarRegistration(folder,
+			System.IO.Path.Combine(System.IO.Path.GetDirectoryName(assembly.Location)!, "Resources", "TextMate", folder), language, [".x"]);
+		var method = assembly.GetType("ICSharpCode.AvalonEdit.AddIn.TextMateGrammarService", throwOnError: true)!.GetMethod("GetPackageScope", BindingFlags.Static | BindingFlags.NonPublic)!;
+		Assert.Equal(scope, method.Invoke(null, [registration]));
+	}
 }
