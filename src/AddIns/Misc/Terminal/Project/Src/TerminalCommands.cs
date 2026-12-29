@@ -36,7 +36,7 @@ namespace OpenDevelop.Terminal
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Split}") {
 			Placements = [TerminalExtension.ToolBar],
-			Icon = "Icons.16x16.SplitWindowHorizontal",
+			Icon = "Icons.16x16.SplitScreenVertically",
 			Order = 2,
 		};
 
@@ -48,7 +48,7 @@ namespace OpenDevelop.Terminal
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.SplitVertical}") {
 			Placements = [TerminalExtension.ToolBar],
-			Icon = "Icons.16x16.SplitScreenVertically",
+			Icon = "Icons.16x16.SplitWindowHorizontal",
 			Order = 3,
 		};
 

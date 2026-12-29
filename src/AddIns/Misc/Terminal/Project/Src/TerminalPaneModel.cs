@@ -17,6 +17,8 @@ namespace OpenDevelop.Terminal
 		/// <summary>A name the user gave this terminal; null shows the shell's own title.</summary>
 		public string CustomName { get; set; }
 		public string SessionKey { get; init; }
+		/// <summary>Runs a program with arguments of its own, not a shell.</summary>
+		public bool IsProgram { get; init; }
 	}
 
 	enum TerminalSplitOrientation
@@ -214,7 +216,8 @@ namespace OpenDevelop.Terminal
 			if (group == null)
 				return NewSessionAsync();
 			// A split starts where the terminal beside it is now, not where that one started.
-			return StartPaneAsync(group, activePane.Session.ShellPath, EstimateSplitColumns(orientation), EstimateSplitRows(orientation), activePane.Session.CurrentDirectory, activePane, orientation);
+			// Beside a program, such as C# Interactive or one that is debugged, a shell: its path alone would not run it.
+			return StartPaneAsync(group, activePane.IsProgram ? null : activePane.Session.ShellPath, EstimateSplitColumns(orientation), EstimateSplitRows(orientation), activePane.Session.CurrentDirectory, activePane, orientation);
 		}
 
 		// A PTY must start near its final size: before its first layout a view cannot say, so use the
@@ -242,7 +245,7 @@ namespace OpenDevelop.Terminal
 				throw;
 			}
 			var view = new TerminalView { TakeLatchedModifiers = KeyBar.TakeLatched };
-			var pane = new TerminalPane { Session = session, View = view, Group = group, CustomName = title, SessionKey = sessionKey };
+			var pane = new TerminalPane { Session = session, View = view, Group = group, CustomName = title, SessionKey = sessionKey, IsProgram = arguments != null || starter != null };
 			view.Session = session;
 			view.GotKeyboardFocus += (_, _) => SetActive(pane);
 			view.Updated += RaiseChangedIfLabelsChanged;
