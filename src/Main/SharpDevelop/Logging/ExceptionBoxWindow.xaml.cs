@@ -35,6 +35,9 @@ namespace ICSharpCode.SharpDevelop.Logging
 			InitializeComponent();
 			if (!string.IsNullOrEmpty(title))
 				Title = title;
+			copyButton.Content = GetText("ExceptionBox.Copy", "Copy");
+			continueButton.Content = GetText("ExceptionBox.Continue", "Continue");
+			exitButton.Content = GetText("ExceptionBox.Exit", "Exit");
 			messageText.Text = message;
 			detailsTextBox.Text = details;
 			continueButton.Visibility = allowContinue ? Visibility.Visible : Visibility.Collapsed;

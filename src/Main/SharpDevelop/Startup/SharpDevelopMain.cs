@@ -327,9 +327,10 @@ namespace ICSharpCode.SharpDevelop.Startup
 					}
 					host.RunWorkbench(workbenchSettings);
 				} catch (Exception ex) {
-					LoggingService.Fatal("OpenDevelop startup failed", ex);
+					HandleMainException(ex);
 				} finally {
-					var mainWindow = SD.Workbench != null ? SD.Workbench.MainWindow : null;
+					// SD.Workbench throws while there is none: the start failed, or a running instance took the files.
+					var mainWindow = (ServiceSingleton.ServiceProvider.GetService(typeof(IWorkbench)) as IWorkbench)?.MainWindow;
 					if (mainWindow == null) {
 						app.Shutdown();
 					} else {
