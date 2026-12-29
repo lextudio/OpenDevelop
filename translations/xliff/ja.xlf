@@ -7,10 +7,10 @@
         <target><mrk id="m3" translate="no">${Path}</mrk> に <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">アセンブリ</mrk>が見つかりませんでした。</target>
       </segment>
     </unit>
-    <unit id="u-ccd0ee7ef67c" name="AddInManager.AddInMustHaveIdentity" lx:written="bc6a453e4a97" its:person="SharpDevelop translators">
+    <unit id="u-ccd0ee7ef67c" name="AddInManager.AddInMustHaveIdentity" lx:written="8e31a4831246" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The AddIn must have an &lt;Identity&gt; for use with the AddIn-Manager.</source>
-        <target>アドインマネージャで利用するために、アドインは&lt;識別子&gt;を持たなければなりません</target>
+        <target>アドイン マネージャーで利用するために、アドインは&lt;識別子&gt;を持たなければなりません</target>
       </segment>
     </unit>
     <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="053348543d49" its:person="SharpDevelop translators">
@@ -1092,10 +1092,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>を選択するには、アイコンをクリックしてください。</target>
       </segment>
     </unit>
-    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="a8ea5c6980fa" its:person="SharpDevelop translators">
+    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="d37a288cabd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk></source>
-        <target>UI用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>設定</target>
+        <target>UI の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk></target>
       </segment>
     </unit>
     <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="a5837469130e" its:tool="Claude Opus 5.5">
@@ -4046,10 +4046,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>/名前をコピー</target>
       </segment>
     </unit>
-    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="15839ab9f750" its:tool="Claude Opus 5.5">
+    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="cf0b64048c0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
-        <target>エクスプローラーで含まれている<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を開く</target>
+        <target>含まれている<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>をエクスプローラーで開く</target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="aad20a1ab99d" its:tool="Claude Opus 5.5">
@@ -4214,10 +4214,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を実行(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-9831fcd129f9" name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" lx:written="47edce2fbd61" its:tool="Claude Opus 5.5">
+    <unit id="u-9831fcd129f9" name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" lx:written="146334a99d0b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> without <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">Debugger</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>なしで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を実行</target>
+        <target>デバッグなしで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を実行</target>
       </segment>
     </unit>
     <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="84b8054a1964" its:tool="Claude Opus 5.5">
@@ -5911,10 +5911,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>コンテキスト ヘルプ</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="0801481bfaa4" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="5179208cced7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>目次(&amp;H)</target>
+        <target>ヘルプ トピック(&amp;H)</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -7468,10 +7468,10 @@ Do you want to stop debugging?</source>
         <target>OpenDevelop のバージョン情報</target>
       </segment>
     </unit>
-    <unit id="u-b861696f0b7f" name="AboutDialog.About" lx:written="4cf2f543e768" its:tool="Claude Opus 5.5">
+    <unit id="u-b861696f0b7f" name="AboutDialog.About" lx:written="aaaf449bd4ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>About</source>
-        <target>バージョン情報</target>
+        <target>概要</target>
       </segment>
     </unit>
     <unit id="u-8d6989315b1a" name="AboutDialog.VersionInfo" lx:written="4cf2f543e768" its:tool="Claude Opus 5.5">
@@ -12099,10 +12099,10 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>とテーマを設定する</target>
       </segment>
     </unit>
-    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="dff16dd74b9f" its:tool="Claude Opus 5.6">
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="e91151f87db8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
-        <target>「全般」の「UI用<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>設定」<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>にはメニューの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>があり、「IDE テーマ」ではライト、ダーク、ブルーを選べます。ほかの<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>には、ショートカット キー、エディター、<mrk id="m5" translate="no">.NET</mrk> SDK の設定があります。</target>
+        <target>「全般」の「UI の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>」<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>にはメニューの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk>があり、「IDE テーマ」ではライト、ダーク、ブルーを選べます。ほかの<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>には、ショートカット キー、エディター、<mrk id="m5" translate="no">.NET</mrk> SDK の設定があります。</target>
       </segment>
     </unit>
     <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="38e05e80d0cd" its:tool="Claude Opus 5.6">
@@ -12389,12 +12389,12 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>をテストする</target>
       </segment>
     </unit>
-    <unit id="u-16209fcaf540" name="Walkthrough.PublishExtension.Test.Text" lx:written="08489cde10a2" its:tool="Claude Opus 5.6">
+    <unit id="u-16209fcaf540" name="Walkthrough.PublishExtension.Test.Text" lx:written="ee8fe323c54d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; AddIn Manager, choose Install from archive and pick the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. Restart OpenDevelop and try your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> as your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-user">users</mrk> will.
 
 Then mark this step as done.</source>
-        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャ」を開き、「圧縮<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>からインストール」を選んでファイルを指定します。OpenDevelop を再起動し、ユーザーと同じようにアドインを試します。
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk> マネージャー」を開き、「圧縮<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>からインストール」を選んでファイルを指定します。OpenDevelop を再起動し、ユーザーと同じようにアドインを試します。
 
 その後、このステップを完了にしてください。</target>
       </segment>
@@ -12429,12 +12429,12 @@ gh release create <mrk id="m4" translate="no">v1.0.0</mrk> <mrk id="m5" translat
         <target>インストール方法を伝える</target>
       </segment>
     </unit>
-    <unit id="u-7c241bc06386" name="Walkthrough.PublishExtension.Users.Text" lx:written="8fe3af236768" its:tool="Claude Opus 5.6">
+    <unit id="u-7c241bc06386" name="Walkthrough.PublishExtension.Users.Text" lx:written="7639d35fe397" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Users</mrk> enter your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> as <mrk id="m3" translate="no">owner/name</mrk> in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories. The AddIn Manager then offers your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and its updates. An <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> has all rights of its <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk>, so say who you are.
 
 Then mark this step as done.</source>
-        <target>ユーザーは「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk> &gt; 信頼する<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>」で、リポジトリを <mrk id="m3" translate="no">owner/name</mrk> の形で入力します。すると、<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャにアドインとその更新が表示されます。アドインはユーザーのすべての権限で動作するため、作者が誰なのかを明記してください。
+        <target>ユーザーは「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk> &gt; 信頼する<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>」で、リポジトリを <mrk id="m3" translate="no">owner/name</mrk> の形で入力します。すると、<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk> マネージャーにアドインとその更新が表示されます。アドインはユーザーのすべての権限で動作するため、作者が誰なのかを明記してください。
 
 その後、このステップを完了にしてください。</target>
       </segment>
@@ -14514,10 +14514,10 @@ Then mark this step as done.</source>
         <target>実<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の最初の行で中断する。</target>
       </segment>
     </unit>
-    <unit id="u-4b9482b298c8" name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" lx:written="f5546a6e43b0" its:tool="Claude Opus 5.5">
+    <unit id="u-4b9482b298c8" name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" lx:written="a2fd39ab064b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> programs in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window, which takes their input</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk> プログラムを入力を受け付ける [<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>] ウィンドウで実行する</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk> プログラムを [<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>] ウィンドウで実行し、そこで入力を受け付ける</target>
       </segment>
     </unit>
     <unit id="u-1d7c93b5620e" name="Dialog.Options.IDEOptions.Debugging.HotReload" lx:written="83551d78fd18" its:tool="Claude Opus 5.6">
@@ -19924,10 +19924,10 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk></target>
       </segment>
     </unit>
-    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="5d2d35c4d63b" its:person="SharpDevelop translators">
+    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="00a6aa8cbc73" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn Manager</source>
-        <target>アドインマネージャ</target>
+        <target>アドイン マネージャー</target>
       </segment>
     </unit>
     <unit id="u-5a87351db092" name="AddInManager2.AddInsView.InstallFromArchive" lx:written="dffabb9c51ed" its:person="SharpDevelop translators">
@@ -19960,20 +19960,20 @@ Then mark this step as done.</source>
         <target><mrk id="m1" translate="no">{0}</mrk> は既に一覧にあります。</target>
       </segment>
     </unit>
-    <unit id="u-5df3e2bf9dad" name="AddInManager2.TrustedRepositories.Description" lx:written="eb3ded7a13ff" its:tool="Claude Opus 5.5">
+    <unit id="u-5df3e2bf9dad" name="AddInManager2.TrustedRepositories.Description" lx:written="0313496fe588" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The AddIn Manager lists, installs and updates the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-ins</mrk> released on GitHub by these repositories (<mrk id="m2" translate="no">owner/repo</mrk>). An <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> runs inside OpenDevelop with all your rights: add only repositories whose owner you trust.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャは、これらのリポジトリ (<mrk id="m2" translate="no">owner/repo</mrk>) が GitHub でリリースした<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を一覧表示し、インストールおよび更新します。アドインは OpenDevelop 内であなたのすべての権限で実行されます。所有者を信頼できるリポジトリのみを追加してください。</target>
+        <target>アドイン マネージャーは、これらのリポジトリ (<mrk id="m2" translate="no">owner/repo</mrk>) が GitHub でリリースした<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を一覧表示し、インストールおよび更新します。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>は OpenDevelop 内であなたのすべての権限で実行されます。所有者を信頼できるリポジトリのみを追加してください。</target>
       </segment>
     </unit>
-    <unit id="u-f20e103c4609" name="AddInManager2.TrustedRepositories.TrustWarning" lx:written="2f75087193b1" its:tool="Claude Opus 5.5">
+    <unit id="u-f20e103c4609" name="AddInManager2.TrustedRepositories.TrustWarning" lx:written="578cc00e2946" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Trust the GitHub <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m2" translate="no">{0}</mrk>?
 
 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">Add-ins</mrk> released there will be offered by the AddIn Manager. An <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> runs inside OpenDevelop with all your rights, so it can do anything you can. Add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> only if you trust its owner.</source>
         <target>GitHub <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk> <mrk id="m2" translate="no">{0}</mrk> を信頼しますか?
 
-そこでリリースされた<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>が<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>マネージャに表示されます。アドインは OpenDevelop 内であなたのすべての権限で実行されるため、あなたができることは何でもできます。所有者を信頼できる場合にのみ<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を追加してください。</target>
+そこでリリースされた<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>がアドイン マネージャーに表示されます。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>は OpenDevelop 内であなたのすべての権限で実行されるため、あなたができることは何でもできます。所有者を信頼できる場合にのみ<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を追加してください。</target>
       </segment>
     </unit>
     <unit id="u-b070c1f2c9cf" name="AddInManager2.AddInsView.Search" lx:written="775e82060aa4" its:person="SharpDevelop translators">
@@ -23528,10 +23528,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>OpenDevelop は MIT ライセンスで提供されています。</target>
       </segment>
     </unit>
-    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="1114363c94aa" its:person="SharpDevelop translators">
+    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="e60689a52490" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Show start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk></source>
-        <target>スタート<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を表示(&amp;S)</target>
+        <target>スタート <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を表示(&amp;S)</target>
       </segment>
     </unit>
   </file>

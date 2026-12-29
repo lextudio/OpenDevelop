@@ -1084,10 +1084,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Clic en un icono para seleccionar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">lenguaje</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="73a3b3bb4c67" its:person="SharpDevelop translators">
+    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="ae41373cea3b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Idioma</mrk> de Interfaz</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Idioma</mrk> de la interfaz</target>
       </segment>
     </unit>
     <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="2bf4fca299e8" its:person="SharpDevelop translators">
@@ -2320,10 +2320,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target>&amp;Cambiar</target>
       </segment>
     </unit>
-    <unit id="u-61b136676e8e" name="Global.ChooseLocationButtonText" lx:written="2b66f5582ff6" its:person="SharpDevelop translators">
+    <unit id="u-61b136676e8e" name="Global.ChooseLocationButtonText" lx:written="e14e842c7685" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose location</source>
-        <target>Escoger ubicación</target>
+        <target>Elegir ubicación</target>
       </segment>
     </unit>
     <unit id="u-ab965bd94ad3" name="Global.CloseButtonText" lx:written="9a44137eab6f" its:person="SharpDevelop translators">
@@ -2479,10 +2479,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target>Q&amp;uitar</target>
       </segment>
     </unit>
-    <unit id="u-6229f93e9172" name="Global.RenameButtonText" lx:written="5295cb2b9b57" its:person="SharpDevelop translators">
+    <unit id="u-6229f93e9172" name="Global.RenameButtonText" lx:written="6fa1717aed5f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Re&amp;name</source>
-        <target>Re&amp;nombrar</target>
+        <target>Cambiar &amp;nombre</target>
       </segment>
     </unit>
     <unit id="u-309d9f359b07" name="Global.RetryButtonText" lx:written="a9254c5f8128" its:person="SharpDevelop translators">
@@ -2981,16 +2981,19 @@ ha sido modificado externamente. ¿Desea volver a cargarlo?</target>
         <target>Analizando</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="c7bb8af17b84" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="e20508f124c3" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/Compile.BrowseObject.xaml.es.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build action</source>
-        <target>Acción de construcción</target>
+        <target>Acción de compilación</target>
       </segment>
     </unit>
-    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="36afb2ddaaa0" its:person="SharpDevelop translators">
+    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="44025d95249a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Acción de construcción para ese <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
+        <target>Acción de compilación para ese <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="7b960f554648" its:person="SharpDevelop translators">
@@ -4204,10 +4207,10 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>Ingrese el nuevo texto para el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comentario</mrk> del recurso:</target>
       </segment>
     </unit>
-    <unit id="u-92cd1594ac5c" name="ResourceEditor.ResourceEdit.ContextMenu.Rename" lx:written="82c2ccd1327f" its:person="SharpDevelop translators">
+    <unit id="u-92cd1594ac5c" name="ResourceEditor.ResourceEdit.ContextMenu.Rename" lx:written="b70a21035905" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rename</source>
-        <target>&amp;Renombrar</target>
+        <target>Cambia&amp;r nombre</target>
       </segment>
     </unit>
     <unit id="u-a1cdd029eb62" name="ResourceEditor.ResourceEdit.ShowAsHexDump" lx:written="97b04eca62b4" its:person="SharpDevelop translators">
@@ -4363,16 +4366,16 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>Partes de <mrk id="m1" translate="no">${Name}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-9d93d17cc0bf" name="SharpDevelop.Refactoring.Rename" lx:written="c89723ac88fd" its:person="SharpDevelop translators">
+    <unit id="u-9d93d17cc0bf" name="SharpDevelop.Refactoring.Rename" lx:written="dd7e82b29ac7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Rename</source>
-        <target>Renombrar</target>
+        <target>Cambiar nombre</target>
       </segment>
     </unit>
-    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="82c2ccd1327f" its:person="SharpDevelop translators">
+    <unit id="u-e7a5cc5178ca" name="SharpDevelop.Refactoring.RenameCommand" lx:written="b70a21035905" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rename</source>
-        <target>&amp;Renombrar</target>
+        <target>Cambia&amp;r nombre</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="7f8b8192930a" its:tool="Claude Opus 5.5">
@@ -11983,10 +11986,10 @@ Después marque este paso como hecho.</target>
         <target>Ajustar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">idioma</mrk> y el tema</target>
       </segment>
     </unit>
-    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="7d6b0cfc95e4" its:tool="Claude Opus 5.6">
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="05396f67fd3d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
-        <target>En «General», la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk> «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Idioma</mrk> de Interfaz» contiene el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">idioma</mrk> de los menús y «Tema del IDE» ofrece claro, oscuro y azul. Las demás <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk>s contienen los atajos de teclado, el editor y el SDK de <mrk id="m5" translate="no">.NET</mrk>.</target>
+        <target>En «General», la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk> «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Idioma</mrk> de la interfaz» contiene el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">idioma</mrk> de los menús y «Tema del IDE» ofrece claro, oscuro y azul. Las demás <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk>s contienen los atajos de teclado, el editor y el SDK de <mrk id="m5" translate="no">.NET</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="8e9ff0750b7c" its:tool="Claude Opus 5.6">
@@ -13189,10 +13192,10 @@ Añada esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="36963e6bddbc" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="7a93b9551837" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Pruebas de Unidad</target>
+        <target>Pruebas unitarias</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="37ac6c978634" its:person="SharpDevelop translators">
@@ -13453,10 +13456,10 @@ End <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-class">Clas</mrk>s</targ
         <target>Ejecutar las pruebas</target>
       </segment>
     </unit>
-    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="44bd1a99997f" its:tool="Claude Opus 5.6">
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="2d0eb9aad0b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
-        <target>Elija Análisis &gt; Prueba &gt; Ejecutar Todas las Pruebas, o use este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">botón</mrk>. OpenDevelop compila el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y ejecuta las pruebas. El panel «Pruebas de Unidad» muestra un círculo verde por cada prueba superada.</target>
+        <target>Elija Análisis &gt; Prueba &gt; Ejecutar Todas las Pruebas, o use este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">botón</mrk>. OpenDevelop compila el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y ejecuta las pruebas. El panel «Pruebas unitarias» muestra un círculo verde por cada prueba superada.</target>
       </segment>
     </unit>
     <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="c7b11406db39" its:tool="Claude Opus 5.6">
@@ -13483,10 +13486,10 @@ End <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-class">Clas</mrk>s</targ
         <target>Depurar una prueba</target>
       </segment>
     </unit>
-    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="13847703db65" its:tool="Claude Opus 5.6">
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="df4ac5f13be9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
-        <target>Ponga un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">punto de interrupción</mrk> en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> con price * percent. En el panel «Pruebas de Unidad», haga clic con el botón derecho en AddsTheTax y elija «Ejecutar con <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>». El programa se detiene allí y puede ver price y percent.</target>
+        <target>Ponga un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">punto de interrupción</mrk> en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> con price * percent. En el panel «Pruebas unitarias», haga clic con el botón derecho en AddsTheTax y elija «Ejecutar con <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>». El programa se detiene allí y puede ver price y percent.</target>
       </segment>
     </unit>
     <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="26d18ffb03f1" its:tool="Claude Opus 5.6">
@@ -14551,10 +14554,13 @@ Después marque este paso como hecho.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Puntos de interrupción</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="d89f2aea9222" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="27e6889fb8a5" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/es-es/visualstudio/debugger/navigating-through-code-with-the-debugger</note>
+      </notes>
+      <segment state="reviewed">
         <source>Callstack</source>
-        <target>Lista de Llamadas</target>
+        <target>Pila de llamadas</target>
       </segment>
     </unit>
     <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="fcd5ea4244b6" its:person="SharpDevelop translators">
@@ -15139,10 +15145,10 @@ Después marque este paso como hecho.</target>
         <target>Asociar</target>
       </segment>
     </unit>
-    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="7b8c6b148a96" its:person="SharpDevelop translators">
+    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="5bad78d08cbc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set current statement</source>
-        <target>Establecer línea actual</target>
+        <target>Establecer la instrucción siguiente</target>
       </segment>
     </unit>
     <unit id="u-887f256d7b28" name="MainWindow.Windows.Debug.ShowNextStatement" lx:written="97d606d7d081" its:tool="Claude Opus 5.5">
@@ -15619,16 +15625,16 @@ Después marque este paso como hecho.</target>
         <target>Condicional</target>
       </segment>
     </unit>
-    <unit id="u-a4c37fe1f5b3" name="BreakpointEditor.HitCount" lx:written="2024f19eb406" its:tool="Claude Opus 5.5">
+    <unit id="u-a4c37fe1f5b3" name="BreakpointEditor.HitCount" lx:written="9840d7aa36e1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hit Count</source>
-        <target>Número de llamadas</target>
+        <target>Recuento de aciertos</target>
       </segment>
     </unit>
-    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="ee8f8a478df9" its:tool="Claude Opus 5.5">
+    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="5b36a524ab8a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break only once the hit count satisfies this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> (e.g. 5, &gt;=5, %3)</source>
-        <target>Interrumpir solo cuando el número de llamadas cumpla esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk> (p. ej., 5, &gt;=5, %3)</target>
+        <target>Interrumpir solo cuando el recuento de aciertos cumpla esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk> (p. ej., 5, &gt;=5, %3)</target>
       </segment>
     </unit>
     <unit id="u-44a3cbeb8e76" name="BreakpointEditor.Enabled" lx:written="ba5f3324ec36" its:tool="Claude Opus 5.5">
@@ -15643,10 +15649,10 @@ Después marque este paso como hecho.</target>
         <target>Habilitado</target>
       </segment>
     </unit>
-    <unit id="u-e17acf0aeda5" name="BreakpointEditor.HitCountExpression.ToolTip" lx:written="da928ad887bd" its:tool="Claude Opus 5.5">
+    <unit id="u-e17acf0aeda5" name="BreakpointEditor.HitCountExpression.ToolTip" lx:written="7537f36fbe2b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hit count <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>, e.g. 5, &gt;=5, %3</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expresión</mrk> del número de llamadas, p. ej., 5, &gt;=5, %3</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expresión</mrk> del recuento de aciertos, p. ej., 5, &gt;=5, %3</target>
       </segment>
     </unit>
     <unit id="u-4aa3944e9896" name="ExecuteProcess.Title" lx:written="173376f8b66c" its:tool="Claude Opus 5.5">
@@ -16771,10 +16777,10 @@ static int Square(int n)
         <target>Avance hasta donde quiera</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="100436468c64" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="05162d9c0217" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>F11 entra en Square, Mayús+F11 vuelve a salir y F10 pasa por encima de una llamada. Haga clic con el botón derecho en una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> y elija «Ejecutar hasta el cursor» para llegar allí de una vez, o «Establecer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> actual» para continuar desde allí sin ejecutar las líneas intermedias.</target>
+        <target>F11 entra en Square, Mayús+F11 vuelve a salir y F10 pasa por encima de una llamada. Haga clic con el botón derecho en una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk> y elija «Ejecutar hasta el cursor» para llegar allí de una vez, o «Establecer la instrucción siguiente» para continuar desde allí sin ejecutar las <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">línea</mrk>s intermedias.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="752b33a3d0bd" its:tool="Claude Opus 5.6">
@@ -23326,10 +23332,10 @@ Guarde una copia de este <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file
     </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
-    <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="27f2c63e590e" its:person="SharpDevelop translators">
+    <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="b553c8fe2053" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Escoger <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
+        <target>Elegir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-700e5d5f2e7b" name="StartPage.StartMenu.LocationTable" lx:written="73b9189b6c6e" its:person="SharpDevelop translators">

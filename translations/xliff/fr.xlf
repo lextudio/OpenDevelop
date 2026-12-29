@@ -1088,10 +1088,10 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Cliquer sur une icône pour sélectionner la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">langue</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="97f64ea9135c" its:person="SharpDevelop translators">
+    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="b79d4c11ef63" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Langue</mrk> de l'utilisateur</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Langue</mrk> de l'interface</target>
       </segment>
     </unit>
     <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="b6919533d57f" its:tool="Claude Opus 5.6">
@@ -2901,10 +2901,10 @@ vous avez les droits d'écriture pour ce <mrk id="m6" type="term" ref="../OpenDe
         <target>Débogage</target>
       </segment>
     </unit>
-    <unit id="u-6cd50c491cfd" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" lx:written="797f5dcd0217" its:person="SharpDevelop translators">
+    <unit id="u-6cd50c491cfd" name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" lx:written="291b4fc834dc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Default layout</source>
-        <target>En cours</target>
+        <target>Par défaut</target>
       </segment>
     </unit>
     <unit id="u-247c3af36f47" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" lx:written="b1ba47f6b352" its:person="SharpDevelop translators">
@@ -3021,16 +3021,19 @@ a été modifié hors d'OpenDevelop. Voulez-vous le recharger ?</target>
         <target>Analyse en cours</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="fc041d989b31" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="162fa51b5a70" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/Compile.BrowseObject.xaml.fr.xlf#L16</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build action</source>
-        <target>Génération</target>
+        <target>Action de génération</target>
       </segment>
     </unit>
-    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="495589b620ab" its:person="SharpDevelop translators">
+    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="ecf24b14ed2e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>La génération de ce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
+        <target>L'action de génération de ce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="d9ea02e1be34" its:person="SharpDevelop translators">
@@ -3063,10 +3066,13 @@ a été modifié hors d'OpenDevelop. Voulez-vous le recharger ?</target>
         <target>Spécifie l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> qui convertit le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="ed267e53a217" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="cc804911855f" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.ProjectSystem.Managed/ProjectSystem/Rules/Items/xlf/Compile.BrowseObject.xaml.fr.xlf#L81</note>
+      </notes>
+      <segment state="reviewed">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Espace de nom</mrk> de l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> perso</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Espace de noms</mrk> de l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> personnalisé</target>
       </segment>
     </unit>
     <unit id="u-257333e6909e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" lx:written="def60a5e9643" its:person="SharpDevelop translators">
@@ -3710,10 +3716,10 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
         <target>Conditionnel</target>
       </segment>
     </unit>
-    <unit id="u-6ab6bc2583a4" name="MainWindow.Windows.Debug.ExceptionForm.Break" lx:written="5130281b4441" its:tool="Claude Opus 5.6">
+    <unit id="u-6ab6bc2583a4" name="MainWindow.Windows.Debug.ExceptionForm.Break" lx:written="8971f7a25f1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break</source>
-        <target>Arrêter</target>
+        <target>Interrompre</target>
       </segment>
     </unit>
     <unit id="u-bacf55f18011" name="MainWindow.Windows.Debug.ExceptionForm.Title" lx:written="b4fe3d529dee" its:person="SharpDevelop translators">
@@ -4166,10 +4172,10 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
         <target>R&amp;econst.</target>
       </segment>
     </unit>
-    <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="26204c706094" its:person="SharpDevelop translators">
+    <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="33eb7e86cb31" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Lance&amp;r <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
+        <target>Exécute&amp;r le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
       </segment>
     </unit>
     <unit id="u-9831fcd129f9" name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" lx:written="b7264408c306" its:person="SharpDevelop translators">
@@ -5350,16 +5356,19 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>&amp;Déboguer</target>
       </segment>
     </unit>
-    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="bd0b7abfb271" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="c87872eb917c" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/fr-fr/visualstudio/debugger/attach-to-running-processes-with-the-visual-studio-debugger</note>
+      </notes>
+      <segment state="reviewed">
         <source>Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>Lier au processus...</target>
+        <target>Attacher au processus...</target>
       </segment>
     </unit>
-    <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="33b383afd59e" its:tool="Claude Opus 5.6">
+    <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="835620498ed6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Break</source>
-        <target>&amp;Arrêter</target>
+        <target>&amp;Interrompre</target>
       </segment>
     </unit>
     <unit id="u-7eca8d49d142" name="XML.MainMenu.DebugMenu.Break.Description" lx:written="497bfdbc8842" its:person="SharpDevelop translators">
@@ -5830,10 +5839,10 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>&amp;Aide</target>
       </segment>
     </unit>
-    <unit id="u-56af703332c9" name="XML.MainMenu.HelpMenu.About" lx:written="c113bde42e2f" its:person="SharpDevelop translators">
+    <unit id="u-56af703332c9" name="XML.MainMenu.HelpMenu.About" lx:written="1b8359d43657" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;About…</source>
-        <target>&amp;A propos de...</target>
+        <target>À &amp;propos de...</target>
       </segment>
     </unit>
     <unit id="u-8082fbbaa38d" name="XML.MainMenu.HelpMenu.CheckForUpdates" lx:written="9a55577e0554" its:tool="Claude Opus 5.5">
@@ -5848,10 +5857,10 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>Aide contextuelle</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="243651d99f11" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="c96d0536a832" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>&amp;Aide</target>
+        <target>Rubriques d'&amp;aide</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -12011,10 +12020,10 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Régler la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">langue</mrk> et le thème</target>
       </segment>
     </unit>
-    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="62918179ff9d" its:tool="Claude Opus 5.6">
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="d22f0504ad45" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
-        <target>Sous « Général », la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> « <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Langue</mrk> de l'utilisateur » contient la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">langue</mrk> des menus, et « Thème de l'IDE » propose clair, sombre et bleu. Les autres <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>s contiennent les raccourcis clavier, l'éditeur et le SDK <mrk id="m5" translate="no">.NET</mrk>.</target>
+        <target>Sous « Général », la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> « <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Langue</mrk> de l'interface » contient la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">langue</mrk> des menus, et « Thème de l'IDE » propose clair, sombre et bleu. Les autres <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>s contiennent les raccourcis clavier, l'éditeur et le SDK <mrk id="m5" translate="no">.NET</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="e14246ee0438" its:tool="Claude Opus 5.6">
@@ -14402,10 +14411,10 @@ Marquez ensuite cette étape comme terminée.</target>
     </unit>
   </file>
   <file id="f-3bf6859166b7" original="../../src/AddIns/Debugger/Debugger.AddIn/.vsextension/string-resources.json">
-    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="20ccf6026c9d" its:person="SharpDevelop translators">
+    <unit id="u-4ba26a292095" name="Dialog.Options.IDEOptions.Debugging" lx:written="e3fd8242c492" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debugging</source>
-        <target>Débogage en cours</target>
+        <target>Débogage</target>
       </segment>
     </unit>
     <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="451636682f0c" its:person="SharpDevelop translators">
@@ -14468,10 +14477,10 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Pause lors des <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">exception</mrk>s gérées</target>
       </segment>
     </unit>
-    <unit id="u-406a379e30ab" name="Dialog.Options.IDEOptions.Debugging.Stepping" lx:written="2fb588f4f55e" its:person="SharpDevelop translators">
+    <unit id="u-406a379e30ab" name="Dialog.Options.IDEOptions.Debugging.Stepping" lx:written="49c17145c74c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stepping</source>
-        <target>Pas-à-pas en cours</target>
+        <target>Pas-à-pas</target>
       </segment>
     </unit>
     <unit id="u-536184eb3329" name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" lx:written="65797f9a6baf" its:person="SharpDevelop translators">
@@ -14642,10 +14651,10 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Déboguer une image <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-memory">mémoire</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-25faf0418a0d" name="MainWindow.Windows.Debug.DebugExecutable" lx:written="ab5afa0a129e" its:person="SharpDevelop translators">
+    <unit id="u-25faf0418a0d" name="MainWindow.Windows.Debug.DebugExecutable" lx:written="0b245966cdd6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug executable</source>
-        <target>Débogguer l'executable</target>
+        <target>Déboguer l'exécutable</target>
       </segment>
     </unit>
     <unit id="u-89e6e8585b39" name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" lx:written="858c51870795" its:tool="Claude Opus 5.5">
@@ -14846,16 +14855,16 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Aucun processus nommé <mrk id="m2" translate="no">${Name}</mrk> ne s'exécute.</target>
       </segment>
     </unit>
-    <unit id="u-704a9c663dad" name="MainWindow.Windows.Debug.SaveDumpAs" lx:written="a263f7bba875" its:tool="Claude Opus 5.5">
+    <unit id="u-704a9c663dad" name="MainWindow.Windows.Debug.SaveDumpAs" lx:written="d04768fd033e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Save Dump As...</source>
-        <target>Enregistrer le dump sous...</target>
+        <target>Enregistrer l'image mémoire sous...</target>
       </segment>
     </unit>
-    <unit id="u-4bbc8a8f9e69" name="MainWindow.Windows.Debug.SaveDumpAs.Failed" lx:written="3859f96f9679" its:tool="Claude Opus 5.5">
+    <unit id="u-4bbc8a8f9e69" name="MainWindow.Windows.Debug.SaveDumpAs.Failed" lx:written="0eacce6abf34" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The dump could not be saved.</source>
-        <target>Le dump n'a pas pu être enregistré.</target>
+        <target>L'image mémoire n'a pas pu être enregistrée.</target>
       </segment>
     </unit>
     <unit id="u-778cacf9b4ed" name="MainWindow.Windows.Debug.RunToClick" lx:written="9d7423307015" its:tool="Claude Opus 5.5">
@@ -15617,16 +15626,16 @@ Marquez ensuite cette étape comme terminée.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Colonne</mrk>s:</target>
       </segment>
     </unit>
-    <unit id="u-3a522ae9aaba" name="BreakpointEditor.Break" lx:written="5130281b4441" its:tool="Claude Opus 5.5">
+    <unit id="u-3a522ae9aaba" name="BreakpointEditor.Break" lx:written="8971f7a25f1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break</source>
-        <target>Arrêter</target>
+        <target>Interrompre</target>
       </segment>
     </unit>
-    <unit id="u-e94a242d66df" name="BreakpointEditor.Break.ToolTip" lx:written="5130281b4441" its:tool="Claude Opus 5.5">
+    <unit id="u-e94a242d66df" name="BreakpointEditor.Break.ToolTip" lx:written="8971f7a25f1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break</source>
-        <target>Arrêter</target>
+        <target>Interrompre</target>
       </segment>
     </unit>
     <unit id="u-f741827ce5da" name="BreakpointEditor.Conditional" lx:written="395db638cfdd" its:tool="Claude Opus 5.5">
@@ -15647,10 +15656,10 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Nombre d'accès</target>
       </segment>
     </unit>
-    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="e8e4d3b5058a" its:tool="Claude Opus 5.5">
+    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="33118155fd6a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break only once the hit count satisfies this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> (e.g. 5, &gt;=5, %3)</source>
-        <target>N'arrêter que lorsque le nombre d'accès satisfait cette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> (par ex. 5, &gt;=5, %3)</target>
+        <target>N'interrompre que lorsque le nombre d'accès satisfait cette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> (par ex. 5, &gt;=5, %3)</target>
       </segment>
     </unit>
     <unit id="u-44a3cbeb8e76" name="BreakpointEditor.Enabled" lx:written="df16db5ac698" its:tool="Claude Opus 5.5">
@@ -16877,10 +16886,10 @@ Appuyez sur F5. Remplacez ensuite n * n par n + n et choisissez Déboguer &gt; A
         <target>Déboguer un programme déjà en cours</target>
       </segment>
     </unit>
-    <unit id="u-8749485b966a" name="Walkthrough.Debugging.Attach.Text" lx:written="228108255fdb" its:tool="Claude Opus 5.6">
+    <unit id="u-8749485b966a" name="Walkthrough.Debugging.Attach.Text" lx:written="fb691d972def" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug &gt; Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> connects to a running <mrk id="m2" translate="no">.NET</mrk> program, and Detach lets it run on. Debug &gt; Save Dump As keeps the state of a paused program in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, which Debug <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">Memory</mrk> Dump opens later.</source>
-        <target>Déboguer &gt; Attacher au processus se connecte à un programme <mrk id="m2" translate="no">.NET</mrk> en cours d'exécution, et « Détacher » le laisse continuer. Déboguer &gt; Enregistrer le dump sous conserve l'état d'un programme en pause dans un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>, que « Déboguer une image <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">mémoire</mrk> » ouvre plus tard.</target>
+        <target>Déboguer &gt; Attacher au processus se connecte à un programme <mrk id="m2" translate="no">.NET</mrk> en cours d'exécution, et « Détacher » le laisse continuer. Déboguer &gt; Enregistrer l'image mémoire sous conserve l'état d'un programme en pause dans un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>, que « Déboguer une image <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">mémoire</mrk> » ouvre plus tard.</target>
       </segment>
     </unit>
     <unit id="u-b2f77ac799ac" name="Walkthrough.Debugging.More.Title" lx:written="88c5bcdb15ba" its:tool="Claude Opus 5.6">
@@ -23381,10 +23390,10 @@ Conservez une copie de ce <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-fil
         <target>Nouvelle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></target>
       </segment>
     </unit>
-    <unit id="u-ed5e4726bb95" name="StartPage.StartMenu.OpenCombineButton" lx:written="7390aac713d4" its:person="SharpDevelop translators">
+    <unit id="u-ed5e4726bb95" name="StartPage.StartMenu.OpenCombineButton" lx:written="92719bf63d2c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>Ouvre une <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></target>
+        <target>Ouvrir une <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></target>
       </segment>
     </unit>
     <unit id="u-ca9c8369518c" name="StartPage.StartMenu.RemoveRecentProject" lx:written="dca4bf179889" its:person="SharpDevelop translators">
@@ -23411,10 +23420,10 @@ Conservez une copie de ce <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-fil
         <target>OpenDevelop est distribué sous licence MIT.</target>
       </segment>
     </unit>
-    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="19f37818f1a5" its:tool="Claude Opus 5.6">
+    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="82f1aa79841a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Show start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk></source>
-        <target>&amp;Voir la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> de départ</target>
+        <target>A&amp;fficher la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> de démarrage</target>
       </segment>
     </unit>
   </file>
