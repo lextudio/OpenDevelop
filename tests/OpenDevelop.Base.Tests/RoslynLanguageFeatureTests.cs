@@ -582,6 +582,21 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Contains(expected.Split('\n')[4], Apply(text, await service.FormatOnTypeAsync(id, offset, '}', editor, Token)).Split('\n'));
     }
 
+    /// <summary>Roslyn measures from a token of a line above, which stands behind tabs here.</summary>
+    [Theory]
+    [InlineData("class A\n{\n\tvoid M()\n\t{\n\t\tif (true) {\n\t\t\treturn;\n\t\t}\n|\n\t}\n}\n", "\t\t")]
+    [InlineData("class A\n{\n\tvoid M()\n\t{\n\t\treturn;\n|\n\t}\n}\n", "\t\t")]
+    [InlineData("class A\n{\n\tvoid M()\n\t{\n\t\tif (true)\n|\n\t}\n}\n", "\t\t\t")]
+    [InlineData("class A\n{\n\tvoid M()\n\t{\n\t}\n|\n}\n", "\t")]
+    public async Task EnterKeepsTheTabs(string source, string expected)
+    {
+        var (id, offset, text) = await OpenAsync(source);
+
+        var typing = await service.CompleteTypingAsync(id, offset, '\n', new TypingOptions(true, true, 4), Token);
+
+        Assert.Equal(text.Insert(offset, expected), Apply(text, typing!.Edits));
+    }
+
     /// <summary>Edit > Format > Indent takes only the indentation from the formatter.</summary>
     [Fact]
     public async Task IndentingChangesNothingButTheIndentation()

@@ -302,9 +302,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
 			string GetIndentation(ParsedDocument of, int lineNumber)
 			{
-				var syntax = SyntaxFormattingOptionsProviders.GetDefault(document.Project.Services) with { LineFormatting = LineFormatting };
-				return document.Project.Services.GetRequiredService<IIndentationService>().GetIndentation(of, lineNumber, new IndentationOptions(syntax), cancellationToken)
-					.GetIndentationString(of.Text, syntax);
+				var lineFormatting = LineFormatting;
+				var syntax = SyntaxFormattingOptionsProviders.GetDefault(document.Project.Services) with { LineFormatting = lineFormatting };
+				var indentation = document.Project.Services.GetRequiredService<IIndentationService>().GetIndentation(of, lineNumber, new IndentationOptions(syntax), cancellationToken);
+				// Not GetIndentationString: it counts a tab in front of the base position as one column.
+				int tabSize = Math.Max(1, lineFormatting.TabSize), column = 0;
+				for (int position = of.Text.Lines.GetLineFromPosition(indentation.BasePosition).Start; position < indentation.BasePosition; position++)
+					column += of.Text[position] == '\t' ? tabSize - column % tabSize : 1;
+				column = Math.Max(0, column + indentation.Offset);
+				return lineFormatting.UseTabs ? new string('\t', column / tabSize) + new string(' ', column % tabSize) : new string(' ', column);
 			}
 
 			int Content(TextLine of)
