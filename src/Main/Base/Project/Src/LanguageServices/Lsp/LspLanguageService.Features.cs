@@ -106,15 +106,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				return CompletionResult.Empty;
 
 			var items = array.EnumerateArray().Select(ConvertCompletionItem).ToArray();
-			// The list opens at the start of the word the items replace; they nearly always agree on it.
-			var spans = items.Where(item => item.ReplacementSpan != null).Select(item => item.ReplacementSpan!.Value).Distinct().Take(2).ToArray();
-			return new CompletionResult(items, spans.Length == 1 ? spans[0] : null) {
+			return new CompletionResult(items, CommonSpan(items)) {
 				IsIncomplete = GetBool(list, "isIncomplete"),
 				// Only the server knows which keys end a word of its language: one that names none (F#) has none, and Tab, Enter
 				// and the mouse take an item. A space would otherwise turn the new name in "fun r ->" into the best match for it.
 				CommitCharacters = _allCommitCharacters ?? string.Empty,
 				EnterLeavesFullWord = true
 			};
+		}
+
+		/// <summary>The word the items replace, at which the list opens; they nearly always agree on it. Null, the word in front of
+		/// the caret, when they do not, or when most name no range: for an array the TypeScript server gives one to "[Symbol]"
+		/// alone, which also replaces the point.</summary>
+		internal static TextSpan? CommonSpan(IReadOnlyCollection<CompletionItem> items)
+		{
+			var spans = items.Where(item => item.ReplacementSpan != null).Select(item => item.ReplacementSpan!.Value).ToArray();
+			return spans.Length * 2 >= items.Count && spans.Distinct().Take(2).Count() == 1 ? spans[0] : null;
 		}
 
 		CompletionItem ConvertCompletionItem(JsonElement token)

@@ -55,6 +55,19 @@ public sealed class LspFeatureTests : IAsyncLifetime
 	}
 
 	[Fact]
+	public void ListOpensAtTheWordMostItemsReplace()
+	{
+		var word = new TextSpan(new TextPosition(1, 6), new TextPosition(1, 7));
+		var withPoint = new TextSpan(new TextPosition(1, 5), new TextPosition(1, 7));
+		CompletionItem plain = new("push"), symbol = new("Symbol") { ReplacementSpan = withPoint }, other = new("map") { ReplacementSpan = word };
+
+		Assert.Null(LspLanguageService.CommonSpan([plain, plain, symbol]));
+		Assert.Null(LspLanguageService.CommonSpan([other, symbol]));
+		Assert.Null(LspLanguageService.CommonSpan([]));
+		Assert.Equal(word, LspLanguageService.CommonSpan([other, other, plain]));
+	}
+
+	[Fact]
 	public async Task CompletionItemsKeepWhatTheServerSays()
 	{
 		Assert.Equal(new[] { '$' }, service.CompletionTriggerCharacters);
