@@ -67,6 +67,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return true;
 			}
+			OutputChannel.ShowBuild();
 			StartAndReportAsync(provider, configuration, root).FireAndForget();
 			return true;
 		}

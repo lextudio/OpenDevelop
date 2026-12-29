@@ -204,6 +204,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					: "package.json has no \"start\" or \"dev\" script and no \"main\" file to run.");
 				return false;
 			}
+			OutputChannel.ShowBuild();
 			_ = RunAndReportAsync(command);
 			return true;
 		}
@@ -228,6 +229,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				OutputChannel.Write("Build", "Nothing to debug here (needs a package.json \"main\" file or a plain \"node <file>\" start script, and Node on PATH): running without the debugger.");
 				return TryRun(root);
 			}
+			OutputChannel.ShowBuild();
 			_ = StartDebugAndReportAsync(starter, request);
 			return true;
 		}

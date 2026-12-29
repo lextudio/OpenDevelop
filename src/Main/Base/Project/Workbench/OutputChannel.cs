@@ -30,6 +30,12 @@ public static class OutputChannel
 		category.AppendText(message + Environment.NewLine);
 	}
 
+	/// <summary>Brings the Output pad to the front with the Build category, for a program whose output goes there.</summary>
+	public static void ShowBuild()
+	{
+		(SD.Services.GetService(typeof(IOutputPad)) as IOutputPad)?.BuildCategory?.Activate(bringPadToFront: true);
+	}
+
 	/// <summary>
 	/// Writes a localized line: <paramref name="resourceKey"/> is looked up in the string resources
 	/// (so the line follows the UI language) and <paramref name="englishFallback"/> is used when the
