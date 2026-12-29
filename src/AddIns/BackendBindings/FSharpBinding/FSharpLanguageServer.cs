@@ -11,7 +11,7 @@ using OpenDevelop.Extensibility.Workspaces;
 namespace FSharpBinding
 {
 	/// <summary>
-	/// Serves .fs and .fsi from fsautocomplete through the new API's language servers, run by the .NET SDK chosen in
+	/// Serves .fs, .fsi and .fsx from fsautocomplete through the new API's language servers, run by the .NET SDK chosen in
 	/// Options. The add-in ships lextudio's build of the server in its <c>fsautocomplete</c> folder (the
 	/// <c>LeXtudio.FsAutoComplete</c> package), which adds what upstream lacks, such as reporting the code that
 	/// <c>#if</c> switches off. A build without that package falls back to <c>dotnet tool run fsautocomplete</c> in
@@ -29,7 +29,7 @@ namespace FSharpBinding
 			string bundled = BundledServerPath();
 			string[] arguments = bundled != null ? new[] { bundled } : new[] { "tool", "run", "fsautocomplete", "--" };
 			await extensibility.Languages().RegisterLanguageServerAsync(
-				new LanguageServerRegistration("fsharp", new[] { ".fs", ".fsi" }, sdk.DotNetPath, arguments) {
+				new LanguageServerRegistration("fsharp", new[] { ".fs", ".fsi", ".fsx" }, sdk.DotNetPath, arguments) {
 					WorkingDirectory = bundled != null ? Path.GetDirectoryName(bundled) : FindToolManifestDirectory(),
 					// fsautocomplete loads no project unless told to (documentSymbol etc. then fail with "Couldn't find <file>
 					// in LoadedProjects"); AutomaticWorkspaceInit makes it discover the workspace itself, the documented

@@ -24,7 +24,7 @@ namespace FSharpBinding
 
 		/// <summary>F# source: highlighting, and completion from the F# language server (FSharpLanguageServer).</summary>
 		[Contribution]
-		public static FileType FSharpSource { get; } = new("FSharpBinding.FSharp", "F#", ".fs", ".fsi") {
+		public static FileType FSharpSource { get; } = new("FSharpBinding.FSharp", "F#", ".fs", ".fsi", ".fsx") {
 			MimeType = "text/plain",
 			Icon = "F#.FileIcon",
 			UsesLanguageServer = true,
@@ -60,6 +60,7 @@ namespace FSharpBinding
 			var languages = Extensibility.Languages();
 			await languages.ShowLanguageServiceLensesAsync("FSharp", ".fs", cancellationToken);
 			await languages.ShowLanguageServiceLensesAsync("FSharpSignature", ".fsi", cancellationToken);
+			await languages.ShowLanguageServiceLensesAsync("FSharpScript", ".fsx", cancellationToken);
 			await FSharpLanguageServer.RegisterAsync(Extensibility, cancellationToken);
 		}
 	}
