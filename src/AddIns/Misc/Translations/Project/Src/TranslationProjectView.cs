@@ -245,6 +245,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 				Report(interchange, ex);
 			}
 		}
+		if (xliff != null) errors.AddRange(Workspace.WarningsFor(xliff).Select(w => StringParser.Format("${res:Translator.Project.FileNotRead}", w.Name, w.Message)));
 		foreach (var part in parts.Where(p => p.Source != null)) {
 			if (part.File != null && !part.IsLoaded) continue;
 			part.IsLoaded = false;
