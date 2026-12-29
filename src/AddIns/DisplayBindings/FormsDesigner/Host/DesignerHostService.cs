@@ -3904,8 +3904,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			if (vbAssignment != null) {
 				// The selection outline and rendered bitmap are the client area (the window frame
 				// is drawn by the IDE), so persist ClientSize: the frame is never added twice.
-				var vbReplacement = Vb.SyntaxFactory.AssignmentStatement(Vb.SyntaxKind.SimpleAssignmentStatement,
-					Vb.SyntaxFactory.ParseExpression("Me.ClientSize"), Vb.SyntaxFactory.Token(Vb.SyntaxKind.EqualsToken), vbValue).WithTriviaFrom(vbAssignment);
+				var vbReplacement = vbAssignment.WithLeft(Vb.SyntaxFactory.ParseExpression("Me.ClientSize").WithTriviaFrom(vbAssignment.Left))
+					.WithRight(vbValue.WithTriviaFrom(vbAssignment.Right));
 				file.Text = vbRoot.ReplaceNode(vbAssignment, vbReplacement).ToFullString();
 				return;
 			}
@@ -3925,8 +3925,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (assignment != null) {
 			// The selection outline and rendered bitmap are the client area (the window frame
 			// is drawn by the IDE), so persist ClientSize: the frame is never added twice.
-			var replacement = SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
-				SyntaxFactory.ParseExpression("this.ClientSize"), value).WithTriviaFrom(assignment);
+			var replacement = assignment.WithLeft(SyntaxFactory.ParseExpression("this.ClientSize").WithTriviaFrom(assignment.Left))
+				.WithRight(value.WithTriviaFrom(assignment.Right));
 			file.Text = root.ReplaceNode(assignment, replacement).ToFullString();
 			return;
 		}

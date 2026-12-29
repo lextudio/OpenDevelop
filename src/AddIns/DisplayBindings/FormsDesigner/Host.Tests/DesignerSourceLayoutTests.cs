@@ -113,6 +113,23 @@ public sealed class DesignerSourceLayoutTests
 			""", eol), text, StringComparison.Ordinal);
 	}
 
+	/// <summary>Only the size changes, also where no other edit lays out the method again.</summary>
+	[Fact]
+	public async Task ResizingTheFormKeepsTheRestOfTheLine()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var designer = WithEol(CSharpDesigner, "\n");
+		var opened = await client.OpenAsync(CSharpSnapshot(designer, "namespace Sample { partial class Form1 { } }"), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+
+		var resized = await client.SetBoundsAsync(1, "Form1", 0, 0, 420, 260, timeout.Token);
+		Assert.True(resized.Accepted, resized.Error);
+
+		Assert.Equal(designer.Replace("Size(300, 200)", "Size(420, 260)", StringComparison.Ordinal),
+			DesignerText(await client.FlushAsync(1, timeout.Token)));
+	}
+
 	[Fact]
 	public async Task GeneratingAnEventHandlerChangesNothingElseInThePrimaryFile()
 	{
