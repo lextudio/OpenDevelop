@@ -1046,6 +1046,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					if (quickClassBrowser == null) {
 						quickClassBrowser = new QuickClassBrowser();
 						quickClassBrowser.JumpAction = (line, col) => ActiveTextEditor.JumpTo(line, col);
+						quickClassBrowser.CancelAction = () => ActiveTextEditor.TextArea.Focus();
 						SetRow(quickClassBrowser, 0);
 						this.Children.Add(quickClassBrowser);
 					}

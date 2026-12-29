@@ -136,7 +136,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public QuickClassBrowser()
 		{
 			InitializeComponent();
+			PreviewKeyDown += (_, e) => {
+				chosen = e.Key == System.Windows.Input.Key.Enter && IsDropDownOpen;
+				cancelled = e.Key == System.Windows.Input.Key.Escape && IsDropDownOpen;
+			};
+			PreviewMouseLeftButtonUp += (_, e) => {
+				var source = e.OriginalSource as DependencyObject;
+				while (source is ContentElement)
+					source = LogicalTreeHelper.GetParent(source);
+				chosen = source != null && new[] { classComboBox, membersComboBox }.Any(box => box.IsDropDownOpen && ItemsControl.ContainerFromElement(box, source) != null);
+				cancelled = false;
+			};
 		}
+
+		// How the drop-down list is closed: with an item of it, also the one that was selected already, with Escape, or by a click elsewhere.
+		bool chosen, cancelled;
 
 		/// <summary>
 		/// Updates the list of available classes. The items of the same file stay until the answer is there: this runs after every
@@ -286,11 +300,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				runSelectItemWhenDropDownClosed = false;
 				DoSelectItem(runSelectItemWhenDropDownClosedLocation);
 			}
-			if (sender == classComboBox) {
+			if (sender == null)
+				return;
+			var (jump, back) = (chosen, cancelled);
+			chosen = cancelled = false;
+			if (jump && sender == classComboBox) {
 				classComboBoxSelectionChanged(sender, null);
 			}
-			if (sender == membersComboBox) {
+			if (jump && sender == membersComboBox) {
 				membersComboBoxSelectionChanged(sender, null);
+			}
+			if (back) {
+				CancelAction?.Invoke();
 			}
 		}
 
@@ -413,5 +434,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// Action used for jumping to a position inside the current file.
 		/// </summary>
 		public Action<int, int> JumpAction { get; set; }
+
+		/// <summary>
+		/// Gives the keyboard back to the editor after Escape in a list.
+		/// </summary>
+		public Action CancelAction { get; set; }
 	}
 }
