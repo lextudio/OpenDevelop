@@ -83,7 +83,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		static string Root => Path.Combine(SD.PropertyService.ConfigDirectory, "unsaved");
 		static string UserFolder => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-		public static void Watch(Application application) => application.SessionEnding += (_, e) => {
+		/// <param name="close">Closes the main window as the user would, unless it is closing already.</param>
+		public static void Watch(Application application, Action close) => application.SessionEnding += (_, e) => {
 			Save();
 			if (!OperatingSystem.IsWindows() || !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
 				return;
@@ -91,11 +92,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// With this answer Windows shows that the IDE holds up the end of the session. The user can go back to the question
 			// here, or end the session anyway, which ends the IDE and leaves the copies.
 			e.Cancel = true;
-			application.Dispatcher.BeginInvoke(() => {
-				// The question of an earlier try may still be open. WPF does not take a second Close then.
-				if (application.MainWindow is WpfWorkbench { IsClosing: false } workbench)
-					workbench.Close();
-			});
+			application.Dispatcher.BeginInvoke(close);
 		};
 
 		/// <summary>Before anything is asked: the answer may never come.</summary>
@@ -106,17 +103,34 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					return;
 				own ??= Folder.Create(Root);
 				copies ??= new LastSession(own.Path, UserFolder, SessionPart.Nothing);
-				if (copies.SaveUnsaved())
+				if (SaveInPlaceOf(restored, copies))
 					LoggingService.Info("The session ends: unsaved files are copied to " + own.Path);
 			});
+		}
+
+		/// <summary>
+		/// The new copies hold the restored text too, as it is now. The older ones would be offered beside them, with the same names.
+		/// They go only when every new copy is written.
+		/// </summary>
+		internal static bool SaveInPlaceOf(List<Folder> older, LastSession copies)
+		{
+			bool saved = copies.SaveUnsaved();
+			if (copies.HasAllUnsaved)
+				DeleteAll(older);
+			return saved;
+		}
+
+		static void DeleteAll(List<Folder> folders)
+		{
+			foreach (Folder folder in folders)
+				Try(folder.Delete);
+			folders.Clear();
 		}
 
 		/// <summary>When the IDE closes and every changed document was saved or given up.</summary>
 		public static void Forget()
 		{
-			foreach (Folder folder in restored)
-				Try(folder.Delete);
-			restored.Clear();
+			DeleteAll(restored);
 			if (own != null)
 				Try(own.Delete);
 			own = null;

@@ -58,7 +58,7 @@ sealed class LastSession
 	Session? last;
 	string written = "";
 	int lastCopy;
-	bool onlyUnsaved;
+	bool onlyUnsaved, incomplete;
 
 	/// <param name="folder">Of this class alone.</param>
 	/// <param name="userFolder">Gets a folder with text that could not be brought back.</param>
@@ -128,9 +128,13 @@ sealed class LastSession
 	public bool SaveUnsaved()
 	{
 		onlyUnsaved = true;
+		incomplete = false;
 		Write();
 		return written.Length > 0;
 	}
+
+	/// <summary>Whether the last <see cref="SaveUnsaved"/> wrote a copy of all that is not saved.</summary>
+	public bool HasAllUnsaved => written.Length > 0 && !incomplete;
 
 	/// <summary>Now, as the IDE may end.</summary>
 	public void Save()
@@ -226,7 +230,14 @@ sealed class LastSession
 		});
 	}
 
-	void Write() => Try(() => {
+	void Write()
+	{
+		if (!Try(WriteAll))
+			incomplete = true;
+	}
+
+	void WriteAll()
+	{
 		if (SD.Workbench == null)
 			return;
 		var documents = new List<Document>();
@@ -267,13 +278,14 @@ sealed class LastSession
 		foreach (string file in Directory.GetFiles(folder, "*.copy"))
 			if (!copies.Contains(Path.GetFileName(file)))
 				File.Delete(file);
-	});
+	}
 
 	/// <summary>One text that cannot be copied leaves the others alone.</summary>
 	Draft? TryWriteCopy(OpenedFile file, string name)
 	{
 		Draft? draft = drafts.GetValueOrDefault(file);
-		Try(() => draft = WriteCopy(file, name));
+		if (!Try(() => draft = WriteCopy(file, name)))
+			incomplete = true;
 		return draft;
 	}
 

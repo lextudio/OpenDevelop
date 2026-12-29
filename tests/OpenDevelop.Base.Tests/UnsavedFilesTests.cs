@@ -90,6 +90,7 @@ public sealed class UnsavedFilesTests : IDisposable
 	{
 		readonly bool hasDocument;
 		public readonly TextDocument Document = new();
+		public bool CannotSave;
 		public Editor(OpenedFile file, bool hasDocument)
 		{
 			this.hasDocument = hasDocument;
@@ -101,6 +102,8 @@ public sealed class UnsavedFilesTests : IDisposable
 		public override void Load(OpenedFile file, Stream stream) => Document.Text = new StreamReader(stream).ReadToEnd();
 		public override void Save(OpenedFile file, Stream stream)
 		{
+			if (CannotSave)
+				throw new IOException("Cannot save.");
 			var writer = new StreamWriter(stream);
 			writer.Write(Document.Text);
 			writer.Flush();
@@ -173,6 +176,46 @@ public sealed class UnsavedFilesTests : IDisposable
 		Assert.Equal(new[] { designed }, next.UnsavedDocuments);
 		next.RestoreUnsaved();
 		Assert.Equal("with a button", ((Editor)files.Views.Single()).Document.Text);
+	}
+
+	[UIFact]
+	public void RestoredText_ThatIsStillUnsavedAtTheNextEnd_IsOfferedOnce()
+	{
+		string path = Write("a.txt", "old"), folders = Path.Combine(root, "unsaved");
+		files.Open(path).Document.Text = "typed";
+		using (var first = UnsavedFiles.Folder.Create(folders))
+			Assert.True(NewRun(first.Path).SaveUnsaved());
+
+		var restored = UnsavedFiles.Folder.TakeLeft(folders);
+		NextStart(restored.Single().Path).RestoreUnsaved();
+		((Editor)files.Views.Single()).Document.Text = "typed more";
+		using (var second = UnsavedFiles.Folder.Create(folders))
+			Assert.True(UnsavedFiles.SaveInPlaceOf(restored, NewRun(second.Path)));
+
+		Assert.Empty(restored);
+		var left = Assert.Single(UnsavedFiles.Folder.TakeLeft(folders));
+		NextStart(left.Path).RestoreUnsaved();
+		Assert.Equal("typed more", ((Editor)files.Views.Single()).Document.Text);
+		left.Dispose();
+	}
+
+	[UIFact]
+	public void RestoredText_StaysWhenItCannotBeCopiedAgain()
+	{
+		string good = Write("a.txt", "old"), bad = Write("b.res", "old"), folders = Path.Combine(root, "unsaved");
+		files.Open(good).Document.Text = "typed";
+		files.Open(bad, hasDocument: false).Document.Text = "designed";
+		var older = UnsavedFiles.Folder.Create(folders);
+		Assert.True(NewRun(older.Path).SaveUnsaved());
+
+		((Editor)files.Views[1]).CannotSave = true;
+		var restored = new List<UnsavedFiles.Folder> { older };
+		using (var second = UnsavedFiles.Folder.Create(folders))
+			Assert.True(UnsavedFiles.SaveInPlaceOf(restored, NewRun(second.Path)));
+
+		Assert.Equal(older, Assert.Single(restored));
+		Assert.Equal(new[] { good, bad }, new LastSession(older.Path, root, SessionPart.WithUnsavedText).UnsavedDocuments);
+		older.Dispose();
 	}
 
 	[UIFact]
