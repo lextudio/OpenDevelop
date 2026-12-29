@@ -214,6 +214,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 						list.ListItems.Add(item);
 					}
 				}
+				ListBullets.WriteWhereFontIsMissing(list);
 			} finally {
 				blockCollection = oldBlockCollection;
 			}

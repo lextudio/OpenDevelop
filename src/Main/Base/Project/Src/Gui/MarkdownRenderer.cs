@@ -129,6 +129,7 @@ public static class MarkdownRenderer
 			AddBlocks(listItem.Blocks, item, compact);
 			list.ListItems.Add(listItem);
 		}
+		ListBullets.WriteWhereFontIsMissing(list);
 		blocks.Add(list);
 	}
 
