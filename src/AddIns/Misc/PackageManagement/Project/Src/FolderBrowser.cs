@@ -17,7 +17,6 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Windows.Forms;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 
@@ -27,12 +26,7 @@ namespace ICSharpCode.PackageManagement
 	{
 		public string SelectFolder()
 		{
-			using (var dialog = new FolderBrowserDialog()) {
-				if (dialog.ShowDialog() == DialogResult.OK) {
-					return dialog.SelectedPath;
-				}
-			}
-			return null;
+			return SD.FileService.BrowseForFolder("${res:Dialog.ProjectOptions.SelectFolderTitle}");
 		}
 	}
 }

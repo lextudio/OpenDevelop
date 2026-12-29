@@ -21,7 +21,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Windows;
-using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace ICSharpCode.SharpDevelop.Services
 {
@@ -63,13 +63,13 @@ namespace ICSharpCode.SharpDevelop.Services
 		void pathButton_Click(object sender, RoutedEventArgs e)
 		{
 			OpenFileDialog dialog = new OpenFileDialog() {
-				Filter = ".NET Executable (*.exe) | *.exe",
+				Filter = ".NET Executable (*.exe)|*.exe",
 				InitialDirectory = workingDirectoryTextBox.Text,
 				RestoreDirectory = true,
 				DefaultExt = "exe"
 			};
 			
-			if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) {
+			if (dialog.ShowDialog(this) == true) {
 				SelectedExecutable = dialog.FileName;
 			}
 		}
@@ -88,12 +88,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		
 		void workingDirectoryButton_Click(object sender, RoutedEventArgs e)
 		{
-			FolderBrowserDialog dialog = new FolderBrowserDialog() {
-				SelectedPath = workingDirectoryTextBox.Text
-			};
-			if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) {
-				workingDirectoryTextBox.Text = dialog.SelectedPath;
-			}
+			if (SD.FileService.BrowseForFolder("${res:Dialog.ProjectOptions.SelectFolderTitle}", workingDirectoryTextBox.Text) is { Length: > 0 } folder)
+				workingDirectoryTextBox.Text = folder;
 		}
 	}
 }
