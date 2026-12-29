@@ -15271,16 +15271,16 @@ Después marque este paso como hecho.</target>
         <target>Condicional</target>
       </segment>
     </unit>
-    <unit id="u-a4c37fe1f5b3" name="BreakpointEditor.HitCount" lx:written="2024f19eb406" its:tool="Claude Opus 5.5">
+    <unit id="u-a4c37fe1f5b3" name="BreakpointEditor.HitCount" lx:written="9840d7aa36e1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hit Count</source>
-        <target>Número de llamadas</target>
+        <target>Recuento de aciertos</target>
       </segment>
     </unit>
-    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="ee8f8a478df9" its:tool="Claude Opus 5.5">
+    <unit id="u-afcbfe8c3b92" name="BreakpointEditor.HitCount.ToolTip" lx:written="5b36a524ab8a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Break only once the hit count satisfies this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> (e.g. 5, &gt;=5, %3)</source>
-        <target>Interrumpir solo cuando el número de llamadas cumpla esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk> (p. ej., 5, &gt;=5, %3)</target>
+        <target>Interrumpir solo cuando el recuento de aciertos cumpla esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk> (p. ej., 5, &gt;=5, %3)</target>
       </segment>
     </unit>
     <unit id="u-44a3cbeb8e76" name="BreakpointEditor.Enabled" lx:written="ba5f3324ec36" its:tool="Claude Opus 5.5">
@@ -15295,10 +15295,10 @@ Después marque este paso como hecho.</target>
         <target>Habilitado</target>
       </segment>
     </unit>
-    <unit id="u-e17acf0aeda5" name="BreakpointEditor.HitCountExpression.ToolTip" lx:written="da928ad887bd" its:tool="Claude Opus 5.5">
+    <unit id="u-e17acf0aeda5" name="BreakpointEditor.HitCountExpression.ToolTip" lx:written="7537f36fbe2b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Hit count <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>, e.g. 5, &gt;=5, %3</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expresión</mrk> del número de llamadas, p. ej., 5, &gt;=5, %3</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expresión</mrk> del recuento de aciertos, p. ej., 5, &gt;=5, %3</target>
       </segment>
     </unit>
     <unit id="u-4aa3944e9896" name="ExecuteProcess.Title" lx:written="173376f8b66c" its:tool="Claude Opus 5.5">
