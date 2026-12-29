@@ -255,8 +255,12 @@ dimensions as the value of the property, and a `Form` in the mode Font or Dpi al
   `ApplicationDefaultFont`, and a project whose framework is not known. Visual Studio scales two more, which are left as they are here:
   localizable forms and forms derived from another one. A form with a component that could not be created, or with table styles that are
   not one line each, stays as it is too, because half a form would be worse.
-- Known from the published source of the designer and from measured fonts, not from a run of Visual Studio itself: above all that opening
-  alone does not mark the file as changed.
+- `TheNumbersAreThoseOfMicrosoftsDesigner` has the numbers that Microsoft's designer and serializer (.NET 11, Windows, 96 dpi) wrote for the
+  same form. The frame of a window (16 x 39) is not scaled in `MinimumSize`, `MaximumSize` and `Size`; a user control has none. Only heights
+  and widths that follow from the fonts of the system differ. Visual Studio itself was not run, so that opening alone does not mark the file
+  as changed is known from the published source only.
+- The loader runs `SuspendLayout` and `ResumeLayout` of the code (`SnapshotDesignerLoader.Layout.cs`). Without them an anchored control moved
+  when the `Padding` of the form came after it, and the wrong place would have been scaled and written.
 
 ## Known Gaps
 

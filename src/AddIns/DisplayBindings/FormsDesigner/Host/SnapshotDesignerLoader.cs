@@ -66,7 +66,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		SetBaseComponentClassName(className);
 		var form = CreateRoot(className);
 		foreach (var statement in method.Body?.Statements ?? default)
-			Execute(statement);
+			if (!ExecuteLayoutCall(statement)) Execute(statement);
 		Finish();
 	}
 
@@ -84,6 +84,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	void Finish()
 	{
 		foreach (var action in atTheEnd) action();
+		FinishLayout();
 	}
 
 	/// <summary>The root form has a parent here, so it cannot be a top-level window; the source keeps its value.</summary>
@@ -137,7 +138,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		SetBaseComponentClassName(className);
 		var form = CreateRoot(className);
 		foreach (var statement in method.Statements)
-			ExecuteVisualBasic(statement);
+			if (!ExecuteLayoutCall(statement)) ExecuteVisualBasic(statement);
 		Finish();
 	}
 

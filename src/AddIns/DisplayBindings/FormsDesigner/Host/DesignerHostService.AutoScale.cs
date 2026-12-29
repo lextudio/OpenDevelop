@@ -28,9 +28,14 @@ sealed partial class DesignerHostService
 	/// <summary>Segoe UI, 9pt, the default font since .NET Core 3.0.</summary>
 	static readonly SizeF defaultFontDimensions = new(7, 15);
 	static readonly SizeF defaultDpi = new(96, 96);
+	/// <summary>The frame and title of a window of Windows at 96 dpi.</summary>
+	static readonly Size windowsFrame = new(16, 39);
 
 	/// <summary>The code with the new numbers while no edit has been made, and the file that it stands for.</summary>
 	(string Given, string Text)? scaled;
+
+	/// <summary>The base class in the code: the root itself is a Form for a UserControl, too.</summary>
+	Type? rootBase;
 
 	/// <summary>From which dimensions to which the form was scaled, until the user is told. That is with the edit that writes the numbers.</summary>
 	string? untoldScaling;
@@ -53,6 +58,7 @@ sealed partial class DesignerHostService
 		var source = ParseDesignerSource(file.Text);
 		if (InitializeComponent(source) is not { } method) return;
 		var statements = StatementsOf(method);
+		rootBase = InheritedForm.BaseOf(current!, IsVisualBasic, root.Site?.Name ?? "", (projectAssembly == null ? referencedAssemblies : referencedAssemblies.Prepend(projectAssembly)).ToArray());
 		if (DesignDimensions(root, statements) is not { } target || rootAutoScaleDimensions == target) return;
 		try {
 			var changes = rootAutoScaleDimensions is { Width: > 0, Height: > 0 } saved ? Scale(root, saved, target, statements) : new ScaledValues();
@@ -77,7 +83,7 @@ sealed partial class DesignerHostService
 	SizeF? DesignDimensions(ContainerControl root, List<SyntaxNode> statements)
 	{
 		// The numbers of a derived form belong to its base form as well, and those of a localizable one are in its .resx files.
-		if (root.GetType() != typeof(Form) && root.GetType() != typeof(UserControl)) return null;
+		if (rootBase != typeof(Form) && rootBase != typeof(UserControl)) return null;
 		if (snapshotLoader is not { InheritanceProblem: null, MissingComponents.Count: 0, FailedComponents.Count: 0 }) return null;
 		var targets = statements.Select(statement => NormalizeTarget(TargetOf(statement))).ToHashSet(NameComparer);
 		// Something else than a size with two numbers.
@@ -122,6 +128,8 @@ sealed partial class DesignerHostService
 		var tables = controls.Where(item => item.Control is TableLayoutPanel).SelectMany(item => new[] { false, true }.Select(isRow => (item.Name, IsRow: isRow,
 			Styles: StylesOf((TableLayoutPanel)item.Control, isRow), Old: StylesOf((TableLayoutPanel)item.Control, isRow).Select(StyleLength).ToList()))).ToList();
 		var location = root.Location;
+		var (minimum, maximum) = (root.MinimumSize, root.MaximumSize);
+		var size = root.Size;
 
 		current.SetValue(root, target);
 		root.AutoScaleDimensions = saved;
@@ -143,19 +151,30 @@ sealed partial class DesignerHostService
 				}
 			if (!styles.Select(StyleLength).SequenceEqual(old)) result.Styles.Add((name, isRow, styles.Select(style => (style.SizeType, StyleLength(style))).ToList()));
 		}
+		// The frame of the window is no part of what is scaled. Only Windows has one here, and there a user control has it, too.
+		var frame = rootBase == typeof(UserControl) || root is Form { FormBorderStyle: FormBorderStyle.None } ? Size.Empty : windowsFrame;
+		root.MinimumSize = WithoutFrame(minimum);
+		root.MaximumSize = WithoutFrame(maximum);
 		root.PerformLayout();
 
 		foreach (var (control, name) in controls)
 			foreach (var (property, (value, isWritten)) in MeasuresOf(control)) {
 				if (before[control].TryGetValue(property, out var old) && Equals(old.Value, value)) continue;
-				// The place and size of a docked control may not be in the code. The form has one of the two sizes there.
+				// The place and size of a docked control may not be in the code.
 				var isInCode = assigned.Contains(name.Length == 0 ? property : name + "." + property);
-				if (property is "Location" or "Size" || control == root && property == "ClientSize" ? isInCode : isInCode || isWritten)
+				if (control == root && property is "Size" or "ClientSize") continue;
+				if (property is "Location" or "Size" ? isInCode : isInCode || isWritten)
 					result.Values[(name, property)] = value;
 			}
-		if (!assigned.Contains("Size") && !assigned.Contains("ClientSize"))
-			result.Values[("", root is Form ? "ClientSize" : "Size")] = root is Form form ? form.ClientSize : root.Size;
+		// The form has one of the two sizes in the code. The first one is that of the client area.
+		if (assigned.Contains("ClientSize") || !assigned.Contains("Size") && rootBase == typeof(Form))
+			result.Values[("", "ClientSize")] = root is Form form ? form.ClientSize : root.Size;
+		else
+			result.Values[("", "Size")] = WithoutFrame(rootDesignSize ?? size);
 		return result;
+
+		Size WithoutFrame(Size size) => new(Scaled(size.Width, frame.Width, factor.Width), Scaled(size.Height, frame.Height, factor.Height));
+		static int Scaled(int length, int frame, float by) => length == 0 ? 0 : (int)Math.Round(Math.Max(0, length - frame) * by) + frame;
 	}
 
 	static List<TableLayoutStyle> StylesOf(TableLayoutPanel table, bool isRow)
