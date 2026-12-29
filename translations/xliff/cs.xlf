@@ -11668,10 +11668,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Vytvořte aplikaci Blazor</target>
       </segment>
     </unit>
-    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="15596a409481" its:tool="Claude Opus 5.6">
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="5a0ba9f82f1c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte „Blazor Web App“, zadejte název a vytvořte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte „Webová aplikace Blazor“ (Blazor Web App), zadejte název a vytvořte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="02e6dcdc4215" its:tool="Claude Opus 5.6">
@@ -11778,10 +11778,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Vytvořte webové API</target>
       </segment>
     </unit>
-    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="41a4597eba31" its:tool="Claude Opus 5.6">
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="597aee3d48dc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte „<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API“, zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte „Webové rozhraní API pro <mrk id="m1" translate="no">ASP.NET</mrk> Core“ (ASP.NET Core Web API), zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="0bf2d2ccc159" its:tool="Claude Opus 5.6">
@@ -11868,10 +11868,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Napište malý program, sledujte ho při práci a dalšímu dejte okno.</target>
       </segment>
     </unit>
-    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="6e55f50a1026" its:tool="Claude Opus 5.6">
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="163f0fc2cdc6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte „Console App“, nastavte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk> na VB, zadejte název a vytvořte <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), nastavte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk> na VB, zadejte název a vytvořte <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="cc10d79f9dba" its:tool="Claude Opus 5.6">
@@ -12128,10 +12128,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Dejte kód do vlastní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">knihov</mrk>ny a použijte ho ve svém programu.</target>
       </segment>
     </unit>
-    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="4f8e9c751e6e" its:tool="Claude Opus 5.6">
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="1e8dcc53c414" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte „Console App“, zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="dd1056361521" its:tool="Claude Opus 5.6">
@@ -12140,12 +12140,12 @@ Potom tento krok označte jako hotový.</target>
         <target>Přidejte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">knihov</mrk>nu tříd</target>
       </segment>
     </unit>
-    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="b6c03a516ffe" its:tool="Claude Opus 5.6">
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="d8a7b517a210" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
 
 Then mark this step as done.</source>
-        <target>V panelu „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y“ klikněte pravým tlačítkem na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk> a vyberte Přidat &gt; Nový <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>. Vyberte „Class Library“ a pojmenujte projekt Greetings. Jeho <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">verze</mrk> <mrk id="m6" translate="no">.NET</mrk> nesmí být novější než verze programu.
+        <target>V panelu „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y“ klikněte pravým tlačítkem na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk> a vyberte Přidat &gt; Nový <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>. Vyberte „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Knihovna</mrk> tříd“ (Class Library) a pojmenujte projekt Greetings. Jeho <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">verze</mrk> <mrk id="m6" translate="no">.NET</mrk> nesmí být novější než verze programu.
 
 Potom tento krok označte jako hotový.</target>
       </segment>
@@ -12474,10 +12474,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Vytvořte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">konzol</mrk>ový program</target>
       </segment>
     </unit>
-    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="4f8e9c751e6e" its:tool="Claude Opus 5.6">
+    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="1e8dcc53c414" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte „Console App“, zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), zadejte název a vytvořte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-0c9d4402831d" name="Walkthrough.CSharp.Write.Title" lx:written="c794632f9425" its:tool="Claude Opus 5.6">
@@ -13409,10 +13409,10 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Vytvořte testovací <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="c66f83abf09d" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="cb07eb4abb88" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „xUnit Test Project“ s <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>em C# nebo Visual Basic a stiskněte „Další“. Zadejte název, nastavte <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i xUnit na v3 a vytvořte <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>. Starší v2 v OpenDevelopu spustit nelze.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> testů xUnit“ (xUnit Test Project) s <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>em C# nebo Visual Basic a stiskněte „Další“. Zadejte název, nastavte <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i xUnit na v3 a vytvořte <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>. Starší v2 v OpenDevelopu spustit nelze.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="e1c1b480c73f" its:tool="Claude Opus 5.6">
@@ -14171,10 +14171,10 @@ Odpovědi jsou 3 a 55. Dva středníky ukončují zadání a |&gt; předává <m
         <target>Vytvořte program v F#</target>
       </segment>
     </unit>
-    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="a746504521f5" its:tool="Claude Opus 5.6">
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="7d6e499cb729" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „Console App“, nastavte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk> na F#, zadejte název a vytvořte <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), nastavte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk> na F#, zadejte název a vytvořte <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="0d6c0b5ee43e" its:tool="Claude Opus 5.6">
@@ -22227,10 +22227,10 @@ Telefon se potom objeví v seznamu vedle <mrk id="m4" type="term" ref="../OpenDe
         <target>Najděte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">knihov</mrk>nu, kterou napsali jiní, přidejte ji do svého programu a použijte ji.</target>
       </segment>
     </unit>
-    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="24d1c79b352d" its:tool="Claude Opus 5.6">
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="ff0b73d86026" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „Console App“, zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="e4d9d1317905" its:tool="Claude Opus 5.6">
@@ -23720,10 +23720,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Nechte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">šablon</mrk>u T4 napsat kód, který by bylo únavné psát ručně.</target>
       </segment>
     </unit>
-    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="24d1c79b352d" its:tool="Claude Opus 5.6">
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="ff0b73d86026" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „Console App“, zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="e3996172a646" its:tool="Claude Opus 5.6">
@@ -23732,32 +23732,32 @@ Potom tento krok označte jako hotový.</target>
         <target>Napište <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">šablon</mrk>u</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="5931e89bc318" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="2790567eedb3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
 Then mark this step as done.</source>
-        <target>Přidejte do <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u prázdný <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> s názvem <mrk id="m2" translate="no">Planets.tt</mrk> a napište do něj tyto <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>y:
+        <target>V panelu „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>y“ klikněte pravým tlačítkem na <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> a vyberte Přidat &gt; Nová <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">položka</mrk>. Vyberte „Text Template (<mrk id="m5" translate="no">.tt</mrk>)“, pojmenujte ji Planets a nahraďte text <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u těmito <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>y:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text mezi &lt;# a #&gt; je kód C#, který se spustí. Všechno ostatní přejde do výsledku.
 
@@ -24666,10 +24666,10 @@ Každý překlad bude označen k ověření.</target>
         <target>Uložte texty programu do vlastního <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u a přeložte je na kartě „Překlady“.</target>
       </segment>
     </unit>
-    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="24d1c79b352d" its:tool="Claude Opus 5.6">
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="ff0b73d86026" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „Console App“, zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konzol</mrk>ová aplikace“ (Console App), zadejte název a vytvořte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="7fb78a59b5a8" its:tool="Claude Opus 5.6">

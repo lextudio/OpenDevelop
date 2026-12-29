@@ -11617,10 +11617,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Crea un'app Blazor</target>
       </segment>
     </unit>
-    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="07dc875c837b" its:tool="Claude Opus 5.6">
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="4d76adb1333c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli "Blazor Web App", inserisci un nome e crea la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli "App Web Blazor" (Blazor Web App), inserisci un nome e crea la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="18de8808099d" its:tool="Claude Opus 5.6">
@@ -11727,10 +11727,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Crea un'API web</target>
       </segment>
     </unit>
-    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="1c5e633dffa7" its:tool="Claude Opus 5.6">
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="2d415e9dd674" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli "<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API", inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli "API Web <mrk id="m1" translate="no">ASP.NET</mrk> Core" (ASP.NET Core Web API), inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="0ac437876374" its:tool="Claude Opus 5.6">
@@ -11817,10 +11817,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Scrivi un piccolo programma, guardalo al lavoro e dai al prossimo una finestra.</target>
       </segment>
     </unit>
-    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="5ade3b6787fb" its:tool="Claude Opus 5.6">
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="815adb986b21" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", imposta il <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> su VB, inserisci un nome e crea la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli "App <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), imposta il <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> su VB, inserisci un nome e crea la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="1917d8afc4ae" its:tool="Claude Opus 5.6">
@@ -12077,10 +12077,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Metti del codice in una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">libreria</mrk> a sé e usalo dal tuo programma.</target>
       </segment>
     </unit>
-    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="694fcfc313bc" its:tool="Claude Opus 5.6">
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="2f40d774bbe5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli "App <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="399fa5873a02" its:tool="Claude Opus 5.6">
@@ -12089,12 +12089,12 @@ Poi segna questo passaggio come completato.</target>
         <target>Aggiungi una <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">libreria</mrk> di <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>i</target>
       </segment>
     </unit>
-    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="88ca5e64a504" its:tool="Claude Opus 5.6">
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="de0e39f74045" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
 
 Then mark this step as done.</source>
-        <target>Fai clic con il pulsante destro sulla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk> nel riquadro "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Progett</mrk>i" e scegli Aggiungi &gt; Nuovo <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk>. Scegli "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> Library" e chiamala Greetings. La sua <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">versione</mrk> di <mrk id="m6" translate="no">.NET</mrk> non deve essere più recente di quella del programma.
+        <target>Fai clic con il pulsante destro sulla <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk> nel riquadro "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Progett</mrk>i" e scegli Aggiungi &gt; Nuovo <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk>. Scegli "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Libreria</mrk> di <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk>i" (Class Library) e chiamala Greetings. La sua <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">versione</mrk> di <mrk id="m6" translate="no">.NET</mrk> non deve essere più recente di quella del programma.
 
 Poi segna questo passaggio come completato.</target>
       </segment>
@@ -12423,10 +12423,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Crea un programma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk></target>
       </segment>
     </unit>
-    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="694fcfc313bc" its:tool="Claude Opus 5.6">
+    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="2f40d774bbe5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli "App <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), inserisci un nome e crea la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-0c9d4402831d" name="Walkthrough.CSharp.Write.Title" lx:written="90a36a90a406" its:tool="Claude Opus 5.6">
@@ -13355,10 +13355,10 @@ Aggiungi questa riga alla fine ed esegui di nuovo il programma:
         <target>Crea un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk> di test</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="b2b0010e7f78" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="9dd6dfdc2ca1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "xUnit Test Project" con il <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> C# o Visual Basic e premi "Avanti". Inserisci un nome, imposta la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">versione</mrk> di xUnit su v3 e crea la <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>. La versione v2, più vecchia, non può essere eseguita in OpenDevelop.</target>
+        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Progetto</mrk> di test xUnit" (xUnit Test Project) con il <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> C# o Visual Basic e premi "Avanti". Inserisci un nome, imposta la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">versione</mrk> di xUnit su v3 e crea la <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>. La versione v2, più vecchia, non può essere eseguita in OpenDevelop.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="219b136facfb" its:tool="Claude Opus 5.6">
@@ -14120,10 +14120,10 @@ Le risposte sono 3 e 55. Due punti e virgola terminano ciò che inserisci, e |&g
         <target>Crea un programma F#</target>
       </segment>
     </unit>
-    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="8e615fa5599d" its:tool="Claude Opus 5.6">
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="a47b9ab12880" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", imposta il <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> su F#, inserisci un nome e crea la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "App <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), imposta il <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguaggio</mrk> su F#, inserisci un nome e crea la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="eefc7ad2593f" its:tool="Claude Opus 5.6">
@@ -22181,10 +22181,10 @@ Il telefono compare poi nell'elenco accanto al <mrk id="m4" type="term" ref="../
         <target>Trova una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">libreria</mrk> scritta da altri, aggiungila al tuo programma e usala.</target>
       </segment>
     </unit>
-    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="33f5efafa17d" its:tool="Claude Opus 5.6">
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="ce40e8023e7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "App <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="3efa682db4ef" its:tool="Claude Opus 5.6">
@@ -23674,10 +23674,10 @@ Poi segna questo passaggio come completato.</target>
         <target>Lascia che un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">modello</mrk> T4 scriva codice che sarebbe noioso scrivere a mano.</target>
       </segment>
     </unit>
-    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="33f5efafa17d" its:tool="Claude Opus 5.6">
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="ce40e8023e7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "App <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="db46c299d21e" its:tool="Claude Opus 5.6">
@@ -23686,32 +23686,32 @@ Poi segna questo passaggio come completato.</target>
         <target>Scrivi il <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">modello</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="a2e3f4ef52f0" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="9e992a856538" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
 Then mark this step as done.</source>
-        <target>Aggiungi al <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk> un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> vuoto chiamato <mrk id="m2" translate="no">Planets.tt</mrk> e scrivici queste righe:
+        <target>Fai clic con il pulsante destro sul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk> nel riquadro "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Progett</mrk>i" e scegli Aggiungi &gt; Nuovo elemento. Scegli "Text Template (<mrk id="m5" translate="no">.tt</mrk>)", chiamalo Planets e sostituisci il testo del <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> con queste righe:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Il testo tra &lt;# e #&gt; è codice C# che viene eseguito. Tutto il resto va nel risultato.
 
@@ -24620,10 +24620,10 @@ Ogni traduzione viene contrassegnata come da verificare.</target>
         <target>Tieni i testi di un programma in un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> a sé e traducili nel Traduttore.</target>
       </segment>
     </unit>
-    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="33f5efafa17d" its:tool="Claude Opus 5.6">
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="ce40e8023e7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App", inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
+        <target>Scegli <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; Nuovo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluzione</mrk>. Nella finestra, scegli "App <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk>" (Console App), inserisci un nome e crea la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluzione</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="b68eded508d7" its:tool="Claude Opus 5.6">

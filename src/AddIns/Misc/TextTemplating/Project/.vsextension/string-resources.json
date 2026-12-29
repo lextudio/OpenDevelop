@@ -4,7 +4,7 @@
   "Walkthrough.T4.Description": "Let a T4 template write code that would be tedious to write by hand.",
   "Walkthrough.T4.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",
   "Walkthrough.T4.Template.Title": "Write the template",
-  "Walkthrough.T4.Template.Text": "Add an empty file named Planets.tt to the project and write these lines into it:\n\n<#@ template language=\"C#\" #>\n<#@ output extension=\".cs\" #>\nstatic class Planets\n{\n<# foreach (var name in new[] { \"Mercury\", \"Venus\", \"Earth\" }) { #>\n    public const string <#= name #> = \"<#= name #>\";\n<# } #>\n}\n\nText between <# and #> is C# code that runs. Everything else goes into the result.\n\nThen mark this step as done.",
+  "Walkthrough.T4.Template.Text": "Right-click the project in the Projects pad and choose Add > New Item. Select Text Template (.tt), name it Planets, and replace the text of the file with these lines:\n\n<#@ template language=\"C#\" #>\n<#@ output extension=\".cs\" #>\nstatic class Planets\n{\n<# foreach (var name in new[] { \"Mercury\", \"Venus\", \"Earth\" }) { #>\n    public const string <#= name #> = \"<#= name #>\";\n<# } #>\n}\n\nText between <# and #> is C# code that runs. Everything else goes into the result.\n\nThen mark this step as done.",
   "Walkthrough.T4.Process.Title": "Run the template",
   "Walkthrough.T4.Process.Text": "The command runs all templates of the solution, and writes Planets.cs beside Planets.tt. Saving the template does the same.",
   "Walkthrough.T4.Process.Button": "Process T4 Templates",

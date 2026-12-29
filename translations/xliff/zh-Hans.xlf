@@ -11764,10 +11764,10 @@ Then mark this step as done.</source>
         <target>创建 Blazor 应用</target>
       </segment>
     </unit>
-    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="6d065df584a0" its:tool="Claude Opus 5.6">
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="cc7ed0221cfa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择 Blazor Web App，输入名称并创建<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“Blazor Web 应用”（Blazor Web App），输入名称并创建<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="5f7d301d95ca" its:tool="Claude Opus 5.6">
@@ -11964,10 +11964,10 @@ Then mark this step as done.</source>
         <target>写一个小程序，观察它的运行，再做一个带窗口的程序。</target>
       </segment>
     </unit>
-    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="30725416d96f" its:tool="Claude Opus 5.6">
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="6df2803b8f60" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择 Console App，把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 VB，输入名称并创建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），把<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 VB，输入名称并创建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="e489475fd2e1" its:tool="Claude Opus 5.6">
@@ -12224,10 +12224,10 @@ Then mark this step as done.</source>
         <target>把代码放进单独的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>，再从你的程序中使用它。</target>
       </segment>
     </unit>
-    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="c4c39f1c019c" its:tool="Claude Opus 5.6">
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="20855236b8f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择 Console App，输入名称并创建<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），输入名称并创建<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="0c4106735b00" its:tool="Claude Opus 5.6">
@@ -12236,12 +12236,12 @@ Then mark this step as done.</source>
         <target>添加<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk></target>
       </segment>
     </unit>
-    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="c7ae72e597be" its:tool="Claude Opus 5.6">
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="e07067eb2c30" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
 
 Then mark this step as done.</source>
-        <target>在“<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”面板中右键单击<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>，选择“添加 &gt; 新建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”。选择 Class Library，名称为 Greetings。它的 <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>不能比程序的版本新。
+        <target>在“<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”面板中右键单击<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>，选择“添加 &gt; 新建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”。选择“<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>”（Class Library），名称为 Greetings。它的 <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>不能比程序的版本新。
 
 然后把这一步标记为已完成。</target>
       </segment>
@@ -12570,10 +12570,10 @@ Then mark this step as done.</source>
         <target>新建<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>程序</target>
       </segment>
     </unit>
-    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="c4c39f1c019c" its:tool="Claude Opus 5.6">
+    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="20855236b8f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择 Console App，输入名称并创建<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），输入名称并创建<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-0c9d4402831d" name="Walkthrough.CSharp.Write.Title" lx:written="d9b1eb3e15c1" its:tool="Claude Opus 5.6">
@@ -13505,10 +13505,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>创建测试<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="a89a10a7a0aa" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="2635d965179b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 xUnit Test Project，<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 C# 或 Visual Basic，按“下一步”。输入名称，把 xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>设为 v3，然后创建<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。较旧的 v2 不能在 OpenDevelop 中运行。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“xUnit 测试<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”（xUnit Test Project），<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 C# 或 Visual Basic，按“下一步”。输入名称，把 xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>设为 v3，然后创建<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。较旧的 v2 不能在 OpenDevelop 中运行。</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="584e04f1ac5f" its:tool="Claude Opus 5.6">
@@ -14270,10 +14270,10 @@ The answers are 3 and 55. Two semicolons end what you enter, and |&gt; passes a 
         <target>创建 F# 程序</target>
       </segment>
     </unit>
-    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="77c918559bd7" its:tool="Claude Opus 5.6">
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="a425ab7ab64c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 Console App，把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 F#，输入名称并创建<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 F#，输入名称并创建<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="a3bbfbe26dd4" its:tool="Claude Opus 5.6">
@@ -22367,10 +22367,10 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
         <target>查找他人编写的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>，把它添加到你的程序中并使用它。</target>
       </segment>
     </unit>
-    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="e5cad20b257e" its:tool="Claude Opus 5.6">
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="e7010015dfab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 Console App，输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="a9999b060413" its:tool="Claude Opus 5.6">
@@ -23860,10 +23860,10 @@ Then mark this step as done.</source>
         <target>让 T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>编写那些手写起来很繁琐的代码。</target>
       </segment>
     </unit>
-    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="e5cad20b257e" its:tool="Claude Opus 5.6">
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="e7010015dfab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 Console App，输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="198b0cb958f6" its:tool="Claude Opus 5.6">
@@ -23872,32 +23872,32 @@ Then mark this step as done.</source>
         <target>编写<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="57ac7410d6ec" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="7100e521be59" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
 Then mark this step as done.</source>
-        <target>在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>中添加一个名为 <mrk id="m2" translate="no">Planets.tt</mrk> 的空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>，写入下面这些<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+        <target>在“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”面板中右键单击<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>，选择“添加 &gt; 新建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">项</mrk>”。选择“Text Template (<mrk id="m5" translate="no">.tt</mrk>)”，名称为 Planets，然后用下面这些<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>替换<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>的内容：
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 &lt;# 和 #&gt; 之间的内容是会运行的 C# 代码，其他内容都会写入结果。
 
@@ -24806,10 +24806,10 @@ Every translation is marked to be checked by you.</source>
         <target>把程序的文本放在单独的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>中，并用翻译工具翻译它们。</target>
       </segment>
     </unit>
-    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="e5cad20b257e" its:tool="Claude Opus 5.6">
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="e7010015dfab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择 Console App，输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">控制台</mrk>应用”（Console App），输入名称并创建<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="6c381c8f050d" its:tool="Claude Opus 5.6">

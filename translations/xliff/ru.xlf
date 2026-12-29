@@ -11666,10 +11666,10 @@ Then mark this step as done.</source>
         <target>Создайте приложение Blazor</target>
       </segment>
     </unit>
-    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="827d1d1d3f34" its:tool="Claude Opus 5.6">
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="9fcb3936e3c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «Blazor Web App», введите имя и создайте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «Веб-приложение Blazor» (Blazor Web App), введите имя и создайте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="345e84ce990e" its:tool="Claude Opus 5.6">
@@ -11776,10 +11776,10 @@ Then mark this step as done.</source>
         <target>Создайте веб-API</target>
       </segment>
     </unit>
-    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="b42d3b66d4d0" its:tool="Claude Opus 5.6">
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="6fd3f6f3dd98" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API», введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «Веб-API <mrk id="m1" translate="no">ASP.NET</mrk> Core» (ASP.NET Core Web API), введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="4b3adcb9a1c2" its:tool="Claude Opus 5.6">
@@ -11866,10 +11866,10 @@ Then mark this step as done.</source>
         <target>Напишите небольшую программу, понаблюдайте за её работой, а следующей дайте окно.</target>
       </segment>
     </unit>
-    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="9ad3836bdc0c" its:tool="Claude Opus 5.6">
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="3119aac8b164" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «Console App», задайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk> VB, введите имя и создайте <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), задайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk> VB, введите имя и создайте <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="9f39dfacfab1" its:tool="Claude Opus 5.6">
@@ -12126,10 +12126,10 @@ Then mark this step as done.</source>
         <target>Вынесите код в отдельную библиотеку и используйте её в своей программе.</target>
       </segment>
     </unit>
-    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="173b0f365ea6" its:tool="Claude Opus 5.6">
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="7e9ca6e1829c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «Console App», введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="727eeb8ac7bd" its:tool="Claude Opus 5.6">
@@ -12138,12 +12138,12 @@ Then mark this step as done.</source>
         <target>Добавьте библиотеку классов</target>
       </segment>
     </unit>
-    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="80c285308e4e" its:tool="Claude Opus 5.6">
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="3b69355a9c25" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
 
 Then mark this step as done.</source>
-        <target>Щёлкните <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk> правой кнопкой мыши на панели «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Проект</mrk>ы» и выберите «Добавить &gt; Создать <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>». Выберите «Class Library» и назовите её Greetings. Её <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">версия</mrk> <mrk id="m6" translate="no">.NET</mrk> не должна быть новее версии программы.
+        <target>Щёлкните <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk> правой кнопкой мыши на панели «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Проект</mrk>ы» и выберите «Добавить &gt; Создать <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>». Выберите «Библиотека классов» (Class Library) и назовите её Greetings. Её <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">версия</mrk> <mrk id="m6" translate="no">.NET</mrk> не должна быть новее версии программы.
 
 Затем отметьте этот шаг как выполненный.</target>
       </segment>
@@ -12472,10 +12472,10 @@ Then mark this step as done.</source>
         <target>Создайте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">консоль</mrk>ную программу</target>
       </segment>
     </unit>
-    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="173b0f365ea6" its:tool="Claude Opus 5.6">
+    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="7e9ca6e1829c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «Console App», введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), введите имя и создайте <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-0c9d4402831d" name="Walkthrough.CSharp.Write.Title" lx:written="630818c476ed" its:tool="Claude Opus 5.6">
@@ -13407,10 +13407,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>Создайте тестовый <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="4312403bb6b4" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="2b1e3eb85805" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «xUnit Test Project» с <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk>ом C# или Visual Basic и нажмите «Далее». Введите имя, задайте <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">верси</mrk>ю xUnit v3 и создайте <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>. Более старая v2 в OpenDevelop не работает.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «Тестовый <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk> xUnit» (xUnit Test Project) с <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk>ом C# или Visual Basic и нажмите «Далее». Введите имя, задайте <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">верси</mrk>ю xUnit v3 и создайте <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>. Более старая v2 в OpenDevelop не работает.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="bfdb8fe990b2" its:tool="Claude Opus 5.6">
@@ -14172,10 +14172,10 @@ The answers are 3 and 55. Two semicolons end what you enter, and |&gt; passes a 
         <target>Создайте программу на F#</target>
       </segment>
     </unit>
-    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="307d10f5b1b7" its:tool="Claude Opus 5.6">
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="86f3d7baf6b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «Console App», задайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk> F#, введите имя и создайте <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), задайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">язык</mrk> F#, введите имя и создайте <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="17aae4d716e0" its:tool="Claude Opus 5.6">
@@ -22234,10 +22234,10 @@ iOS: создайте пару между iPhone или iPad и Mac. <mrk id="m2
         <target>Найдите библиотеку, написанную другими, добавьте её в свою программу и используйте.</target>
       </segment>
     </unit>
-    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="3e495b58bbac" its:tool="Claude Opus 5.6">
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="14af08328752" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «Console App», введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="82e3c680a29b" its:tool="Claude Opus 5.6">
@@ -23727,10 +23727,10 @@ Then mark this step as done.</source>
         <target>Пусть <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">шаблон</mrk> T4 напишет код, который утомительно писать вручную.</target>
       </segment>
     </unit>
-    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="3e495b58bbac" its:tool="Claude Opus 5.6">
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="14af08328752" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «Console App», введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="8134c7183a17" its:tool="Claude Opus 5.6">
@@ -23739,32 +23739,32 @@ Then mark this step as done.</source>
         <target>Напишите <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">шаблон</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="9d200dae1c29" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="7bac9f77d741" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
 Then mark this step as done.</source>
-        <target>Добавьте в <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk> пустой <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> с именем <mrk id="m2" translate="no">Planets.tt</mrk> и напишите в нём эти <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ки:
+        <target>Щёлкните <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk> правой кнопкой мыши на панели «<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Проект</mrk>ы» и выберите «Добавить &gt; Создать <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">элемент</mrk>». Выберите «Text Template (<mrk id="m5" translate="no">.tt</mrk>)», назовите его Planets и замените текст <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>а этими <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">строка</mrk>ми:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Текст между &lt;# и #&gt; — это код C#, который выполняется. Всё остальное попадает в результат.
 
@@ -24673,10 +24673,10 @@ Every translation is marked to be checked by you.</source>
         <target>Храните тексты программы в отдельном <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>е и переводите их в Переводчике.</target>
       </segment>
     </unit>
-    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="3e495b58bbac" its:tool="Claude Opus 5.6">
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="14af08328752" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «Console App», введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
+        <target>Выберите «<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Файл</mrk> &gt; Создать &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Решение</mrk>». В окне выберите «<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Консоль</mrk>ное приложение» (Console App), введите имя и создайте <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="d7590671a4cf" its:tool="Claude Opus 5.6">

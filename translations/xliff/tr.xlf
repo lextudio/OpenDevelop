@@ -11589,10 +11589,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir Blazor uygulaması oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="587cdb533a84" its:tool="Claude Opus 5.6">
+    <unit id="u-b3cde439277e" name="Walkthrough.Blazor.Create.Text" lx:written="89b00e207353" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Blazor Web App, enter a name and create the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"Blazor Web App" seçeneğini belirleyin, bir ad girin ve <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"Blazor Web Uygulaması" (Blazor Web App) seçeneğini belirleyin, bir ad girin ve <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-7e0f0af64f73" name="Walkthrough.Blazor.Run.Title" lx:written="9d934ac23af2" its:tool="Claude Opus 5.6">
@@ -11699,10 +11699,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir web API'si oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="d58cc9aed9a1" its:tool="Claude Opus 5.6">
+    <unit id="u-107e6e8e072d" name="Walkthrough.WebApi.Create.Text" lx:written="57df5901a467" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" translate="no">ASP.NET</mrk> Core Web API, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API" seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" translate="no">ASP.NET</mrk> Core Web API'si" (ASP.NET Core Web API) seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-f783668ea973" name="Walkthrough.WebApi.Write.Title" lx:written="61ec310fb9af" its:tool="Claude Opus 5.6">
@@ -11789,10 +11789,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Küçük bir program yazın, onu çalışırken izleyin ve bir sonrakine pencere ekleyin.</target>
       </segment>
     </unit>
-    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="62ebc2437e77" its:tool="Claude Opus 5.6">
+    <unit id="u-025779d18879" name="Walkthrough.VisualBasic.Create.Text" lx:written="14886f16c91c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to VB, enter a name and create the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"Console App" seçeneğini belirleyin, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>i VB olarak ayarlayın, bir ad girin ve <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>i VB olarak ayarlayın, bir ad girin ve <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-8a6d780ae56a" name="Walkthrough.VisualBasic.Write.Text" lx:written="66c3ebd51973" its:tool="Claude Opus 5.6">
@@ -12049,10 +12049,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Kodu ayrı bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">kitaplığ</mrk>a koyun ve programınızda kullanın.</target>
       </segment>
     </unit>
-    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="e19a1c511790" its:tool="Claude Opus 5.6">
+    <unit id="u-3033931d7f61" name="Walkthrough.Projects.Create.Text" lx:written="09061ae9d938" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"Console App" seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-c75162ed5b8e" name="Walkthrough.Projects.Library.Title" lx:written="e7d8aee249b4" its:tool="Claude Opus 5.6">
@@ -12061,12 +12061,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">sınıf</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-library">kitaplığ</mrk>ı ekleyin</target>
       </segment>
     </unit>
-    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="e84d7eff402c" its:tool="Claude Opus 5.6">
+    <unit id="u-5ed622a9793f" name="Walkthrough.Projects.Library.Text" lx:written="73ec72792c13" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Choose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Library</mrk> and name it Greetings. Its <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> must not be newer than the one of the program.
 
 Then mark this step as done.</source>
-        <target>"<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>e sağ tıklayın ve "Ekle &gt; Yeni <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>" komutunu seçin. "Class Library" seçeneğini belirleyin ve Greetings adını verin. <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ü, programın sürümünden daha yeni olmamalıdır.
+        <target>"<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>e sağ tıklayın ve "Ekle &gt; Yeni <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>" komutunu seçin. "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-class">Sınıf</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">Kitaplığ</mrk>ı" (Class Library) seçeneğini belirleyin ve Greetings adını verin. <mrk id="m6" translate="no">.NET</mrk> <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ü, programın sürümünden daha yeni olmamalıdır.
 
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
@@ -12395,10 +12395,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">konsol</mrk> programı oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="e19a1c511790" its:tool="Claude Opus 5.6">
+    <unit id="u-9fb484d3ab39" name="Walkthrough.CSharp.Create.Text" lx:written="09061ae9d938" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"Console App" seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, bir ad girin ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-0c9d4402831d" name="Walkthrough.CSharp.Write.Title" lx:written="3700682fd6c8" its:tool="Claude Opus 5.6">
@@ -13327,10 +13327,10 @@ Sonuna bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>�
         <target>Bir test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>si oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="3a06b8065b18" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="db0d6427ee39" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede C# veya Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>iyle "xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ct" seçeneğini belirleyin ve "İleri" düğmesine basın. Bir ad girin, xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ünü v3 olarak ayarlayın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun. Daha eski olan v2, OpenDevelop'ta çalışmaz.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede C# veya Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>iyle "xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>si" (xUnit Test Project) seçeneğini belirleyin ve "İleri" düğmesine basın. Bir ad girin, xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ünü v3 olarak ayarlayın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun. Daha eski olan v2, OpenDevelop'ta çalışmaz.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="99039fcd2561" its:tool="Claude Opus 5.6">
@@ -14092,10 +14092,10 @@ Yanıtlar 3 ve 55'tir. Art arda iki noktalı virgül girdinizi bitirir, |&gt; is
         <target>Bir F# programı oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="bfcc1bbb73ae" its:tool="Claude Opus 5.6">
+    <unit id="u-e0272269d10e" name="Walkthrough.FSharp.Create.Text" lx:written="da9952aa04b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, set the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> to F#, enter a name and create the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "Console App" seçeneğini belirleyin, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>i F# olarak ayarlayın, bir ad girin ve <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>i F# olarak ayarlayın, bir ad girin ve <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-175ae4d07a66" name="Walkthrough.FSharp.Write.Text" lx:written="eca6829a55d5" its:tool="Claude Opus 5.6">
@@ -22138,10 +22138,10 @@ Telefon ardından Çalıştır <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Başkalarının yazdığı bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">kitaplığ</mrk>ı bulun, programınıza ekleyin ve kullanın.</target>
       </segment>
     </unit>
-    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="cdab0f55f72c" its:tool="Claude Opus 5.6">
+    <unit id="u-d6fd8d7588d6" name="Walkthrough.Packages.Create.Text" lx:written="aaec5cb0beb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "Console App" seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-957180b34ef9" name="Walkthrough.Packages.Add.Title" lx:written="082863892489" its:tool="Claude Opus 5.6">
@@ -23631,10 +23631,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Elle yazması sıkıcı olacak kodu bir T4 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>una yazdırın.</target>
       </segment>
     </unit>
-    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="cdab0f55f72c" its:tool="Claude Opus 5.6">
+    <unit id="u-626ea069db0a" name="Walkthrough.T4.Create.Text" lx:written="aaec5cb0beb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "Console App" seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-4d7417e3eace" name="Walkthrough.T4.Template.Title" lx:written="c73ba80281f9" its:tool="Claude Opus 5.6">
@@ -23643,32 +23643,32 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Şablon</mrk>u yazın</target>
       </segment>
     </unit>
-    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="674bac0431b3" its:tool="Claude Opus 5.6">
+    <unit id="u-b187a97c5b6c" name="Walkthrough.T4.Template.Text" lx:written="ed007341b0ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add an empty <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m2" translate="no">Planets.tt</mrk> to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and write these <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Add &gt; New <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk>. Select Text <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">Template</mrk> (<mrk id="m5" translate="no">.tt</mrk>), name it Planets, and replace the text of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> with these <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
-static <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+static <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> Planets
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 Text between &lt;# and #&gt; is C# code that runs. Everything else goes into the result.
 
 Then mark this step as done.</source>
-        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ye <mrk id="m2" translate="no">Planets.tt</mrk> adlı boş bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> ekleyin ve içine bu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları yazın:
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ye sağ tıklayın ve "Ekle &gt; Yeni <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Öğe</mrk>" komutunu seçin. "Text Template (<mrk id="m5" translate="no">.tt</mrk>)" seçeneğini belirleyin, Planets adını verin ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın metnini bu <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>larla değiştirin:
 
-<mrk id="m5" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
-<mrk id="m6" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
+<mrk id="m8" translate="no">&lt;#@ template language="C#" #&gt;</mrk>
+<mrk id="m9" translate="no">&lt;#@ output extension=".cs" #&gt;</mrk>
 static class Planets
-<mrk id="m8" translate="no">{</mrk>
-<mrk id="m9" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
-    <mrk id="m10" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
-<mrk id="m11" translate="no">&lt;# } #&gt;</mrk>
-<mrk id="m12" translate="no">}</mrk>
+<mrk id="m11" translate="no">{</mrk>
+<mrk id="m12" translate="no">&lt;# foreach (var name in new[] { "Mercury", "Venus", "Earth" }) { #&gt;</mrk>
+    <mrk id="m13" translate="no">public const string &lt;#= name #&gt; = "&lt;#= name #&gt;";</mrk>
+<mrk id="m14" translate="no">&lt;# } #&gt;</mrk>
+<mrk id="m15" translate="no">}</mrk>
 
 &lt;# ile #&gt; arasındaki metin, çalıştırılan C# kodudur. Geri kalan her şey sonuca yazılır.
 
@@ -24577,10 +24577,10 @@ Her çeviri doğrulanacak olarak işaretlenir.</target>
         <target>Programın metinlerini ayrı bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>da tutun ve Çevirmen'de çevirin.</target>
       </segment>
     </unit>
-    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="cdab0f55f72c" its:tool="Claude Opus 5.6">
+    <unit id="u-a645eb84fda7" name="Walkthrough.Translate.Create.Text" lx:written="aaec5cb0beb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> App, enter a name and create the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "Console App" seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk> Uygulaması" (Console App) seçeneğini belirleyin, bir ad girin ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun.</target>
       </segment>
     </unit>
     <unit id="u-125f1f6e3e5d" name="Walkthrough.Translate.Texts.Title" lx:written="37e4d691efad" its:tool="Claude Opus 5.6">
