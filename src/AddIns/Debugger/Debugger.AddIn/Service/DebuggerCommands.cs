@@ -707,6 +707,14 @@ namespace Debugger.AddIn
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> DebuggerExtension.OnMainThread(Run);
 
+		/// <summary>
+		/// The debugger takes the program or its .dll. Only on Windows does the program have an extension, so elsewhere the .dll
+		/// comes first and the program itself is among all files.
+		/// </summary>
+		internal static string FileFilter =>
+			(OperatingSystem.IsWindows() ? ".NET executable|*.exe;*.dll|" : ".NET executable|*.dll;*.exe|")
+			+ StringParser.Parse("${res:SharpDevelop.FileFilter.AllFiles}|*.*");
+
 		internal static void Run()
 		{
 			if (DebuggingOptions.Instance.AskForArguments) {
@@ -719,9 +727,8 @@ namespace Debugger.AddIn
 				}
 			} else {
 				OpenFileDialog dialog = new OpenFileDialog() {
-					Filter = ".NET executable|*.exe",
-					RestoreDirectory = true,
-					DefaultExt = "exe"
+					Filter = FileFilter,
+					RestoreDirectory = true
 				};
 				if (dialog.ShowDialog() == true) {
 					string fileName = dialog.FileName;

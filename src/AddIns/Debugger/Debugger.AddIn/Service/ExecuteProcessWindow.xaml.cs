@@ -63,10 +63,9 @@ namespace ICSharpCode.SharpDevelop.Services
 		void pathButton_Click(object sender, RoutedEventArgs e)
 		{
 			OpenFileDialog dialog = new OpenFileDialog() {
-				Filter = ".NET Executable (*.exe)|*.exe",
+				Filter = global::Debugger.AddIn.DebugExecutableMenuCommand.FileFilter,
 				InitialDirectory = workingDirectoryTextBox.Text,
-				RestoreDirectory = true,
-				DefaultExt = "exe"
+				RestoreDirectory = true
 			};
 			
 			if (dialog.ShowDialog(this) == true) {
