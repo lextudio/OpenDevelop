@@ -1015,9 +1015,7 @@ namespace ICSharpCode.FormsDesigner
 						// find InitializeComponent. Populate every newly discovered source file
 						// now; OpenRead also preserves an in-memory OpenedFile payload when one
 						// exists.
-						using (var sourceStream = f.OpenRead()) {
-							this.sourceCodeStorage.LoadFile(f, sourceStream);
-						}
+						LoadSource(f);
 					}
 					
 					this.sourceCodeStorage.DesignerCodeFile = newDesignerCodeFile;
@@ -1069,6 +1067,33 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 		
+		/// <summary>Gets the text of a file as it is now. An editor of its own has the text of its user, which is not in the file yet.</summary>
+		void LoadSource(OpenedFile file)
+		{
+			using (var stream = file.OpenRead())
+				sourceCodeStorage.LoadFile(file, stream);
+			if (file.CurrentView != this && LiveEditor(file)?.Document.Text is { } text)
+				sourceCodeStorage[file].Text = text;
+		}
+
+		/// <summary>
+		/// Form1.Designer.cs can be changed in an editor of its own, also by unsaved text that is restored at the start. A design beside
+		/// the code is on the screen again without becoming the active view, which would load the file.
+		/// </summary>
+		void LoadChangedSources()
+		{
+			if (disposing || !IsRemoteDesignerLoaded || !remoteControl.IsVisible) return;
+			try {
+				// With a view that is not a text editor the file would give its old text from the disk.
+				foreach (var file in SourceFiles.Select(source => source.Key)
+					.Where(file => file != PrimaryFile && file.CurrentView != this && (file.CurrentView == null || LiveEditor(file) != null)).ToArray())
+					LoadSource(file);
+				LoadRemoteDesigner();
+			} catch (Exception exception) {
+				AddInLog.Log.Error("Forms designer: showing the design with the changed files failed", exception);
+			}
+		}
+
 		protected override void SaveInternal(OpenedFile file, System.IO.Stream stream)
 		{
 			AddInLog.Log.Debug("Forms designer: Save " + file.FileName);
@@ -1498,10 +1523,12 @@ namespace ICSharpCode.FormsDesigner
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
-				remoteControl.IsVisibleChanged += (_, _) => {
+				remoteControl.IsVisibleChanged += (_, e) => {
 					statusNote.Clear();
 					// A popup is a window of its own: it would outlive its document.
 					CloseActiveDesignerPopup();
+					if (e.NewValue is true)
+						SD.MainThread.InvokeAsyncAndForget(LoadChangedSources);
 				};
 				remoteControl.SelectionChanged += RemoteSelectionChanged;
 				remoteControl.StateShown += RemoteStateShown;
