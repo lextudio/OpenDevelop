@@ -222,6 +222,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// </summary>
         public static LanguageServiceProjectSnapshot FromProject(IProject project, string? targetFramework)
         {
+            var snapshot = Evaluate(project, targetFramework);
+            RazorCompilerOptions.Ensure(project, snapshot);
+            return snapshot;
+        }
+
+        static LanguageServiceProjectSnapshot Evaluate(IProject project, string? targetFramework)
+        {
             if (project is null)
                 throw new ArgumentNullException(nameof(project));
 
@@ -438,7 +445,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         // The Razor SDK adds its generator, the .razor/.cshtml files and the options they need (each file's target path,
         // the Razor language version) to the compiler inputs only inside the build. Without them every component is an
-        // unknown type. The options come from the file the build writes for the compiler; it need not exist yet.
+        // unknown type. The options come from the file the build writes for the compiler; RazorCompilerOptions has it written before.
         static bool UsesRazorSourceGenerator(Func<string, string?> property)
             => IsTrue(property("UseRazorSourceGenerator")) && !string.IsNullOrWhiteSpace(property("RazorSdkDirectoryRoot"));
 
@@ -455,7 +462,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         static IEnumerable<string> RazorEditorConfig(string projectFileName, Func<string, string?> property)
             => UsesRazorSourceGenerator(property) && IntermediateFile(projectFileName, property,
-                Path.GetFileNameWithoutExtension(projectFileName) + ".GeneratedMSBuildEditorConfig.editorconfig") is { } path
+                Path.GetFileNameWithoutExtension(projectFileName) + RazorCompilerOptions.FileNameEnd) is { } path
                 ? new[] { path } : Array.Empty<string>();
 
         static string? IntermediateAssembly(string projectFileName, Func<string, string?> property)

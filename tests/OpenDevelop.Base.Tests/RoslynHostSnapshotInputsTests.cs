@@ -138,6 +138,43 @@ public class RoslynHostSnapshotInputsTests
         }
     }
 
+    // A new project, one after Clean, and a new .razor file: the components were unknown types until the next build.
+    [Fact]
+    public void RazorOptions_AreWritten_WhenTheyDoNotNameAllFiles()
+    {
+        var directory = Directory.CreateTempSubdirectory("RazorOptions-").FullName;
+        try
+        {
+            string config = Path.Combine(directory, "App.GeneratedMSBuildEditorConfig.editorconfig"), home = Path.Combine(directory, "Home.razor"), more = Path.Combine(directory, "More [1].razor");
+            LanguageServiceProjectSnapshot Snapshot(string[] references, params string[] files) => new(Path.Combine(directory, "App.csproj"), "C#", [], references, [], [], null, null, null, null, files) {
+                AnalyzerConfigFileNames = [config]
+            };
+            int runs = 0;
+            void Write(params string[] files)
+            {
+                runs++;
+                File.WriteAllLines(config, files.Select(file => "[" + file.Replace('\\', '/').Replace("[", "\\[").Replace("]", "\\]") + "]"));
+            }
+
+            RazorCompilerOptions.Ensure(Snapshot([], home), () => Write(home));
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], "page.xaml"), () => Write(home));
+            Assert.Equal(0, runs); // not restored; no Razor file
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home), () => Write(home));
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home), () => Write(home));
+            Assert.Equal(1, runs);
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home, more), () => Write(home, more));
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home, more), () => Write(home, more));
+            Assert.Equal(2, runs);
+            File.Delete(config);
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home, more), () => runs++); // fails
+            RazorCompilerOptions.Ensure(Snapshot(["a.dll"], home, more), () => runs++);
+            Assert.Equal(3, runs);
+        }
+        finally {
+            Directory.Delete(directory, true);
+        }
+    }
+
     [Fact]
     public void CompilerFeatures_AreWhatTheBuildPasses()
     {

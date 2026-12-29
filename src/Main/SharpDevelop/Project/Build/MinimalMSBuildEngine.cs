@@ -42,7 +42,7 @@ using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
-	sealed class MinimalMSBuildEngine : IMSBuildEngine, IBatchAssemblyReferenceResolver, ITargetFrameworkReferenceResolver
+	sealed class MinimalMSBuildEngine : IMSBuildEngine, IBatchAssemblyReferenceResolver, ITargetFrameworkReferenceResolver, ICompilerOptionsFileWriter
 	{
 		public ISet<string> CompileTaskNames { get; } = new HashSet<string> { "Csc", "Vbc", "CoreCompile" };
 
@@ -536,6 +536,37 @@ namespace ICSharpCode.SharpDevelop.Project
 				LoggingService.Warn("Reference resolution failed for " + file + " (" + targetFramework + "): " + ex.Message);
 			}
 			return Array.Empty<string>();
+		}
+
+		public void WriteCompilerOptionsFile(MSBuildBasedProject project, string targetFramework)
+		{
+			if (!project.IsBuiltByDotNet || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
+				return;
+			string file = project.FileName.ToString();
+			try {
+				var command = CreateDotnetCommand(DotNetSdkService.ResolveSdkForProject(project));
+				command.Arguments.Add("msbuild");
+				command.Arguments.Add(file);
+				command.Arguments.Add("--nologo");
+				command.Arguments.Add("-m:1");
+				command.Arguments.Add("-v:q");
+				foreach (var property in ReferenceResolutionBatch.GlobalProperties)
+					command.Arguments.Add("-p:" + property);
+				command.Arguments.Add("-t:GenerateMSBuildEditorConfigFile");
+				if (!string.IsNullOrEmpty(targetFramework))
+					command.Arguments.Add("-p:TargetFramework=" + targetFramework);
+				foreach (var argument in DesignTimeArguments(project))
+					command.Arguments.Add(argument);
+				MakeEphemeral(command);
+				AddToolsetProperties(command);
+				using var process = command.Start();
+				if (!process.TryReadToEnd(ResolveReferencesTimeoutMilliseconds, out string stdout, out string stderr))
+					LoggingService.Warn("Writing the compiler options timed out for " + file);
+				else if (process.Exit.Result != 0)
+					LoggingService.Warn("Writing the compiler options failed for " + file + ". " + FirstLine(stderr.Length > 0 ? stderr : stdout));
+			} catch (Exception ex) {
+				LoggingService.Warn("Writing the compiler options failed for " + file + ": " + ex.Message);
+			}
 		}
 
 		/// <param name="recordTargetFramework">The slice the resolved analyzers are recorded for: null when the
