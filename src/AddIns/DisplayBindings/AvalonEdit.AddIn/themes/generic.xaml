@@ -30,8 +30,8 @@
 						<!-- The minimap sits between the text and the vertical scroll bar, as in VS Code. -->
 						<widgets:ZoomScrollViewer.RightContent>
 							<local:EditorMinimap
-								Editor="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:SharpDevelopTextEditor}}}"
-								Visibility="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:SharpDevelopTextEditor}}, Path=(local:EditorMinimap.IsShown), Converter={StaticResource MinimapVisibility}}" />
+								Editor="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+								Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(local:EditorMinimap.IsShown), Converter={StaticResource MinimapVisibility}}" />
 						</widgets:ZoomScrollViewer.RightContent>
 						<widgets:ZoomScrollViewer.Resources>
 							<!--<Style TargetType="{x:Type ae:SearchPanel}">
