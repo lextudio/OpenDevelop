@@ -175,6 +175,48 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 				get { return !this.IsKeyboardFocusWithin; }
 			}
 
+			/// <summary>
+			/// A click into the tooltip, which often covers the next lines, gives it the keyboard. It keeps the keys to copy and to scroll its text;
+			/// Escape closes it, and every other key closes it and goes to the editor.
+			/// </summary>
+			protected override void OnPreviewKeyDown(KeyEventArgs e)
+			{
+				base.OnPreviewKeyDown(e);
+				if (e.Handled || IsOwnKey(e.Key, Keyboard.Modifiers) || MakesText(e.Key, Keyboard.Modifiers) || PlacementTarget is not TextEditor editor)
+					return;
+				e.Handled = true;
+				editor.TextArea.Focus(); // closes the tooltip
+				this.IsOpen = false;
+				if (e.Key != Key.Escape && PresentationSource.FromVisual(editor) is { } source)
+					InputManager.Current.ProcessInput(new KeyEventArgs(e.KeyboardDevice, source, e.Timestamp, e.Key) {
+						RoutedEvent = Keyboard.PreviewKeyDownEvent
+					});
+			}
+
+			static bool IsOwnKey(Key key, ModifierKeys modifiers) => key switch {
+				Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin
+					or Key.System or Key.ImeProcessed or Key.PageUp or Key.PageDown => true,
+				Key.C or Key.A or Key.Insert => modifiers is ModifierKeys.Control or ModifierKeys.Windows,
+				Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End => (modifiers & ModifierKeys.Shift) != 0,
+				_ => false
+			};
+
+			/// <summary>Such a key goes on, because Windows makes no text of a key press that is handled; its text comes to OnPreviewTextInput.</summary>
+			static bool MakesText(Key key, ModifierKeys modifiers)
+				=> modifiers is ModifierKeys.None or ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Alt)
+					&& key is Key.Space or (>= Key.D0 and <= Key.Z) or (>= Key.NumPad0 and <= Key.Divide) or (>= Key.Oem1 and <= Key.Oem102) or Key.DeadCharProcessed;
+
+			protected override void OnPreviewTextInput(TextCompositionEventArgs e)
+			{
+				base.OnPreviewTextInput(e);
+				if (e.Handled || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0]) || PlacementTarget is not TextEditor editor)
+					return;
+				e.Handled = true;
+				editor.TextArea.Focus(); // closes the tooltip
+				this.IsOpen = false;
+				editor.TextArea.PerformTextInput(e.Text);
+			}
+
 			protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
 			{
 				base.OnLostKeyboardFocus(e);
