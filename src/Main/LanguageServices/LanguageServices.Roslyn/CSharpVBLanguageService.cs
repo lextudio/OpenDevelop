@@ -2403,6 +2403,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             Add(snapshot.WarningsAsErrors, ReportDiagnostic.Error);
             Add(snapshot.WarningsNotAsErrors, ReportDiagnostic.Warn);
             Add(snapshot.NoWarn, ReportDiagnostic.Suppress);
+            // The build adds these inside its compile target, whatever NoWarn says: they tell of reference assemblies that were
+            // built for an older .NET.
+            if (language == LanguageNames.CSharp)
+                Add("1701;1702", ReportDiagnostic.Suppress);
             return options.WithGeneralDiagnosticOption(snapshot.TreatWarningsAsErrors ? ReportDiagnostic.Error : ReportDiagnostic.Default)
                 .WithSpecificDiagnosticOptions(specific);
         }

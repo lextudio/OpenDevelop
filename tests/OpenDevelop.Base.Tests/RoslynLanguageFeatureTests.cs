@@ -545,4 +545,40 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Equal(expected, Apply(text, await service.FormatOnTypeAsync(id, offset, '}', Token)));
         Assert.Equal(expected, Apply(text, await service.FormatAsync(id, null, Token)));
     }
+
+    /// <summary>The build turns CS1701 off by itself, also where the project has a NoWarn of its own (Windows Forms for .NET 10 on .NET 11).</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("CS0169;ABC001")]
+    public async Task ReferencesBuiltForAnOlderVersionAreNoWarning(string? noWarn)
+    {
+        var folder = Directory.CreateTempSubdirectory("roslyn-reference-version-");
+        try {
+            string file = Path.Combine(folder.FullName, "A.cs"), project = Path.Combine(folder.FullName, "A.csproj");
+            var platform = ManagedReferences.TrustedPlatform().ToArray();
+            string older = Library("1", "Basis", "public class Basis { }"), newer = Library("2", "Basis", "public class Basis { }");
+            string user = Library("1", "User", "public class User : Basis { }", older);
+            await File.WriteAllTextAsync(file, "class A { User user = new User(); Basis basis = new User(); }", Token);
+            await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(project, "C#", [file], [.. platform, newer, user], [], [], null, null) { OutputType = "Library", NoWarn = noWarn }, Token);
+
+            var compilation = await service.GetProjectCompilationAsync(project, null, Token);
+
+            Assert.DoesNotContain(compilation!.GetDiagnostics(Token), diagnostic => diagnostic.Id is "CS1701" or "CS0012" or "CS0246");
+
+            string Library(string version, string name, string source, params string[] references)
+            {
+                var path = Path.Combine(Directory.CreateDirectory(Path.Combine(folder.FullName, version)).FullName, name + ".dll");
+                var key = typeof(object).Assembly.GetName().GetPublicKey()!;
+                using var output = File.Create(path);
+                var result = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create(name,
+                    [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText($"[assembly: System.Reflection.AssemblyVersion(\"{version}.0.0.0\")] {source}", cancellationToken: Token)],
+                    platform.Concat(references).Select(reference => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(reference)),
+                    new(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary, publicSign: true, cryptoPublicKey: [.. key])).Emit(output, cancellationToken: Token);
+                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+                return path;
+            }
+        } finally {
+            folder.Delete(true);
+        }
+    }
 }
