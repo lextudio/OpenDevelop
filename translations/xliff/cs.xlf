@@ -4083,7 +4083,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="5f34f77ce3be" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>Up&amp;ravit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
@@ -4119,7 +4119,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="8d404b6dcee9" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>&amp;Znovu načíst <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
@@ -5772,7 +5772,7 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
     <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="52c494719df6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target>Nedávné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;projekt</mrk>y</target>
+        <target>Nedávné &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="6623313e41e5" its:tool="Claude Opus 5.6">

@@ -3913,8 +3913,8 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="9166d2f91414" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
-        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;ficheiro</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk></target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <target>Editar &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ficheiro</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk></target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="6d668da270db" its:tool="Claude Opus 5.5">
@@ -3949,7 +3949,7 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="977c6fd447a1" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>&amp;Recarregar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk></target>
       </segment>
     </unit>
@@ -4190,7 +4190,7 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
     <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="1ed5c2c3b6d9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Localizar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">&amp;funç</mrk>ões chamadas</target>
+        <target>Localizar &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funç</mrk>ões chamadas</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="24fb89783363" its:tool="Claude Opus 5.5">
@@ -5212,7 +5212,7 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo <mrk id="m4
     <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="a8ff1c3f6741" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Run &amp;without <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>Executar sem <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">&amp;depurador</mrk></target>
+        <target>Executar sem &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk></target>
       </segment>
     </unit>
     <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="03602f8f8ead" its:person="SharpDevelop translators">
@@ -5548,7 +5548,7 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo <mrk id="m4
     <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="7abe8d360a81" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Projeto</mrk>s recentes</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk>s recentes</target>
       </segment>
     </unit>
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="728674ab4f89" its:person="SharpDevelop translators">

@@ -4102,7 +4102,7 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="31bbfdea6572" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>&amp;Modifier le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
       </segment>
     </unit>
@@ -4138,7 +4138,7 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="1372036f0502" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>Recharger &amp;le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
       </segment>
     </unit>
@@ -16891,7 +16891,7 @@ Appuyez sur F5. Remplacez ensuite n * n par n + n et choisissez Déboguer &gt; A
     <unit id="u-8749485b966a" name="Walkthrough.Debugging.Attach.Text" lx:written="fb691d972def" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug &gt; Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> connects to a running <mrk id="m2" translate="no">.NET</mrk> program, and Detach lets it run on. Debug &gt; Save Dump As keeps the state of a paused program in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, which Debug <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">Memory</mrk> Dump opens later.</source>
-        <target>Déboguer &gt; Attacher au processus se connecte à un programme <mrk id="m2" translate="no">.NET</mrk> en cours d'exécution, et « Détacher » le laisse continuer. Déboguer &gt; Enregistrer l'image mémoire sous conserve l'état d'un programme en pause dans un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>, que « Déboguer une image <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">mémoire</mrk> » ouvre plus tard.</target>
+        <target>Déboguer &gt; Attacher au processus se connecte à un programme <mrk id="m2" translate="no">.NET</mrk> en cours d'exécution, et « Détacher » le laisse continuer. Déboguer &gt; Enregistrer l'image <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">mémoire</mrk> sous conserve l'état d'un programme en pause dans un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>, que « Déboguer une image mémoire » ouvre plus tard.</target>
       </segment>
     </unit>
     <unit id="u-b2f77ac799ac" name="Walkthrough.Debugging.More.Title" lx:written="88c5bcdb15ba" its:tool="Claude Opus 5.6">

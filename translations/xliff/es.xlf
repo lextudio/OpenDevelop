@@ -4053,14 +4053,14 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="10734539f8b3" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
-        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;proyecto</mrk></target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="1eaf17c622ad" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target>Guardar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">&amp;solución</mrk> como filtro...</target>
+        <target>Guardar &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> como filtro...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="71ea9dd68f09" its:tool="Claude Opus 5.5">
@@ -4089,7 +4089,7 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="7efe9f2cb2a7" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>Re&amp;cargar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
@@ -4333,7 +4333,7 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
     <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="040340d95b5c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Buscar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">&amp;func</mrk>iones llamadas</target>
+        <target>Buscar &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">func</mrk>iones llamadas</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="46c36a205a90" its:tool="Claude Opus 5.5">

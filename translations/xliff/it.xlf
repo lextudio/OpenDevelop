@@ -4032,7 +4032,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="8125874a6c42" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>&amp;Modifica <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> di <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk></target>
       </segment>
     </unit>
@@ -4068,7 +4068,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="79d9dfb7b1b4" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>&amp;Ricarica <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk></target>
       </segment>
     </unit>
@@ -4312,7 +4312,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
     <unit id="u-ee6478174c9d" name="SharpDevelop.LanguageServer.FindCallees" lx:written="6a6eef84f7a3" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find Ca&amp;lled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Functions</mrk></source>
-        <target>Trova <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">&amp;funzion</mrk>i chiamate</target>
+        <target>Trova &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funzion</mrk>i chiamate</target>
       </segment>
     </unit>
     <unit id="u-f1f12f8b8f37" name="SharpDevelop.LanguageServer.NothingFound" lx:written="38f79084e7d5" its:tool="Claude Opus 5.5">
@@ -5349,7 +5349,7 @@ Prova ad usare SharpDevelop 3.2 per convertirli oppure crea un nuovo <mrk id="m4
     <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="77fce30a004f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Run &amp;without <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>Esegue senza <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">&amp;debugger</mrk></target>
+        <target>Esegue senza &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></target>
       </segment>
     </unit>
     <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="c6f69fc507c2" its:person="SharpDevelop translators">
@@ -5727,7 +5727,7 @@ Prova ad usare SharpDevelop 3.2 per convertirli oppure crea un nuovo <mrk id="m4
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="20aed78ef0d2" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;eload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Ricarica <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">&amp;file</mrk></target>
+        <target>Ricarica &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></target>
       </segment>
     </unit>
     <unit id="u-b7ee838f2bc4" name="XML.MainMenu.FileMenu.Save" lx:written="faceacf886f2" its:person="SharpDevelop translators">

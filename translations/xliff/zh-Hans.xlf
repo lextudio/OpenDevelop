@@ -4143,7 +4143,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="7ec7141ff42f" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>(&amp;F)</target>
       </segment>
     </unit>
@@ -4179,7 +4179,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="35c4ff3ae141" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>重新加载<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>(&amp;P)</target>
       </segment>
     </unit>

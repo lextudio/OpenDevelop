@@ -4080,20 +4080,20 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="e56ca1831954" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">datei</mrk> &amp;bearbeiten</target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="d3841336aaae" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">&amp;Projektmappe</mrk> als Filter speichern...</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Projektmappe</mrk> als Filter speichern...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="db76b71ef747" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Projekt</mrk> entladen</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> entladen</target>
       </segment>
     </unit>
     <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="911ad6dadfd5" its:tool="Claude Opus 5.5">
@@ -4116,7 +4116,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="29ed7de56549" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> &amp;neu laden</target>
       </segment>
     </unit>

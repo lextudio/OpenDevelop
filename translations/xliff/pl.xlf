@@ -4064,7 +4064,7 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="b76977c18fc0" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>E&amp;dytuj <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
@@ -4100,7 +4100,7 @@ Możesz chcieć je ulepszyć w celu wykorzystania nowego <mrk id="m3" type="term
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="3d694d3b685a" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>Załaduj &amp;ponownie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
@@ -5642,7 +5642,7 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
     <unit id="u-679705116399" name="XML.MainMenu.FileMenu.CloseAll" lx:written="3c12c9e8c8f9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>C&amp;lose All <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Documents</mrk></source>
-        <target>Zamknij Wszystkie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">&amp;Dokument</mrk>y</target>
+        <target>Zamknij Wszystkie &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Dokument</mrk>y</target>
       </segment>
     </unit>
     <unit id="u-d7c08c6767f0" name="XML.MainMenu.FileMenu.Exit" lx:written="165e075bdd74" its:tool="Claude Opus 5.6">
@@ -5711,7 +5711,7 @@ Spróbuj skonwertować przy pomocy SharpDevelop 3.2; lub utwórz nowy <mrk id="m
     <unit id="u-154cf8b83c94" name="XML.MainMenu.FileMenu.Open.Project" lx:written="5e77b7f201c5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>…</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">&amp;Rozwiązanie</mrk>...</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>/&amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Rozwiązanie</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-5ee192e378f6" name="XML.MainMenu.FileMenu.Open.Project.Description" lx:written="6be4afff807e" its:person="SharpDevelop translators">
@@ -5971,7 +5971,7 @@ Czy chcesz zatrzymać debugowanie?</target>
       </notes>
       <segment state="reviewed">
         <source>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">&amp;Narzędzi</mrk>a</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Narzędzi</mrk>a</target>
       </segment>
     </unit>
     <unit id="u-bfeaa39c8505" name="XML.MainMenu.ToolMenu.ExternalTools.EnterArguments" lx:written="2c8e18b3d3a9" its:person="SharpDevelop translators">

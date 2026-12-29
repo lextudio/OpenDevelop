@@ -4050,7 +4050,7 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="cb7f68fad7fc" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk>sını &amp;Düzenle</target>
       </segment>
     </unit>
@@ -4086,7 +4086,7 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="de3b8803b1f7" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>yi Yeniden &amp;Yükle</target>
       </segment>
     </unit>

@@ -3914,7 +3914,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="bc06b51e995f" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>&amp;Editați fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
       </segment>
     </unit>
@@ -3950,8 +3950,8 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="890ac2a05e92" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
-        <target>Reîncărcați <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;proiect</mrk>ul</target>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target>Reîncărcați &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul</target>
       </segment>
     </unit>
     <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="47c40cf50b18" its:tool="Claude Opus 5.5">
@@ -5549,7 +5549,7 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
     <unit id="u-8871b1ff5c67" name="XML.MainMenu.FileMenu.RecentProjects" lx:written="327e9ebbf922" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Pro&amp;jects</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Proiect</mrk>e Recente</target>
+        <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e Recente</target>
       </segment>
     </unit>
     <unit id="u-edc0e9cc7b72" name="XML.MainMenu.FileMenu.Reload" lx:written="77bf1c5df256" its:person="SharpDevelop translators">

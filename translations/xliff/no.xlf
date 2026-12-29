@@ -3909,7 +3909,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="67ce0aa626a8" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
         <target>&amp;Rediger <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
@@ -3945,7 +3945,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="6ab7ed9332b1" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Project</mrk></source>
+        <source>Reload &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
         <target>&amp;Last inn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk> på nytt</target>
       </segment>
     </unit>
@@ -4204,7 +4204,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="a1507d3b5c5a" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
-        <target>Finn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">&amp;referanse</mrk>r</target>
+        <target>Finn &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referanse</mrk>r</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="1f0b3a72c85a" its:person="SharpDevelop translators">
