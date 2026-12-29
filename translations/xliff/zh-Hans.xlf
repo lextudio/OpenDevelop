@@ -2904,10 +2904,13 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文档</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="5d4ff9b3db64" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="d1bba9265ce2" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/ide/go-to-and-peek-definition</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Goto Definition</source>
-        <target>跳转到定义(&amp;G)</target>
+        <target>转到定义(&amp;G)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="3e8f576ecbf0" its:person="SharpDevelop translators">
@@ -6020,10 +6023,13 @@ Do you want to stop debugging?</source>
         <target>查找(&amp;F)...</target>
       </segment>
     </unit>
-    <unit id="u-79a3b0d8d0f7" name="XML.MainMenu.SearchMenu.Goto" lx:written="1e6c2772d9bc" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-79a3b0d8d0f7" name="XML.MainMenu.SearchMenu.Goto" lx:written="5b67577adad8" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/ide/go-to</note>
+      </notes>
+      <segment state="reviewed">
         <source>&amp;Go To...</source>
-        <target>转到行数(&amp;G)...</target>
+        <target>转到(&amp;G)...</target>
       </segment>
     </unit>
     <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="8b26e39ac170" its:person="SharpDevelop translators">
@@ -6105,10 +6111,10 @@ Do you want to stop debugging?</source>
         <target>插入颜色...</target>
       </segment>
     </unit>
-    <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="9a9b258b8a4b" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="ceb3ac201dcb" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+      <segment state="reviewed">
         <source>Insert new &amp;GUID</source>
-        <target>插入新(&amp;G)UID</target>
+        <target>插入新 GUID(&amp;G)</target>
       </segment>
     </unit>
     <unit id="u-30e034438a95" name="XML.MainMenu.ToolMenu.Options" lx:written="0113acf0ea67" its:person="SharpDevelop translators">
@@ -13388,10 +13394,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>正在加载测试…</target>
       </segment>
     </unit>
-    <unit id="u-154dc7e13377" name="ICSharpCode.UnitTesting.RunProjectTests" lx:written="ff50e1c20d9f" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-154dc7e13377" name="ICSharpCode.UnitTesting.RunProjectTests" lx:written="3f74b963f76d" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+      <segment state="reviewed">
         <source>Run tests in current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
-        <target>在当前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>中运行单元测试。</target>
+        <target>在当前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>中运行单元测试</target>
       </segment>
     </unit>
     <unit id="u-6df91cb82366" name="ICSharpCode.UnitTesting.RunWithDebugger" lx:written="9c05a9518c3c" its:person="SharpDevelop translators">
