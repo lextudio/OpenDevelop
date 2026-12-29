@@ -33,8 +33,6 @@
     <Compile Include="..\..\Host\DesignerControlPainter.cs" Link="DesignerControlPainter.cs" />
     <Compile Include="..\..\Host\DesignerImagePainter.cs" Link="DesignerImagePainter.cs" />
     <Compile Include="..\..\Host\DesignerListPainter.cs" Link="DesignerListPainter.cs" />
-    <Compile Include="..\..\Host\SnapshotDesignerLoader.Localization.cs" Link="SnapshotDesignerLoader.Localization.cs" />
-    <Compile Include="..\..\Host\SnapshotDesignerLoader.ProjectResources.cs" Link="SnapshotDesignerLoader.ProjectResources.cs" />
     <Compile Include="..\..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />
     <Compile Include="..\..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
     <Compile Include="..\..\Host\InheritedForm.cs" Link="InheritedForm.cs" />
@@ -43,7 +41,7 @@
     <Compile Include="..\..\Host\ComponentNames.cs" Link="ComponentNames.cs" />
     <Compile Include="..\..\Host\HandEdit.cs" Link="HandEdit.cs" />
     <Compile Include="..\..\..\..\..\Main\Base\Project\Designer\MemberRename.cs" Link="MemberRename.cs" />
-    <Compile Include="..\..\Host\SnapshotDesignerLoader.cs" Link="SnapshotDesignerLoader.cs" />
+    <Compile Include="..\..\Host\SnapshotDesignerLoader*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="..\..\Host\NativeWindowingProbe.cs" Link="NativeWindowingProbe.cs" />
     <ProjectReference Include="..\..\..\..\..\Main\Designer\Designer.Remote\Designer.Remote.csproj" />
     <ProjectReference Include="..\..\..\..\..\Main\Designer\Designer.Server\Designer.Server.csproj" />
