@@ -1,0 +1,10 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!-- A Windows Forms program, for the tests of a design surface that takes types from a project that is an executable. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <AssemblyName>FormsDesigner.ProgramFixture</AssemblyName>
+    <RootNamespace>FormsDesigner.ProgramFixture</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+</Project>

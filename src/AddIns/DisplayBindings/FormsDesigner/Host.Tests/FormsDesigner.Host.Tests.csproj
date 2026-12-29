@@ -8,7 +8,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-	<Compile Remove="CustomControl\**\*.cs" />
+	<Compile Remove="CustomControl\**\*.cs;ProgramFixture\**\*.cs" />
     <PackageReference Include="xunit.v3" />
     <Compile Include="..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
     <Compile Include="..\Host\HandEdit.cs" Link="HandEdit.cs" />
@@ -22,6 +22,7 @@
 	<ProjectReference Include="..\..\..\..\Main\Designer\Designer.Shell\Designer.Shell.csproj" />
     <ProjectReference Include="..\Host\FormsDesigner.Host.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <ProjectReference Include="CustomControl\FormsDesigner.CustomControlFixture.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="ProgramFixture\FormsDesigner.ProgramFixture.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <ItemGroup>

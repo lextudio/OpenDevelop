@@ -5696,6 +5696,33 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 		additionalAssemblies = paths;
 	}
 
+	/// <summary>
+	/// The assemblies that the host's Windows Forms is made of, such as System.Windows.Forms.Primitives. The project's output has its own
+	/// copies, but a Padding of one is no Padding for the Control of the other ("Method not found: Control.set_Padding").
+	/// </summary>
+	static readonly Lazy<HashSet<string>> ofForms = new(() => {
+		var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var forms = Path.GetDirectoryName(typeof(Control).Assembly.Location);
+		if (String.IsNullOrEmpty(forms))
+			return found;
+		var next = new Stack<Assembly>([typeof(Control).Assembly]);
+		while (next.TryPop(out var assembly)) {
+			foreach (var reference in assembly.GetReferencedAssemblies()) {
+				if (reference.Name == null || found.Contains(reference.Name)) continue;
+				try {
+					var loaded = Default.LoadFromAssemblyName(reference);
+					// Not those of .NET itself: the project can have a newer one from a package.
+					if (Path.GetDirectoryName(loaded.Location) != forms) continue;
+					found.Add(reference.Name);
+					next.Push(loaded);
+				} catch (Exception e) when (e is IOException or BadImageFormatException) {
+					// not part of the host: the project's own is taken
+				}
+			}
+		}
+		return found;
+	});
+
 	/// <summary>What the project's .deps.json names, or without a resolver the file beside the project.</summary>
 	string? Resolve(AssemblyName name)
 	{
@@ -5708,6 +5735,7 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 	protected override Assembly? Load(AssemblyName assemblyName)
 	{
 		if (assemblyName.Name is "System.Windows.Forms" or "System.Drawing.Common" or "System.Drawing") return null;
+		if (assemblyName.Name != null && ofForms.Value.Contains(assemblyName.Name)) return null;
 		var path = Resolve(assemblyName);
 		if (path != null) return LoadUnlocked(path);
 		if (assemblyName.CultureName is { Length: > 0 } culture)
@@ -5741,7 +5769,11 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 			if (path.StartsWith(packages, StringComparison.OrdinalIgnoreCase))
 				assembly = LoadFromAssemblyPath(path);
 			else {
-				using var stream = new MemoryStream(File.ReadAllBytes(path));
+				var bytes = File.ReadAllBytes(path);
+#if !MICROSOFT_WINFORMS
+				ProgramStartup.Remove(bytes);
+#endif
+				using var stream = new MemoryStream(bytes);
 				assembly = LoadFromStream(stream);
 			}
 			directories.Add(Path.GetDirectoryName(path)!);

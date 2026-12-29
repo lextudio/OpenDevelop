@@ -43,6 +43,23 @@ public sealed class InheritedFormTests
 	static async Task<string> FlushAsync(FormsDesignerHostClient client, CancellationToken cancellation)
 		=> (await client.FlushAsync(1, cancellation)).Files.Single(file => file.Kind == "Designer").Text;
 
+#if !MICROSOFT_FORMS_DESIGNER_HOST
+	/// <summary>The base form is in the program itself: its start, which registers the platform of the process, must not run in the host.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task ABaseFormOfAProgram_IsShown(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var snapshot = Snapshot(vb, "FormsDesigner.ProgramFixture.BaseForm");
+		snapshot.ProjectAssemblyPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+			"../../../ProgramFixture/bin/Debug/net11.0-windows/FormsDesigner.ProgramFixture.dll"));
+		var state = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.Empty(state.Diagnostics);
+		var header = Component(state, "header");
+		Assert.Equal((12, 12, 376, 40), (header.X, header.Y, header.Width, header.Height));
+	}
+#endif
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task TheControlsOfTheBaseForms_AreShownAndLocked(bool vb)
 	{

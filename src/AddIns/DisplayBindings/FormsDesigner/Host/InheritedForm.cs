@@ -34,7 +34,7 @@ static class InheritedForm
 			} catch (Exception exception) {
 				if (host.RootComponent is { } unfinished)
 					host.DestroyComponent(unfinished);
-				while (exception is TargetInvocationException { InnerException: { } inner })
+				while (exception is TargetInvocationException or TypeInitializationException && exception.InnerException is { } inner)
 					exception = inner;
 				problem = $"The base form {type.FullName} could not be created, so its controls are not shown: {exception.Message}";
 			}
