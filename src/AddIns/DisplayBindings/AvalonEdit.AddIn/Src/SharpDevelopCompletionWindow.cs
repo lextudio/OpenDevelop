@@ -119,6 +119,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (hidesNotImported)
 				ApplyFilter();
 			textArea.Caret.PositionChanged += UpdateTypedText;
+			// The list is filtered only while the window opens, and the word may match nothing from the start.
+			Loaded += delegate { UpdateEmptyList(); };
 		}
 
 		protected override void DetachEvents()
