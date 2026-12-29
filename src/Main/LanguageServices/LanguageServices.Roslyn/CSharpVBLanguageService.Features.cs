@@ -158,7 +158,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		static bool IsDeprecated(RoslynCompletionItem item) => item.Tags.Contains("Deprecated");
 
 		// The list is ordered ordinally, and Roslyn's sort texts are meant to be compared without case.
-		static string SortTextOf(RoslynCompletionItem item) => item.SortText.ToUpperInvariant();
+		// In a cref they are names of metadata, "Console`000", and the sign would put the name behind all longer ones.
+		static string SortTextOf(RoslynCompletionItem item) => item.SortText.ToUpperInvariant().Replace('`', ' ');
 		#endregion
 
 		#region Parameter help

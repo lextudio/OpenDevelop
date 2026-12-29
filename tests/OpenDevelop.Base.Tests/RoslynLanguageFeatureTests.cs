@@ -597,6 +597,18 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Equal(text.Insert(offset, expected), Apply(text, typing!.Edits));
     }
 
+    /// <summary>In the order of the list, so that Enter takes the type whose name was typed.</summary>
+    [Fact]
+    public async Task ATypeComesBeforeTheLongerNamesInACref()
+    {
+        var (id, offset, _) = await OpenAsync("using System;\n/// <summary><see cref=\"Conso|\"/></summary>\nclass A { }\n");
+
+        var result = await service.GetCompletionsAsync(id, offset, Token);
+
+        var names = result.Items.OrderBy(item => item.SortText, StringComparer.Ordinal).Where(item => item.DisplayText.StartsWith("Conso", StringComparison.Ordinal)).ToArray();
+        Assert.True(names[0].DisplayText == "Console", string.Join("\n", names.Select(item => item.DisplayText + " | " + item.SortText + " | " + item.FilterText)));
+    }
+
     /// <summary>Edit > Format > Indent takes only the indentation from the formatter.</summary>
     [Fact]
     public async Task IndentingChangesNothingButTheIndentation()
