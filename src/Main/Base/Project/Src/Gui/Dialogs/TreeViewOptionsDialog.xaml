@@ -3,9 +3,9 @@
         xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
         x:Class="ICSharpCode.SharpDevelop.Gui.TreeViewOptionsDialog"
         Height="540"
-        Width="760"
+        Width="820"
         MinHeight="440"
-        MinWidth="480"
+        MinWidth="540"
         WindowStartupLocation="CenterOwner"
         Style="{x:Static core:GlobalStyles.DialogWindowStyle}">
 	<Grid>
@@ -18,7 +18,7 @@
 		<Grid>
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition
-					Width="200" />
+					Width="260" />
 				<ColumnDefinition
 					Width="1*" />
 			</Grid.ColumnDefinitions>
