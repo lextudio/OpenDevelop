@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.SharpDevelop.Controls;
+using ICSharpCode.SharpDevelop.Services;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -230,6 +231,31 @@ public class StickyTreeViewTests
 			rows.Add(node);
 			foreach (var child in node.Children) Add(child);
 		}
+	}
+
+	/// <summary>The tree would make each of the rows and scroll to it, and more come later for the files with types.</summary>
+	[UIFact]
+	public void Expanding_a_large_project_makes_only_the_rows_in_view()
+	{
+		var project = new ProjectBrowserNodeModel("Project", "/p/p.csproj", true, ProjectBrowserNodeKind.Project);
+		for (var i = 0; i < 60; i++) {
+			var folder = new ProjectBrowserNodeModel("F" + i, "/p/F" + i, true, ProjectBrowserNodeKind.Folder);
+			for (var j = 0; j < 10; j++)
+				folder.Children.Add(new ProjectBrowserNodeModel("x" + j, "/p/F" + i + "/x" + j, false, ProjectBrowserNodeKind.File));
+			project.Children.Add(folder);
+		}
+		var tree = Create();
+		tree.ExpandAllBelow = item => ((ProjectBrowserNodeModel)item).ExpandAllBelow();
+		tree.StickyItemPredicate = item => ((ProjectBrowserNodeModel)item).IsDirectory;
+		tree.ItemsSource = new[] { project };
+		Settle(tree);
+
+		tree.ExpandAll(tree.ContainerOf(project)!);
+		Settle(tree);
+
+		Assert.All(project.Children, folder => Assert.True(folder.IsExpanded));
+		Assert.Equal(0, tree.GetLayoutSnapshot().VerticalOffset);
+		Assert.Null(tree.ContainerOf(project.Children[^1]));
 	}
 
 	[UIFact]

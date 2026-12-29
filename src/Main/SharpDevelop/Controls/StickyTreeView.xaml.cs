@@ -80,6 +80,10 @@ internal partial class StickyTreeView : UserControl
     /// <summary>Returns true for expanded container items eligible to be represented by a sticky row.</summary>
     public Func<object, bool>? StickyItemPredicate { get; set; }
 
+    /// <summary>Expands an item and all below it without the rows. False when the item leaves that to the tree, which makes every row and scrolls to it:
+    /// slow with many rows, and still going on when the row should be in view again.</summary>
+    public Func<object, bool>? ExpandAllBelow { get; set; }
+
     /// <summary>Raised after the overlay is rebuilt; useful for consumers that map a pinned row back to data.</summary>
     public event EventHandler<object>? StickyRowClicked;
 
@@ -247,11 +251,12 @@ internal partial class StickyTreeView : UserControl
         return null;
     }
 
-    /// <summary>Expands a row and all below it, as the TreeView does for "*", and keeps the row in view: the tree scrolls to each row that it makes.</summary>
+    /// <summary>Expands a row and all below it, as the TreeView does for "*", and keeps the row in view.</summary>
     internal void ExpandAll(TreeViewItem row)
     {
         var path = AncestorsOf(row).Append(row).Select(item => item.DataContext).ToArray();
-        row.ExpandSubtree();
+        if (ExpandAllBelow?.Invoke(row.DataContext) != true)
+            row.ExpandSubtree();
         var isScheduled = rowToReveal != null;
         rowToReveal = path;
         if (!isScheduled)

@@ -31,6 +31,7 @@ internal partial class ProjectBrowserView : UserControl
     {
         InitializeComponent();
         treeView.StickyItemPredicate = item => item is ProjectBrowserNodeModel node && PinnableKinds.Contains(node.Kind);
+        treeView.ExpandAllBelow = item => item is ProjectBrowserNodeModel node && node.ExpandAllBelow();
         treeView.StickyRowClicked += TreeViewOnStickyRowClicked;
         treeView.Tree.MouseDoubleClick += TreeViewOnMouseDoubleClick;
         treeView.Tree.PreviewMouseLeftButtonUp += TreeViewOnPreviewMouseLeftButtonUp;

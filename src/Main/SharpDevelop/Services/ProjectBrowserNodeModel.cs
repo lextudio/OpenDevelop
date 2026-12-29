@@ -172,12 +172,23 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
     /// <summary>Sets <see cref="IsExpanded"/> on this node and all of its descendants. Nodes of add-ins are not expanded: there may be no end of them. Nor are files that have only their types below them.</summary>
     public void SetExpandedRecursive(bool expanded)
     {
-        if (expanded && (Kind is ProjectBrowserNodeKind.ReadOnlyNode or ProjectBrowserNodeKind.SourceMember
-            || Children.Count > 0 && Children[0].Kind == ProjectBrowserNodeKind.SourceMember))
+        if (expanded && IsExpandedAlone)
             return;
         IsExpanded = expanded;
         foreach (var child in Children)
             child.SetExpandedRecursive(expanded);
+    }
+
+    private bool IsExpandedAlone => Kind is ProjectBrowserNodeKind.ReadOnlyNode or ProjectBrowserNodeKind.SourceMember
+        || Children.Count > 0 && Children[0].Kind == ProjectBrowserNodeKind.SourceMember;
+
+    /// <summary>Expands this node and all below it. False for a node that <see cref="SetExpandedRecursive"/> does not expand.</summary>
+    public bool ExpandAllBelow()
+    {
+        if (IsExpandedAlone)
+            return false;
+        SetExpandedRecursive(true);
+        return true;
     }
 
     public NodeCollection Children { get; } = new();
