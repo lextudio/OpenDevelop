@@ -1010,13 +1010,12 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		}
 
 		/// <summary>
-		/// One line for the Output pad saying which SDK a build runs under and why, plus every SDK
-		/// the IDE discovered. A build that fails inside the wrong SDK (an older copy under ~/.dotnet
+		/// One line for the Output pad saying which SDK a build runs under and why. A build that fails inside the wrong SDK (an older copy under ~/.dotnet
 		/// reading assets that a newer one restored) is otherwise indistinguishable from any other
 		/// MSB4018, and the choice depends on the machine, so it has to be visible where the
 		/// failure is.
 		/// </summary>
-		public static string DescribeChoice(SdkChoice choice, string selectedRoot, IReadOnlyList<DotNetSdkInfo> discovered)
+		public static string DescribeChoice(SdkChoice choice, string selectedRoot)
 		{
 			if (choice?.Sdk == null)
 				return Localized("Build.Sdk.NoneSelected", "No .NET SDK was selected for this build.");
@@ -1035,21 +1034,14 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				// Implicit: ResolveSdkForTargetFrameworks returns a non-default choice only when a
 				// project needs a newer major than the default SDK (a global.json pin is handled above).
 				reason = Localized("Build.Sdk.ReasonNewerFramework", "the project targets a newer .NET than the default SDK supports");
-			string found = discovered == null || discovered.Count == 0
-				? Localized("Build.Sdk.DiscoveredNone", "not enumerated")
-				: string.Join("; ", discovered.Select(s => s.RootPath + " (" + s.Origin + ", " + s.HighestSdkVersion + ")"));
-			return Localized("Build.Sdk.Using", "Using .NET SDK {0} at {1}: {2}. Discovered: {3}.",
-				choice.Version, choice.Sdk.RootPath, reason, found);
+			return Localized("Build.Sdk.Using", "Using .NET SDK {0} at {1}: {2}.", choice.Version, choice.Sdk.RootPath, reason);
 		}
 
-		/// <summary><see cref="DescribeChoice(SdkChoice, string, IReadOnlyList{DotNetSdkInfo})"/> for the IDE's own current settings; never throws.
-		/// Pass the <paramref name="discovered"/> list the choice was resolved from so the printed list is the one used.</summary>
-		public static string DescribeChoiceForOutput(SdkChoice choice, IReadOnlyList<DotNetSdkInfo> discovered = null)
+		/// <summary><see cref="DescribeChoice(SdkChoice, string)"/> for the IDE's own current settings; never throws.</summary>
+		public static string DescribeChoiceForOutput(SdkChoice choice)
 		{
 			try {
-				// Build paths must not enumerate alternate SDK roots merely to decorate a diagnostic.
-				// Callers that intentionally displayed the Options inventory can still pass it here.
-				return DescribeChoice(choice, SelectedSdkRootPath, discovered ?? Array.Empty<DotNetSdkInfo>());
+				return DescribeChoice(choice, SelectedSdkRootPath);
 			} catch (Exception ex) {
 				return Localized("Build.Sdk.DescribeFailed", "Could not describe the .NET SDK for this build: {0}", ex.Message);
 			}

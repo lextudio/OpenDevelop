@@ -227,18 +227,16 @@ public class DotNetSdkServiceTests : IDisposable
 	}
 
 	[Fact]
-	public void DescribeChoice_NamesTheSdkTheReasonAndEveryDiscoveredRoot()
+	public void DescribeChoice_NamesTheSdkAndTheReason()
 	{
 		var old = Sdk("/home/u/.dotnet", "10.0.201", RuntimeInformation.ProcessArchitecture, origin: DotNetSdkOrigin.System);
 		var current = Sdk("/opt/dotnet", "10.0.302", RuntimeInformation.ProcessArchitecture, origin: DotNetSdkOrigin.System);
 		var choice = DotNetSdkService.ResolveSdkForTargetFrameworks(new[] { old, current }, "", new[] { "net10.0" });
 
-		string text = DotNetSdkService.DescribeChoice(choice, "", new[] { old, current });
+		string text = DotNetSdkService.DescribeChoice(choice, "");
 
 		Assert.Contains("10.0.302 at /opt/dotnet", text);
 		Assert.Contains("no SDK is selected in Options", text);
-		Assert.Contains("/home/u/.dotnet (System, 10.0.201)", text);
-		Assert.Contains("/opt/dotnet (System, 10.0.302)", text);
 	}
 
 	[Fact]
@@ -251,8 +249,8 @@ public class DotNetSdkServiceTests : IDisposable
 		var honoured = DotNetSdkService.ResolveSdkForTargetFrameworks(discovered, sdk10.RootPath, new[] { "net10.0" });
 		var ignored = DotNetSdkService.ResolveSdkForTargetFrameworks(discovered, sdk9.RootPath, new[] { "net10.0" });
 
-		Assert.Contains("selected in Tools > Options", DotNetSdkService.DescribeChoice(honoured, sdk10.RootPath, discovered));
-		Assert.Contains("is not usable", DotNetSdkService.DescribeChoice(ignored, sdk9.RootPath, discovered));
+		Assert.Contains("selected in Tools > Options", DotNetSdkService.DescribeChoice(honoured, sdk10.RootPath));
+		Assert.Contains("is not usable", DotNetSdkService.DescribeChoice(ignored, sdk9.RootPath));
 	}
 
 	[Fact]
@@ -265,7 +263,7 @@ public class DotNetSdkServiceTests : IDisposable
 		var choice = DotNetSdkService.ResolveSdkForTargetFrameworks(discovered, "", new[] { "net11.0" });
 
 		Assert.False(choice.IsDefault);
-		Assert.Contains("targets a newer .NET", DotNetSdkService.DescribeChoice(choice, "", discovered));
+		Assert.Contains("targets a newer .NET", DotNetSdkService.DescribeChoice(choice, ""));
 	}
 
 	[Fact]
@@ -285,7 +283,7 @@ public class DotNetSdkServiceTests : IDisposable
 		Assert.Same(user, pinned.Sdk);
 		Assert.Equal("11.0.100-rc.1.26425.128", pinned.Version);
 		Assert.True(pinned.PinnedByGlobalJson);
-		Assert.Contains("global.json pins", DotNetSdkService.DescribeChoice(pinned, "", discovered));
+		Assert.Contains("global.json pins", DotNetSdkService.DescribeChoice(pinned, ""));
 	}
 
 	[Fact]
@@ -327,7 +325,7 @@ public class DotNetSdkServiceTests : IDisposable
 
 		var pinned = DotNetSdkService.ApplyGlobalJsonPin(choice, discovered, "11.0.100-rc.3.26522.148");
 
-		string text = DotNetSdkService.DescribeChoice(pinned, selected.RootPath, discovered);
+		string text = DotNetSdkService.DescribeChoice(pinned, selected.RootPath);
 		Assert.Contains("global.json pins", text);
 		Assert.DoesNotContain("is not usable", text);
 	}
@@ -355,7 +353,7 @@ public class DotNetSdkServiceTests : IDisposable
 	[Fact]
 	public void DescribeChoice_ReportsAChoiceWithoutAnSdk()
 	{
-		Assert.Contains("No .NET SDK", DotNetSdkService.DescribeChoice(new DotNetSdkService.SdkChoice(), "", Array.Empty<DotNetSdkInfo>()));
+		Assert.Contains("No .NET SDK", DotNetSdkService.DescribeChoice(new DotNetSdkService.SdkChoice(), ""));
 	}
 
 	[Fact]
@@ -397,7 +395,7 @@ public class DotNetSdkServiceTests : IDisposable
 	[Fact]
 	public void DescribeChoice_ReportsAMissingChoice()
 	{
-		Assert.Contains("No .NET SDK", DotNetSdkService.DescribeChoice(null, "", Array.Empty<DotNetSdkInfo>()));
+		Assert.Contains("No .NET SDK", DotNetSdkService.DescribeChoice(null, ""));
 	}
 
 	[Fact]
@@ -553,7 +551,7 @@ public class DotNetSdkServiceTests : IDisposable
 		var discovered = new[] { native, foreign };
 		var choice = DotNetSdkService.ResolveSdkForTargetFrameworks(discovered, "", new[] { "net10.0" });
 
-		string text = DotNetSdkService.DescribeChoice(choice, "", discovered);
+		string text = DotNetSdkService.DescribeChoice(choice, "");
 
 		Assert.Contains("10.0.103 at C:\\dotnet", text);
 		Assert.Contains("architecture", text);

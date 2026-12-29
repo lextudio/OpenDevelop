@@ -9446,16 +9446,10 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> jest przeznaczony dla nowszego <mrk id="m2" translate="no">.NET</mrk>, niż obsługuje domyślny SDK</target>
       </segment>
     </unit>
-    <unit id="u-85d0e2acfec7" name="Build.Sdk.DiscoveredNone" lx:written="946d517eef62" its:tool="Claude Opus 5.5">
+    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="9816b0692e30" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>none</source>
-        <target>brak</target>
-      </segment>
-    </unit>
-    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="236d12a1d55f" its:tool="Claude Opus 5.5">
-      <segment state="translated">
-        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Discovered: <mrk id="m5" translate="no">{3}</mrk>.</source>
-        <target>Używany <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> w <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Wykryte: <mrk id="m5" translate="no">{3}</mrk>.</target>
+        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target>Używany <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> w <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="88e8bf98212c" its:tool="Claude Opus 5.5">

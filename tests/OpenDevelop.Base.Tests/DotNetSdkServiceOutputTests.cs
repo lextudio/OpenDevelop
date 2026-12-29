@@ -16,7 +16,7 @@ public sealed class DotNetSdkServiceOutputTests : IDisposable
 	public void Dispose() => SD.TearDownForUnitTests();
 
 	[Fact]
-	public void DescribeChoiceForOutput_PrintsTheListItWasGiven()
+	public void DescribeChoiceForOutput_NamesTheSdk()
 	{
 		var sdk = new DotNetSdkInfo {
 			Label = "/opt/given",
@@ -30,9 +30,9 @@ public sealed class DotNetSdkServiceOutputTests : IDisposable
 		};
 		var choice = new DotNetSdkService.SdkChoice { Sdk = sdk, Version = "10.0.302", IsDefault = true };
 
-		string text = DotNetSdkService.DescribeChoiceForOutput(choice, new[] { sdk });
+		string text = DotNetSdkService.DescribeChoiceForOutput(choice);
 
-		Assert.Contains("/opt/given (System, 10.0.302)", text);
+		Assert.Contains("/opt/given", text);
 		Assert.DoesNotContain("Could not describe", text);
 	}
 }

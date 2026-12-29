@@ -9114,16 +9114,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> kohdistuu uudempaan <mrk id="m2" translate="no">.NET</mrk>iin kuin oletus-SDK tukee</target>
       </segment>
     </unit>
-    <unit id="u-85d0e2acfec7" name="Build.Sdk.DiscoveredNone" lx:written="89287ba9e6fb" its:tool="Claude Opus 5.5">
+    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="acffa8f98ec9" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>none</source>
-        <target>ei mitään</target>
-      </segment>
-    </unit>
-    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="490c9c4ee766" its:tool="Claude Opus 5.5">
-      <segment state="translated">
-        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Discovered: <mrk id="m5" translate="no">{3}</mrk>.</source>
-        <target>Käytetään <mrk id="m1" translate="no">.NET</mrk> SDK:ta <mrk id="m2" translate="no">{0}</mrk> sijainnissa <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Löydetyt: <mrk id="m5" translate="no">{3}</mrk>.</target>
+        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target>Käytetään <mrk id="m1" translate="no">.NET</mrk> SDK:ta <mrk id="m2" translate="no">{0}</mrk> sijainnissa <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="120eed4299ce" its:tool="Claude Opus 5.5">

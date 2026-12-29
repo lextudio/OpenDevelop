@@ -9115,16 +9115,10 @@ Deseja parar a depuração?</target>
         <target>o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> tem como destino um <mrk id="m2" translate="no">.NET</mrk> mais recente do que o SDK predefinido suporta</target>
       </segment>
     </unit>
-    <unit id="u-85d0e2acfec7" name="Build.Sdk.DiscoveredNone" lx:written="76e1824b75a3" its:tool="Claude Opus 5.5">
+    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="62049dbc3718" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>none</source>
-        <target>nenhum</target>
-      </segment>
-    </unit>
-    <unit id="u-e71cc6f262bb" name="Build.Sdk.Using" lx:written="3abc35d5cf75" its:tool="Claude Opus 5.5">
-      <segment state="translated">
-        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Discovered: <mrk id="m5" translate="no">{3}</mrk>.</source>
-        <target>A utilizar o SDK <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" translate="no">{0}</mrk> em <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>. Detetados: <mrk id="m5" translate="no">{3}</mrk>.</target>
+        <source>Using <mrk id="m1" translate="no">.NET</mrk> SDK <mrk id="m2" translate="no">{0}</mrk> at <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target>A utilizar o SDK <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" translate="no">{0}</mrk> em <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="2e2d623d67d5" its:tool="Claude Opus 5.5">
