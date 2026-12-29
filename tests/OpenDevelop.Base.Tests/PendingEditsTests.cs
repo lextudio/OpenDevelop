@@ -203,4 +203,76 @@ public sealed class PendingEditsTests : IDisposable
 		Assert.Equal(0, view.Closed);
 		Assert.Single(window.ViewContents);
 	}
+
+	/// <summary>A view with a box that writes its text when it loses the focus, as the editing cell of a table does.</summary>
+	sealed class FormView : AbstractViewContent
+	{
+		public readonly System.Windows.Controls.TextBox Box = new();
+		string text = "";
+		public FormView(OpenedFile file) : base(file)
+		{
+			Box.SetBinding(System.Windows.Controls.TextBox.TextProperty, new System.Windows.Data.Binding(nameof(Text)) { Source = this });
+			var panel = new System.Windows.Controls.StackPanel { Children = { Box } };
+			System.Windows.Input.FocusManager.SetIsFocusScope(panel, true);
+			Control = panel;
+		}
+
+		public string Text {
+			get => text;
+			set { text = value; PrimaryFile?.MakeDirty(); }
+		}
+
+		public override object Control { get; }
+		public override void Load(OpenedFile file, Stream stream) => text = new StreamReader(stream).ReadToEnd();
+		public override void Save(OpenedFile file, Stream stream) => stream.Write(System.Text.Encoding.UTF8.GetBytes(text));
+		public void Type(string typed)
+		{
+			System.Windows.Input.FocusManager.SetFocusedElement((System.Windows.DependencyObject)Control, Box);
+			Box.Text = typed;
+		}
+	}
+
+	FormView OpenForm(out string path)
+	{
+		path = Path.Combine(folder, "texts.resx");
+		File.WriteAllText(path, "old");
+		var file = new SimpleOpenedFile(path);
+		openedFiles.Add(file);
+		file.SetData("old"u8.ToArray());
+		var view = new FormView(file);
+		file.SwitchedToView(view);
+		return view;
+	}
+
+	[UIFact]
+	public void A_save_has_the_text_that_is_being_typed()
+	{
+		var view = OpenForm(out var path);
+		Assert.False(PendingEdits.HasTypedText([view]));
+		view.Type("new");
+		Assert.False(view.IsDirty);
+		Assert.True(PendingEdits.HasTypedText([view])); // which is what makes Save available
+		SaveFileHelper.Save(view);
+		Assert.Equal("new", File.ReadAllText(path));
+		Assert.False(PendingEdits.HasTypedText([view]));
+	}
+
+	[UIFact]
+	public void Save_All_and_a_build_have_the_text_that_is_being_typed()
+	{
+		var view = OpenForm(out var path);
+		SD.Services.AddService(typeof(IWorkbench), Answer<IWorkbench>(name => name == "get_ViewContentCollection" ? new IViewContent[] { view } : null));
+		view.Type("new");
+		SaveAllFiles.SaveAll();
+		Assert.Equal("new", File.ReadAllText(path));
+	}
+
+	[UIFact]
+	public void Closing_knows_of_the_text_that_is_being_typed()
+	{
+		var view = OpenForm(out _);
+		view.Type("new");
+		Assert.Null(PendingEdits.Finish([view]));
+		Assert.True(view.IsDirty);
+	}
 }

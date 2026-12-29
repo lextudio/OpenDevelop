@@ -101,7 +101,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (key == ActiveDocumentState.Name)
 				return DocumentState(SD.Workbench?.ActiveWorkbenchWindow);
 			if (key == AnyDocumentDirty.Name)
-				return Flag(SD.Workbench != null && SD.Workbench.ViewContentCollection.Any(v => v.IsDirty));
+				return Flag(SD.Workbench?.ViewContentCollection is { } views && (views.Any(v => v.IsDirty) || PendingEdits.HasTypedText(views)));
 			if (key == OwnerState.Name)
 				return owner is IOwnerState { InternalState: { } state } ? StateNames(state) : string.Empty;
 			if (key == OwnerIsWriteable.Name) {
@@ -170,7 +170,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (window == null)
 				return string.Empty;
 			var states = new List<string>();
-			if (window.ViewContents.Any(v => v.IsDirty))
+			if (window.ViewContents.Any(v => v.IsDirty) || PendingEdits.HasTypedText(window.ViewContents))
 				states.Add("dirty");
 			if (window.ActiveViewContent?.PrimaryFile is { IsUntitled: true })
 				states.Add("untitled");

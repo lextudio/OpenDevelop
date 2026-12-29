@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 using ICSharpCode.Core;
@@ -13,6 +17,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// <summary>
 	/// Waits for the edits of <see cref="IPendingEdits"/> views. Closing and saving are synchronous, so it waits as a dialog
 	/// does: in a nested dispatcher frame, in which the answers arrive and windows are drawn, but the user starts nothing new.
+	/// The text that is being typed in a box of any view counts too: a binding writes it when the box loses the focus, which a
+	/// shortcut, a menu and a tool bar do not take away.
 	/// </summary>
 	public static class PendingEdits
 	{
@@ -26,7 +32,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public static string Finish(IEnumerable<IViewContent> views, TimeSpan? timeLimit = null)
 		{
 			var limit = timeLimit ?? defaultTimeLimit;
-			var pending = views.Where(view => view != null).ToArray() // the wait may change the caller's collection
+			var all = views.Where(view => view != null).ToArray(); // the wait may change the caller's collection
+			CommitTypedText(all);
+			var pending = all
 				.Select(view => view.GetService<IPendingEdits>()).Where(edits => edits != null).Distinct().ToArray();
 			string error = null;
 			var watch = Stopwatch.StartNew();
@@ -43,6 +51,58 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			return error;
 		}
+
+		/// <summary>Whether text typed in one of the views is not in its document yet, which its file does not know.</summary>
+		internal static bool HasTypedText(IEnumerable<IViewContent> views)
+			=> views.Any(view => FocusedElements(view).Any(element => TextBinding(element) is { IsDirty: true }));
+
+		static void CommitTypedText(IEnumerable<IViewContent> views)
+		{
+			foreach (var element in views.SelectMany(FocusedElements).Distinct().ToArray()) {
+				if (TextBinding(element) is { IsDirty: true } binding)
+					binding.UpdateSource();
+				// Also for a table whose rows take the values of their cells only when the edit of the row ends.
+				for (var parent = element; parent != null; parent = ParentOf(parent)) {
+					if (parent is DataGridCell { IsEditing: true })
+						(ItemsControl.ItemsControlFromItemContainer(RowOf(parent)) as DataGrid)?.CommitEdit(DataGridEditingUnit.Row, true);
+				}
+			}
+		}
+
+		// The binding of an editable combo box is on the box itself, not on the text box in its template.
+		static BindingExpressionBase TextBinding(DependencyObject element)
+			=> element is TextBox { TemplatedParent: ComboBox combo } ? BindingOperations.GetBindingExpressionBase(combo, ComboBox.TextProperty)
+				: element is TextBox ? BindingOperations.GetBindingExpressionBase(element, TextBox.TextProperty) : null;
+
+		// An open menu has the keyboard, but its window still knows the box that had it.
+		static IEnumerable<DependencyObject> FocusedElements(IViewContent view)
+		{
+			if (view?.Control is not DependencyObject control)
+				yield break;
+			var keyboard = Keyboard.FocusedElement as DependencyObject;
+			if (IsInside(keyboard, control))
+				yield return keyboard;
+			if (FocusManager.GetFocusScope(control) is { } scope && FocusManager.GetFocusedElement(scope) is DependencyObject logical
+			    && logical != keyboard && IsInside(logical, control))
+				yield return logical;
+		}
+
+		static bool IsInside(DependencyObject element, DependencyObject control)
+		{
+			while (element != null && element != control)
+				element = ParentOf(element);
+			return element != null;
+		}
+
+		static DataGridRow RowOf(DependencyObject cell)
+		{
+			while (cell != null && cell is not DataGridRow)
+				cell = ParentOf(cell);
+			return cell as DataGridRow;
+		}
+
+		static DependencyObject ParentOf(DependencyObject element)
+			=> (element is Visual ? VisualTreeHelper.GetParent(element) : null) ?? LogicalTreeHelper.GetParent(element);
 
 		/// <summary>Before <paramref name="views"/> are saved. An edit that fails is reported by its view and is not part of the
 		/// document, so the save goes on; an edit that is still under way would be missing from the file, which is said.</summary>
