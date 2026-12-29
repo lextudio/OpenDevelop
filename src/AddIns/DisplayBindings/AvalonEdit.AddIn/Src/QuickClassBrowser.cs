@@ -139,9 +139,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		/// <summary>
-		/// Updates the list of available classes.
-		/// This causes the classes combo box to lose its current selection,
-		/// so the members combo box will be cleared.
+		/// Updates the list of available classes. The items of the same file stay until the answer is there: this runs after every
+		/// pause in typing.
 		/// </summary>
 		public void Update(FileName fileName)
 		{
@@ -158,15 +157,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		List<EntityItem> memberItems = new List<EntityItem>();
 		IProject currentProject;
 		FileName currentFileName;
+		FileName itemsFileName;
 		bool updatingTargetFrameworks;
 		int classesRequest;
 
 		void DoUpdate(FileName fileName)
 		{
 			UpdateTargetFrameworks(fileName);
-			classItems = new List<EntityItem>();
-			classItems.Sort();
-			classComboBox.ItemsSource = classItems;
+			if (fileName == null || fileName != itemsFileName) {
+				classItems = new List<EntityItem>();
+				classComboBox.ItemsSource = classItems;
+			}
+			itemsFileName = fileName;
 			if (fileName != null) {
 				// The outline round-trip is async (Roslyn in-process for C#/VB, an LSP
 				// textDocument/documentSymbol request for F#/XAML/etc.). Blocking the UI thread on
@@ -198,6 +200,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				await SD.MainThread.InvokeAsync(() => {
 					if (currentFileName != fileName)
 						return;
+					// New items would close a list that was opened meanwhile. An empty one has nothing to keep.
+					if (IsDropDownOpen && classItems.Count > 0) {
+						runUpdateWhenDropDownClosed = true;
+						runUpdateWhenDropDownClosedFile = fileName;
+						return;
+					}
 					classItems = new List<EntityItem>();
 					AddClasses(outline);
 					classItems.Sort();

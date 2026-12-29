@@ -109,11 +109,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(fileName, out var service))
 					return;
+				// Icons of an older text would stand on the wrong lines; the edit that made it old asks again.
+				var version = document.Version;
 				var documentId = new DocumentId(fileName);
 				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None).ConfigureAwait(false);
 				var outline = await service.GetDocumentOutlineAsync(documentId, CancellationToken.None).ConfigureAwait(false);
 				await SD.MainThread.InvokeAsync(() => {
-					if (requestVersion != Volatile.Read(ref outlineRequestVersion))
+					if (requestVersion != Volatile.Read(ref outlineRequestVersion) || version != null && !version.Equals(document.Version))
 						return;
 					for (int i = bookmarks.Count - 1; i >= 0; i--)
 						if (bookmarks[i] is OutlineBookmark)

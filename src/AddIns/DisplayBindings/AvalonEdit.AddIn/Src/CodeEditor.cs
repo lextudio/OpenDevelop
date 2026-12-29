@@ -275,7 +275,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.FlowDirection = FlowDirection.LeftToRight; // code editing is always left-to-right
 			this.document = new TextDocument();
 			document.TextChanged += delegate { ScheduleCommentTagScan(); };
-			commentTagTimer.Tick += delegate { ScanCommentTags(); };
+			commentTagTimer.Tick += delegate { ScanCommentTags(); FollowOutline(); };
 			var documentServiceContainer = document.GetRequiredService<IServiceContainer>();
 			
 			textMarkerService = new TextMarkerService(document);
@@ -991,6 +991,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		// The text whose outline the margin icons, the foldings and the navigation bar show, or have asked for.
+		ITextSourceVersion outlineVersion;
+
+		/// <summary>
+		/// Brings the margin icons, the foldings and the navigation bar to the present text: the parser does not run after a paste,
+		/// an undo or a replacement. Asks the language service only. A parse from here would raise ParseInformationUpdated, which
+		/// starts the timer that calls this again.
+		/// </summary>
+		void FollowOutline()
+		{
+			if (this.document == null || LargeFileMode.IsOn(this.document) || !ParserFoldingStrategy.HasLanguageService(this.FileName)
+			    || outlineVersion != null && outlineVersion.Equals(this.document.Version))
+				return;
+			outlineVersion = this.document.Version;
+			_ = iconBarManager.UpdateLanguageServiceBookmarksAsync(this.FileName, this.document);
+			primaryTextEditor.UpdateFoldingFromOutline();
+			quickClassBrowser?.Update(this.FileName);
+		}
+
 		void ParserServiceParseInformationUpdated(object sender, ParseInformationEventArgs e)
 		{
 			if (e.FileName != this.FileName)
@@ -1039,6 +1058,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					quickClassBrowser = null;
 				}
 			}
+			outlineVersion = document?.Version;
 			iconBarManager.UpdateClassMemberBookmarks(parseInfo != null ? parseInfo.UnresolvedFile : null, document);
 			// The remote parser has no live IUnresolvedEntity instances. Its outline refresh is
 			// asynchronous and owns the corresponding lightweight icon-bar bookmarks.

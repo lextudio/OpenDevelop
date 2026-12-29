@@ -614,6 +614,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		/// <summary>The foldings after an edit, from the language service alone. Collapsed sections stay collapsed.</summary>
+		internal void UpdateFoldingFromOutline()
+		{
+			if (CodeEditorOptions.Instance.EnableFolding && this.Adapter.GetService(typeof(IServiceContainer)) is IServiceContainer container
+			    && container.GetService(typeof(ParserFoldingStrategy)) is ParserFoldingStrategy folding)
+				_ = folding.UpdateFoldingsFromOutlineAsync(this.FileName);
+		}
+
 		public void UpdateParseInformationForFolding(ParseInformation parseInfo)
 		{
 			if (!CodeEditorOptions.Instance.EnableFolding) {

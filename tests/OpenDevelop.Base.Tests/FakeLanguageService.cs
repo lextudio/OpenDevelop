@@ -48,8 +48,14 @@ sealed class FakeLanguageService : ILanguageService, ILanguageServiceDocumentLif
 		return Task.CompletedTask;
 	}
 
-	public Task<IReadOnlyList<DocumentOutlineNode>> GetDocumentOutlineAsync(DocumentId documentId, CancellationToken cancellationToken) =>
-		Task.FromResult(Outline);
+	/// <summary>Runs before the outline is answered, such as an edit that makes the answer old.</summary>
+	public Action? BeforeOutline { get; set; }
+
+	public Task<IReadOnlyList<DocumentOutlineNode>> GetDocumentOutlineAsync(DocumentId documentId, CancellationToken cancellationToken)
+	{
+		BeforeOutline?.Invoke();
+		return Task.FromResult(Outline);
+	}
 
 	public Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
 		Task.FromResult(References);
