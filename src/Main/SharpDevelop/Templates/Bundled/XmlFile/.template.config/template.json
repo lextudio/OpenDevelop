@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "General"
+  ],
+  "identity": "OpenDevelop.Templates.XmlFile.Item",
+  "name": "XML File (.xml)",
+  "description": "An XML file with an empty root element.",
+  "shortName": "od-xml",
+  "sourceName": "XmlFile",
+  "preferNameDirectory": false,
+  "tags": {
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "XmlFile.xml"
+    }
+  ]
+}

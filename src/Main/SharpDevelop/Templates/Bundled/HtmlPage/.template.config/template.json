@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Web"
+  ],
+  "identity": "OpenDevelop.Templates.HtmlPage.Item",
+  "name": "HTML Page (.html)",
+  "description": "An empty HTML page.",
+  "shortName": "od-html",
+  "sourceName": "HtmlPage",
+  "preferNameDirectory": false,
+  "tags": {
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "HtmlPage.html"
+    }
+  ]
+}

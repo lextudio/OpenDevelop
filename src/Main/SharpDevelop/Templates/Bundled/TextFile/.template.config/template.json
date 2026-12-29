@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "General"
+  ],
+  "identity": "OpenDevelop.Templates.TextFile.Item",
+  "name": "Text File (.txt)",
+  "description": "An empty text file.",
+  "shortName": "od-text",
+  "sourceName": "TextFile",
+  "preferNameDirectory": false,
+  "tags": {
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "TextFile.txt"
+    }
+  ]
+}

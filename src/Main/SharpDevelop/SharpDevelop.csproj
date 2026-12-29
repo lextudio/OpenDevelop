@@ -119,6 +119,7 @@
     <!-- dotnet new templates, installed from the output by TemplateDiscoveryService; their sources are not this project's. -->
     <Compile Remove="Templates\Bundled\**" />
     <Page Remove="Templates\Bundled\**" />
+    <EmbeddedResource Remove="Templates\Bundled\**" />
     <None Include="Templates\Bundled\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

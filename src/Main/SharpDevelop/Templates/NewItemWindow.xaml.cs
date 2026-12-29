@@ -52,6 +52,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             StatusText.Text = ResourceService.GetString("NewProject.Status.LoadingTemplates");
             BrowseButton.Visibility = canChooseDirectory ? Visibility.Visible : Visibility.Collapsed;
             UpdateCreatePath();
+            Loaded += (_, _) => NameBox.Focus();
         }
 
         public static async Task<NewItemWindow?> ShowAsync(

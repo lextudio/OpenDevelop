@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "General"
+  ],
+  "identity": "OpenDevelop.Templates.ResourceFile.Item",
+  "name": "Resources File (.resx)",
+  "description": "An empty file for the texts and pictures of a program.",
+  "shortName": "od-resx",
+  "sourceName": "ResourceFile",
+  "preferNameDirectory": false,
+  "tags": {
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "ResourceFile.resx"
+    }
+  ]
+}

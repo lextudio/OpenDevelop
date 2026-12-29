@@ -137,6 +137,48 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // New Item offered none of these since the templates of SharpDevelop are gone. They have no language: every project gets them.
+    [Theory]
+    [InlineData("ResourceFile", "Text.fr.resx", "Text.fr.resx", "</root>")]
+    [InlineData("ResourceFile", "Text", "Text.resx", "</root>")]
+    [InlineData("TextFile", "Notes", "Notes.txt", "")]
+    [InlineData("EmptyFile", "Shapes.fs", "Shapes.fs", "")]
+    [InlineData("EmptyFile", "Planets.tt", "Planets.tt", "")]
+    [InlineData("XmlFile", "Data.xml", "Data.xml", "<Data>")]
+    [InlineData("HtmlPage", "index.html", "index.html", "<title>index</title>")]
+    [InlineData("StyleSheet", "site.css", "site.css", "body")]
+    [InlineData("JavaScriptFile", "app.js", "app.js", "")]
+    public async Task NewItem_OffersTheGeneralFiles(string template, string name, string expectedFile, string expected)
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(
+                () => [Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Templates", "Bundled", template)])));
+            var cancellationToken = TestContext.Current.CancellationToken;
+
+            var summary = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), t => t.Identity == $"OpenDevelop.Templates.{template}.Item");
+            Assert.Null(summary.Language);
+            Assert.Equal("item", summary.Tags["type"]);
+            var result = await service.InstantiateAsync(summary, name, directory, null, cancellationToken);
+
+            Assert.True(result.Success, result.ErrorMessage);
+            string file = Assert.Single(Directory.GetFiles(directory));
+            Assert.Equal(expectedFile, Path.GetFileName(file));
+            Assert.Contains(expected, File.ReadAllText(file));
+            if (Path.GetExtension(file) is ".resx" or ".xml")
+                System.Xml.Linq.XDocument.Load(file);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+            string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine", id);
+            if (Directory.Exists(engine))
+                Directory.Delete(engine, recursive: true);
+        }
+    }
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

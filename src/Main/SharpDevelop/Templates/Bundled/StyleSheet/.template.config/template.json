@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Web"
+  ],
+  "identity": "OpenDevelop.Templates.StyleSheet.Item",
+  "name": "Style Sheet (.css)",
+  "description": "An empty cascading style sheet.",
+  "shortName": "od-css",
+  "sourceName": "StyleSheet",
+  "preferNameDirectory": false,
+  "tags": {
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "StyleSheet.css"
+    }
+  ]
+}
