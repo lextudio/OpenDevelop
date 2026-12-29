@@ -53,6 +53,15 @@ public class DapSymbolsNeededTests
 				["success"] = true, ["command"] = request["command"]!.GetValue<string>(), ["body"] = body
 			});
 
+		public static void Refuse(Stream stream, JsonObject request, string reason) =>
+			Write(stream, new JsonObject {
+				["seq"] = 1002, ["type"] = "response", ["request_seq"] = request["seq"]!.GetValue<int>(),
+				["success"] = false, ["command"] = request["command"]!.GetValue<string>(), ["message"] = reason
+			});
+
+		public static void SendTerminated(Stream stream) =>
+			Write(stream, new JsonObject { ["seq"] = 1003, ["type"] = "event", ["event"] = "terminated" });
+
 		public static void SendSymbolsNeeded(Stream stream) =>
 			Write(stream, new JsonObject {
 				["seq"] = 1001, ["type"] = "event", ["event"] = "symbolsNeeded",
@@ -98,6 +107,48 @@ public class DapSymbolsNeededTests
 		Assert.Equal(Mvid.ToString(), arguments["mvid"]!.GetValue<string>());
 		Assert.False(arguments.ContainsKey("pdbPath"), "an answer without symbols names no PDB");
 		session.Stop();
+	}
+
+	[Fact]
+	public async Task AStartTheAdapterRefuses_FailsWithItsReason()
+	{
+		using var adapter = new FakeAdapter();
+		adapter.Serve((request, stream) => {
+			if (request["command"]!.GetValue<string>() != "configurationDone")
+				return true;
+			FakeAdapter.Refuse(stream, request, "Process 7 is not running.");
+			return false;
+		});
+		using var session = new DapSession();
+		await session.StartRemoteAsync("127.0.0.1", adapter.Port, new JsonObject { ["sessionToken"] = "t" });
+		bool started = false;
+		session.Started += () => started = true;
+
+		var error = await Assert.ThrowsAsync<DapSession.DapStartFailedException>(() => session.ConfigurationDoneAsync(TestContext.Current.CancellationToken));
+
+		Assert.Equal("Process 7 is not running.", error.Message);
+		Assert.False(started);
+		session.Stop();
+	}
+
+	[Fact]
+	public async Task AProgramThatEndsDuringTheStart_IsNoFailedStart()
+	{
+		using var adapter = new FakeAdapter();
+		adapter.Serve((request, stream) => {
+			if (request["command"]!.GetValue<string>() != "configurationDone")
+				return true;
+			FakeAdapter.SendTerminated(stream);
+			return false;
+		});
+		using var session = new DapSession();
+		await session.StartRemoteAsync("127.0.0.1", adapter.Port, new JsonObject { ["sessionToken"] = "t" });
+		int exited = 0;
+		session.Exited += () => exited++;
+
+		await Assert.ThrowsAsync<DapSession.DapProgramEndedException>(() => session.ConfigurationDoneAsync(TestContext.Current.CancellationToken));
+
+		Assert.Equal(1, exited);
 	}
 
 	[Fact]

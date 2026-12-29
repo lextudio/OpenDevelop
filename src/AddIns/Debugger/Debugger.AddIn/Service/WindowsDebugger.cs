@@ -530,9 +530,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				// native host to load .NET) - that already tore it down; the failure is expected.
 				// Checked against an explicit Stop, not "CurrentSession changed": an adapter that dies
 				// during startup also tears the session down, and its error must still be shown.
-				if (target is { StopRequested: true })
+				if (EndedWhileStarting(target, ex))
 					return;
-				PrintDebugMessage("ERROR: " + ex + "\n");
+				PrintDebugMessage("ERROR: " + (ex is DapSession.DapStartFailedException ? ex.Message : ex) + "\n");
 				// Not Stop(): once the adapter has died IsDebugging is already false, and Stop()
 				// then pops "Can not perform action because no process is debugged" on top of the error.
 				SessionFailed(target, ex);
@@ -676,6 +676,10 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (current.Length > 0)
 				yield return current.ToString();
 		}
+
+		/// <summary>The user stopped the program while it was starting, or it ended by itself: neither is a failure to tell about.</summary>
+		static bool EndedWhileStarting(DebugTarget target, Exception ex)
+			=> target is { StopRequested: true } || ex is DapSession.DapProgramEndedException;
 
 		void SessionFailed(DebugTarget target, Exception ex)
 		{
@@ -1254,7 +1258,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				PrintDebugMessage("> Connected to " + deviceSession.Platform + " debug adapter.\n");
 			} catch (Exception ex) {
-				if (target is { StopRequested: true }) return;
+				if (EndedWhileStarting(target, ex)) return;
 				PrintDebugMessage("ERROR: " + deviceSession.Platform + " debugging could not start: " + ex.Message + "\n");
 				if (target == null) {
 					session?.Stop();
@@ -1293,7 +1297,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				PrintDebugMessage("> Debugging: " + request.Name + "\n");
 			} catch (Exception ex) {
 				// Stopped by the user while it was starting: not a failure to tell about.
-				if (target is { StopRequested: true })
+				if (EndedWhileStarting(target, ex))
 					return;
 				PrintDebugMessage("ERROR: " + request.Name + " could not be debugged: " + ex.Message + "\n");
 				SessionFailed(target, ex);
@@ -1369,7 +1373,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					await StartAttachedHotReloadAsync(hotReloadProject, hotReloadOutput, target).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to " + request.Name + ". Stop leaves it running.\n");
 			} catch (Exception ex) {
-				if (target is { StopRequested: true })
+				if (EndedWhileStarting(target, ex))
 					return;
 				PrintDebugMessage("ERROR: " + request.Name + " could not be attached to: " + ex.Message + "\n");
 				SessionFailed(target, ex);
@@ -1616,9 +1620,9 @@ namespace ICSharpCode.SharpDevelop.Services
 					await StartAttachedHotReloadAsync(attachHotReload.Project, attachHotReload.ModulePath, target).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to process " + processId + "\n");
 			} catch (Exception ex) {
-				if (target is { StopRequested: true })
+				if (EndedWhileStarting(target, ex))
 					return;
-				PrintDebugMessage("ERROR: " + ex + "\n");
+				PrintDebugMessage("ERROR: " + (ex is DapSession.DapStartFailedException ? ex.Message : ex) + "\n");
 				SessionFailed(target, ex);
 			}
 		}
@@ -1667,7 +1671,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				await session.StartAsync(path, null, false, null, DapLaunchMode.OpenDump).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 			} catch (Exception ex) {
-				if (target is { StopRequested: true })
+				if (EndedWhileStarting(target, ex))
 					return;
 				PrintDebugMessage("ERROR: " + ex.Message + "\n");
 				SessionFailed(target, ex);

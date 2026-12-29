@@ -290,6 +290,9 @@ namespace Debugger.AddIn.Service.Dap
 			}
 		}
 
+		/// <summary>The adapter told that the program ended; the request that still waits then fails with it.</summary>
+		volatile bool programEnded;
+
 		static void EnsureRemoteSuccess(JsonObject response, string command)
 		{
 			if (response?["success"]?.GetValue<bool>() == false)
@@ -667,7 +670,7 @@ namespace Debugger.AddIn.Service.Dap
 			// In Launch mode SharpDbg answers "configurationDone" only once the debuggee's .NET runtime
 			// has started - for a native host (EXCEL.EXE loading an add-in) that can take arbitrarily
 			// long. An adapter that dies instead still fails this promptly via DapClient.Disconnected.
-			Task configurationDone = client.SendRequestAsync("configurationDone", null, cancellationToken,
+			Task<JsonObject> configurationDone = client.SendRequestAsync("configurationDone", null, cancellationToken,
 				launchMode == DapLaunchMode.Launch ? Timeout.InfiniteTimeSpan : (TimeSpan?)null);
 			// No timeout, but no silence either: say once what the session is waiting on
 			if (launchMode == DapLaunchMode.Launch) {
@@ -688,7 +691,14 @@ namespace Debugger.AddIn.Service.Dap
 					noticeCts.Cancel();
 				}
 			}
-			await configurationDone.ConfigureAwait(false);
+			JsonObject response;
+			try {
+				response = await configurationDone.ConfigureAwait(false);
+			} catch (ObjectDisposedException) when (programEnded) {
+				throw new DapProgramEndedException();
+			}
+			if (ErrorMessage(response) is { } error)
+				throw new DapStartFailedException(error);
 
 			// DapLaunchMode.AttachToSuspendedProcess left the debuggee's runtime suspended at
 			// startup precisely so breakpoints/configuration land before any of its code runs -
@@ -718,8 +728,8 @@ namespace Debugger.AddIn.Service.Dap
 				} catch (ServerNotAvailableException) {
 					if (process.HasExited) {
 						// A program the terminal started is not this process's child: its exit code cannot be read
-						string code = TerminalLauncher == null ? " with code " + process.ExitCode : string.Empty;
-						throw new InvalidOperationException("The debuggee exited" + code + " before it could be resumed.");
+						throw new DapStartFailedException(TerminalLauncher == null
+							? "The debuggee exited with code " + process.ExitCode + " before it could be resumed." : EndedInTerminal);
 					}
 					if (DateTime.UtcNow >= deadline)
 						throw;
@@ -771,6 +781,8 @@ namespace Debugger.AddIn.Service.Dap
 		/// </summary>
 		public Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, ITerminalProcessStarter, Task<int?>> TerminalLauncher { get; set; }
 
+		const string EndedInTerminal = "The program ended before it could be debugged. The Terminal window shows what it wrote.";
+
 		/// <summary>As <see cref="LaunchDebuggeeSuspended"/>, but in the terminal of <see cref="TerminalLauncher"/>.</summary>
 		async Task<Process> LaunchDebuggeeInTerminalAsync(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
 			IEnumerable<KeyValuePair<string, string>> launchEnvironment)
@@ -779,8 +791,14 @@ namespace Debugger.AddIn.Service.Dap
 			var processId = await TerminalLauncher(startInfo.FileName, startInfo.ArgumentList.ToList(), startInfo.WorkingDirectory,
 				TerminalEnvironment(startInfo.Environment, Environment.GetEnvironmentVariables()), null).ConfigureAwait(false)
 				?? throw new InvalidOperationException("The Terminal window did not tell the process id of the program it started.");
-			var process = Process.GetProcessById(processId);
-			process.EnableRaisingEvents = true;
+			Process process;
+			try {
+				process = Process.GetProcessById(processId);
+				process.EnableRaisingEvents = true;
+			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
+				// Gone already, as the host is that finds no runtime for the program
+				throw new DapStartFailedException(EndedInTerminal);
+			}
 			OutputReceived?.Invoke("> " + Path.GetFileName(targetDll) + " runs in the Terminal window, which takes its input." + Environment.NewLine);
 			return process;
 		}
@@ -1067,6 +1085,12 @@ namespace Debugger.AddIn.Service.Dap
 				}
 			}, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 		}
+
+		/// <summary>The program ended while it was being started, as a native one does that never loads .NET: not a failure to tell about.</summary>
+		public sealed class DapProgramEndedException() : InvalidOperationException("The program ended before debugging began.");
+
+		/// <summary>The start did not succeed; the message is the reason, in words for the user.</summary>
+		public sealed class DapStartFailedException(string message) : InvalidOperationException(message);
 
 		/// <summary>The message of an error answer; null for any other.</summary>
 		internal static string ErrorMessage(JsonObject response)
@@ -1986,6 +2010,7 @@ namespace Debugger.AddIn.Service.Dap
 					break;
 				case "terminated":
 				case "exited":
+					programEnded = true;
 					CleanupSession();
 					Exited?.Invoke();
 					break;
