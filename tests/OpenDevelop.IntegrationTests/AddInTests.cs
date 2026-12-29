@@ -4927,6 +4927,27 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             propertyPadSelection.GetProperty("typeName").GetString());
     }
 
+    // The menu of a project works on the current project. When the pad got the focus after the click on a row, the project of
+    // the editor's file became the current one again, and Build and Unload Project took that.
+    [Fact]
+    public async Task ProjectOfTheProjectsPad_StaysCurrentWhenThePadGetsTheFocus()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SlnxFixturePath);
+        var program = Path.Combine(Path.GetDirectoryName(_app.SlnxFixturePath)!, "App", "Program.cs");
+        await _app.InvokeAsync("od.open-file", program);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await CurrentProject() == "App", TimeSpan.FromSeconds(20)));
+
+        await _app.InvokeAsync("od.project-context-menu", "Lib");
+        await _app.InvokeAsync("od.show-pad", "Projects");
+        await Task.Delay(500); // the workbench reports the focus of the pad once more a moment later
+        Assert.Equal("Lib", await CurrentProject());
+
+        await _app.InvokeAsync("od.open-file", program);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await CurrentProject() == "App", TimeSpan.FromSeconds(20)));
+
+        async Task<string> CurrentProject() => (await _app.InvokeAsync("od.solution.status")).GetProperty("currentProject").GetString();
+    }
+
     [Fact]
     public async Task UpdateCheck_ReportsCurrentVersionAndCheckOutcome()
     {

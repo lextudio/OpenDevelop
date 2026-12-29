@@ -171,7 +171,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     /// <summary>The node clicked last. Setting it selects that node alone.</summary>
     public ProjectBrowserNodeModel SelectedNode {
         get => selection.Current;
-        set => ChangeSelection(() => selection.Select(value));
+        set {
+            ChangeSelection(() => selection.Select(value));
+            // The node may be selected since before, while the editor has made its own project the current one.
+            UpdateCurrentProject(value);
+        }
     }
 
     /// <summary>The selected nodes from top to bottom, without those a collapsed node hides.</summary>
@@ -190,7 +194,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     public void ExtendSelection(ProjectBrowserNodeModel node) => ChangeSelection(() => selection.ExtendTo(node, VisibleNodes()));
 
     /// <summary>Makes one of the selected nodes <see cref="SelectedNode"/>; the others stay selected.</summary>
-    public void MakeCurrent(ProjectBrowserNodeModel node) => ChangeSelection(() => selection.MakeCurrent(node));
+    public void MakeCurrent(ProjectBrowserNodeModel node)
+    {
+        ChangeSelection(() => selection.MakeCurrent(node));
+        UpdateCurrentProject(node);
+    }
 
     private void ChangeSelection(Action change)
     {
@@ -226,7 +234,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     // makes that project current. A solution node has no owning project and clears the value.
     // A null selection is transient while the WPF tree is rebuilt, so it must not disturb the
     // current project (the old WinForms BeforeSelect handler likewise ignored a null node).
-    private static void UpdateCurrentProject(ProjectBrowserNodeModel node)
+    internal static void UpdateCurrentProject(ProjectBrowserNodeModel node)
     {
         if (node == null) {
             return;

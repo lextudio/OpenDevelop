@@ -114,9 +114,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
-		void ActiveViewContentChanged(object sender, EventArgs e)
+		IViewContent lastViewContent;
+
+		void ActiveViewContentChanged(object sender, WorkbenchContextChangedEventArgs e)
 		{
 			IViewContent viewContent = SD.Workbench.ActiveViewContent;
+			// The message also comes when a pad gets the focus. The Projects pad has then made its own project the current one,
+			// and the commands of its menu would work on the project of the editor's file.
+			bool isOtherView = viewContent != lastViewContent;
+			lastViewContent = viewContent;
+			if (!isOtherView && !ReferenceEquals(e.ActiveDockContent, e.ActiveWorkbenchWindow))
+				return;
 			if (currentSolution == null || viewContent == null) {
 				return;
 			}

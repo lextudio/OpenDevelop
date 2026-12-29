@@ -179,8 +179,10 @@ internal partial class ProjectBrowserView : UserControl
     /// <summary>The menu of a right click on a row: that of the whole selection when the row is in it, else the row is selected alone.</summary>
     internal ContextMenu CreateMenuOfRow(ProjectBrowserNodeModel node)
     {
-        if (IsOneOfSeveral(node))
+        if (IsOneOfSeveral(node)) {
+            ProjectBrowserViewModel.UpdateCurrentProject(node);
             return ViewModel.CreateContextMenu(ViewModel.SelectedNodes);
+        }
         if (treeView.ContainerOf(node) is { } item)
             item.IsSelected = true;
         ViewModel.SelectedNode = node;
