@@ -163,7 +163,23 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			}
 		}
 
-		/// <summary>Edits are positions in <paramref name="snapshot"/>; apply back to front inside one undo step.</summary>
+		/// <summary>What is left of a replacement without the text that is the same at its start and its end.</summary>
+		internal static (int Start, int Length, string Text) ChangedPart(string snapshot, int start, int end, string text)
+		{
+			int same = snapshot.AsSpan(start, end - start).CommonPrefixLength(text);
+			// Neither boundary may be between the two characters of a line end.
+			if (same > 0 && text[same - 1] == '\r')
+				same--;
+			int sameEnd = snapshot.AsSpan(start + same, end - start - same).ToString().Reverse().Zip(text[same..].Reverse()).TakeWhile(pair => pair.First == pair.Second).Count();
+			if (sameEnd > 0 && snapshot[end - sameEnd] == '\n' && (snapshot.AsSpan(0, end - sameEnd).EndsWith("\r") || text.AsSpan(0, text.Length - sameEnd).EndsWith("\r")))
+				sameEnd--;
+			return (start + same, end - sameEnd - start - same, text[same..(text.Length - sameEnd)]);
+		}
+
+		/// <summary>
+		/// Edits are positions in <paramref name="snapshot"/>; apply back to front inside one undo step. A service may answer with the whole text for a
+		/// change of one line: what stays the same is left alone, with the caret, the breakpoints and the marks of changed lines in it.
+		/// </summary>
 		static void ApplyToEditor(ITextEditor editor, string snapshot, IReadOnlyList<TextEdit> edits)
 		{
 			var document = editor.Document;
@@ -172,7 +188,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
 					int start = FindReferencesCommand.GetOffset(snapshot, edit.Span.Start.Line, edit.Span.Start.Column);
 					int end = FindReferencesCommand.GetOffset(snapshot, edit.Span.End.Line, edit.Span.End.Column);
-					document.Replace(start, end - start, edit.NewText);
+					var (changed, length, text) = ChangedPart(snapshot, start, end, edit.NewText ?? string.Empty);
+					document.Replace(changed, length, text);
 				}
 			} finally {
 				document.EndUndoableAction();

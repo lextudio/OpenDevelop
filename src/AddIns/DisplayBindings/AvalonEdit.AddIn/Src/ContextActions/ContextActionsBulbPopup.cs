@@ -53,14 +53,21 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			this.AllowsTransparency = true;
 			this.ChildControl = new ContextActionsBulbControl();
 			// Close when any action excecuted
-			this.ChildControl.ActionExecuted += delegate { Close(); };
+			this.ChildControl.ActionExecuted += delegate { CloseAndReturnToEditor(); };
 		}
 		
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
 			base.OnKeyDown(e);
 			if (e.Key == Key.Escape)
-				this.IsOpenIfFocused = false;
+				CloseAndReturnToEditor();
+		}
+
+		/// <summary>The list has taken the keyboard, which goes nowhere when it closes: Ctrl+Z after an action would do nothing.</summary>
+		void CloseAndReturnToEditor()
+		{
+			Close();
+			parent.Focus();
 		}
 		
 		public void Close()
