@@ -2710,7 +2710,7 @@ Du kan også velge å lagre <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="ed7124f29f71" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Gå til &amp;definisjon</target>
       </segment>
     </unit>
@@ -3787,10 +3787,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Det oppstod en ukjent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="f4bd2f2eca00" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="0789efecaf7a" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>&amp;Lukk</target>
+        <source>&amp;Close</source>
+        <target>Lu&amp;kk</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="06971a532663" its:person="SharpDevelop translators">
@@ -3903,13 +3903,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="2fbba4c05197" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>&amp;Bygg</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="67ce0aa626a8" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Rediger <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
@@ -3919,10 +3919,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>&amp;Lagre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk> som filter...</target>
       </segment>
     </unit>
-    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="e8a0522950be" its:tool="Claude Opus 5.5">
+    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="b17215b423ff" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>&amp;Last ut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk></target>
+        <target>Last &amp;ut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk></target>
       </segment>
     </unit>
     <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="a0b78f94756d" its:tool="Claude Opus 5.5">
@@ -3937,10 +3937,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Vis/skjul ulastede <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er</target>
       </segment>
     </unit>
-    <unit id="u-22b22754c2e5" name="ProjectBrowser.ContextMenu.ReloadProjects" lx:written="d483c8075cb8" its:tool="Claude Opus 5.5">
+    <unit id="u-22b22754c2e5" name="ProjectBrowser.ContextMenu.ReloadProjects" lx:written="cd875ea8a832" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Reload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
-        <target>&amp;Last inn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er på nytt</target>
+        <target>Last inn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er på &amp;nytt</target>
       </segment>
     </unit>
     <unit id="u-88d3867645b8" name="ProjectComponent.ContextMenu.ReloadProject" lx:written="6ab7ed9332b1" its:tool="Claude Opus 5.5">
@@ -3949,10 +3949,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>&amp;Last inn <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk> på nytt</target>
       </segment>
     </unit>
-    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="f14d43681ed5" its:tool="Claude Opus 5.6">
+    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="29fa68744fbf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clea&amp;n</source>
-        <target>R&amp;ens</target>
+        <target>Ren&amp;s</target>
       </segment>
     </unit>
     <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="daccfc2b72dd" its:person="SharpDevelop translators">
@@ -4147,10 +4147,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Løsning</mrk>er (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="ead1fdfe628d" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="837897960015" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Vis &amp;kode</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Vis kode</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="d3f7b655ce69" its:person="SharpDevelop translators">
@@ -5585,7 +5585,7 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
     </unit>
     <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="4d4077bd69c8" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
+        <source>Pr&amp;operties</source>
         <target>&amp;Egenskaper</target>
       </segment>
     </unit>
@@ -18154,10 +18154,10 @@ Merk deretter trinnet som fullført.</target>
         <target>&amp;Juster til rutenett</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="ead1fdfe628d" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="837897960015" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Vis &amp;kode</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Vis kode</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="251431bfc21a" its:person="SharpDevelop translators">
@@ -18238,10 +18238,10 @@ Merk deretter trinnet som fullført.</target>
         <target>&amp;Horisontalt mellomrom</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="fe069723cc82" its:person="SharpDevelop translators">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="92e001f1c1ad" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>&amp;Legg forrest</target>
+        <target>Legg &amp;forrest</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="9a40f7051c6d" its:person="SharpDevelop translators">
@@ -18268,10 +18268,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Gjør &amp;lik</target>
       </segment>
     </unit>
-    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="243e6ddf16dc" its:person="SharpDevelop translators">
+    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="8b15192763f5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Lock Controls</source>
-        <target>&amp;Lås kontroller</target>
+        <target>Lås k&amp;ontroller</target>
       </segment>
     </unit>
     <unit id="u-eb69bce8cc7c" name="XML.MainMenu.FormatMenu.OrderMenu" lx:written="075544fcf929" its:person="SharpDevelop translators">
@@ -18324,7 +18324,7 @@ Merk deretter trinnet som fullført.</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="07bc770543f7" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Vis &amp;tabulatorrekkefølge</target>
       </segment>
     </unit>
@@ -18964,7 +18964,7 @@ Merk deretter trinnet som fullført.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="1068e3ee01f2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Åpne XSLT</target>
       </segment>
     </unit>

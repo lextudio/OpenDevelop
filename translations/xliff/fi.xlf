@@ -2708,10 +2708,10 @@ Voit myös tallentaa asetuksen. user-<mrk id="m17" type="term" ref="../OpenDevel
         <target>XML tiedosto</target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="fd37de4b6c62" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="99187a766a13" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
-        <target>Siirry määrite&amp;lmään</target>
+        <source>G&amp;oto Definition</source>
+        <target>Siirry m&amp;ääritelmään</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="70228cdffa5f" its:person="SharpDevelop translators">
@@ -3791,7 +3791,7 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
     </unit>
     <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="5ffc2964b8b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>C&amp;lose</source>
+        <source>&amp;Close</source>
         <target>Su&amp;lje</target>
       </segment>
     </unit>
@@ -3905,20 +3905,20 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="6154543b588d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>K&amp;ehitä</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="701916fa9a6f" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Muokkaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a</target>
       </segment>
     </unit>
-    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="baa42a17538d" its:tool="Claude Opus 5.5">
+    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="b00f82bc48f2" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target>&amp;Tallenna ratkaisu suodattimeksi...</target>
+        <target>Tallenna ratkaisu &amp;suodattimeksi...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="02d5fdcb9058" its:tool="Claude Opus 5.5">
@@ -4151,7 +4151,7 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="b0a788adf163" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>Näytä &amp;koodi</target>
       </segment>
     </unit>
@@ -5586,10 +5586,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Tallenna &amp;nimellä…</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="faf140c68356" its:tool="Claude Opus 5.6">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="297bc16ab1a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>&amp;Ominaisuudet</target>
+        <source>Pr&amp;operties</source>
+        <target>Ominaisuu&amp;det</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="cdc91ca9c0ee" its:person="SharpDevelop translators">
@@ -18160,7 +18160,7 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="b0a788adf163" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>Näytä &amp;koodi</target>
       </segment>
     </unit>
@@ -18272,10 +18272,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>&amp;Yhtä suuret välit</target>
       </segment>
     </unit>
-    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="eadc962b34f6" its:person="SharpDevelop translators">
+    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="fc29c5409cac" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Lock Controls</source>
-        <target>&amp;Lukitse Menu</target>
+        <target>Lukitse &amp;Menu</target>
       </segment>
     </unit>
     <unit id="u-eb69bce8cc7c" name="XML.MainMenu.FormatMenu.OrderMenu" lx:written="51d53e429289" its:tool="Claude Opus 5.6">
@@ -18326,10 +18326,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Koko r&amp;uudukkoon</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="ca05a0008f07" its:tool="Claude Opus 5.6">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="25b1d74b06d9" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>Näytä &amp;sarkainjärjestys</target>
+        <source>Sho&amp;w tab order</source>
+        <target>&amp;Näytä sarkainjärjestys</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="4a161b8b68b5" its:person="SharpDevelop translators">
@@ -18968,7 +18968,7 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="95aeb3f8903f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Avaa XSLT</target>
       </segment>
     </unit>

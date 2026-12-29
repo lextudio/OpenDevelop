@@ -2856,7 +2856,7 @@ Sie können die Einstellungen auch in einer <mrk id="m15" translate="no">.user</
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1d8782dbc4cc" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Gehe zu &amp;Definition</target>
       </segment>
     </unit>
@@ -3960,7 +3960,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="88d3ce808030" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
+        <source>&amp;Close</source>
         <target>S&amp;chließen</target>
       </segment>
     </unit>
@@ -4074,26 +4074,26 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="78a945100f7c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>&amp;Erstellen</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="e56ca1831954" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">datei</mrk> &amp;bearbeiten</target>
       </segment>
     </unit>
-    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="1d2569a28554" its:tool="Claude Opus 5.5">
+    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="d3841336aaae" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Projektmappe</mrk> als Filter &amp;speichern...</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">&amp;Projektmappe</mrk> als Filter speichern...</target>
       </segment>
     </unit>
-    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="72e10e169f00" its:tool="Claude Opus 5.5">
+    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="db76b71ef747" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> &amp;entladen</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">&amp;Projekt</mrk> entladen</target>
       </segment>
     </unit>
     <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="911ad6dadfd5" its:tool="Claude Opus 5.5">
@@ -4120,10 +4120,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> &amp;neu laden</target>
       </segment>
     </unit>
-    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="81e8d8951030" its:person="SharpDevelop translators">
+    <unit id="u-01cb00f73261" name="ProjectComponent.ContextMenu.Clean" lx:written="d2fc64178809" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Clea&amp;n</source>
-        <target>Säuber&amp;n</target>
+        <target>&amp;Säubern</target>
       </segment>
     </unit>
     <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="f41fb8ecbc11" its:person="SharpDevelop translators">
@@ -4324,7 +4324,7 @@ Bitte einen anderen verwenden.</target>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.de.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>&amp;Code anzeigen</target>
       </segment>
     </unit>
@@ -5810,10 +5810,10 @@ Stellen Sie sicher, dass die <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-
         <target>Speichern &amp;unter...</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="3aef511eba87" its:person="SharpDevelop translators">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="7082e1411df9" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>E&amp;igenschaften</target>
+        <source>Pr&amp;operties</source>
+        <target>Ei&amp;genschaften</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="55aa276ab371" its:person="SharpDevelop translators">
@@ -18577,10 +18577,10 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <target>Konnte den <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> nicht laden. Prüfen Sie den Sourcecode auf <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">Syntax</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">fehler</mrk> und stellen Sie sicher, dass alle <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">Referenz</mrk>en verfügbar sind.</target>
       </segment>
     </unit>
-    <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="1e008314ea29" its:person="SharpDevelop translators">
+    <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="383a51a5cca3" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Align to &amp;Grid</source>
-        <target>Am &amp;Gitter ausrichten</target>
+        <target>&amp;Am Gitter ausrichten</target>
       </segment>
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="a15df92a2714" its:person="SharpDevelop translators">
@@ -18588,7 +18588,7 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.de.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>&amp;Code anzeigen</target>
       </segment>
     </unit>
@@ -18670,10 +18670,10 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <target>&amp;Horizontaler Abstand</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="9ed3e14ccb81" its:person="SharpDevelop translators">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="273fe4df4b8d" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>&amp;Ganz nach vorn</target>
+        <target>Ganz &amp;nach vorn</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="636913ed9db5" its:person="SharpDevelop translators">
@@ -18756,7 +18756,7 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="1fdc8adaad28" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>&amp;Tabordnung anzeigen</target>
       </segment>
     </unit>
@@ -19420,7 +19420,7 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="89d45dca8f94" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>XSLT &amp;öffnen</target>
       </segment>
     </unit>

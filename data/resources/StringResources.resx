@@ -1509,7 +1509,7 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>XML Document</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>Goto &amp;Definition</value>
+    <value>G&amp;oto Definition</value>
     <comment>NAnt pad right click menu option which will open up the .build file and put the cursor on the specified NAnt target.</comment>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" xml:space="preserve">
@@ -2059,7 +2059,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>An unknown error occurred.</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Close" xml:space="preserve">
-    <value>C&amp;lose</value>
+    <value>&amp;Close</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
     <value>Close all &amp;but this</value>
@@ -2122,10 +2122,10 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>Add</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Build" xml:space="preserve">
-    <value>B&amp;uild</value>
+    <value>&amp;Build</value>
   </data>
   <data name="ProjectComponent.ContextMenu.EditProjectFile" xml:space="preserve">
-    <value>&amp;Edit Project File</value>
+    <value>Edit Project &amp;File</value>
   </data>
   <data name="ProjectComponent.ContextMenu.SaveSolutionFilter" xml:space="preserve">
     <value>&amp;Save Solution As Filter...</value>
@@ -2253,7 +2253,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>Solutions (*.sln)</value>
   </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
-    <value>View &amp;Code</value>
+    <value>&amp;View Code</value>
   </data>
   <data name="SharpDevelop.Refactoring.DeclaringType" xml:space="preserve">
     <value>Declaring type</value>
@@ -3003,7 +3003,7 @@ P&amp;rint Preview to Print &amp;Preview</comment>
     <value>Save &amp;As…</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
-    <value>&amp;Properties</value>
+    <value>Pr&amp;operties</value>
   </data>
   <data name="XML.MainMenu.HelpMenu" xml:space="preserve">
     <value>&amp;Help</value>

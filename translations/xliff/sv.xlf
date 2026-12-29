@@ -2710,7 +2710,7 @@ Du kan även välja att lagra <mrk id="m11" type="term" ref="../OpenDevelop.tbx#
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="3f4e90c629ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Gå till &amp;definition</target>
       </segment>
     </unit>
@@ -3787,10 +3787,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Ett okänt <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk> inträffade.</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="ba8be2239417" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="d7e0546b8a99" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>St&amp;äng</target>
+        <source>&amp;Close</source>
+        <target>Stä&amp;ng</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="8cc36c72a46e" its:person="SharpDevelop translators">
@@ -3901,15 +3901,15 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Lägg till</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="1dd830cdcf79" its:person="SharpDevelop translators">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="2fbba4c05197" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>B&amp;uild</source>
-        <target>B&amp;ygg</target>
+        <source>&amp;Build</source>
+        <target>&amp;Bygg</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="0dcc426e0c97" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Redigera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk></target>
       </segment>
     </unit>
@@ -3919,16 +3919,16 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>&amp;Spara samling som filter...</target>
       </segment>
     </unit>
-    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="708665c02146" its:tool="Claude Opus 5.5">
+    <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="6944fef3f39f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>&amp;Läs ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+        <target>Läs &amp;ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="708665c02146" its:tool="Claude Opus 5.5">
+    <unit id="u-b20865181d02" name="ProjectBrowser.ContextMenu.UnloadProjects" lx:written="6944fef3f39f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk></source>
-        <target>&amp;Läs ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
+        <target>Läs &amp;ur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
     <unit id="u-12a731e51204" name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" lx:written="5c63ac947eb8" its:tool="Claude Opus 5.5">
@@ -4147,10 +4147,10 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
         <target>Samlingar (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="6d51f305b12a" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="cd4aa469669b" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Visa &amp;Kod</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Visa Kod</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="2b7f51bcc63e" its:person="SharpDevelop translators">
@@ -5585,7 +5585,7 @@ Testa att använda SharpDevelop 3.2 för konverteringen, eller skapa ett nytt <m
     </unit>
     <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="4d4077bd69c8" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
+        <source>Pr&amp;operties</source>
         <target>&amp;Egenskaper</target>
       </segment>
     </unit>
@@ -18155,10 +18155,10 @@ Markera sedan steget som klart.</target>
         <target>Anpassa till &amp;Rutorna</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="6d51f305b12a" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="cd4aa469669b" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Visa &amp;Kod</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Visa Kod</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="251431bfc21a" its:person="SharpDevelop translators">
@@ -18239,10 +18239,10 @@ Markera sedan steget som klart.</target>
         <target>&amp;Horisontella marginaler</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="2de683e8b6ad" its:person="SharpDevelop translators">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="52906f27842b" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>&amp;Flytta till framsida</target>
+        <target>Flytt&amp;a till framsida</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="e78c57e41a66" its:person="SharpDevelop translators">
@@ -18269,10 +18269,10 @@ Markera sedan steget som klart.</target>
         <target>Gör &amp;lika</target>
       </segment>
     </unit>
-    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="243e6ddf16dc" its:person="SharpDevelop translators">
+    <unit id="u-04451a964768" name="XML.MainMenu.FormatMenu.Lock" lx:written="284eb9892162" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Lock Controls</source>
-        <target>&amp;Lås kontroller</target>
+        <target>Lås ko&amp;ntroller</target>
       </segment>
     </unit>
     <unit id="u-eb69bce8cc7c" name="XML.MainMenu.FormatMenu.OrderMenu" lx:written="b7b7f9643b47" its:person="SharpDevelop translators">
@@ -18325,7 +18325,7 @@ Markera sedan steget som klart.</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="ba136436f977" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Visa &amp;flik ordning</target>
       </segment>
     </unit>
@@ -18965,7 +18965,7 @@ Markera sedan steget som klart.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="9af1e525ee9f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Öppna XSLT</target>
       </segment>
     </unit>

@@ -2710,7 +2710,7 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="d17f346e68e7" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Salt la &amp;Definiție</target>
       </segment>
     </unit>
@@ -3792,10 +3792,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>A apărut o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">eroare</mrk> necunoscută.</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="c21b4a7e78b7" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="706034074676" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>Înc&amp;hidere</target>
+        <source>&amp;Close</source>
+        <target>Î&amp;nchidere</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="357fd8628071" its:person="SharpDevelop translators">
@@ -3908,13 +3908,13 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="b1bd3adace53" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>Con&amp;struiește</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="bc06b51e995f" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Editați fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
       </segment>
     </unit>
@@ -4152,10 +4152,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solu</mrk>ții (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="8e21b5bfe009" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="8067f73149a4" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Vizualizare &amp;Cod</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Vizualizare Cod</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="0b8f789954f2" its:person="SharpDevelop translators">
@@ -5588,10 +5588,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Salvare C&amp;a…</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="4327f930e211" its:tool="Claude Opus 5.6">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="3a65b2196a12" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>&amp;Proprietăți</target>
+        <source>Pr&amp;operties</source>
+        <target>Propr&amp;ietăți</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="df0ca697d1dd" its:person="SharpDevelop translators">
@@ -18160,10 +18160,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Aliniere după &amp;Rețea</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="8e21b5bfe009" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="8067f73149a4" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Vizualizare &amp;Cod</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Vizualizare Cod</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="48d568dc38b1" its:person="SharpDevelop translators">
@@ -18292,10 +18292,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>A&amp;ducere în Prim-plan</target>
       </segment>
     </unit>
-    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="596a7af05614" its:tool="Claude Opus 5.6">
+    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="8c0d25ebcbc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Send to Back</source>
-        <target>&amp;Trimitere în fundal</target>
+        <target>Trimitere în &amp;fundal</target>
       </segment>
     </unit>
     <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="17cc302e68cb" its:person="SharpDevelop translators">
@@ -18328,10 +18328,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Mărime ca a Rețele&amp;i</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="f946745126cc" its:person="SharpDevelop translators">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="b57b512deaa6" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>Arata ordine &amp;tab-uri</target>
+        <source>Sho&amp;w tab order</source>
+        <target>Arata ordine tab-&amp;uri</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="66a4cd11c46c" its:person="SharpDevelop translators">
@@ -18970,7 +18970,7 @@ Apoi marcați acest pas ca terminat.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="dfada6535d47" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>D&amp;eschide XSLT</target>
       </segment>
     </unit>

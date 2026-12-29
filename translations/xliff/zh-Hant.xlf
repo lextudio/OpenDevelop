@@ -2874,10 +2874,10 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="22724b6e681f" its:tool="Claude Opus 5.5">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="7dce349ddf13" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
-        <target>移至定義(&amp;D)</target>
+        <source>G&amp;oto Definition</source>
+        <target>移至定義(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="e13a99ec71fe" its:tool="AI (model unknown)">
@@ -3982,10 +3982,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>發生未知的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="065ec1fdce33" its:tool="AI (model unknown)">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="6aa02942c54d" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>關閉(&amp;L)</target>
+        <source>&amp;Close</source>
+        <target>關閉(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="83524cf6549d" its:tool="AI (model unknown)">
@@ -4096,16 +4096,16 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>新增</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="6e38dd4b32cf" its:tool="AI (model unknown)">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="9639fb203658" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>B&amp;uild</source>
-        <target>建置(&amp;U)</target>
+        <source>&amp;Build</source>
+        <target>建置(&amp;B)</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="162157be0dea" its:tool="AI (model unknown)">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="8f663d3773f0" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>編輯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>(&amp;E)</target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <target>編輯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>(&amp;F)</target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="cf1fb50022d5" its:tool="AI (model unknown)">
@@ -4342,13 +4342,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>(*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0538bd36c478" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="b1aed25213d2" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hant.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>檢視程式碼(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>檢視程式碼(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="a6de7f4e89a0" its:tool="AI (model unknown)">
@@ -5835,10 +5835,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>另存新檔(&amp;A)...</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="5413cfcc0335" its:tool="AI (model unknown)">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="97254f5d5501" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>屬性(&amp;P)</target>
+        <source>Pr&amp;operties</source>
+        <target>屬性(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="998fe7250b6b" its:tool="AI (model unknown)">
@@ -18626,13 +18626,13 @@ Then mark this step as done.</source>
         <target>對齊格線(&amp;G)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0538bd36c478" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="b1aed25213d2" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hant.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>檢視程式碼(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>檢視程式碼(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="3aab159ac708" its:tool="AI (model unknown)">
@@ -18809,10 +18809,10 @@ Then mark this step as done.</source>
         <target>適應格線(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="69ed45e489be" its:tool="AI (model unknown)">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="444c89f22862" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>顯示 Tab 順序(&amp;T)</target>
+        <source>Sho&amp;w tab order</source>
+        <target>顯示 Tab 順序(&amp;W)</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="9ab71477939e" its:tool="AI (model unknown)">
@@ -19476,10 +19476,10 @@ Then mark this step as done.</source>
         <target>隱藏XPath結果(&amp;X)</target>
       </segment>
     </unit>
-    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="aa581853503f" its:tool="AI (model unknown)">
+    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="e575ca6bfe7e" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
-        <target>開啟XSLT(&amp;O)</target>
+        <source>Op&amp;en XSLT</source>
+        <target>開啟XSLT(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="b3e8b6ddedd2" its:tool="AI (model unknown)">

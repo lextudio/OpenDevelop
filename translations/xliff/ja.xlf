@@ -2904,10 +2904,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">ドキュメント</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="95bb31794f6e" its:tool="Claude Opus 5.5">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="08eefbe4bd47" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
-        <target>定義へ移動(&amp;D)</target>
+        <source>G&amp;oto Definition</source>
+        <target>定義へ移動(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="ced3abaf90ec" its:tool="Claude Opus 5.5">
@@ -4016,10 +4016,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>不明な<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>が発生しました。</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="965447810925" its:tool="Claude Opus 5.5">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="77f72baa5e1f" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>閉じる(&amp;L)</target>
+        <source>&amp;Close</source>
+        <target>閉じる(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="e1c0ff8f6c1a" its:person="SharpDevelop translators">
@@ -4130,16 +4130,16 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>追加</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="124f095f262e" its:tool="Claude Opus 5.5">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="14cde1606c59" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>B&amp;uild</source>
-        <target>ビルド(&amp;U)</target>
+        <source>&amp;Build</source>
+        <target>ビルド(&amp;B)</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="791963aca897" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="a3d8a844bb13" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の編集(&amp;E)</target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の編集(&amp;F)</target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="85332a4b9e1b" its:tool="Claude Opus 5.5">
@@ -4376,13 +4376,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0c0f6c07761a" its:tool="Claude Opus 5.5">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e9623f0d4c39" its:tool="Claude Opus 5.5">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.ja.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>コードの表示(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>コードの表示(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="94abcffecc7b" its:tool="Claude Opus 5.5">
@@ -5875,10 +5875,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>名前を付けて保存(&amp;A)…</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="f22aaf6757b8" its:tool="Claude Opus 5.5">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="893e93348385" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>プロパティ(&amp;P)</target>
+        <source>Pr&amp;operties</source>
+        <target>プロパティ(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="6c5cd959005b" its:person="SharpDevelop translators">
@@ -18651,13 +18651,13 @@ Then mark this step as done.</source>
         <target>グリッドに合わせる(&amp;G)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0c0f6c07761a" its:tool="Claude Opus 5.5">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e9623f0d4c39" its:tool="Claude Opus 5.5">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.ja.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>コードの表示(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>コードの表示(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="056cd1daae38" its:tool="Claude Opus 5.6">
@@ -18834,10 +18834,10 @@ Then mark this step as done.</source>
         <target>グリッドのサイズに揃える(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="7042e18f0bc6" its:tool="Claude Opus 5.5">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="3051920148e8" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>タブ オーダーを表示(&amp;T)</target>
+        <source>Sho&amp;w tab order</source>
+        <target>タブ オーダーを表示(&amp;W)</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="5c3b911d9f7a" its:tool="Claude Opus 5.5">
@@ -19501,10 +19501,10 @@ Then mark this step as done.</source>
         <target>XPath の結果を非表示(&amp;X)</target>
       </segment>
     </unit>
-    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="8178e1ac841e" its:tool="Claude Opus 5.5">
+    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="846498718c0d" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
-        <target>XSLT を開く(&amp;O)</target>
+        <source>Op&amp;en XSLT</source>
+        <target>XSLT を開く(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="368b9f88012b" its:tool="Claude Opus 5.5">

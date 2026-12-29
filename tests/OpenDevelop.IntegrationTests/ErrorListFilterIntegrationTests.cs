@@ -149,7 +149,7 @@ public sealed class ErrorListFilterIntegrationTests
         Assert.True(search.GetProperty("success").GetBoolean(), search.ToString());
         var headers = search.GetProperty("items").EnumerateArray()
             .Select(i => (i.TryGetProperty("header", out var h) ? h.GetString() : null) ?? "").ToList();
-        int[] positions = new[] { "_Go To...", "Goto _Definition", "Find reference_s", "R_ename", "Goto _Matching Brace" }.Select(h => headers.IndexOf(h)).ToArray();
+        int[] positions = new[] { "_Go To...", "G_oto Definition", "Find reference_s", "R_ename", "Goto _Matching Brace" }.Select(h => headers.IndexOf(h)).ToArray();
         Assert.All(positions, p => Assert.True(p >= 0, "Search menu: " + string.Join(", ", headers)));
         Assert.Equal(positions.OrderBy(p => p).ToArray(), positions);
 

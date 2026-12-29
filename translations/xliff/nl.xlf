@@ -2706,10 +2706,10 @@ Er kan worden gekozen voor opslag van de <mrk id="m13" type="term" ref="../OpenD
         <target>XML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="190478554f17" its:person="SharpDevelop translators">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="f03810425329" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
-        <target>Ga &amp;naar definitie</target>
+        <source>G&amp;oto Definition</source>
+        <target>Ga naar def&amp;initie</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="498b29bcde3b" its:person="SharpDevelop translators">
@@ -3785,10 +3785,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Er is een onbekende <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fout</mrk> opgetreden.</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="f4ee33e8b375" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="7c712a4efeda" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>S&amp;luiten</target>
+        <source>&amp;Close</source>
+        <target>Sl&amp;uiten</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="454ea78eb32f" its:person="SharpDevelop translators">
@@ -3901,13 +3901,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="ef61346f57a8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>B&amp;ouwen</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="a7882c6fda8d" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> &amp;bewerken</target>
       </segment>
     </unit>
@@ -3971,10 +3971,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Open de doel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="c849784c8319" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="8b98a736f9f6" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>H&amp;erbouwen</target>
+        <target>&amp;Herbouwen</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="45db0fd557f6" its:person="SharpDevelop translators">
@@ -4147,7 +4147,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e247832feb2f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>&amp;Code weergeven</target>
       </segment>
     </unit>
@@ -4163,10 +4163,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Extract interface</target>
       </segment>
     </unit>
-    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="db2ce11d890f" its:tool="Claude Opus 5.5">
+    <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="bbd21873830e" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Go to &amp;Implementation</source>
-        <target>Ga naar &amp;implementatie</target>
+        <target>Ga &amp;naar implementatie</target>
       </segment>
     </unit>
     <unit id="u-31da31fe534e" name="SharpDevelop.LanguageServer.GoToTypeDefinition" lx:written="6fbf94e32677" its:tool="Claude Opus 5.5">
@@ -5583,7 +5583,7 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
     </unit>
     <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="f0a66980f0e2" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
+        <source>Pr&amp;operties</source>
         <target>&amp;Eigenschappen</target>
       </segment>
     </unit>
@@ -18156,7 +18156,7 @@ Wilt u doorgaan?</target>
     </unit>
     <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e247832feb2f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
+        <source>&amp;View Code</source>
         <target>&amp;Code weergeven</target>
       </segment>
     </unit>
@@ -18238,10 +18238,10 @@ Wilt u doorgaan?</target>
         <target>&amp;Horizontale spatiëring</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="6cb28f5526b7" its:person="SharpDevelop translators">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="d42afbaf9d03" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Bring to Front</source>
-        <target>&amp;Naar voren</target>
+        <target>Naar &amp;voren</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="26e802948500" its:tool="Claude Opus 5.6">
@@ -18324,7 +18324,7 @@ Wilt u doorgaan?</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="c9130d56ca14" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Toon &amp;tab volgorde</target>
       </segment>
     </unit>
@@ -18964,7 +18964,7 @@ Wilt u doorgaan?</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="ee7f755bcebd" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>XSLT &amp;Openen</target>
       </segment>
     </unit>

@@ -2710,7 +2710,7 @@ También puede elegir guardar la opción en el <mrk id="m15" type="term" ref="..
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="7e46cc4cb07f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Ir a la &amp;Definición</target>
       </segment>
     </unit>
@@ -3792,7 +3792,7 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="d76a52a98ddd" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
+        <source>&amp;Close</source>
         <target>Ce&amp;rrar</target>
       </segment>
     </unit>
@@ -3906,20 +3906,20 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="2834d62bbb06" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>&amp;Generar</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="255e464a66fb" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="79781bc68520" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>&amp;Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <target>Editar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;archivo</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="00f17536e1df" its:tool="Claude Opus 5.5">
+    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="e3d5a56402f4" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target>&amp;Guardar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> como filtro...</target>
+        <target>Guardar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> &amp;como filtro...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="71ea9dd68f09" its:tool="Claude Opus 5.5">
@@ -4150,10 +4150,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Soluci</mrk>ones (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="c6d489022b6f" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e797627a1875" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Ver &amp;Código</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Ver Código</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="31c09a3216ec" its:person="SharpDevelop translators">
@@ -5334,10 +5334,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Cortar selección al portapapeles</target>
       </segment>
     </unit>
-    <unit id="u-b0c698930c2c" name="XML.MainMenu.EditMenu.Delete" lx:written="25b1e71fe1f0" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c698930c2c" name="XML.MainMenu.EditMenu.Delete" lx:written="1c391b8a839d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Delete</source>
-        <target>&amp;Eliminar</target>
+        <target>Eli&amp;minar</target>
       </segment>
     </unit>
     <unit id="u-8e7dae10342c" name="XML.MainMenu.EditMenu.Delete.Description" lx:written="c9894cf002f9" its:tool="Claude Opus 5.6">
@@ -5586,10 +5586,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>G&amp;uardar como...</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="938b8e8ae894" its:person="SharpDevelop translators">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="2ddbf6bfe79e" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>&amp;Propiedades</target>
+        <source>Pr&amp;operties</source>
+        <target>Prop&amp;iedades</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="4ae271ce9d12" its:person="SharpDevelop translators">
@@ -18158,10 +18158,10 @@ Después marque este paso como hecho.</target>
         <target>Alinear a Cua&amp;drícula</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="c6d489022b6f" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="e797627a1875" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Ver &amp;Código</target>
+        <source>&amp;View Code</source>
+        <target>&amp;Ver Código</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="70e1f831f937" its:person="SharpDevelop translators">
@@ -18328,7 +18328,7 @@ Después marque este paso como hecho.</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="641c9a3b71e0" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Mos&amp;trar orden de tabulación</target>
       </segment>
     </unit>
@@ -18968,7 +18968,7 @@ Después marque este paso como hecho.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="25e4b676abc5" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>A&amp;brir XSLT</target>
       </segment>
     </unit>

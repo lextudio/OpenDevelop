@@ -2427,10 +2427,10 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
         <target>Ignorovat</target>
       </segment>
     </unit>
-    <unit id="u-402898625618" name="Global.MoveDown" lx:written="4f56049a0ae2" its:tool="Claude Opus 5.6">
+    <unit id="u-402898625618" name="Global.MoveDown" lx:written="f477224ef17b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Move &amp;Down</source>
-        <target>Posunout &amp;dolu</target>
+        <target>&amp;Posunout dolu</target>
       </segment>
     </unit>
     <unit id="u-87aeeae9b429" name="Global.MoveUp" lx:written="783400215ef6" its:tool="Claude Opus 5.6">
@@ -2855,7 +2855,7 @@ Můžete se také rozhodnout, že všechny volby budou uloženy ve vlastním <mr
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1747a07a269f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Jdi na d&amp;efinici</target>
       </segment>
     </unit>
@@ -3961,10 +3961,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Došlo k neznámé <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě.</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="3dace77c06f6" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="04957aee42b1" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>Z&amp;avřít</target>
+        <source>&amp;Close</source>
+        <target>&amp;Zavřít</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="5190209dab4c" its:tool="Claude Opus 5.6">
@@ -4077,14 +4077,14 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="7474b0c115f5" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>S&amp;estavit</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="0601876387e3" its:tool="Claude Opus 5.5">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="5f34f77ce3be" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>&amp;Upravit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <target>Up&amp;ravit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="83ad9629dbbc" its:tool="Claude Opus 5.5">
@@ -4147,10 +4147,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Otevřít výstupní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="9edf14eedbb7" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="e294070bf51b" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>&amp;Znovu sestavit</target>
+        <target>Znovu &amp;sestavit</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="34329f69b64d" its:person="SharpDevelop translators">
@@ -4321,10 +4321,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk> (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="2f58c4127557" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="39fe1cd50c75" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Zobrazit &amp;Kód</target>
+        <source>&amp;View Code</source>
+        <target>Zo&amp;brazit Kód</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="f772ba6e7ae4" its:person="SharpDevelop translators">
@@ -4381,13 +4381,13 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Najít odkazy</target>
       </segment>
     </unit>
-    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="1695af6ed9fb" its:person="SharpDevelop translators">
+    <unit id="u-2b558600ba8e" name="SharpDevelop.Refactoring.FindReferencesCommand" lx:written="d9734eac1d74" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.cs.xlf#L801</note>
       </notes>
       <segment state="reviewed">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
-        <target>Najít od&amp;kazy</target>
+        <target>Naj&amp;ít odkazy</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="ad89d5e68c1b" its:person="SharpDevelop translators">
@@ -5817,10 +5817,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Uložit j&amp;ako...</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="8b8d948943ca" its:person="SharpDevelop translators">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="0c7481993814" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>&amp;Vlastnosti</target>
+        <source>Pr&amp;operties</source>
+        <target>Vl&amp;astnosti</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="e0dcad2f73ef" its:person="SharpDevelop translators">
@@ -18569,10 +18569,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Zarovnat do &amp;Mřížky</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="2f58c4127557" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="39fe1cd50c75" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Zobrazit &amp;Kód</target>
+        <source>&amp;View Code</source>
+        <target>Zo&amp;brazit Kód</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="e7374dfabf04" its:person="SharpDevelop translators">
@@ -18739,7 +18739,7 @@ Potom tento krok označte jako hotový.</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="6ebc77881289" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Zobrazit pořadí pro &amp;TAB</target>
       </segment>
     </unit>
@@ -19406,7 +19406,7 @@ Potom tento krok označte jako hotový.</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="ffcfe40e7c24" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Otevřít XSLT</target>
       </segment>
     </unit>

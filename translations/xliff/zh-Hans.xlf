@@ -2904,13 +2904,13 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>XML<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文档</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="02b1fc00e981" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="d68edc8135c0" its:tool="Claude Opus 5.6" its:revPerson="Lex Li">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/ide/go-to-and-peek-definition</note>
       </notes>
       <segment state="reviewed">
-        <source>Goto &amp;Definition</source>
-        <target>转到定义(&amp;D)</target>
+        <source>G&amp;oto Definition</source>
+        <target>转到定义(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="3e8f576ecbf0" its:person="SharpDevelop translators">
@@ -4021,10 +4021,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>发生未知<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">错误</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="091a05d5611e" its:person="SharpDevelop translators">
+    <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="44d90654590b" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
-        <target>关闭(&amp;L)</target>
+        <source>&amp;Close</source>
+        <target>关闭(&amp;C)</target>
       </segment>
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="65c424f380a0" its:person="SharpDevelop translators">
@@ -4135,16 +4135,16 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>添加</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="5d529e294ed4" its:person="SharpDevelop translators">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="ef7205a0083b" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>B&amp;uild</source>
-        <target>生成(&amp;U)</target>
+        <source>&amp;Build</source>
+        <target>生成(&amp;B)</target>
       </segment>
     </unit>
-    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="79a837b57c0d" its:tool="AI (model unknown)">
+    <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="7ec7141ff42f" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
-        <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>(&amp;E)</target>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
+        <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>(&amp;F)</target>
       </segment>
     </unit>
     <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="7a09135e16c6" its:tool="AI (model unknown)">
@@ -4381,13 +4381,13 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>(*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0e056f4c4a4d" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="03dc918baace" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>查看代码(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>查看代码(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="1d198a41ccd5" its:person="SharpDevelop translators">
@@ -5889,10 +5889,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>另存为(&amp;A)...</target>
       </segment>
     </unit>
-    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="0b6fcadaeeca" its:person="SharpDevelop translators">
+    <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="b7d74dec8027" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
-        <target>属性(&amp;P)</target>
+        <source>Pr&amp;operties</source>
+        <target>属性(&amp;O)</target>
       </segment>
     </unit>
     <unit id="u-c512276c2c35" name="XML.MainMenu.HelpMenu" lx:written="2726aab793f0" its:person="SharpDevelop translators">
@@ -18692,13 +18692,13 @@ Then mark this step as done.</source>
         <target>对齐网格(&amp;G)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="0e056f4c4a4d" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="03dc918baace" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.zh-Hans.xlf#L635</note>
       </notes>
       <segment state="reviewed">
-        <source>View &amp;Code</source>
-        <target>查看代码(&amp;C)</target>
+        <source>&amp;View Code</source>
+        <target>查看代码(&amp;V)</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="3aab159ac708" its:person="SharpDevelop translators">
@@ -18875,10 +18875,10 @@ Then mark this step as done.</source>
         <target>适应网格(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="2f88b8ee4e80" its:person="SharpDevelop translators">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="9f43b4a67221" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>显示 Tab 顺序(&amp;T)</target>
+        <source>Sho&amp;w tab order</source>
+        <target>显示 Tab 顺序(&amp;W)</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="4abcaa7774d3" its:person="SharpDevelop translators">
@@ -19539,10 +19539,10 @@ Then mark this step as done.</source>
         <target>隐藏XPath结果(&amp;X)</target>
       </segment>
     </unit>
-    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="e9b5057d389b" its:person="SharpDevelop translators">
+    <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="db50f17949c9" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
-        <target>打开XSLT(&amp;O)</target>
+        <source>Op&amp;en XSLT</source>
+        <target>打开XSLT(&amp;E)</target>
       </segment>
     </unit>
     <unit id="u-25be5fa711e7" name="ICSharpCode.XmlEditor.RunXSLT" lx:written="47da8c0c8346" its:person="SharpDevelop translators">

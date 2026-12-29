@@ -2867,10 +2867,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>XML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">документ</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="4b5ac40140f1" its:tool="Claude Opus 5.6">
+    <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1091ed2318c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
-        <target>Перейти &amp;к определению</target>
+        <source>G&amp;oto Definition</source>
+        <target>Перейти к определени&amp;ю</target>
       </segment>
     </unit>
     <unit id="u-b88a347caea9" name="ICSharpCode.Services.FileUtilityService.CantLoadFileStandardText" lx:written="df0a2ffb1ff1" its:person="SharpDevelop translators">
@@ -3968,7 +3968,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="0c5f0146ab83" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>C&amp;lose</source>
+        <source>&amp;Close</source>
         <target>&amp;Закрыть</target>
       </segment>
     </unit>
@@ -4082,20 +4082,20 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="aa494dd10598" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>Со&amp;брать</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="a23870e9cc44" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Изменить <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>а</target>
       </segment>
     </unit>
-    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="0601c3bede7b" its:tool="Claude Opus 5.5">
+    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="077a7eb5b90a" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target>&amp;Сохранить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk> как фильтр...</target>
+        <target>Сохранить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk> &amp;как фильтр...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="6fbaf866b5c3" its:tool="Claude Opus 5.5">
@@ -4326,10 +4326,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Решени</mrk>я (*<mrk id="m2" translate="no">.sln</mrk>)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="af37e849050a" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="192d49400c5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Показать &amp;код</target>
+        <source>&amp;View Code</source>
+        <target>П&amp;оказать код</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="01ffe0ea090b" its:person="SharpDevelop translators">
@@ -5823,7 +5823,7 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
     </unit>
     <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="e0389e6efce4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Properties</source>
+        <source>Pr&amp;operties</source>
         <target>&amp;Свойства</target>
       </segment>
     </unit>
@@ -18573,16 +18573,16 @@ Then mark this step as done.</source>
         <target>Не удалось загрузить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">дизайнер</mrk>. Проверьте исходный код на наличие <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">синтакси</mrk>ческих <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">ошиб</mrk>ок, а также доступность всех <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-reference">ссыл</mrk>ок.</target>
       </segment>
     </unit>
-    <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="4912fe9a37e9" its:tool="Claude Opus 5.6">
+    <unit id="u-74fca2222103" name="SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid" lx:written="15bdebff81de" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Align to &amp;Grid</source>
-        <target>Выравнивать по &amp;сетке</target>
+        <target>В&amp;ыравнивать по сетке</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="af37e849050a" its:tool="Claude Opus 5.6">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="192d49400c5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Показать &amp;код</target>
+        <source>&amp;View Code</source>
+        <target>П&amp;оказать код</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="c9b68523ecf4" its:tool="Claude Opus 5.6">
@@ -18717,13 +18717,13 @@ Then mark this step as done.</source>
         <target>На &amp;передний план</target>
       </segment>
     </unit>
-    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="18eb3059d55b" its:tool="Claude Opus 5.6">
+    <unit id="u-411da76b09c1" name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" lx:written="8ef2ee15ac78" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.ru.xlf#L610</note>
       </notes>
       <segment state="reviewed">
         <source>&amp;Send to Back</source>
-        <target>На &amp;задний план</target>
+        <target>&amp;На задний план</target>
       </segment>
     </unit>
     <unit id="u-fab58f02b8ee" name="XML.MainMenu.FormatMenu.SameSizeMenu" lx:written="a71796a822e6" its:tool="Claude Opus 5.6">
@@ -18756,10 +18756,10 @@ Then mark this step as done.</source>
         <target>По &amp;сетке</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="45d722339654" its:tool="Claude Opus 5.6">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="0f8952b41a8b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
-        <target>По&amp;казать порядок обхода</target>
+        <source>Sho&amp;w tab order</source>
+        <target>Показа&amp;ть порядок обхода</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="7099a95ea8ca" its:tool="Claude Opus 5.6">
@@ -19413,7 +19413,7 @@ Then mark this step as done.</source>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="e8bb9cd8556b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Открыть XSLT</target>
       </segment>
     </unit>

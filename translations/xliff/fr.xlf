@@ -2872,7 +2872,7 @@ Vous pouvez aussi choisir de stocker la configuration dans le <mrk id="m16" type
     </unit>
     <unit id="u-3437115ea992" name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" lx:written="1feb704aade1" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Goto &amp;Definition</source>
+        <source>G&amp;oto Definition</source>
         <target>Aller à la &amp;définition</target>
       </segment>
     </unit>
@@ -3982,7 +3982,7 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e0959f4cd9c3" name="OpenFileTabEventHandler.ContextMenu.Close" lx:written="cc222876db3c" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>C&amp;lose</source>
+        <source>&amp;Close</source>
         <target>Fer&amp;mer</target>
       </segment>
     </unit>
@@ -3992,10 +3992,10 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
         <target>Fermer &amp;tout sauf cette fenêtre</target>
       </segment>
     </unit>
-    <unit id="u-3d3bd575457b" name="OpenFileTabEventHandler.ContextMenu.Save" lx:written="563aa4460fe6" its:person="SharpDevelop translators">
+    <unit id="u-3d3bd575457b" name="OpenFileTabEventHandler.ContextMenu.Save" lx:written="d8e9bed2924c" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>S&amp;ave</source>
-        <target>&amp;Enregistrer</target>
+        <target>E&amp;nregistrer</target>
       </segment>
     </unit>
     <unit id="u-ae19dd547bcf" name="OpenFileTabEventHandler.ContextMenu.SaveAs" lx:written="f19a385e6842" its:person="SharpDevelop translators">
@@ -4096,20 +4096,20 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     </unit>
     <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="bd803cf97cec" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>B&amp;uild</source>
+        <source>&amp;Build</source>
         <target>Constr&amp;uire</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="31bbfdea6572" its:tool="Claude Opus 5.5">
       <segment state="translated">
-        <source>&amp;Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">&amp;File</mrk></source>
         <target>&amp;Modifier le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
       </segment>
     </unit>
-    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="87d5faa6626d" its:tool="Claude Opus 5.5">
+    <unit id="u-8ac7d8b69b0e" name="ProjectComponent.ContextMenu.SaveSolutionFilter" lx:written="106b1df3f496" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&amp;Save <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> As Filter...</source>
-        <target>Enregistrer la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> &amp;comme filtre...</target>
+        <target>&amp;Enregistrer la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> comme filtre...</target>
       </segment>
     </unit>
     <unit id="u-b7656054ba56" name="ProjectComponent.ContextMenu.UnloadProject" lx:written="e8aefa88dc4d" its:tool="Claude Opus 5.5">
@@ -4340,10 +4340,10 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>s (*.sln)</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="51d0b633d403" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="06f3603d4963" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Afficher &amp;Code</target>
+        <source>&amp;View Code</source>
+        <target>Affic&amp;her Code</target>
       </segment>
     </unit>
     <unit id="u-d49732647ae2" name="SharpDevelop.Refactoring.DeclaringType" lx:written="d8998c8ce58d" its:person="SharpDevelop translators">
@@ -5826,7 +5826,7 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
     </unit>
     <unit id="u-cad87b899dd8" name="XML.MainMenu.FormatMenu.ShowProperties" lx:written="ac80a5791bc7" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Properties</source>
+        <source>Pr&amp;operties</source>
         <target>&amp;Propriétés</target>
       </segment>
     </unit>
@@ -18564,10 +18564,10 @@ Voulez-vous continuer ?</target>
         <target>Aligner sur &amp;Grille</target>
       </segment>
     </unit>
-    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="51d0b633d403" its:person="SharpDevelop translators">
+    <unit id="u-4cf009b9da67" name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" lx:written="06f3603d4963" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>View &amp;Code</source>
-        <target>Afficher &amp;Code</target>
+        <source>&amp;View Code</source>
+        <target>Affic&amp;her Code</target>
       </segment>
     </unit>
     <unit id="u-6b683ee423c5" name="XML.MainMenu.FormatMenu" lx:written="2ba66d96bec0" its:person="SharpDevelop translators">
@@ -18648,13 +18648,13 @@ Voulez-vous continuer ?</target>
         <target>Espacement &amp;Horizontal</target>
       </segment>
     </unit>
-    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="5c4a73cf70ad" its:tool="Claude Opus 5.6">
+    <unit id="u-fc66cff254b7" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" lx:written="9ace3dd21c88" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/winforms/blob/1cd9c111ae51ed2bb51b6b594dc89d928d808495/src/System.Windows.Forms.Design/src/Resources/xlf/SR.fr.xlf#L565</note>
       </notes>
       <segment state="reviewed">
         <source>&amp;Bring to Front</source>
-        <target>Mettre au &amp;premier plan</target>
+        <target>&amp;Mettre au premier plan</target>
       </segment>
     </unit>
     <unit id="u-61c646cdeb85" name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" lx:written="e06f004dda76" its:person="SharpDevelop translators">
@@ -18743,7 +18743,7 @@ Voulez-vous continuer ?</target>
     </unit>
     <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="d7330dfa7fbc" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Show &amp;tab order</source>
+        <source>Sho&amp;w tab order</source>
         <target>Voir l'ordre &amp;des tabulations</target>
       </segment>
     </unit>
@@ -19407,7 +19407,7 @@ Voulez-vous continuer ?</target>
     </unit>
     <unit id="u-413a370c1cbe" name="ICSharpCode.XmlEditor.OpenXSLT" lx:written="60b3d8b1f6c6" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>&amp;Open XSLT</source>
+        <source>Op&amp;en XSLT</source>
         <target>&amp;Ouvrir XSLT</target>
       </segment>
     </unit>
@@ -19675,13 +19675,13 @@ Voulez-vous continuer ?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fichier</mrk>s XSL</target>
       </segment>
     </unit>
-    <unit id="u-c74c832b06e3" name="XML.TextAreaContextMenu.Copy" lx:written="ce37fc4ed7e3" its:person="SharpDevelop translators">
+    <unit id="u-c74c832b06e3" name="XML.TextAreaContextMenu.Copy" lx:written="314da7c87dc9" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/xlf/Strings.fr.xlf#L5557</note>
       </notes>
       <segment state="reviewed">
         <source>&amp;Copy</source>
-        <target>&amp;Copier</target>
+        <target>C&amp;opier</target>
       </segment>
     </unit>
     <unit id="u-fc18fbdd0c46" name="XML.TextAreaContextMenu.Cut" lx:written="968e4c298883" its:person="SharpDevelop translators">
