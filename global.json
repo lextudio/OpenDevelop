@@ -5,7 +5,7 @@
 	},
 	"msbuild-sdks": {
 		"OpenAvalon.Sdk": "12.0.0-preview.238",
-		"LeXtudio.Translation.Sdk": "0.1.0-preview.14.1"
+		"LeXtudio.Translation.Sdk": "0.1.0-preview.18.1"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"
