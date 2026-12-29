@@ -46,6 +46,36 @@ public sealed class ProjectFilesChangedTests : IDisposable
         Assert.DoesNotContain(names, name => name is "Generated.cs" or "App.dll" or "index" or "x.js");
     }
 
+    [Fact]
+    public async Task TheWatcherNamesTheSourcesThatWereWritten()
+    {
+        foreach (var name in new[] { "obj", "moved" })
+            Directory.CreateDirectory(Path.Combine(directory, name));
+        foreach (var name in new[] { "Written.cs", "Replaced.vb", "Notes.txt", "Same.cs", "moved/Inner.cs" })
+            File.WriteAllText(Path.Combine(directory, name), "");
+        var changed = new BlockingCollection<IReadOnlyCollection<string>>();
+        var written = new BlockingCollection<IReadOnlyCollection<string>>();
+        using var watcher = new ProjectDirectoryWatcher([directory], changed.Add, TimeSpan.FromMilliseconds(200), sourcesWritten: written.Add);
+        await watcher.Started;
+
+        File.WriteAllText(Path.Combine(directory, "Written.cs"), "class C { }");
+        File.WriteAllText(Path.Combine(directory, "Notes.txt"), "text");
+        File.WriteAllText(Path.Combine(directory, "obj", "Generated.cs"), "class G { }");
+        File.WriteAllText(Path.Combine(directory, "new"), "Class R : End Class");
+        File.Move(Path.Combine(directory, "new"), Path.Combine(directory, "Replaced.vb"), overwrite: true);
+        Directory.Move(Path.Combine(directory, "moved"), Path.Combine(directory, "there"));
+
+        var names = new HashSet<string>();
+        while (!names.IsSupersetOf(["Written.cs", "Replaced.vb", "Inner.cs"])) {
+            Assert.True(written.TryTake(out var paths, 10000, TestContext.Current.CancellationToken), "Named only " + string.Join(", ", names));
+            names.UnionWith(paths.Select(path => Path.GetFileName(path)!));
+        }
+        Assert.Equal(3, names.Count);
+        // A file that was only written is not one that came or went. macOS also calls a file that was made a moment ago new.
+        if (!OperatingSystem.IsMacOS())
+            Assert.DoesNotContain(changed.ToArray().SelectMany(paths => paths), path => path.EndsWith("Written.cs") || path.EndsWith("Notes.txt"));
+    }
+
     static ProjectBrowserNodeModel Node(string name, params ProjectBrowserNodeModel[] children)
     {
         var node = new ProjectBrowserNodeModel(name, "/" + name, children.Length > 0, children.Length > 0 ? ProjectBrowserNodeKind.Folder : ProjectBrowserNodeKind.File);

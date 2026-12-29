@@ -80,6 +80,16 @@ namespace ICSharpCode.SharpDevelop.Project
 	}
 
 	/// <summary>
+	/// C# or Visual Basic files in the directories of the open solution's projects were perhaps written, by the IDE or another
+	/// program. Sent on the main thread, once for all files of a short time.
+	/// </summary>
+	public sealed class SourceFilesChangedMessageEventArgs : EventArgs
+	{
+		public SourceFilesChangedMessageEventArgs(IReadOnlyCollection<string> fileNames) => FileNames = fileNames;
+		public IReadOnlyCollection<string> FileNames { get; }
+	}
+
+	/// <summary>
 	/// The project's <c>OutputType</c> was changed in the IDE (project options) and the project file is
 	/// saved. Listeners that keep a per-project model (the language service) refresh just this project;
 	/// the project's change watcher ignores the IDE's own saves, so no reload message follows.

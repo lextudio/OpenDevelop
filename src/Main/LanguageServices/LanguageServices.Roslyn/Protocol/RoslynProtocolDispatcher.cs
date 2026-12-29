@@ -85,6 +85,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			RoslynProtocolMethods.ProjectLoad,
 			RoslynProtocolMethods.ProjectsLoad,
 			RoslynProtocolMethods.SolutionClosed,
+			RoslynProtocolMethods.FilesChanged,
 			RoslynProtocolMethods.Status,
 			RoslynProtocolMethods.HotReloadCaptureBaseline,
 			RoslynProtocolMethods.HotReloadProduceDelta,
@@ -185,6 +186,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				case RoslynProtocolMethods.SolutionClosed:
 					await protocol.RoslynSolutionClosedAsync(cancellationToken).ConfigureAwait(false);
 					return null;
+				case RoslynProtocolMethods.FilesChanged:
+					return await protocol.RoslynFilesChangedAsync(arguments.FileNames(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Status:
 					return await protocol.RoslynStatusAsync(cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.HotReloadCaptureBaseline:
@@ -237,6 +240,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		int? ParameterCount();
 		string InterfaceName();
 		IReadOnlyList<string> MemberIds();
+		IReadOnlyList<string> FileNames();
 		bool AddInterfaceToClass();
 		bool IncludeComments();
 		bool IncludeDiagnostics();

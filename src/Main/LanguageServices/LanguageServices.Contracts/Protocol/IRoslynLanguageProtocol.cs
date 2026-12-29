@@ -209,6 +209,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		/// <summary><c>roslyn/solution/closed</c>: drop all project state.</summary>
 		Task RoslynSolutionClosedAsync(CancellationToken cancellationToken);
 
+		/// <summary>
+		/// <c>roslyn/files/changed</c>: reads these files from disk again. True when the text of one was another than the host had.
+		/// </summary>
+		Task<bool> RoslynFilesChangedAsync(IReadOnlyList<string> fileNames, CancellationToken cancellationToken) => Task.FromResult(false);
+
 		/// <summary><c>roslyn/status</c>: per-project readiness. The state LSP has no way to express.</summary>
 		Task<WorkspaceStatus> RoslynStatusAsync(CancellationToken cancellationToken);
 

@@ -170,6 +170,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			public int? parameterCount { get; set; }
 			public string? interfaceName { get; set; }
 			public IReadOnlyList<string>? memberIds { get; set; }
+			public IReadOnlyList<string>? fileNames { get; set; }
 			public bool addInterfaceToClass { get; set; }
 			public bool includeComments { get; set; }
 			public bool includeDiagnostics { get; set; }
@@ -200,6 +201,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			int? IRoslynProtocolArguments.ParameterCount() => parameterCount;
 			string IRoslynProtocolArguments.InterfaceName() => interfaceName ?? string.Empty;
 			IReadOnlyList<string> IRoslynProtocolArguments.MemberIds() => memberIds ?? Array.Empty<string>();
+			IReadOnlyList<string> IRoslynProtocolArguments.FileNames() => fileNames ?? Array.Empty<string>();
 			bool IRoslynProtocolArguments.AddInterfaceToClass() => addInterfaceToClass;
 			bool IRoslynProtocolArguments.IncludeComments() => includeComments;
 			bool IRoslynProtocolArguments.IncludeDiagnostics() => includeDiagnostics;

@@ -78,6 +78,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			InvokeAsync<WorkspaceDocumentInfo?>(RoslynProtocolMethods.DocumentStatus, new { document, includeDiagnostics }, cancellationToken);
 		public sealed record ProjectUpdate(LanguageServiceProjectSnapshot snapshot);
 		public sealed record ProjectsUpdate(LanguageServiceProjectSnapshot[] snapshots);
+		public sealed record FilesUpdate(string[] fileNames);
 		public void Dispose()
 		{
 			if (Interlocked.Exchange(ref disposed, 1) != 0) return;
@@ -201,6 +202,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		public Task RoslynSolutionClosedAsync(CancellationToken cancellationToken) =>
 			InvokeAsync<object?>(RoslynProtocolMethods.SolutionClosed, new { }, cancellationToken);
+
+		public Task<bool> RoslynFilesChangedAsync(IReadOnlyList<string> fileNames, CancellationToken cancellationToken) =>
+			InvokeAsync<bool>(RoslynProtocolMethods.FilesChanged, new FilesUpdate(System.Linq.Enumerable.ToArray(fileNames)), cancellationToken);
 
 		public Task<WorkspaceStatus> RoslynStatusAsync(CancellationToken cancellationToken) =>
 			InvokeAsync<WorkspaceStatus>(RoslynProtocolMethods.Status, new { }, cancellationToken);

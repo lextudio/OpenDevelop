@@ -11,6 +11,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices
 {
@@ -29,6 +30,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		IDisposable projectReloadedSubscription;
 		IDisposable outputTypeChangedSubscription;
 		IDisposable filesChangedSubscription;
+		IDisposable contentsChangedSubscription;
+		IDisposable documentClosedSubscription;
 		IDisposable configurationChangedSubscription;
 		IProjectService projectService;
 		IBuildService buildService;
@@ -73,6 +76,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				if (e.Projects.Count > 0)
 					PushProjects(e.Projects, onlyChanged: true);
 			});
+			contentsChangedSubscription = MessageBus<SourceFilesChangedMessageEventArgs>.Subscribe((_, e) => ReadAgain(e.FileNames));
+			// Its text may be one that was never saved.
+			documentClosedSubscription = MessageBus<DocumentClosedMessageEventArgs>.Subscribe((_, e) => {
+				if (service is RemoteLanguageService remote && remote.HasEditorText(e.FileName))
+					ReadAgain([e.FileName]);
+			});
 			// Another configuration has other conditional-compilation symbols, and may have other files and references.
 			configurationChangedSubscription = MessageBus<SolutionConfigurationChangedMessageEventArgs>.Subscribe((_, e) => {
 				var projects = e.Solution.Projects.ToArray();
@@ -103,6 +112,65 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		{
 			if (e.Project.ParentSolution != null && e.Project.ParentSolution == projectService.CurrentSolution)
 				PushProject(e.Project);
+		}
+
+		// Main thread.
+		readonly HashSet<string> filesToRead = new(StringComparer.Ordinal);
+		bool readsFiles;
+		const int ReadAttempts = 5;
+
+		/// <summary>The host reads these files from disk again, unless an editor has them open. Main thread.</summary>
+		void ReadAgain(IEnumerable<string> fileNames)
+		{
+			filesToRead.UnionWith(fileNames);
+			if (!readsFiles && filesToRead.Count > 0)
+				ReadFilesAsync().FireAndForget();
+		}
+
+		async Task ReadFilesAsync()
+		{
+			if (service is not RemoteLanguageService remote || !WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis)) {
+				filesToRead.Clear();
+				return;
+			}
+			readsFiles = true;
+			try {
+				for (int attempt = 1; filesToRead.Count > 0; attempt++) {
+					var generation = Volatile.Read(ref solutionGeneration);
+					var files = filesToRead.ToArray();
+					filesToRead.Clear();
+					bool lastAttempt = attempt >= ReadAttempts;
+					var unfinished = await Task.Run(() => files.Where(file => IsBeingWritten(file, orEmpty: !lastAttempt)).ToHashSet());
+					if (generation != Volatile.Read(ref solutionGeneration))
+						continue;
+					if (await remote.ReadFilesAgainAsync(files.Where(file => !unfinished.Contains(file)), file => SD.FileService.IsOpen(FileName.Create(file)), CancellationToken.None))
+						MessageBus.Send(this, new LanguageWorkspaceChangedMessageEventArgs());
+					if (unfinished.Count == 0 || generation != Volatile.Read(ref solutionGeneration))
+						continue;
+					// The next message about any file asks for these again.
+					filesToRead.UnionWith(unfinished);
+					if (lastAttempt)
+						return;
+					await Task.Delay(1000);
+				}
+			} catch (Exception ex) {
+				LoggingService.Warn("Unable to read changed files again in the Roslyn host: " + ex.Message);
+			} finally {
+				readsFiles = false;
+			}
+		}
+
+		/// <summary>Whether another program keeps the file from being read or, with <paramref name="orEmpty"/>, has perhaps only just begun to write it.</summary>
+		static bool IsBeingWritten(string fileName, bool orEmpty)
+		{
+			try {
+				using var stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+				return orEmpty && stream.Length == 0;
+			} catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) {
+				return false;
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				return true;
+			}
 		}
 
 		// A build restores packages and writes generated code, both of which the analysis depends on and neither of
@@ -415,6 +483,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		{
 			Interlocked.Increment(ref solutionGeneration);
 			pushedSignatures.Clear();
+			filesToRead.Clear();
 			if (service is RemoteLanguageService remote) {
 				// Queue the close now, ahead of anything the next solution sends. It used to wait for the
 				// previous solution's push to finish, which takes seconds on a large solution; by then the
@@ -490,6 +559,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			projectReloadedSubscription?.Dispose();
 			outputTypeChangedSubscription?.Dispose();
 			filesChangedSubscription?.Dispose();
+			contentsChangedSubscription?.Dispose();
+			documentClosedSubscription?.Dispose();
 			configurationChangedSubscription?.Dispose();
 			ReadOnlyProjects.Loaded -= OnReadOnlyProjectLoaded;
 			ReadOnlyProjects.Closed -= OnReadOnlyProjectClosed;

@@ -82,5 +82,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		/// <summary><c>roslyn/solution/closed</c>: drop all project state.</summary>
 		public const string SolutionClosed = "roslyn/solution/closed";
+
+		/// <summary><c>roslyn/files/changed</c>: files whose text the IDE does not have changed on disk.</summary>
+		public const string FilesChanged = "roslyn/files/changed";
 	}
 }

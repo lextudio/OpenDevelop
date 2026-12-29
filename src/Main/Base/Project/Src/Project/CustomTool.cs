@@ -227,8 +227,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				saveProject = true;
 				ProjectBrowserPad.RefreshView();
 			}
-			if (saveProject)
+			if (saveProject) {
 				project.Save();
+				// The project has the file by now, so ProjectFilesMonitor finds nothing new.
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new ProjectFilesChangedMessageEventArgs(new[] { project }));
+			}
 			return outputItem;
 		}
 		

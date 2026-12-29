@@ -208,6 +208,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public Task RoslynSolutionClosedAsync(CancellationToken cancellationToken) =>
 			solutionClosed != null ? solutionClosed(cancellationToken) : Task.CompletedTask;
 
+		public Task<bool> RoslynFilesChangedAsync(IReadOnlyList<string> fileNames, CancellationToken cancellationToken) =>
+			service is Roslyn.CSharpVBLanguageService roslyn ? roslyn.ReadFilesAgainAsync(fileNames, cancellationToken) : Task.FromResult(false);
+
 		public Task<WorkspaceStatus> RoslynStatusAsync(CancellationToken cancellationToken) =>
 			Task.FromResult(workspaceStatusProvider?.Invoke()
 				?? new WorkspaceStatus(projectStatusProvider?.Invoke() ?? Array.Empty<ProjectStatus>()));

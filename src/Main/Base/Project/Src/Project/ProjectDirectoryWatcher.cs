@@ -21,10 +21,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		readonly object gate = new object();
 		readonly Action<IReadOnlyCollection<string>> changed;
 		readonly Func<string, string, bool> isIgnored;
+		readonly Action<IReadOnlyCollection<string>> sourcesWritten;
 		readonly TimeSpan delay;
 		readonly Timer timer;
 		readonly List<IFileWatcher> watchers = new List<IFileWatcher>();
 		HashSet<string> pending = new HashSet<string>();
+		HashSet<string> written = new HashSet<string>();
 		DateTime pendingSince;
 		bool disposed;
 
@@ -33,11 +35,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// Given a watched directory and a path below it, whether a change there goes unreported; <see cref="IsIgnored"/>
 		/// when null.
 		/// </param>
+		/// <param name="sourcesWritten">Called, after <paramref name="changed"/>, with the C# and Visual Basic files that were written; null when nobody asks.</param>
 		public ProjectDirectoryWatcher(IEnumerable<string> directories, Action<IReadOnlyCollection<string>> changed, TimeSpan delay,
-			Func<string, string, bool> isIgnored = null)
+			Func<string, string, bool> isIgnored = null, Action<IReadOnlyCollection<string>> sourcesWritten = null)
 		{
 			this.changed = changed;
 			this.isIgnored = isIgnored ?? IsIgnored;
+			this.sourcesWritten = sourcesWritten;
 			this.delay = delay;
 			timer = new Timer(_ => Report());
 			var roots = GetRoots(directories);
@@ -78,6 +82,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				watcher.Created += (_, e) => Add(root, e.FullPath);
 				watcher.Deleted += (_, e) => Add(root, e.FullPath);
 				watcher.Renamed += (_, e) => { Add(root, e.OldFullPath); Add(root, e.FullPath); };
+				if (sourcesWritten != null) {
+					watcher.NotifyFilter |= NotifyFilters.LastWrite;
+					watcher.Changed += (_, e) => { if (IsSource(e.FullPath)) Add(root, e.FullPath, written: true); };
+				}
 				var source = watcher;
 				watcher.Error += (_, e) => {
 					if (!disposed && FileSystemWatcherRecovery.Restart(source, e, nameof(ProjectDirectoryWatcher)))
@@ -98,16 +106,19 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		void Add(string root, string path)
+		internal static bool IsSource(string path)
+			=> path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
+
+		void Add(string root, string path, bool written = false)
 		{
 			if (path != root && isIgnored(root, path))
 				return;
 			lock (gate) {
 				if (disposed)
 					return;
-				if (pending.Count == 0)
+				if (pending.Count == 0 && this.written.Count == 0)
 					pendingSince = DateTime.UtcNow;
-				pending.Add(path);
+				(written ? this.written : pending).Add(path);
 				if (DateTime.UtcNow - pendingSince < delay * MaxDelays)
 					timer.Change(delay, Timeout.InfiniteTimeSpan);
 			}
@@ -115,14 +126,44 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		void Report()
 		{
-			HashSet<string> paths;
+			HashSet<string> paths, sources;
 			lock (gate) {
-				if (disposed || pending.Count == 0)
+				if (disposed)
 					return;
-				paths = pending;
-				pending = new HashSet<string>();
+				(paths, sources) = (pending, written);
+				(pending, written) = (new HashSet<string>(), new HashSet<string>());
 			}
-			changed(paths);
+			if (paths.Count > 0)
+				changed(paths);
+			if (sourcesWritten == null)
+				return;
+			// A file that was replaced, by git for one, went and came back; a directory stands for all below it.
+			foreach (var path in paths)
+				sources.UnionWith(SourcesAt(path));
+			if (sources.Count > 0)
+				sourcesWritten(sources);
+		}
+
+		static IReadOnlyCollection<string> SourcesAt(string path)
+		{
+			if (IsSource(path) && File.Exists(path))
+				return [path];
+			if (!Directory.Exists(path))
+				return [];
+			try {
+				var found = new List<string>();
+				var directories = new Stack<string>([path]);
+				while (directories.TryPop(out var directory)) {
+					found.AddRange(Directory.EnumerateFiles(directory).Where(IsSource));
+					foreach (var inner in Directory.EnumerateDirectories(directory).Where(inner => !IsIgnored(directory, inner)))
+						if (!File.GetAttributes(inner).HasFlag(FileAttributes.ReparsePoint))
+							directories.Push(inner);
+				}
+				return found;
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				// It is changing again, and that will be reported too.
+				return [];
+			}
 		}
 
 		public void Dispose()

@@ -238,6 +238,53 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             await Protocol.RoslynSolutionClosedAsync(token).ConfigureAwait(false);
         }
 
+        /// <summary>Whether an editor sent the text of this file, which the host has instead of the one on disk.</summary>
+        public bool HasEditorText(string fileName)
+        {
+            lock (sync) return buffers.ContainsKey(new DocumentId(fileName));
+        }
+
+        /// <summary>
+        /// Lets the host read these files from disk again. The text that an open editor sent stays; that of a closed one is forgotten.
+        /// </summary>
+        /// <returns>Whether the host has other text now.</returns>
+        public Task<bool> ReadFilesAgainAsync(IEnumerable<string> fileNames, Func<string, bool> isOpen, CancellationToken token)
+        {
+            lock (sync)
+            {
+                ObjectDisposedException.ThrowIf(disposed, this);
+                var files = new List<string>();
+                foreach (var fileName in fileNames)
+                {
+                    var id = new DocumentId(fileName);
+                    if (buffers.ContainsKey(id) && isOpen(fileName))
+                        continue;
+                    buffers.Remove(id);
+                    files.Add(fileName);
+                }
+                if (files.Count == 0)
+                    return Task.FromResult(false);
+                var closed = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
+                foreach (var key in new List<DocumentId>(states.Keys))
+                    if (closed.Contains(key.FileName)) states.Remove(key);
+                var reading = ReadFilesAgainCoreAsync(updates, files, workspaceEpoch, token);
+                updates = reading;
+                return reading;
+            }
+        }
+
+        async Task<bool> ReadFilesAgainCoreAsync(Task previous, IReadOnlyList<string> files, long epoch, CancellationToken token)
+        {
+            try { await previous.ConfigureAwait(false); } catch { }
+            lock (sync)
+                if (disposed || epoch != workspaceEpoch)
+                    return false;
+            if (!await Protocol.RoslynFilesChangedAsync(files, token).ConfigureAwait(false))
+                return false;
+            Interlocked.Increment(ref workspaceRevision);
+            return true;
+        }
+
         async Task SendUpdateAsync(Task previous, DocumentId id, string text, CancellationToken token)
         {
             // A failed update must be observed by its caller, but must not poison all subsequent

@@ -39,6 +39,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			var isStateMutation = arguments is RemoteRoslynLanguageProtocol.ProjectUpdate
 				|| arguments is RemoteRoslynLanguageProtocol.ProjectsUpdate
 				|| arguments is RemoteRoslynLanguageProtocol.DocumentUpdate
+				|| arguments is RemoteRoslynLanguageProtocol.FilesUpdate
 				|| method == RoslynProtocolMethods.SolutionClosed;
 			IRecoveringRoslynHost activeHost;
 			var updates = new List<object>();
@@ -57,6 +58,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                             updates.Add(projects[(snapshot.ProjectFileName, snapshot.TargetFramework)] = new RemoteRoslynLanguageProtocol.ProjectUpdate(snapshot));
                     if (arguments is RemoteRoslynLanguageProtocol.DocumentUpdate document)
                         updates.Add(documents[document.document.Uri] = document);
+                    // No editor has these: another host reads them from disk with their project.
+                    if (arguments is RemoteRoslynLanguageProtocol.FilesUpdate files)
+                        foreach (var file in files.fileNames)
+                            documents.Remove(new TextDocumentIdentifier(file).Uri);
                 }
                 if (method == RoslynProtocolMethods.SolutionClosed)
                 {

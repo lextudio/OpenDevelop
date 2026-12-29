@@ -75,13 +75,22 @@ namespace ICSharpCode.SharpDevelop.Project
 				return;
 			if (solution is { } watched) {
 				watcher = new ProjectDirectoryWatcher(watched.Projects.Select(p => p.Directory.ToString()).ToArray(),
-					paths => OnChangedAsync(watched, paths).FireAndForget(), delay);
+					paths => OnChangedAsync(watched, paths).FireAndForget(), delay,
+					sourcesWritten: files => OnSourcesWritten(watched, files));
 			} else if (FolderWorkspace.Current is { } openFolder) {
 				// A folder and a solution are never open together (FolderWorkspace.Open closes the solution). The Folder View
 				// shows build output and hidden folders too, so only what it leaves out goes unwatched.
 				watcher = new ProjectDirectoryWatcher([openFolder.Root], _ => OnFolderChangedAsync(openFolder).FireAndForget(), delay,
 					IsLeftOutOfFolderView);
 			}
+		}
+
+		void OnSourcesWritten(ISolution watched, IReadOnlyCollection<string> files)
+		{
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (!disposed && watched == SD.ProjectService.CurrentSolution)
+					MessageBus.Send(this, new SourceFilesChangedMessageEventArgs(files));
+			});
 		}
 
 		static bool IsLeftOutOfFolderView(string root, string path)

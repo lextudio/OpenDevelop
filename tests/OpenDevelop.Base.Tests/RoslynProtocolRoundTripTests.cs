@@ -71,6 +71,7 @@ public class RoslynProtocolRoundTripTests
         public int? ParameterCount() => Get<int?>("parameterCount");
         public string InterfaceName() => Get<string>("interfaceName");
         public IReadOnlyList<string> MemberIds() => Get<IReadOnlyList<string>>("memberIds");
+        public IReadOnlyList<string> FileNames() => Get<IReadOnlyList<string>>("fileNames");
         public bool AddInterfaceToClass() => Get<bool>("addInterfaceToClass");
         public bool IncludeComments() => Get<bool>("includeComments");
         public bool IncludeDiagnostics() => Get<bool>("includeDiagnostics");
@@ -110,6 +111,7 @@ public class RoslynProtocolRoundTripTests
         await client.RoslynProjectsLoadAsync(new[] { new LanguageServiceProjectSnapshot(
             "/tmp/RoundTrip.csproj", "C#", Array.Empty<string>(), Array.Empty<string>(),
             Array.Empty<string>(), Array.Empty<string>(), null, null) }, token);
+        await client.RoslynFilesChangedAsync(new[] { "/tmp/RoundTrip.cs" }, token);
         await client.RoslynSolutionClosedAsync(token);
         await client.RoslynFindMemberAsync("RoundTrip", "Run", 0, token);
         await client.RoslynExtractInterfaceApplyAsync(Document, 0, "IRoundTrip", new[] { "member" }, true, false, token);
@@ -117,7 +119,7 @@ public class RoslynProtocolRoundTripTests
         Assert.Equal(new[] {
             "textDocument/didChange", "textDocument/definition", "roslyn/lens/document", "roslyn/status",
             "roslyn/hotReload/captureBaseline", "roslyn/hotReload/produceDelta",
-            "roslyn/project/load", "roslyn/projects/load", "roslyn/solution/closed", "roslyn/findMember", "roslyn/extractInterface/apply"
+            "roslyn/project/load", "roslyn/projects/load", "roslyn/files/changed", "roslyn/solution/closed", "roslyn/findMember", "roslyn/extractInterface/apply"
         }, transport.Calls);
     }
 

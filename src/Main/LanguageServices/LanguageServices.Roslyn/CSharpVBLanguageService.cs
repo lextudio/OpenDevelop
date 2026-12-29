@@ -2110,6 +2110,70 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             }
         }
 
+        /// <summary>
+        /// Takes the text of these files from disk again; for files that no editor has open. A file that cannot be read now keeps
+        /// the text it has, and one that this service does not have is left to the load of its project. True when a text changed:
+        /// a file that was only touched leaves the compilations of the solution alone.
+        /// </summary>
+        public async Task<bool> ReadFilesAgainAsync(IReadOnlyList<string> fileNames, CancellationToken cancellationToken)
+        {
+            bool changed = false;
+            var known = new List<(DocumentId Id, Document Document)>();
+            lock (_documentLock)
+            {
+                var solution = _workspace.CurrentSolution;
+                foreach (var fileName in fileNames)
+                {
+                    if (IsXaml(fileName))
+                    {
+                        if (_openXaml.ContainsKey(fileName))
+                        {
+                            UpsertXaml(fileName, "");
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    var id = new DocumentId(fileName);
+                    if (_documentVariantsByTfm.TryGetValue(id, out var variants)
+                        && variants.Values.Select(solution.GetDocument).FirstOrDefault(document => document is not null) is { } document)
+                        known.Add((id, document));
+                }
+            }
+
+            var texts = new System.Collections.Concurrent.ConcurrentDictionary<DocumentId, SourceText>();
+            await Parallel.ForEachAsync(known, new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Environment.ProcessorCount }, async (item, token) =>
+            {
+                try
+                {
+                    var old = await item.Document.GetTextAsync(token).ConfigureAwait(false);
+                    var loaded = await new FileTextLoader(item.Id.FileName, defaultEncoding: null)
+                        .LoadTextAndVersionAsync(new LoadTextOptions(old.ChecksumAlgorithm), token).ConfigureAwait(false);
+                    if (!old.ContentEquals(loaded.Text))
+                        texts[item.Id] = loaded.Text;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                }
+            }).ConfigureAwait(false);
+            if (texts.IsEmpty)
+                return changed;
+
+            lock (_documentLock)
+            {
+                var solution = _workspace.CurrentSolution;
+                foreach (var (id, text) in texts)
+                    if (_documentVariantsByTfm.TryGetValue(id, out var variants))
+                        foreach (var roslynId in variants.Values)
+                            if (solution.ContainsDocument(roslynId))
+                                solution = solution.WithDocumentText(roslynId, text);
+                if (solution == _workspace.CurrentSolution)
+                    return changed;
+                AdvanceWorkspaceRevision();
+                _workspace.TryApplyChanges(solution);
+            }
+            return true;
+        }
+
         void AddDocument(RoslynProjectId projectId, string projectFileName, DocumentId documentId, string text, string tfmKey)
         {
             // UpsertDocumentAsync (file opened) and LoadProjectDocuments (project loaded) can
