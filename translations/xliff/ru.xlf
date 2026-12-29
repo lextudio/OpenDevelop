@@ -17275,10 +17275,10 @@ Then mark this step as done.</source>
         <target>Зайдите в библиотеку</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="0cc5c90d43e6" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="5848a38b09f2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Щёлкните поле слева от <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ки с Join, чтобы поставить точку останова, и нажмите F5. Когда программа остановится, F11 заходит в библиотеку, а Shift+F11 возвращает обратно.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Щёлкните поле слева от <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ки с Join, чтобы поставить точку останова, и нажмите F5. Когда программа остановится, F11 заходит в библиотеку, а Shift+F11 возвращает обратно. Первый заход в библиотеку может занять минуту или больше.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="6a1491f5a6af" its:tool="Claude Opus 5.6">

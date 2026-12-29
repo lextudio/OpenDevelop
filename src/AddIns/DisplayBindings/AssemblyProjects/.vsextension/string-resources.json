@@ -50,7 +50,7 @@
   "Walkthrough.Decompile.Justmycode.Title": "Allow steps into libraries",
   "Walkthrough.Decompile.Justmycode.Text": "Open Tools > Options > Debugging and turn off Use 'Just My Code' feature for stepping. It keeps the debugger in your own code, so turn it on again afterwards.\n\nThen mark this step as done.",
   "Walkthrough.Decompile.Step.Title": "Step into the library",
-  "Walkthrough.Decompile.Step.Text": "Click in the margin to the left of the line with Join to set a breakpoint and press F5. When the program stops, F11 goes into the library, and Shift+F11 comes back out.",
+  "Walkthrough.Decompile.Step.Text": "Click in the margin to the left of the line with Join to set a breakpoint and press F5. When the program stops, F11 goes into the library, and Shift+F11 comes back out. The first step into a library can take a minute or more.",
   "Walkthrough.Decompile.Assembly.Title": "Open any .NET file",
   "Walkthrough.Decompile.Assembly.Text": "Choose a .dll, an .exe or a NuGet package. No solution is needed. Save as C# Project in its context menu writes all of its code to a folder.",
   "Walkthrough.Decompile.Assembly.Button": "Open an assembly"

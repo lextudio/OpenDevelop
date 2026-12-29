@@ -17262,10 +17262,10 @@ Depois marque esta etapa como concluída.</target>
         <target>Entrar na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk></target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="d3f5fda716ae" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="ede8b72a8ccb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Clique na margem à esquerda da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> com Join para definir um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk> e pressione F5. Quando o programa parar, F11 entra na <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> e Shift+F11 sai dela.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Clique na margem à esquerda da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> com Join para definir um <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk> e pressione F5. Quando o programa parar, F11 entra na <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> e Shift+F11 sai dela. A primeira entrada em uma <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> pode demorar um minuto ou mais.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="7d472c749c02" its:tool="Claude Opus 5.6">

@@ -16879,10 +16879,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Belépés a könyvtárba</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="df5dc3a0bec8" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="260610d6bb0e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Kattintson a margóra a Join <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az F5 billentyűt. Amikor a program megáll, az F11 belép a könyvtárba, a Shift+F11 pedig kilép belőle.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Kattintson a margóra a Join <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az F5 billentyűt. Amikor a program megáll, az F11 belép a könyvtárba, a Shift+F11 pedig kilép belőle. Az első belépés egy könyvtárba egy percig vagy tovább is tarthat.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="d6ce1e1f0506" its:tool="Claude Opus 5.6">

@@ -17382,10 +17382,10 @@ Then mark this step as done.</source>
         <target>进入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>中</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="a7c2e3e7430b" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="3253e9dd726c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>单击 Join 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左侧的边距设置<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>，然后按 F5。程序停下后，F11 进入<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>中，Shift+F11 返回。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>单击 Join 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左侧的边距设置<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">断点</mrk>，然后按 F5。程序停下后，F11 进入<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>中，Shift+F11 返回。第一次进入<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">库</mrk>时，可能需要一分钟或更久。</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="83e3f69f05a7" its:tool="Claude Opus 5.6">

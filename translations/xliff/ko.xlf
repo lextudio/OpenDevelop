@@ -17325,10 +17325,10 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk> 안으로 들어가기</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="b179a960da6b" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="e66824b955a1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Join이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 멈추면 F11 키로 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 들어가고 Shift+F11 키로 다시 나옵니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Join이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 멈추면 F11 키로 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 들어가고 Shift+F11 키로 다시 나옵니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 처음 들어갈 때는 1분 이상 걸릴 수 있습니다.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="e9dd62431841" its:tool="Claude Opus 5.6">

@@ -16873,10 +16873,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>In de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">bibliotheek</mrk> stappen</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="5e0fdd9214bf" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="3f46fddfd645" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Klik in de marge links van de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> met Join om een onderbrekingspunt in te stellen en druk op F5. Als het programma stopt, gaat u met F11 de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">bibliotheek</mrk> in en met Shift+F11 er weer uit.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Klik in de marge links van de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> met Join om een onderbrekingspunt in te stellen en druk op F5. Als het programma stopt, gaat u met F11 de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">bibliotheek</mrk> in en met Shift+F11 er weer uit. De eerste stap in een <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">bibliotheek</mrk> kan een minuut of langer duren.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="e549f3dcfc5a" its:tool="Claude Opus 5.6">

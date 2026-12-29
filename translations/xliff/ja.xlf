@@ -17353,10 +17353,10 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>にステップインする</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="3e3fbe8cbcc5" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="ad13cd25a65a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out.</source>
-        <target>Join のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムが停止したら、F11 キーで<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>の中に入り、Shift+F11 キーで外に出ます。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Join のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムが停止したら、F11 キーで<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>の中に入り、Shift+F11 キーで外に出ます。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">ライブラリ</mrk>に初めて入るときは、1 分以上かかることがあります。</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="b55263b9d364" its:tool="Claude Opus 5.6">
