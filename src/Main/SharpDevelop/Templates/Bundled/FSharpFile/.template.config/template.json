@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Code"
+  ],
+  "identity": "OpenDevelop.Templates.FSharpFile.Item",
+  "name": "F# Source File (.fs)",
+  "description": "An F# module. The compiler reads the files in the order of the Projects pad.",
+  "shortName": "od-fs",
+  "sourceName": "FSharpFile.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "F#",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "FSharpFile.1.fs"
+    }
+  ]
+}

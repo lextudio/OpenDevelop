@@ -68,15 +68,19 @@ namespace ICSharpCode.SharpDevelop.Templates
             {
                 var templates = await service.GetInstalledTemplatesAsync(CancellationToken.None);
 
-                var itemTemplates = templates
+                var language = service.ProjectLanguage;
+                var itemTemplates = TemplateSummary.OrderItemsFor(language, templates
                     .Where(t => t.Tags.TryGetValue("type", out var type)
-                        && type.Equals("item", StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                        && type.Equals("item", StringComparison.OrdinalIgnoreCase)))
                     .ToArray();
 
                 dialog.Templates = itemTemplates;
                 AddCategoryTreeItems(dialog.CategoryTree, itemTemplates.SelectMany(t => t.Categories));
                 dialog.RestoreLastSelection();
+                // The last template was perhaps for a project in another language.
+                if (language is not null && itemTemplates.FirstOrDefault(t => string.Equals(t.Identity, dialog.TemplateList.Tag as string, StringComparison.OrdinalIgnoreCase)) is { Language: not null } last
+                    && !last.IsFor(language))
+                    dialog.TemplateList.Tag = itemTemplates.FirstOrDefault(t => t.IsFor(language))?.Identity;
                 dialog.ApplyFilter();
 
                 dialog.StatusText.Text = string.Format(ResourceService.GetString("NewProject.Status.TemplatesAvailable"), itemTemplates.Length);

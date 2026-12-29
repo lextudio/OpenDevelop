@@ -100,6 +100,17 @@ namespace ICSharpCode.SharpDevelop.Templates
         IReadOnlyList<string>? Classifications = null,
         IReadOnlyList<TemplateParameterSummary>? Parameters = null)
     {
+        /// <summary>
+        /// The templates for new files of a project: those of its language, those without a language, then the others, each by name.
+        /// </summary>
+        /// <param name="language">The language of the project; null for a file that belongs to none, where only the name counts.</param>
+        public static IEnumerable<TemplateSummary> OrderItemsFor(string? language, IEnumerable<TemplateSummary> templates) =>
+            templates.OrderBy(t => string.IsNullOrEmpty(language) || t.IsFor(language) ? 0 : t.Language is null ? 1 : 2)
+                .ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Whether the template names this language.</summary>
+        public bool IsFor(string? language) => language is not null && string.Equals(Language, language, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Language supplied by the template engine, shown when template names collide.</summary>
         public string? Language => Tags.TryGetValue("language", out var language) ? language : null;
 

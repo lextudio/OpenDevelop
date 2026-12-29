@@ -137,7 +137,7 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
-    // New Item offered none of these since the templates of SharpDevelop are gone. They have no language: every project gets them.
+    // New Item offered none of these since the templates of SharpDevelop are gone. Those without a language are for every project.
     [Theory]
     [InlineData("ResourceFile", "Text.fr.resx", "Text.fr.resx", "</root>")]
     [InlineData("ResourceFile", "Text", "Text.resx", "</root>")]
@@ -148,6 +148,9 @@ public sealed class AspNetCoreSdkTemplateTests
     [InlineData("HtmlPage", "index.html", "index.html", "<title>index</title>")]
     [InlineData("StyleSheet", "site.css", "site.css", "body")]
     [InlineData("JavaScriptFile", "app.js", "app.js", "")]
+    [InlineData("FSharpFile", "Shapes.fs", "Shapes.fs", "module Shapes")]
+    [InlineData("FSharpFile", "my-shapes", "my-shapes.fs", "module my_shapes")]
+    [InlineData("FSharpScript", "build.fsx", "build.fsx", "dotnet fsi build.fsx")]
     public async Task NewItem_OffersTheGeneralFiles(string template, string name, string expectedFile, string expected)
     {
         string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
@@ -159,7 +162,7 @@ public sealed class AspNetCoreSdkTemplateTests
             var cancellationToken = TestContext.Current.CancellationToken;
 
             var summary = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), t => t.Identity == $"OpenDevelop.Templates.{template}.Item");
-            Assert.Null(summary.Language);
+            Assert.Equal(template.StartsWith("FSharp") ? "F#" : null, summary.Language);
             Assert.Equal("item", summary.Tags["type"]);
             var result = await service.InstantiateAsync(summary, name, directory, null, cancellationToken);
 
@@ -177,6 +180,17 @@ public sealed class AspNetCoreSdkTemplateTests
             if (Directory.Exists(engine))
                 Directory.Delete(engine, recursive: true);
         }
+    }
+
+    [Fact]
+    public void NewItem_ListsTheTemplatesOfTheProjectsLanguageFirst()
+    {
+        static TemplateSummary Item(string name, string? language) => new(name, name, name, null,
+            language is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["language"] = language }, null, [], []);
+        TemplateSummary[] templates = [Item("App", "C#"), Item("Text", null), Item("Script", "F#"), Item("File", "F#"), Item("Empty", null)];
+
+        Assert.Equal(["File", "Script", "Empty", "Text", "App"], TemplateSummary.OrderItemsFor("F#", templates).Select(t => t.Name));
+        Assert.Equal(["App", "Empty", "File", "Script", "Text"], TemplateSummary.OrderItemsFor(null, templates).Select(t => t.Name));
     }
 
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>

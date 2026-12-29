@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Code"
+  ],
+  "identity": "OpenDevelop.Templates.FSharpScript.Item",
+  "name": "F# Script (.fsx)",
+  "description": "An F# script, which runs in F# Interactive and is not compiled with the project.",
+  "shortName": "od-fsx",
+  "sourceName": "FSharpScript.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "F#",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "FSharpScript.1.fsx"
+    }
+  ]
+}

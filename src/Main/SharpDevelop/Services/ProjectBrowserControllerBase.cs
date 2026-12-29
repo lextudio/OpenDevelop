@@ -53,6 +53,8 @@ internal interface IProjectBrowserService
     string CreateFolder(string targetDirectory, string baseName = "NewFolder");
     /// <summary>Makes a source file in the language of the folder's project, C# without one.</summary>
     string CreateFile(string targetDirectory);
+    /// <summary>Puts files that are on disk already into the project of their folder, unless its wildcards find them.</summary>
+    void AddCreatedFiles(IEnumerable<string> paths);
     IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths);
     string ImportExistingFolder(string targetDirectory, string sourceDirectory);
     /// <summary>Copies files of another program into the folder and its project under their own names; <paramref name="mayReplace"/> is asked for each that exists there.</summary>
@@ -356,6 +358,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var primaryOutputPaths = result.PrimaryOutputPaths.ToList();
             if (result.BuildAction is { } buildAction && targetProject is MSBuildBasedProject msbuildProject)
                 SetBuildAction(msbuildProject, primaryOutputPaths, new ItemType(buildAction));
+            // An F# project names its source files, as their order counts.
+            if (targetProject is MSBuildBasedProject { Language: "F#" })
+                _explorerService.AddCreatedFiles(primaryOutputPaths.Where(File.Exists));
             // Set the custom tool generator of a new file so it is processed on save (like the legacy .xft system did):
             // the tool that declares itself the default for the file's extension (CustomToolConfiguration.DefaultForNewFiles),
             // such as TextTemplatingFileGenerator for .tt.

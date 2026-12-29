@@ -46,6 +46,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			return path;
 		}
 
+		public void AddCreatedFiles(IEnumerable<string> paths) => AddFilesToOwningProject(paths.Select(path => new NewFile(path)));
+
 		public IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths)
 		{
 			var added = new List<NewFile>();

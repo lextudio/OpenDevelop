@@ -48,7 +48,11 @@ namespace ICSharpCode.SharpDevelop.Templates
             : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages),
                 project: project is null ? null : new ProjectBindSource(project)))
         {
+            ProjectLanguage = project?.Language;
         }
+
+        /// <summary>The language of the project that gets the new files, as templates name it, such as F#. Null without a project.</summary>
+        public string? ProjectLanguage { get; }
 
         public TemplateDiscoveryService(ITemplateEngineHost host)
         {
