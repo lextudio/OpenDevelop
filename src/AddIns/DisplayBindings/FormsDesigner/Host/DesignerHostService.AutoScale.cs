@@ -77,6 +77,39 @@ sealed partial class DesignerHostService
 		rootAutoScaleDimensions = ReadRootAutoScaleDimensions(current!);
 	}
 
+	/// <summary>What Windows Forms takes for the measure of the font; empty to have it measured again.</summary>
+	static void SetMeasured(ContainerControl root, SizeF dimensions)
+		=> (typeof(ContainerControl).GetField("_currentAutoScaleDimensions", BindingFlags.Instance | BindingFlags.NonPublic)
+			?? throw new NotSupportedException("Windows Forms keeps the dimensions in another field.")).SetValue(root, dimensions);
+
+	/// <summary>
+	/// The constructor of a base form has scaled it for the font of this system already. It gets the size that it has on Windows, as the
+	/// numbers in the code of the derived form are for that. A form with a font of its own stays as it is.
+	/// </summary>
+	internal static void ScaleBaseForm(ContainerControl root, DesignerDocumentSnapshot snapshot)
+	{
+		var measured = root.CurrentAutoScaleDimensions;
+		if (root.AutoScaleMode != AutoScaleMode.Font || root.AutoScaleDimensions != measured || measured == defaultFontDimensions
+			|| !IsOfDotNetCore(snapshot.TargetFramework) || !String.IsNullOrWhiteSpace(snapshot.ApplicationDefaultFont) || !root.Font.Equals(Control.DefaultFont))
+			return;
+		var location = root.Location;
+		// All of it: the dimensions alone scale only what has changed since the last time. A control of which only a part has changed
+		// would get its Padding scaled twice.
+		var changed = typeof(Control).GetProperty("RequiredScaling", BindingFlags.Instance | BindingFlags.NonPublic)
+			?? throw new NotSupportedException("Windows Forms keeps the changed bounds in another property.");
+		var controls = new Stack<Control>([root]);
+		while (controls.TryPop(out var control)) {
+			changed.SetValue(control, BoundsSpecified.All);
+			foreach (Control child in control.Controls)
+				controls.Push(child);
+		}
+		SetMeasured(root, defaultFontDimensions);
+		root.PerformAutoScale();
+		SetMeasured(root, SizeF.Empty);
+		root.AutoScaleDimensions = root.CurrentAutoScaleDimensions;
+		root.Location = location;
+	}
+
 	static string Numbers(SizeF size) => $"{size.Width.ToString(CultureInfo.InvariantCulture)}, {size.Height.ToString(CultureInfo.InvariantCulture)}";
 
 	/// <summary>The AutoScaleDimensions that Visual Studio writes for the form today; null when the numbers of the form are not touched.</summary>
@@ -117,8 +150,6 @@ sealed partial class DesignerHostService
 	ScaledValues Scale(ContainerControl root, SizeF saved, SizeF target, List<SyntaxNode> statements)
 	{
 		// What is measured here is for the font of this system.
-		var current = typeof(ContainerControl).GetField("_currentAutoScaleDimensions", BindingFlags.Instance | BindingFlags.NonPublic)
-			?? throw new NotSupportedException("Windows Forms keeps the dimensions in another field.");
 		var assigned = statements.Where(statement => !IsHookup(statement)).Select(statement => NormalizeTarget(TargetOf(statement))).ToHashSet(NameComparer);
 		var created = statements.SelectMany(CreatedBy).ToHashSet(NameComparer);
 		var controls = DesignedComponents.All(GetHost()).OfType<Control>()
@@ -131,10 +162,10 @@ sealed partial class DesignerHostService
 		var (minimum, maximum) = (root.MinimumSize, root.MaximumSize);
 		var size = root.Size;
 
-		current.SetValue(root, target);
+		SetMeasured(root, target);
 		root.AutoScaleDimensions = saved;
 		if (root.AutoScaleDimensions != target) throw new InvalidOperationException("Windows Forms has not scaled the form.");
-		current.SetValue(root, SizeF.Empty);
+		SetMeasured(root, SizeF.Empty);
 		root.AutoScaleDimensions = root.CurrentAutoScaleDimensions;
 		// It stands in the view of the designer.
 		root.Location = location;

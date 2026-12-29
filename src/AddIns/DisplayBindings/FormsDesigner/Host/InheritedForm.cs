@@ -29,6 +29,8 @@ static class InheritedForm
 		if (type != null) {
 			try {
 				var root = host.CreateComponent(type, className);
+				if (root is ContainerControl form)
+					DesignerHostService.ScaleBaseForm(form, snapshot);
 				MakeWay(host, root, source.Fields);
 				return root;
 			} catch (Exception exception) {

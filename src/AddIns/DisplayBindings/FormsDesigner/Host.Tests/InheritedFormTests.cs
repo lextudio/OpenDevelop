@@ -50,14 +50,19 @@ public sealed class InheritedFormTests
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 		using var client = await StartAsync(timeout.Token);
-		var snapshot = Snapshot(vb, "FormsDesigner.ProgramFixture.BaseForm");
+		var snapshot = Snapshot(vb, "FormsDesigner.ProgramFixture.BaseForm", "", "",
+			"ClientSize = " + (vb ? "New" : "new") + " System.Drawing.Size(500, 300)");
 		snapshot.ProjectAssemblyPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
 			"../../../ProgramFixture/bin/Debug/net11.0-windows/FormsDesigner.ProgramFixture.dll"));
+		snapshot.TargetFramework = "net11.0-windows";
 		var state = await client.OpenAsync(snapshot, timeout.Token);
 		Assert.True(state.Accepted, state.Error);
 		Assert.Empty(state.Diagnostics);
 		var header = Component(state, "header");
-		Assert.Equal((12, 12, 376, 40), (header.X, header.Y, header.Width, header.Height));
+		Assert.Equal((12, 12, 476, 40), (header.X, header.Y, header.Width, header.Height));
+		// The base form scales itself for the font of the system, here it has the size of Windows. Its button is anchored at the right.
+		var close = Component(state, "close");
+		Assert.Equal((388, 258, 100, 30), (close.X, close.Y, close.Width, close.Height));
 	}
 #endif
 	[Theory, InlineData(false), InlineData(true)]
