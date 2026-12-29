@@ -83,7 +83,20 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		static string Root => Path.Combine(SD.PropertyService.ConfigDirectory, "unsaved");
 		static string UserFolder => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-		public static void Watch(Application application) => application.SessionEnding += (_, _) => Save();
+		public static void Watch(Application application) => application.SessionEnding += (_, e) => {
+			Save();
+			if (!OperatingSystem.IsWindows() || !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
+				return;
+			// WPF would shut the application down now. No question can be shown any more then, and the documents close without one.
+			// With this answer Windows shows that the IDE holds up the end of the session. The user can go back to the question
+			// here, or end the session anyway, which ends the IDE and leaves the copies.
+			e.Cancel = true;
+			application.Dispatcher.BeginInvoke(() => {
+				// The question of an earlier try may still be open. WPF does not take a second Close then.
+				if (application.MainWindow is WpfWorkbench { IsClosing: false } workbench)
+					workbench.Close();
+			});
+		};
 
 		/// <summary>Before anything is asked: the answer may never come.</summary>
 		static void Save()
