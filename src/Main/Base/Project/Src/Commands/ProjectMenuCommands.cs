@@ -63,7 +63,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 			var descriptors = ProjectOptionsView.DescriptorsFor(project);
 			if (descriptors.Count == 0) {
-				SD.MessageService.ShowError("${res:Dialog.ProjectOptions.NoPanelsInstalledForProject}");
+				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.NoPanelsInstalledForProject}");
 				return;
 			}
 			SD.Workbench.ShowView(new ProjectOptionsView(descriptors, project));
