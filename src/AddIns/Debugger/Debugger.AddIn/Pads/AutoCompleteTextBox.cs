@@ -62,7 +62,23 @@ namespace Debugger.AddIn.Pads.Controls
 		
 		static void TextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 		{
-			((AutoCompleteTextBox)d).editor.Text = (string)e.NewValue;
+			((AutoCompleteTextBox)d).ShowText();
+		}
+
+		string shownText = string.Empty;
+
+		/// <summary>Shows <see cref="Text"/> on one line, as a row of a list has room for.</summary>
+		void ShowText()
+		{
+			this.shownText = (this.Text ?? string.Empty).Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+			this.editor.Text = this.shownText;
+		}
+
+		/// <summary>Takes over what was typed; a text that was only looked at stays as it is, with its line breaks.</summary>
+		void CommitText()
+		{
+			if (this.editor.Text != this.shownText)
+				this.Text = this.editor.Text;
 		}
 		
 		static void IsEditableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -81,7 +97,8 @@ namespace Debugger.AddIn.Pads.Controls
 			this.editor.ClearValue(TextEditor.FontSizeProperty);
 			this.editor.ShowLineNumbers = false;
 			this.editor.Options.HighlightCurrentLine = false;
-			this.editor.WordWrap = false;
+			// The text area is shown without its scroll viewer, which would tell it not to wrap.
+			((IScrollInfo)this.editor.TextArea).CanHorizontallyScroll = true;
 			this.editor.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
 			this.editor.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
 			this.editor.TextArea.GotKeyboardFocus += delegate {
@@ -91,7 +108,7 @@ namespace Debugger.AddIn.Pads.Controls
 			this.editor.TextArea.LostKeyboardFocus += delegate {
 				this.Background = Brushes.Transparent;
 				this.ClearValue(ForegroundProperty);
-				this.Text = this.editor.Text;
+				CommitText();
 				this.editorAdapter.ClearSelection();
 			};
 			this.editor.TextArea.PreviewKeyDown += editor_TextArea_PreviewKeyDown;
@@ -108,11 +125,11 @@ namespace Debugger.AddIn.Pads.Controls
 		{
 			if (e.Key == Key.Return || e.Key == Key.Escape) {
 				if (e.Key == Key.Return) {
-					this.Text = this.editor.Text;
-					editor.SelectionStart = this.Text.Length;
+					CommitText();
+					editor.SelectionStart = this.editor.Text.Length;
 				} else {
 					// Escape cancels the edit: losing focus would otherwise commit what was typed (to the debuggee, for a value).
-					this.editor.Text = this.Text ?? string.Empty;
+					ShowText();
 				}
 				
 				e.Handled = true;
