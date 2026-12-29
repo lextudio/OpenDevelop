@@ -184,11 +184,32 @@ public sealed class WalkthroughViewChildTests
 			Assert.Equal([learn.Steps[2].Text], Open(view, learn));
 			Picture(view, "progress");
 
-			// Finished: no step is open.
+			// Finished: only the last step is open, whose button completed it.
 			foreach (WalkthroughStepItem step in learn.Steps)
 				step.IsDone = true;
 			Layout();
-			Assert.Empty(Open(view, learn));
+			Assert.True(learn.Steps[^1].IsCompletedByAction);
+			Assert.Equal([learn.Steps[^1].Text], Open(view, learn));
+
+			// The button opens a window and completes the step: its text stays in sight for the work in that window.
+			WalkthroughItem ide = service.Walkthroughs.Single(w => w.Id.EndsWith(".know-the-ide", StringComparison.Ordinal));
+			int options = ide.Steps.ToList().FindIndex(step => step.Id.EndsWith("options", StringComparison.Ordinal));
+			Assert.True(ide.Steps[options].IsCompletedByAction);
+			foreach (WalkthroughStepItem step in ide.Steps.Take(options))
+				step.IsDone = true;
+			view.Show(ide);
+			Layout();
+			Assert.Equal([ide.Steps[options].Text], Open(view, ide));
+			ide.Steps[options].IsDone = true;
+			Layout();
+			Assert.Equal([ide.Steps[options].Text, ide.Steps[options + 1].Text], Open(view, ide));
+			// The user's own mark closes it.
+			ide.Steps[options].IsDone = false;
+			view.Show(ide);
+			Layout();
+			All<CheckBox>((DependencyObject)view.FindName("steps")).ElementAt(options).IsChecked = true;
+			Layout();
+			Assert.Equal([ide.Steps[options + 1].Text], Open(view, ide));
 			view.ShowList();
 			Assert.Null(view.ShownId);
 		} finally {

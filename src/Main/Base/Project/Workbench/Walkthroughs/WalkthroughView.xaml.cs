@@ -120,7 +120,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				WalkthroughStepRow? next = rows.SkipWhile(row => row != open).Concat(rows).FirstOrDefault(row => !row.IsDone);
 				Expand(next);
 				// The first key the user types completes a step with lines to write: they stay in sight until the next step is done.
-				open.IsExpanded = next != null && open.ActionCommand == null && !open.IsMarking;
+				// A button that completes its step by itself opens the window in which the user does what the text says: that text stays
+				// too, also in the last step, until the user goes on.
+				open.IsExpanded = !open.IsMarking && (open.IsCompletedByAction || next != null && open.ActionCommand == null);
 			}
 			UpdateProgress();
 		}
@@ -178,6 +180,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public string Text => step.Text;
 		public string? ActionText => step.ActionText;
 		public ICommand? ActionCommand => step.ActionCommand;
+		public bool IsCompletedByAction => step.IsCompletedByAction;
 		public Visibility ActionVisibility => ActionCommand != null ? Visibility.Visible : Visibility.Collapsed;
 		public ImageSource? Picture { get; }
 		public Visibility PictureVisibility => Picture != null ? Visibility.Visible : Visibility.Collapsed;

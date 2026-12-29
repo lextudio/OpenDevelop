@@ -316,6 +316,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// </summary>
 		public ICommand ActionCommand { get; }
 
+		/// <summary>Whether the button marks the step as done, because the step has no condition that would.</summary>
+		public bool IsCompletedByAction => ActionCommand != null && CompletedWhen.Count == 0;
+
 		/// <summary>The full path of the picture; null without one or when the file is missing.</summary>
 		public string PicturePath {
 			get {
@@ -362,7 +365,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (!command.CanExecute(parameter))
 					return;
 				command.Execute(parameter);
-				if (step.CompletedWhen.Count == 0)
+				if (step.IsCompletedByAction)
 					step.IsDone = true;
 			}
 		}
