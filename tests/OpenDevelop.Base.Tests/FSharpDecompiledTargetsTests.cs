@@ -4,7 +4,7 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-/// <summary>From the code fsautocomplete decompiles to the C# project's own source.</summary>
+/// <summary>From the code fsautocomplete decompiles to the own source of a C# or VB project.</summary>
 public sealed class FSharpDecompiledTargetsTests
 {
 	const string Decompiled = """
@@ -41,15 +41,50 @@ public sealed class FSharpDecompiledTargetsTests
 	[InlineData(12, "Greeter.cs", 3, 22)] // not written in the source: its type
 	public void FindsTheDeclaration(int line, string file, int expectedLine, int expectedColumn)
 	{
-		var target = FSharpDecompiledTargets.Find(Decompiled, line, Files, TestContext.Current.CancellationToken);
+		var target = FSharpDecompiledTargets.Find(Decompiled, line, Files, "", TestContext.Current.CancellationToken);
 
 		Assert.NotNull(target);
 		Assert.Equal((file, new TextPosition(expectedLine, expectedColumn)), (target.FileName, target.Position));
 	}
 
+	[Theory]
+	[InlineData(3, 2, 14)] // the type
+	[InlineData(5, 3, 17)] // a property
+	[InlineData(7, 4, 12)] // the constructor
+	[InlineData(8, 8, 17)] // the overload with the same parameter
+	[InlineData(9, 6, 17)]
+	[InlineData(10, 10, 14)] // the second field of a declaration
+	[InlineData(11, 11, 14)] // a nested type
+	[InlineData(12, 2, 14)] // not written in the source: its type
+	public void FindsTheDeclarationInVisualBasic(int line, int expectedLine, int expectedColumn)
+	{
+		const string source = """
+			Namespace Lib
+			Public Class Greeter
+			Public Property Name As String
+			Public Sub New(name As String)
+			End Sub
+			Public Function Hello(text As String) As String
+			End Function
+			Public Function Hello(times As Integer) As String
+			End Function
+			Public zero, first As Integer
+			Public Class Inner
+			End Class
+			End Class
+			End Namespace
+			""";
+
+		// The project has the root namespace My, which its files do not write.
+		var target = FSharpDecompiledTargets.Find(Decompiled, line, [("Other.vb", "Class Greeter\nEnd Class"), ("Greeter.vb", source)], "My", TestContext.Current.CancellationToken);
+
+		Assert.NotNull(target);
+		Assert.Equal(("Greeter.vb", new TextPosition(expectedLine, expectedColumn)), (target.FileName, target.Position));
+	}
+
 	[Fact]
 	public void ATypeThatNoFileDeclares_HasNoSource()
-		=> Assert.Null(FSharpDecompiledTargets.Find(Decompiled, 3, Files[..2], TestContext.Current.CancellationToken));
+		=> Assert.Null(FSharpDecompiledTargets.Find(Decompiled, 3, Files[..2], "", TestContext.Current.CancellationToken));
 
 	[Theory]
 	[InlineData("/tmp/CsLib.Greeter CsLib_ Version_1.0.0.0_ Culture_neutral_ PublicKeyToken_null.cs", "CsLib")]
