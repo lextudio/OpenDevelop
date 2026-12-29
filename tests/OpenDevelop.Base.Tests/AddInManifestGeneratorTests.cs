@@ -2037,6 +2037,12 @@ public class AddInManifestGeneratorTests
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF><UseWindowsForms>True</UseWindowsForms><UseMaui>false</UseMaui></PropertyGroup></Project>")).CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }.Concat(managed).Append("EditAndContinue"), new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
+		// An open project is asked for the properties that its packages set, as by the Unit Tests pad (xUnit v3 has no Microsoft.NET.Test.Sdk).
+		Assert.Contains("TestContainer", new ProjectFileFacts("Microsoft.NET.Sdk", "xunit.v3.mtp-v2").CapabilitiesFor("C#", isTestProject: true));
+		Assert.DoesNotContain("TestContainer", new ProjectFileFacts("Microsoft.NET.Sdk", "Microsoft.NET.Test.Sdk").CapabilitiesFor("C#", isTestProject: false));
+		Assert.True(ProjectFileFacts.IsTestProject(name => name == "IsTestingPlatformApplication" ? "True" : ""));
+		Assert.True(ProjectFileFacts.IsTestProject(name => name == "IsTestProject" ? "true" : ""));
+		Assert.False(ProjectFileFacts.IsTestProject(_ => ""));
 		Assert.Equal(new[] { "VisualC" }, new ProjectFileFacts("", "").CapabilitiesFor("C++"));
 		Assert.Equal(new[] { "TypeScript" }, new ProjectFileFacts("", "").CapabilitiesFor("TypeScript"));
 		Assert.Equal(new[] { "JavaScript" }, new ProjectFileFacts("", "").CapabilitiesFor("js"));

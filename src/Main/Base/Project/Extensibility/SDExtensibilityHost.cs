@@ -325,7 +325,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				(projectPaths != null && project.FileName != null && projectPaths.Any(path => !string.IsNullOrEmpty(path) && FileUtility.IsEqualFileName(project.FileName.ToString(), path)))
 				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid))
 				|| (capabilities != null && OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities,
-					ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language))), includeItems, cancellationToken);
+					ProjectFileFacts.CapabilitiesOf(project))), includeItems, cancellationToken);
 		}
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)

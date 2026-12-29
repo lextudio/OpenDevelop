@@ -94,7 +94,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				SharedProjectReferences = shared,
 				Guid = project.IdGuid,
 				TypeGuid = project.TypeGuid,
-				Capabilities = ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language),
+				Capabilities = ProjectFileFacts.CapabilitiesOf(project),
 				DefaultNamespace = project.RootNamespace ?? string.Empty,
 				IsLoaded = loaded,
 				IsRunnable = loaded && project.IsStartable,

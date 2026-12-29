@@ -177,8 +177,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var projects = SD.ProjectService.CurrentSolution?.Projects.ToList() ?? new List<IProject>();
 				return JsonSerializer.Serialize(new {
 					success = true,
-					projects = projects.ToDictionary(p => p.Name, p => ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts
-						.Read(p.FileName?.ToString()).CapabilitiesFor(p.Language)),
+					projects = projects.ToDictionary(p => p.Name, p => ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts.CapabilitiesOf(p)),
 				});
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });

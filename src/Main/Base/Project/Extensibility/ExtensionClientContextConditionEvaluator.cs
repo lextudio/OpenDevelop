@@ -122,8 +122,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The project's capabilities, separated by ';'; empty without a project.</summary>
 		static string CapabilitiesOf(IProject project)
-			=> project == null ? string.Empty
-				: string.Join(";", ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language));
+			=> project == null ? string.Empty : string.Join(";", ProjectFileFacts.CapabilitiesOf(project));
 
 		static string TargetFrameworksOf(IProject project)
 			=> project == null ? string.Empty : string.Join(";", ProjectTargetFrameworkService.GetTargetFrameworks(project));
@@ -207,8 +206,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public string PackageReferences { get; }
 
-		/// <summary>The project's capabilities (<see cref="ProjectCapability"/>) from its language and these facts.</summary>
-		public System.Collections.Generic.IReadOnlyList<string> CapabilitiesFor(string language)
+		/// <summary>The capabilities of an open project (<see cref="ProjectCapability"/>).</summary>
+		public static System.Collections.Generic.IReadOnlyList<string> CapabilitiesOf(IProject project)
+			=> Read(project.FileName?.ToString()).CapabilitiesFor(project.Language, project is MSBuildBasedProject msbuild ? IsTestProject(msbuild.GetEvaluatedProperty) : null);
+
+		/// <summary>
+		/// The one rule for a test project, for the Unit Tests pad and for <see cref="ProjectCapability.TestContainer"/>. The
+		/// packages of the test frameworks set these properties, so a new project becomes a test project with its restore.
+		/// </summary>
+		public static bool IsTestProject(Func<string, string> getProperty)
+			=> string.Equals(getProperty("IsTestProject"), "true", StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(getProperty("IsTestingPlatformApplication"), "true", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>The capabilities from the language and these facts.</summary>
+		/// <param name="isTestProject">What <see cref="IsTestProject"/> says; null when only the file is known.</param>
+		public System.Collections.Generic.IReadOnlyList<string> CapabilitiesFor(string language, bool? isTestProject = null)
 		{
 			var capabilities = new System.Collections.Generic.List<string>();
 			switch ((language ?? string.Empty).Trim().ToUpperInvariant()) {
@@ -238,8 +250,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string[] sdks = Split(Sdks), packages = Split(PackageReferences);
 			if (sdks.Length > 0)
 				capabilities.Add(ProjectCapability.CPS);
-			if (packages.Any(p => p.Equals("Microsoft.NET.Test.Sdk", StringComparison.OrdinalIgnoreCase))
-				|| sdks.Any(s => s.StartsWith("MSTest.Sdk", StringComparison.OrdinalIgnoreCase)))
+			if (isTestProject ?? (packages.Any(p => p.Equals("Microsoft.NET.Test.Sdk", StringComparison.OrdinalIgnoreCase))
+				|| sdks.Any(s => s.StartsWith("MSTest.Sdk", StringComparison.OrdinalIgnoreCase))))
 				capabilities.Add(ProjectCapability.TestContainer);
 			if (sdks.Any(s => s.Equals("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase)))
 				capabilities.Add(ProjectCapability.AspNetCore);

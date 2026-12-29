@@ -1,4 +1,5 @@
 using System;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.UnitTesting
@@ -6,13 +7,7 @@ namespace ICSharpCode.UnitTesting
 	public class MtpTestFramework : ITestFramework
 	{
 		public bool IsTestProject(IProject project)
-		{
-			if (project is not MSBuildBasedProject msbuildProject)
-				return false;
-
-			return string.Equals(msbuildProject.GetEvaluatedProperty("IsTestProject"), "true", StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(msbuildProject.GetEvaluatedProperty("IsTestingPlatformApplication"), "true", StringComparison.OrdinalIgnoreCase);
-		}
+			=> project is MSBuildBasedProject msbuildProject && ProjectFileFacts.IsTestProject(msbuildProject.GetEvaluatedProperty);
 
 		/// <summary>Whether the project is made for VSTest, which this add-in cannot run: see <see cref="IsVsTestProject"/>.</summary>
 		internal static bool UsesVsTest(IProject project)
