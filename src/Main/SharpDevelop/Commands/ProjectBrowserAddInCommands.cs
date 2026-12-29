@@ -177,7 +177,7 @@ internal sealed class OpenProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.Open}") {
         Placements = [
-            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1010),
+            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1010).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "Folder")), // a folder opens in its row
             ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1010),
             ForSeveral(10),
         ],
@@ -229,7 +229,7 @@ internal sealed class NewProjectProjectBrowserCommand : ProjectBrowserCommandBas
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewProject}") {
         Placements = [
-            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1010),
+            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1010).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "InFolderView")),
             ShellPlacements.ProjectBrowserContextMenuSolutionFolderNodeAdd.WithPriority(1010),
         ],
         ItemId = "NewProject",

@@ -42,7 +42,10 @@ internal enum ProjectBrowserNodeState
     UnavailableProject = 1 << 23,
 
     // A solution opened from a .slnf; its unloaded projects are hidden until asked for.
-    FilteredSolution = 1 << 24
+    FilteredSolution = 1 << 24,
+
+    // A folder of the Folder View, which needs no solution.
+    InFolderView = 1 << 25
 }
 
 // GitFileStatus now lives in the Base layer (Main/Base/Project/Src/Services/ProjectBrowser/
@@ -143,6 +146,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.SolutionFolder => ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.SolutionItem => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.WorkspaceFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.OpenWith,
+            ProjectBrowserNodeKind.WorkspaceFolder => ProjectBrowserNodeState.Folder | ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.AddExisting | ProjectBrowserNodeState.InFolderView,
             ProjectBrowserNodeKind.ReadOnlyFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable,
             _ => ProjectBrowserNodeState.NoState
         });
@@ -212,7 +216,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.Solution => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode",
             ProjectBrowserNodeKind.Project => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode",
             ProjectBrowserNodeKind.PackagesFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackagesFolderNode",
-            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.DependenciesFolder or ProjectBrowserNodeKind.ReferencesFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode",
+            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder or ProjectBrowserNodeKind.DependenciesFolder or ProjectBrowserNodeKind.ReferencesFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode",
             ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.ProjectReference => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode",
             ProjectBrowserNodeKind.PackageReference => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackageReferenceNode",
             ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.GhostFile => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode",
