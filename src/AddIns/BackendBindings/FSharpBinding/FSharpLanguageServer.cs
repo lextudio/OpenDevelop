@@ -35,7 +35,9 @@ namespace FSharpBinding
 					// in LoadedProjects"); AutomaticWorkspaceInit makes it discover the workspace itself, the documented
 					// option for clients without a workspace-selection UI.
 					// Without the keywords in the list, Enter behind "with" would take the nearest name, withNull.
-					InitializationOptions = "{\"AutomaticWorkspaceInit\":true,\"KeywordsAutocomplete\":true}",
+					// The server's light bulb entries for unknown names, missing cases and members, and its grey for what is not
+					// used, are off unless asked for. They come after the errors and do not delay them.
+					InitializationOptions = "{\"AutomaticWorkspaceInit\":true,\"KeywordsAutocomplete\":true,\"ResolveNamespaces\":true,\"UnionCaseStubGeneration\":true,\"RecordStubGeneration\":true,\"InterfaceStubGeneration\":true,\"AbstractClassStubGeneration\":true,\"UnusedOpensAnalyzer\":true,\"UnusedDeclarationsAnalyzer\":true}",
 				}, cancellationToken);
 		}
 
