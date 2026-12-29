@@ -379,6 +379,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			
 			IDisplayBinding binding = SD.DisplayBindingService.GetBindingPerFileName(fileName);
 			
+			if (binding == null && FileUtility.IsUrl(fileName) && Uri.TryCreate(fileName, UriKind.Absolute, out var address)
+			    && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps)) {
+				// No view of the IDE shows web pages: the browser does.
+				ShellOpener.OpenOrTell(opener => opener.OpenLink(address.AbsoluteUri));
+				return null;
+			}
 			if (binding == null) {
 				binding = new ErrorFallbackBinding("Could not find any display binding for " + Path.GetFileName(fileName));
 			}
