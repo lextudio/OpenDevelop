@@ -15,6 +15,7 @@ namespace ICSharpCode.TextTemplating
 			new WalkthroughStep("template", "${res:Walkthrough.T4.Template.Title}", "${res:Walkthrough.T4.Template.Text}"),
 			new WalkthroughStep("process", "${res:Walkthrough.T4.Process.Title}", "${res:Walkthrough.T4.Process.Text}") {
 				Action = WalkthroughAction.Command<GenerateT4Command>("${res:Walkthrough.T4.Process.Button}"),
+				CompletedWhen = ActivationConstraint.ProjectAddedItem(@"[/\\]Planets\.cs$"),
 			},
 			new WalkthroughStep("use", "${res:Walkthrough.T4.Use.Title}", "${res:Walkthrough.T4.Use.Text}") {
 				CompletedWhen = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$"),

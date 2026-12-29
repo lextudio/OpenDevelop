@@ -868,6 +868,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			#endregion
 
+			/// <summary>What the Output pad says about a file whose custom tool should run but that has none.</summary>
+			internal static string SkippedCustomTool(string file) =>
+				"Skipped " + file + ": it has no custom tool. Set Custom Tool in the Properties pad, such as TextTemplatingFileGenerator for a T4 template.";
+
 			#region Apply
 			public void Apply(IProject project, ProjectChange change)
 			{
@@ -883,8 +887,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case ProjectChangeKind.RunCustomTool:
 						// The tool runs off the main thread and adds its own output; the project is saved then.
-						if (project.FindFile(FileName.Create(change.FilePath)) is FileProjectItem item && !string.IsNullOrEmpty(item.CustomTool))
+						if (project.FindFile(FileName.Create(change.FilePath)) is FileProjectItem item && !string.IsNullOrEmpty(item.CustomTool)) {
 							CustomToolsService.RunCustomTool(item, showMessageBoxOnErrors: false);
+						} else {
+							IOutputCategory output = CustomToolContext.StaticMessageView;
+							output.AppendLine(SkippedCustomTool(change.FilePath));
+							output.Activate(bringPadToFront: true);
+						}
 						break;
 					case ProjectChangeKind.CreateFile:
 						Directory.CreateDirectory(Path.GetDirectoryName(change.FilePath));

@@ -47,7 +47,7 @@ namespace ICSharpCode.TextTemplating
 				.ToList();
 			if (templates.Count == 0)
 				return;
-			// A template whose item names no Generator is skipped: the IDE gives new templates TextTemplatingFileGenerator.
+			// The host skips a template whose item names no Generator, and says so in the Output pad.
 			await Extensibility.Workspaces().UpdateAsync(batch => {
 				foreach (var (project, file) in templates)
 					batch.RunCustomTool(project, file);
