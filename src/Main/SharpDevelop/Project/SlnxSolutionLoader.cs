@@ -64,7 +64,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		void ReadSolutionCore(Solution solution, IProgressMonitor progress)
 		{
 			reader.MoveToContent();
-			if (reader.IsEmptyElement || reader.NodeType != XmlNodeType.Element || reader.Name != "Solution")
+			if (reader.NodeType != XmlNodeType.Element || reader.Name != "Solution")
 				throw Error("The file is not a valid solution file");
 			
 			var solutionConfigNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
