@@ -13914,7 +13914,7 @@ F# kompilerer <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>
         <target>Velg "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk> &gt; Ny &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Løsning</mrk>". I vinduet velger du "Node Project", setter <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et til TypeScript, skriver inn et navn og oppretter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="b12ff9dc60d7" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="0b144e50561c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -13926,7 +13926,11 @@ F# kompilerer <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Åpne <mrk id="m1" translate="no">index.ts</mrk> i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n src og erstatt teksten med disse <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>ne:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -13937,7 +13941,11 @@ The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelo
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-Redigeringsprogrammet fullfører navn og viser <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk> mens du skriver, akkurat som i C#.</target>
+Fullføring av navn og <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk>merking kommer fra <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk><mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en for TypeScript, som du installerer én gang. Lagre <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en, åpne panelet "<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>", kjør denne <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n og start OpenDevelop på nytt:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Uten <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en fargelegger redigeringsprogrammet bare teksten. Hopp da over neste trinn.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="ed32967ec6cd" its:tool="Claude Opus 5.6">
@@ -13962,10 +13970,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Trykk på F5. Den første byggingen laster ned TypeScript-kompilatoren med npm, så den tar lengre tid. Programmet skriver ut apple.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="17923efffa5a" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="c44139e48004" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med return for å sette et bruddpunkt, og trykk på F5. Programmet stopper der, og panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er") viser a og b. F5 fortsetter.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med return for å sette et bruddpunkt, og trykk på F5. Programmet stopper der, og panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er") viser list. F5 fortsetter.</target>
       </segment>
     </unit>
   </file>

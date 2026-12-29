@@ -14350,7 +14350,7 @@ F#은 "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트
         <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> &gt; 새로 만들기 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>"을 선택합니다. 창에서 "Node Project"를 선택하고 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk>를 TypeScript로 설정한 다음 이름을 입력하고 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 만듭니다.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="54736dbf7a09" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="19f6237e40e5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14362,7 +14362,11 @@ F#은 "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에서 <mrk id="m1" translate="no">index.ts</mrk>를 열고 내용을 다음 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꿉니다:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14373,7 +14377,11 @@ The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelo
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-C#에서처럼 입력하는 동안 편집기가 이름을 완성하고 <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">오류</mrk>를 표시합니다.</target>
+이름 완성과 <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">오류</mrk> 표시는 TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 제공하며, 한 번만 설치하면 됩니다. <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 저장하고 "<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>" 패널을 열어 다음 <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 실행한 다음 OpenDevelop을 다시 시작하세요.
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 없으면 편집기는 텍스트에 색만 입힙니다. 이 경우 다음 단계는 건너뛰세요.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="cf6554c6590a" its:tool="Claude Opus 5.6">
@@ -14398,10 +14406,10 @@ Then mark this step as done.</source>
         <target>F5 키를 누릅니다. 첫 빌드에서는 npm으로 TypeScript 컴파일러를 다운로드하므로 시간이 더 걸립니다. 프로그램이 apple을 출력합니다.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="68406f69bcf2" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="a65c4b58f9ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
-        <target>return이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 그곳에서 멈추고 "지역 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에 a와 b가 표시됩니다. F5 키를 누르면 계속됩니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
+        <target>return이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 그곳에서 멈추고 "지역 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에 list가 표시됩니다. F5 키를 누르면 계속됩니다.</target>
       </segment>
     </unit>
   </file>

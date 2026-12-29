@@ -14290,7 +14290,7 @@ F# compile les <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fichier<
         <target>Choisissez <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fichier</mrk> &gt; Nouveau &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. Dans la fenêtre, choisissez « Node Project », réglez le <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">langage</mrk> sur TypeScript, entrez un nom et créez la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="ff574fad7a4c" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="1116b58982fd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14302,7 +14302,11 @@ F# compile les <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fichier<
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Ouvrez <mrk id="m1" translate="no">index.ts</mrk> dans le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">dossier</mrk> src et remplacez son texte par ces <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk>s :
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14313,7 +14317,11 @@ The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelo
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-L'éditeur complète les noms et affiche les <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">erreur</mrk>s pendant la saisie, comme en C#.</target>
+La complétion des noms et les marques d'<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">erreur</mrk> viennent du <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">serveur</mrk> de <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">langage</mrk> TypeScript, que vous installez une seule fois. Enregistrez le <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>, ouvrez le volet « <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> », exécutez cette <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk>, puis redémarrez OpenDevelop :
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Sans le <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">serveur</mrk>, l'éditeur ne fait que colorer le texte. Dans ce cas, sautez l'étape suivante.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="8495ba1e0eec" its:tool="Claude Opus 5.6">
@@ -14338,10 +14346,10 @@ Marquez ensuite cette étape comme terminée.</target>
         <target>Appuyez sur F5. La première génération télécharge le compilateur TypeScript avec npm ; elle est donc plus longue. Le programme affiche apple.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="b407b2fcf042" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="8b91f1257650" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
-        <target>Cliquez dans la marge à gauche de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk> contenant return pour placer un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">point d'arrêt</mrk>, puis appuyez sur F5. Le programme s'y arrête, et le volet « <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>s locales » (Affichage &gt; Déboguer &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>s locales) affiche a et b. F5 continue.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
+        <target>Cliquez dans la marge à gauche de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk> contenant return pour placer un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">point d'arrêt</mrk>, puis appuyez sur F5. Le programme s'y arrête, et le volet « <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>s locales » (Affichage &gt; Déboguer &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>s locales) affiche list. F5 continue.</target>
       </segment>
     </unit>
   </file>

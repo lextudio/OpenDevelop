@@ -13920,7 +13920,7 @@ F# compilează fișierele în ordinea din panoul „<mrk id="m10" type="term" re
         <target>Alegeți „Fișier &gt; Nou &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluție</mrk>”. În fereastră, alegeți „Node Project”, setați <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul la TypeScript, introduceți un nume și creați <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția.</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="b397f50b6f12" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="d43a275cad4a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -13932,7 +13932,11 @@ F# compilează fișierele în ordinea din panoul „<mrk id="m10" type="term" re
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>Deschideți <mrk id="m1" translate="no">index.ts</mrk> din <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul src și înlocuiți textul cu aceste <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -13943,7 +13947,11 @@ The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelo
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-Editorul completează numele și arată <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">eror</mrk>ile în timp ce scrieți, ca în C#.</target>
+Completarea numelor și marcarea <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">eror</mrk>ilor vin de la <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ul de <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj TypeScript, pe care îl instalați o singură dată. Salvați fișierul, deschideți panoul „<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”, rulați această <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> și reporniți OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Fără <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, editorul doar colorează textul. În acest caz, omiteți pasul următor.</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="9a635799e99c" its:tool="Claude Opus 5.6">
@@ -13968,10 +13976,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Apăsați F5. Prima compilare descarcă compilatorul TypeScript cu npm, așa că durează mai mult. Programul afișează apple.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="4f52e1e162fe" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="025d7b819800" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
-        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu return pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește acolo, iar panoul „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” („Vizualizare &gt; Depanare &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale”) arată a și b. F5 continuă.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
+        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu return pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește acolo, iar panoul „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” („Vizualizare &gt; Depanare &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale”) arată list. F5 continuă.</target>
       </segment>
     </unit>
   </file>

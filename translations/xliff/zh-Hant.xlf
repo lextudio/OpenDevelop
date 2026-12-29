@@ -14335,7 +14335,7 @@ F# 依照「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">專案<
         <target>選擇「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk> &gt; 新增 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>」。在視窗中選擇 Node Project，把<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 TypeScript，輸入名稱並建立<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>。</target>
       </segment>
     </unit>
-    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="f02acea4b9f8" its:tool="Claude Opus 5.6">
+    <unit id="u-1e4b723a5533" name="Walkthrough.Node.Write.Text" lx:written="da109547e288" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">index.ts</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> src and replace its text with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>:
 
@@ -14347,7 +14347,11 @@ F# 依照「<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">專案<
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> while you type, as in C#.</source>
+Completion of names and <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> marks come from the TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, which you install once. Save the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, open the <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad, run this <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, and restart OpenDevelop:
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+Without the <mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, the editor only colors the text. Then leave out the next step.</source>
         <target>開啟 src <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中的 <mrk id="m1" translate="no">index.ts</mrk>，用下面這些<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>取代其內容：
 
 <mrk id="m4" translate="no">const words = ["pear", "apple", "fig"];</mrk>
@@ -14358,7 +14362,11 @@ The editor completes names and shows <mrk id="m9" type="term" ref="../OpenDevelo
 
 <mrk id="m8" translate="no">console.log</mrk>(longest(words));
 
-和 C# 一樣，編輯器會在您輸入時補全名稱並顯示<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>。</target>
+補全名稱和標示<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>由 TypeScript <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk><mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>提供，只需安裝一次。儲存<mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，開啟「<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板，執<mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>下面這一行，然後重新啟動 OpenDevelop：
+
+npm install <mrk id="m15" translate="no">-g</mrk> <mrk id="m16" translate="no">@typescript/native</mrk>-preview
+
+沒有這個<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>時，編輯器只會為文字著色，請略過下一個步驟。</target>
       </segment>
     </unit>
     <unit id="u-02b38df1e678" name="Walkthrough.Node.Type.Title" lx:written="cda5d6fe5168" its:tool="Claude Opus 5.6">
@@ -14383,10 +14391,10 @@ Then mark this step as done.</source>
         <target>按 F5。第一次建置時會用 npm 下載 TypeScript 編譯器，所以需要較長時間。程式輸出 apple。</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="ef3820f083f7" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="30f1d2be677f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows a and b. F5 continues.</source>
-        <target>按一下 return 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式會停在那裡，「區域<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）顯示 a 和 b。F5 繼續執行。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
+        <target>按一下 return 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式會停在那裡，「區域<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）顯示 list。F5 繼續執行。</target>
       </segment>
     </unit>
   </file>
