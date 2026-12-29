@@ -474,7 +474,7 @@ namespace ICSharpCode.UnitTesting
 
 		/// <summary>
 		/// The command that runs the selected tests in their own test host process: the built test assembly with one
-		/// <c>--filter-method</c> per test. For tools that have to start the host themselves, such as the debugger
+		/// filter per test, in the words of the project's test framework. For tools that have to start the host themselves, such as the debugger
 		/// and the profiler.
 		/// </summary>
 		public System.Diagnostics.ProcessStartInfo CreateTestHostStartInfo(IEnumerable<ITest> selectedTests)
@@ -491,12 +491,30 @@ namespace ICSharpCode.UnitTesting
 				FileName = assembly,
 				WorkingDirectory = Path.GetDirectoryName(assembly) ?? Project.Directory ?? Environment.CurrentDirectory
 			};
-			foreach (var method in methods) {
-				startInfo.ArgumentList.Add("--filter-method");
-				startInfo.ArgumentList.Add(method.FullyQualifiedName);
-			}
+			bool usesXunit = File.Exists(Path.Combine(Path.GetDirectoryName(assembly) ?? "", "xunit.v3.core.dll"));
+			bool usesXunitCommandLine = usesXunit && !string.Equals(
+				(Project as MSBuildBasedProject)?.GetEvaluatedProperty("UseMicrosoftTestingPlatformRunner"), "true", StringComparison.OrdinalIgnoreCase);
+			foreach (string argument in GetFilterArguments(usesXunit, usesXunitCommandLine, methods.Select(method => (method.FullyQualifiedName, method.Uid))))
+				startInfo.ArgumentList.Add(argument);
 
 			return startInfo;
+		}
+
+		/// <summary>
+		/// An xunit.v3 program has a command line of its own and knows the options of Microsoft.Testing.Platform only with
+		/// UseMicrosoftTestingPlatformRunner. The platform itself filters by uid, whatever the test framework.
+		/// </summary>
+		internal static IReadOnlyList<string> GetFilterArguments(bool usesXunit, bool usesXunitCommandLine, IEnumerable<(string Name, string Uid)> tests)
+		{
+			var arguments = new List<string>();
+			if (usesXunitCommandLine)
+				arguments.Add("-nocolor");
+			foreach (var (name, uid) in tests) {
+				bool byUid = !usesXunit && !string.IsNullOrEmpty(uid);
+				arguments.Add(usesXunitCommandLine ? "-method" : byUid ? "--filter-uid" : "--filter-method");
+				arguments.Add(byUid ? uid : name);
+			}
+			return arguments;
 		}
 
 		internal async Task<IReadOnlyList<MtpTestMethod>> ConfirmTestMethodsAsync(

@@ -41,7 +41,7 @@ namespace ICSharpCode.UnitTesting.Mtp
 			node = discoveredNode ?? throw new ArgumentNullException(nameof(discoveredNode));
 		}
 
-		// Used to build a "--filter-method" argument for a one-off debug launch of the built test
+		// Used to build a filter argument (MtpTestProject.GetFilterArguments) for a one-off debug launch of the built test
 		// exe (MtpTestDebugger) - MTP has no separate "fully qualified name" concept the way
 		// TestCase.FullyQualifiedName did, so reconstruct the closest equivalent from location.*.
 		public string FullyQualifiedName {
